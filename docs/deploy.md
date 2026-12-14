@@ -7,9 +7,10 @@
 
 ```bash
 cd projects/macro-cycle-pwa
-git init -b main
-git add -A
-git commit -m "feat: 3단계 — 11라운드 7개안 반영 + 일별 기준가 MDD + 자동수집 워크플로"
+# 이 작업공간에는 git 사용자 정보가 없어 첫 커밋에서 -c 로 지정했다(로컬 커밋 1개 있음).
+# 새로 커밋할 때는 아래처럼 지정하거나 git config 로 넣는다.
+#   git config user.name "hyun" && git config user.email "...@..."
+git status              # 2026-12-14 로컬 커밋 이후 변경 없음
 gh repo create hyun920616/macro-cycle-etf --public --source=. --remote=origin --push
 ```
 
