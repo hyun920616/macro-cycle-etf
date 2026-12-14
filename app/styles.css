@@ -1091,7 +1091,9 @@ details.opt summary { font-size: 12.5px; }
 .bt-gate-tbl td { vertical-align: middle; }
 .bt-gate-tbl .gate-ok { color: var(--accent); font-weight: 800; }
 .bt-gate-tbl .gate-no { color: var(--warn); font-weight: 800; }
-.bt-gate-tbl .gate-line { display: block; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bt-gate-tbl .gate-line { display: block; font-variant-numeric: tabular-nums; white-space: normal; }
+.bt-gate-tbl th, .bt-gate-tbl td { vertical-align: top; }
+.bt-gate-tbl td:nth-child(3) { white-space: normal; font-size: 12px; }
 .bt-gate-tbl td:nth-child(2) { text-align: left; }
 .bt-gate-tbl tr.gate-dual td { background: var(--surface-2); }
 .bt-gate .note { font-size: 12px; line-height: 1.6; color: var(--ink-2); margin-top: 8px; }
