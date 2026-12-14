@@ -236,8 +236,29 @@
     });
   }
   function seasonWord(label) {
-    var m = /^(겨울|봄|여름|가을)/.exec(label || '');
+    var m = /^(?:초|늦)?(겨울|봄|여름|가을)/.exec(label || '');
     return m ? m[1] : label;
+  }
+  var SEASON_CLOCK = ['spring', 'summer', 'autumn', 'winter'];
+  /* 21라운드 — 1번 히어로도 2번과 같은 개념을 쓴다.
+     1등 계절과 2등 계절이 시계방향으로 이웃할 때만 초/늦 접두어를 붙인다(다음=늦, 이전=초).
+     격차 판단은 앱에 이미 있는 '전환 감시' 기준(2등/1등 ≥ 0.65)을 그대로 쓴다 —
+     그보다 벌어졌으면 확실한 중심 구간으로 보고 계절명만 쓴다. 판정 점수·비중은 건드리지 않는다(글자만). */
+  function regimeSeasonWord(regime) {
+    var base = seasonWord(regime.label);
+    var key = regime.key;
+    var secondKey = regime.second && regime.second.key;
+    if (!key || !secondKey || key === secondKey) return base;
+    var top = regime.fitness ? Number(regime.fitness[key]) : NaN;
+    var secondVal = Number(regime.second.value);
+    if (!isFinite(top) || top <= 0 || !isFinite(secondVal)) return base;
+    var ratio = secondVal / top; // 앱이 이미 쓰는 '전환 감시' 기준과 같은 비율(2등/1등)
+    if (ratio < 0.65 || ratio >= 1) return base;
+    var i = SEASON_CLOCK.indexOf(key);
+    if (i < 0) return base;
+    if (secondKey === SEASON_CLOCK[(i + 1) % 4]) return '늦' + base;
+    if (secondKey === SEASON_CLOCK[(i + 3) % 4]) return '초' + base;
+    return base;
   }
 
   /* 20라운드 — 사계절 색 한 벌. 봄=새싹 그린 · 여름=선샤인 골드 · 가을=테라코타 · 겨울=딥 아이스 블루.
@@ -254,7 +275,7 @@
   function seasonKey(word) {
     if (!word) return null;
     if (SEASON_HEX[word]) return word;
-    var m = /^(겨울|봄|여름|가을)/.exec(String(word).trim());
+    var m = /^(?:초|늦)?(겨울|봄|여름|가을)/.exec(String(word).trim());
     return m ? SEASON_BY_KO[m[1]] : null;
   }
   function seasonFill(word) {
@@ -402,7 +423,7 @@
       '</div>' +
       '<div class="summary-line">' + summary + '</div>' +
       '<div class="regime regime-row">' +
-      '<span class="season" style="color:' + seasonInk(m.regime.label) + '">' + esc(seasonWord(m.regime.label)) + '</span>' +
+      '<span class="season" style="color:' + seasonInk(m.regime.label) + '">' + esc(regimeSeasonWord(m.regime)) + '</span>' +
       '<span class="regime-mid">' + esc(String(m.regime.label).replace(/^[^()]*/, '').replace(/[()]/g, '')) + ' 국면</span>' +
       '<span class="fit">' + esc(fitText()) + tip(TIPS.fit) + '</span>' +
       '</div>' +
@@ -735,7 +756,9 @@
           : '<span class="tag warn">수동</span> <span class="tag">최종 업데이트 D+' + (fr.elapsed == null ? '—' : fr.elapsed) + '일 경과</span>';
         return (
           '<tr><td>' + badge + '<br />' + esc(ind.label) + '<br /><span class="dim" style="font-size:11px">' + esc(bits.join(' · ')) + '</span></td>' +
-          '<td>' + esc(String(ind.current)) + (ind.unit ? ' ' + esc(String(ind.unit)) : '') + '</td>' +
+          '<td><b>' + esc(String(ind.current)) + (ind.unit ? ' ' + esc(String(ind.unit)) : '') + '</b></td>' +
+          '<td>' + (ind.prior == null ? '—' : esc(String(ind.prior))) + '</td>' +
+          '<td>' + (ind.prior2 == null ? '—' : esc(String(ind.prior2))) + '</td>' +
           '<td>' + esc(fr.status) + ' · ' + (fr.elapsed == null ? '—' : fr.elapsed + '일') + '</td></tr>'
         );
       })
@@ -746,7 +769,9 @@
       '<p class="note">' + esc(snap.label || '수동 스냅숏') +
       ' — 자동 수집 기준일 ' + esc(snap.collectedAt || '—') + ' · 판정 기준월 ' + esc(vm) +
       ' (지표마다 관측 시점이 다르면 아래 줄에 그대로 적었습니다). ' + esc(snap.note || '') + '</p>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>지표 · as_of/수집/발표</th><th>현재값</th><th>상태</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>지표 · as_of/수집/발표</th><th>현재값</th><th>전월</th><th>2개월 전</th><th>상태</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="hint tbl-scroll-note">표를 옆으로 넘기면 <b>전월 · 2개월 전</b> 값이 보입니다 →</p>' +
+      '<p class="hint">스프레드시트 Macro_Input 과 같이 <b>현재·전월·2개월 전 3개월치</b>를 함께 적었습니다 — 국면 점수는 ‘현재 vs 전월’과 ‘전월 vs 2개월 전’을 같이 봐서 방향을 정합니다.</p>' +
       (m.macro.market === 'us'
         ? '<p class="hint">자동 ' + autoCount + ' — FRED 무료·무키(GDPC1 · UNRATE · PAYEMS · CPILFESL · DFEDTARU/L · T10Y2Y · BAMLH0A0HYM2). ISM ' + manualCount + '종은 ISM 보도자료에만 있어 직접 입력합니다.</p>'
         : '<p class="hint">자동 0 — 한국 10지표는 자동 수집 대상이 아니라 모두 직접 입력합니다(수동 ' + manualCount + '). 통계청(산업활동동향·고용·소비자물가) · 한국은행(기준금리·GDP·CBSI) · 산업통상자원부(수출) 발표를 보고 ‘지표 값 직접 수정’에 넣습니다.</p>') +
@@ -887,8 +912,30 @@
     return SEASON_ORDER.reduce(function (a, b) { return (w[b] || 0) > (w[a] || 0) ? b : a; }, SEASON_ORDER[0]);
   }
 
+  /* 21라운드 — 히어로 제목은 '지금 어디쯤인가'를 말한다.
+     엔진 displayVerdict 가 1등 계절 + 경계면 초/늦 접두어를 정한다(판정·실전 비중과 무관). */
+  function cyDisplay(c, w) {
+    if (!c || !MCE.cycle || !MCE.cycle.displayVerdict) return null;
+    try {
+      return MCE.cycle.displayVerdict(c, w || cySeasonWeights(c));
+    } catch (e) {
+      return null;
+    }
+  }
+  /* 히스테리시스 없이 그 달 G·I 부호만으로 보는 '가장 가까운 계절' — 막대 색에 쓴다. */
+  function cyNearSeason(r) {
+    if (!r) return null;
+    if (!MCE.cycle || !MCE.cycle.nearestSeason) return r.season;
+    try {
+      return MCE.cycle.nearestSeason(r.g, r.i) || r.season;
+    } catch (e) {
+      return r.season;
+    }
+  }
+
   /* 20라운드 — 히어로 맨 앞의 4계절 비중 카드.
-     "여름 45%인데 왜 제목은 가을이지?"가 생기지 않게, 확정 국면과 구분되는 값임을 아래 설명줄이 잇는다. */
+     21라운드 — 바로 아래 '지금 국면' 제목이 이 카드의 1등 계절과 같은 계절을 부르고,
+     경계 구간이면 초/늦 접두어로 방향을 보인다(엔진 displayVerdict). */
   function cySeasonGrid(w) {
     if (!w) return '';
     var maxK = topSeason(w);
@@ -951,30 +998,24 @@
     );
   }
 
-  function cyStatusShort(c) {
-    if (!c) return '';
-    if (c.status === 'confirmed') return '확정';
-    if (c.status === 'weak') return '유보';
-    if (c.status === 'pending') return '유예';
-    if (c.status === 'hold') return '보류';
-    return '';
-  }
-
   /* D13 — 기존 '오늘의 판단'과 이 탭의 판정이 갈리는 이유를 1줄로 잇는다. */
   function cyBridge(us) {
     if (!model || !model.regime || !us || !us.current) return '';
     var todayWord = seasonWord(model.regime.label);
-    var cycWord = us.current.label;
+    var d = cyDisplay(us.current, cySeasonWeights(us.current));
+    var cycBase = d ? d.topLabel : us.current.label;
+    var cycWord = d ? d.icon + ' ' + d.label : us.current.label;
+    var edge = d && d.badge ? ' (' + d.badge + ')' : '';
     var score = model.regime.fitness ? Math.round(model.regime.fitness[model.regime.key]) : null;
-    if (todayWord === cycWord) {
+    if (todayWord === cycBase) {
       return (
-        '<p class="cy-notice-b"><b>두 화면은 같은 판정입니다</b> — 기존 ‘오늘의 판단’도 ' + esc(todayWord) + ', 이 탭도 ' + esc(cycWord) +
+        '<p class="cy-notice-b"><b>두 화면은 같은 판정입니다</b> — 기존 ‘오늘의 판단’도 ' + esc(todayWord) + ', 이 탭도 ' + esc(cycWord) + esc(edge) +
         '입니다(계산은 섞지 않은 별도 모델).</p>'
       );
     }
     return (
       '<p class="cy-notice-b"><b>두 화면의 판정이 왜 다른가</b> — 기존 ‘오늘의 판단’은 ' + esc(todayWord) + (score == null ? '' : ' ' + score + '점') +
-      '인데, 이 탭은 ' + esc(cycWord) + ' ' + esc(cyStatusShort(us.current)) +
+      '인데, 이 탭은 ' + esc(cycWord) + esc(edge) +
       '입니다. 기존 모델은 ISM 설문(서베이) 지표가 강세를 가리키고, 이 모델은 CFNAI·신규 실업수당 같은 실물 지표와 물가 재가속을 봅니다.</p>'
     );
   }
@@ -992,25 +1033,56 @@
     );
   }
 
-  /* 20라운드 — 최근 12개월 막대.
-     무엇을 보는 막대인지 라벨을 붙이고, 확정 전(유보·유예) 달은 0.72 로만 흐리게 보여 계절 색이 죽지 않게 한다. */
+  /* 21라운드 — 히어로 제목.
+     경계(신호 약함 + 1·2등 근접)면 '☀️ 늦여름'처럼 방향을 보이고, 확실한 구간이면 '☀️ 여름(Mid) · 확장'. */
+  function cyVerdict(c, d) {
+    var label = d ? d.label : c.label;
+    var icon = d ? d.icon : c.icon;
+    var en = d ? d.en : c.en;
+    var grade = d ? d.grade : c.grade;
+    var key = d ? d.season : c.season || c.label;
+    var pair = !!(d && d.mode === 'pair');
+    var main = esc((icon ? icon + ' ' : '') + label + (pair ? '' : '(' + en + ') · ' + grade));
+    var sub = '';
+    if (pair) {
+      sub =
+        '<span class="cy-edge">' + esc(d.badge) + '</span>' +
+        '<span class="cy-verdict-pcts">' +
+        esc(d.topLabel + ' ' + d.topPct.toFixed(1) + '% · ' + d.secondLabel + ' ' + d.secondPct.toFixed(1) + '%') +
+        '</span>';
+    }
+    return (
+      '<p class="cy-verdict"><span class="cy-verdict-tag">지금 국면</span> ' +
+      '<b style="color:' + seasonInk(key) + '">' + main + '</b></p>' +
+      (sub ? '<p class="cy-verdict-sub">' + sub + '</p>' : '')
+    );
+  }
+
+  /* 20라운드 — 최근 12개월 막대. 21라운드 — 색은 그 달 G·I로 본 '가장 가까운 계절'로 통일하고
+     색 범례(🟢 봄 · 🟡 여름 · 🟠 가을 · 🔵 겨울)를 바로 위에 붙인다. 확정 전(유보·유예) 달은 0.72 로만 흐리다. */
   function cyHistory(rows) {
     if (!rows || !rows.length) return '';
     var words = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
+    var dots = { spring: '🟢', summer: '🟡', autumn: '🟠', winter: '🔵' };
     var last = rows.slice(-12);
     var cells = last
       .map(function (r) {
         var faded = r.status === 'weak' || r.status === 'pending';
         var mark = r.status === 'weak' ? ' · 확정 유보' : r.status === 'pending' ? ' · 확정 전' : '';
+        var near = cyNearSeason(r);
         return (
-          '<span class="cy-hist-cell' + (faded ? ' faded' : '') + '" style="background:' + seasonFill(r.season) + '" title="' +
-          esc(r.m + ' ' + (words[r.season] || '중립') + mark) + '"></span>'
+          '<span class="cy-hist-cell' + (faded ? ' faded' : '') + '" data-season="' + esc(near || '') + '" style="background:' + seasonFill(near) + '" title="' +
+          esc(r.m + ' ' + (words[near] || '중립') + mark) + '"></span>'
         );
       })
       .join('');
+    var legend = SEASON_ORDER.map(function (k) {
+      return '<span>' + dots[k] + ' ' + words[k] + '</span>';
+    }).join('');
     return (
       '<div class="cy-hist" aria-label="최근 12개월 국면">' +
-      '<span class="cy-hist-label"><b>최근 12개월 흐름</b> · 색 = 그 달의 국면 · 흐린 달 = 확정 전</span>' +
+      '<span class="cy-hist-label"><b>최근 12개월 흐름</b> · 색 = 그 달의 국면(가장 가까운 계절) · 흐린 달 = 확정 전</span>' +
+      '<span class="cy-hist-legend" aria-label="계절 색 범례">' + legend + '</span>' +
       cells +
       '<em>' + esc(last[0].m.slice(2)) + ' → ' + esc(last[last.length - 1].m.slice(2)) + '</em></div>'
     );
@@ -1261,6 +1333,7 @@
     var tagTone = c.status === 'confirmed' ? 'ok' : 'warn';
     var wUs = cySeasonWeights(c);
     var wKr = kr && kr.current ? cySeasonWeights(kr.current) : null;
+    var dUs = cyDisplay(c, wUs);
     var statusLine = c.statusLabel;
     el.innerHTML =
       '<h2 class="cy-title">한·미 경기 사이클 <span>(15라운드 3축 모델)</span></h2>' +
@@ -1272,20 +1345,23 @@
       '<div class="card cy-hero">' +
       '<p class="cy-eyebrow">미국 기준 · ' + esc(c.asOf) + ' · 지금 위치가 어느 계절에 가까운가</p>' +
       cySeasonGrid(wUs) +
-      '<p class="cy-verdict"><span class="cy-verdict-tag">확정 국면</span> <b style="color:' + seasonInk(c.season || c.label) + '">' +
-        esc(c.icon + ' ' + c.label + '(' + c.en + ') · ' + c.grade) + '</b></p>' +
-      '<p class="cy-statusline"><span class="tag ' + tagTone + '">' + esc(statusLine) + '</span>' + (c.boundary ? ' <span class="cy-boundary">' + esc(c.boundary) + '</span>' : '') + '</p>' +
-      '<p class="cy-why-pcts">위 퍼센트는 <b>지금 경기·물가 위치에서 각 계절 중심까지의 거리</b>(합계 100%)이고, 확정 국면은 <b>2개월 연속 규칙</b>으로 따로 정합니다 — 가장 가까운 계절과 확정 국면이 달라도 정상입니다.</p>' +
-      cySeasonChips('한국(참고)', wKr) +
-      '<p class="cy-cause">' + esc(c.why) + '</p>' +
+      '<div class="cy-hero-left">' +
+      cyVerdict(c, dUs) +
+      '<p class="cy-statusline"><span class="tag ' + tagTone + '">' + esc(statusLine) + '</span>' +
+        (c.boundary && !(dUs && dUs.badge) ? ' <span class="cy-boundary">' + esc(c.boundary) + '</span>' : '') + '</p>' +
+      '<p class="cy-cause">' + esc((dUs && dUs.why) || c.why) + '</p>' +
       '<div class="cy-chips">' +
       '<span class="pill">경기 G ' + cySigned(c.g) + '</span>' +
       '<span class="pill">물가 I ' + cySigned(c.i) + '%p</span>' +
       '<span class="pill">금리 R ' + cySigned(c.r) + '</span>' +
       '<span class="pill ' + (c.nfci > 1 ? 'warn' : 'good') + '">NFCI ' + cySigned(c.nfci) + '</span>' +
       '</div>' +
+      '</div>' +
+      '<div class="cy-hero-right">' +
+      cySeasonChips('한국(참고)', wKr) +
       '<p class="cy-trigger"><b>다음 트리거</b> — ' + esc(c.trigger) + '</p>' +
       cyHistory(us.rows) +
+      '</div>' +
       '</div>' +
       '<div class="card cy-card cy-wheel-card">' +
       '<div class="cy-wheel-side">' +
@@ -2123,9 +2199,10 @@
         var unit = ind.unit ? ' <span style="color:#8b8f86">(' + esc(String(ind.unit)) + ')</span>' : '';
         return (
           '<div class="field"><label>' + esc(ind.label) + badge + unit + '</label>' +
-          '<div class="row2">' +
+          '<div class="row3">' +
           '<input type="number" step="0.01" data-m="' + esc(ind.id) + '" data-f="current" value="' + (o.current != null ? o.current : ind.current) + '" placeholder="현재" />' +
-          '<input type="number" step="0.01" data-m="' + esc(ind.id) + '" data-f="prior" value="' + (o.prior != null ? o.prior : ind.prior) + '" placeholder="직전" />' +
+          '<input type="number" step="0.01" data-m="' + esc(ind.id) + '" data-f="prior" value="' + (o.prior != null ? o.prior : ind.prior) + '" placeholder="전월" />' +
+          '<input type="number" step="0.01" data-m="' + esc(ind.id) + '" data-f="prior2" value="' + (o.prior2 != null ? o.prior2 : ind.prior2) + '" placeholder="2개월 전" />' +
           '</div>' +
           '<input style="margin-top:6px" type="date" data-m="' + esc(ind.id) + '" data-f="obsDate" value="' + esc(o.obsDate || ind.obsDate) + '" />' +
           '</div>'
@@ -2135,9 +2212,10 @@
     openModal(
       '<h3 id="modal-title">지표 값 수정</h3>' +
       '<p class="sub">값을 바꾸면 저장 즉시 국면·게이트·주문이 다시 계산됩니다. 관측일을 비우면 데이터 품질이 LOW로 잠깁니다.</p>' +
+      '<p class="sub"><b>현재·전월·2개월 전</b> 세 칸을 채우세요 — 스프레드시트와 같이 ‘현재 vs 전월’·‘전월 vs 2개월 전’ 두 비교로 방향을 봅니다.</p>' +
       (market === 'us'
         ? '<p class="sub">자동 ' + autoCount + '개는 FRED 에서 매일 다시 받아옵니다 — 여기서 고친 값은 이 기기에만 남고 다음 자동 수집 값과 다를 수 있습니다. ISM ' + manualCount + '종(수동)은 이 화면에서 직접 넣는 것이 정상 경로입니다.</p>'
-        : '<p class="sub">한국 ' + model.macro.indicators.length + '지표는 자동 수집 대상이 아니며, 모두 이 화면에서 직접 넣는 것이 정상 경로입니다. 통계청·한국은행·산업통상자원부 발표의 현재·직전 값과 관측일을 적어 주세요.</p>') +
+        : '<p class="sub">한국 ' + model.macro.indicators.length + '지표는 자동 수집 대상이 아니며, 모두 이 화면에서 직접 넣는 것이 정상 경로입니다. 통계청·한국은행·산업통상자원부 발표의 현재·전월·2개월 전 값과 관측일을 적어 주세요.</p>') +
       rows +
       '<div class="actions"><button class="btn ghost" data-x="close">취소</button><button class="btn primary" data-x="macro-save">저장하고 다시 계산</button></div>'
     );

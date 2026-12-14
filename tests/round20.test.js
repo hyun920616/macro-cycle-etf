@@ -31,8 +31,8 @@ test('20-④ 헤더에는 회전 버튼이 없다 — 기기를 돌리면 저절
   assert.ok(app.includes("window.addEventListener('orientationchange'"), '회전 이벤트에 다시 배치');
 });
 
-test('20-④ 배포 캐시는 v17', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v17';"));
+test('20-④ 배포 캐시는 v18', () => {
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v18';"));
 });
 
 /* ---------------- ① 사계절 색 ---------------- */
@@ -103,15 +103,15 @@ test('20-② 12개월 막대에 라벨이 붙고 확정 전 달은 0.72 로만 �
 
 /* ---------------- ③ 히어로 4계절 비중 ---------------- */
 
-test('20-③ 히어로는 확정 국면 제목 대신 4계절 비중을 먼저 보여 준다', () => {
+test('20-③ 히어로는 4계절 비중을 먼저, 그 아래 \'지금 국면\' 한 줄', () => {
   assert.ok(app.includes('function cySeasonGrid(w)'), '4계절 카드');
   assert.ok(app.includes('class="cy-seasons"') && app.includes('cy-season-pct'), '비중 카드/숫자');
   assert.ok(app.includes('가장 가까움'), '가장 큰 계절 강조');
   const hero = /'<div class="card cy-hero">' \+([\s\S]*?)'\<div class="card cy-card cy-wheel-card">'/.exec(app)[1];
-  assert.ok(hero.indexOf('cySeasonGrid(wUs)') < hero.indexOf('cy-verdict'), '비중이 확정 국면보다 먼저');
-  assert.ok(hero.includes('<span class="cy-verdict-tag">확정 국면</span>'), '확정 국면은 보조 한 줄');
-  assert.ok(hero.includes('2개월 연속 규칙'), '왜 제목과 퍼센트가 다른지 설명');
+  assert.ok(hero.indexOf('cySeasonGrid(wUs)') < hero.indexOf('cyVerdict(c, dUs)'), '비중이 국면 제목보다 먼저');
+  assert.ok(hero.includes('<span class="cy-verdict-tag">지금 국면</span>') || app.includes('<span class="cy-verdict-tag">지금 국면</span>'), '지금 국면은 보조 한 줄');
   assert.ok(hero.includes('cySeasonChips'), '한국(참고) 비중도 히어로에');
+  assert.ok(!hero.includes('달라도 정상'), '불일치 해명 문구 없음(21라운드 통일)');
   assert.ok(!app.includes('class="cy-verdict "'), '큰 제목으로 쓰던 옛 마크업 제거');
   assert.match(css, /\.cy-verdict\s*\{[^}]*font-size: 13px/s);
 });

@@ -8,6 +8,7 @@
 스크린샷은 screenshots/cycle-<viewport>-*.png 로 남긴다.
 """
 import json
+import math
 import os
 import pathlib
 import sys
@@ -28,6 +29,36 @@ US = CYCLE["us"]["current"]
 KR = (CYCLE.get("kr") or {}).get("current")
 
 VIEWPORTS = [("mobile-390", 390, 844), ("landscape-844", 844, 390), ("tablet-768", 768, 1024), ("pc-1280", 1280, 900)]
+
+# 21라운드 — 히어로 제목 기대값(엔진 displayVerdict 와 같은 규칙을 독립 계산해 화면과 맞춰 본다).
+SEASON_CENTERS = {"spring": (-0.5, 0.5), "summer": (0.5, 0.5), "autumn": (0.5, -0.5), "winter": (-0.5, -0.5)}
+SEASON_CLOCK = ["spring", "summer", "autumn", "winter"]
+SEASON_KO = {"spring": "봄", "summer": "여름", "autumn": "가을", "winter": "겨울"}
+SEASON_HEX = {"spring": "rgb(74, 157, 107)", "summer": "rgb(217, 155, 30)", "autumn": "rgb(200, 85, 46)", "winter": "rgb(59, 110, 156)"}
+
+
+def season_weights(c):
+    x = max(-1.0, min(1.0, (c.get("i") or 0) / 0.6))
+    y = max(-1.0, min(1.0, (c.get("g") or 0) / 0.6))
+    raw = {k: math.exp(-(((x - cx) ** 2 + (y - cy) ** 2) / (2 * 0.8 * 0.8))) for k, (cx, cy) in SEASON_CENTERS.items()}
+    total = sum(raw.values())
+    return {k: round(v / total * 100, 1) for k, v in raw.items()}
+
+
+def expected_title(c):
+    w = season_weights(c)
+    order = sorted(w, key=lambda k: -w[k])
+    top, second = order[0], order[1]
+    gap = round(w[top] - w[second], 1)
+    weak = abs(c.get("g") or 0) < 0.15 or abs(c.get("i") or 0) < 0.3
+    i = SEASON_CLOCK.index(top)
+    nxt, prev = SEASON_CLOCK[(i + 1) % 4], SEASON_CLOCK[(i - 1) % 4]
+    pair = weak and gap < 15 and second in (nxt, prev)
+    label = (("늦" if second == nxt else "초") + SEASON_KO[top]) if pair else SEASON_KO[top]
+    return {"top": top, "second": second, "label": label, "pair": pair, "weights": w, "topKo": SEASON_KO[top], "secondKo": SEASON_KO[second]}
+
+
+TITLE = expected_title(US)
 
 
 def measure(page):
@@ -94,7 +125,11 @@ def main():
 
             check(f"{name}: 화면 제목", "한·미 경기 사이클" in title and "15라운드" in title, title)
             check(f"{name}: 독립 고지", all(k in notice for k in ["오늘의 판단", "별개", "15라운드", "피델리티", "섞지 않았"]), notice.replace("\n", " "))
-            check(f"{name}: 판정 배지", US["label"] in verdict and US["en"] in verdict, verdict)
+            check(
+                f"{name}: 지금 국면 제목 = 1등 비중 계절",
+                "지금 국면" in verdict and TITLE["label"] in verdict,
+                f"기대={TITLE['label']} / 화면={verdict}",
+            )
             check(f"{name}: 상태·경계 표시", US["statusLabel"] in status, status)
             check(f"{name}: 4단계 SVG", page.eval_on_selector_all("#cycle .cy-svg path", "e => e.length") >= 4, "")
             svg_html = page.inner_html("#cycle .cy-svg")
@@ -113,14 +148,35 @@ def main():
             check(f"{name}: 20R 4계절 비중 카드", len(seasons) == 4 and all("%" in s for s in seasons), seasons)
             pcts = page.eval_on_selector_all("#cycle .cy-seasons .cy-season-pct", "els => els.map(e => parseFloat(e.textContent))")
             check(f"{name}: 20R 비중 합계 100%", len(pcts) == 4 and abs(sum(pcts) - 100) <= 0.4, pcts)
-            first_card = page.evaluate("() => { const h = document.querySelector('#cycle .cy-hero'); return h ? h.innerText.indexOf('확정 국면') : -1; }")
+            first_card = page.evaluate("() => { const h = document.querySelector('#cycle .cy-hero'); return h ? h.innerText.indexOf('지금 국면') : -1; }")
             grid_before = page.evaluate(
                 "() => { const h = document.querySelector('#cycle .cy-hero'); if (!h) return false;"
                 " const g = h.querySelector('.cy-seasons'); const v = h.querySelector('.cy-verdict');"
                 " return !!(g && v && (g.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING)); }"
             )
-            check(f"{name}: 20R 비중이 확정 국면보다 먼저", grid_before and first_card > 0, f"idx={first_card}")
-            check(f"{name}: 20R 확정 국면 보조 줄", "확정 국면" in verdict and "2개월 연속 규칙" in body, verdict[:120])
+            check(f"{name}: 20R 비중이 지금 국면보다 먼저", grid_before and first_card > 0, f"idx={first_card}")
+            check(f"{name}: 21R 불일치 해명 문구 없음", "달라도 정상" not in body and "확정 국면" not in verdict, verdict[:120])
+            if TITLE["pair"]:
+                badge = f"{TITLE['topKo']}↔{TITLE['secondKo']} 경계 · 신호 약함" if TITLE["second"] == SEASON_CLOCK[(SEASON_CLOCK.index(TITLE["top"]) + 1) % 4] else f"{TITLE['secondKo']}↔{TITLE['topKo']} 경계 · 신호 약함"
+                check(f"{name}: 21R 경계 배지", badge in body, badge)
+            else:
+                check(f"{name}: 21R 확실한 구간은 계절명만", not any(p in verdict for p in ("초" + TITLE["topKo"], "늦" + TITLE["topKo"])), verdict[:120])
+            legend = page.eval_on_selector_all("#cycle .cy-hist-legend span", "els => els.map(e => e.innerText.trim())")
+            check(f"{name}: 21R 12개월 색 범례 4개", len(legend) == 4 and all(any(e in item for item in legend) for e in ("🟢", "🟡", "🟠", "🔵")), legend)
+            last_color = page.evaluate(
+                "() => { const c = document.querySelectorAll('#cycle .cy-hist-cell'); if (!c.length) return null; return getComputedStyle(c[c.length - 1]).backgroundColor; }"
+            )
+            check(f"{name}: 21R 최신 막대 색 = 1등 비중 계절", last_color == SEASON_HEX[TITLE["top"]], f"{last_color} != {SEASON_HEX[TITLE['top']]}")
+            hero_cols = page.evaluate(
+                "() => { const l = document.querySelector('#cycle .cy-hero-left'), r = document.querySelector('#cycle .cy-hero-right');"
+                " if (!l || !r) return null; const a = l.getBoundingClientRect(), b = r.getBoundingClientRect();"
+                " return { sideBySide: a.right <= b.left + 1, gap: Math.round(b.left - a.right), leftH: Math.round(a.height), rightH: Math.round(b.height) }; }"
+            )
+            if w >= 768:
+                check(f"{name}: 21R 히어로 좌·우 독립 컬럼", bool(hero_cols) and hero_cols["sideBySide"] and hero_cols["gap"] >= 8, hero_cols)
+                check(f"{name}: 21R 히어로 컬럼 겹침 없음", bool(hero_cols) and hero_cols["gap"] >= 8, hero_cols)
+            else:
+                check(f"{name}: 모바일 히어로 1열", hero_cols is None or not hero_cols["sideBySide"], hero_cols)
             kr_chips = page.eval_on_selector_all(
                 "#cycle .cy-season-kr .cy-season-kr-chip",
                 "els => els.map(e => e.innerText.replace(/\\s+/g, ' ').trim())",
@@ -145,8 +201,8 @@ def main():
             check(f"{name}: 20R 4단계 카드 설명 유지", "피델리티 4단계 사이클" in body and "시계방향" in body, "")
 
             # 16라운드 D2·D3·D7·D8·D9·D12·D13·D14 — 문구와 산식이 어긋나지 않는지 화면에서 확인
-            if "경기 G 중립" in US.get("why", ""):
-                check(f"{name}: D2 경기 중립 이유 문장", "경기 G 중립(±0.15 안)" in body, US.get("why", ""))
+            if abs(US.get("g") or 0) < 0.15:
+                check(f"{name}: D2 경기 중립 표기", "경기 중립" in body, US.get("g"))
             check(f"{name}: D7 빈티지 미재현 고지", "빈티지" in body and "재현하지 않았" in body, "")
             check(f"{name}: D8 기준월 개별 표기", all(k in body for k in ["기준월", "DFII5", "NFCI", "10Y−3M"]), "")
             check(f"{name}: D9 NFCI 참고 규칙 범위", "자동으로 적용하지 않습니다" in body, "")

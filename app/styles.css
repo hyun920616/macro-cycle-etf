@@ -807,12 +807,14 @@ details.opt summary { font-size: 12.5px; }
 .cy-season-track i { display: block; height: 100%; border-radius: 3px; }
 .cy-season-top { position: absolute; top: 8px; right: 9px; font-size: 9.5px; font-weight: 700; color: var(--ink-3); }
 
-/* 확정 국면은 큰 제목이 아니라 '보조 한 줄' — 비중과 다른 규칙으로 정해진다는 점을 바로 아래 설명이 잇는다 */
-.cy-verdict { margin: 2px 0 6px; font-size: 13px; font-weight: 650; line-height: 1.4; color: var(--ink-2); letter-spacing: -0.01em; }
-.cy-verdict b { font-size: 15px; font-weight: 780; }
+/* 21라운드 — '지금 국면'은 비중 1등 계절을 부르고, 경계면 늦여름·초가을처럼 방향을 보인다.
+   경계 배지(여름↔가을 경계 · 신호 약함)가 왜 '늦'인지 바로 읽히게 받쳐 준다. */
+.cy-verdict { margin: 2px 0 4px; font-size: 13px; font-weight: 650; line-height: 1.4; color: var(--ink-2); letter-spacing: -0.01em; }
+.cy-verdict b { font-size: 17px; font-weight: 780; }
 .cy-verdict-tag { font-size: 10.5px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.04em; margin-right: 2px; }
-.cy-why-pcts { margin: 0 0 10px; font-size: 12px; line-height: 1.6; color: var(--ink-3); background: var(--surface-2); border-radius: var(--radius-sm); padding: 9px 11px; }
-.cy-why-pcts b { color: var(--ink-2); }
+.cy-verdict-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 8px; }
+.cy-edge { font-size: 11px; font-weight: 700; color: #8a452d; background: var(--warn-soft); border-radius: 999px; padding: 2px 8px; }
+.cy-verdict-pcts { font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 /* 한국(참고) 4계절 비중 — 예전 '계절별 비중' 표를 히어로 안 보조 줄로 옮긴 것 */
 .cy-season-kr { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0 0 12px; }
@@ -832,10 +834,12 @@ details.opt summary { font-size: 12.5px; }
 .cy-trigger { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px 12px; }
 .cy-trigger b { color: var(--ink); }
 
-/* 최근 12개월 막대(20라운드) — 라벨을 한 줄 위에 두어 무엇을 보는 막대인지 바로 읽히게 한다 */
+/* 최근 12개월 막대(20라운드) — 라벨을 한 줄 위에 두어 무엇을 보는 막대인지 바로 읽히게 한다.
+   21라운드 — 바로 위 라벨 줄 아래 계절 색 범례(🟢 봄 · 🟡 여름 · 🟠 가을 · 🔵 겨울)를 붙인다. */
 .cy-hist { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 12px; }
 .cy-hist-label { flex: 0 0 100%; font-size: 10.5px; line-height: 1.4; color: var(--ink-3); margin-bottom: 1px; }
 .cy-hist-label b { color: var(--ink-2); font-weight: 700; }
+.cy-hist-legend { flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: 4px 9px; margin: 1px 0 3px; font-size: 10.5px; color: var(--ink-3); }
 .cy-hist-cell { flex: 1; height: 8px; border-radius: 2px; min-width: 0; }
 .cy-hist-cell.faded { opacity: 0.72; }
 .cy-hist em { font-style: normal; font-size: 10.5px; color: var(--ink-3); margin-left: 4px; white-space: nowrap; }
@@ -891,6 +895,12 @@ details.opt summary { font-size: 12.5px; }
   .cy-seasons { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   .cy-season-pct { font-size: 23px; }
   .cy-svg { max-width: 380px; }
+  /* 21라운드 — 히어로는 좌·우 독립 세로 컬럼. 예전 grid-row 공유로 생기던 세로 간격 어긋잠을 막는다. */
+  .cy-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); column-gap: 22px; align-items: start; }
+  .cy-hero > .cy-eyebrow, .cy-hero > .cy-seasons { grid-column: 1 / -1; }
+  .cy-hero > .cy-seasons { margin-bottom: 14px; }
+  .cy-hero-left, .cy-hero-right { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .cy-hero-left > *, .cy-hero-right > * { margin-top: 0; margin-bottom: 0; }
 }
 @media (min-width: 1180px) {
   .cy-cols { gap: 20px; }
@@ -1038,18 +1048,8 @@ details.opt summary { font-size: 12.5px; }
   .cy-wheel-card .cy-wheel-side > .hint { margin: 0 0 10px; }
   .cy-wheel-card .cy-svg { grid-column: 2; max-width: 380px; justify-self: center; }
   .cy-wheel-card .cy-legend { justify-content: flex-start; margin-top: 4px; }
-  /* 히어로도 두 칸으로 — 큰 판정은 왼쪽, 트리거·최근 12개월은 오른쪽 */
-  .cy-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); column-gap: 34px; align-items: start; }
-  .cy-hero > .cy-eyebrow { grid-column: 1 / -1; grid-row: 1; }
-  .cy-hero > .cy-seasons { grid-column: 1 / -1; grid-row: 2; margin-bottom: 14px; }
-  .cy-hero > .cy-verdict { grid-column: 1; grid-row: 3; }
-  .cy-hero > .cy-statusline { grid-column: 1; grid-row: 4; }
-  .cy-hero > .cy-cause { grid-column: 1; grid-row: 5; }
-  .cy-hero > .cy-chips { grid-column: 1; grid-row: 6; margin-bottom: 0; }
-  .cy-hero > .cy-why-pcts { grid-column: 2; grid-row: 3; margin-top: 0; }
-  .cy-hero > .cy-season-kr { grid-column: 2; grid-row: 4; }
-  .cy-hero > .cy-trigger { grid-column: 2; grid-row: 5; margin: 0; }
-  .cy-hero > .cy-hist { grid-column: 2; grid-row: 6; align-self: end; margin-top: 10px; }
+  /* 히어로 좌·우 컬럼 간격을 넓은 화면에서만 조금 더 준다(구조는 768 이상 공통). */
+  .cy-hero { column-gap: 34px; }
   /* 지표 표가 화면 폭만큼 늘어나 행이 끊겨 보이지 않게 폭을 묶는다 */
   .sec-data .tbl { max-width: 780px; }
 }
@@ -1143,3 +1143,13 @@ details.opt summary { font-size: 12.5px; }
 
 /* 표가 카드보다 넓을 때는 카드 안에서만 가로로 넘긴다(페이지 가로 스크롤 0 유지) */
 .tbl-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* 21라운드 — 지표 표에 전월·2개월 전을 더해 5열이 됐다. 좁은 폰에서는 칸을 찌그러뜨리는 대신
+   카드 안 가로 스크롤로 보여 준다(페이지 자체는 가로 스크롤 0). */
+.tbl-scroll-note { display: none; }
+@media (max-width: 767px) {
+  .sec-data .tbl { min-width: 540px; }
+  .tbl-scroll-note { display: block; margin-top: 6px; }
+  .field .row3 { gap: 4px; }
+  .field .row3 input { padding-left: 6px; padding-right: 6px; }
+}

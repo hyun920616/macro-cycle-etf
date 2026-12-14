@@ -2672,6 +2672,77 @@ function seasonWeights(summary, { sigma = 0.8 } = {}) {
   return { spring: pct.spring, summer: pct.summer, autumn: pct.autumn, winter: pct.winter };
 }
 
+/* ---------------- 화면 표시용 국면(2번 탭 히어로) ----------------
+ * 판정(2개월 연속 확정 국면)과 화면 제목은 서로 다른 물음에 답한다.
+ *  - 판정: "지금 국면을 확정할 수 있나" — 축별 히스테리시스 + 2개월 연속 규칙.
+ *  - 제목: "지금 경기·물가 위치가 어느 계절 어디쯤인가" — 4계절 비중 1등 + 경계면 초/늦 접두어.
+ * 기존 '오늘의 판단'·'간이 전략 시뮬레이션'의 판정·실전 비중에는 쓰지 않는다. */
+
+/** 사계절 시계방향 순서 — 봄 → 여름 → 가을 → 겨울 → 봄. */
+const SEASON_CYCLE = ['spring', 'summer', 'autumn', 'winter'];
+
+/** G·I 부호만 보는 '가장 가까운 계절'(축별 히스테리시스 없음) — 최근 12개월 막대 색에 쓴다. */
+function nearestSeason(g, i) {
+  if (g == null || i == null) return null;
+  const p = CYCLE_PARAMS;
+  if (g > 0) return i > p.inflationThreshold ? 'summer' : 'spring';
+  return i > p.inflationThreshold ? 'autumn' : 'winter';
+}
+
+/**
+ * 히어로 제목 — 4계절 비중 1등 계절을 부르되, 경계 구간이면 초/늦 접두어로 방향을 보인다.
+ *  경계 = (|G| < 0.15 또는 |I| < 0.3 같은 약한 신호) 이고 1·2등 격차 < 15%p.
+ *   2등이 시계방향 '다음' 계절 → 늦여름(다음 계절로 넘어가는 중)
+ *   2등이 시계방향 '이전' 계절 → 초가을(앞 계절에서 막 넘어옴)
+ *  경계가 아니면 접두어 없이 계절 이름만 쓴다.
+ */
+function displayVerdict(summary, weights) {
+  if (!summary || summary.g == null || summary.i == null) return null;
+  const p = CYCLE_PARAMS;
+  const w = weights || seasonWeights(summary);
+  if (!w) return null;
+  const order = SEASON_CYCLE;
+  const topKey = order.reduce((a, b) => ((w[b] || 0) > (w[a] || 0) ? b : a), order[0]);
+  const rest = order.filter((k) => k !== topKey);
+  const secondKey = rest.reduce((a, b) => ((w[b] || 0) > (w[a] || 0) ? b : a), rest[0]);
+  const topPct = Math.round((w[topKey] || 0) * 10) / 10;
+  const secondPct = Math.round((w[secondKey] || 0) * 10) / 10;
+  const gap = Math.round((topPct - secondPct) * 10) / 10;
+  const weak = Math.abs(summary.g) < p.growthThreshold || Math.abs(summary.i) < p.inflationThreshold;
+  const iTop = order.indexOf(topKey);
+  const isNext = secondKey === order[(iTop + 1) % order.length];
+  const isPrev = secondKey === order[(iTop + order.length - 1) % order.length];
+  const pair = weak && gap < 15 && (isNext || isPrev);
+  const top = SEASONS[topKey];
+  const second = SEASONS[secondKey];
+  const label = pair ? `${isNext ? '늦' : '초'}${top.ko}` : top.ko;
+  const gWord =
+    summary.g >= p.growthThreshold ? '경기 확장' : summary.g <= -p.growthThreshold ? '경기 수축' : '경기 중립';
+  const iWord =
+    summary.i > p.inflationThreshold ? '물가 재가속' : summary.i < -p.inflationThreshold ? '물가 둔화' : '물가 안정';
+  const rWord =
+    summary.r == null ? null : summary.r >= p.rateTightZ ? '실질금리 긴축' : summary.r <= -p.rateTightZ ? '실질금리 완화' : null;
+  return {
+    mode: pair ? 'pair' : 'single',
+    season: topKey,
+    label,
+    icon: top.icon,
+    en: top.en,
+    grade: top.grade,
+    topLabel: top.ko,
+    topPct,
+    second: secondKey,
+    secondLabel: second.ko,
+    secondIcon: second.icon,
+    secondPct,
+    gap,
+    weak,
+    edge: pair ? (isNext ? 'late' : 'early') : null,
+    badge: pair ? `${isNext ? `${top.ko}↔${second.ko}` : `${second.ko}↔${top.ko}`} 경계 · 신호 약함` : null,
+    why: [gWord, iWord, rWord].filter(Boolean).join(' + '),
+  };
+}
+
 /** 가을/겨울 방어자산 — 15라운드 전원 합의 표(비중 %). */
 const DEFENSIVE_GUIDE = {
   autumn: {
@@ -2705,7 +2776,7 @@ function rebalanceBand(targetPct) {
   return Math.min(p.bandMaxPp, Math.max(p.bandMinPp, raw));
 }
 
-return { CYCLE_PARAMS, SEASONS, clip, mean, std, rollingZ, monthAdd, alignSeries, backValue, annualized, piSaar, quadrantSeason, classifySides, nextTrigger, confirmSeasons, buildUsRows, buildKrRows, summarize, phasePoint, SEASON_CENTERS, seasonWeights, DEFENSIVE_GUIDE, rebalanceBand };
+return { CYCLE_PARAMS, SEASONS, clip, mean, std, rollingZ, monthAdd, alignSeries, backValue, annualized, piSaar, quadrantSeason, classifySides, nextTrigger, confirmSeasons, buildUsRows, buildKrRows, summarize, phasePoint, SEASON_CENTERS, seasonWeights, SEASON_CYCLE, nearestSeason, displayVerdict, DEFENSIVE_GUIDE, rebalanceBand };
 })();
 
 /* ---- filters.js ---- */
