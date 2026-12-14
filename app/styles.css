@@ -1148,7 +1148,13 @@ details.opt summary { font-size: 12.5px; }
    카드 안 가로 스크롤로 보여 준다(페이지 자체는 가로 스크롤 0). */
 .tbl-scroll-note { display: none; }
 @media (max-width: 767px) {
-  .sec-data .tbl { min-width: 540px; }
+  .sec-data .tbl { min-width: 500px; table-layout: fixed; }
+  .sec-data .tbl th:first-child, .sec-data .tbl td:first-child { width: 44%; }
+  .sec-data .tbl th:nth-child(2), .sec-data .tbl td:nth-child(2) { width: 18%; }
+  .sec-data .tbl th:nth-child(3), .sec-data .tbl td:nth-child(3),
+  .sec-data .tbl th:nth-child(4), .sec-data .tbl td:nth-child(4) { width: 12%; }
+  .sec-data .tbl th:last-child, .sec-data .tbl td:last-child { width: 14%; }
+  .sec-data .tbl th, .sec-data .tbl td { word-break: keep-all; }
   .tbl-scroll-note { display: block; margin-top: 6px; }
   .field .row3 { gap: 4px; }
   .field .row3 input { padding-left: 6px; padding-right: 6px; }

@@ -6,8 +6,9 @@
    18라운드: 데이터 번들(*-data.js·fixtures.js)은 '네트워크 우선'으로 받는다.
    자동 수집(7지표·C6 신호·환율)이 매일 갱신되는데, 캐시 우선이면 앱을 다시 설치하기 전까지
    예전 데이터가 계속 보이기 때문. 오프라인이면 캐시로 떨어진다. */
-/* 21R 같은 날 핫픽스(D11 참고 표 tbl-wrap)도 v18 캐시에 실리도록 이 파일 내용을 바꿔 재설치를 유도한다 —
-   서비스워커는 sw.js 바이트가 바뀔 때만 새로 설치하고, install 의 addAll 이 캐시 항목을 다시 받아 온다. */
+/* 21R 같은 날 핫픽스(D11 참고 표 tbl-wrap · 지표 5열 표의 모바일 배치)도 v18 캐시에 실리도록
+   이 파일 내용을 바꿔 재설치를 유도한다 — 서비스워커는 sw.js 바이트가 바뀔 때만 새로 설치하고,
+   install 의 addAll 이 캐시 항목을 다시 받아 온다. */
 const CACHE = 'macro-cycle-v18';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
