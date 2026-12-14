@@ -148,7 +148,11 @@ test('21-⑤ 768px 이상 히어로는 좌·우 독립 세로 컬럼(grid-row �
   assert.ok(block, '좌·우 컬럼은 각자 flex column 스택');
   assert.ok(!/\.cy-hero > \.cy-verdict \{[^}]*grid-row/.test(css), '예전 grid-row 겹침 규칙 제거');
   assert.ok(!/\.cy-hero > \.cy-hist \{[^}]*grid-row/.test(css), '예전 grid-row 겹침 규칙 제거');
-  assert.ok(css.includes('.cy-hero > .cy-eyebrow, .cy-hero > .cy-seasons { grid-column: 1 / -1; }'));
+  /* 24라운드 — 4계절 % 아래 '거리 지표' 캡션(.cy-note-mini)도 전체 폭 행으로 둔다(좌·우 컬럼 밀림 방지). */
+  assert.ok(
+    css.includes('.cy-hero > .cy-eyebrow, .cy-hero > .cy-seasons, .cy-hero > .cy-note-mini { grid-column: 1 / -1; }'),
+    '눈썹·4계절·캡션은 전체 폭',
+  );
 });
 
 test('21-⑤ 배포 캐시는 v21(24R에서 올림)', () => {
