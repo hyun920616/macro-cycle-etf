@@ -1507,7 +1507,7 @@
     var rows = levels.map(function (lv) {
       var okN = lv.ok(cagr, mdd);
       var okO = other ? lv.ok(other.cagr, other.mdd) : null;
-      var verdict = okN && (okO === null || okO) ? '통과' : '미달';
+      var verdict = nativeCur + ' ' + (okN ? '통과' : '미달') + (other ? ' · ' + other.currency + ' ' + (okO ? '통과' : '미달') : '');
       return (
         '<tr><td>' + esc(lv.label) + '<br /><span class="dim">' + esc(lv.cond) + '</span></td>' +
         '<td>' + line(nativeCur, cagr, mdd, okN) + (other ? line(other.currency, other.cagr, other.mdd, okO) : '<span class="gate-line">반대통화 환율 없음</span>') + '</td>' +
