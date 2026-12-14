@@ -1,9 +1,15 @@
 /* macro-cycle-pwa / app/sw.js
    정적 자산만 캐시하는 최소 서비스워커. 네트워크·서버 통신은 하지 않는다.
    앱 파일(app.js·styles.css 등)을 고쳐 배포할 때는 CACHE 이름의 버전을 올린다(v3 → v4).
-   그래야 이미 설치된 폰에서도 예전 캐시가 아니라 새 화면이 뜬다. */
-const CACHE = 'macro-cycle-v14';
+   그래야 이미 설치된 폰에서도 예전 캐시가 아니라 새 화면이 뜬다.
+
+   18라운드: 데이터 번들(*-data.js·fixtures.js)은 '네트워크 우선'으로 받는다.
+   자동 수집(7지표·C6 신호·환율)이 매일 갱신되는데, 캐시 우선이면 앱을 다시 설치하기 전까지
+   예전 데이터가 계속 보이기 때문. 오프라인이면 캐시로 떨어진다. */
+const CACHE = 'macro-cycle-v15';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest'];
+/* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
+const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -18,8 +24,25 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+function isDataRequest(url) {
+  const path = new URL(url).pathname;
+  return DATA_ASSETS.some((a) => path.endsWith(a.slice(1)));
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (isDataRequest(event.request.url)) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(event.request, copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match(event.request).then((hit) => hit || caches.match('./index.html'))),
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then(
       (hit) =>

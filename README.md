@@ -147,7 +147,7 @@ python3 tools/responsive_check.py  # 390/768/1280 가로스크롤·2단 배치 �
   워크플로가 이미 `data/backtest.json`·`app/backtest-data.js` 를 커밋하므로 별도 파일·워크플로 수정 없이 매일 갱신됩니다. 검증에 실패하면 이전 블록을 유지합니다.
 - `tools/build_cycle.mjs` 가 ECOS `817Y002`(국고3년 일별→월평균)를 받아 **`data/cycle.json.kr.reference`**(D11)를 만듭니다. 키가 없어도 `tools/.cache/cycle/` 캐시로 재생성됩니다.
 - 화면(앱)은 `engine/filters.js`(C6·C7·C8 상한·상태기계)를 `config.targetsTransform` 훅으로만 씁니다. 훅이 없으면 예전과 완전히 같은 계산입니다. **혼합 벤치마크·지수는 상한을 걸지 않습니다**(비교 왜곡 방지).
-- `app/sw.js` 캐시 버전 **v14**.
+- `app/sw.js` 캐시 버전 **v15**(데이터 번들은 네트워크 우선).
 
 ### 18라운드 실측 재현 (이 앱 데이터로 확인)
 

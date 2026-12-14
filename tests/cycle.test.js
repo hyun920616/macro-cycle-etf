@@ -460,7 +460,7 @@ test('cycle: 앱 파일이 새 카테고리를 싣고 있다', () => {
   assert.ok(html.includes('id="cycle"'), '섹션');
   const sw = fs.readFileSync(path.join(ROOT, 'app/sw.js'), 'utf8');
   assert.match(sw, /macro-cycle-v\d+/, '캐시 버전 표기');
-  assert.ok(!/macro-cycle-v(?:[1-9]|1[0-3])'/.test(sw), '캐시 버전이 이전 배포에 머물러 있지 않다(18라운드에서 v14 로 올림)');
+  assert.ok(!/macro-cycle-v(?:[1-9]|1[0-4])'/.test(sw), '캐시 버전이 이전 배포에 머물러 있지 않다(18라운드에서 v15 로 올림)');
   assert.ok(sw.includes('./cycle-data.js'), '캐시 목록에 사이클 데이터');
   const app = fs.readFileSync(path.join(ROOT, 'app/app.js'), 'utf8');
   assert.ok(app.includes('function renderCycle'));

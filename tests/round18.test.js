@@ -269,6 +269,7 @@ test('18-⑥ D11: 한국 선행지수 3개월 모멘텀·국고3Y 스프레드�
   assert.ok(ref.lead.mom3 != null, '3개월 모멘텀');
   assert.ok(ref.spread.spreadPp != null, '국고3Y−기준금리');
   assert.ok(ref.rows.length >= 6, '최근 6개월 표');
+  assert.ok(ref.rows.some((r) => r.m === '2026-11' && r.spread != null), '2026-11 스프레드(기준금리 3.25 인상 반영)도 실린다');
   assert.ok(ref.scope.includes('그대로 두었습니다'), '판정식 불변 표기');
   assert.ok(app.includes('참고 · 판정 미반영'));
   assert.ok(app.includes('function cyRefCard'));
@@ -317,10 +318,14 @@ test('18-실측: C6 월말 신호가 계좌 기간만큼 있다', () => {
 
 /* ---------------- 배포·캐시 ---------------- */
 
-test('18-배포: 캐시 버전 v14 · 번들에 filters 가 실린다', () => {
+test('18-배포: 캐시 버전 v15 · 데이터 번들은 네트워크 우선 · 번들에 filters 가 실린다', () => {
   const sw = read('app/sw.js');
-  assert.ok(sw.includes('macro-cycle-v14'));
-  assert.ok(!sw.includes('macro-cycle-v13'), '이전 배포의 캐시가 남지 않게 v14 로 올렸다');
+  assert.ok(sw.includes('macro-cycle-v15'));
+  assert.ok(!sw.includes('macro-cycle-v14'), '이전 배포의 캐시가 남지 않게 v15 로 올렸다');
+  /* 자동 수집 데이터가 설치된 앱에도 닿도록 데이터 번들은 네트워크 우선 */
+  assert.ok(sw.includes('DATA_ASSETS') && sw.includes('./backtest-data.js'));
+  assert.ok(/if \(isDataRequest\(event\.request\.url\)\)/.test(sw), '데이터 요청 분기');
+  assert.ok(sw.includes('fetch(event.request)\n        .then((res) =>'), '데이터는 네트워크 먼저');
   const bundle = read('app/engine.bundle.js');
   assert.ok(bundle.includes('makeFilterTransform'), '엔진 번들에 filters');
   assert.ok(bundle.includes('filters,'), 'MCE.filters 노출');
