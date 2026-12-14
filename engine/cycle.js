@@ -46,11 +46,14 @@ export const CYCLE_PARAMS = {
   bandMaxPp: 5,
 };
 
+/* 20라운드 — 사계절 색을 한눈에 구분되는 팔레트로 통일한다(봄=새싹 그린 · 여름=선샤인 골드 ·
+   가을=테라코타 · 겨울=딥 아이스 블루). 화면 글자용(조금 진한 톤)은 app/app.js SEASON_HEX.ink 가 맡고,
+   여기 color 는 원호·막대 같은 색면에 쓰는 값이다. 두 표는 tests/seasons.test.js 가 맞춰 본다. */
 export const SEASONS = {
-  spring: { ko: '봄', en: 'Early', grade: '회복', icon: '🌱', color: '#4f8f63', phase: 'Early (회복)' },
-  summer: { ko: '여름', en: 'Mid', grade: '확장', icon: '☀️', color: '#c08a2e', phase: 'Mid (확장)' },
-  autumn: { ko: '가을', en: 'Late', grade: '둔화', icon: '🍂', color: '#a8563b', phase: 'Late (둔화)' },
-  winter: { ko: '겨울', en: 'Recession', grade: '침체', icon: '❄️', color: '#3c5a7a', phase: 'Recession (침체)' },
+  spring: { ko: '봄', en: 'Early', grade: '회복', icon: '🌱', color: '#4a9d6b', phase: 'Early (회복)' },
+  summer: { ko: '여름', en: 'Mid', grade: '확장', icon: '☀️', color: '#d99b1e', phase: 'Mid (확장)' },
+  autumn: { ko: '가을', en: 'Late', grade: '둔화', icon: '🍂', color: '#c8552e', phase: 'Late (둔화)' },
+  winter: { ko: '겨울', en: 'Recession', grade: '침체', icon: '❄️', color: '#3b6e9c', phase: 'Recession (침체)' },
 };
 
 /* ---------------- 작은 도구 ---------------- */

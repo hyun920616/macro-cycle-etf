@@ -239,6 +239,32 @@
     var m = /^(겨울|봄|여름|가을)/.exec(label || '');
     return m ? m[1] : label;
   }
+
+  /* 20라운드 — 사계절 색 한 벌. 봄=새싹 그린 · 여름=선샤인 골드 · 가을=테라코타 · 겨울=딥 아이스 블루.
+     fill 은 4분면 원호·12개월 막대처럼 색면, ink 는 흰 배경 글자(대비 3:1 이상)에 쓴다.
+     fill 은 엔진(engine/cycle.js SEASONS.color)과 같은 값을 쓴다 — tests/round20.test.js 가 둘을 맞춰 본다.
+     1번 오늘의 판단·2번 경기 사이클·3번 시뮬레이션이 모두 이 표 하나를 본다. */
+  var SEASON_HEX = {
+    spring: { fill: '#4a9d6b', ink: '#3f7a55', ko: '봄', en: 'Early' },
+    summer: { fill: '#d99b1e', ink: '#b87f12', ko: '여름', en: 'Mid' },
+    autumn: { fill: '#c8552e', ink: '#b54a26', ko: '가을', en: 'Late' },
+    winter: { fill: '#3b6e9c', ink: '#3b6e9c', ko: '겨울', en: 'Recession' },
+  };
+  var SEASON_BY_KO = { '봄': 'spring', '여름': 'summer', '가을': 'autumn', '겨울': 'winter' };
+  function seasonKey(word) {
+    if (!word) return null;
+    if (SEASON_HEX[word]) return word;
+    var m = /^(겨울|봄|여름|가을)/.exec(String(word).trim());
+    return m ? SEASON_BY_KO[m[1]] : null;
+  }
+  function seasonFill(word) {
+    var k = seasonKey(word);
+    return k ? SEASON_HEX[k].fill : '#c9cbc4';
+  }
+  function seasonInk(word) {
+    var k = seasonKey(word);
+    return k ? SEASON_HEX[k].ink : '#2f6d4f';
+  }
   /* 19라운드 P0-1 — 지표 안내는 계좌 시장에 맞춰 쓴다(한국 계좌에 FRED·ISM 문구 금지). */
   function dataTip() {
     var market = (model && model.macro && model.macro.market) || 'us';
@@ -376,7 +402,7 @@
       '</div>' +
       '<div class="summary-line">' + summary + '</div>' +
       '<div class="regime regime-row">' +
-      '<span class="season">' + esc(seasonWord(m.regime.label)) + '</span>' +
+      '<span class="season" style="color:' + seasonInk(m.regime.label) + '">' + esc(seasonWord(m.regime.label)) + '</span>' +
       '<span class="regime-mid">' + esc(String(m.regime.label).replace(/^[^()]*/, '').replace(/[()]/g, '')) + ' 국면</span>' +
       '<span class="fit">' + esc(fitText()) + tip(TIPS.fit) + '</span>' +
       '</div>' +
@@ -794,10 +820,10 @@
       return 'M ' + A[0].toFixed(1) + ' ' + A[1].toFixed(1) + ' A ' + r + ' ' + r + ' 0 0 0 ' + B[0].toFixed(1) + ' ' + B[1].toFixed(1);
     };
     var bands = [
-      { a1: 94, a2: 176, color: '#4f8f63', ko: '봄', en: 'Early', key: 'spring' },
-      { a1: 4, a2: 86, color: '#c08a2e', ko: '여름', en: 'Mid', key: 'summer' },
-      { a1: -86, a2: -4, color: '#a8563b', ko: '가을', en: 'Late', key: 'autumn' },
-      { a1: 184, a2: 266, color: '#3c5a7a', ko: '겨울', en: 'Recession', key: 'winter' },
+      { a1: 94, a2: 176, ko: '봄', en: 'Early', key: 'spring' },
+      { a1: 4, a2: 86, ko: '여름', en: 'Mid', key: 'summer' },
+      { a1: -86, a2: -4, ko: '가을', en: 'Late', key: 'autumn' },
+      { a1: 184, a2: 266, ko: '겨울', en: 'Recession', key: 'winter' },
     ];
     var nowKey = (us.current && us.current.quadrant) || null;
     var phaseOf = function (side) {
@@ -810,13 +836,14 @@
     svg += '<line x1="' + (C - R) + '" y1="' + C + '" x2="' + (C + R) + '" y2="' + C + '" stroke="#e6e7e1" stroke-width="1" />';
     svg += '<line x1="' + C + '" y1="' + (C - R) + '" x2="' + C + '" y2="' + (C + R) + '" stroke="#e6e7e1" stroke-width="1" />';
     bands.forEach(function (b) {
+      var col = seasonFill(b.key);
       svg +=
-        '<path d="' + arcPath(b.a1, b.a2, R) + '" fill="none" stroke="' + b.color + '" stroke-width="' +
+        '<path d="' + arcPath(b.a1, b.a2, R) + '" fill="none" stroke="' + col + '" stroke-width="' +
         (b.key === nowKey ? 16 : 10) + '" stroke-linecap="round" opacity="' + (b.key === nowKey ? 1 : 0.42) + '" />';
       var mid = (b.a1 + b.a2) / 2;
       var L = pt(mid, R + 30);
       svg +=
-        '<text x="' + L[0].toFixed(1) + '" y="' + (L[1] - 5).toFixed(1) + '" text-anchor="middle" font-size="15" font-weight="700" fill="' + b.color + '">' +
+        '<text x="' + L[0].toFixed(1) + '" y="' + (L[1] - 5).toFixed(1) + '" text-anchor="middle" font-size="15" font-weight="700" fill="' + seasonInk(b.key) + '">' +
         b.ko + '</text>' +
         '<text x="' + L[0].toFixed(1) + '" y="' + (L[1] + 11).toFixed(1) + '" text-anchor="middle" font-size="10.5" fill="#8b8f86">' + b.en + '</text>';
     });
@@ -846,30 +873,59 @@
   }
 
   /* 계절별 비중 — 지금 위치가 4계절 중심에 얼마나 가까운지(합계 100%). */
-  function cyWeightsBlock(us, kr) {
-    var wUs = MCE.cycle && MCE.cycle.seasonWeights ? MCE.cycle.seasonWeights(us.current) : null;
-    var wKr = kr && kr.current && MCE.cycle && MCE.cycle.seasonWeights ? MCE.cycle.seasonWeights(kr.current) : null;
-    if (!wUs && !wKr) return '';
-    var order = ['spring', 'summer', 'autumn', 'winter'];
-    var names = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
-    var row = function (label, w) {
-      if (!w) return '';
-      var maxK = order.reduce(function (a, b) { return w[b] > w[a] ? b : a; }, order[0]);
-      return (
-        '<tr><td>' + esc(label) + '</td>' +
-        order.map(function (k) {
-          return '<td class="' + (k === maxK ? 'on' : '') + '" title="' + esc(names[k] + ' ' + w[k] + '%') + '">' + pct(w[k], 1) + '</td>';
-        }).join('') +
-        '</tr>'
-      );
-    };
+  var SEASON_ORDER = ['spring', 'summer', 'autumn', 'winter'];
+  function cySeasonWeights(c) {
+    if (!c || !MCE.cycle || !MCE.cycle.seasonWeights) return null;
+    try {
+      return MCE.cycle.seasonWeights(c);
+    } catch (e) {
+      return null;
+    }
+  }
+  function topSeason(w) {
+    if (!w) return null;
+    return SEASON_ORDER.reduce(function (a, b) { return (w[b] || 0) > (w[a] || 0) ? b : a; }, SEASON_ORDER[0]);
+  }
+
+  /* 20라운드 — 히어로 맨 앞의 4계절 비중 카드.
+     "여름 45%인데 왜 제목은 가을이지?"가 생기지 않게, 확정 국면과 구분되는 값임을 아래 설명줄이 잇는다. */
+  function cySeasonGrid(w) {
+    if (!w) return '';
+    var maxK = topSeason(w);
     return (
-      '<div class="cy-weight">' +
-      '<p class="cy-weight-h">계절별 비중 <span>(G·I 위치에서 4계절 중심까지 거리, 합계 100%)</span></p>' +
-      '<table class="tbl cy-weight-tbl"><thead><tr><th></th>' + order.map(function (k) { return '<th>' + names[k] + '</th>'; }).join('') + '</tr></thead>' +
-      '<tbody>' + row('미국', wUs) + row('한국', wKr) + '</tbody></table>' +
-      '<p class="hint">확률 예측이 아니라 지금 위치가 어느 계절에 가까운지 보여 주는 상대 비중입니다. 경계선에 있으면 두 계절이 비슷하게 나옵니다.</p>' +
+      '<div class="cy-seasons" role="list" aria-label="지금 경기·물가 위치가 각 계절에 가까운 정도(합계 100%)">' +
+      SEASON_ORDER.map(function (k) {
+        var v = Number(w[k]);
+        if (!isFinite(v)) v = 0;
+        var pctTxt = v.toFixed(1) + '%';
+        return (
+          '<div class="cy-season' + (k === maxK ? ' top' : '') + '" role="listitem" aria-label="' + esc(SEASON_HEX[k].ko + ' ' + pctTxt) + '">' +
+          '<span class="cy-season-name">' + esc(SEASON_HEX[k].ko) + '</span>' +
+          '<span class="cy-season-pct" style="color:' + seasonInk(k) + '">' + pctTxt + '</span>' +
+          '<span class="cy-season-track"><i style="width:' + Math.max(3, Math.min(100, v)).toFixed(1) + '%;background:' + seasonFill(k) + '"></i></span>' +
+          (k === maxK ? '<span class="cy-season-top">가장 가까움</span>' : '') +
+          '</div>'
+        );
+      }).join('') +
       '</div>'
+    );
+  }
+
+  /* 한국(참고) 4계절 비중 — 예전 '계절별 비중' 표가 있던 자리를 히어로 안 보조 줄로 옮긴다. */
+  function cySeasonChips(label, w) {
+    if (!w) return '';
+    var maxK = topSeason(w);
+    return (
+      '<p class="cy-season-kr"><span class="cy-season-kr-t">' + esc(label) + '</span>' +
+      SEASON_ORDER.map(function (k) {
+        var v = Number(w[k]);
+        if (!isFinite(v)) v = 0;
+        return (
+          '<span class="cy-season-kr-chip' + (k === maxK ? ' top' : '') + '">' +
+          '<i style="background:' + seasonFill(k) + '"></i>' + esc(SEASON_HEX[k].ko) + ' ' + v.toFixed(1) + '%</span>'
+        );
+      }).join('') +
+      '</p>'
     );
   }
 
@@ -936,19 +992,26 @@
     );
   }
 
+  /* 20라운드 — 최근 12개월 막대.
+     무엇을 보는 막대인지 라벨을 붙이고, 확정 전(유보·유예) 달은 0.72 로만 흐리게 보여 계절 색이 죽지 않게 한다. */
   function cyHistory(rows) {
     if (!rows || !rows.length) return '';
-    var colors = { spring: '#4f8f63', summer: '#c08a2e', autumn: '#a8563b', winter: '#3c5a7a' };
     var words = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
     var last = rows.slice(-12);
+    var cells = last
+      .map(function (r) {
+        var faded = r.status === 'weak' || r.status === 'pending';
+        var mark = r.status === 'weak' ? ' · 확정 유보' : r.status === 'pending' ? ' · 확정 전' : '';
+        return (
+          '<span class="cy-hist-cell' + (faded ? ' faded' : '') + '" style="background:' + seasonFill(r.season) + '" title="' +
+          esc(r.m + ' ' + (words[r.season] || '중립') + mark) + '"></span>'
+        );
+      })
+      .join('');
     return (
       '<div class="cy-hist" aria-label="최근 12개월 국면">' +
-      last
-        .map(function (r) {
-          var col = colors[r.season] || '#e6e7e1';
-          return '<span class="cy-hist-cell" style="background:' + col + (r.status === 'weak' || r.status === 'pending' ? ';opacity:.55' : '') + '" title="' + esc(r.m + ' ' + (words[r.season] || '중립')) + '"></span>';
-        })
-        .join('') +
+      '<span class="cy-hist-label"><b>최근 12개월 흐름</b> · 색 = 그 달의 국면 · 흐린 달 = 확정 전</span>' +
+      cells +
       '<em>' + esc(last[0].m.slice(2)) + ' → ' + esc(last[last.length - 1].m.slice(2)) + '</em></div>'
     );
   }
@@ -1196,7 +1259,8 @@
     var kr = MCC.kr;
     var c = us.current;
     var tagTone = c.status === 'confirmed' ? 'ok' : 'warn';
-    var headline = c.icon + ' ' + c.label + '(' + c.en + ') · ' + c.grade;
+    var wUs = cySeasonWeights(c);
+    var wKr = kr && kr.current ? cySeasonWeights(kr.current) : null;
     var statusLine = c.statusLabel;
     el.innerHTML =
       '<h2 class="cy-title">한·미 경기 사이클 <span>(15라운드 3축 모델)</span></h2>' +
@@ -1206,9 +1270,13 @@
       cyBridge(us) +
       '</div>' +
       '<div class="card cy-hero">' +
-      '<p class="cy-eyebrow">미국 기준 · ' + esc(c.asOf) + '</p>' +
-      '<h3 class="cy-verdict " style="color:' + esc(c.color) + '">' + esc(headline) + '</h3>' +
+      '<p class="cy-eyebrow">미국 기준 · ' + esc(c.asOf) + ' · 지금 위치가 어느 계절에 가까운가</p>' +
+      cySeasonGrid(wUs) +
+      '<p class="cy-verdict"><span class="cy-verdict-tag">확정 국면</span> <b style="color:' + seasonInk(c.season || c.label) + '">' +
+        esc(c.icon + ' ' + c.label + '(' + c.en + ') · ' + c.grade) + '</b></p>' +
       '<p class="cy-statusline"><span class="tag ' + tagTone + '">' + esc(statusLine) + '</span>' + (c.boundary ? ' <span class="cy-boundary">' + esc(c.boundary) + '</span>' : '') + '</p>' +
+      '<p class="cy-why-pcts">위 퍼센트는 <b>지금 경기·물가 위치에서 각 계절 중심까지의 거리</b>(합계 100%)이고, 확정 국면은 <b>2개월 연속 규칙</b>으로 따로 정합니다 — 가장 가까운 계절과 확정 국면이 달라도 정상입니다.</p>' +
+      cySeasonChips('한국(참고)', wKr) +
       '<p class="cy-cause">' + esc(c.why) + '</p>' +
       '<div class="cy-chips">' +
       '<span class="pill">경기 G ' + cySigned(c.g) + '</span>' +
@@ -1227,7 +1295,6 @@
       '<span><i class="pin-solid"></i>US · 미국 (판정 기준)</span>' +
       '<span><i class="pin-dash"></i>KR · 한국 (참고)</span>' +
       '</div>' +
-      cyWeightsBlock(us, kr) +
       '</div>' +
       cyWheel(us, kr) +
       '</div>' +
@@ -1796,7 +1863,7 @@
     var rows = res.regime
       .map(function (r) {
         return (
-          '<tr><td>' + esc(r.label) + '</td><td>' + r.months + '</td><td>' + pct1(r.avg) + '</td><td>' + pct1(r.benchAvg) + '</td><td>' +
+          '<tr><td><i class="season-dot" style="background:' + seasonFill(r.season) + '"></i>' + esc(r.label) + '</td><td>' + r.months + '</td><td>' + pct1(r.avg) + '</td><td>' + pct1(r.benchAvg) + '</td><td>' +
           (r.indexAvg == null ? '—' : pct1(r.indexAvg)) + '</td><td>' + (r.winRate == null ? '—' : r.winRate + '%') + '</td></tr>'
         );
       })

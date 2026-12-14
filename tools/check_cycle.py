@@ -105,6 +105,45 @@ def main():
             check(f"{name}: 참고 표시", "참고" in body and "0%p" in body, "")
             check(f"{name}: 미국 기준월", US["asOf"] in body, US["asOf"])
 
+            # 20라운드 — 히어로 맨 앞 4계절 비중 카드 + 확정 국면 보조 줄, 4단계 카드의 중복 표 제거
+            seasons = page.eval_on_selector_all(
+                "#cycle .cy-seasons .cy-season",
+                "els => els.map(e => e.innerText.replace(/\\s+/g, ' ').trim())",
+            )
+            check(f"{name}: 20R 4계절 비중 카드", len(seasons) == 4 and all("%" in s for s in seasons), seasons)
+            pcts = page.eval_on_selector_all("#cycle .cy-seasons .cy-season-pct", "els => els.map(e => parseFloat(e.textContent))")
+            check(f"{name}: 20R 비중 합계 100%", len(pcts) == 4 and abs(sum(pcts) - 100) <= 0.4, pcts)
+            first_card = page.evaluate("() => { const h = document.querySelector('#cycle .cy-hero'); return h ? h.innerText.indexOf('확정 국면') : -1; }")
+            grid_before = page.evaluate(
+                "() => { const h = document.querySelector('#cycle .cy-hero'); if (!h) return false;"
+                " const g = h.querySelector('.cy-seasons'); const v = h.querySelector('.cy-verdict');"
+                " return !!(g && v && (g.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING)); }"
+            )
+            check(f"{name}: 20R 비중이 확정 국면보다 먼저", grid_before and first_card > 0, f"idx={first_card}")
+            check(f"{name}: 20R 확정 국면 보조 줄", "확정 국면" in verdict and "2개월 연속 규칙" in body, verdict[:120])
+            kr_chips = page.eval_on_selector_all(
+                "#cycle .cy-season-kr .cy-season-kr-chip",
+                "els => els.map(e => e.innerText.replace(/\\s+/g, ' ').trim())",
+            )
+            check(f"{name}: 20R 한국 4계절 보조 줄", len(kr_chips) == 4 and all("%" in c for c in kr_chips), kr_chips)
+            if KR:
+                kr_pcts = page.eval_on_selector_all(
+                    "#cycle .cy-season-kr .cy-season-kr-chip",
+                    "els => els.map(e => parseFloat((e.innerText.match(/([0-9.]+)%/) || [0, 'NaN'])[1]))",
+                )
+                check(
+                    "%s: 20R 한국 비중 합계 100%%" % name,
+                    abs(sum(kr_pcts) - 100) <= 0.4,
+                    kr_pcts,
+                )
+            check(
+                f"{name}: 20R 중복 계절별 비중 표 제거",
+                page.eval_on_selector_all("#cycle .cy-weight, #cycle .cy-weight-tbl", "e => e.length") == 0
+                and "계절별 비중" not in body,
+                "",
+            )
+            check(f"{name}: 20R 4단계 카드 설명 유지", "피델리티 4단계 사이클" in body and "시계방향" in body, "")
+
             # 16라운드 D2·D3·D7·D8·D9·D12·D13·D14 — 문구와 산식이 어긋나지 않는지 화면에서 확인
             if "경기 G 중립" in US.get("why", ""):
                 check(f"{name}: D2 경기 중립 이유 문장", "경기 G 중립(±0.15 안)" in body, US.get("why", ""))
