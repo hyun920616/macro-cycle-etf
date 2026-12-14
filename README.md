@@ -10,8 +10,10 @@ AI 단톡방 5·6라운드에서 합의한 개선 스펙(4축 연속점수 · �
 운영 안전장치·기준일 안내, 동일 종가 가정 문구, 입력 허용 범위)를 코드와 워크플로에 넣고 배포했다.
 **주문을 대신 내지 않는다** — 판단과 계산만 한다.
 
-> 배포: **https://hyun920616.github.io/macro-cycle-etf/** · 저장소: https://github.com/hyun920616/macro-cycle-etf
-> (public, GitHub Pages `main` 브랜치 `/app` 폴더) 절차·롤백은 [`docs/deploy.md`](docs/deploy.md).
+> 배포 대상: **https://hyun920616.github.io/macro-cycle-etf/** (public, GitHub Pages `main` 브랜치 `/app` 폴더).
+> 2026-12-14 기준 코드·데이터·검증은 끝났고 **저장소 생성만 남았다**(연결된 GitHub App 에 administration 권한이 없어 API 로 만들 수 없다).
+> 저장소가 생기면 3분 안에 끝난다 — 절차·롤백은 [`docs/deploy.md`](docs/deploy.md).
+> 실제 배포 후 이 줄을 "배포 완료"로 바꾸고 `screenshots/live-*.png` 를 이 README 에 붙인다.
 
 ```
 projects/macro-cycle-pwa/
