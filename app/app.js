@@ -1279,7 +1279,7 @@
           ' → ' + esc(spreadWord) + '</span>'
         : '<span class="pill">국고3Y−기준금리 결측</span>') +
       '</div>' +
-      '<table class="tbl cy-ref-tbl"><thead><tr><th>달</th><th>선행지수</th><th>3개월 모멘텀</th><th>국고3Y</th><th>기준금리</th><th>스프레드</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="tbl-wrap"><table class="tbl cy-ref-tbl"><thead><tr><th>달</th><th>선행지수</th><th>3개월 모멘텀</th><th>국고3Y</th><th>기준금리</th><th>스프레드</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<p class="note">' + esc(ref.finding || '') + '</p>' +
       '<p class="hint">' + esc(ref.scope || '') + ' · <b>산식</b> ' + esc(ref.source || '') + '</p>' +
       '</div>'
