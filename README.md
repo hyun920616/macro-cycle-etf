@@ -6,10 +6,12 @@ AI 단톡방 5·6라운드에서 합의한 개선 스펙(4축 연속점수 · �
 **실제 과거 데이터 기반 적립식 백테스트(8·9라운드)** 를 더했고,
 3단계에서 **11라운드 7개안**(탭·제목 교체, 상단 고정 고지, 기준·정의 공개, 균형 설명, IRR/TWR 격차 문구,
 계좌별 기준일 분리, MDD 산식 검수)을 반영하고 **자동 수집 워크플로·배포 설정**을 넣었다.
+12라운드에서 네 AI 합의안 **A~G**(미완성 봉 가드, 수집 원자적 교체, git add 범위, rebase 후 테스트 재실행,
+운영 안전장치·기준일 안내, 동일 종가 가정 문구, 입력 허용 범위)를 코드와 워크플로에 넣고 배포했다.
 **주문을 대신 내지 않는다** — 판단과 계산만 한다.
 
-> 배포는 **보류** 상태다(사용자 지시 2026-12-14 12:27). 저장소 생성·push·Pages 배포 절차와 명령은
-> [`docs/deploy.md`](docs/deploy.md) 에 그대로 적어 두었다.
+> 배포: **https://hyun920616.github.io/macro-cycle-etf/** · 저장소: https://github.com/hyun920616/macro-cycle-etf
+> (public, GitHub Pages `main` 브랜치 `/app` 폴더) 절차·롤백은 [`docs/deploy.md`](docs/deploy.md).
 
 ```
 projects/macro-cycle-pwa/
@@ -22,13 +24,13 @@ projects/macro-cycle-pwa/
 │   ├─ backtest.js    적립식 시뮬레이션 · IRR/TWR/MDD · 국면별 성과 · 시작연도 범위 · 적립금 배분
 │   └─ index.js       runModel() — 한 계좌 한 달치 판정 전체
 ├─ data/backtest.json 실제 과거 데이터로 만든 백테스트 원자료(1.3MB, 일별 수정종가)
-├─ tests/             node --test 121개 (엑셀 패리티 · 가드 · 번들 패리티 · 백테스트 · MDD 산식 · 3단계 UI 문구)
+├─ tests/             node --test 144개 (엑셀 패리티 · 가드 · 번들 패리티 · 백테스트 · MDD 산식 · 3단계 UI 문구 · 12라운드 수집 가드)
 ├─ fixtures/          엑셀에서 추출한 데이터·골든값 (workbook-formulas.json = 수식 원문 1.2MB)
 ├─ app/               정적 PWA (index.html · app.js · styles.css · manifest · sw.js · .nojekyll)
 │   ├─ engine.bundle.js   engine/*.js 를 classic script 로 번들(자동 생성)
 │   ├─ fixtures.js        fixtures/*.json 번들(자동 생성, file:// 대응)
 │   └─ backtest-data.js   data/backtest.json 번들(자동 생성, file:// 대응)
-├─ tools/             extract_fixtures.py · build-bundle.mjs · build_backtest.mjs · check_step2.py · check_step3.py · …
+├─ tools/             extract_fixtures.py · build-bundle.mjs · build_backtest.mjs · lib/backtest-guard.mjs(12라운드 A·B) · check_step2.py · check_step3.py · capture_live.py · …
 ├─ .github/workflows/update-data.yml   매일 2회 데이터 자동 수집 → 테스트 → 자동 커밋
 ├─ docs/              excel-spec.md · spec-6round.md · step2-backtest.md · step2-results.json · deploy.md
 └─ screenshots/       브라우저 검증 캡처 (390 / 768 / 1280, step3-*)
@@ -47,10 +49,11 @@ python3 -m http.server 8765        # → http://localhost:8765/app/
 ## 테스트·빌드
 
 ```bash
-node --test tests/*.test.js        # 121 tests / 0 fail
+node --test tests/*.test.js        # 144 tests / 0 fail
 node tools/build-bundle.mjs        # engine + fixtures + data → app/*.js (엔진 고친 뒤 필수)
 node tools/build_backtest.mjs      # 실제 데이터 수집 → data/backtest.json (--refresh 로 새로 받기)
 python3 tools/check_step3.py       # 390/768/1280 백테스트 7개안 문구·가로스크롤·JS오류 검증 + step3-* 캡처
+python3 tools/capture_live.py      # 배포 주소의 실제 화면 캡처(manual PDF용 live-*.png) + JS오류·가로스크롤 검사
 python3 tools/check_step2.py       # 2단계 첫 화면·계산기·백테스트 캡처 + 가로스크롤·JS오류 검증
 python3 tools/extract_fixtures.py  # 엑셀 원본에서 fixtures 재생성(원본 경로 필요)
 python3 tools/responsive_check.py  # 390/768/1280 가로스크롤·2단 배치 검증(1단계 화면)
@@ -87,12 +90,13 @@ python3 tools/responsive_check.py  # 390/768/1280 가로스크롤·2단 배치 �
   **한국 계좌도 미국 신호**를 적용했습니다" + 모의실험 문구.
 - **헤드라인 병기**: `기간 2004-11-18 ~ 2026-12-11 (22.1년) · 연평균(IRR) 9.3% · 최악(MDD) −36.9%` 배지 3개.
 - **균형 설명(계좌별)**: 같은 날짜·같은 금액으로 지수 100%를 적립한 결과와 나란히 비교한다.
-  예) 미국 직투 `연 9.3% · −36.9%` vs S&P500 `연 12.4% · −55.1%` → "수익은 3.0%p 낮고 낙폭은 18.2%p 작습니다".
+  예) 미국 직투 `연 9.3% · −36.9%` vs S&P500 `연 12.3% · −55.1%` → "수익은 3.0%p 낮고 낙폭은 18.2%p 작습니다".
   회복 전이면 **"진행형 낙폭"**으로 표시한다(한국 ISA `−42.1%` = 2026-06-18 고점 대비 회복 전).
-- **IRR/TWR 격차 문구**: 한국 ISA에는 반드시 `납입 시점 효과로 IRR(16.3%)이 전략 자체 수익률(TWR 10.25%)보다 높게 나왔습니다…`를 넣는다.
+- **IRR/TWR 격차 문구**: 한국 ISA에는 반드시 `납입 시점 효과로 IRR(16.1%)이 전략 자체 수익률(TWR 10.10%)보다 높게 나왔습니다…`를 넣는다.
 - **기준·정의 공개 박스**: 기간·기준일 · IRR("납입 시점을 반영한 연환산 수익률") · TWR · MDD · 배당 · 비용 · 환율 · 세금 ·
   혼합 벤치마크 구성(4국면 배분 단순평균 고정)을 화면에 그대로 적는다.
-- **계좌별 기준일 분리**: `미국 계좌 2026-12-11(12/11) · 한국 ISA 2026-12-14(12/14)` — 시장별 마지막 거래일이 다르다.
+- **계좌별 기준일 분리**: `미국 계좌 2026-12-11(12/11) · 한국 ISA 2026-12-11(12/11)` — 시장별 마지막 거래일이 다르고,
+  장중에 돌면 그날 봉을 버리므로 한국 쪽이 하루 뒤처질 수 있다(2026-12-14 13:00 재빌드 때 한국 ISA 12/14 장중 봉 제거 → 12/11).
 - **입력 오류 처리**: 금액 0·음수·과대 입력은 계산 전에 막고 쉬운 말로 알린다("1만원 이상으로 입력해 주세요").
 - 국면별 성과 표의 모순 문구("하락장에서 지수보다 덜 빠졌는지 보세요")를 지우고 **개월 수·MDD 안내**로 교체.
 - 적립식(기본) / 일시불, 월 납입액, 시작연도, `하락장에 1년 납입을 멈췄다면?` 토글, 지수 비교 토글.
@@ -113,9 +117,9 @@ python3 tools/responsive_check.py  # 390/768/1280 가로스크롤·2단 배치 �
 
 | 계좌 | 기간 | 월 납입 | 총 납입 | 지금 평가금액 | IRR | TWR | 일별 최대낙폭 | 혼합 벤치마크 IRR | 지수 IRR |
 |---|---|---|---|---|---|---|---|---|---|
-| 미국 직투 | 2004-11-18 ~ 2026-12-11 | $1,000 | $266,000 | $828,398 | 9.3% | 8.4% | −36.9% (회복 38개월) | 10.9% | 12.4% |
+| 미국 직투 | 2004-11-18 ~ 2026-12-11 | $1,000 | $266,000 | $829,384 | 9.3% | 8.4% | −36.9% (회복 38개월) | 10.9% | 12.3% |
 | 미국 ISA | 2004-11-18 ~ 2026-12-11 | 100만원 | 2.66억원 | 12.6억원 | 12.4% | 10.9% | −20.2% | 12.4% | 13.7% |
-| 한국 ISA | 2017-10-17 ~ 2026-12-14 | 100만원 | 1.11억원 | 2.39억원 | 16.3% | 10.3% | −42.1% | 16.0% | 14.1% |
+| 한국 ISA | 2017-10-17 ~ 2026-12-11 | 100만원 | 1.11억원 | 2.36억원 | 16.1% | 10.1% | −42.1% | 15.8% | 13.8% |
 
 - 가짜 수치가 아니다: Yahoo Finance 수정종가(배당 재투자)와 FRED 공개 CSV로 `node tools/build_backtest.mjs` 가 생성한다.
 - 국면 신호는 **M-1월까지 발표된 값만** 사용(1개월 시차)하고, 월말 판정 → 다음 거래일 종가 체결로 look-ahead를 막는다(테스트로 고정).
@@ -134,6 +138,16 @@ python3 tools/responsive_check.py  # 390/768/1280 가로스크롤·2단 배치 �
 | 보유 입력 후 판단 | `오늘은 그대로 두세요` 표시 확인 |
 | 백테스트 | 3계좌 모두 IRR·MDD·차트·국면표·시작연도 범위 렌더, 납입중단 비교 동작 |
 | 캡처 | `screenshots/step2-{mobile-390,tablet-768,pc-1280}-{1..5}-*.png`, `step2-report.json` |
+
+## 검증 결과(12라운드 — 2026-12-14)
+
+| 항목 | 결과 |
+|---|---|
+| `node --test tests/*.test.js` | **144 tests / 0 fail** (+ 수집 가드 18 · 입력 범위 4 · 12라운드 소스 가드 5) |
+| 확정 종가 가드(¡A) | 2026-12-14 13:00 재빌드에서 **장중 봉 15개 제거**(한국 ETF 14종 + KOSPI 지수) · meta.freshness.droppedBars 에 기록 |
+| 원자적 교체(B) | 임시 파일 → 날짜 단조 증가·NaN/무한값·양수·마지막 확정일 검증 → 통과할 때만 rename. 실패 케이스(가짜 데이터)에서 기존 파일·builtAt 유지 테스트 |
+| `python3 tools/check_step3.py` | **72 checks / 0 fail** — 390·768·1280 가로 스크롤 0, JS 오류 0(기준일 배지·매수·납입 문구·빈 계좌 저장 검사 포함) |
+| `python3 tools/capture_live.py` | 배포 주소 390·1280 실제 캡처 · HTTP 200 · JS 오류 0 · `screenshots/live-*.png` |
 
 ## 검증 결과(3단계 — 2026-12-14)
 

@@ -1,25 +1,25 @@
-# 배포 준비 — `hyun920616/macro-cycle-etf`
+# 배포 — `hyun920616/macro-cycle-etf`
 
-> **상태: 보류.** 2026-12-14 사용자 지시(12:27)로 저장소 생성·push·Pages 배포는 하지 않았다.
-> 단톡방 AI 검토를 한 번 받은 뒤 아래 순서대로 실행하면 된다. 코드·워크플로·설정 파일은 이미 저장소 안에 다 들어 있다.
+> **상태(2026-12-14):** 12라운드 A~G 반영·재빌드·검증 완료. 저장소 생성은 연결된 GitHub App 권한에
+> `administration` 이 없어 API 로 할 수 없고(`Resource not accessible by integration`),
+> 사용자가 빈 public 저장소를 한 번 만들면 아래 2~3단계가 그대로 실행된다.
 
 ## 1. 저장소 만들고 올리기
 
 ```bash
 cd projects/macro-cycle-pwa
-# 이 작업공간에는 git 사용자 정보가 없어 첫 커밋에서 -c 로 지정했다(로컬 커밋 1개 있음).
-# 새로 커밋할 때는 아래처럼 지정하거나 git config 로 넣는다.
-#   git config user.name "hyun" && git config user.email "...@..."
-git status              # 2026-12-14 로컬 커밋 이후 변경 없음
-gh repo create hyun920616/macro-cycle-etf --public --source=. --remote=origin --push
+gh repo create hyun920616/macro-cycle-etf --public --description "Macro cycle ETF allocation & simulation PWA"
+#   → 권한 오류가 나면 웹에서 https://github.com/new (name: macro-cycle-etf, Public, 아무 파일도 추가하지 않음)
+git remote add origin https://github.com/hyun920616/macro-cycle-etf.git   # 이미 있으면 생략
+git push -u origin main
 ```
 
 - `.gitignore` 가 `tools/.cache/`, `screenshots/`, `.tools/`, `node_modules/` 를 뺀다.
   `app/`(번들 포함)과 `data/backtest.json` 은 **반드시** 올라가야 한다(배포·자동수집의 원본).
 - public 저장소여야 GitHub Pages 무료 배포가 된다(사용자 2026-12-14 합의: public).
 - GitHub App 토큰에 `workflows` 쓰기 권한이 없으면 `.github/workflows/update-data.yml` push 가 거부된다.
-  이때는 GitHub 웹에서 파일을 직접 올리거나(2026-11-28 시세 점검 저장소에서 쓴 방법),
-  pickle GitHub App 설치에 Actions 워크플로 권한을 준다.
+  이때는 앱+엔진+데이터만 먼저 push하고, 워크플로 파일은 GitHub 웹에서 직접 올리거나
+  (2026-11-28 시세 점검 저장소에서 쓴 방법) Pickle GitHub App 에 Workflows 권한을 준다.
 
 ## 2. 웹 배포 (GitHub Pages, `app/` 그대로)
 
@@ -40,8 +40,8 @@ curl -sS -o /dev/null -w "%{http_code}\n" https://hyun920616.github.io/macro-cyc
 ```
 
 확인 기준(배포 후 반드시):
-- `curl -I` 로 **HTTP 200**
-- 브라우저(390/768/1280)에서 화면 렌더링 + 콘솔 JS 오류 0
+- `curl` 로 **HTTP 200**
+- 브라우저(390 / 1280)에서 화면 렌더링 + 콘솔 JS 오류 0
 - 주소 끝에 `/app/` 을 붙이지 않아도 열려야 한다(위 설정은 `app` 폴더를 사이트 루트로 올린다)
 
 대안(워크플로로 올리는 방식): `.github/workflows/pages.yml` 을 추가하고 Pages source 를
@@ -53,17 +53,40 @@ curl -sS -o /dev/null -w "%{http_code}\n" https://hyun920616.github.io/macro-cyc
 - 매일 2회: `30 7 * * *` (KST 16:30, 한국 장 마감 후) · `0 22 * * *` (KST 07:00, 미국 장 마감 후)
 - 수동: `gh workflow run update-data -R hyun920616/macro-cycle-etf`
 - 하는 일: `node tools/build_backtest.mjs --refresh` → `node tools/build-bundle.mjs`
-  → `node --test tests/*.test.js` → 변경 있으면 `data/`, `app/` 자동 커밋·푸시(`git pull --rebase` 재시도 3회)
-- 테스트가 실패하면 커밋하지 않는다(깨진 데이터가 배포되지 않게).
-- `build_backtest.mjs` 는 같은 데이터면 `meta.builtAt` 을 유지해 커밋이 매일 쌓이지 않게 한다.
+  → `node --test tests/*.test.js` → 변경 있으면 **생성물 4개 경로만** 스테이징해 자동 커밋
+  → `git pull --rebase` → **테스트 재실행** → 통과할 때만 push(최대 3회 시도)
+- `timeout-minutes: 45` — 멈춘 실행이 다음 실행을 막지 않는다.
+- 아래 12라운드 안전장치 때문에, 수집이 실패하면 **기존 데이터와 `builtAt` 이 그대로 남고** 화면 상단
+  기준일 옆에 `최신 확정 종가 확인 중` 배지가 뜬다.
 
-로컬에서 같은 동작 확인(2026-12-14 실행 완료):
+로컬에서 같은 동작 확인:
 
 ```bash
 node tools/build_backtest.mjs --refresh && node tools/build-bundle.mjs && node --test tests/*.test.js
 ```
 
-## 4. 배포 후 할 일
+## 4. 12라운드 A~G 안전장치 (이번 배포에 포함)
+
+| 항목 | 내용 | 어디에 |
+|---|---|---|
+| A 미완성 봉 가드 | 장 마감 전 당일 봉은 버리고 직전 확정 종가까지만 사용. 한국 15:30·미국 16:00 현지 + 15분 정산 여유, 환율은 UTC 자정 | `tools/lib/backtest-guard.mjs` · `build_backtest.mjs` · `tests/backtest-guard.test.js` |
+| B 원자적 교체 | 임시 파일 → 날짜 단조 증가·NaN/무한값·양수·마지막 확정일(7일 이내) 검증 → 통과할 때만 `data/backtest.json` 교체. 실패 시 기존 파일·`builtAt` 유지, 종료코드 1 | 같은 파일 · `writeBacktestAtomic` |
+| C 스테이징 범위 | 디렉터리 전체가 아니라 `data/backtest.json app/backtest-data.js app/engine.bundle.js app/fixtures.js` 만 | `update-data.yml` |
+| D rebase 후 재검증 | `git pull --rebase` 뒤 테스트 재실행, 통과할 때만 push | `update-data.yml` |
+| E 운영 안전장치 | `timeout-minutes: 45`, 실패 시 화면 기준일 옆 `최신 확정 종가 확인 중`, 롤백은 아래 한 줄 | `update-data.yml` · `app/app.js` · 이 문서 |
+| F 문구 | 기준 박스에 `매월 첫 거래일 종가 매수·납입금 단위 발행도 동일 종가 가정` | `app/app.js` `btBasis` |
+| G 입력 범위 | 납입액 0·음수만 차단, 보유수량 0·잔여현금 0 은 정상 허용 | `app/app.js` · `tests/input-range.test.js` |
+
+## 5. 롤백
+
+```bash
+git revert <되돌릴 커밋>   # 데이터만 되돌릴 때: git revert <chore(data) 커밋> 후 push → Pages 가 자동 재배포
+```
+
+데이터가 깨진 채로 올라갔다면 Pages 는 마지막 커밋을 그대로 서빙하므로, revert 커밋을 push 하는 것이
+가장 빠른 복구다(워크플로가 다시 돌면 같은 문제가 반복될 수 있으니 원인을 먼저 확인한다).
+
+## 6. 배포 후 할 일
 
 - `README.md` 의 백테스트 표 숫자를 새 `data/backtest.json` 기준으로 다시 확인한다(자동 수집이 값을 바꾼다).
 - 배포 URL 을 사용자에게 알리고, 다음 단계인 ChatGPT 매뉴얼 PDF 작업으로 넘어간다.

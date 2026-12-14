@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""라이브 배포 화면 캡처 — 매뉴얼 PDF용.
+
+GitHub Pages 에 실제로 올라간 주소를 열어
+  screenshots/live-mobile-today.png   (390 · 오늘의 판단 히어로)
+  screenshots/live-mobile-contrib.png (390 · 다음 적립금 배분)
+  screenshots/live-mobile-sim.png     (390 · 간이 전략 시뮬레이션 첫 화면)
+  screenshots/live-pc-today.png       (1280 · 오늘의 판단 히어로)
+  screenshots/live-pc-sim.png         (1280 · 간이 전략 시뮬레이션 첫 화면)
+를 남기고, HTTP 상태·JS 오류·가로 스크롤을 함께 검사한다.
+
+사용: python3 tools/capture_live.py [URL]
+"""
+import json
+import os
+import pathlib
+import sys
+
+_SYSROOT = pathlib.Path("/workspace/.tools/sysroot")
+if _SYSROOT.exists():
+    _lib = ":".join([str(_SYSROOT / "usr/lib/x86_64-linux-gnu"), str(_SYSROOT / "lib/x86_64-linux-gnu")])
+    os.environ["LD_LIBRARY_PATH"] = _lib + (":" + os.environ["LD_LIBRARY_PATH"] if os.environ.get("LD_LIBRARY_PATH") else "")
+
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "screenshots"
+OUT.mkdir(exist_ok=True)
+URL = sys.argv[1] if len(sys.argv) > 1 else "https://hyun920616.github.io/macro-cycle-etf/"
+
+
+def overscroll(page):
+    return page.evaluate(
+        "() => ({ width: window.innerWidth, scrollWidth: document.documentElement.scrollWidth,"
+        " hscroll: document.documentElement.scrollWidth > window.innerWidth + 1 })"
+    )
+
+
+def main():
+    report = {"url": URL, "screens": [], "errors": [], "console_errors": []}
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        for name, w, h, dpr in [("mobile", 390, 844, 2), ("pc", 1280, 900, 1)]:
+            page = browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=dpr)
+            errors, console = [], []
+            page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
+            page.on("console", lambda m, console=console: console.append(m.text) if m.type == "error" else None)
+            resp = page.goto(URL, wait_until="load")
+            page.wait_for_selector("#hero .verdict-line", timeout=30000)
+            page.wait_for_timeout(600)
+
+            asof = page.inner_text("#asof")
+            hero = page.inner_text("#hero .verdict-line")
+            page.screenshot(path=str(OUT / f"live-{name}-today.png"))
+            page.locator("#hero").screenshot(path=str(OUT / f"live-{name}-today-hero.png"))
+            m_today = overscroll(page)
+
+            contrib = page.locator("#sections section.sec-contrib")
+            contrib.scroll_into_view_if_needed()
+            page.wait_for_timeout(200)
+            contrib.screenshot(path=str(OUT / f"live-{name}-contrib.png"))
+            contrib_text = contrib.inner_text()
+            m_contrib = overscroll(page)
+
+            page.click('#views button[data-view="backtest"]')
+            page.wait_for_selector("#bt-results .bt-tiles", timeout=60000)
+            page.wait_for_timeout(900)
+            sim_text = page.inner_text("#bt-results")
+            page.screenshot(path=str(OUT / f"live-{name}-sim.png"))
+            m_sim = overscroll(page)
+
+            report["screens"].append(
+                {
+                    "viewport": f"{name}-{w}",
+                    "http_status": resp.status if resp else None,
+                    "asof": asof,
+                    "verdict": hero,
+                    "contrib": contrib_text[:160].replace("\n", " "),
+                    "sim_tiles": "지금 평가금액" in sim_text,
+                    "horizontal": {"today": m_today["hscroll"], "contrib": m_contrib["hscroll"], "sim": m_sim["hscroll"]},
+                    "page_errors": errors,
+                    "console_errors": console[:5],
+                }
+            )
+            report["errors"].extend(errors)
+            report["console_errors"].extend(console)
+            page.close()
+        browser.close()
+
+    report["summary"] = {
+        "screens": len(report["screens"]),
+        "page_errors": len(report["errors"]),
+        "console_errors": len(report["console_errors"]),
+        "horizontal_scroll": any(any(s["horizontal"].values()) for s in report["screens"]),
+        "all_tiles_rendered": all(s["sim_tiles"] for s in report["screens"]),
+    }
+    (OUT / "live-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    bad = report["summary"]["page_errors"] or report["summary"]["horizontal_scroll"] or not report["summary"]["all_tiles_rendered"]
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()
