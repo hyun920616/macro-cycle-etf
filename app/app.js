@@ -1514,14 +1514,17 @@
         '<td>' + esc(verdict) + '</td></tr>'
       );
     }).join('');
-    var dualOk = cagr >= 9 && mdd >= -25 && (!other || (other.cagr >= 9 && other.mdd >= -25));
+    var bothOk = function (fn) { return fn(cagr, mdd) && (!other || fn(other.cagr, other.mdd)); };
+    var dualLevel = bothOk(levels[2].ok) ? '③ 도전(15%)' : bothOk(levels[1].ok) ? '② 목표(Target)' : bothOk(levels[0].ok) ? '① 통과(Pass)' : null;
     var dualRow =
-      '<tr class="gate-dual"><td><b>④ 이중 게이트</b><br /><span class="dim">USD·KRW 동시 통과</span></td>' +
-      '<td><span class="gate-line">' + (dualOk ? '두 통화 모두 통과' : '한쪽만으로는 통과해도 동시 통과는 아님') + '</span></td>' +
-      '<td><b>' + (dualOk ? '통과' : '미달') + '</b></td></tr>';
+      '<tr class="gate-dual"><td><b>④ 이중 게이트</b><br /><span class="dim">USD·KRW 동시 통과(①~③ 기준)</span></td>' +
+      '<td><span class="gate-line">' +
+      (dualLevel ? '두 통화가 동시에 넘은 가장 높은 단계 — ' + esc(dualLevel) : '두 통화가 동시에 넘은 단계 없음') +
+      '</span></td>' +
+      '<td><b>' + (dualLevel ? '통과' : '미달') + '</b></td></tr>';
     return (
       '<div class="bt-block bt-gate"><h3>목표 게이트 — 4단 표기</h3>' +
-      '<p class="hint">지금 설정으로 다시 잰 값입니다. ①~③ 은 기준통화와 반대통화를 따로 보고, ④ 이중 게이트는 두 통화가 <b>동시에</b> 통과해야 인정합니다.</p>' +
+      '<p class="hint">지금 설정으로 다시 잰 값입니다. ①~③ 은 기준통화와 반대통화를 따로 보고, ④ 이중 게이트는 두 통화가 <b>동시에</b> 통과한 가장 높은 단계입니다(한쪽만 통과한 단계는 인정하지 않습니다).</p>' +
       '<div class="tbl-wrap"><table class="tbl bt-gate-tbl"><thead><tr><th>게이트</th><th>수익률 / 최대낙폭</th><th>판정</th></tr></thead><tbody>' +
       rows + dualRow + '</tbody></table></div>' +
       '<p class="note">18라운드 실측(전체 기간·매월 $1,000/₩1,000,000)에서는 <b>어떤 변형도 USD·KRW 동시 통과가 없었습니다</b>. 미국 ISA는 원화 단독 10.96%/−20.2%(Target 0.2%p 차 미달)이고, C6를 켜면 10.59%/−19.7%로 <b>원화 단독 Target 을 통과</b>합니다 — 달러 기준은 9.41%/−37.4%로 실패했습니다.</p>' +

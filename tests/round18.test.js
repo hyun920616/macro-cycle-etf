@@ -315,9 +315,10 @@ test('18-실측: C6 월말 신호가 계좌 기간만큼 있다', () => {
 
 /* ---------------- 배포·캐시 ---------------- */
 
-test('18-배포: 캐시 버전 v10 · 번들에 filters 가 실린다', () => {
+test('18-배포: 캐시 버전 v11 · 번들에 filters 가 실린다', () => {
   const sw = read('app/sw.js');
-  assert.ok(sw.includes('macro-cycle-v10'));
+  assert.ok(sw.includes('macro-cycle-v11'));
+  assert.ok(!sw.includes('macro-cycle-v10'), 'v10 으로 배포된 캐시에 이전 app.js 가 남지 않게 v11 로 올렸다');
   const bundle = read('app/engine.bundle.js');
   assert.ok(bundle.includes('makeFilterTransform'), '엔진 번들에 filters');
   assert.ok(bundle.includes('filters,'), 'MCE.filters 노출');
