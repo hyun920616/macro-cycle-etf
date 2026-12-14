@@ -289,7 +289,7 @@ test('cycle: 앱 파일이 새 카테고리를 싣고 있다', () => {
   assert.ok(html.includes('cycle-data.js'), '데이터 스크립트');
   assert.ok(html.includes('id="cycle"'), '섹션');
   const sw = fs.readFileSync(path.join(ROOT, 'app/sw.js'), 'utf8');
-  assert.ok(sw.includes("macro-cycle-v6"), '캐시 버전 v6');
+  assert.ok(sw.includes("macro-cycle-v7"), '캐시 버전 v7');
   assert.ok(sw.includes('./cycle-data.js'), '캐시 목록에 사이클 데이터');
   const app = fs.readFileSync(path.join(ROOT, 'app/app.js'), 'utf8');
   assert.ok(app.includes('function renderCycle'));
