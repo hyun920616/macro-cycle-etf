@@ -872,8 +872,8 @@
       })
       .join('');
     return (
-      '<div class="bt-block"><h3>국면별 성과</h3><p class="hint">그 국면이었던 달의 월평균 수익률입니다(‘달’ 칸 = 그 국면이었던 개월 수). 월 단위 평균이라 낙폭은 담기지 않으니, 고점 대비 얼마나 빠졌는지는 위 성적표의 ‘최대 낙폭(일별 · 기준가 기준)’으로 보세요.</p>' +
-      '<table class="tbl bt-tbl bt-regime"><thead><tr><th>국면</th><th>달</th><th>전략</th><th>혼합</th><th>지수</th><th>승률</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+      '<div class="bt-block"><h3>국면별 성과</h3><p class="hint">그 국면이었던 달의 월평균 수익률입니다(‘달’ 칸 = 그 국면이었던 개월 수). ‘지수 초과율’은 그 국면이던 달 중 전략 수익률이 지수 수익률보다 높았던 달의 비율입니다(6개월 중 4개월이면 67%). 월 단위 평균이라 낙폭은 담기지 않으니, 고점 대비 얼마나 빠졌는지는 위 성적표의 ‘최대 낙폭(일별 · 기준가 기준)’으로 보세요.</p>' +
+      '<table class="tbl bt-tbl bt-regime"><thead><tr><th>국면</th><th>달</th><th>전략</th><th>혼합</th><th>지수</th><th>지수 초과율</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
     );
   }
 

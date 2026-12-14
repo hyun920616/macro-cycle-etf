@@ -145,6 +145,11 @@ def main():
             check(f"{name}: 계좌별 기준일 분리", f"미국 계좌 {US_END}" in controls and f"한국 ISA {KR_END}" in controls, f"US {US_END} / KR {KR_END}")
             check(f"{name}: 국면표 모순 문구 삭제", "덜 빠졌는지" not in results, "")
             check(f"{name}: 국면표 개월·MDD 안내", "그 국면이었던 개월 수" in results and "최대 낙폭(일별" in results, "")
+            check(
+                f"{name}: 국면표 ‘지수 초과율’ 라벨·뜻풀이",
+                "지수 초과율" in results and "지수 수익률보다 높았던 달의 비율" in results and "승률" not in results,
+                "",
+            )
             check(f"{name}: 균형 설명", "균형해서 읽기" in results and "S&P 500 100%" in results, "")
 
             # 한국 ISA
