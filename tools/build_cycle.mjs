@@ -159,28 +159,28 @@ function lastOf(map) {
   return { m, v: round(map.get(m), 3) };
 }
 
-/** 지정한 달의 값. 그 달이 비어 있으면 ±1개월 이웃 값을 쓴다(발표 공백 대응). */
-function atMonth(map, mk) {
-  for (const d of [0, -1, 1, -2, 2]) {
-    const k = monthAdd(mk, d);
-    if (map.has(k)) return { m: k, v: map.get(k) };
-  }
-  return null;
-}
-
 const monthAdd = (mk, n) => {
   const [y, m] = String(mk).split('-').map(Number);
   const d = new Date(Date.UTC(y, m - 1 + n, 1));
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 };
 
-/** 물가축(근원 CPI 3M·6M SAAR)을 지정 달 기준으로. */
+/** 지정한 달의 값. 그 달이 비어 있으면 '그 달 이전의 마지막 관측'을 그 달과 함께 돌려준다(시차 대체 없음). */
+function latestAt(map, mk) {
+  const ks = [...map.keys()].filter((k) => k <= mk).sort();
+  if (!ks.length) return null;
+  const k = ks[ks.length - 1];
+  return { m: k, v: map.get(k) };
+}
+
+/** 물가축(근원 CPI 3M·6M SAAR)을 지정 달 기준으로. 기준월이 비면 null(이웃 달로 대신 채우지 않는다). */
 function inflationAt(map, mk) {
-  const now = atMonth(map, mk);
-  const a3 = atMonth(map, monthAdd(mk, -3));
-  const a6 = atMonth(map, monthAdd(mk, -6));
-  const a12 = atMonth(map, monthAdd(mk, -12));
+  const now = latestAt(map, mk);
   if (!now) return null;
+  const exact = (k) => (map.has(k) ? { m: k, v: map.get(k) } : null);
+  const a3 = exact(monthAdd(now.m, -3));
+  const a6 = exact(monthAdd(now.m, -6));
+  const a12 = exact(monthAdd(now.m, -12));
   const saar = (a, span) => (a && a.v > 0 ? (now.v / a.v) ** (12 / span) * 100 - 100 : null);
   const pi3 = saar(a3, 3);
   const pi6 = saar(a6, 6);
@@ -275,7 +275,7 @@ async function main() {
       longRate: norm(longRateRows),
     });
     krSummary = summarize(krRows, { label: '한국' });
-    if (krSummary && krSummary.parts && Math.abs(krSummary.parts.expYoY || 0) > 40) krSummary.exportAnomaly = true;
+    if (krSummary) krSummary.exportAnomaly = Boolean(krSummary.exportAxisExcluded);
     krLatest = {
       leading: lastOf(norm(leading)),
       exports: lastOf(norm(exportsV)),
@@ -315,9 +315,11 @@ async function main() {
   const data = {
     meta: {
       builtAt: new Date().toISOString(),
-      model: '15라운드 합의 — [경기흐름] × [물가] × [금리] 3축 (경기·물가로 국면, 금리·신용은 게이트)',
+      model: '15라운드 합의 — [경기흐름] × [물가] × [금리] 3축 (경기·물가로 국면, 금리·신용은 게이트) · 16라운드 수정 반영(D3·D5·D6·D8·D10)',
       params: CYCLE_PARAMS,
       independent: '기존 오늘의 판단(10지표 4축)·간이 전략 시뮬레이션과 계산을 섞지 않는 독립 카테고리입니다.',
+      vintage:
+        '현재 개정된 FRED 자료로 관측월별 재계산했습니다 — 그때 발표됐던 빈티지(ALFRED)는 재현하지 않았습니다.',
       sources: {
         us: [
           { name: 'FRED CFNAIMA3', desc: '시카고연은 전미활동지수 3개월 평균' },
@@ -332,13 +334,15 @@ async function main() {
       },
       krSource,
       lagNote:
-        '월별 지표는 발표 시차가 있습니다(CFNAI 3~4주, 근원 CPI 약 2주, ECOS·KOSIS 2~4주). 화면에는 각 지표의 실제 관측월을 표시하고, 판정은 그 값이 발표된 시점 기준입니다.',
+        '월별 지표는 발표 시차가 있습니다(CFNAI 3~4주, 근원 CPI 약 2주, ECOS·KOSIS 2~4주). 화면에는 국면을 정하는 G·I 와 게이트용 R·NFCI·T10Y3M 의 기준월을 각각 따로 표시합니다.',
       limitations: [
         '앱의 10지표 4축 엔진과 별개인 축약 모델입니다. 확률이 아니라 규칙 기반 판정입니다.',
-        'FRED 최신 개정치를 씁니다(빈티지 미적용). 과거 판정은 그때 알 수 없던 개정치가 섞일 수 있습니다.',
-        'Z 점수는 직전 120개월 창(최소 60개월) 기준이라 시계열 초반부는 판정하지 않습니다.',
+        '현재 개정된 FRED 자료로 관측월별 재계산했습니다 — 당시 발표 빈티지(ALFRED)는 재현하지 않았습니다.',
+        'Z 점수는 현재값을 뺀 직전 120개월 창(최소 60개월) 기준이라 시계열 초반부는 판정하지 않습니다.',
+        '발표 공백이 있는 달은 정확한 시차 값이 없으면 그 달 판정을 보류합니다(이웃 달 값으로 대신 채우지 않습니다).',
         '한국 3축은 참고 표시입니다. 한국 ISA 비중 조정(틸트)은 백테스트 검증 전까지 0%p 로 둡니다.',
-        '한국 수출금액(ECOS 901Y118)은 2026년 들어 전년 대비 크게 뛰었습니다(계열 개편 가능성). 수출 YoY 가 ±40%를 넘으면 화면에 이상 신호로 표시합니다.',
+        '한국 수출금액(ECOS 901Y118)은 2026년 들어 전년 대비 크게 뛰었습니다(계열 개편 가능성). 수출 YoY 가 ±40%를 넘는 달은 수출 가중을 0으로 두고 선행지수 단독으로 계산하며, 화면에 수출 축 제외(이상치)를 표시합니다.',
+        'NFCI −5%p 규칙은 이 독립 화면의 참고 규칙입니다 — 기존 포트폴리오 목표비중에는 자동으로 적용하지 않습니다.',
         '투자 조언이 아닙니다. 실제 주문 전 호가·세금·환율을 확인하세요.',
       ],
     },
@@ -412,6 +416,11 @@ function stripRow(r) {
     r: pick(r.r),
     nfci: pick(r.nfci),
     pivot: Boolean(r.pivot),
+    exportAxisExcluded: Boolean(r.exportAxisExcluded),
+    ref: r.ref || null,
+    sideSince: r.sideSince || null,
+    gSide: r.gSide || null,
+    iSide: r.iSide || null,
     rawSeason: r.rawSeason || null,
     season: r.season || null,
     status: r.status || null,

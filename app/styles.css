@@ -293,15 +293,15 @@ details[open] summary::after { content: "  ▴"; }
   .wrap { max-width: 760px; padding: 26px 22px 0; }
   .hero { padding: 28px 26px 24px; }
   .hero .regime { font-size: 36px; }
-  #sections {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    align-items: start;
-  }
+  /* 2열은 .sec-cols 안에서 '좌·우 독립 세로 스택'으로 만든다.
+     그리드 행 높이 맞춤으로 긴 카드 옆에 큰 빈 공간이 생기는 문제를 없앤다. */
+  #sections { display: block; }
+  .sec-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .sec-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .cy-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .cy-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .card { margin-bottom: 0; }
   .card.full { grid-column: 1 / -1; }
-  .sec-data { grid-column: 1 / -1; }
   .tbl { font-size: 13px; }
   body { padding-bottom: 40px; }
 }
@@ -331,7 +331,11 @@ details[open] summary::after { content: "  ▴"; }
   .hero .regime-row .fit { margin-left: 0; }
   .hero .basis { grid-column: 2; grid-row: 2; margin-top: 4px; }
   .hero .row-link { grid-column: 2; grid-row: 3; align-self: end; border-top: 0; margin-top: 0; padding: 6px 0 0; justify-content: flex-start; }
-  #sections { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+  #sections { display: block; }
+  .sec-cols { gap: 20px; }
+  .sec-col { gap: 20px; }
+  .cy-cols { gap: 20px; }
+  .cy-col { gap: 20px; }
   .card { padding: 26px 28px 24px; border-radius: 20px; }
   .card > h2 { font-size: 16px; }
   .sec-stoplist { align-self: start; }
@@ -787,20 +791,15 @@ details.opt summary { font-size: 12.5px; }
 .cy-src b { color: var(--ink); }
 
 @media (min-width: 768px) {
-  #cycle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-  #cycle > .cy-title,
-  #cycle > .cy-notice,
-  #cycle > .cy-hero,
-  #cycle > .cy-wheel-card,
-  #cycle > .cy-foot { grid-column: 1 / -1; }
-  #cycle > .card { margin-bottom: 0; }
+  #cycle { display: block; }
+  #cycle > .cy-title, #cycle > .cy-notice, #cycle > .cy-hero, #cycle > .cy-wheel-card, #cycle > .cy-foot { margin-bottom: 14px; }
   .cy-verdict { font-size: 30px; }
   .cy-svg { max-width: 380px; }
 }
 @media (min-width: 1180px) {
-  #cycle { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #cycle > .cy-hero, #cycle > .cy-wheel-card, #cycle > .cy-foot, #cycle > .cy-notice, #cycle > .cy-title { grid-column: 1 / -1; }
-  #cycle > .cy-guide-card { grid-column: span 1; }
+  .cy-cols { gap: 20px; }
+  .cy-col { gap: 20px; }
+  .cy-svg { max-width: 420px; }
 }
 
 /* 화면 선택 탭 3개 — 모바일에서는 3칸 그리드로(두 줄로 깨져 보이지 않게) */
@@ -826,3 +825,136 @@ details.opt summary { font-size: 12.5px; }
 .cy-guide-tbl th:nth-child(1), .cy-guide-tbl td:nth-child(1) { width: 46%; }
 .cy-guide-tbl th:nth-child(2), .cy-guide-tbl td:nth-child(2),
 .cy-guide-tbl th:nth-child(3), .cy-guide-tbl td:nth-child(3) { width: 27%; }
+
+/* ---------- 판정 기준·주의 카드(16라운드 D7·D8·D9) ---------- */
+.cy-basis h2 { font-size: 14px; margin: 0 0 8px; }
+.cy-basis p { margin: 0 0 8px; font-size: 11.5px; line-height: 1.65; color: var(--ink-2); }
+.cy-basis p:last-child { margin-bottom: 0; }
+.cy-basis b { color: var(--ink); }
+.cy-basis-warn { color: #8a452d !important; background: var(--warn-soft); border-radius: 10px; padding: 6px 8px; }
+.cy-notice-b { margin: 6px 0 0; font-size: 11.5px; line-height: 1.6; color: #2f4a66; border-top: 1px dashed rgba(47, 74, 102, 0.22); padding-top: 6px; }
+.cy-notice-b b { color: #22384f; }
+.cy-lag { margin: 10px 0 0; color: var(--ink-2); }
+
+/* ---------- 화면 회전: 폰을 가로로 돌렸을 때(높이가 낮은 화면) ----------
+   세로 화면에서 쓰던 여백을 줄이고, 카드·곡선·차트·표를 가로 폭에 맞춰 넓게 배치한다. */
+@media (orientation: landscape) and (max-height: 540px) {
+  body { padding-bottom: 20px; font-size: 14px; }
+  .wrap { max-width: 100%; padding: 6px 16px 0; }
+  .app-head { padding: 0 2px 6px; }
+  .app-head h1 { font-size: 15px; }
+  .app-head .meta { font-size: 11px; }
+  .views { margin-bottom: 8px; }
+  .views button { padding: 6px 8px; font-size: 12px; }
+  .tabs { margin-bottom: 10px; max-width: none; }
+  .tabs button { padding: 6px 8px; font-size: 12px; border-radius: 12px; }
+  .hero { padding: 16px 18px 14px; border-radius: 20px; margin-bottom: 10px; }
+  .hero .verdict-line { font-size: 26px; }
+  .hero .regime { font-size: 30px; }
+  .hero .regime-row .season { font-size: 30px; }
+  .card { padding: 14px 16px 14px; border-radius: 16px; }
+  #sections, #backtest, #cycle { max-width: none; }
+  .sec-cols { gap: 10px; }
+  .sec-col { gap: 10px; }
+  .cy-cols { gap: 10px; }
+  .cy-col { gap: 10px; }
+  #cycle > .cy-title, #cycle > .cy-notice, #cycle > .cy-hero, #cycle > .cy-wheel-card, #cycle > .cy-foot { margin-bottom: 10px; }
+  .cy-hero { padding: 14px 16px; }
+  .cy-verdict { font-size: 26px; }
+  /* 곡선·차트·표가 세로 공간을 다 먹지 않게 높이를 묶고, 폭은 화면에 맞춰 키운다 */
+  .cy-svg { max-width: min(340px, 42vw); }
+  .cy-wheel-card .cy-svg { margin: 0 auto; }
+  .bt-chart-wrap svg { max-height: 44vh; }
+  .bt-notice { padding: 8px 12px; }
+  .table-scroll, .tbl-wrap { max-width: 100%; }
+}
+
+/* ==========================================================================
+   디자인 정돈(16라운드) — 카드 여백·제목·배지·숫자·구분선 톤을 한 벌로 통일한다.
+   화면마다 따로 놀던 크기·간격을 맞춰 시선이 편하게 흐르게 하는 것이 목적이다.
+   ========================================================================== */
+
+/* 1) 카드 리듬 — 같은 여백, 같은 제목 크기 */
+.card { padding: 20px 20px 18px; border-radius: 18px; }
+.card > h2,
+.cy-card > h2,
+.bt-block h3 {
+  font-size: 15px;
+  font-weight: 720;
+  letter-spacing: -0.012em;
+  line-height: 1.35;
+  margin: 0 0 6px;
+}
+.bt-block h3 { font-size: 14px; margin: 0 0 8px; }
+.card > .hint,
+.cy-card > .hint,
+.cy-basis p,
+.bt-block .hint {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+.card > .hint, .cy-card > .hint { margin: 0 0 12px; }
+
+/* 2) 배지·알약 — 크기·줄높이·숫자 폭 통일(줄바꿈이 어색하지 않게) */
+.pill { font-size: 11.5px; line-height: 1.35; padding: 4px 9px; font-variant-numeric: tabular-nums; }
+.tag { font-size: 11px; line-height: 1.35; padding: 3px 8px; font-variant-numeric: tabular-nums; }
+.cy-badge { font-variant-numeric: tabular-nums; }
+
+/* 3) 숫자는 오른쪽 정렬·고정폭 — 목록과 표가 세로로 가지런히 */
+.list li { padding: 8px 0; gap: 8px; }
+.list .name { min-width: 68px; font-variant-numeric: tabular-nums; }
+.list .amount { min-width: 56px; text-align: right; }
+.tbl th, .tbl td { padding: 7px 6px; }
+.tbl th:first-child, .tbl td:first-child { padding-left: 0; }
+.tbl th:last-child, .tbl td:last-child { padding-right: 0; }
+.tbl tbody tr:hover { background: #fafaf6; }
+
+/* 4) 안내 상자·구분선 톤 */
+.note { font-size: 12px; line-height: 1.6; border-radius: 12px; padding: 10px 12px; }
+.card .row-link { padding: 10px 0 2px; margin-top: 10px; }
+
+/* 5) 히어로 — 제목·보조문 여백 정돈 */
+.hero .eyebrow { letter-spacing: 0.1em; }
+.hero .verdict-line { line-height: 1.2; }
+.hero .verdict-sub { margin: 0 0 14px; line-height: 1.55; }
+
+/* 6) 사이클 카드도 같은 결 */
+.cy-card { padding: 18px 18px 16px; }
+.cy-axis { padding: 9px 0; }
+.cy-axis-note { font-size: 11.5px; line-height: 1.65; }
+.cy-chips { gap: 5px; margin-bottom: 10px; }
+.cy-gates { gap: 5px; margin-top: 8px; }
+
+/* 7) 화면 사이 여백 — 마지막 카드가 바닥에 붙지 않게 */
+#sections, #cycle, #backtest { padding-bottom: 8px; }
+@media (min-width: 768px) {
+  .card { padding: 22px 22px 20px; }
+  .cy-card { padding: 22px 22px 20px; }
+}
+
+/* 8) 4단계 사이클 카드 — 넓은 화면에서 곡선 옆에 설명을 두어 빈 여백을 없앤다 */
+@media (min-width: 1180px) {
+  .cy-wheel-card { display: grid; grid-template-columns: minmax(0, 1fr) 400px; column-gap: 30px; align-items: center; }
+  .cy-wheel-card .cy-wheel-side { grid-column: 1; }
+  .cy-wheel-card .cy-wheel-side > h2 { margin-bottom: 6px; }
+  .cy-wheel-card .cy-wheel-side > .hint { margin: 0 0 10px; }
+  .cy-wheel-card .cy-svg { grid-column: 2; max-width: 380px; justify-self: center; }
+  .cy-wheel-card .cy-legend { justify-content: flex-start; margin-top: 4px; }
+  /* 히어로도 두 칸으로 — 큰 판정은 왼쪽, 트리거·최근 12개월은 오른쪽 */
+  .cy-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); column-gap: 34px; align-items: start; }
+  .cy-hero > .cy-eyebrow { grid-column: 1; grid-row: 1; }
+  .cy-hero > .cy-verdict { grid-column: 1; grid-row: 2; }
+  .cy-hero > .cy-statusline { grid-column: 1; grid-row: 3; }
+  .cy-hero > .cy-cause { grid-column: 1; grid-row: 4; }
+  .cy-hero > .cy-chips { grid-column: 1; grid-row: 5; margin-bottom: 0; }
+  .cy-hero > .cy-trigger { grid-column: 2; grid-row: 2 / span 2; margin: 0; }
+  .cy-hero > .cy-hist { grid-column: 2; grid-row: 4 / span 2; align-self: end; margin-top: 10px; }
+  /* 지표 표가 화면 폭만큼 늘어나 행이 끊겨 보이지 않게 폭을 묶는다 */
+  .sec-data .tbl { max-width: 780px; }
+}
+
+/* 9) 4축 막대 — 점수와 해석이 한 줄에 들어가게 값 칸을 넓힌다 */
+.axis { grid-template-columns: 58px minmax(0, 1fr) 76px; }
+.axis .val { display: inline-flex; justify-content: flex-end; align-items: baseline; gap: 4px; white-space: nowrap; }
+.axis .val .interp { font-size: 11px; }

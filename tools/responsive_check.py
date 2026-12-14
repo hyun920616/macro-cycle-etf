@@ -43,12 +43,13 @@ def main():
                   .filter(el => el.getBoundingClientRect().right > window.innerWidth + 0.5)
                   .slice(0, 5)
                   .map(el => el.tagName + '.' + (el.className || '') + ' right=' + Math.round(el.getBoundingClientRect().right));
-                const cardTops = [...document.querySelectorAll('#sections > section')]
+                const cardTops = [...document.querySelectorAll('#sections > section, #sections .sec-col > section')]
                   .map(el => Math.round(el.getBoundingClientRect().top));
-                const cardLefts = [...document.querySelectorAll('#sections > section')]
+                const cardLefts = [...document.querySelectorAll('#sections > section, #sections .sec-col > section')]
                   .map(el => Math.round(el.getBoundingClientRect().left));
                 const heroCols = getComputedStyle(document.getElementById('hero')).gridTemplateColumns;
-                const cols = getComputedStyle(document.getElementById('sections')).gridTemplateColumns;
+                const cols = getComputedStyle(document.querySelector('#sections .sec-cols') || document.getElementById('sections')).gridTemplateColumns;
+                const colCount = document.querySelectorAll('#sections .sec-col').length;
                 return {
                   innerWidth: window.innerWidth,
                   scrollWidth: de.scrollWidth,
@@ -56,6 +57,7 @@ def main():
                   horizontalScroll: de.scrollWidth > window.innerWidth + 1,
                   overflowing: wide,
                   sectionsGridColumns: cols,
+                  columnStacks: colCount,
                   heroGridColumns: heroCols,
                   firstRowCards: cardTops.filter(t => t === Math.min(...cardTops)).length,
                   cardLefts,

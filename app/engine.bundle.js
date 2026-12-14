@@ -1966,12 +1966,19 @@ const cycle = (() => {
  *  - 이 파일은 계산만 한다. 수집은 tools/build_cycle.mjs, 그리기는 app/app.js 가 맡는다.
  *
  * 15라운드 확정식 (AI 단톡방 전원 합의)
- *   경기 G = 0.60·Z(CFNAIMA3) + 0.40·Z(−Δ₃ln IC4WSA)        Z: 직전 120개월, 최소 60개월, ±3 절단
+ *   경기 G = 0.60·Z(CFNAIMA3) + 0.40·Z(−Δ₃ln IC4WSA)        Z: 직전 120개월(현재값 제외), 최소 60개월, ±3 절단
  *   물가 I = π3M − π6M   (근원 CPI, 연율 %)                   +0.3%p 초과 = 재가속
  *   금리 R = Z₁₂₀(DFII5 월평균)                               R ≥ 0.5 = 긴축
  *   신용 게이트 = NFCI 원지수 > +1 이면 주식 위험예산 −5%p
- *   겨울 경계 게이트 = T10Y3M 역전(<0) 뒤 재상승(≥0)
+ *   겨울 경계 게이트 = T10Y3M 역전(<0) → 다음 달 막 플러스(≥0)로 넘어온 달만
  *   판정 = 경기×물가 2축 + 금리/신용 게이트, 월간 신호 2회 연속에서 전환, 중립·결측은 기존 국면 유지
+ *
+ * 16라운드 4자 만장일치 반영(D3·D5·D6·D8·D10)
+ *   D3 한국: 수출 YoY |x|>40% 달은 수출 가중 0 — 선행지수 단독(g=leadZ) + 화면 '수출 축 제외(이상치)'
+ *   D5 rollingZ: 현재값을 창에 넣지 않고 '직전' 120개월로만 평균·표준편차를 낸다
+ *   D6 backValue: ±1·±2개월 이웃 대체 제거 — 정확한 시차가 없으면 null(그 달 판정 보류)
+ *   D8 기준월: R·NFCI·T10Y3M 의 실제 기준월을 행마다 기록(ref)하고 요약에 그대로 넘긴다
+ *   D10 겨울 게이트: '역전에서 막 플러스로 넘어온 달' 하나만(3개월+ 완만한 재상승은 대상 아님)
  *
  * 판정 규칙(조건부 매트릭스 — 단순 합산 금지)
  *   🌱 봄     G>0    ∧ 물가 재가속 아님(P≤0)
@@ -1989,6 +1996,7 @@ const CYCLE_PARAMS = {
   growthWeights: { cfnai: 0.6, claims: 0.4 },
   growthThreshold: 0.15,
   inflationThreshold: 0.3,
+  exportAnomalyPct: 40,
   rateTightZ: 0.5,
   nfciGate: 1.0,
   riskBudgetCutPp: 5,
@@ -2034,6 +2042,9 @@ function std(xs) {
 
 /**
  * 직전 window개(최대) 관측값으로 표준화. 관측값이 min개 미만이면 null.
+ *
+ * D5(16라운드) — 창에 '현재값을 넣지 않는다'. 비교 대상은 직전 120개월뿐이다.
+ *  (예전에는 현재값까지 넣어 평균·표준편차를 냈기 때문에 Z 가 스스로를 희석했다.)
  * null 이 섞인 구간은 '관측된 값만' 창에 넣는다(결측을 0으로 채우지 않는다).
  */
 function rollingZ(values, { window = CYCLE_PARAMS.zWindow, min = CYCLE_PARAMS.zMin, clipTo = CYCLE_PARAMS.zClip } = {}) {
@@ -2041,15 +2052,17 @@ function rollingZ(values, { window = CYCLE_PARAMS.zWindow, min = CYCLE_PARAMS.zM
   const history = [];
   for (let i = 0; i < values.length; i += 1) {
     const v = values[i];
-    if (v != null && Number.isFinite(v)) history.push(v);
-    if (history.length > window) history.shift();
     if (v == null || !Number.isFinite(v) || history.length < min) {
       out.push(null);
-      continue;
+    } else {
+      const m = history.reduce((a, b) => a + b, 0) / history.length;
+      const sd = Math.sqrt(history.reduce((a, b) => a + (b - m) ** 2, 0) / history.length);
+      out.push(sd > 0 ? clip((v - m) / sd, -clipTo, clipTo) : 0);
     }
-    const m = history.reduce((a, b) => a + b, 0) / history.length;
-    const sd = Math.sqrt(history.reduce((a, b) => a + (b - m) ** 2, 0) / history.length);
-    out.push(sd > 0 ? clip((v - m) / sd, -clipTo, clipTo) : 0);
+    if (v != null && Number.isFinite(v)) {
+      history.push(v);
+      if (history.length > window) history.shift();
+    }
   }
   return out;
 }
@@ -2068,13 +2081,17 @@ function alignSeries(months, map) {
   });
 }
 
-/** k개월 전 값. 발표 공백(예: 특정 월 미발표)이 있으면 ±1개월까지 이웃 값을 쓴다. */
+/**
+ * 정확히 k개월 전 값.
+ *
+ * D6(16라운드) — 이웃 달(±1·±2개월)로 대신 채우지 않는다. 발표 공백이면 null 을 돌려주고
+ * 그 달의 판정은 보류된다(다른 달 값을 끌어와 시차를 흐리지 않는다).
+ */
 function backValue(arr, i, k) {
-  for (const d of [0, -1, 1, -2, 2]) {
-    const j = i - k + d;
-    if (j >= 0 && j < arr.length && arr[j] != null && Number.isFinite(arr[j])) return arr[j];
-  }
-  return null;
+  const j = i - k;
+  if (j < 0 || j >= arr.length) return null;
+  const v = arr[j];
+  return v == null || !Number.isFinite(v) ? null : v;
 }
 
 /** 연율 환산: n개월 동안의 변화율을 1년 기준으로. */
@@ -2109,16 +2126,34 @@ function classifySides(rows) {
   const p = CYCLE_PARAMS;
   let gSide = null;
   let iSide = null;
+  /* D2 — 중립(±문턱 안) 구간에서 '언제부터 그 방향을 유지하는지'를 문장으로 남기기 위해
+   * 각 축이 마지막으로 문턱을 넘어 방향을 확정한 달을 기록한다. */
+  let gSince = null;
+  let iSince = null;
   const out = rows.map((row) => {
     if (row.g != null) {
-      if (row.g >= p.growthThreshold) gSide = 'up';
-      else if (row.g <= -p.growthThreshold) gSide = 'down';
-      else if (!gSide) gSide = row.g > 0 ? 'up' : 'down';
+      if (row.g >= p.growthThreshold) {
+        gSide = 'up';
+        gSince = row.m;
+      } else if (row.g <= -p.growthThreshold) {
+        gSide = 'down';
+        gSince = row.m;
+      } else if (!gSide) {
+        gSide = row.g > 0 ? 'up' : 'down';
+        gSince = row.m;
+      }
     }
     if (row.i != null) {
-      if (row.i > p.inflationThreshold) iSide = 'up';
-      else if (row.i < -p.inflationThreshold) iSide = 'down';
-      else if (!iSide) iSide = row.i > 0 ? 'up' : 'down';
+      if (row.i > p.inflationThreshold) {
+        iSide = 'up';
+        iSince = row.m;
+      } else if (row.i < -p.inflationThreshold) {
+        iSide = 'down';
+        iSince = row.m;
+      } else if (!iSide) {
+        iSide = row.i > 0 ? 'up' : 'down';
+        iSince = row.m;
+      }
     }
     let season = row.g == null || row.i == null ? null : quadrantSeason(gSide, iSide);
     /* 금리 역전 후 재상승은 '겨울 경계' 게이트 — 경기가 꺾여 있으면 겨울로 못 박는다(15라운드). */
@@ -2134,18 +2169,21 @@ function classifySides(rows) {
       } else if (season === 'spring') {
         note = '경기 확장 + 물가 재가속 아님';
       } else if (season === 'autumn') {
-        note =
-          row.r != null && row.r >= p.rateTightZ
-            ? '경기 둔화 + 물가 재가속 + 실질금리 긴축'
-            : '경기 둔화 + 물가 재가속 — 실질금리 긴축은 아직 미확인';
+        const tight = row.r != null && row.r >= p.rateTightZ;
+        note = '경기 둔화 + 물가 재가속' + (tight ? ' + 실질금리 긴축' : ' — 실질금리 긴축은 아직 미확인');
+        /* D2 — G 가 문턱 안(중립)인데도 가을인 이유를 숨기지 않고 적는다. */
+        if (row.g != null && Math.abs(row.g) < p.growthThreshold) {
+          note += ` · 경기 G 중립(±${p.growthThreshold} 안), ${gSince ? `${gSince} 이후` : '직전'} 하강 방향 유지`;
+        }
       } else {
-        note = row.pivot ? '경기 둔화 + 물가 안정 + 금리 역전 후 재상승(겨울 경계)' : '경기 둔화 + 물가 안정';
+        note = row.pivot ? '경기 둔화 + 물가 안정 + 금리 역전에서 막 플러스로 넘어온 달(겨울 경계)' : '경기 둔화 + 물가 안정';
       }
     }
     return {
       ...row,
       gSide,
       iSide,
+      sideSince: { g: gSince, i: iSince },
       rawSeason: season,
       strength: season ? (strong ? 'strong' : 'weak') : null,
       why: note,
@@ -2245,6 +2283,12 @@ function buildUsRows(inputs) {
   const claimsZ = rollingZ(claimsImp);
   const dfii5Z = rollingZ(dfii5);
 
+  /** D8 — 그 달에 값이 없으면 "마지막으로 관측된 달"과 몇 달 전인지(gap)를 남긴다. */
+  const lastFilled = (arr, i) => {
+    for (let j = i; j >= 0; j -= 1) if (arr[j] != null) return { m: months[j], gap: i - j };
+    return null;
+  };
+
   const raw = months.map((m, i) => {
     const c = cfnaiZ[i];
     const cl = claimsZ[i];
@@ -2258,13 +2302,19 @@ function buildUsRows(inputs) {
     const realPolicy = dff[i] != null && coreYoy != null ? dff[i] - coreYoy : null;
     const lookback = t10y3m.slice(Math.max(0, i - (p.pivotWindowMonths - 1)), i + 1).filter((v) => v != null);
     const trough = lookback.length ? Math.min(...lookback) : null;
-    /* 겨울 경계 게이트 = 역전(−)에서 플러스로 '막 넘어온' 달만. (역전 뒤 계속 플러스인 상태는 게이트가 아니다) */
+    /* 겨울 경계 게이트(D10) = 직전 달이 역전(<0)인데 이번 달이 플러스(≥0)로 '막 넘어온' 달 하나뿐.
+     *  3개월 이상에 걸친 완만한 재상승이나, 역전 뒤 이미 여러 달 플러스인 상태는 게이트가 아니다. */
     const prev1 = t10y3m[i - 1];
-    const prev2 = t10y3m[i - 2];
-    const pivot =
-      t10y3m[i] != null &&
-      t10y3m[i] >= 0 &&
-      ((prev1 != null && prev1 < 0) || (prev2 != null && prev2 < 0));
+    const pivot = t10y3m[i] != null && t10y3m[i] >= 0 && prev1 != null && prev1 < 0;
+    const ref = {
+      cfnai: lastFilled(cfnai, i),
+      claims: lastFilled(claims, i),
+      coreCpi: lastFilled(core, i),
+      dfii5: lastFilled(dfii5, i),
+      dff: lastFilled(dff, i),
+      nfci: lastFilled(nfci, i),
+      t10y3m: lastFilled(t10y3m, i),
+    };
     return {
       m,
       g: g == null ? null : round(g, 3),
@@ -2273,6 +2323,7 @@ function buildUsRows(inputs) {
       r: dfii5Z[i] == null ? null : round(dfii5Z[i], 3),
       nfci: nfci[i] == null ? null : round(nfci[i], 3),
       pivot: Boolean(pivot),
+      ref,
       parts: {
         cfnai: cfnai[i] == null ? null : round(cfnai[i], 2),
         cfnaiZ: c == null ? null : round(c, 3),
@@ -2334,8 +2385,19 @@ function buildKrRows(inputs) {
   });
   const expZ = rollingZ(expYoY);
 
+  /** D8 과 같은 이유로 한국 축도 실제 기준월을 남긴다. */
+  const lastFilled = (arr, i) => {
+    for (let j = i; j >= 0; j -= 1) if (arr[j] != null) return { m: months[j], gap: i - j };
+    return null;
+  };
+
   const raw = months.map((m, i) => {
-    const g = leadZ[i] == null || expZ[i] == null ? null : p.growthWeights.cfnai * leadZ[i] + p.growthWeights.claims * expZ[i];
+    /* D3 — 수출 YoY 가 ±40%를 넘으면 계열 개편·단위 변경 의심이므로 수출 축을 뺐다.
+     * 그 달의 경기는 선행지수 단독(g = leadZ)으로 계산하고, 화면에 '수출 축 제외(이상치)'를 붙인다. */
+    const exportAnomaly = expYoY[i] != null && Math.abs(expYoY[i]) > p.exportAnomalyPct;
+    const gWeighted =
+      leadZ[i] == null || expZ[i] == null ? null : p.growthWeights.cfnai * leadZ[i] + p.growthWeights.claims * expZ[i];
+    const g = exportAnomaly ? (leadZ[i] == null ? null : leadZ[i]) : gWeighted;
     const pi3 = piSaar(core, i, 3);
     const pi6 = piSaar(core, i, 6);
     const infl = pi3 == null || pi6 == null ? null : pi3 - pi6;
@@ -2351,6 +2413,13 @@ function buildKrRows(inputs) {
       r: null,
       nfci: null,
       pivot: false,
+      exportAxisExcluded: Boolean(exportAnomaly),
+      ref: {
+        leading: lastFilled(leading, i),
+        exports: lastFilled(exportsV, i),
+        coreCpi: lastFilled(core, i),
+        baseRate: lastFilled(base, i),
+      },
       parts: {
         leading: leading[i] == null ? null : round(leading[i], 2),
         leadingZ: leadZ[i] == null ? null : round(leadZ[i], 3),
@@ -2410,6 +2479,14 @@ function summarize(rows, { label = '미국' } = {}) {
           : last.status === 'hold'
             ? '보류 — 기존 국면 유지'
             : '판정 없음';
+  /* D8 — 금리(R)·NFCI·T10Y3M 은 국면을 정하는 G·I 와 기준월이 다를 수 있다.
+   * 그 달에 값이 없으면 마지막 관측월과 몇 달 전인지(gap)를 그대로 넘긴다. */
+  const ref = last.ref || null;
+  const staleAxes = ref
+    ? Object.entries(ref)
+        .filter(([, v]) => !v || v.gap > 0)
+        .map(([key, v]) => ({ key, m: v ? v.m : null, gap: v ? v.gap : null }))
+    : [];
   return {
     asOf: last.m,
     season,
@@ -2435,6 +2512,25 @@ function summarize(rows, { label = '미국' } = {}) {
     trigger: nextTrigger({ g, i, r: last.r }),
     cond: last.cond || null,
     parts: last.parts,
+    refMonths: ref
+      ? {
+          cfnai: ref.cfnai || null,
+          claims: ref.claims || null,
+          coreCpi: ref.coreCpi || null,
+          dfii5: ref.dfii5 || null,
+          dff: ref.dff || null,
+          nfci: ref.nfci || null,
+          t10y3m: ref.t10y3m || null,
+          leading: ref.leading || null,
+          exports: ref.exports || null,
+          baseRate: ref.baseRate || null,
+        }
+      : null,
+    staleAxes,
+    sideSince: last.sideSince || null,
+    gSide: last.gSide || null,
+    iSide: last.iSide || null,
+    exportAxisExcluded: Boolean(last.exportAxisExcluded),
     market: label,
   };
 }

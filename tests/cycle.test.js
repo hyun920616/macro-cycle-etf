@@ -10,6 +10,7 @@ import path from 'node:path';
 import {
   CYCLE_PARAMS,
   rollingZ,
+  backValue,
   quadrantSeason,
   classifySides,
   confirmSeasons,
@@ -34,14 +35,57 @@ test('cycle: rollingZ 는 120개 창·최소 60개·±3 절단을 지킨다', ()
 
   const flat = Array.from({ length: 80 }, () => 5);
   const z = rollingZ(flat);
-  assert.equal(z[58], null, '관측 59개까지는 null');
-  assert.equal(z[59], 0, '60개째부터 계산 · 분산 0이면 0');
+  assert.equal(z[58], null, '직전 관측 59개까지는 null');
+  assert.equal(z[59], null, 'D5: 현재값을 빼므로 60번째에서도 직전은 59개 → null');
+  assert.equal(z[60], 0, '61번째(직전 60개)부터 계산 · 분산 0이면 0');
   assert.equal(z[79], 0);
 
-  const series = Array.from({ length: 130 }, (_, i) => (i === 129 ? 1e6 : 1));
+  // 직전 값에 변동이 있어야 표준편차가 0 이 아니므로, 이상치 절단을 볼 수 있다.
+  const series = Array.from({ length: 130 }, (_, i) => (i === 129 ? 1e6 : i % 2 ? 2 : 1));
   assert.equal(rollingZ(series)[129], 3, '이상치는 +3 으로 절단');
-  const down = Array.from({ length: 130 }, (_, i) => (i === 129 ? -1e6 : 1));
+  const down = Array.from({ length: 130 }, (_, i) => (i === 129 ? -1e6 : i % 2 ? 2 : 1));
   assert.equal(rollingZ(down)[129], -3);
+});
+
+test('cycle: D5 — rollingZ 는 현재값을 창에 넣지 않는다(직전 120개월만)', () => {
+  // 앞 60개는 0·2 교대(평균 1, 표준편차 1), 마지막 값 3 → Z = (3-1)/1 = 2
+  const vals = Array.from({ length: 61 }, (_, i) => (i === 60 ? 3 : i % 2 ? 2 : 0));
+  const z = rollingZ(vals);
+  assert.equal(z[60], 2, `현재값을 빼고 계산해야 Z=2 (현재값 포함이면 ${((3 - 1.0328) / 1.0).toFixed(2)} 근처)`);
+
+  // 창은 '직전' 120개로 제한된다 — 121개째가 밀려나도 현재값 기준 Z 는 직전 120개만 본다
+  const long = Array.from({ length: 200 }, (_, i) => (i % 2 ? 2 : 0));
+  long.push(0);
+  const z2 = rollingZ(long);
+  assert.ok(Number.isFinite(z2[200]));
+  assert.equal(z2[200], -1, '직전 120개(0·2 교대) 평균 1, 표준편차 1 → 0 은 -1');
+});
+
+test('cycle: D6 — backValue 는 정확한 시차만 쓰고 이웃 달로 대신 채우지 않는다', () => {
+  const arr = [10, null, 30, 40];
+  assert.equal(backValue(arr, 3, 1), 30, '정확한 1개월 전');
+  assert.equal(backValue(arr, 3, 2), null, '2개월 전이 결측이면 null(±1개월 대체 금지)');
+  assert.equal(backValue(arr, 3, 0), 40, '현재값');
+  assert.equal(backValue(arr, 0, 1), null, '배열 밖은 null');
+});
+
+test('cycle: 결측 시차 때문에 그 달 판정은 보류된다(D6 연동)', () => {
+  const ms = months(80);
+  const cpi = new Map(ms.map((m, i) => [m, i === 70 ? null : 300 * 1.003 ** i]));
+  const flat = new Map(ms.map((m) => [m, 0]));
+  const rows = buildUsRows({
+    months: ms,
+    cfnai: flat,
+    claims: new Map(ms.map((m) => [m, 200000])),
+    coreCpi: cpi,
+    dfii5: flat,
+    dff: flat,
+    nfci: flat,
+    t10y3m: flat,
+  });
+  assert.equal(rows[70].i, null, '물가 수준이 없는 달은 I 계산 불가');
+  assert.equal(rows[70].rawSeason, null, '국면 판정 보류');
+  assert.equal(rows[73].i, null, '3개월 전(결측 달)이 필요한 pi3 도 null — 이웃 달로 대신 채우지 않는다');
 });
 
 test('cycle: rollingZ 는 결측을 0으로 채우지 않고 창에서도 뺀다', () => {
@@ -59,6 +103,22 @@ test('cycle: 조건부 매트릭스 — 경기부호×물가재가속 = 4계절'
   assert.equal(quadrantSeason('down', 'up'), 'autumn');
   assert.equal(quadrantSeason('down', 'down'), 'winter');
   assert.equal(quadrantSeason(null, 'up'), null);
+});
+
+test('cycle: D1 — 4분면은 서로 배타적이고 빠짐없이 4계절을 덮는다', () => {
+  const sides = ['up', 'down'];
+  const seen = new Map();
+  for (const g of sides) {
+    for (const i of sides) {
+      const s = quadrantSeason(g, i);
+      assert.ok(s, `${g}×${i} 가 빈 칸이면 안 된다`);
+      assert.ok(!seen.has(s), `${s} 가 두 조합에 중복 배정됐다`);
+      seen.set(s, `${g}×${i}`);
+    }
+  }
+  assert.deepEqual([...seen.keys()].sort(), ['autumn', 'spring', 'summer', 'winter']);
+  // 봄 = 경기 상승 ∧ 물가 하강(재가속 아님) 임을 문서와 같이 고정한다
+  assert.equal(seen.get('spring'), 'up×down');
 });
 
 test('cycle: 중립 구간에서는 직전 방향을 유지한다(축별 히스테리시스)', () => {
@@ -195,10 +255,28 @@ test('cycle: 금리 역전 후 재상승이면 겨울 경계 문구', () => {
   assert.ok(out.why.includes('겨울 경계'));
 });
 
+test('cycle: D10 — 겨울 게이트는 역전에서 막 플러스로 넘어온 달 하나뿐', () => {
+  const ms = months(80);
+  const t = new Map(ms.map((m, i) => [m, i < 76 ? -0.5 : i === 76 ? 0.2 : 0.3]));
+  const flat = new Map(ms.map((m) => [m, 0]));
+  const rows = buildUsRows({
+    months: ms,
+    cfnai: flat,
+    claims: new Map(ms.map((m) => [m, 200000])),
+    coreCpi: new Map(ms.map((m, i) => [m, 300 * 1.002 ** i])),
+    dfii5: flat,
+    dff: flat,
+    nfci: flat,
+    t10y3m: t,
+  });
+  assert.equal(rows[76].pivot, true, '역전(−) → 플러스로 넘어온 달은 게이트');
+  assert.equal(rows[77].pivot, false, '역전 뒤 계속 플러스인 달은 게이트가 아니다(완만한 재상승 제외)');
+  assert.equal(rows[75].pivot, false, '아직 역전 중인 달은 게이트가 아니다');
+});
+
 /* ---------------- 한국 3축 ---------------- */
 
-test('cycle: 한국도 같은 매트릭스로 3축을 만든다', () => {
-  const ms = months(160, '2005-01');
+test('cycle: 한국도 같은 매트릭스로 3축을 만든다', () => {  const ms = months(160, '2005-01');
   const mk = (f) => new Map(ms.map((m, i) => [m, f(i)]));
   const rows = buildKrRows({
     months: ms,
@@ -212,6 +290,61 @@ test('cycle: 한국도 같은 매트릭스로 3축을 만든다', () => {
   assert.ok(last.g != null && last.i != null);
   assert.ok(['spring', 'summer', 'autumn', 'winter'].includes(last.rawSeason));
   assert.ok(last.parts.termSpread != null);
+});
+
+test('cycle: D3 — 수출 YoY 이상치 달은 수출 가중 0, 선행지수 단독(g = leadZ)', () => {
+  const ms = months(160, '2005-01');
+  const leading = new Map(ms.map((m, i) => [m, 100 + Math.sin(i / 12) * 1.5]));
+  // 마지막 3개월만 전년 대비 2배로 점프 = 계열 개편 의심(3개월 평균 YoY 가 +100%)
+  const exportsV = new Map(ms.map((m, i) => [m, 5e7 * 1.003 ** i * (i >= 157 ? 2 : 1)]));
+  const rows = buildKrRows({
+    months: ms,
+    leading,
+    exports: exportsV,
+    coreCpi: new Map(ms.map((m, i) => [m, 100 * 1.002 ** i])),
+    baseRate: new Map(ms.map((m) => [m, 2.5])),
+    longRate: new Map(ms.map((m) => [m, 3.2])),
+  });
+  const last = rows[rows.length - 1];
+  assert.ok(Math.abs(last.parts.expYoY) > 40, `수출 YoY ${last.parts.expYoY}`);
+  assert.equal(last.exportAxisExcluded, true, '이상치 달은 수출 축 제외');
+  assert.ok(Math.abs(last.g - last.parts.leadingZ) < 0.002, `G ${last.g} = leadZ ${last.parts.leadingZ} 여야 한다`);
+  assert.equal(rows[100].exportAxisExcluded, false, '정상 구간은 수출 축을 그대로 쓴다');
+});
+
+test('cycle: D8 — R·NFCI·T10Y3M 의 기준월을 따로 기록하고 결측을 알린다', () => {
+  const ms = months(80);
+  const nfci = new Map(ms.map((m, i) => [m, i === 79 ? null : 0.1 * (i % 5) - 0.2]));
+  const flat = new Map(ms.map((m) => [m, 0]));
+  const rows = buildUsRows({
+    months: ms,
+    cfnai: flat,
+    claims: new Map(ms.map((m) => [m, 200000])),
+    coreCpi: new Map(ms.map((m, i) => [m, 300 * 1.002 ** i])),
+    dfii5: flat,
+    dff: flat,
+    nfci,
+    t10y3m: flat,
+  });
+  const last = rows[rows.length - 1];
+  assert.equal(last.nfci, null, '마지막 달 NFCI 결측');
+  assert.equal(last.ref.nfci.gap, 1, '기준월은 한 달 전');
+  assert.equal(last.ref.dfii5.gap, 0);
+  const s = summarize(rows, { label: '미국' });
+  assert.ok(s.refMonths.nfci && s.refMonths.nfci.m < s.asOf, '기준월 개별 표기');
+  assert.ok(s.staleAxes.some((a) => a.key === 'nfci'), '결측 축을 따로 알린다');
+});
+
+test('cycle: D2 — G 가 중립(±0.15 안)인데 가을이면 그 이유를 문장에 적는다', () => {
+  const rows = [
+    { m: '2025-10', g: -0.3, i: 0.5 },
+    { m: '2025-11', g: -0.2, i: 0.6 },
+    { m: '2025-12', g: 0.05, i: 0.6 },
+  ];
+  const last = classifySides(rows)[2];
+  assert.equal(last.rawSeason, 'autumn');
+  assert.ok(last.why.includes('경기 G 중립(±0.15 안)'), last.why);
+  assert.ok(last.why.includes('2025-11 이후 하강 방향 유지'), last.why);
 });
 
 /* ---------------- 요약·핀·가이드 ---------------- */
@@ -272,8 +405,11 @@ test('cycle: data/cycle.json 구조와 최신성', () => {
   assert.ok(d.us.current && d.us.rows.length >= 24);
   assert.ok(Object.keys(SEASONS).includes(d.us.current.season));
   assert.ok(d.us.phase && Number.isFinite(d.us.phase.angleDeg));
-  assert.ok(d.us.rows.slice(-12).filter((r) => r.g == null || r.i == null).length <= 1, '최근 12개월은 결측이 거의 없다(발표 공백 1개월 허용)');
+  assert.ok(d.us.rows.slice(-12).filter((r) => r.g == null || r.i == null).length <= 3, '최근 12개월 결측은 발표 공백 수준(3개월 이내)');
   assert.ok(d.us.current.g != null && d.us.current.i != null, '현재 달은 세 축이 계산된다');
+  assert.ok(d.us.current.refMonths && d.us.current.refMonths.dfii5, 'D8: 기준월 개별 표기');
+  assert.ok(typeof d.meta.vintage === 'string' && d.meta.vintage.includes('빈티지'), 'D7: 빈티지 미재현 고지');
+  assert.equal(d.meta.params.exportAnomalyPct, 40, 'D3: 수출 이상치 문턱');
   assert.ok(d.guide.autumn.rows.length === 4 && d.guide.winter.rows.length === 4);
   assert.equal(d.guide.band, 'clamp(0.25 × 목표비중, 2%p, 5%p)');
   if (d.kr) {
@@ -289,7 +425,7 @@ test('cycle: 앱 파일이 새 카테고리를 싣고 있다', () => {
   assert.ok(html.includes('cycle-data.js'), '데이터 스크립트');
   assert.ok(html.includes('id="cycle"'), '섹션');
   const sw = fs.readFileSync(path.join(ROOT, 'app/sw.js'), 'utf8');
-  assert.ok(sw.includes("macro-cycle-v7"), '캐시 버전 v7');
+  assert.ok(sw.includes("macro-cycle-v8"), '캐시 버전 v8');
   assert.ok(sw.includes('./cycle-data.js'), '캐시 목록에 사이클 데이터');
   const app = fs.readFileSync(path.join(ROOT, 'app/app.js'), 'utf8');
   assert.ok(app.includes('function renderCycle'));
@@ -297,9 +433,37 @@ test('cycle: 앱 파일이 새 카테고리를 싣고 있다', () => {
   assert.ok(!/function renderToday\(\)[\s\S]{0,400}renderCycle/.test(app), '오늘의 판단 계산에 섞이지 않는다');
 });
 
-test('cycle: 완전 독립 — 오늘의 판단·백테스트 계산은 cycle 모듈을 쓰지 않는다', () => {
-  for (const f of ['engine/index.js', 'engine/scoring.js', 'engine/gates.js', 'engine/portfolio.js', 'engine/backtest.js', 'engine/model.js', 'engine/state-machine.js']) {
+test('cycle: 완전 독립 — 오늘의 판단·백테스트 계산은 cycle 모듈을 쓰지 않는다', () => {  for (const f of ['engine/index.js', 'engine/scoring.js', 'engine/gates.js', 'engine/portfolio.js', 'engine/backtest.js', 'engine/model.js', 'engine/state-machine.js']) {
     const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
     assert.ok(!/from '\.\/cycle\.js'/.test(src), `${f} 가 cycle 을 import 하면 안 된다`);
   }
+});
+
+/* ---------------- 화면 회전·2열 독립 스택(사용자 추가 요청) ---------------- */
+
+test('회전: PWA 매니페스트는 orientation any 로 열어 둔다', () => {
+  const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/manifest.webmanifest'), 'utf8'));
+  assert.equal(m.orientation, 'any', 'portrait 로 잠그면 폰을 돌려도 가로로 서지 않는다');
+});
+
+test('회전: 가로(낮은 높이) 화면용 레이아웃 규칙이 있다', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'app/styles.css'), 'utf8');
+  assert.match(css, /@media \(orientation: landscape\) and \(max-height: \d+px\)/);
+  assert.ok(css.includes('.cy-cols') && css.includes('flex-direction: column'), '좌·우 독립 세로 스택');
+  assert.ok(css.includes('.sec-cols'), '오늘의 판단도 같은 스택');
+});
+
+test('회전: resize·orientationchange 에서 다시 그린다', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'app/app.js'), 'utf8');
+  assert.ok(app.includes("addEventListener('resize'"), 'resize');
+  assert.ok(app.includes("addEventListener('orientationchange'"), 'orientationchange');
+  assert.ok(app.includes('function relayout'), '배치 재계산');
+  assert.ok(app.includes("matchMedia('(min-width: 768px)')"), '2열 전환점');
+});
+
+test('레이아웃: 768px 이상은 좌·우 독립 스택으로 카드를 나눈다', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'app/app.js'), 'utf8');
+  assert.ok(app.includes('function sectionsHtml'), '오늘의 판단 2열 스택');
+  assert.ok(app.includes('function cyColumns'), '사이클 2열 스택');
+  assert.ok(app.includes('sec-col') && app.includes('cy-col'));
 });

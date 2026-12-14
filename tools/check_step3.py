@@ -31,7 +31,7 @@ BT = json.loads((ROOT / "data" / "backtest.json").read_text(encoding="utf-8"))
 US_END = BT["accounts"]["us-direct"]["end"]
 KR_END = BT["accounts"]["kospi-isa"]["end"]
 
-VIEWPORTS = [("mobile-390", 390, 844), ("tablet-768", 768, 1024), ("pc-1280", 1280, 900)]
+VIEWPORTS = [("mobile-390", 390, 844), ("landscape-844", 844, 390), ("tablet-768", 768, 1024), ("pc-1280", 1280, 900)]
 
 
 def measure(page):

@@ -647,6 +647,69 @@
     return svg;
   }
 
+  /* D8 — 국면을 정하는 G·I 와 게이트로 쓰는 R·NFCI·T10Y3M 의 기준월이 다를 수 있어 따로 적는다. */
+  function cyRefLine(c) {
+    var rm = (c && c.refMonths) || null;
+    var one = function (label, k) {
+      if (!rm || !rm[k]) return label + ' 결측';
+      var r = rm[k];
+      return label + ' ' + r.m + (r.gap ? ' (' + r.gap + '개월 전 값)' : '');
+    };
+    return one('DFII5', 'dfii5') + ' · ' + one('NFCI', 'nfci') + ' · ' + one('10Y−3M', 't10y3m');
+  }
+
+  function cyStaleLine(c) {
+    var stale = (c && c.staleAxes) || [];
+    if (!stale.length) return '';
+    var names = { cfnai: 'CFNAI', claims: '신규 실업수당', coreCpi: '근원 CPI', dfii5: 'DFII5', dff: '기준금리(DFF)', nfci: 'NFCI', t10y3m: '10Y−3M' };
+    return (
+      '<p class="cy-basis-warn">결측 확인 — ' +
+      stale.map(function (s) { return esc(names[s.key] || s.key) + (s.m ? ' ' + esc(s.m) + ' 이후 값 없음' : ' 값 없음'); }).join(' · ') +
+      ' → 직전 관측값으로 보되, 기준월이 다르다는 점을 감안하세요.</p>'
+    );
+  }
+
+  function cyStatusShort(c) {
+    if (!c) return '';
+    if (c.status === 'confirmed') return '확정';
+    if (c.status === 'weak') return '유보';
+    if (c.status === 'pending') return '유예';
+    if (c.status === 'hold') return '보류';
+    return '';
+  }
+
+  /* D13 — 기존 '오늘의 판단'과 이 탭의 판정이 갈리는 이유를 1줄로 잇는다. */
+  function cyBridge(us) {
+    if (!model || !model.regime || !us || !us.current) return '';
+    var todayWord = seasonWord(model.regime.label);
+    var cycWord = us.current.label;
+    var score = model.regime.fitness ? Math.round(model.regime.fitness[model.regime.key]) : null;
+    if (todayWord === cycWord) {
+      return (
+        '<p class="cy-notice-b"><b>두 화면은 같은 판정입니다</b> — 기존 ‘오늘의 판단’도 ' + esc(todayWord) + ', 이 탭도 ' + esc(cycWord) +
+        '입니다(계산은 섞지 않은 별도 모델).</p>'
+      );
+    }
+    return (
+      '<p class="cy-notice-b"><b>두 화면의 판정이 왜 다른가</b> — 기존 ‘오늘의 판단’은 ' + esc(todayWord) + (score == null ? '' : ' ' + score + '점') +
+      '인데, 이 탭은 ' + esc(cycWord) + ' ' + esc(cyStatusShort(us.current)) +
+      '입니다. 기존 모델은 ISM 설문(서베이) 지표가 강세를 가리키고, 이 모델은 CFNAI·신규 실업수당 같은 실물 지표와 물가 재가속을 봅니다.</p>'
+    );
+  }
+
+  /* D7·D8·D9 — 계산 기준을 화면에 그대로 적는다(문구와 산식이 어긋나지 않게). */
+  function cyBasis(meta, us) {
+    return (
+      '<div class="card cy-basis">' +
+      '<h2>판정 기준 · 주의</h2>' +
+      '<p><b>기준월 개별 표기</b> — 국면은 경기(G)·물가(I) 로 정하고, 금리·신용은 게이트로 봅니다. ' + esc(cyRefLine(us.current)) + '.</p>' +
+      cyStaleLine(us.current) +
+      '<p><b>빈티지</b> — ' + esc((meta && meta.vintage) || '현재 개정된 FRED 자료로 관측월별 재계산했습니다 — 당시 발표 빈티지(ALFRED)는 재현하지 않았습니다.') + '</p>' +
+      '<p><b>규칙 범위</b> — NFCI −5%p 는 이 독립 화면의 참고 규칙이며, 기존 포트폴리오 목표비중에는 자동으로 적용하지 않습니다.</p>' +
+      '</div>'
+    );
+  }
+
   function cyHistory(rows) {
     if (!rows || !rows.length) return '';
     var colors = { spring: '#4f8f63', summer: '#c08a2e', autumn: '#a8563b', winter: '#3c5a7a' };
@@ -678,10 +741,15 @@
     if (L.coreCpi && L.coreCpi.m && L.coreCpi.m !== c.asOf) {
       cpiLine += ' · 최신 발표 ' + esc(L.coreCpi.m) + ': 3M ' + pct(L.coreCpi.pi3, 2) + ' / 6M ' + pct(L.coreCpi.pi6, 2);
     }
+    /* D12 — 신용 경색 게이트와 실질금리 긴축 경고를 한 배지에 섞지 않고 따로 적는다. */
     var gate = '';
-    if (c.nfci != null && c.nfci > 1) gate += '<span class="pill warn">신용 경고 · NFCI &gt; +1 → 주식 위험예산 −5%p</span>';
-    if (c.pivot) gate += '<span class="pill warn">겨울 경계 · 금리 역전 후 재상승</span>';
-    if (!gate) gate = '<span class="pill good">게이트 미발동</span>';
+    if (c.nfci == null) gate += '<span class="pill">신용 경색 게이트: 판단 불가 (NFCI 결측)</span>';
+    else if (c.nfci > 1) gate += '<span class="pill warn">신용 경색 게이트: 발동 (NFCI ' + cySigned(c.nfci) + ' · 주식 위험예산 −5%p)</span>';
+    else gate += '<span class="pill good">신용 경색 게이트: 미발동 (NFCI ' + cySigned(c.nfci) + ')</span>';
+    if (c.r == null) gate += '<span class="pill">실질금리 긴축 경고: 판단 불가 (R 결측)</span>';
+    else if (c.r >= 0.5) gate += '<span class="pill warn">실질금리 긴축 경고: 발동 (DFII5 ' + pct(p.dfii5, 2) + ' · 장기채/듀레이션 주의)</span>';
+    else gate += '<span class="pill good">실질금리 긴축 경고: 미발동 (R ' + cySigned(c.r) + ')</span>';
+    if (c.pivot) gate += '<span class="pill warn">겨울 경계: 금리 역전에서 막 플러스로 넘어온 달</span>';
     return (
       '<div class="card cy-card">' +
       '<h2><span class="cy-dot us"></span>미국 3축 <span class="cy-badge">판정 기준</span></h2>' +
@@ -707,7 +775,8 @@
         note:
           '5년 실질금리(DFII5) <b>' + pct(p.dfii5, 2) + '</b> (' + esc(c.asOf) + ' 월평균, Z ' + cySigned(p.dfii5Z) + ')' +
           ' · 기준금리(DFF) <b>' + pct(p.dff, 2) + '</b> (3개월 ' + cySigned(p.dff3) + '%p)' +
-          ' · NFCI <b>' + cySigned(c.nfci) + '</b> · 10Y−3M <b>' + cySigned(p.t10y3m) + '%p</b>',
+          ' · NFCI <b>' + cySigned(c.nfci) + '</b> · 10Y−3M <b>' + cySigned(p.t10y3m) + '%p</b>' +
+          '<br />기준월 — ' + esc(cyRefLine(c)),
       }) +
       '<div class="cy-gates">' + gate + '</div>' +
       '</div>'
@@ -727,7 +796,9 @@
     var tone = function (w) { return w === '중립' || w === '안정' ? '' : 'warn'; };
     return (
       '<div class="card cy-card">' +
-      '<h2><span class="cy-dot kr"></span>한국 3축 <span class="cy-badge ' + (kr.live ? 'good' : 'warn') + '">' + (kr.live ? 'ECOS·KOSIS 실시간' : '이전 값') + ' · 참고</span></h2>' +
+      '<h2><span class="cy-dot kr"></span>한국 3축 <span class="cy-badge ' + (kr.live ? 'good' : 'warn') + '">' + (kr.live ? 'ECOS·KOSIS 실시간' : '이전 값') + ' · 참고</span>' +
+      (c.exportAxisExcluded ? '<span class="cy-badge warn">수출 축 제외(이상치)</span>' : '') +
+      '</h2>' +
       '<p class="hint">' + esc(c.asOf) + ' 기준 · 발표 시차 2~4주. 판정은 참고용이고, 한국 ISA 비중 조정(틸트)은 백테스트 검증 전까지 0%p 입니다.</p>' +
       cyAxis({
         name: '경기흐름',
@@ -737,7 +808,8 @@
         v: c.g,
         note:
           '경기선행지수 순환변동치 <b>' + (p.leading == null ? '—' : p.leading) + '</b> (Z ' + cySigned(p.leadingZ) + ')' +
-          ' · 수출 3개월 평균 전년동월비 <b>' + cySigned(p.expYoY) + '%</b> (Z ' + cySigned(p.expZ) + ')',
+          ' · 수출 3개월 평균 전년동월비 <b>' + cySigned(p.expYoY) + '%</b> (Z ' + cySigned(p.expZ) + ')' +
+          (c.exportAxisExcluded ? '<br />수출 축 제외(이상치) — 이 달 경기 G 는 수출 가중 0, 선행지수 단독(g = leadZ)입니다.' : ''),
       }) +
       cyAxis({
         name: '물가',
@@ -761,10 +833,24 @@
       (kr.live
         ? ''
         : '<p class="note warn">이번 빌드에서 한국 지표를 받지 못해 이전 값을 보여 줍니다. ECOS_API_KEY·KOSIS_API_KEY 를 저장소 Secrets 에 넣으면 자동 갱신됩니다.</p>') +
-      (c.exportAnomaly
-        ? '<p class="note warn">수출 YoY ' + cySigned(p.expYoY) + '% — 계열 개편·단위 변경 같은 이상 신호입니다. 수출 축은 참고로만 보고, 판정은 선행지수 중심으로 읽으세요.</p>'
+      (c.exportAnomaly || c.exportAxisExcluded
+        ? '<p class="note warn">수출 YoY ' + cySigned(p.expYoY) + '% — 계열 개편·단위 변경 같은 이상 신호입니다. 이 달은 수출 가중을 0으로 두고 선행지수 단독으로 판정했습니다(수출 축 제외).</p>'
         : '') +
+      cyKrRateLag(kr) +
       '</div>'
+    );
+  }
+
+  /* D14 — 기준금리 기준월과 최신 발표월이 다를 때 그 차이를 1줄로 적는다. */
+  function cyKrRateLag(kr) {
+    var c = kr && kr.current;
+    var L = (kr && kr.latest) || {};
+    var base = L.baseRate;
+    var p = (c && c.parts) || {};
+    if (!c || !base || !base.m || p.baseRate == null || !c.asOf || base.m === c.asOf) return '';
+    return (
+      '<p class="note cy-lag">기준금리 — 판정 기준월(' + esc(c.asOf) + ') ' + pct(p.baseRate, 2) + ' 로 계산했습니다. 최신 발표월은 ' + esc(base.m) + ' ' + pct(base.v, 2) +
+      ' 이지만, 판정 기준월이 ' + esc(c.asOf) + ' 이라 이번 판정에는 반영되지 않았습니다.</p>'
     );
   }
 
@@ -809,6 +895,22 @@
     );
   }
 
+  /* 사이클 탭도 같은 규칙 — 좌우 독립 스택으로 빈 공간 없이 배치한다.
+   * 방어자산 표는 폭이 필요한 3열 표라 두 열 아래에 전체 폭으로 둔다. */
+  function cyColumns(us, kr) {
+    var usCard = cyUsCard(us);
+    var krCard = cyKrCard(kr);
+    var basis = cyBasis(MCC.meta, us);
+    var wide = !!(window.matchMedia && window.matchMedia('(min-width: 768px)').matches);
+    if (!wide) return usCard + krCard + basis;
+    return (
+      '<div class="cy-cols">' +
+      '<div class="cy-col">' + usCard + basis + '</div>' +
+      '<div class="cy-col">' + krCard + '</div>' +
+      '</div>'
+    );
+  }
+
   function renderCycle() {
     var el = document.getElementById('cycle');
     document.getElementById('hero').hidden = true;
@@ -830,6 +932,7 @@
       '<div class="cy-notice" role="note">' +
       '<p class="cy-notice-t">기존 \'오늘의 판단\'과는 별개로 돌아가는 모델입니다</p>' +
       '<p class="cy-notice-s">15라운드에서 합의한 <b>[경기흐름] × [물가] × [금리] 3축</b>을 조건부로 조합합니다(단순 합산 금지). 피델리티 4단계 사이클은 화면 뼈대로만 쓰고, 판정식은 우리 데이터로 만든 규칙입니다. 기존 화면의 판정·포트폴리오 계산에는 이 모델을 섞지 않았습니다.</p>' +
+      cyBridge(us) +
       '</div>' +
       '<div class="card cy-hero">' +
       '<p class="cy-eyebrow">미국 기준 · ' + esc(c.asOf) + '</p>' +
@@ -846,18 +949,37 @@
       cyHistory(us.rows) +
       '</div>' +
       '<div class="card cy-card cy-wheel-card">' +
+      '<div class="cy-wheel-side">' +
       '<h2>피델리티 4단계 사이클</h2>' +
       '<p class="hint">오른쪽 위 = 경기 강함·물가 높음. 시계방향으로 봄(회복) → 여름(확장) → 가을(둔화) → 겨울(침체).</p>' +
-      cyWheel(us, kr) +
       '<div class="cy-legend">' +
       '<span><i class="pin-solid"></i>US · 미국 (판정 기준)</span>' +
       '<span><i class="pin-dash"></i>KR · 한국 (참고)</span>' +
       '</div>' +
       '</div>' +
-      cyUsCard(us) +
-      cyKrCard(kr) +
-      cyGuideCard(MCC.guide) +
+      cyWheel(us, kr) +
+      '</div>' +
+      cyColumns(us, kr) +
+      cyGuideCard(MCC.guide || {}) +
       cyFoot(MCC.meta, us, kr);
+  }
+
+  /* 768px 이상에서는 좌·우 열을 각각 독립 세로 스택으로 흘린다.
+   * 왼쪽 카드가 짧고 오른쪽이 길 때 그리드 행 높이 맞춤으로 생기던 큰 빈 공간을 없앤다.
+   * 모바일(<768px)은 기존 순서 그대로 1열이다. */
+  function sectionsHtml() {
+    var wide = !!(window.matchMedia && window.matchMedia('(min-width: 768px)').matches);
+    if (!wide) {
+      return sectionAxes() + sectionOrders() + sectionContribution() + sectionChecks() + sectionStopList() + sectionData() + sectionGlossary();
+    }
+    return (
+      '<div class="sec-cols">' +
+      '<div class="sec-col">' + sectionAxes() + sectionContribution() + sectionStopList() + '</div>' +
+      '<div class="sec-col">' + sectionOrders() + sectionChecks() + '</div>' +
+      '</div>' +
+      sectionData() +
+      sectionGlossary()
+    );
   }
 
   function renderToday() {
@@ -866,8 +988,7 @@
     document.getElementById('cycle').hidden = true;
     document.getElementById('sections').hidden = false;
     renderHero();
-    document.getElementById('sections').innerHTML =
-      sectionAxes() + sectionOrders() + sectionContribution() + sectionChecks() + sectionStopList() + sectionData() + sectionGlossary();
+    document.getElementById('sections').innerHTML = sectionsHtml();
   }
 
   /* ---------------- 백테스트 ---------------- */
@@ -1678,6 +1799,34 @@
     el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------------- 화면 회전·창 크기 변경 ----------------
+   * 폰을 돌리거나 창 폭이 바뀌면 SVG(viewBox)·차트·표가 새 폭에 맞춰 다시 그려지게 한다.
+   * 계산 결과(국면·주문·백테스트)는 그대로 두고 배치만 다시 잡는다. */
+  var lastViewport = { w: window.innerWidth, h: window.innerHeight };
+  var relayoutTimer = null;
+  function relayout() {
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    var flipped = w > h !== lastViewport.w > lastViewport.h;
+    var resized = Math.abs(w - lastViewport.w) > 24 || Math.abs(h - lastViewport.h) > 24;
+    lastViewport = { w: w, h: h };
+    if (!flipped && !resized) return;
+    if (view === 'backtest') updateBacktestResults();
+    else render();
+  }
+  function scheduleRelayout(delay) {
+    clearTimeout(relayoutTimer);
+    relayoutTimer = setTimeout(relayout, delay);
+  }
+  window.addEventListener('resize', function () { scheduleRelayout(160); });
+  window.addEventListener('orientationchange', function () { scheduleRelayout(240); });
+  if (window.matchMedia) {
+    var layoutMq = window.matchMedia('(min-width: 768px)');
+    var onLayoutMq = function () { scheduleRelayout(0); };
+    if (layoutMq.addEventListener) layoutMq.addEventListener('change', onLayoutMq);
+    else if (layoutMq.addListener) layoutMq.addListener(onLayoutMq);
   }
 
   /* ---------------- 시작 ---------------- */

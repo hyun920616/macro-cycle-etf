@@ -27,7 +27,7 @@ CYCLE = json.loads((ROOT / "data" / "cycle.json").read_text(encoding="utf-8"))
 US = CYCLE["us"]["current"]
 KR = (CYCLE.get("kr") or {}).get("current")
 
-VIEWPORTS = [("mobile-390", 390, 844), ("tablet-768", 768, 1024), ("pc-1280", 1280, 900)]
+VIEWPORTS = [("mobile-390", 390, 844), ("landscape-844", 844, 390), ("tablet-768", 768, 1024), ("pc-1280", 1280, 900)]
 
 
 def measure(page):
@@ -41,11 +41,19 @@ def measure(page):
           })
           .slice(0, 8)
           .map(el => el.tagName + '.' + (typeof el.className === 'string' ? el.className : '') + ' right=' + Math.round(el.getBoundingClientRect().right));
+        // 2열 독립 스택 검사: 각 열 안에서 카드 사이에 큰 빈 공간이 생겼는지
+        const cols = [...document.querySelectorAll('#sections .sec-col, #cycle .cy-col')].map((col) => {
+          const kids = [...col.children].map((k) => k.getBoundingClientRect());
+          let maxGap = 0;
+          for (let i = 1; i < kids.length; i += 1) maxGap = Math.max(maxGap, Math.round(kids[i].top - kids[i - 1].bottom));
+          return { h: Math.round(col.getBoundingClientRect().height), cards: kids.length, maxGap };
+        });
         return {
           innerWidth: window.innerWidth,
           scrollWidth: de.scrollWidth,
           horizontalScroll: de.scrollWidth > window.innerWidth + 1,
           overflow,
+          cols,
         };
       }"""
     )
@@ -69,6 +77,7 @@ def main():
 
             labels = page.eval_on_selector_all("#views button", "els => els.map(e => e.textContent.trim())")
             check(f"{name}: 뷰 탭 3개", len(labels) == 3 and labels[1] == "한·미 경기 사이클", labels)
+            m_today = measure(page)  # 오늘의 판단 화면(2열 독립 스택 검사용)
 
             page.click('#views button[data-view="cycle"]')
             page.wait_for_selector("#cycle .cy-verdict", timeout=15000)
@@ -96,6 +105,33 @@ def main():
             check(f"{name}: 참고 표시", "참고" in body and "0%p" in body, "")
             check(f"{name}: 미국 기준월", US["asOf"] in body, US["asOf"])
 
+            # 16라운드 D2·D3·D7·D8·D9·D12·D13·D14 — 문구와 산식이 어긋나지 않는지 화면에서 확인
+            if "경기 G 중립" in US.get("why", ""):
+                check(f"{name}: D2 경기 중립 이유 문장", "경기 G 중립(±0.15 안)" in body, US.get("why", ""))
+            check(f"{name}: D7 빈티지 미재현 고지", "빈티지" in body and "재현하지 않았" in body, "")
+            check(f"{name}: D8 기준월 개별 표기", all(k in body for k in ["기준월", "DFII5", "NFCI", "10Y−3M"]), "")
+            check(f"{name}: D9 NFCI 참고 규칙 범위", "자동으로 적용하지 않습니다" in body, "")
+            check(
+                f"{name}: D12 게이트 배지 분리",
+                "신용 경색 게이트" in body and "실질금리 긴축 경고" in body and ("미발동" in body or "발동" in body),
+                "",
+            )
+            check(f"{name}: D13 두 화면 괴리 브릿지", ("두 화면의 판정이 왜 다른가" in notice) or ("두 화면은 같은 판정" in notice), notice.replace("\n", " ")[:200])
+            if KR and KR.get("latest", {}).get("baseRate", {}) and KR["latest"]["baseRate"].get("m") != KR.get("asOf"):
+                check(f"{name}: D14 기준금리 시차 1줄", "기준금리 — 판정 기준월" in body, KR["latest"]["baseRate"])
+            if KR and KR.get("exportAxisExcluded"):
+                check(f"{name}: D3 수출 축 제외 표시", "수출 축 제외" in body, "")
+
+            # 화면 회전·2열 독립 스택: 열 안에 큰 빈 공간이 생기지 않는다
+            if w >= 768:
+                cols = m_today["cols"]
+                check(f"{name}: 2열 독립 스택", len(cols) >= 2 and all(c["cards"] >= 1 for c in cols), cols)
+                check(f"{name}: 열 안 빈 공간 없음", all(c["maxGap"] <= 24 for c in cols), cols)
+                if len(cols) == 2 and all(c["cards"] >= 2 for c in cols):
+                    check(f"{name}: 두 열 높이 균형", abs(cols[0]["h"] - cols[1]["h"]) < 340, cols)
+            else:
+                check(f"{name}: 모바일 1열 유지", len(m_today["cols"]) == 0, m_today["cols"])
+
             # 기존 화면이 그대로인지
             page.click('#views button[data-view="backtest"]')
             page.wait_for_selector("#bt-results .bt-tiles", timeout=30000)
@@ -108,11 +144,15 @@ def main():
             page.click('#views button[data-view="cycle"]')
             page.wait_for_selector("#cycle .cy-verdict")
             m2 = measure(page)
+            rc = page.evaluate("() => [...document.querySelectorAll('#cycle .cy-col')].map(c => ({h: Math.round(c.getBoundingClientRect().height), cards: c.children.length}))")
+            if w >= 768 and len(rc) >= 2:
+                check(f"{name}: 사이클 2열 균형", abs(rc[0]["h"] - rc[1]["h"]) < 340, rc)
             report["viewports"][name] = {
                 "horizontal": {"cycle": m["horizontalScroll"], "again": m2["horizontalScroll"]},
                 "overflow": (m["overflow"] + m2["overflow"])[:8],
                 "verdict": verdict,
                 "status": status.replace("\n", " "),
+                "columns": {"sections": m_today["cols"], "cycle": rc},
                 "page_errors": errors,
             }
             report["errors"].extend(errors)

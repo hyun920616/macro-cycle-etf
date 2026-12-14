@@ -246,7 +246,15 @@ async function main() {
   };
   const nfciMonthly = monthlyAvg(macroRaw.NFCI || []);
   const overlap = [...oas.keys()].filter((mk) => nfciMonthly.has(mk)).sort();
-  let oasProxy = null;
+
+  /*
+   * 16라운드 D4′ — 계수는 고정한다.
+   *   OAS = 4.887 + 3.859 × NFCI  (R² 0.469, 2023-12~2026-12 겹진 37개월로 2026-12-14에 한 번 추정)
+   *   매 빌드 재추정하면 과거 겨울 판정이 빌드마다 미세하게 달라져 비교가 안 되므로 확정값을 쓴다.
+   *   참고로 '지금 겹진 창'의 재추정치는 meta.oasProxy.refit 에 남기되 적용하지 않는다.
+   */
+  const OAS_PROXY_FIXED = { intercept: 4.887, slope: 3.859, r2: 0.469, months: 37, from: '2023-12', to: '2026-12', fixedAt: '2026-12-14' };
+  let refit = null;
   if (overlap.length >= 12) {
     const xs = overlap.map((mk) => nfciMonthly.get(mk));
     const ys = overlap.map((mk) => oas.get(mk));
@@ -259,20 +267,23 @@ async function main() {
     const pred = xs.map((x) => intercept + slope * x);
     const ssRes = ys.reduce((a, y, i) => a + (y - pred[i]) ** 2, 0);
     const ssTot = ys.reduce((a, y) => a + (y - my) ** 2, 0);
-    oasProxy = {
+    refit = {
       intercept: round(intercept, 3),
       slope: round(slope, 3),
       r2: ssTot > 0 ? round(1 - ssRes / ssTot, 3) : null,
       months: overlap.length,
       from: overlap[0],
       to: overlap[overlap.length - 1],
+      applied: false,
+      note: '이번 빌드에서 겹진 창으로 다시 추정한 값 — 적용하지 않음(계수 고정)',
     };
   }
+  const oasProxy = OAS_PROXY_FIXED;
   const OAS_PROXY_MIN = 1.5;
   const OAS_PROXY_MAX = 25;
   const oasAt = (mk) => {
     if (oas.has(mk)) return { v: oas.get(mk), src: 'fred' };
-    if (oasProxy && nfciMonthly.has(mk)) {
+    if (nfciMonthly.has(mk)) {
       const raw = oasProxy.intercept + oasProxy.slope * nfciMonthly.get(mk);
       return { v: round(Math.min(OAS_PROXY_MAX, Math.max(OAS_PROXY_MIN, raw)), 2), src: 'nfci-proxy' };
     }
@@ -283,6 +294,8 @@ async function main() {
   const seasons = {};
   const macroTrace = [];
   const seasonRule = (await import('../engine/backtest.js')).regimeFromMacro;
+  const SEASON_KO = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
+  let lastSeason = null;
   for (const mk of allMonths) {
     const m1 = addMonths(mk, -1);
     const m4 = addMonths(mk, -4);
@@ -296,25 +309,48 @@ async function main() {
     const o3 = oasAt(m4);
     const o = o1.v;
     const o3v = o3.v;
-    if (g == null || g3 == null || g13 == null || u == null || u3 == null) continue;
-    const sig = seasonRule({
-      growthYoY: (g / g13 - 1) * 100,
-      growthMomentum: ((g3 > 0 ? g / g3 : 1) ** 4 - 1) * 100,
-      unemploymentChange: u - u3,
-      oasLevel: o ?? null,
-      oasChange: o != null && o3v != null ? o - o3v : null,
-    });
-    seasons[mk] = sig.season;
+    /* 성장 축(산업생산)이 없으면 국면 자체를 만들 수 없다 — 그 달만 건너뛴다. */
+    if (g == null || g3 == null || g13 == null) continue;
+    /*
+     * 2026-12 수정 — 예전에는 실업률 한 달이 비면 그 달째를 통째로 버렸다.
+     *   실업률 2025-10 미발표(미국 가구조사 중단) 때문에 2025-11(m1)과 2026-02(m4) 두 달이
+     *   trace 에서 사라졌다(실제 OAS 가 있는 달까지 빠짐). 이제는 그 달을 남기고
+     *   국면만 '직전 국면 유지(보류)'로 적는다 — 결측을 다른 달 값으로 대신 채우지 않는다.
+     */
+    const growthYoY = (g / g13 - 1) * 100;
+    const growthMomentum = ((g3 > 0 ? g / g3 : 1) ** 4 - 1) * 100;
+    let sig = null;
+    let gapNote = null;
+    if (u == null || u3 == null) {
+      gapNote = `실업률 ${u == null ? m1 : m4} 미발표`;
+    } else {
+      sig = seasonRule({
+        growthYoY,
+        growthMomentum,
+        unemploymentChange: u - u3,
+        oasLevel: o ?? null,
+        oasChange: o != null && o3v != null ? o - o3v : null,
+      });
+    }
+    const season = sig ? sig.season : lastSeason;
+    const seasonSource = sig ? 'rule' : 'carry';
+    const why = sig ? sig.why : `${gapNote} — 국면 판정 보류(직전 국면 ${lastSeason ? SEASON_KO[lastSeason] : '없음'} 유지)`;
+    if (season) {
+      seasons[mk] = season;
+      lastSeason = season;
+    }
     if (mk >= '2004-01') {
       macroTrace.push({
         month: mk,
-        season: sig.season,
-        growthYoY: round((g / g13 - 1) * 100, 2),
-        growthMomentum: round(((g3 > 0 ? g / g3 : 1) ** 4 - 1) * 100, 2),
-        unemployment: round(u, 2),
+        season: season || null,
+        seasonSource,
+        dataGap: gapNote,
+        growthYoY: round(growthYoY, 2),
+        growthMomentum: round(growthMomentum, 2),
+        unemployment: u == null ? null : round(u, 2),
         oas: o == null ? null : round(o, 2),
         oasSource: o1.src,
-        why: sig.why,
+        why,
       });
     }
   }
@@ -415,6 +451,25 @@ async function main() {
   };
   const krClock = clockText('KR');
   const usClock = clockText('US');
+
+  /* D4′ — 실측/추정 구간을 세어 두고 화면·문서가 같은 숫자를 쓰게 한다. */
+  const measured = macroTrace.filter((r) => r.oasSource === 'fred');
+  const oasProxyMeta = {
+    ...oasProxy,
+    label: '참고 시나리오(역추정·look-ahead 포함)',
+    measuredLabel: '실측',
+    measuredMonths: measured.length,
+    measuredFrom: measured.length ? measured[0].month : null,
+    measuredTo: measured.length ? measured[measured.length - 1].month : null,
+    estimatedMonths: macroTrace.filter((r) => r.oasSource === 'nfci-proxy').length,
+    estimatedFrom: '2004-01',
+    estimatedTo: '2023-12',
+    lookAhead: true,
+    note:
+      '2004-01~2023-12 OAS 는 NFCI 역추정치입니다(추정 계수를 2023년 이후 실제값과 겹치는 창으로 구해 look-ahead 가 포함됩니다). 실제 OAS 가 있는 달은 덮어쓰지 않습니다 — 그 달은 실측입니다.',
+    refit,
+  };
+
   const data = {
     meta: {
       builtAt,
@@ -440,11 +495,12 @@ async function main() {
             'OAS 공개 CSV 가 2023-12 이후만 제공되어 그 이전은 NFCI 회귀 추정치로 메웠다(meta.oasProxy).',
         },
       ],
-      oasProxy: oasProxy,
+      oasProxy: oasProxyMeta,
       rules: {
         regime:
           'M월 국면 = M-1월까지의 값만 사용. 산업생산 전년동월비 ≥1%면 성장수준 높음, 3개월 변화 연율 >0이고 실업률 3개월 변화 <0.3%p면 개선. ' +
-          '높음+개선=여름, 높음+둔화=가을, 낮음+개선=봄, 낮음+악화=겨울. 하이일드 OAS ≥7% 또는 (≥5.5%이고 3개월 +0.75%p 이상)=겨울(신용 스트레스).',
+          '높음+개선=여름, 높음+둔화=가을, 낮음+개선=봄, 낮음+악화=겨울. 하이일드 OAS ≥7% 또는 (≥5.5%이고 3개월 +0.75%p 이상)=겨울(신용 스트레스). ' +
+          '입력 지표가 빠진 달은 국면을 바꾸지 않고 직전 국면을 유지하며 trace 에 seasonSource="carry" 로 남긴다.',
         execution: '월말 종가에 다음 달 목표를 정하고, 다음 거래일 종가에 체결. 1%포인트 밴드를 넘는 종목만 거래.',
         benchmark:
           '혼합 벤치마크 = 이 계좌의 4국면 배분을 단순 평균해 고정한 비중(시장 타이밍 없음). 같은 날짜·같은 금액으로 적립.',
@@ -454,7 +510,8 @@ async function main() {
       },
       limitations: [
         'FRED 최신 개정치 사용 — 발표 시차(1개월)는 강제했지만 이후 개정치는 과거 시점에 알 수 없던 값이 섞인다(빈티지 미적용).',
-        '하이일드 OAS(BAMLH0A0HYM2) 공개 CSV 가 2023-12 이후만 제공되어, 2004~2023년 신용 스트레스는 NFCI 회귀 추정치로 판정했다(meta.oasProxy — 실제 OAS 가 있는 달은 그 값을 쓴다). 추정 구간의 겨울 판정은 실제 OAS 기준과 다를 수 있다.',
+        '하이일드 OAS(BAMLH0A0HYM2) 공개 CSV 가 2023-12 이후만 제공되어, 2004-01~2023-12 OAS 는 NFCI 역추정치(참고 시나리오)로 판정했다. 실제 OAS 가 있는 달(실측)은 그 값을 그대로 쓴다. 추정 구간의 겨울 판정은 실제 OAS 기준과 다를 수 있고, 추정 계수에 look-ahead 가 포함된다(계수는 2026-12-14 확정값으로 고정).',
+        '국면 trace 는 실업률 같은 입력 지표가 발표되지 않은 달도 빠지지 않고 남긴다(그 달은 직전 국면 유지·seasonSource="carry").',
         '앱의 10지표 4축 엔진을 그대로 돌린 것이 아니라, 같은 2×2 발상을 산업생산·실업률·하이일드 스프레드로 축약한 규칙이다.',
         'ETF 상장 이전 구간은 소급하지 않았다. CORE 는 VOO 대신 같은 S&P500 의 실제 상장 상품 SPY 를 쓰고, SGOV 는 상장 전 SHY, KOFR(423160)은 상장 전 단기채권(153130)으로 이었다(meta.splices).',
         '미국 ISA 는 국내상장 ETF 대신 기초자산의 달러 수익률을 원화로 환산해 근사했다(상품 보수·추적오차 제외, 환헤지 상품은 환효과 0).',
@@ -476,7 +533,12 @@ async function main() {
         'kospi-isa': { '423160': `153130(단기채권) → 423160 ${market['423160.KS'].first} 전환` },
       },
     },
-    macro: { months: Object.keys(seasons).sort(), seasons, trace: macroTrace },
+    macro: {
+      months: Object.keys(seasons).sort(),
+      seasons,
+      trace: macroTrace,
+      gaps: macroTrace.filter((r) => r.dataGap).map((r) => ({ month: r.month, gap: r.dataGap, season: r.season, seasonSource: r.seasonSource })),
+    },
     accounts: {
       'us-direct': {
         ...common(usDirect),
