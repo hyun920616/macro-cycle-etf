@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { buildUsRows, buildKrRows, summarize, phasePoint, DEFENSIVE_GUIDE, CYCLE_PARAMS } from '../engine/cycle.js';
+import { buildUsRows, buildKrRows, summarize, phasePoint, DEFENSIVE_GUIDE, CYCLE_PARAMS, rollingZ } from '../engine/cycle.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CACHE = path.join(ROOT, 'tools', '.cache', 'cycle');
@@ -75,10 +75,11 @@ async function fred(seriesId) {
 /* ---------------- ECOS / KOSIS ---------------- */
 
 async function ecos(statCode, item1, start = '199001', end = null, { freq = 'M' } = {}) {
-  if (!ECOS_KEY) throw new Error('ECOS_API_KEY 없음');
   const endMonth = end || `${NOW.getFullYear()}${String(NOW.getMonth() + 1).padStart(2, '0')}`;
   const url = `https://ecos.bok.or.kr/api/StatisticSearch/${ECOS_KEY}/json/kr/1/1000/${statCode}/${freq}/${start}/${endMonth}/${item1}/`;
   const file = path.join(CACHE, `ecos_${statCode}_${item1}_${start}_${endMonth}.json`);
+  /* 캐시가 있으면 키 없이도 같은 원자료로 재생성할 수 있다(네트워크·키가 없을 때의 재현성). */
+  if (!ECOS_KEY && (REFRESH || !fs.existsSync(file))) throw new Error('ECOS_API_KEY 없음');
   const text = await getText(url, { cacheFile: file });
   const json = JSON.parse(text);
   const body = json.StatisticSearch;
@@ -94,13 +95,14 @@ async function ecos(statCode, item1, start = '199001', end = null, { freq = 'M' 
 }
 
 async function kosisCoreCpi(start = '200501', end = null) {
-  if (!KOSIS_KEY) throw new Error('KOSIS_API_KEY 없음');
   const endMonth = end || `${NOW.getFullYear()}${String(NOW.getMonth() + 1).padStart(2, '0')}`;
   const url =
     'https://kosis.kr/openapi/Param/statisticsParameterData.do?method=getList' +
     `&apiKey=${KOSIS_KEY}&itmId=ALL&objL1=ALL&format=json&jsonVD=Y&prdSe=M&startPrdDe=${start}&endPrdDe=${endMonth}` +
     '&orgId=101&tblId=DT_1J22007';
   const file = path.join(CACHE, `kosis_core_cpi_${start}_${endMonth}.json`);
+  /* 캐시 우선 — 키가 없어도 이전에 받아 둔 원자료로 재생성할 수 있다. */
+  if (!KOSIS_KEY && (REFRESH || !fs.existsSync(file))) throw new Error('KOSIS_API_KEY 없음');
   const text = await getText(url, { cacheFile: file });
   const json = JSON.parse(text);
   if (!Array.isArray(json)) throw new Error(`KOSIS: ${JSON.stringify(json).slice(0, 120)}`);
@@ -112,6 +114,31 @@ async function kosisCoreCpi(start = '200501', end = null) {
     .sort((a, b) => (a.m < b.m ? -1 : 1));
   if (!rows.length) throw new Error('KOSIS: 근원 CPI 행이 비었다');
   console.log(`  KOSIS 근원CPI: ${rows.length}건 (${rows[0].m} ~ ${rows[rows.length - 1].m})`);
+  return rows;
+}
+
+/**
+ * D11 — 한국 국고3년(ECOS 817Y002/010200000) 일별 → 월평균.
+ *  ECOS 샘플키는 10건 제한이 있어 월별(freq M) 시계열은 받을 수 없고, 일별로 받아 월평균을 낸다.
+ *  캐시(tools/.cache/cycle/ecos_817Y002_...json)가 있으면 키 없이도 재사용한다.
+ */
+async function ecosY3Daily(year = NOW.getFullYear()) {
+  const start = `${year}0101`;
+  const end = `${year}12`;
+  const file = path.join(CACHE, `ecos_817Y002_010200000_daily_${year}.json`);
+  if (!ECOS_KEY && (REFRESH || !fs.existsSync(file))) throw new Error('ECOS_API_KEY 없음');
+  const text = await getText(
+    `https://ecos.bok.or.kr/api/StatisticSearch/${ECOS_KEY}/json/kr/1/1000/817Y002/D/${start}/${end}/010200000/`,
+    { cacheFile: file },
+  );
+  const json = JSON.parse(text);
+  const body = Array.isArray(json) ? json : json.StatisticSearch && json.StatisticSearch.row;
+  if (!Array.isArray(body)) throw new Error('ECOS 817Y002: 응답 형식 오류(국고3년)');
+  const rows = body
+    .map((r) => ({ d: `${String(r.TIME).slice(0, 4)}-${String(r.TIME).slice(4, 6)}-${String(r.TIME).slice(6, 8)}`, v: Number(r.DATA_VALUE) }))
+    .filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.d) && Number.isFinite(r.v));
+  if (!rows.length) throw new Error('ECOS 817Y002: 국고3년 값이 비었다');
+  console.log(`  ECOS 817Y002(국고3년): ${rows.length}건 (${rows[0].d} ~ ${rows[rows.length - 1].d})`);
   return rows;
 }
 
@@ -237,6 +264,7 @@ async function main() {
   let krRows = null;
   let krSource = null;
   let krLatest = null;
+  let krReference = null;
   let prev = null;
   try {
     prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
@@ -292,16 +320,74 @@ async function main() {
           desc: krCore ? '농산물·석유류 제외 소비자물가지수(근원, 2020=100)' : '소비자물가지수 총지수(근원 아님)',
         },
         { name: '한국은행 ECOS 722Y001/0101000', desc: '기준금리(연%)' },
+        { name: '한국은행 ECOS 817Y002/010200000', desc: '국고채 3년(일별→월평균) — D11 참고 스프레드' },
       ],
       longRate: longRateRows.length ? 'FRED IRLTLT01KRM156N (국고채 10년)' : null,
       live: true,
     };
     console.log(`  한국 현재: ${krSummary?.asOf} · ${krSummary?.label}(${krSummary?.statusLabel}) · G ${krSummary?.g} · I ${krSummary?.i}`);
+
+    /* D11 — 한국 경기 모멘텀·국고3Y 스프레드. 참고 표시 전용이고 판정식은 건드리지 않는다. */
+    try {
+      const y3Rows = await ecosY3Daily();
+      const leadMap = norm(leading);
+      const baseMap = norm(baseRate);
+      const y3Map = monthlyAvg(y3Rows);
+      const leadKeys = [...leadMap.keys()].sort();
+      const mom = new Map();
+      for (const m of leadKeys) {
+        const before = monthAdd(m, -3);
+        if (leadMap.has(before)) mom.set(m, leadMap.get(m) - leadMap.get(before));
+      }
+      const momKeys = [...mom.keys()].sort();
+      const zs = rollingZ(momKeys.map((k) => mom.get(k)));
+      const zBy = new Map(momKeys.map((k, i) => [k, zs[i]]));
+      const lastLead = leadKeys[leadKeys.length - 1];
+      const lastY3 = [...y3Map.keys()].sort().pop();
+      const lastMonth = lastY3 && lastY3 > lastLead ? lastY3 : lastLead;
+      const rows = monthsRange(monthAdd(lastMonth, -5), lastMonth).map((m) => {
+        const y3v = y3Map.has(m) ? y3Map.get(m) : null;
+        const basev = baseMap.has(m) ? baseMap.get(m) : null;
+        return {
+          m,
+          lead: leadMap.has(m) ? round(leadMap.get(m), 3) : null,
+          mom3: mom.has(m) ? round(mom.get(m), 2) : null,
+          momZ: zBy.get(m) == null ? null : round(zBy.get(m), 2),
+          y3: round(y3v, 2),
+          base: round(basev, 2),
+          spread: y3v != null && basev != null ? round(y3v - basev, 2) : null,
+        };
+      });
+      const last = [...rows].reverse().find((r) => r.mom3 != null) || rows[rows.length - 1];
+      const lastSpread = [...rows].reverse().find((r) => r.spread != null) || null;
+      krReference = {
+        asOf: lastLead,
+        leadAsOf: last.m,
+        spreadAsOf: lastSpread ? lastSpread.m : null,
+        lead: { m: last.m, level: last.lead, mom3: last.mom3, momZ: last.momZ },
+        spread: lastSpread
+          ? { m: lastSpread.m, y3: lastSpread.y3, base: lastSpread.base, spreadPp: lastSpread.spread }
+          : null,
+        rows,
+        scope: '참고 표시 전용 — 기존 한국 판정식(G = 0.6·Z(선행지수) + 0.4·Z(수출 YoY))은 그대로 두었습니다.',
+        finding:
+          '18라운드 실측: 선행지수 3개월 모멘텀을 넣어 다시 계산해도 2026-10~12 판정은 그대로였습니다(확장 강도만 약해짐). 과거 2006-01~2026-10 249개월 중 40개월(16%)에서 판정이 달랐고, 2008-04·2022-10은 위기를 더 빨리 알렸지만 2007-03~07은 위기 직전 방어를 늦췄습니다.',
+        source: 'ECOS 817Y002/010200000(국고3년 일별→월평균) − ECOS 722Y001/0101000(기준금리)',
+        live: true,
+      };
+      console.log(
+        `  D11 참고: ${krReference.lead.m} 선행지수 ${krReference.lead.level} (3M ${krReference.lead.mom3}) · 국고3Y−기준금리 ${krReference.spread ? `${krReference.spread.m} ${krReference.spread.spreadPp}%p` : '결측'}`,
+      );
+    } catch (e) {
+      console.warn(`  D11 참고 지표 실패: ${e.message}${prev?.kr?.reference ? ' — 이전 값 유지' : ''}`);
+      krReference = (prev && prev.kr && prev.kr.reference) || null;
+    }
   } catch (e) {
     console.warn(`  한국 축 수집 실패: ${e.message}`);
     if (prev && prev.kr && prev.kr.current) {
       krRows = prev.kr.rows;
       krSummary = prev.kr.current;
+      krReference = prev.kr.reference || null;
       krSource = { ...(prev.meta?.krSource || {}), live: false, note: '이번 빌드에서 수집 실패 — 이전 값 유지' };
       console.warn('  → 이전 data/cycle.json 의 한국 값을 그대로 쓴다');
     } else {
@@ -363,7 +449,14 @@ async function main() {
       recent: usRows.slice(-13).map((r) => ({ m: r.m, season: r.season, raw: r.rawSeason, status: r.status })),
     },
     kr: krSummary
-      ? { current: krSummary, phase: phasePoint(krSummary), rows: krRows === null ? [] : trim(krRows), latest: krLatest, live: Boolean(krSource?.live) }
+      ? {
+          current: krSummary,
+          phase: phasePoint(krSummary),
+          rows: krRows === null ? [] : trim(krRows),
+          latest: krLatest,
+          reference: krReference,
+          live: Boolean(krSource?.live),
+        }
       : null,
     guide: {
       band: 'clamp(0.25 × 목표비중, 2%p, 5%p)',

@@ -113,3 +113,17 @@ git revert <되돌릴 커밋>   # 데이터만 되돌릴 때: git revert <chore(
 
 - `README.md` 의 백테스트 표 숫자를 새 `data/backtest.json` 기준으로 다시 확인한다(자동 수집이 값을 바꾼다).
 - 배포 URL 을 사용자에게 알리고, 다음 단계인 ChatGPT 매뉴얼 PDF 작업으로 넘어간다.
+
+## 7. 18라운드 이후 추가된 생성물 (워크플로 수정 없음)
+
+워크플로가 이미 커밋하는 파일 안에 함께 들어가므로 스테이징 목록을 바꿀 필요가 없다.
+
+| 블록 | 만드는 곳 | 들어가는 파일 | 화면 |
+|---|---|---|---|
+| `meta.indicatorsAuto` (10지표 중 자동 7) | `tools/build_backtest.mjs` + `tools/lib/indicators.mjs` | `data/backtest.json` → `app/backtest-data.js` | 오늘의 판단 ‘지표 · 데이터’ |
+| `filters` (C6·C8 월말 신호) · `accounts[].fx` | `tools/build_backtest.mjs` (엔진 `engine/filters.js`) | `data/backtest.json` → `app/backtest-data.js` | 시뮬레이션 ‘18라운드 합의 규칙’ |
+| `kr.reference` (D11 참고) | `tools/build_cycle.mjs` (ECOS 817Y002) | `data/cycle.json` → `app/cycle-data.js` | 한·미 경기 사이클 ‘참고 지표’ |
+
+- 서비스워커 캐시는 `app/sw.js` 의 `macro-cycle-v10` 이다. 화면 파일을 고치면 이 번호를 올린다.
+- 지표 수집이 실패하면 `build_backtest.mjs` 는 **이전 `indicatorsAuto`/`filters` 블록을 그대로 유지**하고 가격만 갱신한다(가격 검증 실패는 기존대로 종료코드 1).
+- `tools/.cache/cycle/ecos_817Y002_010200000_daily_<연도>.json` 이 있으면 ECOS 키 없이도 D11 을 재생성할 수 있다(로컬 재현용).

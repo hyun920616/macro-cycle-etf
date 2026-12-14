@@ -8,13 +8,15 @@ AI 단톡방 5·6라운드에서 합의한 개선 스펙(4축 연속점수 · �
 계좌별 기준일 분리, MDD 산식 검수)을 반영하고 **자동 수집 워크플로·배포 설정**을 넣었다.
 12라운드에서 네 AI 합의안 **A~G**(미완성 봉 가드, 수집 원자적 교체, git add 범위, rebase 후 테스트 재실행,
 운영 안전장치·기준일 안내, 동일 종가 가정 문구, 입력 허용 범위)를 코드와 워크플로에 넣고 배포했다.
+15·16라운드의 **한·미 경기 사이클** 탭, 17.5라운드 C1~C5, 그리고 **18라운드 4자 만장일치 ①~⑥**
+(C6 기본 ON 규칙 · C7 실험 토글 · C8 표시용 트리거 · C9 이중 게이트 4단 표기 · 10지표 자동 7 · D11 참고)을 반영했다.
 **주문을 대신 내지 않는다** — 판단과 계산만 한다.
 
 > **배포 완료(2026-12-14): https://hyun920616.github.io/macro-cycle-etf/**
 > GitHub Pages `main` 브랜치 **루트(`/`)** 배포, 루트 `index.html` 이 `./app/` 으로 넘긴다(`/app/` 도 직접 열린다).
 > **라이브 검증(2026-12-14):** 루트·`/app/` 모두 **HTTP 200** · JS 오류 0 · 콘솔 오류 0 · 가로스크롤 0 ·
 > 시뮬레이션 타일 정상. 캡처는 실제 배포 주소에서 `python3 tools/capture_live.py` 로 찍었다
-> (`screenshots/live-*.png`, `screenshots/live-report.json`). `node --test` 144 pass / 0 fail.
+> (`screenshots/live-*.png`, `screenshots/live-report.json`). `node --test` **210 pass / 0 fail**.
 > **자동 수집 워크플로 `update-data` 등록·수동 실행 확인** — 워크플로 ID 453004303, 수동 실행 49214772704
 > (KST 16:30 · 07:00 매일 2회). 절차·롤백은 [`docs/deploy.md`](docs/deploy.md).
 
@@ -27,15 +29,16 @@ projects/macro-cycle-pwa/
 │   ├─ state-machine.js  HOLD→WATCH→CONFIRM→IMPLEMENT, 국면 2×2, 안전장치
 │   ├─ portfolio.js   국면 배분 합성 · Risk Gate · 주문계획 · 환노출
 │   ├─ backtest.js    적립식 시뮬레이션 · IRR/TWR/MDD · 국면별 성과 · 시작연도 범위 · 적립금 배분
+│   ├─ filters.js     18라운드 C6 상한·C7 낙폭 상태기계·C8 가을 트리거(시뮬레이션 전용)
 │   └─ index.js       runModel() — 한 계좌 한 달치 판정 전체
-├─ data/backtest.json 실제 과거 데이터로 만든 백테스트 원자료(1.3MB, 일별 수정종가)
-├─ tests/             node --test 144개 (엑셀 패리티 · 가드 · 번들 패리티 · 백테스트 · MDD 산식 · 3단계 UI 문구 · 12라운드 수집 가드)
+├─ data/backtest.json 실제 과거 데이터로 만든 원자료(1.5MB, 일별 수정종가 + 자동 지표 7 + C6·C8 신호 + 환율)
+├─ tests/             node --test 210개 (엑셀 패리티 · 가드 · 번들 패리티 · 백테스트 · MDD 산식 · UI 문구 · 18라운드 C6~C9·자동 지표)
 ├─ fixtures/          엑셀에서 추출한 데이터·골든값 (workbook-formulas.json = 수식 원문 1.2MB)
 ├─ app/               정적 PWA (index.html · app.js · styles.css · manifest · sw.js · .nojekyll)
 │   ├─ engine.bundle.js   engine/*.js 를 classic script 로 번들(자동 생성)
 │   ├─ fixtures.js        fixtures/*.json 번들(자동 생성, file:// 대응)
 │   └─ backtest-data.js   data/backtest.json 번들(자동 생성, file:// 대응)
-├─ tools/             extract_fixtures.py · build-bundle.mjs · build_backtest.mjs · lib/backtest-guard.mjs(12라운드 A·B) · check_step2.py · check_step3.py · capture_live.py · …
+├─ tools/             extract_fixtures.py · build-bundle.mjs · build_backtest.mjs · lib/backtest-guard.mjs · lib/indicators.mjs(자동 7지표) · build_c6c8.mjs(18R 실측) · check_step2.py · check_step3.py · check_cycle.py · capture_live.py · …
 ├─ .github/workflows/update-data.yml   매일 2회 데이터 자동 수집 → 테스트 → 자동 커밋
 ├─ docs/              excel-spec.md · spec-6round.md · step2-backtest.md · step2-results.json · deploy.md
 └─ screenshots/       브라우저 검증 캡처 (390 / 768 / 1280, step3-*)
@@ -54,7 +57,7 @@ python3 -m http.server 8765        # → http://localhost:8765/app/
 ## 테스트·빌드
 
 ```bash
-node --test tests/*.test.js        # 165 tests / 0 fail (144 + 경기 사이클 21)
+node --test tests/*.test.js        # 210 tests / 0 fail (188 + 18라운드 22)
 node tools/build-bundle.mjs        # engine + fixtures + data → app/*.js (엔진 고친 뒤 필수)
 node tools/build_backtest.mjs      # 실제 데이터 수집 → data/backtest.json (--refresh 로 새로 받기)
 ECOS_API_KEY=... KOSIS_API_KEY=... node tools/build_cycle.mjs   # 한·미 3축 → data/cycle.json (--refresh)
@@ -121,6 +124,52 @@ python3 tools/responsive_check.py  # 390/768/1280 가로스크롤·2단 배치 �
 
 한국 지표는 한국은행 ECOS·통계청 KOSIS 에서 실시간으로 받습니다(인증키는 GitHub Secrets `ECOS_API_KEY`·`KOSIS_API_KEY`).
 키가 없으면 이전 값을 유지하고, 미국 축은 키 없이도 갱신됩니다.
+
+## 18라운드 합의안 전체 구현 (2026-12-14)
+
+18라운드 4자(ChatGPT·제미나이·마누스·피클 1) 만장일치 합의 ①~⑥ 을 구현하고 라이브에 올렸습니다.
+근거 문서: `handoffs/🔬-18라운드-c6-c8-백테스트-10지표-자동화-단톡방-토론/bt18-report.md`(실측 표·한계).
+
+| 항목 | 구현 |
+|---|---|
+| ① C6 4계층 리스크 필터 | 시뮬레이션 탭 **기본 ON 규칙**. 배지에 **`기본 ON 규칙` + `실전 비중 적용은 별도 승인 전`**을 함께 적고, **`방어 개선은 주로 2008년 1회 · 표본 외(2016~) 개선 폭 +0.1%p`** 한계를 병기. ‘오늘의 판단’ 목표비중 엔진은 건드리지 않음 |
+| ② C7 연속 낙폭 감속 | **기본 OFF 실험 토글**. 켜면 **B안(−18% 단계 삭제·−20% 통합)**이 기본값(A안 선택 가능). 토글 옆에 **`과거 백테스트 기준 C6 단독 대비 수익률 저하`**(미국 직투 −0.14%p · 한국 ISA −1.86%p, MDD 0.0%p) 병기 |
+| ③ C8 금리인하 트리거 | 자동 매수 없이 **표시용**. `10Y vs 3개월 평균 · 신규 실업수당 증가 · 선행지수 음전환`과 발동/미발동, **2022-07 오발동**·재도입 조건(`정책금리 인하 전환 또는 실질금리 하락`) 안내 |
+| ④ C9 목표 게이트 | **4단 표기**: ①통과(9%/−25) ②목표(10%/−20) ③도전(15%) **④이중 게이트(USD·KRW 동시)**. 지금 설정의 값을 기준통화·반대통화로 다시 재고(일별 NAV×환율), **미국 ISA 원화 단독 Target 통과(10.59%/−19.7%, C6 적용)**와 달러 실패(9.41%/−37.4%)를 함께 적음 |
+| ⑤ 10지표 자동 7 | FRED 무료·무키로 `GDPC1·UNRATE·PAYEMS·CPILFESL·DFEDTARU/L·T10Y2Y·BAMLH0A0HYM2` 자동 수집. ISM 3종은 수동 + **`as_of`·`최종 업데이트 D+N일 경과` 배지** |
+| ⑥ D11 참고 | 2번 탭에 **한국 선행지수 3개월 모멘텀**과 **국고3Y−기준금리(ECOS 817Y002)** 참고 카드. **판정식·판정 불변** |
+
+### 자동 연결 구조 (워크플로 파일은 건드리지 않음)
+
+`.github/workflows/update-data.yml` 은 GitHub App `workflows` 권한 때문에 수정하지 않고, **워크플로가 이미 호출하는 스크립트**만 고쳐 자동 갱신되게 했습니다.
+
+- `tools/build_backtest.mjs` 가 (1) FRED 8개 시리즈를 더 받아 **10지표 중 자동 7개를 `data/backtest.json.meta.indicatorsAuto`** 에, (2) **C6·C8 월말 신호를 같은 파일의 `filters`** 에, (3) **계좌별 환율(`accounts[].fx`)** 을 함께 기록합니다.
+  워크플로가 이미 `data/backtest.json`·`app/backtest-data.js` 를 커밋하므로 별도 파일·워크플로 수정 없이 매일 갱신됩니다. 검증에 실패하면 이전 블록을 유지합니다.
+- `tools/build_cycle.mjs` 가 ECOS `817Y002`(국고3년 일별→월평균)를 받아 **`data/cycle.json.kr.reference`**(D11)를 만듭니다. 키가 없어도 `tools/.cache/cycle/` 캐시로 재생성됩니다.
+- 화면(앱)은 `engine/filters.js`(C6·C7·C8 상한·상태기계)를 `config.targetsTransform` 훅으로만 씁니다. 훅이 없으면 예전과 완전히 같은 계산입니다. **혼합 벤치마크·지수는 상한을 걸지 않습니다**(비교 왜곡 방지).
+- `app/sw.js` 캐시 버전 **v10**.
+
+### 18라운드 실측 재현 (이 앱 데이터로 확인)
+
+| 계좌 | C6 OFF (TWR/낙폭) | C6 ON | 반대통화 |
+|---|---|---|---|
+| 미국 직투 | 8.51 / −35.1 | **8.27 / −31.6** (발동 83/266개월) | KRW 9.56 / −20.7 |
+| 미국 ISA | 10.96 / −20.2 | **10.57 / −19.7** (92/266) | USD 9.73 / −39.3 |
+| 한국 ISA | 10.20 / −42.0 | **10.34 / −36.7** (74/111) | USD 8.42 / −47.2 |
+
+18라운드 보고(8.24/−31.7 · 10.59/−19.7 · 10.38/−36.7)와 같은 방향·같은 크기이며, 남은 차이는 월별 단위가치 대 일별 NAV 산식 차이입니다.
+
+### 지표 판정에 미친 영향 (정직하게)
+
+자동 7개를 붙이자 판정 기준월이 2026-10 → **2026-12**(월별 지표는 11월, 일별 금리·신용은 12월 관측)로 앞당겨졌고,
+**국면은 여름(확장) 그대로**입니다(적합도 88.0 → 84.0). 다만 **고용 축이 +45 → −13** 으로 뒤집혔습니다(11월 고용 −6천명·실업률 4.0%).
+단계 판정(HOLD)과 실제 추천 비중 계산은 바뀌지 않았습니다.
+
+### 검증
+
+- `node --test tests/*.test.js` — **210 pass / 0 fail**(신규 `tests/round18.test.js` 22개 포함)
+- `python3 tools/check_step3.py` — **160 checks / 0 fail**, 390·가로844×390·768·1280 가로 스크롤 0, JS 오류 0
+- `python3 tools/check_cycle.py` — **109 checks / 0 fail**, 가로 스크롤 0, JS 오류 0
 
 ## 17.5라운드 C1~C5 수정 + 사용자 추가 요청(2026-12-14)
 

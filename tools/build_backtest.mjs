@@ -29,6 +29,8 @@ import {
   regressionErrors,
   writeBacktestAtomic,
 } from './lib/backtest-guard.mjs';
+import { buildMonthlySignals, FILTER_THRESHOLDS } from '../engine/filters.js';
+import { computeIndicators, validateIndicators } from './lib/indicators.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CACHE = path.join(ROOT, 'tools', '.cache', 'backtest');
@@ -219,7 +221,23 @@ async function main() {
   for (const s of [...US_SYMBOLS, ...KR_SYMBOLS, 'KRW=X']) market[s] = await yahoo(s);
 
   console.log('2) 거시지표 (FRED)');
-  const fredIds = ['INDPRO', 'UNRATE', 'BAMLH0A0HYM2', 'T10Y2Y', 'FEDFUNDS', 'NFCI'];
+  // 18라운드 ⑤ — 앞 6개는 국면 판정용, 뒤 8개는 ①C6·③C8 신호와 10지표 자동 수집용이다.
+  const fredIds = [
+    'INDPRO',
+    'UNRATE',
+    'BAMLH0A0HYM2',
+    'T10Y2Y',
+    'FEDFUNDS',
+    'NFCI',
+    'IC4WSA',
+    'DGS10',
+    'CFNAIMA3',
+    'GDPC1',
+    'PAYEMS',
+    'CPILFESL',
+    'DFEDTARU',
+    'DFEDTARL',
+  ];
   const macroRaw = {};
   for (const id of fredIds) macroRaw[id] = parseFred(await fred(id));
 
@@ -489,10 +507,19 @@ async function main() {
             T10Y2Y: '미국 10년-2년 금리차',
             FEDFUNDS: '미국 정책금리',
             NFCI: '미국 전미금융여건지수(시카고연은)',
+            IC4WSA: '신규 실업수당 청구 4주 평균(C6·​C8 신호)',
+            DGS10: '미 국채 10년 금리(C8 신호)',
+            CFNAIMA3: '전미활동지수 3개월 평균(C8 선행지수 대체)',
+            GDPC1: '미국 실질 GDP(자동 수집 지표)',
+            PAYEMS: '미국 비농업고용(자동 수집 지표)',
+            CPILFESL: '미국 근원 CPI(자동 수집 지표)',
+            DFEDTARU: 'Fed 목표범위 상한(자동 수집 지표)',
+            DFEDTARL: 'Fed 목표범위 하한(자동 수집 지표)',
           },
           note:
             '최신 개정치를 내려받는다(ALFRED 빈티지 미적용). 발표 시차는 1개월로 강제했다. ' +
-            'OAS 공개 CSV 가 2023-12 이후만 제공되어 그 이전은 NFCI 회귀 추정치로 메웠다(meta.oasProxy).',
+            'OAS 공개 CSV 가 2023-12 이후만 제공되어 그 이전은 NFCI 회귀 추정치로 메웠다(meta.oasProxy). ' +
+            '18라운드부터 이 호출에서 10지표 중 자동 7개(meta.indicatorsAuto)와 C6·​C8 월말 신호(filters)도 같이 만든다.',
         },
       ],
       oasProxy: oasProxyMeta,
@@ -593,19 +620,109 @@ async function main() {
     Object.assign(a.prices, a.indexPrices);
   }
 
-  // B) 검증 → 임시 파일 → 교체. 실패하면 기존 data/backtest.json 과 meta.builtAt 을 그대로 둔다.
-  let prev = null;
+  /* B) 검증에 실패해도 '이전 값'을 유지할 수 있도록 기존 파일을 먼저 읽어 둔다. */
+  let prevBefore = null;
   try {
-    prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+    prevBefore = JSON.parse(fs.readFileSync(OUT, 'utf8'));
   } catch (e) {
-    prev = null; /* 이전 파일이 없거나 깨졌으면 새로 쓰는 수밖에 없다 */
+    prevBefore = null;
   }
+
+  /* ---------------- 18라운드 ①C6 ③C8 — 월말 신호(미리 계산해 두고 앱은 상한만 적용) ---------------- */
+  /* 환율(KRW=X)도 계좌별로 붙인다 — 시뮬레이션의 이중 게이트(USD·KRW)에 쓴다. */
+  for (const a of Object.values(data.accounts)) {
+    a.fx = align(a.dates, fxRows).map((v) => (v == null ? null : Math.round(v * 100) / 100));
+  }
+
+  let filtersBlock = null;
+  try {
+    const fredSignal = {
+      dgs10: macroRaw.DGS10 || [],
+      ic4wsa: macroRaw.IC4WSA || [],
+      nfci: macroRaw.NFCI || [],
+      cfnai: macroRaw.CFNAIMA3 || [],
+    };
+    if (!fredSignal.dgs10.length || !fredSignal.ic4wsa.length || !fredSignal.nfci.length || !fredSignal.cfnai.length) {
+      throw new Error('FRED 신호 시리즈 일부가 비었다');
+    }
+    const accounts = {};
+    for (const [id, a] of Object.entries(data.accounts)) {
+      const months = buildMonthlySignals({ dates: a.dates, index: a.indexPrices[a.indexKey], fred: fredSignal });
+      accounts[id] = { months };
+      const active = months.filter((m) => m.cap < 100).length;
+      console.log(`  filters ${id}: 월말 신호 ${months.length}개월 · C6 발동 ${active}개월 · C8 트리거 ${months.filter((m) => m.b).length}개월`);
+    }
+    filtersBlock = {
+      thresholds: FILTER_THRESHOLDS,
+      sources: [
+        { name: 'FRED DGS10', desc: '미 국채 10년 금리(일별) — C8 3개월 이동평균 비교' },
+        { name: 'FRED IC4WSA', desc: '신규 실업수당 청구 4주 평균(주간) — C6 ④·C8 조건' },
+        { name: 'FRED NFCI', desc: '시카고연은 전미금융여건지수(주간) — C6 ③' },
+        { name: 'FRED CFNAIMA3', desc: '전미활동지수 3개월 평균 — C8 선행지수 음전환 대체' },
+        { name: 'Yahoo Finance KRW=X', desc: '원/달러 환율 — 이중 게이트(USD·KRW) 환산' },
+      ],
+      accountMonths: '각 계좌의 월말 신호 — c=위험신호 개수(0~4), cap=C6 위험자산 상한(%), b=C8 가을 장기채 트리거, n=위험신호 10거래일 연속 정상',
+      limitations: [
+        'C6의 NFCI·신규 실업수당은 미국 지표라 한국 ISA에도 그대로 걸었다(글로벌 위험 신호로 해석).',
+        '신호는 그 달 마지막 거래일 종가까지만 쓴다. NFCI·실업수당은 1주, 10Y 금리는 1일, 선행지수는 2개월 발표 지연을 강제했다.',
+        '월별 신호는 현재 개정된 FRED 값으로 다시 계산한 것이다(빈티지 미적용).',
+        'C6는 기본 ON 규칙이지만 실전 비중(오늘의 판단)에는 적용하지 않는다 — 사용자 승인 전이다.',
+      ],
+      accounts,
+    };
+  } catch (e) {
+    console.warn(`  18라운드 필터 신호 실패(${e.message}) — 이전 값 유지`);
+    filtersBlock = (prevBefore && prevBefore.filters) || null;
+  }
+  if (filtersBlock) data.filters = filtersBlock;
+
+  /* ---------------- 18라운드 ⑤ — 10지표 중 자동 7개(FRED) ---------------- */
+  const todayISO = NOW.toISOString().slice(0, 10);
+  let indicatorsBlock = null;
+  try {
+    const series = {};
+    for (const id of ['GDPC1', 'UNRATE', 'PAYEMS', 'CPILFESL', 'DFEDTARU', 'DFEDTARL', 'T10Y2Y', 'BAMLH0A0HYM2']) {
+      series[id] = macroRaw[id] || [];
+    }
+    const list = computeIndicators({ series, collectedAt: todayISO });
+    const probs = validateIndicators(list, todayISO);
+    if (probs.length) throw new Error(probs.slice(0, 3).join(' / '));
+    indicatorsBlock = {
+      builtAt: builtAt,
+      collectedAt: todayISO,
+      method: 'FRED 공개 CSV(무료·무키)의 마지막 관측치. ISM 3종은 공식 API 가 없어 수동 입력을 유지한다.',
+      indicators: list,
+      sources: [
+        { name: 'FRED GDPC1', desc: '실질 GDP(분기) → 전기 대비 연율' },
+        { name: 'FRED UNRATE', desc: '실업률(월)' },
+        { name: 'FRED PAYEMS', desc: '비농업고용(월) → 전월 차분' },
+        { name: 'FRED CPILFESL', desc: '근원 CPI(월) → 전년동월비' },
+        { name: 'FRED DFEDTARU·DFEDTARL', desc: 'Fed 목표범위 상·하한 → 중간값' },
+        { name: 'FRED T10Y2Y', desc: '10년-2년 금리차(일별)' },
+        { name: 'FRED BAMLH0A0HYM2', desc: '미국 하이일드 OAS(일별, 2023-12-12 이후)' },
+      ],
+      note: '자동 7개만 갱신한다. ISM 3종(us-1~3)은 보도자료 수동 입력이고, 화면에 최종 업데이트 경과일을 표시한다.',
+    };
+    console.log(`  indicators: ${list.filter((i) => !i.failed).length}/7 자동 수집 — ${list.filter((i) => !i.failed).map((i) => `${i.id} ${i.current}(${i.obsDate})`).join(' · ')}`);
+  } catch (e) {
+    console.warn(`  10지표 자동 수집 실패(${e.message}) — 이전 값 유지`);
+    indicatorsBlock = (prevBefore && prevBefore.indicatorsAuto) || null;
+  }
+  if (indicatorsBlock) data.indicatorsAuto = indicatorsBlock;
+
+  // B) 검증 → 임시 파일 → 교체. 실패하면 기존 data/backtest.json 과 meta.builtAt 을 그대로 둔다.
+  const prev = prevBefore;
 
   /* 같은 데이터면 meta.builtAt 을 유지한다 — 자동 수집 워크플로가 매일 빈 커밋을 만들지 않게. */
   if (prev) {
     const stable = (obj) => {
       const c = JSON.parse(JSON.stringify(obj));
       delete c.meta.builtAt;
+      if (c.indicatorsAuto) {
+        delete c.indicatorsAuto.builtAt;
+        delete c.indicatorsAuto.collectedAt;
+        for (const ind of c.indicatorsAuto.indicators || []) delete ind.collectedAt;
+      }
       for (const s of c.meta.sources || []) s.note = String(s.note || '').replace(/조회 \d{4}-\d{2}-\d{2}/, '조회');
       return JSON.stringify(c);
     };

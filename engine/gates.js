@@ -63,7 +63,10 @@ export function dataQuality(market, indicators, asOf, snapshot = null) {
       obsDate: ind.obsDate,
       allowDays: ind.allowDays,
       refMonth: verdictMonth,
-      collectedAt: (snapshot && snapshot.collectedAt) || ind.collectedAt || null,
+      /* 18라운드 ⑤ — 자동 수집 7개와 수동 3개를 행마다 구분한다(수집일도 지표별로 다르다). */
+      auto: Boolean(ind.auto),
+      autoSource: ind.autoSource || ind.source || null,
+      collectedAt: ind.collectedAt || (snapshot && snapshot.collectedAt) || null,
       collectedKind: (snapshot && snapshot.kind) || null,
       releaseDate: ind.releaseDate || null,
       nextRelease: ind.nextRelease || null,

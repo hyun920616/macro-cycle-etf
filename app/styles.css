@@ -1021,3 +1021,86 @@ details.opt summary { font-size: 12.5px; }
 .axis { grid-template-columns: 58px minmax(0, 1fr) 76px; }
 .axis .val { display: inline-flex; justify-content: flex-end; align-items: baseline; gap: 4px; white-space: nowrap; }
 .axis .val .interp { font-size: 11px; }
+
+/* ---------------- 18라운드 ①C6 ②C7 ③C8 ④C9 ---------------- */
+
+/* 시뮬레이션 규칙 블록 */
+.bt-rules {
+  margin-top: 14px;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.bt-rules-t {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+.bt-rules-t span { font-size: 11px; font-weight: 600; color: var(--ink-3); }
+.bt-rules .bt-check { margin-top: 10px; }
+.bt-rules .bt-check input { flex: 0 0 auto; }
+.bt-rule-note {
+  margin: 4px 0 0 26px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.bt-rule-note.warn { color: #8a452d; }
+.bt-c7-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 0 26px; font-size: 12px; color: var(--ink-2); }
+.bt-c7-row select {
+  font-size: 12px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  max-width: 100%;
+}
+.bt-c7-row select:disabled { opacity: 0.55; }
+.bt-c8 {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--info-soft);
+  border: 1px solid #d6e2ee;
+}
+.bt-c8.on { background: var(--warn-soft); border-color: #f0d9cd; }
+.bt-c8 p { margin: 2px 0; font-size: 12px; line-height: 1.6; color: var(--ink-2); }
+.bt-c8 .bt-c8-h { color: var(--ink); }
+.bt-c8 .dim { color: var(--ink-3); }
+
+/* 적용 규칙 요약 */
+.bt-rules-on {
+  margin: 0 0 14px;
+  padding: 11px 13px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+}
+.bt-rules-on-h { margin: 0 0 4px; font-size: 11.5px; font-weight: 800; color: #23543c; letter-spacing: 0.02em; }
+.bt-rules-on p { margin: 2px 0; font-size: 12.5px; line-height: 1.55; color: #2c4a3a; }
+.bt-rules-on .dim { color: #5b6f62; font-size: 11.5px; }
+
+/* ④ C9 게이트 표 */
+.bt-gate-tbl td { vertical-align: middle; }
+.bt-gate-tbl .gate-ok { color: var(--accent); font-weight: 800; }
+.bt-gate-tbl .gate-no { color: var(--warn); font-weight: 800; }
+.bt-gate-tbl .gate-line { display: block; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bt-gate-tbl td:nth-child(2) { text-align: left; }
+.bt-gate-tbl tr.gate-dual td { background: var(--surface-2); }
+.bt-gate .note { font-size: 12px; line-height: 1.6; color: var(--ink-2); margin-top: 8px; }
+
+/* ⑥ D11 참고 카드 */
+.cy-ref-badges { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 8px 0 10px; }
+.cy-ref-tbl { font-size: 12.5px; }
+.cy-ref-tbl th, .cy-ref-tbl td { white-space: nowrap; }
+.cy-ref .note { font-size: 12px; line-height: 1.6; color: var(--ink-2); }
+
+/* 표가 카드보다 넓을 때는 카드 안에서만 가로로 넘긴다(페이지 가로 스크롤 0 유지) */
+.tbl-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }

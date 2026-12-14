@@ -26,6 +26,7 @@ const ORDER = [
   ['stateMachine', 'state-machine.js'],
   ['portfolio', 'portfolio.js'],
   ['cycle', 'cycle.js'],
+  ['filters', 'filters.js'],
   ['backtest', 'backtest.js'],
   ['engine', 'index.js'],
 ];
@@ -88,6 +89,7 @@ const api = {
   stateMachine,
   portfolio,
   cycle,
+  filters,
   backtest,
   engine,
   runModel: engine.runModel,

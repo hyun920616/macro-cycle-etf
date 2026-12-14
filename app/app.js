@@ -98,7 +98,7 @@
       accounts: F.accounts,
       accountId: account.id,
       asOf: state.asOf || todayISO(),
-      macroUS: F.macroUS,
+      macroUS: macroWithAuto(F.macroUS),
       macroKR: F.macroKR,
       momentum: F.momentum,
       fundamental: F.fundamental,
@@ -116,6 +116,54 @@
       creditSpread: state.creditSpread == null ? null : Number(state.creditSpread),
     });
     return model;
+  }
+
+  /* ---------------- 18라운드 ⑤ — 10지표 중 자동 7개 ----------------
+   * data/backtest.json 의 indicatorsAuto(FRED 자동 수집)를 픽스처 위에 덮는다.
+   * ISM 3종은 공식 API 가 없어 수동 입력을 유지하고, 화면에 최종 업데이트 경과일을 붙인다.
+   * 자동 수집이 실패하면 이 블록이 없으므로 픽스처(수동 스냅숏)가 그대로 쓰인다. */
+  function autoIndicators() {
+    var b = MCB && MCB.indicatorsAuto;
+    return b && Array.isArray(b.indicators) && b.indicators.length ? b : null;
+  }
+
+  function macroWithAuto(base) {
+    var block = autoIndicators();
+    if (!block) return base;
+    var byId = {};
+    block.indicators.forEach(function (i) {
+      if (i && !i.failed) byId[i.id] = i;
+    });
+    var autoCount = 0;
+    var indicators = base.indicators.map(function (ind) {
+      var a = byId[ind.id];
+      if (!a) return Object.assign({}, ind, { auto: false });
+      autoCount += 1;
+      return Object.assign({}, ind, {
+        current: a.current != null ? a.current : ind.current,
+        prior: a.prior != null ? a.prior : ind.prior,
+        prior2: a.prior2 != null ? a.prior2 : ind.prior2,
+        obsDate: a.obsDate || ind.obsDate,
+        allowDays: a.allowDays != null ? a.allowDays : ind.allowDays,
+        releaseDate: null,
+        nextRelease: null,
+        auto: true,
+        autoSource: a.source || null,
+        autoNote: a.note || null,
+        releaseLag: a.releaseLag || null,
+        collectedAt: a.collectedAt || block.collectedAt || null,
+      });
+    });
+    return Object.assign({}, base, {
+      indicators: indicators,
+      snapshot: {
+        kind: 'auto7-manual3',
+        collectedAt: block.collectedAt || null,
+        label: '자동 ' + autoCount + ' + 수동 ' + (indicators.length - autoCount) + ' — ISM 3종만 직접 입력',
+        note:
+          'GDP·실업률·비농업고용·근원 CPI·Fed 중간값·10Y-2Y·HY OAS 는 FRED 자료로 매일 자동 갱신되고, ISM 3종은 공식 API 가 없어 직접 입력합니다(표의 경과일 참고).',
+      },
+    });
   }
 
   /* ---------------- 포맷 ---------------- */
@@ -228,7 +276,7 @@
 
   var TIPS = {
     verdict: '결론을 먼저 보여줍니다. 보유수량을 입력하면 목표와의 차이를 계산해 오늘 할 일을 제안합니다.',
-    data: '지표 10개의 관측일을 오늘과 비교해 경과일만 봅니다(새 발표가 나왔는지는 보지 않아요). 이 10지표는 2026-11-27에 받은 수동 스냅숏이라 11월 발표분(12/4 고용·12/10 CPI)은 들어 있지 않고, 직접 수정해야 반영됩니다.',
+    data: '지표 10개의 관측일을 오늘과 비교해 경과일만 봅니다(새 발표가 나왔는지는 보지 않아요). 18라운드부터 7개(GDP·실업률·고용·근원 CPI·Fed 중간값·10Y-2Y·HY OAS)는 FRED 자료로 매일 자동 갱신되고, ISM 3종만 직접 입력합니다.',
     risk: '한 상품에 너무 몰리지 않았는지, 중심축(CORE)이 너무 얇지 않은지 보는 마지막 안전장치입니다.',
     conf: '4개 축이 같은 방향을 가리키는지와 1·2위 국면 점수 차이로 봅니다. 확률이 아닙니다.',
     fit: '겨울·봄·여름·가을 중 지금 지표와 가장 잘 맞는 국면의 상대 점수입니다. 확률이 아닙니다.',
@@ -287,7 +335,7 @@
         ? '지표 날짜가 비어 판단을 멈췄어요'
         : quality === 'MEDIUM'
           ? '판정 기준월 ' + verdictMonth() + ' · 일부 지표 오래됨'
-          : '판정 기준월 ' + verdictMonth() + ' · 수동 스냅숏';
+          : '판정 기준월 ' + verdictMonth() + (autoIndicators() ? ' · 자동 7 + 수동 3' : ' · 수동 스냅숏');
     var riskText = m.risk.pass ? '위험 점검 통과' : '위험 한도 ' + m.risk.failures.length + '개 초과';
     var confText =
       m.regime.agreement.ok && m.regime.gapPoints >= 15 ? '신뢰도 높음' : m.regime.agreement.count >= 2 ? '신뢰도 보통' : '신뢰도 낮음';
@@ -614,16 +662,21 @@
       var p = String(iso).split('-');
       return p.length === 3 ? Number(p[1]) + '/' + Number(p[2]) : String(iso);
     };
+    var autoCount = m.macro.indicators.filter(function (i) { return i.auto; }).length;
+    var manualCount = m.macro.indicators.length - autoCount;
     var rows = m.macro.indicators
       .map(function (ind, i) {
         var fr = m.dataQuality.rows[i];
-        var meta =
-          '관측 ' + esc(fr.obsMonth || '—') +
-          ' · 발표 ' + esc(fr.releaseDate ? md(fr.releaseDate) : '미정') +
-          ' · 수집 ' + esc(md(fr.collectedAt)) +
-          ' · 다음 발표 ' + esc(fr.nextRelease ? md(fr.nextRelease) : '미정');
+        var auto = Boolean(ind.auto);
+        /* 18라운드 ⑤ — 지표마다 as_of(관측 시점)를 적고, 수동(ISM)은 '최종 업데이트 경과일' 배지를 붙인다. */
+        var bits = ['as_of ' + (fr.obsMonth || '—')];
+        if (fr.collectedAt) bits.push('수집 ' + md(fr.collectedAt));
+        if (fr.releaseDate) bits.push('발표 ' + md(fr.releaseDate));
+        var badge = auto
+          ? '<span class="tag ok">자동</span>'
+          : '<span class="tag warn">수동</span> <span class="tag">최종 업데이트 D+' + (fr.elapsed == null ? '—' : fr.elapsed) + '일 경과</span>';
         return (
-          '<tr><td>' + esc(ind.label) + '<br /><span class="dim" style="font-size:11px">' + meta + '</span></td>' +
+          '<tr><td>' + badge + '<br />' + esc(ind.label) + '<br /><span class="dim" style="font-size:11px">' + esc(bits.join(' · ')) + '</span></td>' +
           '<td>' + esc(String(ind.current)) + (ind.unit ? ' ' + esc(String(ind.unit)) : '') + '</td>' +
           '<td>' + esc(fr.status) + ' · ' + (fr.elapsed == null ? '—' : fr.elapsed + '일') + '</td></tr>'
         );
@@ -631,11 +684,12 @@
       .join('');
     return (
       '<section class="card sec-data"><h2>지표 · 데이터' + tip(TIPS.data) + '</h2>' +
-      '<p class="hint">' + esc(m.macro.market === 'kr' ? '한국 10지표' : '미국 10지표') + ' · 신선 ' + c.FRESH + ' / 주의 ' + c.WATCH + ' / 오래됨 ' + c.STALE + ' / 날짜없음 ' + c['DATE INPUT'] + ' — 신선도는 관측일이 오늘로부터 며칠 지났는지만 봅니다.</p>' +
+      '<p class="hint">' + esc(m.macro.market === 'kr' ? '한국 10지표' : '미국 10지표') + ' · <b>자동 ' + autoCount + ' / 수동 ' + manualCount + '</b> · 신선 ' + c.FRESH + ' / 주의 ' + c.WATCH + ' / 오래됨 ' + c.STALE + ' / 날짜없음 ' + c['DATE INPUT'] + ' — 신선도는 관측일이 오늘로부터 며칠 지났는지만 봅니다.</p>' +
       '<p class="note">' + esc(snap.label || '수동 스냅숏') +
-      ' — 수집 ' + esc(snap.collectedAt || '—') + ' · 판정 기준월 ' + esc(vm) +
-      ' (지표마다 관측월이 다르면 아래 줄에 그대로 적었습니다). ' + esc(snap.note || '') + '</p>' +
-      '<table class="tbl"><thead><tr><th>지표 · 관측/발표/수집</th><th>현재값</th><th>상태</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      ' — 자동 수집 기준일 ' + esc(snap.collectedAt || '—') + ' · 판정 기준월 ' + esc(vm) +
+      ' (지표마다 관측 시점이 다르면 아래 줄에 그대로 적었습니다). ' + esc(snap.note || '') + '</p>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>지표 · as_of/수집/발표</th><th>현재값</th><th>상태</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="hint">자동 7 — FRED 무료·무키(GDPC1 · UNRATE · PAYEMS · CPILFESL · DFEDTARU/L · T10Y2Y · BAMLH0A0HYM2). ISM 3종은 ISM 보도자료에만 있어 직접 입력합니다.</p>' +
       '<button class="row-link" data-act="macro">지표 값 직접 수정 →</button>' +
       '</section>'
     );
@@ -1021,6 +1075,48 @@
     );
   }
 
+  /** 18라운드 ⑥ D11 — 한국 경기 모멘텀·국고3Y 스프레드는 '참고'로만 보여 준다(판정 불변). */
+  function cyRefCard(ref) {
+    if (!ref || !ref.lead || !ref.lead.m) return '';
+    var lead = ref.lead;
+    var sp = ref.spread;
+    var spPrev = null;
+    (ref.rows || []).forEach(function (r) {
+      if (r.spread != null && r.m !== (sp && sp.m)) spPrev = r;
+    });
+    var momWord = lead.mom3 == null ? '결측' : lead.mom3 >= 0.5 ? '확장 강도 유지' : lead.mom3 > 0 ? '확장 약화' : lead.mom3 > -1 ? '확장 강도 약화' : '수축 방향';
+    var spreadWord = !sp ? '결측' : sp.spreadPp < 0 ? '역전' : '역전 아님 · 긴축 진행';
+    var rows = (ref.rows || [])
+      .map(function (r) {
+        return (
+          '<tr><td>' + esc(r.m) + '</td>' +
+          '<td>' + (r.lead == null ? '—' : esc(String(r.lead))) + '</td>' +
+          '<td>' + (r.mom3 == null ? '—' : cySigned(r.mom3, 2)) + '</td>' +
+          '<td>' + (r.y3 == null ? '—' : pct(r.y3, 2)) + '</td>' +
+          '<td>' + (r.base == null ? '—' : pct(r.base, 2)) + '</td>' +
+          '<td><b>' + (r.spread == null ? '—' : cySigned(r.spread, 2) + '%p') + '</b></td></tr>'
+        );
+      })
+      .join('');
+    return (
+      '<div class="card cy-card cy-ref">' +
+      '<h2>참고 지표 — 한국 경기 모멘텀 · 국고3Y 스프레드 <span class="cy-badge">참고 · 판정 미반영</span></h2>' +
+      '<p class="hint">D11 안(선행지수 3개월 모멘텀 + 국고3Y−기준금리)을 숫자로만 보여 줍니다. <b>기존 한국 판정식과 위 화면의 판정은 바꾸지 않았습니다.</b></p>' +
+      '<div class="cy-ref-badges">' +
+      '<span class="pill ' + (lead.mom3 != null && lead.mom3 < 0 ? 'warn' : '') + '">선행지수 3개월 모멘텀 ' + esc(lead.m) + ' · ' + cySigned(lead.mom3, 2) + ' (Z ' + cySigned(lead.momZ, 2) + ') → ' + esc(momWord) + '</span>' +
+      (sp
+        ? '<span class="pill ' + (sp.spreadPp < 0 ? 'warn' : '') + '">국고3Y−기준금리 ' + esc(sp.m) + ' · ' + cySigned(sp.spreadPp, 2) + '%p' +
+          (spPrev ? ' (직전 ' + esc(spPrev.m) + ' ' + cySigned(spPrev.spread, 2) + '%p)' : '') +
+          ' → ' + esc(spreadWord) + '</span>'
+        : '<span class="pill">국고3Y−기준금리 결측</span>') +
+      '</div>' +
+      '<table class="tbl cy-ref-tbl"><thead><tr><th>달</th><th>선행지수</th><th>3개월 모멘텀</th><th>국고3Y</th><th>기준금리</th><th>스프레드</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<p class="note">' + esc(ref.finding || '') + '</p>' +
+      '<p class="hint">' + esc(ref.scope || '') + ' · <b>산식</b> ' + esc(ref.source || '') + '</p>' +
+      '</div>'
+    );
+  }
+
   function cyFoot(meta, us, kr) {
     var src = (meta.sources.us || []).map(function (s) { return '<li><b>' + esc(s.name) + '</b> — ' + esc(s.desc) + '</li>'; }).join('');
     var srcKr = (meta.sources.kr || []).map(function (s) { return '<li><b>' + esc(s.name) + '</b> — ' + esc(s.desc) + '</li>'; }).join('');
@@ -1102,6 +1198,7 @@
       cyWheel(us, kr) +
       '</div>' +
       cyColumns(us, kr) +
+      cyRefCard(kr && kr.reference) +
       cyGuideCard(MCC.guide || {}) +
       cyFoot(MCC.meta, us, kr);
   }
@@ -1148,10 +1245,20 @@
       startYear: raw.startYear || Number(a.start.slice(0, 4)),
       pause: Boolean(raw.pause),
       showIndex: raw.showIndex !== false,
+      /* 18라운드 ①C6 — 기본 ON 규칙(실전 비중 적용은 사용자 승인 전) · ②C7 — 기본 OFF 実験, 기본값 B안 */
+      c6: raw.c6 !== false,
+      c7: Boolean(raw.c7),
+      c7v: raw.c7v === 'A' ? 'A' : 'B',
     };
     cfg.amount = cfg.mode === 'lump' ? cfg.lumpAmount : cfg.dcaAmount;
     state.bt[id] = cfg;
     return cfg;
+  }
+
+  /** 18라운드 ①·② — 과거 월말 신호(FRED 로 미리 계산해 둔 값)를 꺼낸다. */
+  function btFilterSignals(id) {
+    var a = MCB && MCB.filters && MCB.filters.accounts && MCB.filters.accounts[id];
+    return a && a.months && a.months.length ? a.months : null;
   }
 
   function runBt(id, opts) {
@@ -1184,7 +1291,40 @@
         withStarts: opts.withStarts !== false,
       },
     };
-    return MCE.backtest.runBacktest(base);
+    /* ①C6·②C7 은 targetsTransform 훅으로만 작용한다 — 신호가 없으면 예전 동작 그대로다. */
+    var signals = btFilterSignals(id);
+    var useC6 = cfg.c6 !== false;
+    var useC7 = Boolean(cfg.c7);
+    var ft = signals && (useC6 || useC7)
+      ? MCE.filters.makeFilterTransform({
+          account: a,
+          signals: signals,
+          seasons: MB_SEASONS(),
+          c6: useC6,
+          c7: useC7 ? cfg.c7v : false,
+          c8: false,
+        })
+      : null;
+    if (ft) base.config.targetsTransform = ft.transform;
+    var res = MCE.backtest.runBacktest(base);
+    if (ft) {
+      var c7hits = ft.decisions.filter(function (d) { return d.cap7 != null && d.cap7 < 100; });
+      res.filters = {
+        c6: useC6,
+        c7: useC7 ? cfg.c7v : null,
+        summary: MCE.filters.summarizeFilterRun(ft.decisions),
+        c7Months: c7hits.length,
+        c7MinCap: c7hits.reduce(function (m, d) { return Math.min(m, d.cap7); }, 100),
+        recent: ft.decisions.slice(-13),
+      };
+    } else if (signals) {
+      res.filters = { c6: false, c7: null, summary: null, off: true };
+    }
+    return res;
+  }
+
+  function MB_SEASONS() {
+    return (MCB && MCB.macro && MCB.macro.seasons) || {};
   }
 
   function btLabel(a) {
@@ -1239,9 +1379,161 @@
     );
   }
 
+  /* ---------------- 18라운드 ①②③ — 시뮬레이션 규칙 UI ---------------- */
+
+  /** ③ C8 — 표시용 트리거. 매수 로직은 넣지 않았다. */
+  function btC8Block() {
+    var sig = btFilterSignals(tab);
+    if (!sig) return '';
+    var latest = sig[sig.length - 1];
+    var on = Boolean(latest.b);
+    var num = function (v) { return v == null ? '—' : Number(v).toFixed(2) + '%'; };
+    return (
+      '<div class="bt-c8 ' + (on ? 'on' : '') + '">' +
+      '<p class="bt-c8-h"><b>금리인하·장기채 참고 트리거</b> <span class="tag ' + (on ? 'warn' : '') + '">' + (on ? '발동' : '미발동') + '</span> <span class="dim">' + esc(latest.m) + ' 기준</span></p>' +
+      '<p>10년 금리 ' + num(latest.t) + ' vs 3개월 평균 ' + num(latest.t3) + ' · 신규 실업수당 증가 ' + (latest.u ? '예' : '아니오') + ' · 선행지수 음전환 ' + (latest.l ? '예' : '아니오') + '</p>' +
+      '<p class="dim">자동 매수는 넣지 않았습니다(표시 전용). 과거 가을 27개월 중 9회 발동했고, 2022-07 발동은 TLT 급락 구간이었습니다 — 다시 쓰려면 ‘정책금리 인하 전환 또는 실질금리 하락’ 조건이 필요합니다.</p>' +
+      '</div>'
+    );
+  }
+
+  function btRuleControls(cfg) {
+    var has = Boolean(btFilterSignals(tab));
+    return (
+      '<div class="bt-rules" role="group" aria-label="18라운드 규칙">' +
+      '<p class="bt-rules-t">18라운드 합의 규칙 <span>시뮬레이션에만 적용 — ‘오늘의 판단’ 목표비중은 그대로</span></p>' +
+      '<label class="bt-check"><input type="checkbox" id="bt-c6"' + (cfg.c6 ? ' checked' : '') + (has ? '' : ' disabled') + ' />' +
+      '<span>C6 4계층 리스크 필터</span><em class="tag ' + (cfg.c6 ? 'ok' : '') + '">기본 ON 규칙</em></label>' +
+      '<p class="bt-rule-note">위험자산 상한 100/80/65/45/30% (지수 10개월선·변동성 25%·NFCI·실업수당). <b>실전 비중 적용은 별도 승인 전</b>입니다. 방어 개선은 주로 2008년 1회에 집중됐고, <b>표본 외(2016년~) 개선 폭은 +0.1%p</b>입니다(9.99/−22.3 vs 10.50/−22.4). 미국 직투 CAGR −0.29%p·MDD +3.4%p, 한국 ISA CAGR +0.19%p·MDD +5.4%p, 발동 83/266개월.</p>' +
+      '<label class="bt-check"><input type="checkbox" id="bt-c7"' + (cfg.c7 ? ' checked' : '') + (has ? '' : ' disabled') + ' />' +
+      '<span>C7 연속 낙폭 감속</span><em class="tag">실험 · 기본 OFF</em></label>' +
+      '<div class="bt-c7-row">' +
+      '<span>낙폭 상한</span>' +
+      '<select id="bt-c7v"' + (cfg.c7 ? '' : ' disabled') + ' aria-label="C7 낙폭 상한 안">' +
+      '<option value="B"' + (cfg.c7v === 'B' ? ' selected' : '') + '>B안 — −18% 단계 삭제·−20% 통합(기본값)</option>' +
+      '<option value="A"' + (cfg.c7v === 'A' ? ' selected' : '') + '>A안 — −18% → 50%</option>' +
+      '</select>' +
+      '</div>' +
+      '<p class="bt-rule-note warn">과거 백테스트 기준 <b>C6 단독 대비 수익률 저하</b>가 생겼습니다(미국 직투 −0.14%p · 한국 ISA −1.86%p, MDD 개선 0.0%p). −18% 단계는 낙폭을 줄이지 못 하고 상한 변경만 늘렸습니다.</p>' +
+      btC8Block() +
+      (has ? '' : '<p class="note warn">이 빌드의 데이터에 18라운드 월말 신호가 없어 C6·C7 을 적용할 수 없습니다.</p>') +
+      '</div>'
+    );
+  }
+
+  /** 시뮬레이션 결과 위에 ‘어떤 규칙이 걸렸는지’를 먼저 적는다. */
+  function btRulesLine(res) {
+    var f = res.filters;
+    if (!f) return '';
+    if (f.off) {
+      return (
+        '<div class="bt-rules-on">' +
+        '<p class="bt-rules-on-h">적용한 규칙</p>' +
+        '<p>C6·C7 모두 <b>꺼짐</b> — 18라운드 이전과 같은 기본 전략으로 계산했습니다.</p>' +
+        '</div>'
+      );
+    }
+    if (!f.summary) return '';
+    var s = f.summary;
+    var last = s.last || {};
+    var parts = [];
+    if (f.c6 && f.c7) {
+      parts.push(
+        '위험자산 상한이 걸린 달 <b>' + s.activeMonths + '/' + s.months + '개월</b> · 최저 상한 <b>' + s.minCap + '%</b>(' + esc(s.minCapMonth) + ') <span class="dim">— C6·C7 중 낮은 상한을 적용</span>',
+      );
+      if (last.signals != null) parts.push('최근 판정 ' + esc(last.month) + ' — 위험신호 ' + last.signals + '개 → 상한 ' + last.cap + '%');
+    } else if (f.c6) {
+      parts.push('C6 — 위험자산 상한이 걸린 달 <b>' + s.activeMonths + '/' + s.months + '개월</b> · 최저 상한 <b>' + s.minCap + '%</b>(' + esc(s.minCapMonth) + ')');
+      if (last.signals != null) parts.push('최근 판정 ' + esc(last.month) + ' — 위험신호 ' + last.signals + '개 → 상한 ' + last.cap + '%');
+    } else {
+      parts.push('C6 — 꺼짐(기본 전략 그대로)');
+    }
+    if (f.c7) {
+      parts.push('C7 ' + f.c7 + '안 — 낙폭 상한이 걸린 달 <b>' + f.c7Months + '/' + s.months + '개월</b>' + (f.c7Months ? ' · 최저 상한 ' + f.c7MinCap + '%' : ''));
+    }
+    return (
+      '<div class="bt-rules-on">' +
+      '<p class="bt-rules-on-h">적용한 규칙</p>' +
+      parts.map(function (p) { return '<p>' + p + '</p>'; }).join('') +
+      '<p class="dim">C6·C7 은 시뮬레이션 안에서만 적용됩니다. ‘오늘의 판단’의 실제 추천 비중은 바꾸지 않았습니다.' +
+      (f.c6 || f.c7 ? ' 시작연도별 범위 표는 상한 없이 기본 전략으로 계산했습니다.' : '') +
+      '</p>' +
+      '</div>'
+    );
+  }
+
+  /** ④ C9 — 반대통화(USD↔KRW) 성과. 일별 기준가(NAV)에 환율을 곱해 다시 잰다. */
+  function btOtherCurrency(res, a) {
+    if (!a.fx || !res.meta.nav || !a.fx.length) return null;
+    var i0 = a.dates.indexOf(res.meta.start);
+    if (i0 < 0) return null;
+    var fx0 = a.fx[i0];
+    if (!fx0) return null;
+    var series = [];
+    for (var i = 0; i < res.meta.nav.length; i += 1) {
+      var fxi = a.fx[i0 + i];
+      if (fxi == null) continue;
+      series.push(a.currency === 'USD' ? res.meta.nav[i] * (fxi / fx0) : res.meta.nav[i] * (fx0 / fxi));
+    }
+    if (series.length < 30) return null;
+    var years = (Date.parse(res.meta.end) - Date.parse(res.meta.start)) / (365.25 * 86400000);
+    if (!(years > 0)) return null;
+    var cagr = (Math.pow(series[series.length - 1] / series[0], 1 / years) - 1) * 100;
+    var peak = -Infinity;
+    var mdd = 0;
+    series.forEach(function (v) {
+      if (v > peak) peak = v;
+      var dd = (v / peak - 1) * 100;
+      if (dd < mdd) mdd = dd;
+    });
+    return { currency: a.currency === 'USD' ? 'KRW' : 'USD', cagr: cagr, mdd: mdd };
+  }
+
+  function btGate(res, a) {
+    var h = res.headline;
+    var cagr = h.twrAnnual;
+    var mdd = h.mdd && h.mdd.pct;
+    if (cagr == null || mdd == null) return '';
+    var other = btOtherCurrency(res, a);
+    var nativeCur = a.currency;
+    var line = function (cur, c, m, ok) {
+      return '<span class="gate-line ' + (ok ? 'gate-ok' : 'gate-no') + '">' + (ok ? '✓' : '✗') + ' ' + esc(cur) + ' ' + pct1(c) + ' / ' + pct1(m) + '</span>';
+    };
+    var levels = [
+      { label: '① 통과(Pass)', cond: '연 9% · 낙폭 −25%', ok: function (c, m) { return c >= 9 && m >= -25; } },
+      { label: '② 목표(Target)', cond: '연 10% · 낙폭 −20%', ok: function (c, m) { return c >= 10 && m >= -20; } },
+      { label: '③ 도전(15%)', cond: '연 15%', ok: function (c) { return c >= 15; } },
+    ];
+    var rows = levels.map(function (lv) {
+      var okN = lv.ok(cagr, mdd);
+      var okO = other ? lv.ok(other.cagr, other.mdd) : null;
+      var verdict = okN && (okO === null || okO) ? '통과' : '미달';
+      return (
+        '<tr><td>' + esc(lv.label) + '<br /><span class="dim">' + esc(lv.cond) + '</span></td>' +
+        '<td>' + line(nativeCur, cagr, mdd, okN) + (other ? line(other.currency, other.cagr, other.mdd, okO) : '<span class="gate-line">반대통화 환율 없음</span>') + '</td>' +
+        '<td>' + esc(verdict) + '</td></tr>'
+      );
+    }).join('');
+    var dualOk = cagr >= 9 && mdd >= -25 && (!other || (other.cagr >= 9 && other.mdd >= -25));
+    var dualRow =
+      '<tr class="gate-dual"><td><b>④ 이중 게이트</b><br /><span class="dim">USD·KRW 동시 통과</span></td>' +
+      '<td><span class="gate-line">' + (dualOk ? '두 통화 모두 통과' : '한쪽만으로는 통과해도 동시 통과는 아님') + '</span></td>' +
+      '<td><b>' + (dualOk ? '통과' : '미달') + '</b></td></tr>';
+    return (
+      '<div class="bt-block bt-gate"><h3>목표 게이트 — 4단 표기</h3>' +
+      '<p class="hint">지금 설정으로 다시 잰 값입니다. ①~③ 은 기준통화와 반대통화를 따로 보고, ④ 이중 게이트는 두 통화가 <b>동시에</b> 통과해야 인정합니다.</p>' +
+      '<div class="tbl-wrap"><table class="tbl bt-gate-tbl"><thead><tr><th>게이트</th><th>수익률 / 최대낙폭</th><th>판정</th></tr></thead><tbody>' +
+      rows + dualRow + '</tbody></table></div>' +
+      '<p class="note">18라운드 실측(전체 기간·매월 $1,000/₩1,000,000)에서는 <b>어떤 변형도 USD·KRW 동시 통과가 없었습니다</b>. 미국 ISA는 원화 단독 10.96%/−20.2%(Target 0.2%p 차 미달)이고, C6를 켜면 10.59%/−19.7%로 <b>원화 단독 Target 을 통과</b>합니다 — 달러 기준은 9.41%/−37.4%로 실패했습니다.</p>' +
+      (a.id === 'us-isa'
+        ? '<p class="note">이 계좌의 원화 단독 판정은 위 표의 <b>' + esc(nativeCur) + ' 기준</b> 열입니다. 달러 기준은 반대통화 열로 확인하세요.</p>'
+        : '') +
+      '</div>'
+    );
+  }
+
   /** ④ 무엇을 어떻게 계산했는지 화면에 그대로 공개한다. */
-  function btBasis(res, a) {
-    var m = res.meta;
+  function btBasis(res, a) {    var m = res.meta;
     var lump = m.mode === 'lump';
     var tax = m.taxRate
       ? '매도 실현차익 ' + Math.round(m.taxRate * 100) + '% 과세(기본공제·손익통산 미적용)'
@@ -1550,6 +1842,7 @@
     }
     return (
       btTiles(res) +
+      btRulesLine(res) +
       btDefense(res) +
       btHeadline(res) +
       btIrrTwrNote(res) +
@@ -1562,6 +1855,7 @@
       '</div>' +
       '<p class="hint">혼합 벤치마크는 같은 날짜·같은 금액으로 ' + (res.meta.mode === 'lump' ? '한 번에 넣은' : '적립한') + ' 결과입니다. 지수 100%는 참고용이에요.</p>' +
       btTable(res) +
+      btGate(res, a) +
       btBasis(res, a) +
       btBalance(res, a) +
       pauseCompare +
@@ -1593,7 +1887,7 @@
       '<h2 class="bt-view-title">간이 전략 시뮬레이션 <span>(가정 결과)</span></h2>' +
       '<div class="bt-notice" role="note">' +
       '<p class="bt-notice-t">모의실험입니다 — 실제 운용 실적이 아닙니다</p>' +
-      '<p class="bt-notice-s">실제 앱의 <b>10지표 4축 판단이 아니라 3지표 간이 규칙</b>이며, <b>사후 수정된 과거 지표</b>를 썼고, <b>한국 계좌도 미국 신호</b>를 적용했습니다.</p>' +
+      '<p class="bt-notice-s">실제 앱의 <b>10지표 4축 판단이 아니라 3지표 간이 규칙</b>이며, <b>사후 수정된 과거 지표</b>를 썼고, <b>한국 계좌도 미국 신호</b>를 적용했습니다. 18라운드 C6·C7 은 이 규칙 위에 얹은 리스크 상한입니다.</p>' +
       '</div>' +
       '<div class="card bt-controls">' +
       '<div class="seg" role="group" aria-label="투자 방식">' +
@@ -1612,6 +1906,7 @@
         ? '<label class="bt-check"><input type="checkbox" id="bt-pause"' + (cfg.pause ? ' checked' : '') + ' /><span>하락장에 1년 납입을 멈췄다면?</span><em>고점 대비 −15%에서 12개월 중단</em></label>'
         : '') +
       '<label class="bt-check small"><input type="checkbox" id="bt-index"' + (cfg.showIndex === false ? '' : ' checked') + ' /> <span>지수 100% 적립 비교 보기</span></label>' +
+      btRuleControls(cfg) +
       '<p class="hint" id="bt-period">' + esc(btPeriodText(a, cfg)) + '</p>' +
       '<p class="hint bt-dates">' + esc(btDatesLine()) + '</p>' +
       '<p class="hint">국면 판단은 미국 산업생산·실업률·하이일드 스프레드를 1개월 시차로 쓴 축약 규칙입니다.' +
@@ -1718,8 +2013,9 @@
     var rows = model.macro.indicators
       .map(function (ind) {
         var o = saved[ind.id] || {};
+        var badge = ind.auto ? ' <span class="tag ok">자동</span>' : ' <span class="tag warn">수동</span>';
         return (
-          '<div class="field"><label>' + esc(ind.label) + ' <span style="color:#8b8f86">(' + esc(String(ind.unit || '')) + ')</span></label>' +
+          '<div class="field"><label>' + esc(ind.label) + badge + ' <span style="color:#8b8f86">(' + esc(String(ind.unit || '')) + ')</span></label>' +
           '<div class="row2">' +
           '<input type="number" step="0.01" data-m="' + esc(ind.id) + '" data-f="current" value="' + (o.current != null ? o.current : ind.current) + '" placeholder="현재" />' +
           '<input type="number" step="0.01" data-m="' + esc(ind.id) + '" data-f="prior" value="' + (o.prior != null ? o.prior : ind.prior) + '" placeholder="직전" />' +
@@ -1732,6 +2028,7 @@
     openModal(
       '<h3 id="modal-title">지표 값 수정</h3>' +
       '<p class="sub">값을 바꾸면 저장 즉시 국면·게이트·주문이 다시 계산됩니다. 관측일을 비우면 데이터 품질이 LOW로 잠깁니다.</p>' +
+      '<p class="sub">자동 7개는 FRED 에서 매일 다시 받아옵니다 — 여기서 고친 값은 이 기기에만 남고 다음 자동 수집 값과 다를 수 있습니다. ISM 3종(수동)은 이 화면에서 직접 넣는 것이 정상 경로입니다.</p>' +
       rows +
       '<div class="actions"><button class="btn ghost" data-x="close">취소</button><button class="btn primary" data-x="macro-save">저장하고 다시 계산</button></div>'
     );
@@ -1961,6 +2258,21 @@
       saveState();
       var box = document.getElementById('bt-results');
       if (box) box.classList.toggle('hide-index', !e.target.checked);
+    }
+    if (e.target.id === 'bt-c6') {
+      cfg.c6 = e.target.checked;
+      saveState();
+      renderBacktest();
+    }
+    if (e.target.id === 'bt-c7') {
+      cfg.c7 = e.target.checked;
+      saveState();
+      renderBacktest();
+    }
+    if (e.target.id === 'bt-c7v') {
+      cfg.c7v = e.target.value === 'A' ? 'A' : 'B';
+      saveState();
+      scheduleBt();
     }
   });
 

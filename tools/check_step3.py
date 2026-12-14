@@ -152,6 +152,69 @@ def main():
             )
             check(f"{name}: 균형 설명", "균형해서 읽기" in results and "S&P 500 100%" in results, "")
 
+            # ---------------- 18라운드 ①~④ (시뮬레이션) ----------------
+            rules_block = page.inner_text("#backtest .bt-rules")
+            check(f"{name}: 18R 규칙 블록", "18라운드 합의 규칙" in rules_block and "시뮬레이션에만 적용" in rules_block, rules_block[:120].replace("\n", " "))
+            check(
+                f"{name}: C6 기본 ON·승인 전 병기·한계 병기",
+                page.is_checked("#bt-c6")
+                and "기본 ON 규칙" in rules_block
+                and "실전 비중 적용은 별도 승인 전" in rules_block
+                and "2008년 1회" in rules_block
+                and "표본 외(2016년~) 개선 폭은 +0.1%p" in rules_block,
+                "",
+            )
+            check(
+                f"{name}: C7 기본 OFF·B안 기본값·수익률 저하 안내",
+                (not page.is_checked("#bt-c7"))
+                and "실험 · 기본 OFF" in rules_block
+                and page.eval_on_selector("#bt-c7v", "el => el.value") == "B"
+                and "B안 — −18% 단계 삭제·−20% 통합(기본값)" in rules_block
+                and "C6 단독 대비 수익률 저하" in rules_block,
+                "",
+            )
+            check(
+                f"{name}: C8 표시용 트리거(자동 매수 없음·2022-07)",
+                "금리인하·장기채 참고 트리거" in rules_block
+                and "자동 매수는 넣지 않았습니다" in rules_block
+                and "2022-07" in rules_block
+                and "정책금리 인하 전환 또는 실질금리 하락" in rules_block,
+                "",
+            )
+            check(f"{name}: 적용 규칙 요약", "적용한 규칙" in results and "위험자산 상한이 걸린 달" in results, "")
+            gate = page.inner_text("#bt-results .bt-gate")
+            check(
+                f"{name}: C9 목표 게이트 4단 표기",
+                all(k in gate for k in ["목표 게이트 — 4단 표기", "① 통과(Pass)", "② 목표(Target)", "③ 도전(15%)", "④ 이중 게이트", "USD·KRW 동시 통과"]),
+                gate[:160].replace("\n", " "),
+            )
+            check(f"{name}: C9 이중 게이트 정직 표기", "동시 통과" in gate, "")
+            check(
+                f"{name}: C9 미국 ISA 원화 단독 별기",
+                "어떤 변형도 USD·KRW 동시 통과가 없었습니다" in gate and "10.59%/−19.7%" in gate and "9.41%/−37.4%" in gate,
+                "",
+            )
+            # C7을 켜면 결과가 달라지고 C7 줄이 생긴다
+            pg_twr_before = page.inner_text("#bt-results .bt-rate")
+            page.check("#bt-c7")
+            page.wait_for_selector("#bt-results .bt-rules-on", timeout=40000)
+            page.wait_for_timeout(1200)
+            c7_text = page.inner_text("#bt-results .bt-rules-on")
+            pg_twr_after = page.inner_text("#bt-results .bt-rate")
+            check(f"{name}: C7 켜면 C7 줄 표시", "C7 B안" in c7_text, c7_text[:120].replace("\n", " "))
+            check(f"{name}: C7 켜면 성과가 달라진다", pg_twr_before != pg_twr_after, f"{pg_twr_before} -> {pg_twr_after}")
+            page.uncheck("#bt-c7")
+            page.wait_for_selector("#bt-results .bt-tiles", timeout=40000)
+            page.wait_for_timeout(900)
+            check(f"{name}: C7 기본값 복원", pg_twr_before == page.inner_text("#bt-results .bt-rate"), "")
+
+            # ④ C9 — 미국 ISA 는 원화 단독 기준을 별도로 적는다
+            page.click('#tabs button[data-account="us-isa"]')
+            page.wait_for_selector("#bt-results .bt-tiles", timeout=40000)
+            page.wait_for_timeout(900)
+            isa_gate = page.inner_text("#bt-results .bt-gate")
+            check(f"{name}: C9 미국 ISA 원화 단독 별기", "이 계좌의 원화 단독 판정은" in isa_gate and "KRW" in isa_gate, isa_gate[:140].replace("\n", " "))
+
             # 한국 ISA
             page.click('#tabs button[data-account="kospi-isa"]')
             page.wait_for_selector("#bt-results .bt-tiles", timeout=30000)
@@ -181,6 +244,24 @@ def main():
             restored = page.evaluate("() => !!document.querySelector('#bt-results .bt-tiles')")
             check(f"{name}: 오류 뒤 복구", restored, "")
 
+            # 18라운드 ⑤ — '오늘의 판단' 지표 표에 as_of·자동/수동·수동 경과일 배지
+            page.click('#tabs button[data-account="us-direct"]')
+            page.wait_for_timeout(300)
+            page.click('#views button[data-view="today"]')
+            page.wait_for_selector("#sections .sec-data")
+            page.wait_for_timeout(200)
+            data_sec = page.inner_text("#sections .sec-data")
+            check(
+                f"{name}: ⑤ 지표 as_of·자동/수동 배지",
+                "as_of" in data_sec and "자동" in data_sec and "수동" in data_sec and "자동 7 / 수동 3" in data_sec,
+                data_sec[:160].replace("\n", " "),
+            )
+            check(f"{name}: ⑤ ISM 수동 경과일 배지", "최종 업데이트 D+" in data_sec, "")
+            check(f"{name}: ⑤ 판정 기준월·자동 수집 표기", "판정 기준월" in page.inner_text("#hero"), page.inner_text("#hero")[:120].replace("\n", " "))
+            m_data = measure(page)
+            page.screenshot(path=str(OUT / f"step3-{name}-5-data.png"), full_page=True)
+            report.setdefault("extra", {})[name] = {"data_hscroll": m_data["horizontalScroll"]}
+
             report["viewports"][name] = {
                 "first_verdict": first_verdict,
                 "tabs": tab_labels,
@@ -198,7 +279,9 @@ def main():
         browser.close()
 
     bad_checks = [c for c in report["checks"] if not c["ok"]]
-    bad_hscroll = any(any(v["horizontal"].values()) for v in report["viewports"].values())
+    bad_hscroll = any(any(v["horizontal"].values()) for v in report["viewports"].values()) or any(
+        v.get("data_hscroll") for v in report.get("extra", {}).values()
+    )
     report["summary"] = {
         "checks_total": len(report["checks"]),
         "checks_failed": len(bad_checks),

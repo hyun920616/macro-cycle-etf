@@ -154,6 +154,19 @@ export function simulate({ dates, prices, account, seasons, config }) {
     return account.targetsBySeason?.[season] || account.targetsBySeason?.summer || {};
   };
 
+  /**
+   * 18라운드 실험 훅 — 기본 동작은 건드리지 않는다.
+   *  config.targetsTransform 이 없으면 지금까지와 완전히 같은 목표비중을 쓴다.
+   *  있으면 월말 판정과 납입 배분 때 그 달의 상태(단위가치·고점)를 넘겨 목표비중을 바꿀 수 있다.
+   *  C6(시장 리스크 상한)·C7(낙폭 상한)·C8(가을 장기채)을 백테스트에서만 켜기 위한 통로다.
+   */
+  const resolveTargets = (mk, i, monthEnd = false) => {
+    const base = targetsForMonth(mk);
+    if (typeof config.targetsTransform !== 'function') return base;
+    const next = config.targetsTransform({ month: mk, date: dates[i], targets: base, unitValue, peakUnit, index: i, monthEnd });
+    return next && typeof next === 'object' ? next : base;
+  };
+
   /** 목표 비중으로 리밸런싱(밴드 넘는 것만, 매도 먼저). 체결가는 그날 종가. */
   const rebalance = (i, targets) => {
     const totalValue = portfolioValue(i);
@@ -302,7 +315,7 @@ export function simulate({ dates, prices, account, seasons, config }) {
       contributedByYear[yearOf(date)] = (contributedByYear[yearOf(date)] || 0) + amount;
       contributeUnits(amount);
       cashFlows.push({ date, amount });
-      deployCash(i, targetsForMonth(mk));
+      deployCash(i, resolveTargets(mk, i));
     } else if (mode === 'dca' && firstOfMonth && !paused) {
       let add = amount;
       if (annualCap) {
@@ -316,7 +329,7 @@ export function simulate({ dates, prices, account, seasons, config }) {
         contributedByYear[yearOf(date)] = (contributedByYear[yearOf(date)] || 0) + add;
         contributeUnits(add);
         cashFlows.push({ date, amount: add });
-        deployCash(i, targetsForMonth(mk));
+        deployCash(i, resolveTargets(mk, i));
       }
     }
 
@@ -337,7 +350,7 @@ export function simulate({ dates, prices, account, seasons, config }) {
     // 4) 월말: 이번 달 국면(직전 월까지의 지표로 결정됨)에 맞춰 다음 거래일 종가에 리밸런싱을 예약하고,
     //    납입중단 시나리오를 판정한다. 다음 달 국면은 아직 발표되지 않은 지표가 필요하므로 여기서 쓰지 않는다.
     if (lastOfMonth) {
-      pendingTarget = targetsForMonth(mk);
+      pendingTarget = resolveTargets(mk, i, true);
       monthly.push({
         date,
         month: mk,
@@ -388,6 +401,7 @@ export function simulate({ dates, prices, account, seasons, config }) {
     realizedTax: round(realizedTax, 2),
     pausePeriods,
     collectStart,
+    cashFlows,
   };
 }
 
@@ -567,8 +581,11 @@ export function runBacktest({ series, account, indexKey, config }) {
   const base = { dates, prices, account, seasons, config };
   const strategy = simulate(base);
 
+  /* 18라운드 — targetsTransform(C6·C7 상한)은 '전략'에만 건다.
+   * 혼합 벤치마크와 지수는 같은 자산구성을 '필터 없이' 적립한 비교 대상이므로 상한을 걸면 비교가 왜곡된다. */
+  const { targetsTransform, ...plainConfig } = config;
   const mix = staticMix(account.targetsBySeason);
-  const benchmark = simulate({ ...base, config: { ...config, fixedTargets: mix, withStarts: false } });
+  const benchmark = simulate({ ...base, config: { ...plainConfig, fixedTargets: mix, withStarts: false } });
 
   let index = null;
   if (indexKey && prices[indexKey]) {
@@ -581,7 +598,7 @@ export function runBacktest({ series, account, indexKey, config }) {
       taxRate: 0,
       annualCap: null,
     };
-    index = simulate({ dates, prices, account: indexAccount, seasons, config: { ...config, fixedTargets: { [indexKey]: 100 }, withStarts: false } });
+    index = simulate({ dates, prices, account: indexAccount, seasons, config: { ...plainConfig, fixedTargets: { [indexKey]: 100 }, withStarts: false } });
   }
 
   const monthly = strategy.monthly.map((m, i) => {
@@ -612,7 +629,7 @@ export function runBacktest({ series, account, indexKey, config }) {
 
   let starts = null;
   if (config.withStarts !== false) {
-    starts = startYearRanges({ dates, prices, account, seasons, config: { ...config, pause: config.pause } });
+    starts = startYearRanges({ dates, prices, account, seasons, config: { ...plainConfig, pause: plainConfig.pause } });
   }
 
   return {
@@ -629,6 +646,8 @@ export function runBacktest({ series, account, indexKey, config }) {
       annualCap: account.annualCap ?? null,
       costBps: account.costBps ?? 0,
       taxRate: account.taxRate ?? 0,
+      /* 18라운드 ④C9 — 이중 게이트(USD·KRW)는 일별 기준가(NAV)를 환율로 바꿔 다시 잰다. */
+      nav: strategy.dailyUnit,
     },
     headline: {
       contributed: strategy.contributed,

@@ -119,6 +119,29 @@ def main():
             check(f"{name}: D13 두 화면 괴리 브릿지", ("두 화면의 판정이 왜 다른가" in notice) or ("두 화면은 같은 판정" in notice), notice.replace("\n", " ")[:200])
             if KR and KR.get("latest", {}).get("baseRate", {}) and KR["latest"]["baseRate"].get("m") != KR.get("asOf"):
                 check(f"{name}: D14 기준금리 시차 1줄", "기준금리 — 판정 기준월" in body, KR["latest"]["baseRate"])
+            # 18라운드 ⑥ D11 — 참고 표시만(판정 불변)
+            ref = (CYCLE.get("kr") or {}).get("reference")
+            if ref:
+                check(
+                    f"{name}: ⑥ D11 참고 카드",
+                    "참고 지표 — 한국 경기 모멘텀" in body and "참고 · 판정 미반영" in body,
+                    "",
+                )
+                check(
+                    f"{name}: ⑥ D11 선행지수 3개월 모멘텀",
+                    "선행지수 3개월 모멘텀" in body and ref["lead"]["m"] in body and "확장" in body,
+                    ref["lead"],
+                )
+                check(
+                    f"{name}: ⑥ D11 국고3Y 스프레드",
+                    "국고3Y−기준금리" in body and "%p" in body,
+                    ref.get("spread"),
+                )
+                check(
+                    f"{name}: ⑥ D11 판정 불변·판정식 불변",
+                    "기존 한국 판정식과 위 화면의 판정은 바꾸지 않았습니다" in body and "그대로 두었습니다" in body,
+                    "",
+                )
             if KR and KR.get("exportAxisExcluded"):
                 check(f"{name}: D3 수출 축 제외 표시", "수출 축 제외" in body, "")
 
