@@ -170,6 +170,69 @@ test('IRR: 1년에 12번 100씩 넣고 1,200이 되면 0%', () => {
   assert.ok(Math.abs(irr) < 0.05, `irr=${irr}`);
 });
 
+/* C2 — 일시불 IRR 버그 회귀: 납입은 월말이 아니라 '시작일(t=0)'에 일어난다. */
+test('IRR: 일시불은 시작일(t=0) 납입 — 정확히 1년에 2배가 되면 IRR ≈ 100%', () => {
+  const dates = datesBetween('2020-01-01', '2021-01-01');
+  const n = dates.length - 1;
+  const prices = {
+    A: dates.map((_, i) => 10 * 2 ** (i / n)),
+    B: dates.map((_, i) => 10 * 2 ** (i / n)),
+  };
+  const sim = simulate({
+    dates,
+    prices,
+    account: account2,
+    seasons,
+    config: { mode: 'lump', amount: 1000, start: dates[0], end: dates[n], bandPp: 1 },
+  });
+  const years = n / 365.25;
+  const expected = (sim.value / 1000) ** (1 / years) - 1;
+  assert.ok(Math.abs(sim.irr - expected * 100) < 0.05, `irr=${sim.irr} expected=${(expected * 100).toFixed(2)}`);
+  assert.ok(sim.irr > 95 && sim.irr < 101, `irr=${sim.irr}`);
+});
+
+test('IRR: 일시불에서는 IRR 과 연환산 TWR 이 같아지고 부호가 뒤집히지 않는다', () => {
+  const dates = datesBetween('2020-01-01', '2024-01-01');
+  // 2년 오름세(10→20) 뒤 1년 하락(20→8) — 끝값이 원금보다 낮은 구간, 가격은 양수 유지
+  const n = dates.length - 1;
+  const up = Math.floor(n * 0.55);
+  const path = (i) => (i <= up ? 10 + (i / up) * 10 : 20 - ((i - up) / (n - up)) * 12);
+  const prices = { A: dates.map((_, i) => path(i)), B: dates.map((_, i) => path(i)) };
+  const sim = simulate({
+    dates,
+    prices,
+    account: account2,
+    seasons,
+    config: { mode: 'lump', amount: 1000, start: dates[0], end: dates[dates.length - 1], bandPp: 1 },
+  });
+  const twrAnnual = (sim.unitValue ** (1 / sim.years) - 1) * 100;
+  assert.ok(Math.abs(sim.irr - twrAnnual) < 0.02, `irr=${sim.irr} twr=${twrAnnual.toFixed(2)}`);
+  assert.ok(!(sim.irr > 0 && twrAnnual < 0) && !(sim.irr < 0 && twrAnnual > 0), `부호 역전 irr=${sim.irr} twr=${twrAnnual}`);
+});
+
+test('IRR: 실제 데이터 — 2024 일시불 IRR 은 연환산 TWR 과 0.1%p 안쪽', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'backtest.json'), 'utf8'));
+  const a = d.accounts['us-direct'];
+  const sim = simulate({
+    dates: a.dates,
+    prices: a.prices,
+    account: {
+      keys: a.keys,
+      targetsBySeason: a.targetsBySeason,
+      costBps: a.costBps,
+      taxRate: a.taxRate,
+      lotSize: a.lotSize,
+      annualCap: a.annualCap,
+      currency: a.currency,
+    },
+    seasons: d.macro.seasons,
+    config: { mode: 'lump', amount: 10000, start: '2024-01-01', end: a.end, bandPp: 1 },
+  });
+  const twrAnnual = (sim.unitValue ** (1 / sim.years) - 1) * 100;
+  assert.ok(Math.abs(sim.irr - twrAnnual) < 0.15, `irr=${sim.irr} twr=${twrAnnual.toFixed(2)}`);
+  assert.ok(sim.irr < 12.4, `IRR 이 월말 이동 때문에 부풀려졌다: ${sim.irr}`);
+});
+
 /* ---------------- 다음 적립금 배분 계산기 ---------------- */
 const rowsAB = [
   { etf: 'A', name: 'A', role: 'CORE', price: 10, currentValue: 1000, targetPct: 50 },

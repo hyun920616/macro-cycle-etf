@@ -3,7 +3,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { accounts, macroUS, macroKR, momentum, fundamental, golden } from './helpers.mjs';
+import { accounts, macroUS, macroKR, momentum, fundamental, golden, coreOptions } from './helpers.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -102,5 +102,36 @@ test('State_Log 이전월 스냅샷이 골든에 남아 있다(상태전이 대�
     const s = golden[id].stateLog;
     assert.match(s.asOf, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(s.stage && s.regime && s.dataQuality);
+  }
+});
+
+test('C3: 3계좌 전 종목(36개)에 쉬운 한 줄 설명이 있다', () => {
+  for (const account of accounts.accounts) {
+    for (const etf of account.etfs) {
+      assert.ok(typeof etf.desc === 'string' && etf.desc.trim().length >= 3, `${account.id} ${etf.key} 설명 없음`);
+    }
+  }
+  const us = accounts.accounts.find((a) => a.id === 'us-direct');
+  assert.equal(us.etfs.find((e) => e.key === 'XLK').desc, '미국 기술주 (IT·반도체)');
+});
+
+test('C3: VOO/VTI 주문 기준가 옵션 — 같은 날 종가, 두 티커 가격이 다르다', () => {
+  const voo = coreOptions.options.find((o) => o.ticker === 'VOO');
+  const vti = coreOptions.options.find((o) => o.ticker === 'VTI');
+  assert.ok(voo && vti);
+  assert.equal(coreOptions.asOf, '2026-11-27');
+  assert.ok(Math.abs(voo.price - 669.79) < 1e-9);
+  assert.ok(Math.abs(vti.price - 359.4) < 1e-9);
+  assert.ok(vti.price < voo.price * 0.6, 'VTI 가 VOO 의 60% 미만');
+});
+
+test('C1: macro-us·macro-kr 은 수동 스냅숏(자동 수집 대상 아님)을 명시한다', () => {
+  for (const [name, f] of [['us', macroUS], ['kr', macroKR]]) {
+    assert.equal(f.snapshot.kind, 'manual', name);
+    assert.match(f.snapshot.collectedAt, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(f.snapshot.label.includes('자동 수집 대상 아님'), name);
+    for (const ind of f.indicators) {
+      assert.ok('releaseDate' in ind && 'nextRelease' in ind, `${name} ${ind.id}`);
+    }
   }
 });

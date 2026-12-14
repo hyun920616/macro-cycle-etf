@@ -574,19 +574,58 @@ export function summarize(rows, { label = '미국' } = {}) {
   };
 }
 
-/** 4단계 시계 위 핀 위치. 각도 = atan2(물가, 경기) — 오른쪽 0°, 위 90°. */
+/**
+ * 4단계 시계 위 핀 위치. 가로축 = 물가(낮음 ← → 높음), 세로축 = 경기(약함 ↓ ↑ 강함).
+ *  이렇게 두면 왼쪽 위 봄 → 오른쪽 위 여름 → 오른쪽 아래 가을 → 왼쪽 아래 겨울로
+ *  그림에서 '시계 방향'이 되고, 사분면의 (경기, 물가) 조합도 그대로 맞는다.
+ *  각도 = atan2(경기, 물가) — 오른쪽 0°, 위 90°.
+ */
 export function phasePoint(summary, { radius = 0.325 } = {}) {
   if (!summary || summary.g == null || summary.i == null) return null;
-  const gx = clip(summary.g / 0.6, -1, 1);
-  const iy = clip(summary.i / 0.6, -1, 1);
-  const ang = Math.atan2(iy, gx);
+  const ix = clip(summary.i / 0.6, -1, 1);
+  const gy = clip(summary.g / 0.6, -1, 1);
+  const ang = Math.atan2(gy, ix);
   return {
     angleDeg: round((ang * 180) / Math.PI, 1),
     x: round(0.5 + Math.cos(ang) * radius, 4),
     y: round(0.5 - Math.sin(ang) * radius, 4),
-    gx: round(gx, 3),
-    iy: round(iy, 3),
+    ix: round(ix, 3),
+    gy: round(gy, 3),
   };
+}
+
+/** 사분면 중심(정규화 좌표: x=물가, y=경기). 봄=왼쪽 위, 여름=오른쪽 위, 가을=오른쪽 아래, 겨울=왼쪽 아래. */
+export const SEASON_CENTERS = {
+  spring: { x: -0.5, y: 0.5 },
+  summer: { x: 0.5, y: 0.5 },
+  autumn: { x: 0.5, y: -0.5 },
+  winter: { x: -0.5, y: -0.5 },
+};
+
+/**
+ * 계절별 비중(%) — (G, I) 위치에서 4계절 중심까지의 거리를 소프트맥스로 바꾸고 합계 100으로 맞춘다.
+ *  확률 예측이 아니라 '지금 위치가 어느 계절에 가까운가'를 나타내는 상대 비중이다.
+ *  σ=0.8: 경계선 부근이면 인접한 두 계절이 비슷하게, 중심에 가까우면 그 계절이 크게 나온다.
+ */
+export function seasonWeights(summary, { sigma = 0.8 } = {}) {
+  if (!summary || summary.g == null || summary.i == null) return null;
+  const x = clip(summary.i / 0.6, -1, 1);
+  const y = clip(summary.g / 0.6, -1, 1);
+  const keys = Object.keys(SEASON_CENTERS);
+  const raw = {};
+  let sum = 0;
+  for (const k of keys) {
+    const c = SEASON_CENTERS[k];
+    const d2 = (x - c.x) ** 2 + (y - c.y) ** 2;
+    raw[k] = Math.exp(-d2 / (2 * sigma * sigma));
+    sum += raw[k];
+  }
+  const pct = {};
+  for (const k of keys) pct[k] = Math.round((raw[k] / sum) * 1000) / 10;
+  const maxKey = keys.reduce((a, b) => (pct[b] > pct[a] ? b : a), keys[0]);
+  const residual = Math.round((100 - keys.reduce((s, k) => s + pct[k], 0)) * 10) / 10;
+  pct[maxKey] = Math.round((pct[maxKey] + residual) * 10) / 10;
+  return { spring: pct.spring, summer: pct.summer, autumn: pct.autumn, winter: pct.winter };
 }
 
 /** 가을/겨울 방어자산 — 15라운드 전원 합의 표(비중 %). */

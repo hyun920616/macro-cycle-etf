@@ -13,6 +13,7 @@ export const macroKR = read('fixtures/macro-kr.json');
 export const momentum = read('fixtures/momentum.json');
 export const fundamental = read('fixtures/fundamental.json');
 export const golden = read('fixtures/golden-excel.json');
+export const coreOptions = read('fixtures/core-options.json');
 
 export const AS_OF = '2026-11-30';
 

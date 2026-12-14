@@ -135,6 +135,10 @@ export function simulate({ dates, prices, account, seasons, config }) {
   const dailyUnit = [];
   const dailyValue = [];
   const dailyContributed = [];
+  /* C2 — IRR 은 '실제로 돈이 들어온 날'의 현금흐름으로 푼다.
+   *  예전에는 월별 contributed 증분을 월말(monthly[i].date)에 넣어서,
+   *  일시불이 시작일이 아니라 그 달 마지막 거래일에 납입된 것으로 계산됐다(IRR 과대·부호 역전). */
+  const cashFlows = [];
 
   const priceAt = (k, i) => Number(prices[k]?.[i]) || 0;
 
@@ -297,6 +301,7 @@ export function simulate({ dates, prices, account, seasons, config }) {
       cash += amount;
       contributedByYear[yearOf(date)] = (contributedByYear[yearOf(date)] || 0) + amount;
       contributeUnits(amount);
+      cashFlows.push({ date, amount });
       deployCash(i, targetsForMonth(mk));
     } else if (mode === 'dca' && firstOfMonth && !paused) {
       let add = amount;
@@ -310,6 +315,7 @@ export function simulate({ dates, prices, account, seasons, config }) {
         cash += add;
         contributedByYear[yearOf(date)] = (contributedByYear[yearOf(date)] || 0) + add;
         contributeUnits(add);
+        cashFlows.push({ date, amount: add });
         deployCash(i, targetsForMonth(mk));
       }
     }
@@ -368,7 +374,7 @@ export function simulate({ dates, prices, account, seasons, config }) {
     pnlPct: contributed > 0 ? round((lastValue / contributed - 1) * 100, 2) : null,
     unitValue: round(finalUnit, 6),
     twrTotal: round((finalUnit - 1) * 100, 2),
-    irr: contributed > 0 ? irrFromMonthly(monthly, lastValue, dates[i0], dates[i1]) : null,
+    irr: contributed > 0 ? irrFromFlows(cashFlows, lastValue, dates[i1]) : null,
     mdd,
     lossVsContrib: maxLossVsContributed(dailyValue, dailyContributed, dates.slice(i0, i1 + 1)),
     monthly,
@@ -444,7 +450,23 @@ export function maxLossVsContributed(values, contributed, dates = []) {
   return { pct: round(worst * 100, 1), date: idx >= 0 ? dates[idx] || null : null };
 }
 
-/** 월별 납입흐름 + 최종 평가액으로 IRR(연율)을 이분법으로 푼다. */
+/**
+ * 실제 납입일 현금흐름 + 최종 평가액으로 IRR(연율)을 이분법으로 푼다.
+ *  t=0 은 첫 납입일(일시불이면 매수일)이다. 납입은 음수, 최종 평가액은 양수.
+ */
+export function irrFromFlows(flows, finalValue, endDate) {
+  if (!flows || flows.length === 0) return null;
+  const t0 = flows[0].date;
+  const series = flows
+    .filter((f) => f.amount > 1e-9)
+    .map((f) => ({ t: daysBetween(t0, f.date) / 365.25, amount: -f.amount }));
+  if (!series.length) return null;
+  const endT = daysBetween(t0, endDate) / 365.25;
+  series.push({ t: Math.max(endT, 1 / 365.25), amount: finalValue });
+  return solveIrr(series);
+}
+
+/** 월별 납입흐름 + 최종 평가액으로 IRR(연율)을 이분법으로 푼다(월 스냅숏만 있을 때 쓰는 보조 함수). */
 export function irrFromMonthly(monthly, finalValue, startDate, endDate) {
   if (!monthly || monthly.length === 0) return null;
   const flows = [];
@@ -456,7 +478,10 @@ export function irrFromMonthly(monthly, finalValue, startDate, endDate) {
   }
   const endT = daysBetween(startDate, endDate) / 365.25;
   flows.push({ t: Math.max(endT, 1 / 365.25), amount: finalValue });
+  return solveIrr(flows);
+}
 
+function solveIrr(flows) {
   const npv = (r) => flows.reduce((s, f) => s + f.amount / (1 + r) ** f.t, 0);
   let lo = -0.9999;
   let hi = 2.0;

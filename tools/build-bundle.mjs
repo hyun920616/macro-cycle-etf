@@ -110,6 +110,7 @@ const data = {
   macroKR: readFixture('macro-kr.json'),
   momentum: readFixture('momentum.json'),
   fundamental: readFixture('fundamental.json'),
+  coreOptions: readFixture('core-options.json'),
   golden: readFixture('golden-excel.json'),
   meta: {
     builtAt: new Date().toISOString().slice(0, 10),

@@ -1,0 +1,21 @@
+{
+  "asOf": "2026-11-27",
+  "source": "Yahoo Finance chart API 일별 종가 (2026-11-27)",
+  "note": "모델의 CORE 는 VOO/VTI 를 한 칸으로 합쳐 계산합니다. 주문·보유 화면에서는 실제로 사는 티커를 골라 그 가격으로 수량을 계산합니다.",
+  "options": [
+    {
+      "ticker": "VOO",
+      "name": "Vanguard S&P 500 ETF",
+      "price": 669.79,
+      "currency": "USD",
+      "note": "S&P 500 대형주 500개"
+    },
+    {
+      "ticker": "VTI",
+      "name": "Vanguard Total Stock Market ETF",
+      "price": 359.4,
+      "currency": "USD",
+      "note": "미국 전체시장(중소형 포함) — VOO보다 넓지만 가격은 약 절반"
+    }
+  ]
+}

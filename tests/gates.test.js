@@ -173,6 +173,47 @@ test('이익축: 분기 입력이 없으면 축을 비우고, 절반 이상 들�
   assert.equal(ok.score, 1);
 });
 
+test('C1: 판정 기준월은 다수 관측월(2026-10) — 지표별 관측·발표·수집일을 따로 남긴다', () => {
+  const dq = dataQuality('us', macroUS.indicators, AS_OF, macroUS.snapshot);
+  assert.equal(dq.verdictMonth, '2026-10');
+  assert.equal(dq.snapshot.kind, 'manual');
+  assert.equal(dq.snapshot.collectedAt, '2026-11-27');
+  const gdp = dq.rows.find((r) => r.id === 'us-4');
+  assert.equal(gdp.obsMonth, '2026-09', 'GDP 는 9월 관측');
+  assert.equal(gdp.refMonth, '2026-10', '모든 행에 같은 판정 기준월');
+  assert.equal(gdp.releaseDate, '2026-11-25');
+  assert.equal(gdp.nextRelease, '2026-12-23');
+  const hy = dq.rows.find((r) => r.id === 'us-10');
+  assert.equal(hy.obsMonth, '2026-11', '일별 신용지표는 11월 관측');
+  assert.equal(hy.collectedAt, '2026-11-27');
+  // 스냅숏을 넘기지 않으면 수집일은 비고, 판정 기준월은 그대로 계산된다
+  const bare = dataQuality('us', macroUS.indicators, AS_OF);
+  assert.equal(bare.rows[0].collectedAt, null);
+  assert.equal(bare.verdictMonth, '2026-10');
+});
+
+test('C3: Stop List 는 미점검 상태에서 "진행할 수 있습니다"라고 판정하지 않는다', () => {
+  const none = evaluateStopList({});
+  assert.equal(none.complete, false);
+  assert.equal(none.uncheckedCount, 5);
+  assert.equal(none.buyLocked, false);
+  assert.ok(!none.headline.includes('진행할 수 있습니다'), none.headline);
+  assert.ok(none.headline.includes('미점검'), none.headline);
+  assert.equal(none.items[0].answer, 'unchecked');
+  // 모두 아니오로 점검을 마치면 그때 진행 판정
+  const answered = Object.fromEntries(none.items.map((i) => [i.id, { value: 'no' }]));
+  const done = evaluateStopList(answered);
+  assert.equal(done.complete, true);
+  assert.ok(done.headline.includes('진행할 수 있습니다'), done.headline);
+  // 하나만 점검하고 나머지가 미점검이면 여전히 판정하지 않는다
+  const partial = evaluateStopList({ q1: { value: 'no' } });
+  assert.equal(partial.complete, false);
+  assert.ok(!partial.headline.includes('진행할 수 있습니다'), partial.headline);
+  // 예전 저장값(checked 불리언)도 읽는다
+  assert.equal(evaluateStopList({ q2: { checked: true } }).items[1].answer, 'yes');
+  assert.equal(evaluateStopList({ q2: { checked: false } }).items[1].answer, 'no');
+});
+
 test('Stop List: 하나라도 YES면 매수 잠금, 매도는 계속 허용', () => {
   const none = evaluateStopList({});
   assert.equal(none.buyLocked, false);

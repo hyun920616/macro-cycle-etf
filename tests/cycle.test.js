@@ -18,6 +18,7 @@ import {
   buildKrRows,
   summarize,
   phasePoint,
+  seasonWeights,
   nextTrigger,
   rebalanceBand,
   DEFENSIVE_GUIDE,
@@ -365,12 +366,45 @@ test('cycle: 요약은 상태 문구와 경계 문구를 만든다', () => {
   assert.ok(s.trigger.length > 10);
 });
 
-test('cycle: 핀 각도는 물가↑이면 위(+90°), 경기↓이면 왼쪽(−180° 근처)', () => {
-  const up = phasePoint({ g: 0, i: 1 });
+test('cycle: 시계 방향 사분면 — 가로=물가, 세로=경기 (봄 135° → 여름 45° → 가을 −45° → 겨울 −135°)', () => {
+  // 물가 높음 = 오른쪽(0°), 경기 강함 = 위(+90°)
+  const right = phasePoint({ g: 0, i: 1 });
+  assert.ok(Math.abs(right.angleDeg - 0) < 1, String(right.angleDeg));
+  const up = phasePoint({ g: 1, i: 0 });
   assert.ok(Math.abs(up.angleDeg - 90) < 1, String(up.angleDeg));
-  const left = phasePoint({ g: -1, i: 0 });
-  assert.ok(Math.abs(Math.abs(left.angleDeg) - 180) < 1, String(left.angleDeg));
+  const spring = phasePoint({ g: 0.5, i: -0.5 }); // 경기 강함·물가 낮음 = 왼쪽 위
+  assert.ok(Math.abs(spring.angleDeg - 135) < 1, String(spring.angleDeg));
+  const summer = phasePoint({ g: 0.5, i: 0.5 }); // 오른쪽 위
+  assert.ok(Math.abs(summer.angleDeg - 45) < 1, String(summer.angleDeg));
+  const autumn = phasePoint({ g: -0.5, i: 0.5 }); // 오른쪽 아래
+  assert.ok(Math.abs(autumn.angleDeg + 45) < 1, String(autumn.angleDeg));
+  const winter = phasePoint({ g: -0.5, i: -0.5 }); // 왼쪽 아래
+  assert.ok(Math.abs(Math.abs(winter.angleDeg) - 135) < 1, String(winter.angleDeg));
+  // 시계방향 순서: 봄 → 여름 → 가을 → 겨울 로 각도가 줄어든다
+  assert.ok(spring.angleDeg > summer.angleDeg && summer.angleDeg > autumn.angleDeg && autumn.angleDeg > winter.angleDeg);
   assert.equal(phasePoint({ g: null, i: 1 }), null);
+});
+
+test('cycle: 계절별 비중은 합계 100 — 경계(미국)는 여름·가을이 비슷, 확장(한국)은 여름이 최대', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/cycle.json'), 'utf8'));
+  const us = seasonWeights(d.us.current);
+  const kr = d.kr ? seasonWeights(d.kr.current) : null;
+  assert.ok(us, '미국 비중');
+  const sum = Object.values(us).reduce((s, v) => s + v, 0);
+  assert.ok(Math.abs(sum - 100) < 0.05, String(sum));
+  const usSorted = Object.entries(us).sort((a, b) => b[1] - a[1]);
+  assert.deepEqual(usSorted.slice(0, 2).map(([k]) => k).sort(), ['autumn', 'summer'], JSON.stringify(us));
+  assert.ok(Math.abs(us.summer - us.autumn) <= 20, JSON.stringify(us));
+  if (kr) {
+    const kSum = Object.values(kr).reduce((s, v) => s + v, 0);
+    assert.ok(Math.abs(kSum - 100) < 0.05, String(kSum));
+    assert.equal(Object.entries(kr).sort((a, b) => b[1] - a[1])[0][0], 'summer', JSON.stringify(kr));
+  }
+  // 중심에 가까우면 그 계절이 압도적
+  const strong = seasonWeights({ g: 1, i: 1 });
+  assert.equal(Object.entries(strong).sort((a, b) => b[1] - a[1])[0][0], 'summer');
+  assert.ok(strong.summer > 55, JSON.stringify(strong));
+  assert.equal(seasonWeights({ g: null, i: 1 }), null);
 });
 
 test('cycle: C안 밴드 clamp(0.25w, 2%p, 5%p)', () => {
@@ -425,7 +459,7 @@ test('cycle: 앱 파일이 새 카테고리를 싣고 있다', () => {
   assert.ok(html.includes('cycle-data.js'), '데이터 스크립트');
   assert.ok(html.includes('id="cycle"'), '섹션');
   const sw = fs.readFileSync(path.join(ROOT, 'app/sw.js'), 'utf8');
-  assert.ok(sw.includes("macro-cycle-v8"), '캐시 버전 v8');
+  assert.ok(sw.includes("macro-cycle-v9"), '캐시 버전 v9');
   assert.ok(sw.includes('./cycle-data.js'), '캐시 목록에 사이클 데이터');
   const app = fs.readFileSync(path.join(ROOT, 'app/app.js'), 'utf8');
   assert.ok(app.includes('function renderCycle'));

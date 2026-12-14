@@ -1023,18 +1023,51 @@ function daysBetween(asOf, dateStr) {
 }
 
 function freshnessOf(obsDate, allowDays, asOf) {
-  if (!obsDate) return { status: 'DATE INPUT', elapsed: null };
+  if (!obsDate) return { status: 'DATE INPUT', elapsed: null, obsMonth: null };
   const elapsed = daysBetween(asOf, obsDate);
-  if (elapsed === null) return { status: 'DATE INPUT', elapsed: null };
-  if (elapsed <= allowDays) return { status: 'FRESH', elapsed };
-  if (elapsed <= allowDays * FRESHNESS.watchFactor) return { status: 'WATCH', elapsed };
-  return { status: 'STALE', elapsed };
+  if (elapsed === null) return { status: 'DATE INPUT', elapsed: null, obsMonth: null };
+  const obsMonth = String(obsDate).slice(0, 7);
+  if (elapsed <= allowDays) return { status: 'FRESH', elapsed, obsMonth };
+  if (elapsed <= allowDays * FRESHNESS.watchFactor) return { status: 'WATCH', elapsed, obsMonth };
+  return { status: 'STALE', elapsed, obsMonth };
 }
 
-function dataQuality(market, indicators, asOf) {
+/**
+ * 판정 기준월 — 지표들의 관측월 중 가장 많이 겹치는 달(동률이면 최근 달).
+ *  C1: 엑셀 스냅숏은 10월 지표가 다수이고, GDP(9월)·일별 신용지표(11월)처럼
+ *  관측월이 다른 지표가 섞여 있다. '오늘'이 아니라 이 달을 기준월로 표기한다.
+ */
+function verdictMonthOf(rows) {
+  const counts = {};
+  for (const r of rows) {
+    if (!r.obsMonth) continue;
+    counts[r.obsMonth] = (counts[r.obsMonth] || 0) + 1;
+  }
+  let best = null;
+  for (const [m, n] of Object.entries(counts)) {
+    if (!best || n > best.n || (n === best.n && m > best.m)) best = { m, n };
+  }
+  return best ? best.m : null;
+}
+
+function dataQuality(market, indicators, asOf, snapshot = null) {
+  // 판정 기준월을 먼저 정하고, 모든 행에 같은 값으로 적는다(행마다 다른 관측월은 obsMonth 로 따로 보인다).
+  const obsMonths = indicators.map((ind) => (ind.obsDate ? String(ind.obsDate).slice(0, 7) : null));
+  const verdictMonth = verdictMonthOf(obsMonths.map((m) => ({ obsMonth: m }))) || String(asOf || '').slice(0, 7) || null;
   const rows = indicators.map((ind) => {
     const f = freshnessOf(ind.obsDate, ind.allowDays ?? 45, asOf);
-    return { id: ind.id, label: ind.label, obsDate: ind.obsDate, allowDays: ind.allowDays, ...f };
+    return {
+      id: ind.id,
+      label: ind.label,
+      obsDate: ind.obsDate,
+      allowDays: ind.allowDays,
+      refMonth: verdictMonth,
+      collectedAt: (snapshot && snapshot.collectedAt) || ind.collectedAt || null,
+      collectedKind: (snapshot && snapshot.kind) || null,
+      releaseDate: ind.releaseDate || null,
+      nextRelease: ind.nextRelease || null,
+      ...f,
+    };
   });
   const count = (s) => rows.filter((r) => r.status === s).length;
   const stale = count('STALE');
@@ -1047,6 +1080,8 @@ function dataQuality(market, indicators, asOf) {
     market,
     asOf,
     quality,
+    verdictMonth,
+    snapshot: snapshot || null,
     counts: { FRESH: count('FRESH'), WATCH: watch, STALE: stale, 'DATE INPUT': dateInput },
     freshRatio: rows.length ? count('FRESH') / rows.length : 0,
     rows,
@@ -1294,25 +1329,44 @@ function sum(rows, field) {
  * ------------------------------------------------------------------ */
 
 function evaluateStopList(answers = {}) {
-  const items = STOP_LIST.map((q) => ({
-    ...q,
-    checked: Boolean(answers[q.id] && answers[q.id].checked),
-    reason: answers[q.id]?.reason || '',
-  }));
+  const answerOf = (id) => {
+    const a = answers[id];
+    if (!a) return 'unchecked';
+    if (a.value === 'yes' || a.value === 'no' || a.value === 'unchecked') return a.value;
+    if (a.checked === true) return 'yes';
+    if (a.checked === false) return 'no';
+    return 'unchecked';
+  };
+  const items = STOP_LIST.map((q) => {
+    const answer = answerOf(q.id);
+    return {
+      ...q,
+      answer,
+      checked: answer === 'yes',
+      unanswered: answer === 'unchecked',
+      reason: answers[q.id]?.reason || '',
+    };
+  });
   const yes = items.filter((i) => i.checked);
+  const unchecked = items.filter((i) => i.unanswered);
+  const complete = unchecked.length === 0;
   return {
     items,
     yesCount: yes.length,
+    uncheckedCount: unchecked.length,
+    complete,
     buyLocked: yes.length > 0,
     sellAllowed: true,
     headline:
       yes.length > 0
         ? `Stop List ${yes.length}개 해당 → 오늘 매수·비중확대는 잠깁니다(매도·축소만 가능).`
-        : 'Stop List 해당 없음 → 계획된 리밸런싱을 진행할 수 있습니다.',
+        : !complete
+          ? `Stop List ${unchecked.length}개 미점검 — 점검을 마치기 전에는 매매를 확정하지 않습니다.`
+          : 'Stop List 5개 모두 점검 완료·해당 없음 → 계획된 리밸런싱을 진행할 수 있습니다.',
   };
 }
 
-return { daysBetween, freshnessOf, dataQuality, momentumVerdict, momentumTable, earningsGate, valuationGate, fundamentalTable, profitAxisInput, gateScore, gateVerdict, gateTargetFor, signalGates, evaluateStopList };
+return { daysBetween, freshnessOf, verdictMonthOf, dataQuality, momentumVerdict, momentumTable, earningsGate, valuationGate, fundamentalTable, profitAxisInput, gateScore, gateVerdict, gateTargetFor, signalGates, evaluateStopList };
 })();
 
 /* ---- state-machine.js ---- */
@@ -2535,19 +2589,58 @@ function summarize(rows, { label = '미국' } = {}) {
   };
 }
 
-/** 4단계 시계 위 핀 위치. 각도 = atan2(물가, 경기) — 오른쪽 0°, 위 90°. */
+/**
+ * 4단계 시계 위 핀 위치. 가로축 = 물가(낮음 ← → 높음), 세로축 = 경기(약함 ↓ ↑ 강함).
+ *  이렇게 두면 왼쪽 위 봄 → 오른쪽 위 여름 → 오른쪽 아래 가을 → 왼쪽 아래 겨울로
+ *  그림에서 '시계 방향'이 되고, 사분면의 (경기, 물가) 조합도 그대로 맞는다.
+ *  각도 = atan2(경기, 물가) — 오른쪽 0°, 위 90°.
+ */
 function phasePoint(summary, { radius = 0.325 } = {}) {
   if (!summary || summary.g == null || summary.i == null) return null;
-  const gx = clip(summary.g / 0.6, -1, 1);
-  const iy = clip(summary.i / 0.6, -1, 1);
-  const ang = Math.atan2(iy, gx);
+  const ix = clip(summary.i / 0.6, -1, 1);
+  const gy = clip(summary.g / 0.6, -1, 1);
+  const ang = Math.atan2(gy, ix);
   return {
     angleDeg: round((ang * 180) / Math.PI, 1),
     x: round(0.5 + Math.cos(ang) * radius, 4),
     y: round(0.5 - Math.sin(ang) * radius, 4),
-    gx: round(gx, 3),
-    iy: round(iy, 3),
+    ix: round(ix, 3),
+    gy: round(gy, 3),
   };
+}
+
+/** 사분면 중심(정규화 좌표: x=물가, y=경기). 봄=왼쪽 위, 여름=오른쪽 위, 가을=오른쪽 아래, 겨울=왼쪽 아래. */
+const SEASON_CENTERS = {
+  spring: { x: -0.5, y: 0.5 },
+  summer: { x: 0.5, y: 0.5 },
+  autumn: { x: 0.5, y: -0.5 },
+  winter: { x: -0.5, y: -0.5 },
+};
+
+/**
+ * 계절별 비중(%) — (G, I) 위치에서 4계절 중심까지의 거리를 소프트맥스로 바꾸고 합계 100으로 맞춘다.
+ *  확률 예측이 아니라 '지금 위치가 어느 계절에 가까운가'를 나타내는 상대 비중이다.
+ *  σ=0.8: 경계선 부근이면 인접한 두 계절이 비슷하게, 중심에 가까우면 그 계절이 크게 나온다.
+ */
+function seasonWeights(summary, { sigma = 0.8 } = {}) {
+  if (!summary || summary.g == null || summary.i == null) return null;
+  const x = clip(summary.i / 0.6, -1, 1);
+  const y = clip(summary.g / 0.6, -1, 1);
+  const keys = Object.keys(SEASON_CENTERS);
+  const raw = {};
+  let sum = 0;
+  for (const k of keys) {
+    const c = SEASON_CENTERS[k];
+    const d2 = (x - c.x) ** 2 + (y - c.y) ** 2;
+    raw[k] = Math.exp(-d2 / (2 * sigma * sigma));
+    sum += raw[k];
+  }
+  const pct = {};
+  for (const k of keys) pct[k] = Math.round((raw[k] / sum) * 1000) / 10;
+  const maxKey = keys.reduce((a, b) => (pct[b] > pct[a] ? b : a), keys[0]);
+  const residual = Math.round((100 - keys.reduce((s, k) => s + pct[k], 0)) * 10) / 10;
+  pct[maxKey] = Math.round((pct[maxKey] + residual) * 10) / 10;
+  return { spring: pct.spring, summer: pct.summer, autumn: pct.autumn, winter: pct.winter };
 }
 
 /** 가을/겨울 방어자산 — 15라운드 전원 합의 표(비중 %). */
@@ -2583,7 +2676,7 @@ function rebalanceBand(targetPct) {
   return Math.min(p.bandMaxPp, Math.max(p.bandMinPp, raw));
 }
 
-return { CYCLE_PARAMS, SEASONS, clip, mean, std, rollingZ, monthAdd, alignSeries, backValue, annualized, piSaar, quadrantSeason, classifySides, nextTrigger, confirmSeasons, buildUsRows, buildKrRows, summarize, phasePoint, DEFENSIVE_GUIDE, rebalanceBand };
+return { CYCLE_PARAMS, SEASONS, clip, mean, std, rollingZ, monthAdd, alignSeries, backValue, annualized, piSaar, quadrantSeason, classifySides, nextTrigger, confirmSeasons, buildUsRows, buildKrRows, summarize, phasePoint, SEASON_CENTERS, seasonWeights, DEFENSIVE_GUIDE, rebalanceBand };
 })();
 
 /* ---- backtest.js ---- */
@@ -2726,6 +2819,10 @@ function simulate({ dates, prices, account, seasons, config }) {
   const dailyUnit = [];
   const dailyValue = [];
   const dailyContributed = [];
+  /* C2 — IRR 은 '실제로 돈이 들어온 날'의 현금흐름으로 푼다.
+   *  예전에는 월별 contributed 증분을 월말(monthly[i].date)에 넣어서,
+   *  일시불이 시작일이 아니라 그 달 마지막 거래일에 납입된 것으로 계산됐다(IRR 과대·부호 역전). */
+  const cashFlows = [];
 
   const priceAt = (k, i) => Number(prices[k]?.[i]) || 0;
 
@@ -2888,6 +2985,7 @@ function simulate({ dates, prices, account, seasons, config }) {
       cash += amount;
       contributedByYear[yearOf(date)] = (contributedByYear[yearOf(date)] || 0) + amount;
       contributeUnits(amount);
+      cashFlows.push({ date, amount });
       deployCash(i, targetsForMonth(mk));
     } else if (mode === 'dca' && firstOfMonth && !paused) {
       let add = amount;
@@ -2901,6 +2999,7 @@ function simulate({ dates, prices, account, seasons, config }) {
         cash += add;
         contributedByYear[yearOf(date)] = (contributedByYear[yearOf(date)] || 0) + add;
         contributeUnits(add);
+        cashFlows.push({ date, amount: add });
         deployCash(i, targetsForMonth(mk));
       }
     }
@@ -2959,7 +3058,7 @@ function simulate({ dates, prices, account, seasons, config }) {
     pnlPct: contributed > 0 ? round((lastValue / contributed - 1) * 100, 2) : null,
     unitValue: round(finalUnit, 6),
     twrTotal: round((finalUnit - 1) * 100, 2),
-    irr: contributed > 0 ? irrFromMonthly(monthly, lastValue, dates[i0], dates[i1]) : null,
+    irr: contributed > 0 ? irrFromFlows(cashFlows, lastValue, dates[i1]) : null,
     mdd,
     lossVsContrib: maxLossVsContributed(dailyValue, dailyContributed, dates.slice(i0, i1 + 1)),
     monthly,
@@ -3035,7 +3134,23 @@ function maxLossVsContributed(values, contributed, dates = []) {
   return { pct: round(worst * 100, 1), date: idx >= 0 ? dates[idx] || null : null };
 }
 
-/** 월별 납입흐름 + 최종 평가액으로 IRR(연율)을 이분법으로 푼다. */
+/**
+ * 실제 납입일 현금흐름 + 최종 평가액으로 IRR(연율)을 이분법으로 푼다.
+ *  t=0 은 첫 납입일(일시불이면 매수일)이다. 납입은 음수, 최종 평가액은 양수.
+ */
+function irrFromFlows(flows, finalValue, endDate) {
+  if (!flows || flows.length === 0) return null;
+  const t0 = flows[0].date;
+  const series = flows
+    .filter((f) => f.amount > 1e-9)
+    .map((f) => ({ t: daysBetween(t0, f.date) / 365.25, amount: -f.amount }));
+  if (!series.length) return null;
+  const endT = daysBetween(t0, endDate) / 365.25;
+  series.push({ t: Math.max(endT, 1 / 365.25), amount: finalValue });
+  return solveIrr(series);
+}
+
+/** 월별 납입흐름 + 최종 평가액으로 IRR(연율)을 이분법으로 푼다(월 스냅숏만 있을 때 쓰는 보조 함수). */
 function irrFromMonthly(monthly, finalValue, startDate, endDate) {
   if (!monthly || monthly.length === 0) return null;
   const flows = [];
@@ -3047,7 +3162,10 @@ function irrFromMonthly(monthly, finalValue, startDate, endDate) {
   }
   const endT = daysBetween(startDate, endDate) / 365.25;
   flows.push({ t: Math.max(endT, 1 / 365.25), amount: finalValue });
+  return solveIrr(flows);
+}
 
+function solveIrr(flows) {
   const npv = (r) => flows.reduce((s, f) => s + f.amount / (1 + r) ** f.t, 0);
   let lo = -0.9999;
   let hi = 2.0;
@@ -3346,7 +3464,7 @@ function yearlyBreakdown(strategy, benchmark, index) {
     }));
 }
 
-return { SEASONS, SEASON_LABELS, regimeFromMacro, simulate, maxDrawdown, maxLossVsContributed, irrFromMonthly, riskStats, startYearRanges, runBacktest };
+return { SEASONS, SEASON_LABELS, regimeFromMacro, simulate, maxDrawdown, maxLossVsContributed, irrFromFlows, irrFromMonthly, riskStats, startYearRanges, runBacktest };
 })();
 
 /* ---- index.js ---- */
@@ -3412,7 +3530,7 @@ function runModel(input) {
   const macroSource = market === 'kr' ? macroKR : macroUS;
 
   const indicators = applyMacroOverrides(macroSource.indicators, macroOverrides);
-  const dq = dataQuality(market, indicators, asOf);
+  const dq = dataQuality(market, indicators, asOf, macroSource.snapshot || null);
   const legacy = legacyRegimeTable(market, indicators);
 
   // 모멘텀·펀더멘털은 계좌의 ETF 키 기준으로 정렬한다.

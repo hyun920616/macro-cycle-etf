@@ -24,18 +24,51 @@ export function daysBetween(asOf, dateStr) {
 }
 
 export function freshnessOf(obsDate, allowDays, asOf) {
-  if (!obsDate) return { status: 'DATE INPUT', elapsed: null };
+  if (!obsDate) return { status: 'DATE INPUT', elapsed: null, obsMonth: null };
   const elapsed = daysBetween(asOf, obsDate);
-  if (elapsed === null) return { status: 'DATE INPUT', elapsed: null };
-  if (elapsed <= allowDays) return { status: 'FRESH', elapsed };
-  if (elapsed <= allowDays * FRESHNESS.watchFactor) return { status: 'WATCH', elapsed };
-  return { status: 'STALE', elapsed };
+  if (elapsed === null) return { status: 'DATE INPUT', elapsed: null, obsMonth: null };
+  const obsMonth = String(obsDate).slice(0, 7);
+  if (elapsed <= allowDays) return { status: 'FRESH', elapsed, obsMonth };
+  if (elapsed <= allowDays * FRESHNESS.watchFactor) return { status: 'WATCH', elapsed, obsMonth };
+  return { status: 'STALE', elapsed, obsMonth };
 }
 
-export function dataQuality(market, indicators, asOf) {
+/**
+ * 판정 기준월 — 지표들의 관측월 중 가장 많이 겹치는 달(동률이면 최근 달).
+ *  C1: 엑셀 스냅숏은 10월 지표가 다수이고, GDP(9월)·일별 신용지표(11월)처럼
+ *  관측월이 다른 지표가 섞여 있다. '오늘'이 아니라 이 달을 기준월로 표기한다.
+ */
+export function verdictMonthOf(rows) {
+  const counts = {};
+  for (const r of rows) {
+    if (!r.obsMonth) continue;
+    counts[r.obsMonth] = (counts[r.obsMonth] || 0) + 1;
+  }
+  let best = null;
+  for (const [m, n] of Object.entries(counts)) {
+    if (!best || n > best.n || (n === best.n && m > best.m)) best = { m, n };
+  }
+  return best ? best.m : null;
+}
+
+export function dataQuality(market, indicators, asOf, snapshot = null) {
+  // 판정 기준월을 먼저 정하고, 모든 행에 같은 값으로 적는다(행마다 다른 관측월은 obsMonth 로 따로 보인다).
+  const obsMonths = indicators.map((ind) => (ind.obsDate ? String(ind.obsDate).slice(0, 7) : null));
+  const verdictMonth = verdictMonthOf(obsMonths.map((m) => ({ obsMonth: m }))) || String(asOf || '').slice(0, 7) || null;
   const rows = indicators.map((ind) => {
     const f = freshnessOf(ind.obsDate, ind.allowDays ?? 45, asOf);
-    return { id: ind.id, label: ind.label, obsDate: ind.obsDate, allowDays: ind.allowDays, ...f };
+    return {
+      id: ind.id,
+      label: ind.label,
+      obsDate: ind.obsDate,
+      allowDays: ind.allowDays,
+      refMonth: verdictMonth,
+      collectedAt: (snapshot && snapshot.collectedAt) || ind.collectedAt || null,
+      collectedKind: (snapshot && snapshot.kind) || null,
+      releaseDate: ind.releaseDate || null,
+      nextRelease: ind.nextRelease || null,
+      ...f,
+    };
   });
   const count = (s) => rows.filter((r) => r.status === s).length;
   const stale = count('STALE');
@@ -48,6 +81,8 @@ export function dataQuality(market, indicators, asOf) {
     market,
     asOf,
     quality,
+    verdictMonth,
+    snapshot: snapshot || null,
     counts: { FRESH: count('FRESH'), WATCH: watch, STALE: stale, 'DATE INPUT': dateInput },
     freshRatio: rows.length ? count('FRESH') / rows.length : 0,
     rows,
@@ -295,20 +330,39 @@ function sum(rows, field) {
  * ------------------------------------------------------------------ */
 
 export function evaluateStopList(answers = {}) {
-  const items = STOP_LIST.map((q) => ({
-    ...q,
-    checked: Boolean(answers[q.id] && answers[q.id].checked),
-    reason: answers[q.id]?.reason || '',
-  }));
+  const answerOf = (id) => {
+    const a = answers[id];
+    if (!a) return 'unchecked';
+    if (a.value === 'yes' || a.value === 'no' || a.value === 'unchecked') return a.value;
+    if (a.checked === true) return 'yes';
+    if (a.checked === false) return 'no';
+    return 'unchecked';
+  };
+  const items = STOP_LIST.map((q) => {
+    const answer = answerOf(q.id);
+    return {
+      ...q,
+      answer,
+      checked: answer === 'yes',
+      unanswered: answer === 'unchecked',
+      reason: answers[q.id]?.reason || '',
+    };
+  });
   const yes = items.filter((i) => i.checked);
+  const unchecked = items.filter((i) => i.unanswered);
+  const complete = unchecked.length === 0;
   return {
     items,
     yesCount: yes.length,
+    uncheckedCount: unchecked.length,
+    complete,
     buyLocked: yes.length > 0,
     sellAllowed: true,
     headline:
       yes.length > 0
         ? `Stop List ${yes.length}개 해당 → 오늘 매수·비중확대는 잠깁니다(매도·축소만 가능).`
-        : 'Stop List 해당 없음 → 계획된 리밸런싱을 진행할 수 있습니다.',
+        : !complete
+          ? `Stop List ${unchecked.length}개 미점검 — 점검을 마치기 전에는 매매를 확정하지 않습니다.`
+          : 'Stop List 5개 모두 점검 완료·해당 없음 → 계획된 리밸런싱을 진행할 수 있습니다.',
   };
 }

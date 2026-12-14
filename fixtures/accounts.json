@@ -38,6 +38,7 @@
         {
           "key": "VOO/VTI",
           "name": "미국시장 CORE",
+          "desc": "미국 S&P500 · 전체시장 대표주",
           "role": "CORE",
           "currency": "USD",
           "fx": "환노출",
@@ -51,6 +52,7 @@
         {
           "key": "XLK",
           "name": "기술 CYCLE",
+          "desc": "미국 기술주 (IT·반도체)",
           "role": "CYCLE",
           "currency": "USD",
           "fx": "환노출",
@@ -64,6 +66,7 @@
         {
           "key": "XLY",
           "name": "경기소비재 CYCLE",
+          "desc": "미국 경기소비재 (유통·자동차)",
           "role": "CYCLE",
           "currency": "USD",
           "fx": "환노출",
@@ -77,6 +80,7 @@
         {
           "key": "XLI",
           "name": "산업재 CYCLE",
+          "desc": "미국 산업재 (제조·항공·방산)",
           "role": "CYCLE",
           "currency": "USD",
           "fx": "환노출",
@@ -90,6 +94,7 @@
         {
           "key": "XLF",
           "name": "금융 CYCLE",
+          "desc": "미국 금융주 (은행·보험)",
           "role": "CYCLE",
           "currency": "USD",
           "fx": "환노출",
@@ -103,6 +108,7 @@
         {
           "key": "XLV",
           "name": "헬스케어 DEFENSE",
+          "desc": "미국 헬스케어 (제약·의료)",
           "role": "DEFENSE",
           "currency": "USD",
           "fx": "환노출",
@@ -116,6 +122,7 @@
         {
           "key": "XLP",
           "name": "필수소비재 DEFENSE",
+          "desc": "미국 필수소비재 (생필품·식품)",
           "role": "DEFENSE",
           "currency": "USD",
           "fx": "환노출",
@@ -129,6 +136,7 @@
         {
           "key": "XLU",
           "name": "유틸리티 DEFENSE",
+          "desc": "미국 유틸리티 (전력·수도)",
           "role": "DEFENSE",
           "currency": "USD",
           "fx": "환노출",
@@ -142,6 +150,7 @@
         {
           "key": "SGOV",
           "name": "달러 현금·초단기 국채 DEFENSE",
+          "desc": "미국 초단기 국채 (현금성)",
           "role": "DEFENSE",
           "currency": "USD",
           "fx": "환노출",
@@ -155,6 +164,7 @@
         {
           "key": "IEF",
           "name": "중기 미국국채 DEFENSE",
+          "desc": "미국 중기 국채 (7~10년)",
           "role": "DEFENSE",
           "currency": "USD",
           "fx": null,
@@ -168,6 +178,7 @@
         {
           "key": "TLT",
           "name": "장기 미국국채 TACTICAL",
+          "desc": "미국 장기 국채 (20년+)",
           "role": "TACTICAL",
           "currency": "USD",
           "fx": null,
@@ -181,6 +192,7 @@
         {
           "key": "GLD",
           "name": "금 OVERLAY",
+          "desc": "금 현물 ETF",
           "role": "OVERLAY",
           "currency": "USD",
           "fx": "환노출",
@@ -213,6 +225,7 @@
         {
           "key": "379800",
           "name": "379800 KODEX 미국S&P500",
+          "desc": "국내상장 미국 S&P500 (VOO 대체)",
           "underlying": "VOO/VTI",
           "role": "CORE",
           "currency": "KRW",
@@ -228,6 +241,7 @@
         {
           "key": "463680",
           "name": "463680 KODEX 미국S&P500테크놀로지",
+          "desc": "국내상장 미국 기술주 (IT·반도체)",
           "underlying": "XLK",
           "role": "CYCLE",
           "currency": "KRW",
@@ -243,6 +257,7 @@
         {
           "key": "453660",
           "name": "453660 KODEX 미국S&P500경기소비재",
+          "desc": "국내상장 미국 경기소비재 (유통·자동차)",
           "underlying": "XLY",
           "role": "CYCLE",
           "currency": "KRW",
@@ -258,6 +273,7 @@
         {
           "key": "200030",
           "name": "200030 KODEX 미국S&P500산업재(합성)",
+          "desc": "국내상장 미국 산업재 (합성)",
           "underlying": "XLI",
           "role": "CYCLE",
           "currency": "KRW",
@@ -273,6 +289,7 @@
         {
           "key": "453650",
           "name": "453650 KODEX 미국S&P500금융",
+          "desc": "국내상장 미국 금융주 (은행·보험)",
           "underlying": "XLF",
           "role": "CYCLE",
           "currency": "KRW",
@@ -288,6 +305,7 @@
         {
           "key": "453640",
           "name": "453640 KODEX 미국S&P500헬스케어",
+          "desc": "국내상장 미국 헬스케어 (제약·의료)",
           "underlying": "XLV",
           "role": "DEFENSE",
           "currency": "KRW",
@@ -303,6 +321,7 @@
         {
           "key": "453630",
           "name": "453630 KODEX 미국S&P500필수소비재",
+          "desc": "국내상장 미국 필수소비재 (생필품)",
           "underlying": "XLP",
           "role": "DEFENSE",
           "currency": "KRW",
@@ -318,6 +337,7 @@
         {
           "key": "463640",
           "name": "463640 KODEX 미국S&P500유틸리티",
+          "desc": "국내상장 미국 유틸리티 (전력·수도)",
           "underlying": "XLU",
           "role": "DEFENSE",
           "currency": "KRW",
@@ -333,6 +353,7 @@
         {
           "key": "0048J0",
           "name": "0048J0 KODEX 미국머니마켓액티브",
+          "desc": "미국 단기금리·달러 현금성",
           "underlying": "SGOV",
           "role": "DEFENSE",
           "currency": "KRW",
@@ -348,6 +369,7 @@
         {
           "key": "0091C0",
           "name": "0091C0 KODEX 미국10년국채액티브(H)",
+          "desc": "미국 10년 국채 (환헤지)",
           "underlying": "IEF",
           "role": "DEFENSE",
           "currency": "KRW",
@@ -363,6 +385,7 @@
         {
           "key": "484790",
           "name": "484790 KODEX 미국30년국채액티브(H)",
+          "desc": "미국 30년 국채 (환헤지)",
           "underlying": "TLT",
           "role": "TACTICAL",
           "currency": "KRW",
@@ -378,6 +401,7 @@
         {
           "key": "0064K0",
           "name": "0064K0 KODEX 금액티브",
+          "desc": "금 현물 (원화)",
           "underlying": "GLD",
           "role": "OVERLAY",
           "currency": "KRW",
@@ -412,6 +436,7 @@
         {
           "key": "069500",
           "name": "KODEX 200",
+          "desc": "한국 대형주 200 (코스피 대표)",
           "role": "CORE",
           "currency": "KRW",
           "fx": "국내자산",
@@ -425,6 +450,7 @@
         {
           "key": "091160",
           "name": "KODEX 반도체",
+          "desc": "한국 반도체 (삼성전자·하이닉스)",
           "role": "CYCLE",
           "currency": "KRW",
           "fx": "국내자산",
@@ -438,6 +464,7 @@
         {
           "key": "266390",
           "name": "KODEX 경기소비재",
+          "desc": "한국 경기소비재 (유통·자동차)",
           "role": "CYCLE",
           "currency": "KRW",
           "fx": "국내자산",
@@ -451,6 +478,7 @@
         {
           "key": "091180",
           "name": "KODEX 자동차",
+          "desc": "한국 자동차 (현대·기아)",
           "role": "CYCLE",
           "currency": "KRW",
           "fx": "국내자산",
@@ -464,6 +492,7 @@
         {
           "key": "091170",
           "name": "KODEX 은행",
+          "desc": "한국 은행주",
           "role": "CYCLE",
           "currency": "KRW",
           "fx": "국내자산",
@@ -477,6 +506,7 @@
         {
           "key": "102970",
           "name": "KODEX 증권",
+          "desc": "한국 증권주",
           "role": "CYCLE",
           "currency": "KRW",
           "fx": "국내자산",
@@ -490,6 +520,7 @@
         {
           "key": "117680",
           "name": "KODEX 철강",
+          "desc": "한국 철강 (POSCO 등)",
           "role": "CYCLE",
           "currency": "KRW",
           "fx": "국내자산",
@@ -503,6 +534,7 @@
         {
           "key": "266420",
           "name": "KODEX 헬스케어",
+          "desc": "한국 헬스케어 (바이오·제약)",
           "role": "DEFENSE",
           "currency": "KRW",
           "fx": "국내자산",
@@ -516,6 +548,7 @@
         {
           "key": "266410",
           "name": "KODEX 필수소비재",
+          "desc": "한국 필수소비재 (식품·생필품)",
           "role": "DEFENSE",
           "currency": "KRW",
           "fx": "국내자산",
@@ -529,6 +562,7 @@
         {
           "key": "279530",
           "name": "KODEX 고배당주",
+          "desc": "한국 고배당주",
           "role": "DEFENSE",
           "currency": "KRW",
           "fx": "국내자산",
@@ -542,6 +576,7 @@
         {
           "key": "423160",
           "name": "KODEX KOFR금리액티브(합성)",
+          "desc": "원화 초단기금리 (현금성)",
           "role": "DEFENSE",
           "currency": "KRW",
           "fx": "국내자산",
@@ -555,6 +590,7 @@
         {
           "key": "114260",
           "name": "KODEX 국고채3년",
+          "desc": "한국 국고채 3년",
           "role": "DEFENSE",
           "currency": "KRW",
           "fx": "국내자산",

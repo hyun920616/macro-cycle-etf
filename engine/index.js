@@ -69,7 +69,7 @@ export function runModel(input) {
   const macroSource = market === 'kr' ? macroKR : macroUS;
 
   const indicators = applyMacroOverrides(macroSource.indicators, macroOverrides);
-  const dq = dataQuality(market, indicators, asOf);
+  const dq = dataQuality(market, indicators, asOf, macroSource.snapshot || null);
   const legacy = legacyRegimeTable(market, indicators);
 
   // 모멘텀·펀더멘털은 계좌의 ETF 키 기준으로 정렬한다.
