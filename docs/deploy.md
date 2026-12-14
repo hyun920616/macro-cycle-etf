@@ -1,15 +1,20 @@
 # 배포 — `hyun920616/macro-cycle-etf`
 
-> **상태(2026-12-14):** 12라운드 A~G 반영·재빌드·검증 완료. 저장소 생성은 연결된 GitHub App 권한에
-> `administration` 이 없어 API 로 할 수 없고(`Resource not accessible by integration`),
-> 사용자가 빈 public 저장소를 한 번 만들면 아래 2~3단계가 그대로 실행된다.
+> **상태(2026-12-14):** 12라운드 A~G 반영·재빌드·검증 완료(`node --test` 144 pass / 0 fail).
+> **`main` 은 원격에 푸시 완료** — 커밋 `4ed2ad1`, 파일 57개, 저장소 `hyun920616/macro-cycle-etf`(public).
+> 남은 두 가지는 **GitHub 웹에서만** 할 수 있다. 연결된 GitHub App 토큰에 `administration`·`pages`·`workflows`
+> 쓰기 권한이 없어 API 로는 전부 `403 Resource not accessible by integration` 이다.
+>  1. **Pages 켜기** (아래 2단계 웹 방법)
+>  2. **자동 수집 워크플로 올리기** (아래 3단계 웹 방법)
+> 두 가지를 마치면 1~2분 뒤 https://hyun920616.github.io/macro-cycle-etf/ 가 열린다.
+> 로컬 하위 경로 검증은 끝냈다(아래 2단계 "이미 확인한 것").
 
-## 1. 저장소 만들고 올리기
+## 1. 저장소 만들고 올리기 — **완료(2026-12-14)**
 
 ```bash
 cd projects/macro-cycle-pwa
 gh repo create hyun920616/macro-cycle-etf --public --description "Macro cycle ETF allocation & simulation PWA"
-#   → 권한 오류가 나면 웹에서 https://github.com/new (name: macro-cycle-etf, Public, 아무 파일도 추가하지 않음)
+#   → App 에 administration 권한이 없어 403. 저장소는 사용자가 웹(https://github.com/new)에서 만들었다.
 git remote add origin https://github.com/hyun920616/macro-cycle-etf.git   # 이미 있으면 생략
 git push -u origin main
 ```
@@ -17,26 +22,38 @@ git push -u origin main
 - `.gitignore` 가 `tools/.cache/`, `screenshots/`, `.tools/`, `node_modules/` 를 뺀다.
   `app/`(번들 포함)과 `data/backtest.json` 은 **반드시** 올라가야 한다(배포·자동수집의 원본).
 - public 저장소여야 GitHub Pages 무료 배포가 된다(사용자 2026-12-14 합의: public).
-- GitHub App 토큰에 `workflows` 쓰기 권한이 없으면 `.github/workflows/update-data.yml` push 가 거부된다.
-  이때는 앱+엔진+데이터만 먼저 push하고, 워크플로 파일은 GitHub 웹에서 직접 올리거나
-  (2026-11-28 시세 점검 저장소에서 쓴 방법) Pickle GitHub App 에 Workflows 권한을 준다.
+- **`.github/workflows/update-data.yml` 은 push 되지 않았다.** App 토큰에 `workflows` 쓰기 권한이 없어
+  `refusing to allow a GitHub App to create or update workflow ... without workflows permission` 으로 거부됐고,
+  Contents API(`PUT /contents/...`)도 같은 이유로 403 이다. 그래서 이 파일만 **히스토리에서 제거**한 뒤 main 을 올렸다
+  (나머지 57개 파일은 그대로). 로컬 사본은 `.gitignore` 로 제외해 두었고(테스트는 로컬 사본을 읽는다),
+  같은 내용을 `docs/update-data.workflow.yml` 에도 두었다 — 웹에서 복사해 붙여넣으라고.
 
-## 2. 웹 배포 (GitHub Pages, `app/` 그대로)
+## 2. 웹 배포 (GitHub Pages, `app/` 그대로) — **남은 일**
 
 `app/` 은 상대경로만 쓰므로 `https://hyun920616.github.io/macro-cycle-etf/` 하위 경로에서 그대로 동작한다.
 (`sw.js`·`manifest.webmanifest` 도 `./` 기준, `app/.nojekyll` 포함)
 
+**웹에서 켜는 방법(권장, 20초)**
+1. https://github.com/hyun920616/macro-cycle-etf/settings/pages 열기
+2. Source: **Deploy from a branch** / Branch: **main** / Folder: **`/app`** → **Save**
+3. 1~2분 뒤 https://hyun920616.github.io/macro-cycle-etf/ 가 열린다
+
+**이미 확인한 것(2026-12-14, 로컬 하위 경로 서빙)**
+- `/macro-cycle-etf/app/` 로 서빙해 캡처: HTTP 200 · JS 오류 0 · 가로스크롤 0 · 시뮬레이션 타일 정상
+  → `screenshots/local-live-*.png`, `screenshots/local-live-report.json`
+- 즉 Pages 를 켜기만 하면 같은 결과가 나온다.
+
+**API 로는 안 됨(기록)**
 ```bash
-# 1) Pages 를 'main 브랜치의 /app 폴더' 로 켠다 (한 번만)
 gh api -X POST repos/hyun920616/macro-cycle-etf/pages \
-  -f "source[branch]=main" -f "source[path]=/app" \
-  -H "Accept: application/vnd.github+json"
-
-# 2) 첫 빌드 상태 확인 (status: built 가 될 때까지 1~2분)
+  -f "source[branch]=main" -f "source[path]=/app" -H "Accept: application/vnd.github+json"
+# → 403 Resource not accessible by integration (App 에 pages 권한 없음)
+```
+배포가 되면 아래로 확인한다.
+```bash
 gh api repos/hyun920616/macro-cycle-etf/pages/builds/latest --jq '.status,.url'
-
-# 3) 실제 응답 확인
 curl -sS -o /dev/null -w "%{http_code}\n" https://hyun920616.github.io/macro-cycle-etf/
+python3 tools/capture_live.py      # HTTP 200 · JS 오류 0 · screenshots/live-*.png
 ```
 
 확인 기준(배포 후 반드시):
@@ -47,7 +64,13 @@ curl -sS -o /dev/null -w "%{http_code}\n" https://hyun920616.github.io/macro-cyc
 대안(워크플로로 올리는 방식): `.github/workflows/pages.yml` 을 추가하고 Pages source 를
 `build_type=workflow` 로 바꾼다. 지금은 브랜치 방식이 단순해서 그쪽을 기본으로 둔다.
 
-## 3. 자동 수집 (`update-data`)
+## 3. 자동 수집 (`update-data`) — **파일만 웹에서 올리면 끝**
+
+**웹에서 올리는 방법(1분)**
+1. https://github.com/hyun920616/macro-cycle-etf/blob/main/docs/update-data.workflow.yml 열고 **Copy raw file**
+2. https://github.com/hyun920616/macro-cycle-etf/new/main?filename=.github/workflows/update-data.yml 열기
+3. 붙여넣고 **Commit changes**
+4. 그 다음 `gh workflow run update-data.yml -R hyun920616/macro-cycle-etf` 로 한 번 돌려 확인
 
 `.github/workflows/update-data.yml`
 - 매일 2회: `30 7 * * *` (KST 16:30, 한국 장 마감 후) · `0 22 * * *` (KST 07:00, 미국 장 마감 후)

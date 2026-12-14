@@ -1,3 +1,7 @@
+# 연결된 GitHub App 토큰에 workflows 쓰기 권한이 없어 이 파일은 push 할 수 없다(2026-12-14).
+# GitHub 저장소에서는 웹에서 관리하고, 로컬 사본은 테스트·참고용으로만 둔다.
+.github/workflows/update-data.yml
+
 tools/.cache/
 screenshots/
 node_modules/

@@ -11,9 +11,15 @@ AI 단톡방 5·6라운드에서 합의한 개선 스펙(4축 연속점수 · �
 **주문을 대신 내지 않는다** — 판단과 계산만 한다.
 
 > 배포 대상: **https://hyun920616.github.io/macro-cycle-etf/** (public, GitHub Pages `main` 브랜치 `/app` 폴더).
-> 2026-12-14 기준 코드·데이터·검증은 끝났고 **저장소 생성만 남았다**(연결된 GitHub App 에 administration 권한이 없어 API 로 만들 수 없다).
-> 저장소가 생기면 3분 안에 끝난다 — 절차·롤백은 [`docs/deploy.md`](docs/deploy.md).
-> 실제 배포 후 이 줄을 "배포 완료"로 바꾸고 `screenshots/live-*.png` 를 이 README 에 붙인다.
+> **2026-12-14 상태:** 코드·데이터·검증 완료(`node --test` 144 pass / 0 fail), `main` 을 원격에 푸시 완료
+> (커밋 `4ed2ad1`, 파일 57개). 남은 두 가지는 GitHub 웹에서만 할 수 있다 — 연결된 GitHub App 토큰에
+> `pages`·`workflows` 쓰기 권한이 없어 API 로는 403(`Resource not accessible by integration`)이다.
+>  1. **Pages 켜기**: Settings → Pages → Source `Deploy from a branch` → Branch `main` / Folder `/app` → Save
+>  2. **자동 수집 워크플로 올리기**: 웹에서 `.github/workflows/update-data.yml` 추가(내용은 `docs/deploy.md` 참고)
+> 두 가지를 마치면 1~2분 뒤 위 주소가 열린다. 절차·롤백은 [`docs/deploy.md`](docs/deploy.md).
+> 로컬 하위 경로 검증은 끝냈다 — `/macro-cycle-etf/app/` 로 서빙해 HTTP 200 · JS 오류 0 · 가로스크롤 0
+> (`screenshots/local-live-*.png`, `screenshots/local-live-report.json`). 실제 배포 후 `python3 tools/capture_live.py`
+> 로 `screenshots/live-*.png` 를 다시 찍고 이 줄을 "배포 완료"로 바꾼다.
 
 ```
 projects/macro-cycle-pwa/
