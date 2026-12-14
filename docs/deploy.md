@@ -1,13 +1,12 @@
 # 배포 — `hyun920616/macro-cycle-etf`
 
-> **상태(2026-12-14):** 12라운드 A~G 반영·재빌드·검증 완료(`node --test` 144 pass / 0 fail).
-> **`main` 은 원격에 푸시 완료** — 커밋 `4ed2ad1`, 파일 57개, 저장소 `hyun920616/macro-cycle-etf`(public).
-> 남은 두 가지는 **GitHub 웹에서만** 할 수 있다. 연결된 GitHub App 토큰에 `administration`·`pages`·`workflows`
-> 쓰기 권한이 없어 API 로는 전부 `403 Resource not accessible by integration` 이다.
->  1. **Pages 켜기** (아래 2단계 웹 방법)
->  2. **자동 수집 워크플로 올리기** (아래 3단계 웹 방법)
-> 두 가지를 마치면 1~2분 뒤 https://hyun920616.github.io/macro-cycle-etf/ 가 열린다.
-> 로컬 하위 경로 검증은 끝냈다(아래 2단계 "이미 확인한 것").
+> **상태(2026-12-14): 배포 완료.** 12라운드 A~G 반영·재빌드·검증 완료(`node --test` 144 pass / 0 fail).
+> `main` 은 원격에 푸시 완료하고, 사용자가 GitHub 웹에서 **Pages 켜기** 와 **자동 수집 워크플로 추가** 를 마쳤다.
+> - **라이브 주소:** https://hyun920616.github.io/macro-cycle-etf/ (루트 `index.html` → `./app/`)
+> - Pages: `status=built`, source `main` / `/` (루트), 최신 빌드 `ec2c23a` (2026-12-14 04:47:29Z)
+> - 검증: 루트·`/app/` 모두 **HTTP 200**, JS 오류 0, 콘솔 오류 0, 가로스크롤 0 (`screenshots/live-*.png`)
+> - 워크플로 `update-data` active (ID 453004303), 수동 실행 49214772704 정상 트리거
+> 연결된 GitHub App 토큰에는 여전히 `administration`·`pages`·`workflows` 쓰기 권한이 없어 API 로는 403 이다(아래 기록 참고).
 
 ## 1. 저장소 만들고 올리기 — **완료(2026-12-14)**
 
@@ -28,20 +27,17 @@ git push -u origin main
   (나머지 57개 파일은 그대로). 로컬 사본은 `.gitignore` 로 제외해 두었고(테스트는 로컬 사본을 읽는다),
   같은 내용을 `docs/update-data.workflow.yml` 에도 두었다 — 웹에서 복사해 붙여넣으라고.
 
-## 2. 웹 배포 (GitHub Pages, `app/` 그대로) — **남은 일**
+## 2. 웹 배포 (GitHub Pages) — **완료(2026-12-14)**
 
-`app/` 은 상대경로만 쓰므로 `https://hyun920616.github.io/macro-cycle-etf/` 하위 경로에서 그대로 동작한다.
-(`sw.js`·`manifest.webmanifest` 도 `./` 기준, `app/.nojekyll` 포함)
+사용자가 Settings → Pages 에서 켰다. 실제 설정은 **Source `Deploy from a branch` / Branch `main` / Folder `/` (루트)** 이고,
+루트 `index.html` 이 `./app/` 으로 리다이렉트한다(그래서 주소 끝에 `/app/` 을 붙이지 않아도 열린다).
+`gh api repos/hyun920616/macro-cycle-etf/pages` 로 확인한 값: `status=built`, `build_type=legacy`,
+`source={branch: main, path: /}`.
 
-**웹에서 켜는 방법(권장, 20초)**
-1. https://github.com/hyun920616/macro-cycle-etf/settings/pages 열기
-2. Source: **Deploy from a branch** / Branch: **main** / Folder: **`/app`** → **Save**
-3. 1~2분 뒤 https://hyun920616.github.io/macro-cycle-etf/ 가 열린다
-
-**이미 확인한 것(2026-12-14, 로컬 하위 경로 서빙)**
-- `/macro-cycle-etf/app/` 로 서빙해 캡처: HTTP 200 · JS 오류 0 · 가로스크롤 0 · 시뮬레이션 타일 정상
-  → `screenshots/local-live-*.png`, `screenshots/local-live-report.json`
-- 즉 Pages 를 켜기만 하면 같은 결과가 나온다.
+**검증 결과(2026-12-14, 실제 배포 주소)**
+- `curl` 루트·`/app/` 모두 **HTTP 200**
+- `python3 tools/capture_live.py https://hyun920616.github.io/macro-cycle-etf/app/`: 390/1280 모두 JS 오류 0 · 콘솔 오류 0 ·
+  가로스크롤 0 · 시뮬레이션 타일 정상 → `screenshots/live-*.png`, `screenshots/live-report.json`
 
 **API 로는 안 됨(기록)**
 ```bash
@@ -64,17 +60,21 @@ python3 tools/capture_live.py      # HTTP 200 · JS 오류 0 · screenshots/live
 대안(워크플로로 올리는 방식): `.github/workflows/pages.yml` 을 추가하고 Pages source 를
 `build_type=workflow` 로 바꾼다. 지금은 브랜치 방식이 단순해서 그쪽을 기본으로 둔다.
 
-## 3. 자동 수집 (`update-data`) — **파일만 웹에서 올리면 끝**
+## 3. 자동 수집 (`update-data`) — **등록·실행 확인 완료(2026-12-14)**
 
-**웹에서 올리는 방법(1분)**
+사용자가 웹에서 `.github/workflows/update-data.yml` 을 커밋했고(커밋 `ec2c23a`), 워크플로가 active 로 등록됐다.
+`gh workflow list` → `update-data  active  453004303`.
+수동 1회 실행: `gh workflow run update-data.yml -R hyun920616/macro-cycle-etf` → run `49214772704`.
+
+아래는 웹에서 올리던 당시 절차(재발생 시 참고).
 1. https://github.com/hyun920616/macro-cycle-etf/blob/main/docs/update-data.workflow.yml 열고 **Copy raw file**
 2. https://github.com/hyun920616/macro-cycle-etf/new/main?filename=.github/workflows/update-data.yml 열기
 3. 붙여넣고 **Commit changes**
 4. 그 다음 `gh workflow run update-data.yml -R hyun920616/macro-cycle-etf` 로 한 번 돌려 확인
 
-`.github/workflows/update-data.yml`
+`docs/update-data.workflow.yml`
 - 매일 2회: `30 7 * * *` (KST 16:30, 한국 장 마감 후) · `0 22 * * *` (KST 07:00, 미국 장 마감 후)
-- 수동: `gh workflow run update-data -R hyun920616/macro-cycle-etf`
+- 수동: `gh workflow run update-data.yml -R hyun920616/macro-cycle-etf`
 - 하는 일: `node tools/build_backtest.mjs --refresh` → `node tools/build-bundle.mjs`
   → `node --test tests/*.test.js` → 변경 있으면 **생성물 4개 경로만** 스테이징해 자동 커밋
   → `git pull --rebase` → **테스트 재실행** → 통과할 때만 push(최대 3회 시도)

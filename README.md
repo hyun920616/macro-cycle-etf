@@ -10,16 +10,13 @@ AI 단톡방 5·6라운드에서 합의한 개선 스펙(4축 연속점수 · �
 운영 안전장치·기준일 안내, 동일 종가 가정 문구, 입력 허용 범위)를 코드와 워크플로에 넣고 배포했다.
 **주문을 대신 내지 않는다** — 판단과 계산만 한다.
 
-> 배포 대상: **https://hyun920616.github.io/macro-cycle-etf/** (public, GitHub Pages `main` 브랜치 `/app` 폴더).
-> **2026-12-14 상태:** 코드·데이터·검증 완료(`node --test` 144 pass / 0 fail), `main` 을 원격에 푸시 완료
-> (커밋 `4ed2ad1`, 파일 57개). 남은 두 가지는 GitHub 웹에서만 할 수 있다 — 연결된 GitHub App 토큰에
-> `pages`·`workflows` 쓰기 권한이 없어 API 로는 403(`Resource not accessible by integration`)이다.
->  1. **Pages 켜기**: Settings → Pages → Source `Deploy from a branch` → Branch `main` / Folder `/app` → Save
->  2. **자동 수집 워크플로 올리기**: 웹에서 `.github/workflows/update-data.yml` 추가(내용은 `docs/deploy.md` 참고)
-> 두 가지를 마치면 1~2분 뒤 위 주소가 열린다. 절차·롤백은 [`docs/deploy.md`](docs/deploy.md).
-> 로컬 하위 경로 검증은 끝냈다 — `/macro-cycle-etf/app/` 로 서빙해 HTTP 200 · JS 오류 0 · 가로스크롤 0
-> (`screenshots/local-live-*.png`, `screenshots/local-live-report.json`). 실제 배포 후 `python3 tools/capture_live.py`
-> 로 `screenshots/live-*.png` 를 다시 찍고 이 줄을 "배포 완료"로 바꾼다.
+> **배포 완료(2026-12-14): https://hyun920616.github.io/macro-cycle-etf/**
+> GitHub Pages `main` 브랜치 **루트(`/`)** 배포, 루트 `index.html` 이 `./app/` 으로 넘긴다(`/app/` 도 직접 열린다).
+> **라이브 검증(2026-12-14):** 루트·`/app/` 모두 **HTTP 200** · JS 오류 0 · 콘솔 오류 0 · 가로스크롤 0 ·
+> 시뮬레이션 타일 정상. 캡처는 실제 배포 주소에서 `python3 tools/capture_live.py` 로 찍었다
+> (`screenshots/live-*.png`, `screenshots/live-report.json`). `node --test` 144 pass / 0 fail.
+> **자동 수집 워크플로 `update-data` 등록·수동 실행 확인** — 워크플로 ID 453004303, 수동 실행 49214772704
+> (KST 16:30 · 07:00 매일 2회). 절차·롤백은 [`docs/deploy.md`](docs/deploy.md).
 
 ```
 projects/macro-cycle-pwa/
