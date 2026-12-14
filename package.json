@@ -1,0 +1,14 @@
+{
+  "name": "macro-cycle-pwa",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ETF·거시지표 자동운용 PWA — V3.1 엑셀 패리티 + 4축/클러스터/상태전이 엔진 + 쉬운 말 UX + 적립식 백테스트 (2단계)",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "node tools/build-bundle.mjs",
+    "build:backtest": "node tools/build_backtest.mjs",
+    "check:step2": "python3 tools/check_step2.py",
+    "serve": "python3 -m http.server 8765 --directory ."
+  }
+}

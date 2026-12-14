@@ -1,0 +1,817 @@
+{
+  "regimes": [
+    {
+      "key": "winter",
+      "label": "겨울(침체)"
+    },
+    {
+      "key": "spring",
+      "label": "봄(회복)"
+    },
+    {
+      "key": "summer",
+      "label": "여름(확장)"
+    },
+    {
+      "key": "autumn",
+      "label": "가을(둔화)"
+    }
+  ],
+  "accounts": [
+    {
+      "id": "us-direct",
+      "name": "미국 직투",
+      "subtitle": "미국 상장 ETF 직접투자 · USD",
+      "market": "us",
+      "currency": "USD",
+      "limits": {
+        "coreFloor": 45.0,
+        "cycleCap": 30.0,
+        "singleNonCoreCap": 15.0,
+        "bandPp": 1.0,
+        "confirmRate": 0.4,
+        "watchGapPp": 15.0,
+        "modelVersion": "3.0"
+      },
+      "cashPark": "SGOV",
+      "etfs": [
+        {
+          "key": "VOO/VTI",
+          "name": "미국시장 CORE",
+          "role": "CORE",
+          "currency": "USD",
+          "fx": "환노출",
+          "alloc": {
+            "winter": 45.0,
+            "spring": 55.0,
+            "summer": 55.0,
+            "autumn": 50.0
+          }
+        },
+        {
+          "key": "XLK",
+          "name": "기술 CYCLE",
+          "role": "CYCLE",
+          "currency": "USD",
+          "fx": "환노출",
+          "alloc": {
+            "winter": 0.0,
+            "spring": 10.0,
+            "summer": 12.0,
+            "autumn": 4.0
+          }
+        },
+        {
+          "key": "XLY",
+          "name": "경기소비재 CYCLE",
+          "role": "CYCLE",
+          "currency": "USD",
+          "fx": "환노출",
+          "alloc": {
+            "winter": 0.0,
+            "spring": 8.0,
+            "summer": 7.0,
+            "autumn": 2.0
+          }
+        },
+        {
+          "key": "XLI",
+          "name": "산업재 CYCLE",
+          "role": "CYCLE",
+          "currency": "USD",
+          "fx": "환노출",
+          "alloc": {
+            "winter": 0.0,
+            "spring": 5.0,
+            "summer": 5.0,
+            "autumn": 2.0
+          }
+        },
+        {
+          "key": "XLF",
+          "name": "금융 CYCLE",
+          "role": "CYCLE",
+          "currency": "USD",
+          "fx": "환노출",
+          "alloc": {
+            "winter": 0.0,
+            "spring": 5.0,
+            "summer": 6.0,
+            "autumn": 2.0
+          }
+        },
+        {
+          "key": "XLV",
+          "name": "헬스케어 DEFENSE",
+          "role": "DEFENSE",
+          "currency": "USD",
+          "fx": "환노출",
+          "alloc": {
+            "winter": 10.0,
+            "spring": 2.0,
+            "summer": 2.0,
+            "autumn": 8.0
+          }
+        },
+        {
+          "key": "XLP",
+          "name": "필수소비재 DEFENSE",
+          "role": "DEFENSE",
+          "currency": "USD",
+          "fx": "환노출",
+          "alloc": {
+            "winter": 8.0,
+            "spring": 0.0,
+            "summer": 0.0,
+            "autumn": 7.0
+          }
+        },
+        {
+          "key": "XLU",
+          "name": "유틸리티 DEFENSE",
+          "role": "DEFENSE",
+          "currency": "USD",
+          "fx": "환노출",
+          "alloc": {
+            "winter": 5.0,
+            "spring": 0.0,
+            "summer": 0.0,
+            "autumn": 4.0
+          }
+        },
+        {
+          "key": "SGOV",
+          "name": "달러 현금·초단기 국채 DEFENSE",
+          "role": "DEFENSE",
+          "currency": "USD",
+          "fx": "환노출",
+          "alloc": {
+            "winter": 8.0,
+            "spring": 4.0,
+            "summer": 5.0,
+            "autumn": 5.0
+          }
+        },
+        {
+          "key": "IEF",
+          "name": "중기 미국국채 DEFENSE",
+          "role": "DEFENSE",
+          "currency": "USD",
+          "fx": null,
+          "alloc": {
+            "winter": 8.0,
+            "spring": 4.0,
+            "summer": 2.0,
+            "autumn": 6.0
+          }
+        },
+        {
+          "key": "TLT",
+          "name": "장기 미국국채 TACTICAL",
+          "role": "TACTICAL",
+          "currency": "USD",
+          "fx": null,
+          "alloc": {
+            "winter": 6.0,
+            "spring": 2.0,
+            "summer": 1.0,
+            "autumn": 3.0
+          }
+        },
+        {
+          "key": "GLD",
+          "name": "금 OVERLAY",
+          "role": "OVERLAY",
+          "currency": "USD",
+          "fx": "환노출",
+          "alloc": {
+            "winter": 10.0,
+            "spring": 5.0,
+            "summer": 5.0,
+            "autumn": 7.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "us-isa",
+      "name": "미국 ISA",
+      "subtitle": "국내상장 미국자산 ETF · 원",
+      "market": "us",
+      "currency": "KRW",
+      "limits": {
+        "coreFloor": 45.0,
+        "cycleCap": 30.0,
+        "singleNonCoreCap": 15.0,
+        "bandPp": 1.0,
+        "confirmRate": 0.4,
+        "watchGapPp": 15.0,
+        "modelVersion": "3.1"
+      },
+      "cashPark": "0048J0",
+      "etfs": [
+        {
+          "key": "379800",
+          "name": "379800 KODEX 미국S&P500",
+          "underlying": "VOO/VTI",
+          "role": "CORE",
+          "currency": "KRW",
+          "fx": "환노출",
+          "fxNote": "VOO에 가장 가까움. VTI의 미국 중소형주까지 완전 대체하지는 않음",
+          "alloc": {
+            "winter": 45.0,
+            "spring": 55.0,
+            "summer": 55.0,
+            "autumn": 50.0
+          }
+        },
+        {
+          "key": "463680",
+          "name": "463680 KODEX 미국S&P500테크놀로지",
+          "underlying": "XLK",
+          "role": "CYCLE",
+          "currency": "KRW",
+          "fx": "환노출",
+          "fxNote": "미국 기술 섹터 노출",
+          "alloc": {
+            "winter": 0.0,
+            "spring": 10.0,
+            "summer": 12.0,
+            "autumn": 4.0
+          }
+        },
+        {
+          "key": "453660",
+          "name": "453660 KODEX 미국S&P500경기소비재",
+          "underlying": "XLY",
+          "role": "CYCLE",
+          "currency": "KRW",
+          "fx": "환노출",
+          "fxNote": "미국 경기소비재 섹터 노출",
+          "alloc": {
+            "winter": 0.0,
+            "spring": 8.0,
+            "summer": 7.0,
+            "autumn": 2.0
+          }
+        },
+        {
+          "key": "200030",
+          "name": "200030 KODEX 미국S&P500산업재(합성)",
+          "underlying": "XLI",
+          "role": "CYCLE",
+          "currency": "KRW",
+          "fx": "환노출",
+          "fxNote": "합성 구조이므로 상품 구조 확인",
+          "alloc": {
+            "winter": 0.0,
+            "spring": 5.0,
+            "summer": 5.0,
+            "autumn": 2.0
+          }
+        },
+        {
+          "key": "453650",
+          "name": "453650 KODEX 미국S&P500금융",
+          "underlying": "XLF",
+          "role": "CYCLE",
+          "currency": "KRW",
+          "fx": "환노출",
+          "fxNote": "미국 금융 섹터 노출",
+          "alloc": {
+            "winter": 0.0,
+            "spring": 5.0,
+            "summer": 6.0,
+            "autumn": 2.0
+          }
+        },
+        {
+          "key": "453640",
+          "name": "453640 KODEX 미국S&P500헬스케어",
+          "underlying": "XLV",
+          "role": "DEFENSE",
+          "currency": "KRW",
+          "fx": "환노출",
+          "fxNote": "방어 섹터이지만 달러 노출 유지",
+          "alloc": {
+            "winter": 10.0,
+            "spring": 2.0,
+            "summer": 2.0,
+            "autumn": 8.0
+          }
+        },
+        {
+          "key": "453630",
+          "name": "453630 KODEX 미국S&P500필수소비재",
+          "underlying": "XLP",
+          "role": "DEFENSE",
+          "currency": "KRW",
+          "fx": "환노출",
+          "fxNote": "미국 필수소비재 섹터 노출",
+          "alloc": {
+            "winter": 8.0,
+            "spring": 0.0,
+            "summer": 0.0,
+            "autumn": 7.0
+          }
+        },
+        {
+          "key": "463640",
+          "name": "463640 KODEX 미국S&P500유틸리티",
+          "underlying": "XLU",
+          "role": "DEFENSE",
+          "currency": "KRW",
+          "fx": "환노출",
+          "fxNote": "금리 민감도 주의",
+          "alloc": {
+            "winter": 5.0,
+            "spring": 0.0,
+            "summer": 0.0,
+            "autumn": 4.0
+          }
+        },
+        {
+          "key": "0048J0",
+          "name": "0048J0 KODEX 미국머니마켓액티브",
+          "underlying": "SGOV",
+          "role": "DEFENSE",
+          "currency": "KRW",
+          "fx": "환노출",
+          "fxNote": "달러 및 미국 단기금리 노출. 환율 변동을 방어자산의 한 축으로 활용",
+          "alloc": {
+            "winter": 8.0,
+            "spring": 4.0,
+            "summer": 5.0,
+            "autumn": 5.0
+          }
+        },
+        {
+          "key": "0091C0",
+          "name": "0091C0 KODEX 미국10년국채액티브(H)",
+          "underlying": "IEF",
+          "role": "DEFENSE",
+          "currency": "KRW",
+          "fx": "환헤지",
+          "fxNote": "중기 듀레이션. 환율효과를 줄여 금리 방향에 집중",
+          "alloc": {
+            "winter": 8.0,
+            "spring": 4.0,
+            "summer": 2.0,
+            "autumn": 6.0
+          }
+        },
+        {
+          "key": "484790",
+          "name": "484790 KODEX 미국30년국채액티브(H)",
+          "underlying": "TLT",
+          "role": "TACTICAL",
+          "currency": "KRW",
+          "fx": "환헤지",
+          "fxNote": "장기 듀레이션. 금리 하락 시 민감도 크지만 금리 상승 위험도 큼",
+          "alloc": {
+            "winter": 6.0,
+            "spring": 2.0,
+            "summer": 1.0,
+            "autumn": 3.0
+          }
+        },
+        {
+          "key": "0064K0",
+          "name": "0064K0 KODEX 금액티브",
+          "underlying": "GLD",
+          "role": "OVERLAY",
+          "currency": "KRW",
+          "fx": "환노출",
+          "fxNote": "환노출 | 금",
+          "alloc": {
+            "winter": 10.0,
+            "spring": 5.0,
+            "summer": 5.0,
+            "autumn": 7.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "kospi-isa",
+      "name": "한국 ISA",
+      "subtitle": "KOSPI/KRX ETF · 원",
+      "market": "kr",
+      "currency": "KRW",
+      "limits": {
+        "coreFloor": 45.0,
+        "cycleCap": 35.0,
+        "singleNonCoreCap": 15.0,
+        "bandPp": 1.0,
+        "confirmRate": 0.4,
+        "watchGapPp": 15.0,
+        "modelVersion": "3.1"
+      },
+      "cashPark": "423160",
+      "etfs": [
+        {
+          "key": "069500",
+          "name": "KODEX 200",
+          "role": "CORE",
+          "currency": "KRW",
+          "fx": "국내자산",
+          "alloc": {
+            "winter": 45.0,
+            "spring": 55.0,
+            "summer": 55.0,
+            "autumn": 50.0
+          }
+        },
+        {
+          "key": "091160",
+          "name": "KODEX 반도체",
+          "role": "CYCLE",
+          "currency": "KRW",
+          "fx": "국내자산",
+          "alloc": {
+            "winter": 0.0,
+            "spring": 10.0,
+            "summer": 12.0,
+            "autumn": 5.0
+          }
+        },
+        {
+          "key": "266390",
+          "name": "KODEX 경기소비재",
+          "role": "CYCLE",
+          "currency": "KRW",
+          "fx": "국내자산",
+          "alloc": {
+            "winter": 0.0,
+            "spring": 6.0,
+            "summer": 5.0,
+            "autumn": 2.0
+          }
+        },
+        {
+          "key": "091180",
+          "name": "KODEX 자동차",
+          "role": "CYCLE",
+          "currency": "KRW",
+          "fx": "국내자산",
+          "alloc": {
+            "winter": 0.0,
+            "spring": 6.0,
+            "summer": 6.0,
+            "autumn": 2.0
+          }
+        },
+        {
+          "key": "091170",
+          "name": "KODEX 은행",
+          "role": "CYCLE",
+          "currency": "KRW",
+          "fx": "국내자산",
+          "alloc": {
+            "winter": 2.0,
+            "spring": 5.0,
+            "summer": 6.0,
+            "autumn": 3.0
+          }
+        },
+        {
+          "key": "102970",
+          "name": "KODEX 증권",
+          "role": "CYCLE",
+          "currency": "KRW",
+          "fx": "국내자산",
+          "alloc": {
+            "winter": 0.0,
+            "spring": 4.0,
+            "summer": 4.0,
+            "autumn": 1.0
+          }
+        },
+        {
+          "key": "117680",
+          "name": "KODEX 철강",
+          "role": "CYCLE",
+          "currency": "KRW",
+          "fx": "국내자산",
+          "alloc": {
+            "winter": 0.0,
+            "spring": 3.0,
+            "summer": 4.0,
+            "autumn": 2.0
+          }
+        },
+        {
+          "key": "266420",
+          "name": "KODEX 헬스케어",
+          "role": "DEFENSE",
+          "currency": "KRW",
+          "fx": "국내자산",
+          "alloc": {
+            "winter": 10.0,
+            "spring": 2.0,
+            "summer": 1.0,
+            "autumn": 8.0
+          }
+        },
+        {
+          "key": "266410",
+          "name": "KODEX 필수소비재",
+          "role": "DEFENSE",
+          "currency": "KRW",
+          "fx": "국내자산",
+          "alloc": {
+            "winter": 8.0,
+            "spring": 0.0,
+            "summer": 0.0,
+            "autumn": 7.0
+          }
+        },
+        {
+          "key": "279530",
+          "name": "KODEX 고배당주",
+          "role": "DEFENSE",
+          "currency": "KRW",
+          "fx": "국내자산",
+          "alloc": {
+            "winter": 8.0,
+            "spring": 3.0,
+            "summer": 2.0,
+            "autumn": 7.0
+          }
+        },
+        {
+          "key": "423160",
+          "name": "KODEX KOFR금리액티브(합성)",
+          "role": "DEFENSE",
+          "currency": "KRW",
+          "fx": "국내자산",
+          "alloc": {
+            "winter": 17.0,
+            "spring": 4.0,
+            "summer": 3.0,
+            "autumn": 8.0
+          }
+        },
+        {
+          "key": "114260",
+          "name": "KODEX 국고채3년",
+          "role": "DEFENSE",
+          "currency": "KRW",
+          "fx": "국내자산",
+          "alloc": {
+            "winter": 10.0,
+            "spring": 2.0,
+            "summer": 2.0,
+            "autumn": 5.0
+          }
+        }
+      ]
+    }
+  ],
+  "productMapping": {
+    "us-isa": {
+      "VOO/VTI": {
+        "krName": "KODEX 미국S&P500",
+        "krCode": "379800",
+        "index": "S&P 500",
+        "fx": "환노출",
+        "isa": "가능",
+        "pension": "가능",
+        "note": "VOO에 가장 가까움. VTI의 미국 중소형주까지 완전 대체하지는 않음",
+        "source": "https://m.samsungfund.com/upload/kodex/newsroom/20260427141121713.pdf"
+      },
+      "XLK": {
+        "krName": "KODEX 미국S&P500테크놀로지",
+        "krCode": "463680",
+        "index": "S&P500 기술 섹터",
+        "fx": "환노출",
+        "isa": "가능",
+        "pension": "가능",
+        "note": "미국 기술 섹터 노출",
+        "source": "https://www.samsungfund.com/etf/theme-view.do?seq=60008&themeCd=usasector"
+      },
+      "XLY": {
+        "krName": "KODEX 미국S&P500경기소비재",
+        "krCode": "453660",
+        "index": "S&P500 경기소비재",
+        "fx": "환노출",
+        "isa": "가능",
+        "pension": "가능",
+        "note": "미국 경기소비재 섹터 노출",
+        "source": "https://www.samsungfund.com/etf/theme-view.do?seq=60008&themeCd=usasector"
+      },
+      "XLI": {
+        "krName": "KODEX 미국S&P500산업재(합성)",
+        "krCode": "200030",
+        "index": "S&P500 산업재",
+        "fx": "환노출",
+        "isa": "가능",
+        "pension": "가능",
+        "note": "합성 구조이므로 상품 구조 확인",
+        "source": "https://www.samsungfund.com/etf/theme-view.do?seq=60008&themeCd=usasector"
+      },
+      "XLF": {
+        "krName": "KODEX 미국S&P500금융",
+        "krCode": "453650",
+        "index": "S&P500 금융",
+        "fx": "환노출",
+        "isa": "가능",
+        "pension": "가능",
+        "note": "미국 금융 섹터 노출",
+        "source": "https://www.samsungfund.com/etf/theme-view.do?seq=60008&themeCd=usasector"
+      },
+      "XLV": {
+        "krName": "KODEX 미국S&P500헬스케어",
+        "krCode": "453640",
+        "index": "S&P500 헬스케어",
+        "fx": "환노출",
+        "isa": "가능",
+        "pension": "가능",
+        "note": "방어 섹터이지만 달러 노출 유지",
+        "source": "https://www.samsungfund.com/etf/product/view.do?id=2ETFI6"
+      },
+      "XLP": {
+        "krName": "KODEX 미국S&P500필수소비재",
+        "krCode": "453630",
+        "index": "S&P500 필수소비재",
+        "fx": "환노출",
+        "isa": "가능",
+        "pension": "가능",
+        "note": "미국 필수소비재 섹터 노출",
+        "source": "https://www.samsungfund.com/etf/theme-view.do?seq=60008&themeCd=usasector"
+      },
+      "XLU": {
+        "krName": "KODEX 미국S&P500유틸리티",
+        "krCode": "463640",
+        "index": "S&P500 유틸리티",
+        "fx": "환노출",
+        "isa": "가능",
+        "pension": "가능",
+        "note": "금리 민감도 주의",
+        "source": "https://www.samsungfund.com/etf/theme-view.do?seq=60008&themeCd=usasector"
+      },
+      "SGOV": {
+        "krName": "KODEX 미국머니마켓액티브",
+        "krCode": "0048J0",
+        "index": "미국 머니마켓/달러 현금",
+        "fx": "환노출",
+        "isa": "가능",
+        "pension": "가능",
+        "note": "달러 및 미국 단기금리 노출. 환율 변동을 방어자산의 한 축으로 활용",
+        "source": "https://www.samsungfund.com/upload/kodex/newsroom/2026011317101936.pdf"
+      },
+      "IEF": {
+        "krName": "KODEX 미국10년국채액티브(H)",
+        "krCode": "0091C0",
+        "index": "미국 10년 국채",
+        "fx": "환헤지",
+        "isa": "가능",
+        "pension": "가능",
+        "note": "중기 듀레이션. 환율효과를 줄여 금리 방향에 집중",
+        "source": "https://www.samsungfund.com/upload/kodex/newsroom/20251020144727705.pdf"
+      },
+      "TLT": {
+        "krName": "KODEX 미국30년국채액티브(H)",
+        "krCode": "484790",
+        "index": "미국 20년+ 장기국채",
+        "fx": "환헤지",
+        "isa": "가능",
+        "pension": "가능",
+        "note": "장기 듀레이션. 금리 하락 시 민감도 크지만 금리 상승 위험도 큼",
+        "source": "https://www.samsungfund.com/upload/kodex/newsroom/20251020144727705.pdf"
+      },
+      "GLD": {
+        "krName": "KODEX 금액티브",
+        "krCode": "0064K0",
+        "index": null,
+        "fx": "환노출",
+        "isa": null,
+        "pension": null,
+        "note": "환노출 | 금",
+        "source": "ISA_운용계산"
+      }
+    },
+    "kospi-isa": {
+      "KODEX 200": {
+        "krCode": "069500",
+        "index": "KOSPI 200",
+        "assetClass": "국내주식",
+        "isa": "가능",
+        "pension": "계좌별 확인",
+        "cycleUse": "장기 CORE",
+        "note": "대형주 비중이 높아 KOSPI 전체와 완전히 동일하지 않음",
+        "source": "https://www.samsungfund.com/etf/pension/ria.do"
+      },
+      "KODEX 반도체": {
+        "krCode": "091160",
+        "index": "국내 반도체",
+        "assetClass": "국내주식",
+        "isa": "가능",
+        "pension": "계좌별 확인",
+        "cycleUse": "회복·확장",
+        "note": "삼성전자·SK하이닉스 등 집중도가 높을 수 있음",
+        "source": "https://www.samsungfund.com/etf/pension/ria.do"
+      },
+      "KODEX 경기소비재": {
+        "krCode": "266390",
+        "index": "국내 경기소비재",
+        "assetClass": "국내주식",
+        "isa": "가능",
+        "pension": "계좌별 확인",
+        "cycleUse": "회복·확장",
+        "note": "내수뿐 아니라 개별 대형주의 업황 영향 큼",
+        "source": "https://m.samsungfund.com/upload/guide/230525_Kodex_bond_guidebook.pdf"
+      },
+      "KODEX 자동차": {
+        "krCode": "091180",
+        "index": "국내 자동차",
+        "assetClass": "국내주식",
+        "isa": "가능",
+        "pension": "계좌별 확인",
+        "cycleUse": "회복·확장",
+        "note": "수출·원화환율·글로벌 수요 영향 큼",
+        "source": "https://m.samsungfund.com/upload/guide/230525_Kodex_bond_guidebook.pdf"
+      },
+      "KODEX 은행": {
+        "krCode": "091170",
+        "index": "국내 은행",
+        "assetClass": "국내주식",
+        "isa": "가능",
+        "pension": "계좌별 확인",
+        "cycleUse": "확장 중심",
+        "note": "금리 상승=무조건 호재가 아님. 순이자마진·신용비용 동시 확인",
+        "source": "https://m.samsungfund.com/upload/guide/230525_Kodex_bond_guidebook.pdf"
+      },
+      "KODEX 증권": {
+        "krCode": "102970",
+        "index": "국내 증권",
+        "assetClass": "국내주식",
+        "isa": "가능",
+        "pension": "계좌별 확인",
+        "cycleUse": "회복·확장",
+        "note": "거래대금·IB·시장 위험선호에 민감",
+        "source": "https://m.samsungfund.com/upload/guide/230525_Kodex_bond_guidebook.pdf"
+      },
+      "KODEX 철강": {
+        "krCode": "117680",
+        "index": "국내 철강",
+        "assetClass": "국내주식",
+        "isa": "가능",
+        "pension": "계좌별 확인",
+        "cycleUse": "회복·확장",
+        "note": "중국 경기·원자재·수출입 가격 영향이 큼",
+        "source": "https://m.samsungfund.com/upload/guide/230525_Kodex_bond_guidebook.pdf"
+      },
+      "KODEX 헬스케어": {
+        "krCode": "266420",
+        "index": "국내 헬스케어",
+        "assetClass": "국내주식",
+        "isa": "가능",
+        "pension": "계좌별 확인",
+        "cycleUse": "둔화·침체 보조",
+        "note": "미국 헬스케어보다 바이오 성장주 성격이 강할 수 있어 순수 방어주로 보지 않음",
+        "source": "https://m.samsungfund.com/upload/guide/230525_Kodex_bond_guidebook.pdf"
+      },
+      "KODEX 필수소비재": {
+        "krCode": "266410",
+        "index": "국내 필수소비재",
+        "assetClass": "국내주식",
+        "isa": "가능",
+        "pension": "계좌별 확인",
+        "cycleUse": "둔화·침체",
+        "note": "내수 방어 성격이나 구성종목 확인 필요",
+        "source": "https://m.samsungfund.com/upload/guide/230525_Kodex_bond_guidebook.pdf"
+      },
+      "KODEX 고배당주": {
+        "krCode": "279530",
+        "index": "FnGuide 고배당 Plus",
+        "assetClass": "국내주식",
+        "isa": "가능",
+        "pension": "계좌별 확인",
+        "cycleUse": "둔화·침체 보조",
+        "note": "고배당=저변동은 아니며 금융·가치주 편중 가능",
+        "source": "https://www.samsungfund.com/etf/lounge/notice-view.do?no=75473"
+      },
+      "KODEX KOFR금리액티브(합성)": {
+        "krCode": "423160",
+        "index": "KOFR 단기금리",
+        "assetClass": "현금성",
+        "isa": "가능",
+        "pension": "계좌별 확인",
+        "cycleUse": "대기자금·완충",
+        "note": "합성 구조 및 분배정책 확인",
+        "source": "https://www.samsungfund.com/etf/lounge/notice-view.do?no=77253"
+      },
+      "KODEX 국고채3년": {
+        "krCode": "114260",
+        "index": "KODEX 국고채3년",
+        "assetClass": null,
+        "isa": null,
+        "pension": null,
+        "cycleUse": "DEFENSE",
+        "note": "ISA_상품매핑 시트에 빈 행 → Allocation_Model 국면배분표의 상품명·코드로 보완",
+        "source": "Allocation_Model"
+      }
+    }
+  }
+}

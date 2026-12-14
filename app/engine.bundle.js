@@ -1,0 +1,2993 @@
+/* 자동 생성 파일 — 고치지 마세요. 원본: engine/*.js  (node tools/build-bundle.mjs) */
+(function (global) {
+'use strict';
+/* ---- model.js ---- */
+const model = (() => {
+
+/**
+ * macro-cycle-pwa / engine/model.js
+ *
+ * 모델 상수(MODEL RULE) 모음. 엑셀 3종에서 확인한 가중치·임계값은
+ * fixtures/*.json 에 원본 그대로 보존되어 있고, 이 파일은 그 위에 얹는
+ * '해석 규칙'(축·클러스터·연속점수 앵커·안전장치)만 담는다.
+ *
+ * 중요한 구분
+ *  - EXCEL   : 엑셀 셀 수식에서 그대로 옮긴 규칙 (legacy 패리티 대상)
+ *  - MODEL   : 5·6라운드 합의로 추가한 규칙 (검증 전까지 '설정값')
+ * 여기 적힌 임계값은 투자 진실이 아니라 설정값이다. 바꾸면 결과가 바뀐다.
+ */
+
+const REGIMES = [
+  { key: 'winter', label: '겨울(침체)' },
+  { key: 'spring', label: '봄(회복)' },
+  { key: 'summer', label: '여름(확장)' },
+  { key: 'autumn', label: '가을(둔화)' },
+];
+
+const REGIME_KEYS = REGIMES.map((r) => r.key);
+
+const STAGES = ['HOLD', 'WATCH', 'CONFIRM', 'IMPLEMENT'];
+
+/** 엑셀 Macro_Input 행(3~12)과 1:1 대응하는 지표 키. */
+const MACRO_KEYS = {
+  us: [
+    'ism_mfg',
+    'ism_orders',
+    'ism_services',
+    'gdp_saar',
+    'unemployment',
+    'payrolls',
+    'core_cpi',
+    'fed_funds',
+    'curve_10y2y',
+    'hy_oas',
+  ],
+  kr: ['lei', 'coincident', 'cbsi', 'exports', 'gdp_qoq', 'retail', 'unemployment', 'employed', 'cpi', 'bok_rate'],
+};
+
+/**
+ * 연속점수(축 점수) 설계.
+ * levelAnchors    : [지표값, -1..+1 신호] — 값이 높을수록 경기·신용에 좋으면 +, 나쁘면 -
+ * momentumAnchors : [직전 대비 변화, -1..+1 신호]
+ * signal = (1 - momentumWeight) * level + momentumWeight * momentum, -1..+1 로 자른다.
+ * 앵커는 엑셀 Scoring_Model 의 0/1/2/3 단계 임계값을 그대로 축으로 삼아
+ * 계단을 직선으로 이은 것이다(임계값 자체를 새로 만들지 않는다).
+ */
+const MOM = 0.4;
+
+const US_INDICATORS = {
+  ism_mfg: {
+    axis: 'growth',
+    cluster: 'ism',
+    levelAnchors: [
+      [45, -1],
+      [47.5, -0.6],
+      [50, 0],
+      [53, 0.6],
+      [56, 1],
+    ],
+    momentumAnchors: [
+      [-1.5, -1],
+      [0, 0],
+      [1.5, 1],
+    ],
+  },
+  ism_orders: {
+    axis: 'growth',
+    cluster: 'ism',
+    levelAnchors: [
+      [45, -1],
+      [50, 0],
+      [53, 0.6],
+      [58, 1],
+    ],
+    momentumAnchors: [
+      [-2, -1],
+      [0, 0],
+      [2, 1],
+    ],
+  },
+  ism_services: {
+    axis: 'growth',
+    cluster: 'services',
+    levelAnchors: [
+      [46, -1],
+      [50, 0],
+      [53.5, 0.5],
+      [56, 1],
+    ],
+    momentumAnchors: [
+      [-1.5, -1],
+      [0, 0],
+      [1.5, 1],
+    ],
+  },
+  gdp_saar: {
+    axis: 'growth',
+    cluster: 'output',
+    levelAnchors: [
+      [-1, -1],
+      [0, -0.8],
+      [1, 0],
+      [2, 0.4],
+      [3.5, 1],
+    ],
+    momentumAnchors: [
+      [-1, -1],
+      [0, 0],
+      [1, 1],
+    ],
+  },
+  unemployment: {
+    axis: 'employment',
+    cluster: 'labor',
+    levelAnchors: [
+      [3.5, 1],
+      [4, 0.4],
+      [4.5, 0],
+      [5.5, -0.8],
+      [6.5, -1],
+    ],
+    momentumAnchors: [
+      [-0.3, 0.8],
+      [0, 0],
+      [0.2, -0.6],
+      [0.4, -1],
+    ],
+  },
+  payrolls: {
+    axis: 'employment',
+    cluster: 'labor',
+    levelAnchors: [
+      [-50, -1],
+      [0, -0.6],
+      [100, 0],
+      [175, 0.6],
+      [300, 1],
+    ],
+    momentumAnchors: [
+      [-60, -0.8],
+      [0, 0],
+      [60, 0.8],
+    ],
+  },
+  core_cpi: {
+    axis: 'inflation',
+    cluster: 'prices',
+    levelAnchors: [
+      [1.5, -0.8],
+      [2, -0.3],
+      [2.5, 0.1],
+      [3, 0.5],
+      [4, 1],
+    ],
+    momentumAnchors: [
+      [-0.2, -0.5],
+      [0, 0],
+      [0.2, 0.5],
+    ],
+  },
+  fed_funds: {
+    axis: 'rate',
+    cluster: 'policy',
+    levelAnchors: [
+      [2, -0.3],
+      [3, 0.2],
+      [3.5, 0.5],
+      [4.5, 0.8],
+      [5.5, 1],
+    ],
+    momentumAnchors: [
+      [-0.5, -0.8],
+      [0, 0],
+      [0.25, 0.5],
+      [0.5, 0.9],
+    ],
+  },
+  curve_10y2y: {
+    axis: 'credit',
+    cluster: 'curve',
+    levelAnchors: [
+      [-1, -1],
+      [0, -0.3],
+      [0.3, 0.2],
+      [0.8, 0.6],
+      [1.5, 0.3],
+    ],
+    momentumAnchors: [
+      [-0.4, -0.8],
+      [0, 0],
+      [0.2, 0.5],
+      [0.4, 0.8],
+    ],
+  },
+  hy_oas: {
+    axis: 'credit',
+    cluster: 'spread',
+    levelAnchors: [
+      [2.5, 0.8],
+      [3, 0.5],
+      [3.5, 0.2],
+      [4, 0],
+      [5, -0.6],
+      [6.5, -1],
+    ],
+    momentumAnchors: [
+      [-0.3, 0.6],
+      [0, 0],
+      [0.15, -0.2],
+      [0.3, -0.6],
+      [0.5, -1],
+    ],
+  },
+};
+
+const KR_INDICATORS = {
+  lei: {
+    axis: 'growth',
+    cluster: 'cycleIndex',
+    levelAnchors: [
+      [99, -1],
+      [100, -0.5],
+      [101, 0],
+      [102, 0.5],
+      [103, 0.8],
+      [104, 1],
+    ],
+    momentumAnchors: [
+      [-0.5, -1],
+      [0, 0],
+      [0.3, 0.7],
+      [0.5, 1],
+    ],
+  },
+  coincident: {
+    axis: 'growth',
+    cluster: 'cycleIndex',
+    levelAnchors: [
+      [99.5, -1],
+      [100, -0.4],
+      [101, 0.2],
+      [102, 0.7],
+      [103, 1],
+    ],
+    momentumAnchors: [
+      [-0.5, -1],
+      [0, 0],
+      [0.3, 0.7],
+      [0.5, 1],
+    ],
+  },
+  cbsi: {
+    axis: 'growth',
+    cluster: 'sentiment',
+    levelAnchors: [
+      [95, -1],
+      [98, -0.6],
+      [100, 0],
+      [102, 0.6],
+      [105, 1],
+    ],
+    momentumAnchors: [
+      [-2, -1],
+      [0, 0],
+      [2, 1],
+    ],
+  },
+  exports: {
+    axis: 'growth',
+    cluster: 'external',
+    levelAnchors: [
+      [-10, -1],
+      [0, -0.4],
+      [10, 0.1],
+      [20, 0.6],
+      [40, 1],
+    ],
+    momentumAnchors: [
+      [-10, -0.8],
+      [0, 0],
+      [10, 0.8],
+    ],
+  },
+  gdp_qoq: {
+    axis: 'growth',
+    cluster: 'output',
+    levelAnchors: [
+      [-0.5, -1],
+      [0, -0.7],
+      [0.3, 0],
+      [0.8, 0.5],
+      [1.5, 1],
+    ],
+    momentumAnchors: [
+      [-0.5, -0.8],
+      [0, 0],
+      [0.5, 0.8],
+    ],
+  },
+  retail: {
+    axis: 'growth',
+    cluster: 'consumption',
+    levelAnchors: [
+      [-2, -1],
+      [0, -0.2],
+      [1, 0.3],
+      [2, 0.8],
+      [3, 1],
+    ],
+    momentumAnchors: [
+      [-2, -1],
+      [0, 0],
+      [2, 1],
+    ],
+  },
+  unemployment: {
+    axis: 'employment',
+    cluster: 'labor',
+    levelAnchors: [
+      [2, 0.9],
+      [2.5, 0.5],
+      [3, 0],
+      [3.7, -0.5],
+      [4.5, -1],
+    ],
+    momentumAnchors: [
+      [-0.3, 0.8],
+      [0, 0],
+      [0.2, -0.6],
+      [0.4, -1],
+    ],
+  },
+  employed: {
+    axis: 'employment',
+    cluster: 'labor',
+    levelAnchors: [
+      [-50, -1],
+      [0, -0.5],
+      [50, 0],
+      [100, 0.5],
+      [200, 1],
+    ],
+    momentumAnchors: [
+      [-50, -0.8],
+      [0, 0],
+      [50, 0.8],
+    ],
+  },
+  cpi: {
+    axis: 'inflation',
+    cluster: 'prices',
+    levelAnchors: [
+      [1.5, -0.7],
+      [2, -0.2],
+      [2.5, 0.2],
+      [3, 0.6],
+      [4, 1],
+    ],
+    momentumAnchors: [
+      [-0.3, -0.5],
+      [0, 0],
+      [0.3, 0.5],
+    ],
+  },
+  bok_rate: {
+    axis: 'rate',
+    cluster: 'policy',
+    levelAnchors: [
+      [1.5, -0.4],
+      [2.5, 0.1],
+      [3, 0.4],
+      [3.5, 0.7],
+      [4.5, 1],
+    ],
+    momentumAnchors: [
+      [-0.5, -0.8],
+      [0, 0],
+      [0.25, 0.6],
+      [0.5, 0.9],
+    ],
+  },
+};
+
+const INDICATOR_MODEL = { us: US_INDICATORS, kr: KR_INDICATORS };
+
+const MOMENTUM_WEIGHT = MOM;
+
+/**
+ * 축 → 클러스터 상대비중(축 안에서 합 1).
+ * 클러스터 상한의 목적: 같은 정보를 두 번 세지 않기(이중계산 방지).
+ *  - 미국: ISM 제조업 PMI 헤드라인과 신규주문은 같은 설문·같은 보고서 → cluster 'ism' 하나로 묶는다.
+ *  - 한국: 선행·동행지수는 수출·소매·취업자의 합성치 → 'cycleIndex' 를 primary 로 두고
+ *    구성항목 클러스터(external/consumption/labor)의 비중을 낮춰 격리한다(LEI 격리).
+ */
+const AXIS_CLUSTERS = {
+  us: {
+    growth: { ism: 0.35, services: 0.25, output: 0.4 },
+    employment: { labor: 1 },
+    credit: { spread: 0.6, curve: 0.4 },
+    profit: { fundamentals: 1 },
+    inflation: { prices: 1 },
+    rate: { policy: 1 },
+  },
+  kr: {
+    growth: { cycleIndex: 0.4, output: 0.25, external: 0.2, sentiment: 0.05, consumption: 0.1 },
+    employment: { labor: 1 },
+    credit: { manualSpread: 1 },
+    profit: { fundamentals: 1 },
+    inflation: { prices: 1 },
+    rate: { policy: 1 },
+  },
+};
+
+const DECISION_AXES = ['growth', 'employment', 'credit', 'profit'];
+const OVERLAY_AXES = ['inflation', 'rate'];
+
+const AXIS_LABELS = {
+  growth: '성장',
+  employment: '고용',
+  credit: '신용',
+  profit: '이익',
+  inflation: '물가',
+  rate: '금리',
+};
+
+/** 축 판정 파라미터 (MODEL — 백테스트 전 임시 설정값). */
+const AXIS_RULES = {
+  minAvailability: 0.6, // 축 가용 가중치가 60% 미만이면 '축 없음'
+  minAbsSignal: 20, // |축 점수| 20 이상이어야 방향 표에 넣는다
+  agreementMinAxes: 3, // 3축 동방향이어야 전환 확정 근거
+  minGapPoints: 15, // 1·2위 적합도 격차 하한 — 엑셀 V3_Control B14(WATCH 선두-2위 차이 기준) 그대로
+  persistenceMonths: 2, // 같은 전환 신호 2개월 지속 → CONFIRM
+};
+
+/** Risk Gate / 실행 파라미터 (엑셀 V3_Control 과 동일한 기본값). */
+const EXEC_RULES = {
+  confirmRate: 0.4,
+  bandPp: 1,
+  coreFloorPct: 45,
+  cycleCapPct: { 'us-direct': 30, 'us-isa': 30, 'kospi-isa': 35 },
+  singleNonCoreCapPct: 15,
+  totalTolerance: 1e-6,
+};
+
+/** 현금성 대기(차단 비중 보관) 자산. 6라운드: 단일 15% 상한 예외 + 환위험 표기. */
+const CASH_PARK_NOTE = {
+  SGOV: '달러 초단기 국채 — 원화 투자자는 환율 변동 위험이 그대로 남습니다.',
+  '0048J0': 'KODEX 미국머니마켓액티브 — 환노출 상품이라 원화 환산 손익이 달라질 수 있습니다.',
+  '423160': 'KODEX KOFR금리액티브(합성) — 합성 구조·거래비용을 확인하세요.',
+};
+
+/** 매매 전 Stop List 5문항(자산운용관리 매뉴얼 p.25 원문). */
+const STOP_LIST = [
+  {
+    id: 'q1',
+    text: '뉴스 헤드라인 하나만 보고 국면을 바꾸려는가?',
+    action: '당일 매매를 미루고 9~11장 진단 절차로 돌아간다.',
+  },
+  {
+    id: 'q2',
+    text: '손실을 만회하려고 레버리지 ETF를 쓰려는가?',
+    action: '레버리지·인버스는 이 전략의 도구가 아니다. 매수를 잠근다.',
+  },
+  {
+    id: 'q3',
+    text: '이미 VOO/QQQ에 큰 비중이 있는데 같은 종목이 많은 섹터 ETF를 더 사려는가?',
+    action: '중복노출을 먼저 확인하고, 중복분만큼 확대 규모를 줄인다.',
+  },
+  {
+    id: 'q4',
+    text: '스프레드·보수·세금·환율을 확인하지 않았는가?',
+    action: '비용·환율을 확인하기 전에는 주문하지 않는다.',
+  },
+  {
+    id: 'q5',
+    text: '포트폴리오 전체가 아니라 해당 ETF 차트만 보고 있는가?',
+    action: '전체 비중·CORE·중복·현금을 함께 보고 판단한다.',
+  },
+];
+
+/** 5라운드 합의: 매도 대피 플레이북 기본 한도. */
+const EVACUATION_RULES = {
+  allowedTargets: ['cashPark'],
+  maxDailyFraction: 0.25, // 하루에 바꿀 수 있는 비중(총자산 대비)
+  forbidBuys: true,
+};
+
+/** Gate 판정 임계값(EXCEL). */
+const GATE_RULES = {
+  base: 50,
+  earningsWeight: 25,
+  momentumWeight: 15,
+  valuationWeight: 10,
+  passScore: 70,
+  cautionScore: 45,
+  cautionScale: 0.5,
+  earningsPositive: {
+    epsRevisionMin: 0, // EPS Revision 3M ≥ 0
+    fwdGrowthMin: 0, // Forward EPS Growth > 0
+  },
+  earningsNegative: {
+    epsRevisionMax: -2, // EPS Revision 3M ≤ -2
+    fwdGrowthMax: 0, // Forward EPS Growth < 0
+  },
+  valuationCheap: 0.9,
+  valuationExpensive: 1.15,
+};
+
+/**
+ * 데이터 신선도 판정(EXCEL Macro_Input M열).
+ * allowDays 초과 ~ allowDays*1.5 이내 → WATCH, 그 이상 → STALE, 날짜 없음 → DATE INPUT.
+ */
+const FRESHNESS = {
+  watchFactor: 1.5,
+  lowStaleCount: 2,
+  mediumWatchCount: 3,
+};
+
+const REGIME_MATRIX_TEXT = {
+  spring: { when: '성장 레벨 낮음 + 개선', play: '회복: 경기소비재·IT·산업재 후보 확대, 방어 초과분 축소' },
+  summer: { when: '성장 레벨 높음 + 개선·견조', play: '확장: CORE 유지 + 기술·금융·소비 기울기' },
+  autumn: { when: '성장 레벨 높음 + 악화', play: '둔화: 헬스케어·필수소비재·중기채·현금 확대' },
+  winter: { when: '성장 레벨 낮음 + 악화', play: '침체: 방어주·국채·현금 중심' },
+};
+
+/** 오버레이 조언 문구. 배분 자체는 V3.1 모델을 그대로 쓰고, 오버레이는 경고만 낸다. */
+const OVERLAY_ADVICE = {
+  inflation: {
+    high: '물가 재가속: 장기채(TLT)·고평가 성장주가 금리에 민감해집니다. 듀레이션 축소·TIP/현금 검토.',
+    low: '물가 안정: 실질금리 부담이 줄어 장기채·성장주에 우호적입니다.',
+  },
+  rate: {
+    high: '정책금리 긴축: 듀레이션과 고밸류 자산의 조정 위험을 먼저 봅니다.',
+    low: '정책 완화·동결: 신용·소비 민감 자산에 우호적입니다.',
+  },
+};
+
+return { REGIMES, REGIME_KEYS, STAGES, MACRO_KEYS, INDICATOR_MODEL, MOMENTUM_WEIGHT, AXIS_CLUSTERS, DECISION_AXES, OVERLAY_AXES, AXIS_LABELS, AXIS_RULES, EXEC_RULES, CASH_PARK_NOTE, STOP_LIST, EVACUATION_RULES, GATE_RULES, FRESHNESS, REGIME_MATRIX_TEXT, OVERLAY_ADVICE };
+})();
+
+/* ---- scoring.js ---- */
+const scoring = (() => {
+  const { REGIMES, REGIME_KEYS, MACRO_KEYS, INDICATOR_MODEL, AXIS_CLUSTERS, DECISION_AXES, OVERLAY_AXES, MOMENTUM_WEIGHT, AXIS_RULES, } = model;
+/**
+ * macro-cycle-pwa / engine/scoring.js
+ *
+ * 두 층을 모두 제공한다.
+ *  1) legacyRegimeTable : 엑셀 Scoring_Model 을 1:1 로 재현(패리티·신뢰도 표시용)
+ *  2) axisScores        : 6라운드 합의의 4축 연속점수(클러스터 상한·LEI 격리)
+ *
+ * 순수 함수만 둔다(입력 → 출력, 전역 상태 없음).
+ */
+
+
+const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+
+/* ------------------------------------------------------------------ *
+ * 1. 엑셀 Scoring_Model 재현
+ *    각 지표는 국면별로 0~3점. 같은 국면 함수를 (현재, 직전)에는 물론
+ *    (직전, 직전직전)에도 적용해 '전월' 점수를 만든다(엑셀 G:J열).
+ *    아래 함수들은 Scoring_Model C~F열 수식의 그대로 옮긴 것이다.
+ * ------------------------------------------------------------------ */
+
+const ismFamily = {
+  winter: (v) => (v < 45 ? 3 : v < 50 ? 2 : v < 52 ? 1 : 0),
+  spring: (v, p) =>
+    v < 50 && v - p > 0 ? 3 : v >= 50 && v < 53 && v - p > 0 ? 2 : v - p > 0 ? 1 : 0,
+  summer: (v, p) => (v >= 53 && v - p >= 0 ? 3 : v >= 50 ? 2 : v >= 47.5 ? 1 : 0),
+  autumn: (v, p) => (v >= 50 && v - p < 0 ? 3 : v < 50 && v - p < 0 ? 2 : v - p < 0 ? 1 : 0),
+};
+
+const US_LEGACY = {
+  ism_mfg: ismFamily,
+  ism_orders: ismFamily,
+  ism_services: ismFamily,
+  gdp_saar: {
+    winter: (v) => (v <= 0 ? 3 : v < 1 ? 2 : v < 1.5 ? 1 : 0),
+    spring: (v, p) => (v > 0 && v < 2 && v - p > 0 ? 3 : v - p > 0 ? 2 : 0),
+    summer: (v, p) => (v >= 2 && v - p >= -0.3 ? 3 : v >= 1.5 ? 2 : v > 0 ? 1 : 0),
+    autumn: (v, p) => (v > 0 && v - p < -0.3 ? 3 : v < 1.5 && v - p < 0 ? 2 : v - p < 0 ? 1 : 0),
+  },
+  unemployment: {
+    winter: (v, p) => (v - p >= 0.3 ? 3 : v >= 5.5 ? 2 : v - p >= 0.1 ? 1 : 0),
+    spring: (v, p) => (v >= 4.5 && v - p < 0 ? 3 : v - p < 0 ? 2 : 0),
+    summer: (v, p) => (v <= 4.5 && v - p <= 0.1 ? 3 : v <= 5 ? 2 : 0),
+    autumn: (v, p) => (v <= 5 && v - p > 0 ? 3 : v - p >= 0.1 ? 2 : 0),
+  },
+  payrolls: {
+    winter: (v, p) => (v < 0 ? 3 : v < 50 && v - p < 0 ? 2 : v < 100 ? 1 : 0),
+    spring: (v, p) => (v >= 0 && v < 150 && v - p > 0 ? 3 : v >= 0 && v - p > 0 ? 2 : 0),
+    summer: (v) => (v >= 150 ? 3 : v >= 100 ? 2 : v >= 0 ? 1 : 0),
+    autumn: (v, p) => (v >= 0 && v < 150 && v - p < 0 ? 3 : v >= 0 && v - p < 0 ? 2 : 0),
+  },
+  core_cpi: {
+    winter: (v, p) => (v < 2 && v - p <= 0 ? 3 : v < 2.5 && v - p < 0 ? 2 : 0),
+    spring: (v, p) => (v <= 2.5 && v - p <= 0 ? 3 : v <= 3 && v - p < 0 ? 2 : 0),
+    summer: (v, p) =>
+      v >= 2.5 && v <= 3.5 && v - p >= 0 ? 3 : v > 2.5 ? 2 : v >= 2 && v < 2.5 ? 1 : 0,
+    autumn: (v, p) => (v >= 3 && v - p <= 0 ? 3 : v >= 3.5 ? 2 : v - p < 0 ? 1 : 0),
+  },
+  fed_funds: {
+    winter: (v, p) => (v - p < 0 ? 3 : v >= 5 ? 1 : 0),
+    spring: (v, p) => (v < 3 && v - p <= 0 ? 3 : v - p < 0 ? 2 : 0),
+    summer: (v, p) => (v - p > 0 && v < 5 ? 3 : v >= 3 && v < 4 && v - p === 0 ? 2 : v < 4 ? 1 : 0),
+    autumn: (v, p) => (v >= 3.5 && v - p >= 0 ? 3 : v >= 3.5 ? 2 : v - p > 0 ? 1 : 0),
+  },
+  curve_10y2y: {
+    winter: (v, p) => (v < 0 && v - p <= 0 ? 3 : v < 0 ? 2 : 0),
+    spring: (v, p) => (v >= 0 && v - p > 0.1 ? 3 : v - p > 0 ? 2 : 0),
+    summer: (v, p) => (v >= 0.3 && v <= 1.5 && v - p >= -0.1 ? 3 : v > 0 ? 2 : 0),
+    autumn: (v, p) => (v <= 0.5 && v - p < 0 ? 3 : v < 0 ? 2 : v - p < 0 ? 1 : 0),
+  },
+  hy_oas: {
+    winter: (v, p) => (v >= 5 || v - p >= 0.5 ? 3 : v >= 4.5 ? 2 : 0),
+    spring: (v, p) => (v >= 4 && v - p < 0 ? 3 : v >= 3.5 && v - p < 0 ? 2 : 0),
+    summer: (v, p) => (v < 4 && v - p <= 0.2 ? 3 : v < 4.5 ? 2 : 0),
+    autumn: (v, p) => (v < 4.5 && v - p > 0.15 ? 3 : v - p > 0.05 ? 2 : 0),
+  },
+};
+
+const KR_LEGACY = {
+  lei: {
+    winter: (v, p) => (v < 99 && v - p < 0 ? 3 : v < 100 && v - p < 0 ? 2 : v - p < 0 ? 1 : 0),
+    spring: (v, p) => (v < 100.5 && v - p > 0 ? 3 : v < 102 && v - p > 0 ? 2 : v - p > 0 ? 1 : 0),
+    summer: (v, p) => (v >= 102 && v - p >= 0 ? 3 : v >= 100.5 ? 2 : v >= 100 ? 1 : 0),
+    autumn: (v, p) => (v >= 102 && v - p < 0 ? 3 : v >= 100 && v - p < 0 ? 2 : v - p < 0 ? 1 : 0),
+  },
+  coincident: {
+    winter: (v, p) => (v < 99.5 && v - p < 0 ? 3 : v < 100 && v - p < 0 ? 2 : v - p < 0 ? 1 : 0),
+    spring: (v, p) => (v < 100 && v - p > 0 ? 3 : v < 100.5 && v - p > 0 ? 2 : v - p > 0 ? 1 : 0),
+    summer: (v, p) => (v >= 100.5 && v - p >= 0 ? 3 : v >= 100 ? 2 : v >= 99.5 ? 1 : 0),
+    autumn: (v, p) => (v >= 100 && v - p < 0 ? 3 : v >= 99.5 && v - p < 0 ? 2 : v - p < 0 ? 1 : 0),
+  },
+  cbsi: {
+    winter: (v) => (v < 95 ? 3 : v < 98 ? 2 : v < 100 ? 1 : 0),
+    spring: (v, p) => (v < 100 && v - p > 0 ? 3 : v <= 102 && v - p > 0 ? 2 : v - p > 0 ? 1 : 0),
+    summer: (v, p) => (v >= 102 && v - p >= 0 ? 3 : v >= 100 ? 2 : v >= 98 ? 1 : 0),
+    autumn: (v, p) => (v >= 100 && v - p < 0 ? 3 : v - p < 0 ? 2 : 0),
+  },
+  exports: {
+    winter: (v, p) => (v < 0 ? 3 : v < 5 && v - p < 0 ? 2 : v < 10 && v - p < 0 ? 1 : 0),
+    spring: (v, p) => (v >= 0 && v < 20 && v - p > 0 ? 3 : v >= 0 && v - p > 0 ? 2 : v - p > 0 ? 1 : 0),
+    summer: (v, p) => (v >= 20 && v - p >= 0 ? 3 : v >= 10 ? 2 : v >= 0 ? 1 : 0),
+    autumn: (v, p) => (v >= 0 && v - p <= -5 ? 3 : v - p < 0 ? 2 : 0),
+  },
+  gdp_qoq: {
+    winter: (v) => (v <= 0 ? 3 : v < 0.3 ? 2 : v < 0.5 ? 1 : 0),
+    spring: (v, p) => (v > 0 && v < 0.8 && v - p > 0 ? 3 : v - p > 0 ? 2 : 0),
+    summer: (v, p) => (v >= 0.8 && v - p >= -0.3 ? 3 : v >= 0.5 ? 2 : v > 0 ? 1 : 0),
+    autumn: (v, p) =>
+      v > 0 && v - p <= -0.5 ? 3 : v > 0 && v - p < 0 ? 2 : v <= 0.5 && v - p < 0 ? 1 : 0,
+  },
+  retail: {
+    winter: (v, p) => (v <= -1.5 ? 3 : v < 0 ? 2 : v < 0.5 && v - p < 0 ? 1 : 0),
+    spring: (v, p) => (v >= 0 && v < 1.5 && v - p > 0 ? 3 : v >= 0 && v - p > 0 ? 2 : v - p > 0 ? 1 : 0),
+    summer: (v) => (v >= 1.5 ? 3 : v >= 0.5 ? 2 : v >= 0 ? 1 : 0),
+    autumn: (v, p) => (v < 0 && p >= 0 ? 3 : v < 0 && v - p < 0 ? 2 : v - p < -1 ? 1 : 0),
+  },
+  unemployment: {
+    winter: (v, p) => (v - p >= 0.3 ? 3 : v - p >= 0.1 ? 2 : v >= 4 ? 1 : 0),
+    spring: (v, p) => (v >= 3 && v - p < 0 ? 3 : v - p <= -0.3 ? 2 : v - p < 0 ? 1 : 0),
+    summer: (v, p) => (v <= 2.7 && v - p <= 0.1 ? 3 : v <= 3.2 ? 2 : v <= 3.7 ? 1 : 0),
+    autumn: (v, p) => (v <= 3.5 && v - p >= 0.2 ? 3 : v - p > 0 ? 2 : v > 3.5 ? 1 : 0),
+  },
+  employed: {
+    winter: (v, p) => (v < 0 ? 3 : v < 50 && v - p < 0 ? 2 : v < 100 && v - p < 0 ? 1 : 0),
+    spring: (v, p) => (v >= 0 && v < 150 && v - p > 0 ? 3 : v >= 0 && v - p > 0 ? 2 : v - p > 0 ? 1 : 0),
+    summer: (v) => (v >= 150 ? 3 : v >= 100 ? 2 : v >= 50 ? 1 : 0),
+    autumn: (v, p) => (v >= 0 && v - p <= -50 ? 3 : v - p < 0 ? 2 : 0),
+  },
+  cpi: {
+    winter: (v, p) => (v < 1.5 && v - p < 0 ? 3 : v < 2 && v - p < 0 ? 2 : v - p <= -0.3 ? 1 : 0),
+    spring: (v, p) => (v >= 1 && v <= 2.5 && v - p > 0 ? 3 : v <= 2.5 && v - p > 0 ? 2 : v < 2.5 ? 1 : 0),
+    summer: (v, p) => (v >= 1.5 && v <= 2.5 && Math.abs(v - p) <= 0.2 ? 3 : v <= 3 ? 2 : v < 3.5 ? 1 : 0),
+    autumn: (v, p) => (v >= 3 && v - p > 0 ? 3 : v >= 2.5 && v - p > 0 ? 2 : v >= 3 ? 1 : 0),
+  },
+  bok_rate: {
+    winter: (v, p) => (v - p < 0 && v <= 2.5 ? 3 : v - p < 0 ? 2 : v <= 1.5 ? 1 : 0),
+    spring: (v, p) => (v - p < 0 ? 3 : v <= 2.5 && Math.abs(v - p) < 0.001 ? 2 : 0),
+    summer: (v, p) => (Math.abs(v - p) < 0.001 && v >= 2 && v <= 3.5 ? 3 : v >= 2 && v <= 3.5 ? 2 : 0),
+    autumn: (v, p) => (v - p > 0 ? 3 : v >= 3 && Math.abs(v - p) < 0.001 ? 2 : v >= 3 ? 1 : 0),
+  },
+};
+
+const LEGACY = { us: US_LEGACY, kr: KR_LEGACY };
+
+/**
+ * 엑셀 Scoring_Model 재현.
+ * @param {'us'|'kr'} market
+ * @param {Array} indicators fixtures/macro-*.json 의 indicators 배열
+ */
+function legacyRegimeTable(market, indicators) {
+  const keys = MACRO_KEYS[market];
+  const scorers = LEGACY[market];
+  const rows = indicators.map((ind, i) => ({
+    id: keys[i],
+    weight: ind.weight,
+    current: { winter: null, spring: null, summer: null, autumn: null },
+    prior: { winter: null, spring: null, summer: null, autumn: null },
+    complete: true,
+  }));
+
+  indicators.forEach((ind, i) => {
+    const scorer = scorers[keys[i]];
+    const v = num(ind.current);
+    const p = num(ind.prior);
+    const pp = num(ind.prior2);
+    const row = rows[i];
+    if (v === null || p === null) {
+      row.complete = false;
+      return;
+    }
+    for (const regime of REGIME_KEYS) {
+      row.current[regime] = scorer[regime](v, p);
+      if (pp !== null) row.prior[regime] = scorer[regime](p, pp);
+    }
+  });
+
+  const weightTotal = rows.reduce((s, r) => s + (r.weight || 0), 0);
+  const weighted = { current: {}, prior: {} };
+  for (const regime of REGIME_KEYS) {
+    weighted.current[regime] = rows.reduce((s, r) => s + (r.weight || 0) * (r.current[regime] ?? 0), 0);
+    weighted.prior[regime] = rows.reduce((s, r) => s + (r.weight || 0) * (r.prior[regime] ?? 0), 0);
+  }
+  const toFitness = (w) => (weightTotal > 0 ? (w / (weightTotal * 3)) * 100 : 0);
+  const fitness = { current: {}, prior: {} };
+  for (const regime of REGIME_KEYS) {
+    fitness.current[regime] = toFitness(weighted.current[regime]);
+    fitness.prior[regime] = toFitness(weighted.prior[regime]);
+  }
+  const sumOf = (obj) => REGIME_KEYS.reduce((s, k) => s + obj[k], 0);
+  const currentSum = sumOf(fitness.current);
+  const priorSum = sumOf(fitness.prior);
+  const share = { current: {}, prior: {} };
+  for (const regime of REGIME_KEYS) {
+    share.current[regime] = currentSum > 0 ? fitness.current[regime] / currentSum : 1 / REGIME_KEYS.length;
+    share.prior[regime] = priorSum > 0 ? fitness.prior[regime] / priorSum : 1 / REGIME_KEYS.length;
+  }
+
+  // 엑셀: INDEX(...,MATCH(MAX(...))) → 동점이면 앞 국면(겨울→봄→여름→가을)이 이긴다.
+  const argmax = (obj) => {
+    let best = REGIME_KEYS[0];
+    for (const k of REGIME_KEYS) if (obj[k] > obj[best]) best = k;
+    return best;
+  };
+  const second = (obj) => {
+    const sorted = [...REGIME_KEYS].sort((a, b) => obj[b] - obj[a]);
+    const tie = sorted.length > 1 && obj[sorted[0]] === obj[sorted[1]];
+    return { key: sorted[1], tie };
+  };
+
+  const topKey = argmax(fitness.current);
+  const priorTopKey = argmax(fitness.prior);
+  const secondInfo = second(fitness.current);
+  const maxFitness = fitness.current[topKey];
+  const secondFitness = fitness.current[secondInfo.key];
+
+  return {
+    weightTotal,
+    rows,
+    weighted,
+    fitness,
+    share,
+    top: { key: topKey, label: labelOf(topKey), value: maxFitness },
+    priorTop: { key: priorTopKey, label: labelOf(priorTopKey), value: fitness.prior[priorTopKey] },
+    second: { key: secondInfo.key, label: labelOf(secondInfo.key), value: secondFitness, tie: secondInfo.tie },
+    gapPoints: maxFitness - secondFitness,
+    // 엑셀 B23: 2위/1위 ≥ 0.65 → '전환 감시'
+    transition:
+      maxFitness > 0 && secondFitness / maxFitness >= 0.65 ? '전환 감시' : '현재 국면 우세',
+    transitionRatio: maxFitness > 0 ? secondFitness / maxFitness : 0,
+    complete: rows.every((r) => r.complete),
+  };
+}
+
+function labelOf(key) {
+  const found = REGIMES.find((r) => r.key === key);
+  return found ? found.label : key;
+}
+
+/* ------------------------------------------------------------------ *
+ * 2. 4축 연속점수(6라운드 합의)
+ * ------------------------------------------------------------------ */
+
+/** 앵커 사이를 직선 보간하고 양 끝은 잘라낸다. */
+function interp(anchors, x) {
+  if (x === null || !Number.isFinite(x)) return null;
+  const pts = [...anchors].sort((a, b) => a[0] - b[0]);
+  if (x <= pts[0][0]) return pts[0][1];
+  if (x >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+  for (let i = 1; i < pts.length; i += 1) {
+    const [x0, y0] = pts[i - 1];
+    const [x1, y1] = pts[i];
+    if (x <= x1) {
+      if (x1 === x0) return y1;
+      const t = (x - x0) / (x1 - x0);
+      return y0 + t * (y1 - y0);
+    }
+  }
+  return pts[pts.length - 1][1];
+}
+
+/** 지표 1개의 연속신호(-1..+1). 값이 없으면 available=false. */
+function indicatorSignal(market, key, ind, model = INDICATOR_MODEL[market][key]) {
+  const v = num(ind.current);
+  const p = num(ind.prior);
+  if (v === null || !model) {
+    return { key, available: false, level: null, momentum: null, signal: null, delta: null };
+  }
+  const level = interp(model.levelAnchors, v);
+  const delta = p === null ? null : v - p;
+  const momentum = delta === null ? 0 : interp(model.momentumAnchors, delta);
+  const signal = clamp((1 - MOMENTUM_WEIGHT) * level + MOMENTUM_WEIGHT * momentum, -1, 1);
+  return { key, available: true, level, momentum, signal, delta, axis: model.axis, cluster: model.cluster };
+}
+
+/**
+ * 축 점수. 클러스터 상대비중(모델)으로 평균내고 -100..+100 으로 편다.
+ * 가용 가중치가 minAvailability 미만이면 축 자체를 unavailable 로 돌려
+ * '없는 데이터를 다른 지표로 부풀리는' 일을 막는다.
+ */
+function axisScores(market, indicators, extras = {}) {
+  const keys = MACRO_KEYS[market];
+  const signals = indicators.map((ind, i) => indicatorSignal(market, keys[i], ind));
+  const clusters = AXIS_CLUSTERS[market];
+  const axes = {};
+  const overlays = {};
+
+  const buildAxis = (axisName) => {
+    const spec = clusters[axisName];
+    if (!spec) return null;
+    const clusterResults = [];
+    for (const [clusterName, shareWeight] of Object.entries(spec)) {
+      const members = signals.filter(
+        (s) => s.available && s.cluster === clusterName && (INDICATOR_MODEL[market][s.key]?.axis === axisName),
+      );
+      const allMemberWeight = indicators
+        .map((ind, i) => ({ ind, s: signals[i] }))
+        .filter(({ s }) => INDICATOR_MODEL[market][s.key]?.axis === axisName && s.cluster === clusterName)
+        .reduce((sum, { ind }) => sum + (ind.weight || 0), 0);
+      const availableWeight = members.reduce((sum, m) => {
+        const idx = keys.indexOf(m.key);
+        return sum + (indicators[idx]?.weight || 0);
+      }, 0);
+      // 클러스터 구성지표 과반이 있어야 클러스터를 '있다'고 본다.
+      const usable = allMemberWeight > 0 && availableWeight / allMemberWeight >= 0.5;
+      let mean = null;
+      let level = null;
+      let momentum = null;
+      if (usable) {
+        const wsum = members.reduce((sum, m) => sum + (indicators[keys.indexOf(m.key)]?.weight || 0), 0);
+        mean = members.reduce(
+          (sum, m) => sum + m.signal * (indicators[keys.indexOf(m.key)]?.weight || 0),
+          0,
+        ) / wsum;
+        level = members.reduce(
+          (sum, m) => sum + m.level * (indicators[keys.indexOf(m.key)]?.weight || 0),
+          0,
+        ) / wsum;
+        momentum = members.reduce(
+          (sum, m) => sum + m.momentum * (indicators[keys.indexOf(m.key)]?.weight || 0),
+          0,
+        ) / wsum;
+      }
+      clusterResults.push({
+        cluster: clusterName,
+        shareWeight,
+        available: usable,
+        signal: mean,
+        level,
+        momentum,
+        coverage: allMemberWeight > 0 ? availableWeight / allMemberWeight : 0,
+      });
+    }
+    const totalShare = clusterResults.reduce((s, c) => s + c.shareWeight, 0);
+    const availShare = clusterResults.filter((c) => c.available).reduce((s, c) => s + c.shareWeight, 0);
+    const availability = totalShare > 0 ? availShare / totalShare : 0;
+    const usable = availability >= AXIS_RULES.minAvailability;
+    if (!usable) {
+      return { available: false, score: null, level: null, momentum: null, availability, clusters: clusterResults };
+    }
+    const used = clusterResults.filter((c) => c.available);
+    const score = used.reduce((s, c) => s + c.signal * c.shareWeight, 0) / availShare;
+    const level = used.reduce((s, c) => s + c.level * c.shareWeight, 0) / availShare;
+    const momentum = used.reduce((s, c) => s + c.momentum * c.shareWeight, 0) / availShare;
+    return {
+      available: true,
+      score: clamp(score * 100, -100, 100),
+      level: clamp(level * 100, -100, 100),
+      momentum: clamp(momentum * 100, -100, 100),
+      availability,
+      partial: availability < 0.999,
+      clusters: clusterResults,
+    };
+  };
+
+  for (const axis of DECISION_AXES) {
+    if (axis === 'credit' && market === 'kr') {
+      // 한국 신용축 보강: 엑셀에 없던 축. 수동 입력(회사채 스프레드)이 있을 때만 산다.
+      const spread = num(extras.creditSpread);
+      if (spread === null) {
+        axes.credit = {
+          available: false,
+          score: null,
+          availability: 0,
+          manual: true,
+          note: '한국 신용 스프레드(회사채 3년 AA− − 국고3년) 수동 입력이 없어 축을 비웁니다.',
+          clusters: [],
+        };
+      } else {
+        const s = clamp(interp(
+          [
+            [0.5, 0.8],
+            [0.8, 0.4],
+            [1.2, 0],
+            [1.8, -0.5],
+            [2.5, -1],
+          ],
+          spread,
+        ), -1, 1);
+        axes.credit = {
+          available: true,
+          score: s * 100,
+          level: s * 100,
+          momentum: 0,
+          availability: 1,
+          manual: true,
+          partial: false,
+          clusters: [{ cluster: 'manualSpread', shareWeight: 1, available: true, signal: s }],
+        };
+      }
+      continue;
+    }
+    if (axis === 'profit') {
+      // 이익축: Fundamental_Gates 의 Earnings 신호를 모아 쓴다(분기 입력).
+      const f = extras.profit;
+      if (!f || !f.available) {
+        axes.profit = {
+          available: false,
+          score: null,
+          availability: f ? f.availability : 0,
+          note: f?.note ?? 'EPS Revision·Forward EPS Growth 입력이 없어 이익축을 비웁니다.',
+          clusters: [],
+        };
+      } else {
+        axes.profit = {
+          available: true,
+          score: clamp(f.score * 100, -100, 100),
+          level: clamp(f.score * 100, -100, 100),
+          momentum: 0,
+          availability: f.availability,
+          partial: f.availability < 0.999,
+          clusters: [{ cluster: 'fundamentals', shareWeight: 1, available: true, signal: f.score }],
+        };
+      }
+      continue;
+    }
+    axes[axis] = buildAxis(axis);
+  }
+
+  for (const axis of OVERLAY_AXES) {
+    overlays[axis] = buildAxis(axis);
+  }
+
+  return { signals, axes, overlays };
+}
+
+/** 축 방향 요약: 전환 판정에 쓰는 최소한의 표. */
+function axisDirections(axes, threshold = AXIS_RULES.minAbsSignal) {
+  const out = {};
+  for (const axis of DECISION_AXES) {
+    const a = axes[axis];
+    if (!a || !a.available) {
+      out[axis] = 'none';
+      continue;
+    }
+    if (a.score > threshold) out[axis] = 'up';
+    else if (a.score < -threshold) out[axis] = 'down';
+    else out[axis] = 'flat';
+  }
+  return out;
+}
+
+return { legacyRegimeTable, labelOf, interp, indicatorSignal, axisScores, axisDirections };
+})();
+
+/* ---- gates.js ---- */
+const gates = (() => {
+  const { FRESHNESS, GATE_RULES, STOP_LIST, CASH_PARK_NOTE } = model;
+/**
+ * macro-cycle-pwa / engine/gates.js
+ *
+ * 데이터 품질 → 모멘텀 → 이익·밸류에이션 → Signal Gate → Stop List.
+ * 엑셀 V3.1 의 판정 규칙을 그대로 옮기되, 6라운드에서 합의한 코드 가드를 끼워 넣었다.
+ *  - 음수·0 P/E 차단(적자 ETF를 '저평가 +1'로 만들지 않는다)
+ *  - 결측을 다른 ETF로 재분배하지 않는다(차단분은 현금성 대기로)
+ *  - 경계 등호를 문서화하고 >= 로 확정
+ */
+
+
+const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+
+/* ------------------------------------------------------------------ *
+ * 1) 데이터 품질 — 엑셀 Macro_Input L/M열, V3_Control B6
+ * ------------------------------------------------------------------ */
+
+function daysBetween(asOf, dateStr) {
+  if (!dateStr) return null;
+  const a = new Date(`${asOf}T00:00:00Z`);
+  const b = new Date(`${dateStr}T00:00:00Z`);
+  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return null;
+  return Math.round((a.getTime() - b.getTime()) / 86400000);
+}
+
+function freshnessOf(obsDate, allowDays, asOf) {
+  if (!obsDate) return { status: 'DATE INPUT', elapsed: null };
+  const elapsed = daysBetween(asOf, obsDate);
+  if (elapsed === null) return { status: 'DATE INPUT', elapsed: null };
+  if (elapsed <= allowDays) return { status: 'FRESH', elapsed };
+  if (elapsed <= allowDays * FRESHNESS.watchFactor) return { status: 'WATCH', elapsed };
+  return { status: 'STALE', elapsed };
+}
+
+function dataQuality(market, indicators, asOf) {
+  const rows = indicators.map((ind) => {
+    const f = freshnessOf(ind.obsDate, ind.allowDays ?? 45, asOf);
+    return { id: ind.id, label: ind.label, obsDate: ind.obsDate, allowDays: ind.allowDays, ...f };
+  });
+  const count = (s) => rows.filter((r) => r.status === s).length;
+  const stale = count('STALE');
+  const watch = count('WATCH');
+  const dateInput = count('DATE INPUT');
+  let quality = 'HIGH';
+  if (dateInput > 0 || stale >= FRESHNESS.lowStaleCount) quality = 'LOW';
+  else if (stale === 1 || watch >= FRESHNESS.mediumWatchCount) quality = 'MEDIUM';
+  return {
+    market,
+    asOf,
+    quality,
+    counts: { FRESH: count('FRESH'), WATCH: watch, STALE: stale, 'DATE INPUT': dateInput },
+    freshRatio: rows.length ? count('FRESH') / rows.length : 0,
+    rows,
+    locked: quality === 'LOW',
+    note:
+      quality === 'LOW'
+        ? '관측일 누락 또는 STALE 누적 → 최종 실행단계를 WATCH로 잠급니다. 매수부터 하지 말고 J열 날짜·최신값을 점검하세요.'
+        : null,
+  };
+}
+
+/* ------------------------------------------------------------------ *
+ * 2) 모멘텀 — 엑셀 Momentum J열
+ * ------------------------------------------------------------------ */
+
+function momentumVerdict(price, ma50, ma200) {
+  const c = num(price);
+  const m50 = num(ma50);
+  const m200 = num(ma200);
+  if (!c || !m50 || !m200) return { verdict: '입력 필요', score: 0 };
+  if (c > m50 && m50 > m200) return { verdict: '강세', score: 1 };
+  if (c < m200 && m50 < m200) return { verdict: '약세', score: -1 };
+  return { verdict: '중립', score: 0 };
+}
+
+function momentumTable(rows) {
+  return rows.map((r) => {
+    const v = momentumVerdict(r.price, r.ma50, r.ma200);
+    const rangePos =
+      num(r.high52) && num(r.low52) && r.high52 !== r.low52 && num(r.price)
+        ? (r.price - r.low52) / (r.high52 - r.low52)
+        : null;
+    return { ...r, verdict: v.verdict, score: v.score, rangePosition: rangePos };
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * 3) Fundamental Gates — 엑셀 Fundamental_Gates F/H/L/N열
+ * ------------------------------------------------------------------ */
+
+function earningsGate(row) {
+  const gateType = (row.gateType || 'NON-EQUITY').toUpperCase();
+  if (gateType !== 'EQUITY') return { value: 0, raw: null, reason: 'NON-EQUITY(주식형 아님) → 중립 0' };
+  const rev = num(row.epsRevision3m);
+  const growth = num(row.fwdEpsGrowth);
+  if (rev === null || growth === null) {
+    return { value: 0, raw: null, missing: true, reason: 'EPS Revision·Forward EPS Growth 결측 → 중립 0' };
+  }
+  const { epsRevisionMin, fwdGrowthMin } = GATE_RULES.earningsPositive;
+  const { epsRevisionMax, fwdGrowthMax } = GATE_RULES.earningsNegative;
+  if (rev >= epsRevisionMin && growth > fwdGrowthMin) return { value: 1, raw: 1, reason: 'EPS Revision ≥ 0 & 성장 > 0' };
+  if (rev <= epsRevisionMax || growth < fwdGrowthMax) return { value: -1, raw: -1, reason: 'EPS Revision ≤ −2 또는 성장 < 0' };
+  return { value: 0, raw: 0, reason: '그 외 → 중립 0' };
+}
+
+/**
+ * 밸류에이션. 6라운드 코드 가드:
+ *  - Forward P/E ≤ 0 (적자) → 판정 불가·중립. (음수를 나누면 비율이 음수가 되어 '저평가'로 뒤집히는 버그 차단)
+ *  - 5Y 중앙값 ≤ 0 또는 결측 → 중립.
+ */
+function valuationGate(row) {
+  const gateType = (row.gateType || 'NON-EQUITY').toUpperCase();
+  if (gateType !== 'EQUITY') return { value: 0, ratio: null, reason: 'NON-EQUITY → 중립 0' };
+  const pe = num(row.fwdPE);
+  const median = num(row.medianPE5y);
+  if (pe === null || median === null) {
+    return { value: 0, ratio: null, missing: true, reason: 'Forward P/E 또는 5Y 중앙값 결측 → 중립 0' };
+  }
+  if (pe <= 0) {
+    return { value: 0, ratio: null, guarded: true, reason: 'Forward P/E ≤ 0(적자) → 판정 불가·중립 0 (저평가 판정 금지)' };
+  }
+  if (median <= 0) {
+    return { value: 0, ratio: null, guarded: true, reason: '5Y Median P/E ≤ 0 → 판정 불가·중립 0' };
+  }
+  const ratio = pe / median;
+  if (ratio <= GATE_RULES.valuationCheap) return { value: 1, ratio, reason: 'P/E ÷ 5Y 중앙 ≤ 0.90' };
+  if (ratio >= GATE_RULES.valuationExpensive) return { value: -1, ratio, reason: 'P/E ÷ 5Y 중앙 ≥ 1.15' };
+  return { value: 0, ratio, reason: '0.90 초과 1.15 미만 → 중립 0' };
+}
+
+function fundamentalTable(rows, overrides = {}) {
+  return rows.map((row) => {
+    const o = overrides[row.symbol] || {};
+    const e = earningsGate(row);
+    const v = valuationGate(row);
+    const earningsFinal = num(o.earningsOverride) ?? e.value;
+    const valuationFinal = num(o.valuationOverride) ?? v.value;
+    return {
+      symbol: row.symbol,
+      role: row.role,
+      gateType: row.gateType,
+      earnings: earningsFinal,
+      valuation: valuationFinal,
+      earningsAuto: e,
+      valuationAuto: v,
+      overridden: num(o.earningsOverride) !== null || num(o.valuationOverride) !== null,
+      fwdPE: num(row.fwdPE),
+      medianPE5y: num(row.medianPE5y),
+    };
+  });
+}
+
+/** 이익축 재료: 주식형 ETF 의 Earnings 신호 평균(가용 비율 함께). */
+function profitAxisInput(fundamentals) {
+  const equity = fundamentals.filter((f) => (f.gateType || '').toUpperCase() === 'EQUITY');
+  if (!equity.length) {
+    return { available: false, availability: 0, score: 0, note: '주식형 ETF 가 없습니다.' };
+  }
+  const withData = equity.filter((f) => f.earningsAuto.raw !== null && f.earningsAuto.raw !== undefined);
+  const availability = withData.length / equity.length;
+  if (availability < 0.5) {
+    return {
+      available: false,
+      availability,
+      score: 0,
+      note: `EPS Revision·Forward EPS Growth 입력이 ${Math.round(availability * 100)}%뿐이라 이익축을 비웁니다(분기 입력).`,
+    };
+  }
+  const mean = withData.reduce((s, f) => s + f.earningsAuto.raw, 0) / withData.length;
+  return { available: true, availability, score: mean, note: null, sample: withData.length };
+}
+
+/* ------------------------------------------------------------------ *
+ * 4) Signal Gate — 엑셀 Signal_Gates H/I/J/K열
+ * ------------------------------------------------------------------ */
+
+function gateScore(earnings, momentum, valuation) {
+  const e = num(earnings) ?? 0;
+  const m = num(momentum) ?? 0;
+  const v = num(valuation) ?? 0;
+  const raw =
+    GATE_RULES.base +
+    GATE_RULES.earningsWeight * e +
+    GATE_RULES.momentumWeight * m +
+    GATE_RULES.valuationWeight * v;
+  return Math.max(0, Math.min(100, raw));
+}
+
+function gateVerdict(role, earnings, momentum, score) {
+  if (role === 'CORE') return 'CORE'; // CORE는 Gate로 신규 확대를 막지 않는다(엑셀 I4 텍스트 고정)
+  const e = num(earnings) ?? 0;
+  const m = num(momentum) ?? 0;
+  if (e === -1 && m === -1) return 'BLOCK';
+  if (score >= GATE_RULES.passScore) return 'PASS';
+  if (score < GATE_RULES.cautionScore) return 'CAUTION';
+  return 'NEUTRAL';
+}
+
+/**
+ * 한 ETF 의 Gate 목표비중.
+ *  - 전략목표 ≤ 현재비중(감축)이면 Gate 가 막지 않는다.
+ *  - BLOCK 은 현재비중까지만, CAUTION 은 증가분의 절반만.
+ */
+function gateTargetFor({ role, currentPct, strategyPct, earnings, momentum, valuation, verdict }) {
+  const c = currentPct || 0;
+  const d = strategyPct || 0;
+  const score = gateScore(earnings, momentum, valuation);
+  const v = verdict || gateVerdict(role, earnings, momentum, score);
+  if (d <= c) return { target: d, verdict: v, score, constrained: false };
+  if (v === 'BLOCK') return { target: c, verdict: v, score, constrained: true };
+  if (v === 'CAUTION') {
+    return { target: c + (d - c) * GATE_RULES.cautionScale, verdict: v, score, constrained: true };
+  }
+  return { target: d, verdict: v, score, constrained: false };
+}
+
+/**
+ * Signal Gate 표 전체 + 현금성 대기로 밀린 비중 처리.
+ * 엑셀: SGOV(또는 KOFR) K = J + MAX(0, 100 − SUM(J))
+ * 6라운드 가드: 밀린 비중은 '다른 ETF'로 재분배하지 않고 현금성 대기로만 간다.
+ */
+function signalGates({ etfs, currentWeights, strategyWeights, fundamentals, momentum, cashParkKey }) {
+  const fmap = new Map(fundamentals.map((f) => [f.symbol, f]));
+  const mmap = new Map(momentum.map((m) => [m.symbol, m]));
+  const rows = etfs.map((etf) => {
+    const f = fmap.get(etf.key);
+    const m = mmap.get(etf.key);
+    const earnings = f ? f.earnings : 0;
+    const valuation = f ? f.valuation : 0;
+    const momentumScore = m ? m.score : 0;
+    const currentPct = currentWeights[etf.key] ?? 0;
+    const strategyPct = strategyWeights[etf.key] ?? 0;
+    const gateType = (f?.gateType || 'NON-EQUITY').toUpperCase();
+    const gt = gateTargetFor({
+      role: etf.role,
+      currentPct,
+      strategyPct,
+      earnings,
+      momentum: momentumScore,
+      valuation,
+    });
+    // 무주식(채권·금·현금)은 Earnings·Valuation 입력 대상이 아니다.
+    //  → 모멘텀만으로 목표를 절반 깎지 않도록 NEUTRAL 로 고정한다(직투·한국 시트의 처리와 일치).
+    const isEquity = gateType === 'EQUITY';
+    const verdict = isEquity ? gt.verdict : etf.role === 'CORE' ? 'CORE' : 'NEUTRAL';
+    const target = isEquity ? gt.target : strategyPct;
+    return {
+      etf: etf.key,
+      name: etf.name,
+      role: etf.role,
+      gateType,
+      currentPct,
+      strategyPct,
+      earnings,
+      momentum: momentumScore,
+      momentumVerdict: m ? m.verdict : '입력 필요',
+      valuation,
+      gateScore: gt.score,
+      verdict,
+      primaryPct: target,
+      finalPct: target,
+      constrained: isEquity && gt.constrained,
+      missing: {
+        earnings: Boolean(f && f.earningsAuto.missing),
+        valuation: Boolean(f && f.valuationAuto.missing),
+        momentum: !m || m.verdict === '입력 필요',
+      },
+    };
+  });
+
+  const primarySum = rows.reduce((s, r) => s + r.primaryPct, 0);
+  const deficit = Math.max(0, 100 - primarySum);
+  const park = rows.find((r) => r.etf === cashParkKey);
+  if (park && deficit > 1e-9) park.finalPct = park.primaryPct + deficit;
+  const finalSum = rows.reduce((s, r) => s + r.finalPct, 0);
+
+  return {
+    rows,
+    totals: { current: sum(rows, 'currentPct'), strategy: sum(rows, 'strategyPct'), primary: primarySum, final: finalSum },
+    parkedPct: park ? deficit : 0,
+    parkKey: cashParkKey,
+    parkNote: CASH_PARK_NOTE[cashParkKey] || null,
+    totalOk: Math.abs(finalSum - 100) < 1e-6,
+    // Gate 로 막혀 목표에 못 미친 정도(현금성 대기로 간 비중)
+    blockedPct: rows.reduce((s, r) => s + Math.max(0, r.strategyPct - r.primaryPct), 0),
+  };
+}
+
+function sum(rows, field) {
+  return rows.reduce((s, r) => s + (r[field] || 0), 0);
+}
+
+/* ------------------------------------------------------------------ *
+ * 5) Stop List — 매수 Hard Lock / 매도 대피 플레이북
+ * ------------------------------------------------------------------ */
+
+function evaluateStopList(answers = {}) {
+  const items = STOP_LIST.map((q) => ({
+    ...q,
+    checked: Boolean(answers[q.id] && answers[q.id].checked),
+    reason: answers[q.id]?.reason || '',
+  }));
+  const yes = items.filter((i) => i.checked);
+  return {
+    items,
+    yesCount: yes.length,
+    buyLocked: yes.length > 0,
+    sellAllowed: true,
+    headline:
+      yes.length > 0
+        ? `Stop List ${yes.length}개 해당 → 오늘 매수·비중확대는 잠깁니다(매도·축소만 가능).`
+        : 'Stop List 해당 없음 → 계획된 리밸런싱을 진행할 수 있습니다.',
+  };
+}
+
+return { daysBetween, freshnessOf, dataQuality, momentumVerdict, momentumTable, earningsGate, valuationGate, fundamentalTable, profitAxisInput, gateScore, gateVerdict, gateTargetFor, signalGates, evaluateStopList };
+})();
+
+/* ---- state-machine.js ---- */
+const stateMachine = (() => {
+  const { AXIS_RULES, EXEC_RULES, EVACUATION_RULES } = model;
+  const { axisDirections } = scoring;
+/**
+ * macro-cycle-pwa / engine/state-machine.js
+ *
+ * HOLD → WATCH → CONFIRM(차이의 40%) → IMPLEMENT.
+ * 엑셀 V3_Control 의 상태 규칙을 뼈대로 두고, 6라운드 합의의
+ * '3축 동방향 + 1·2위 격차 + 2개월 지속' 조건과 Stop List 안전장치를 얹었다.
+ *
+ * 입력은 전부 순수 값이다(현재 시각·네트워크 없음) → 테스트 가능.
+ */
+
+
+
+/**
+ * 국면 판정: 성장 축의 '레벨'과 '방향(모멘텀)' 2×2 (매뉴얼 p.11).
+ * growth 축을 쓸 수 없으면 엑셀 가중합 1위를 그대로 쓰고 그 사실을 표시한다.
+ */
+function regimeFromAxes({ axes, legacyTop }) {
+  const growth = axes?.growth;
+  if (!growth || !growth.available) {
+    return {
+      key: legacyTop.key,
+      label: legacyTop.label,
+      basis: 'legacy-fallback',
+      note: '성장 축을 계산할 수 없어 엑셀 가중합 1위 국면을 그대로 씁니다.',
+    };
+  }
+  const directions = axisDirections(axes);
+  const ups = Object.values(directions).filter((d) => d === 'up').length;
+  const downs = Object.values(directions).filter((d) => d === 'down').length;
+  const improving = ups >= downs;
+  const levelHigh = growth.level >= 0;
+  let key;
+  if (levelHigh && improving) key = 'summer';
+  else if (levelHigh && !improving) key = 'autumn';
+  else if (!levelHigh && improving) key = 'spring';
+  else key = 'winter';
+  const label = { winter: '겨울(침체)', spring: '봄(회복)', summer: '여름(확장)', autumn: '가을(둔화)' }[key];
+  return { key, label, basis: 'axes', levelHigh, improving, ups, downs, directions };
+}
+
+/** 같은 방향으로 움직이는 축 개수(|점수| ≥ minAbsSignal). */
+function agreement(axes) {
+  const dirs = axisDirections(axes);
+  const up = Object.entries(dirs).filter(([, d]) => d === 'up').map(([k]) => k);
+  const down = Object.entries(dirs).filter(([, d]) => d === 'down').map(([k]) => k);
+  const dominant = up.length >= down.length ? 'up' : 'down';
+  const count = dominant === 'up' ? up.length : down.length;
+  const availableAxes = Object.values(dirs).filter((d) => d !== 'none').length;
+  // 6라운드: 3축 동방향이 원칙. 단 축이 2개만 살아 있을 때는 그 2개 일치로 판정하고
+  // '축 부족'은 경고로 따로 남긴다(없는 데이터로 3축을 만들지 않는다).
+  const required = Math.min(AXIS_RULES.agreementMinAxes, availableAxes);
+  const ok = availableAxes >= 2 && count >= required;
+  return { count, dominant, up, down, dirs, availableAxes, required, ok };
+}
+
+/**
+ * 실행단계 결정.
+ * @param {object} p
+ * @param {object} p.now            { regime, second, gapPoints, legacyTransition }
+ * @param {object} p.prior          State_Log 이전월 스냅샷 { stage, regime, second, asOf, persistence }
+ * @param {object} p.dataQuality    gates.dataQuality() 결과
+ * @param {object} p.agreement      agreement() 결과
+ * @param {object} p.stopList       evaluateStopList() 결과
+ * @param {object} [p.manualStage]  사용자가 넣은 예외 단계 { stage, reason, expiresAt }
+ * @param {object} [p.evacuation]   { active, reason, expiresAt, dailyFraction }
+ */
+function decideStage({ now, prior, dataQuality, agreement: agr, stopList, manualStage, evacuation, rules = AXIS_RULES }) {
+  const reasons = [];
+  const flags = [];
+  const priorStage = prior && prior.stage ? prior.stage : 'HOLD';
+  const priorRegime = prior && prior.regime ? prior.regime : null;
+
+  // 1) 전환 신호
+  const regimeChanged = priorRegime !== null && now.regime.key !== regimeKey(priorRegime);
+  const gapThin = now.gapPoints !== null && now.gapPoints < rules.minGapPoints;
+  const weakAgreement = !agr.ok;
+  const legacyWatch = now.legacyTransition === '전환 감시';
+  const transition = regimeChanged || gapThin;
+
+  if (regimeChanged) reasons.push(`국면이 지난달(${priorRegime})과 다릅니다 → 전환 의심`);
+  if (gapThin) reasons.push(`1·2위 적합도 격차 ${fmt(now.gapPoints)}점 < ${rules.minGapPoints}점 기준 → 우위 약함`);
+  if (legacyWatch) {
+    flags.push({ code: 'TRANSITION_WATCH', text: '2위/1위 적합도 비율이 65% 이상입니다(엑셀 기준 \'전환 감시\'). 다음 국면 후보를 함께 보세요.' });
+  }
+  if (weakAgreement) {
+    flags.push({
+      code: 'WEAK_AGREEMENT',
+      text: `같은 방향 축이 ${agr.count}개(가용 ${agr.availableAxes}개)로 3축 일치에 못 미칩니다. 확정이 아니라 조건부 WATCH로 봅니다.`,
+    });
+  }
+
+  // 2) 같은 전환 신호가 지난달에도 있었는지(2개월 지속)
+  //    엑셀 B9: 이전월 WATCH 이고 (주국면=이전 국면 또는 주국면=이전 2위국면) 이면 CONFIRM.
+  const sameAsPriorRegime = priorRegime !== null && now.regime.label === priorRegime;
+  const priorSecond = prior && prior.second ? prior.second : null;
+  const matchesPriorSecond = priorSecond !== null && now.regime.label === priorSecond;
+  const persistence = transition ? (priorStage === 'WATCH' && (sameAsPriorRegime || matchesPriorSecond) ? 2 : 1) : 0;
+  const persisted = persistence >= rules.persistenceMonths;
+
+  // 3) 단계 전이
+  let stage;
+  let basis;
+  if (dataQuality.locked) {
+    stage = 'WATCH';
+    basis = 'DATA_LOCK';
+    reasons.unshift('데이터 품질 LOW → 최종 실행단계 WATCH 잠금(엑셀 V3_Control B11 규칙)');
+  } else if (priorStage === 'CONFIRM' || priorStage === 'IMPLEMENT') {
+    if (!regimeChanged) {
+      stage = 'IMPLEMENT';
+      basis = 'UPTREND';
+      reasons.push(`이전 단계 ${priorStage} + 국면 유지 → IMPLEMENT(목표까지 실행)`);
+    } else {
+      stage = 'WATCH';
+      basis = 'REVERSAL';
+      reasons.push('국면이 바뀌어 이전 단계를 이어가지 않고 WATCH로 되돌립니다.');
+    }
+  } else if (transition) {
+    if (priorStage === 'WATCH' && persisted) {      stage = 'CONFIRM';
+      basis = 'PERSISTED';
+      reasons.push(`WATCH가 ${persistence}개월째 같은 신호 → CONFIRM(차이의 ${Math.round(EXEC_RULES.confirmRate * 100)}%만 실행)`);
+    } else {
+      stage = 'WATCH';
+      basis = 'NEW_SIGNAL';
+      reasons.push('전환 신호가 새로 생김 → WATCH(매매 보류·관찰)');
+    }
+  } else {
+    stage = 'HOLD';
+    basis = 'NO_SIGNAL';
+    reasons.push('뚜렷한 전환 신호가 없음 → HOLD(밴드를 넘는 차이는 조정 가능)');
+  }
+
+  // 4) 수동 단계(예외) — LOW 잠금은 뚫지 못한다.
+  let manualApplied = false;
+  if (manualStage && manualStage.stage) {
+    if (dataQuality.locked && manualStage.stage !== 'WATCH') {
+      flags.push({
+        code: 'MANUAL_BLOCKED',
+        text: `수동 단계 ${manualStage.stage}는 적용하지 않았습니다. 데이터 품질 LOW에서는 WATCH 잠금이 우선합니다.`,
+      });
+    } else {
+      stage = manualStage.stage;
+      manualApplied = true;
+      basis = 'MANUAL';
+      reasons.push(`사용자 예외 단계 ${manualStage.stage} 적용(${manualStage.reason || '사유 미기재'}, 만료 ${manualStage.expiresAt || '미설정'})`);
+      if (!manualStage.expiresAt) {
+        flags.push({ code: 'NO_EXPIRY', text: '예외 단계에 만료일이 없습니다. 대체통제 원칙상 만료일을 정하세요.' });
+      }
+    }
+  }
+
+  // 5) Stop List / 대피 모드
+  const buyLocked = Boolean(stopList?.buyLocked) || Boolean(evacuation?.active);
+  if (stopList?.buyLocked) {
+    flags.push({ code: 'STOPLIST_LOCK', text: stopList.headline });
+  }
+  if (evacuation?.active) {
+    flags.push({
+      code: 'EVACUATION',
+      text: `대피 플레이북 가동: 매도는 ${EVACUATION_RULES.allowedTargets.includes('cashPark') ? '현금성 대기' : ''} 방향으로만, 하루 ${Math.round((evacuation.dailyFraction ?? EVACUATION_RULES.maxDailyFraction) * 100)}% 한도. 사유·만료일 기록 필요.`,
+    });
+  }
+
+  return {
+    stage,
+    basis,
+    reasons,
+    flags,
+    transition,
+    regimeChanged,
+    persistence,
+    buyLocked,
+    sellAllowed: true,
+    manualApplied,
+    priorStage,
+    lockedByDataQuality: dataQuality.locked,
+  };
+}
+
+function regimeKey(label) {
+  const map = { '겨울(침체)': 'winter', '봄(회복)': 'spring', '여름(확장)': 'summer', '가을(둔화)': 'autumn' };
+  return map[label] || label;
+}
+
+const fmt = (x) => (typeof x === 'number' ? x.toFixed(1) : String(x));
+
+/**
+ * 단계별 실행목표.
+ *  HOLD / IMPLEMENT : Gate 목표까지
+ *  CONFIRM          : 현재 + 40% × (Gate 목표 − 현재)
+ *  WATCH            : 현재비중으로 잠금 (매수·매도 모두 보류)
+ *  buyLocked        : 증가만 막고 축소는 허용
+ *  evacuation       : 현금성 대기 방향 매도만 허용
+ */
+function executionTargets({ stage, rows, buyLocked, evacuation, cashParkKey }) {
+  const out = rows.map((r) => {
+    const target = r.finalPct;
+    let exec = target;
+    let mode = 'full';
+    if (stage === 'WATCH') {
+      exec = r.currentPct;
+      mode = 'frozen';
+    } else if (stage === 'CONFIRM') {
+      exec = r.currentPct + EXEC_RULES.confirmRate * (target - r.currentPct);
+      mode = 'confirm40';
+    }
+    if (buyLocked && exec > r.currentPct) {
+      exec = r.currentPct;
+      mode = 'buy_locked';
+    }
+    if (evacuation?.active) {
+      // 대피: 현금성 대기만 늘리고 나머지는 줄이기만 허용
+      const isPark = r.etf === cashParkKey;
+      if (!isPark && exec > r.currentPct) {
+        exec = r.currentPct;
+        mode = 'evacuation';
+      }
+    }
+    return { ...r, execPct: exec, mode };
+  });
+  return out;
+}
+
+return { regimeFromAxes, agreement, decideStage, executionTargets };
+})();
+
+/* ---- portfolio.js ---- */
+const portfolio = (() => {
+  const { REGIMES, REGIME_KEYS, EXEC_RULES, CASH_PARK_NOTE } = model;
+/**
+ * macro-cycle-pwa / engine/portfolio.js
+ *
+ * 배분·한도·리밸런싱 계산. 엑셀 Allocation_Model / V3_Control / 운용계산 시트를 옮기고
+ * 6라운드 코드 가드를 넣었다.
+ *  - 합계 100% 검증 (반올림·잔차 처리 포함)
+ *  - SGOV/KOFR(현금성 대기)는 비CORE 단일 15% 상한의 예외 + 환위험 표기
+ *  - 결측·차단 비중은 다른 ETF로 재분배하지 않는다
+ *  - 정수주 반올림 후 현금이 음수가 되면 매수를 줄여 보고한다
+ */
+
+
+const round = (x, d = 4) => Math.round(x * 10 ** d) / 10 ** d;
+
+/** 국면 비중 × 국면별 기본배분 = 전략목표 (엑셀 SUMPRODUCT). */
+function blendAllocation(account, regimeShares) {
+  const out = {};
+  for (const etf of account.etfs) {
+    out[etf.key] = REGIMES.reduce((s, r) => s + (regimeShares[r.key] || 0) * (etf.alloc[r.key] || 0), 0);
+  }
+  return out;
+}
+
+/** 가중치 합이 100이 되도록 보정(잔차는 가장 큰 항목에 붙인다). */
+function normalizeTo100(weights, tolerance = EXEC_RULES.totalTolerance) {
+  const keys = Object.keys(weights);
+  const total = keys.reduce((s, k) => s + weights[k], 0);
+  if (Math.abs(total) < 1e-12) return { weights: { ...weights }, total: 0, ok: false, adjusted: 0 };
+  const scaled = {};
+  for (const k of keys) scaled[k] = (weights[k] / total) * 100;
+  const residual = 100 - keys.reduce((s, k) => s + scaled[k], 0);
+  const biggest = Object.entries(weights).sort((a, b) => b[1] - a[1])[0];
+  if (biggest) scaled[biggest[0]] += residual;
+  const finalTotal = keys.reduce((s, k) => s + scaled[k], 0);
+  return { weights: scaled, total: finalTotal, ok: Math.abs(finalTotal - 100) <= tolerance, adjusted: residual };
+}
+
+/** 현재 비중(%) — 보유 평가액 기준. 계좌가 비어 있으면 전부 0. */
+function currentWeights(account, holdings) {
+  const values = {};
+  let equity = 0;
+  for (const etf of account.etfs) {
+    const h = holdings?.[etf.key] || {};
+    const qty = Number(h.qty) || 0;
+    const price = Number(h.price) || 0;
+    const v = qty * price;
+    values[etf.key] = v;
+    equity += v;
+  }
+  const cash = Number(holdings?.cash) || 0;
+  const addCash = Number(holdings?.addCash) || 0;
+  const total = equity + cash + addCash;
+  const pct = {};
+  for (const etf of account.etfs) pct[etf.key] = total > 0 ? (values[etf.key] / total) * 100 : 0;
+  return { pct, values, equity, cash, addCash, total };
+}
+
+/**
+ * Risk Gate. 엑셀 V3_Control B36:B41 + 6라운드 예외.
+ */
+function riskGates({ account, rows, cashParkKey }) {
+  const limits = {
+    coreFloorPct: account.limits.coreFloor ?? EXEC_RULES.coreFloorPct,
+    cycleCapPct:
+      account.limits.cycleCap ?? EXEC_RULES.cycleCapPct[account.id] ?? EXEC_RULES.cycleCapPct['us-direct'],
+    singleNonCoreCapPct: account.limits.singleNonCoreCap ?? EXEC_RULES.singleNonCoreCapPct,
+    bandPp: account.limits.bandPp ?? EXEC_RULES.bandPp,
+  };
+  const total = rows.reduce((s, r) => s + r.execPct, 0);
+  const currentTotal = rows.reduce((s, r) => s + (r.currentPct || 0), 0);
+  // 계좌에 현금이 있으면 ETF 비중 합은 100%보다 작다. '합계 100%' 검증은
+  //  ETF 실행목표 + 남는 현금 = 100% 로 본다(현금이 음수가 되면 그때가 위반).
+  const cashPct = Math.max(0, 100 - currentTotal);
+  const cashAfterPct = cashPct - (total - currentTotal);
+  const core = rows.filter((r) => r.role === 'CORE').reduce((s, r) => s + r.execPct, 0);
+  const cycle = rows.filter((r) => r.role === 'CYCLE').reduce((s, r) => s + r.execPct, 0);
+  const nonCore = rows.filter((r) => r.role !== 'CORE');
+  const park = rows.find((r) => r.etf === cashParkKey);
+  const capped = nonCore.filter((r) => r.etf !== cashParkKey);
+  const maxSingle = capped.reduce((m, r) => Math.max(m, r.execPct), 0);
+  const parkPct = park ? park.execPct : 0;
+
+  // 실행할 것이 하나도 없는 계좌(빈 계좌·전면 보류)는 CORE 하한을 위반으로 보지 않는다.
+  const idle = Math.abs(total) <= 1e-9;
+  const checks = [
+    {
+      id: 'coreFloor',
+      label: 'CORE 실행비중',
+      value: core,
+      limit: limits.coreFloorPct,
+      op: '>=',
+      pass: idle ? true : core >= limits.coreFloorPct - 1e-9,
+      unit: '%',
+      note: idle
+        ? '계좌가 비어 있거나 실행이 전면 보류되어 CORE 하한은 판정하지 않습니다.'
+        : cashPct > 1
+          ? `아직 투입하지 않은 현금 ${round(cashPct, 1)}%가 있어 CORE 비중을 총자산 대비로 계산했습니다.`
+          : null,
+    },
+    {
+      id: 'cycleCap',
+      label: 'CYCLE 실행비중',
+      value: cycle,
+      limit: limits.cycleCapPct,
+      op: '<=',
+      pass: cycle <= limits.cycleCapPct + 1e-9,
+      unit: '%',
+    },
+    {
+      id: 'singleNonCore',
+      label: '최대 비CORE 단일 ETF',
+      value: maxSingle,
+      limit: limits.singleNonCoreCapPct,
+      op: '<=',
+      pass: maxSingle <= limits.singleNonCoreCapPct + 1e-9,
+      unit: '%',
+      note:
+        park && parkPct > limits.singleNonCoreCapPct
+          ? `현금성 대기 ${park.etf} ${round(parkPct, 2)}%는 6라운드 합의로 단일 상한 예외. ${CASH_PARK_NOTE[park.etf] || ''}`
+          : null,
+    },
+    {
+      id: 'total',
+      label: '실행목표 + 현금 = 100%',
+      value: total + Math.max(0, cashAfterPct),
+      limit: 100,
+      op: '=',
+      pass: total <= 100 + 1e-6 && cashAfterPct >= -1e-6,
+      unit: '%',
+      note: cashPct > 1e-6 ? `투자 전 현금 ${round(cashPct, 2)}% 중 실행 후 ${round(Math.max(0, cashAfterPct), 2)}%가 남습니다.` : null,
+    },
+  ];
+
+  const turnover = rows
+    .filter((r) => r.execPct - r.currentPct > 0)
+    .reduce((s, r) => s + (r.execPct - r.currentPct), 0);
+
+  return {
+    limits,
+    checks,
+    coreExec: core,
+    cycleExec: cycle,
+    maxSingleNonCore: maxSingle,
+    parkPct,
+    parkKey: cashParkKey,
+    turnover,
+    cashPct,
+    cashAfterPct,
+    pass: checks.every((c) => c.pass),
+    failures: checks.filter((c) => !c.pass).map((c) => c.label),
+  };
+}
+
+/** 밴드 판정(1pp): 차이가 밴드 안이면 유지. */
+function bandAction(execPct, currentPct, bandPp) {
+  const diff = execPct - currentPct;
+  if (Math.abs(diff) < bandPp) return { action: '유지', diffPp: diff };
+  return { action: diff > 0 ? `증가 +${diff.toFixed(1)}pp` : `감소 ${Math.abs(diff).toFixed(1)}pp`, diffPp: diff };
+}
+
+/**
+ * 보유수량 → 권장 매매수량. 엑셀 운용계산 P/Q열.
+ *  |차이금액| < 현재가 → 0주, 아니면 정수주 내림.
+ */
+function planOrders({ account, rows, holdings, cashParkKey }) {
+  const state = currentWeights(account, holdings);
+  const prices = {};
+  const qtys = {};
+  const costs = {};
+  for (const etf of account.etfs) {
+    const h = holdings?.[etf.key] || {};
+    prices[etf.key] = Number(h.price) || 0;
+    qtys[etf.key] = Number(h.qty) || 0;
+    costs[etf.key] = Number(h.avgCost) || 0;
+  }
+  const total = state.total;
+  const orders = rows.map((r) => {
+    const price = prices[r.etf];
+    const held = state.values[r.etf] || 0;
+    const targetAmount = (total * r.execPct) / 100;
+    const diffAmount = targetAmount - held;
+    let qty = 0;
+    if (price > 0 && total > 0 && Math.abs(diffAmount) >= price) {
+      qty = Math.sign(diffAmount) * Math.floor(Math.abs(diffAmount) / price);
+    }
+    return {
+      etf: r.etf,
+      name: r.name,
+      role: r.role,
+      price,
+      heldQty: qtys[r.etf],
+      avgCost: costs[r.etf],
+      costValue: qtys[r.etf] * costs[r.etf],
+      pnl: held - qtys[r.etf] * costs[r.etf],
+      heldValue: held,
+      currentPct: r.currentPct,
+      execPct: r.execPct,
+      targetAmount,
+      diffAmount,
+      qty,
+      side: qty > 0 ? '매수' : qty < 0 ? '매도' : '유지',
+      estimated: qty * price,
+    };
+  });
+
+  const buyCost = orders.filter((o) => o.qty > 0).reduce((s, o) => s + o.qty * o.price, 0);
+  const sellProceeds = orders.filter((o) => o.qty < 0).reduce((s, o) => s - o.qty * o.price, 0);
+  const postCash = state.cash + state.addCash - buyCost + sellProceeds;
+
+  // 현금이 모자라면 매수 주문을 큰 순서로 줄여 현금을 지킨다(엑셀 안내문의 '매매 후 현금 음수' 경고를 코드로).
+  let adjusted = false;
+  if (postCash < 0) {
+    adjusted = true;
+    let shortfall = -postCash;
+    for (const o of orders.filter((x) => x.qty > 0).sort((a, b) => b.estimated - a.estimated)) {
+      const canCut = Math.min(o.qty, Math.ceil(shortfall / o.price));
+      o.qty -= canCut;
+      shortfall -= canCut * o.price;
+      o.side = o.qty > 0 ? '매수' : '유지';
+      o.estimated = o.qty * o.price;
+      if (shortfall <= 0) break;
+    }
+  }
+  const finalBuy = orders.filter((o) => o.qty > 0).reduce((s, o) => s + o.estimated, 0);
+  const finalSell = orders.filter((o) => o.qty < 0).reduce((s, o) => s - o.estimated, 0);
+
+  const totalCost = orders.reduce((s2, o) => s2 + (o.costValue || 0), 0);
+  const totalValue = orders.reduce((s2, o) => s2 + (o.heldValue || 0), 0);
+  return {
+    orders,
+    pnl: {
+      totalCost,
+      totalValue,
+      amount: totalValue - totalCost,
+      pct: totalCost > 0 ? (totalValue / totalCost - 1) * 100 : null,
+    },
+    total,
+    cashBefore: state.cash,
+    addCash: state.addCash,
+    buyCost: finalBuy,
+    sellProceeds: finalSell,
+    cashAfter: state.cash + state.addCash - finalBuy + finalSell,
+    cashAdjusted: adjusted,
+    postWeights: Object.fromEntries(
+      orders.map((o) => {
+        const post = o.heldValue + o.qty * o.price;
+        return [o.etf, total > 0 ? (post / total) * 100 : 0];
+      }),
+    ),
+  };
+}
+
+/** 환노출 비중(미국 ISA 상단 B13 로직). 직투는 전액 USD, 한국 ISA 는 국내자산. */
+function fxExposure(account, weightsPct) {
+  if (account.id === 'kospi-isa') {
+    return { exposurePct: 0, label: '국내자산(원화)', detail: '환율 노출 없음' };
+  }
+  if (account.id === 'us-direct') {
+    return {
+      exposurePct: 100,
+      label: 'USD 100%',
+      detail: '전액 달러 자산입니다. SGOV 대기자금도 원화 환위험이 그대로 남습니다.',
+    };
+  }
+  const unhedged = account.etfs.filter((e) => (e.fx || '').includes('환노출'));
+  const total = unhedged.reduce((s, e) => s + (weightsPct[e.key] || 0), 0);
+  return {
+    exposurePct: total,
+    label: `환노출 ${total.toFixed(1)}%`,
+    detail: unhedged.map((e) => `${e.key}(${e.underlying || e.name})`).join(', '),
+  };
+}
+
+/** 6라운드 '합계 100%·최소단위 반올림 검증'. */
+function verifyTotal(rows) {
+  const total = rows.reduce((s, r) => s + r.execPct, 0);
+  return { total, ok: Math.abs(total - 100) <= 1e-6, diff: 100 - total };
+}
+
+/* ------------------------------------------------------------------ *
+ * 다음 적립금 배분 계산기 (매도 없이) — 9라운드 1순위 기능
+ * ------------------------------------------------------------------ */
+
+/**
+ * 월 추가 적립금을 '매도 없이' 목표 비중에 가장 가깝게 배분한다.
+ *
+ * rows: [{ etf, name, role, price, currentValue, targetPct }]
+ *  - lotSize > 0 이면 그 단위(주)로만 산다. 0 이면 소수점 매수.
+ *  - 목표에 못 미치는 종목의 부족액(deficit) 비율대로 나누고,
+ *    남은 돈은 가장 부족한 종목을 한 단위씩 채우는 데 쓴다.
+ */
+function planContribution({ rows, amount, lotSize = 0 }) {
+  const budget = Math.max(0, Number(amount) || 0);
+  const totalBefore = rows.reduce((s, r) => s + (Number(r.currentValue) || 0), 0);
+  const totalAfter = totalBefore + budget;
+  const preDeviation = rows.reduce((s, r) => {
+    const cur = totalBefore > 0 ? ((Number(r.currentValue) || 0) / totalBefore) * 100 : 0;
+    return s + Math.abs((Number(r.targetPct) || 0) - cur);
+  }, 0);
+
+  const deficits = rows.map((r) => {
+    const desired = (totalAfter * (Number(r.targetPct) || 0)) / 100;
+    const value = Number(r.currentValue) || 0;
+    return { key: r.etf, deficit: Math.max(0, desired - value) };
+  });
+  const deficitSum = deficits.reduce((s, d) => s + d.deficit, 0);
+  const deficitByKey = Object.fromEntries(deficits.map((d) => [d.key, d.deficit]));
+
+  const buyQty = {};
+  const buyValue = {};
+  let spent = 0;
+  const unitOf = (price) => {
+    if (!(price > 0)) return Infinity;
+    return lotSize > 0 ? lotSize : 1e-4; // 소수점 매수는 0.0001주 단위
+  };
+
+  if (budget > 0 && deficitSum > 1e-9) {
+    const scale = Math.min(1, budget / deficitSum);
+    for (const r of rows) {
+      const price = Number(r.price) || 0;
+      const want = (deficitByKey[r.etf] || 0) * scale;
+      if (!(price > 0) || want <= 0) continue;
+      const unit = unitOf(price);
+      const qty = Math.floor(want / price / unit) * unit;
+      const q = round(qty, 4);
+      if (q > 0) {
+        buyQty[r.etf] = (buyQty[r.etf] || 0) + q;
+        buyValue[r.etf] = (buyValue[r.etf] || 0) + q * price;
+        spent += q * price;
+      }
+    }
+    // 남은 돈으로 가장 부족한 종목을 한 단위씩 더 산다(최대 200회).
+    let leftover = budget - spent;
+    for (let n = 0; n < 200; n += 1) {
+      const post = rows.map((r) => {
+        const value = (Number(r.currentValue) || 0) + (buyQty[r.etf] || 0) * (Number(r.price) || 0);
+        return { r, gap: (Number(r.targetPct) || 0) - (value / totalAfter) * 100 };
+      });
+      post.sort((a, b) => b.gap - a.gap);
+      let bought = false;
+      for (const { r, gap } of post) {
+        if (gap <= 0.01) continue;
+        const price = Number(r.price) || 0;
+        if (!(price > 0)) continue;
+        const unit = unitOf(price);
+        const cost = price * unit;
+        if (cost <= leftover + 1e-9) {
+          buyQty[r.etf] = round((buyQty[r.etf] || 0) + unit, 4);
+          buyValue[r.etf] = (buyValue[r.etf] || 0) + cost;
+          leftover -= cost;
+          spent += cost;
+          bought = true;
+          break;
+        }
+      }
+      if (!bought) break;
+    }
+  }
+
+  const buys = rows
+    .map((r) => {
+      const qty = round(buyQty[r.etf] || 0, 4);
+      return {
+        etf: r.etf,
+        name: r.name,
+        role: r.role,
+        price: Number(r.price) || 0,
+        qty,
+        amount: round((buyValue[r.etf] || 0), 2),
+        targetPct: Number(r.targetPct) || 0,
+      };
+    })
+    .filter((b) => b.qty > 0)
+    .sort((a, b) => b.amount - a.amount);
+
+  const postValues = rows.map((r) => (Number(r.currentValue) || 0) + (buyValue[r.etf] || 0));
+  const postTotal = postValues.reduce((s, v) => s + v, 0);
+  const postDeviation = rows.reduce((s, r, i) => {
+    const postPct = postTotal > 0 ? (postValues[i] / postTotal) * 100 : 0;
+    return s + Math.abs((Number(r.targetPct) || 0) - postPct);
+  }, 0);
+
+  return {
+    amount: budget,
+    totalBefore: round(totalBefore, 2),
+    totalAfter: round(totalAfter, 2),
+    buys,
+    invested: round(spent, 2),
+    remainingCash: round(budget - spent, 2),
+    postTotal: round(postTotal, 2),
+    preDeviation: round(preDeviation, 2),
+    postDeviation: round(postDeviation, 2),
+    improvement: round(preDeviation - postDeviation, 2),
+  };
+}
+
+/** 국면 4개 비중의 평균 = '타이밍 없이 같은 자산구성을 고정한' 혼합 벤치마크. */
+function staticMix(allocBySeason) {
+  const keys = Object.keys(allocBySeason[REGIME_KEYS[0]] || {});
+  const mix = {};
+  for (const k of keys) mix[k] = REGIME_KEYS.reduce((s, season) => s + (allocBySeason[season]?.[k] || 0), 0) / REGIME_KEYS.length;
+  const total = Object.values(mix).reduce((s, v) => s + v, 0);
+  for (const k of keys) mix[k] = total > 0 ? (mix[k] / total) * 100 : 0;
+  return mix;
+}
+
+return { blendAllocation, normalizeTo100, currentWeights, riskGates, bandAction, planOrders, fxExposure, verifyTotal, planContribution, staticMix };
+})();
+
+/* ---- backtest.js ---- */
+const backtest = (() => {
+  const { planContribution, staticMix } = portfolio;
+/**
+ * macro-cycle-pwa / engine/backtest.js
+ *
+ * 실제 과거 데이터로 '지금 규칙'을 돌려보는 적립식 백테스트 엔진.
+ *  - 입력: 일별 수정종가(배당 재투자) 배열 + 월별 국면 신호 + 계좌별 국면 배분
+ *  - 출력: 납입액·평가금액·손익, IRR(내 적립 수익률), TWR(전략 자체 수익률),
+ *          일별 단위가치 기준 MDD·회복 기간, 국면별 성과, 시작연도별 결과 범위
+ *
+ * 설계 원칙 (8라운드 합의)
+ *  - look-ahead 차단: 국면 신호는 '직전 월까지 발표된' 거시지표로만 정한다(1개월 시차).
+ *  - 체결: 월말 종가에 판정하고 다음 거래일 종가에 체결한다.
+ *  - 비용·세금을 뺀다: 거래비용(bp), 미국 직투 매도 실현차익 세율, ISA 연 납입한도.
+ *  - 배당은 수정종가에 이미 재투자되어 있다고 본다.
+ *
+ * 이 파일은 전부 순수 함수다(전역 상태·네트워크·Date.now 없음).
+ */
+
+
+
+const round = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
+
+const SEASONS = ['winter', 'spring', 'summer', 'autumn'];
+const SEASON_LABELS = { winter: '겨울(침체)', spring: '봄(회복)', summer: '여름(확장)', autumn: '가을(둔화)' };
+
+/* ------------------------------------------------------------------ *
+ * 1. 거시 → 국면 (축약 규칙, 1개월 시차)
+ * ------------------------------------------------------------------ */
+
+/**
+ * 실측 거시지표로 국면을 정하는 축약 규칙.
+ *
+ * 앱의 본 엔진은 10개 지표를 4축 연속점수로 합성한다. 백테스트는 그 10개 지표의
+ * 과거 전체 시계열을 무료로 구할 수 없어, 같은 2×2(성장 수준 높음/낮음 × 개선/악화)
+ * 발상만 실제 FRED 시계열로 재현한다. 규칙은 아래처럼 고정되어 있고 data/backtest.json
+ * 의 meta.rules.regime 에 같은 문장이 기록된다.
+ *
+ *  growthYoY      : 산업생산(INDPRO) 전년동월비 %
+ *  growthMomentum : 산업생산 3개월 변화 연율 %
+ *  unemploymentChange : 실업률 3개월 변화(%p)
+ *  oasLevel / oasChange : 미국 하이일드 스프레드(%)와 3개월 변화(%p)
+ */
+function regimeFromMacro({ growthYoY, growthMomentum, unemploymentChange, oasLevel, oasChange }) {
+  const levelHigh = Number.isFinite(growthYoY) ? growthYoY >= 1.0 : false;
+  const improving = Number.isFinite(growthMomentum) ? growthMomentum > 0 : false;
+  const laborWeak = Number.isFinite(unemploymentChange) ? unemploymentChange >= 0.3 : false;
+  const creditStress =
+    (Number.isFinite(oasLevel) && oasLevel >= 7.0) || (Number.isFinite(oasLevel) && oasLevel >= 5.5 && Number.isFinite(oasChange) && oasChange >= 0.75);
+
+  let season;
+  let why;
+  if (creditStress) {
+    season = 'winter';
+    why = `신용 스트레스(하이일드 ${round(oasLevel, 1)}%, 3개월 ${oasChange >= 0 ? '+' : ''}${round(oasChange, 2)}%p)`;
+  } else if (levelHigh) {
+    if (improving && !laborWeak) {
+      season = 'summer';
+      why = '성장 수준 높음 + 개선';
+    } else {
+      season = 'autumn';
+      why = laborWeak ? '성장 수준 높지만 고용 악화' : '성장 수준 높음 + 둔화';
+    }
+  } else {
+    season = improving && !laborWeak ? 'spring' : 'winter';
+    why = season === 'spring' ? '성장 수준 낮음 + 개선' : '성장 수준 낮음 + 악화';
+  }
+  return { season, levelHigh, improving, laborWeak, creditStress, why };
+}
+
+/* ------------------------------------------------------------------ *
+ * 3. 시뮬레이션
+ * ------------------------------------------------------------------ */
+
+const monthOf = (iso) => String(iso).slice(0, 7);
+const yearOf = (iso) => Number(String(iso).slice(0, 4));
+
+function addMonths(monthKey, n) {
+  const [y, m] = monthKey.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+function daysBetween(a, b) {
+  return (new Date(`${b}T00:00:00Z`) - new Date(`${a}T00:00:00Z`)) / 86400000;
+}
+
+/**
+ * 적립식/일시불 시뮬레이션.
+ *
+ * dates   : 오름차순 ISO 날짜
+ * prices  : { KEY: [가격...] } (dates 와 같은 길이, 수정종가)
+ * account : { keys, targetsBySeason, costBps, taxRate, lotSize, annualCap }
+ * seasons : { 'YYYY-MM': 'winter' ... } — 그 달에 적용할 국면(직전 월까지의 지표로 결정)
+ * config  : { mode:'dca'|'lump', amount, start, end, bandPp, pause, fixedTargets }
+ */
+function simulate({ dates, prices, account, seasons, config }) {
+  const {
+    mode = 'dca',
+    amount = 0,
+    start = dates[0],
+    end = dates[dates.length - 1],
+    bandPp = 1,
+    pause = null,
+    fixedTargets = null,
+    collectStart = true,
+  } = config;
+  const costRate = (account.costBps ?? 0) / 10000;
+  const taxRate = account.taxRate ?? 0;
+  const lotSize = account.lotSize > 0 ? account.lotSize : 0;
+  const annualCap = account.annualCap ?? null;
+  const keys = account.keys;
+
+  let i0 = dates.findIndex((d) => d >= start);
+  if (i0 < 0) i0 = dates.length - 1;
+  let i1 = dates.length - 1;
+  while (i1 > i0 && dates[i1] > end) i1 -= 1;
+
+  const shares = Object.fromEntries(keys.map((k) => [k, 0]));
+  const avgCost = Object.fromEntries(keys.map((k) => [k, 0]));
+  let cash = 0;
+  let contributed = 0;
+  let units = 0;
+  let unitValue = 1;
+  let peakUnit = 1;
+  let pausedUntilMonth = null;
+  let pauseArmed = true;
+  const pausePeriods = [];
+  let pendingTarget = null;
+  let trades = 0;
+  let turnover = 0;
+  let realizedTax = 0;
+
+  const values = Object.fromEntries(keys.map((k) => [k, 0]));
+  const contributedByYear = {};
+  const monthly = [];
+  const dailyUnit = [];
+  const dailyValue = [];
+  const dailyContributed = [];
+
+  const priceAt = (k, i) => Number(prices[k]?.[i]) || 0;
+
+  const portfolioValue = (i) => {
+    let v = cash;
+    for (const k of keys) v += shares[k] * priceAt(k, i);
+    return v;
+  };
+
+  const targetsForMonth = (mk) => {
+    if (fixedTargets) return fixedTargets;
+    const season = seasons[mk];
+    return account.targetsBySeason?.[season] || account.targetsBySeason?.summer || {};
+  };
+
+  /** 목표 비중으로 리밸런싱(밴드 넘는 것만, 매도 먼저). 체결가는 그날 종가. */
+  const rebalance = (i, targets) => {
+    const totalValue = portfolioValue(i);
+    if (totalValue <= 0) return;
+    const targetValue = {};
+    for (const k of keys) targetValue[k] = (totalValue * (targets[k] || 0)) / 100;
+    // 매도
+    const sells = [];
+    const buys = [];
+    for (const k of keys) {
+      const cur = shares[k] * priceAt(k, i);
+      const diff = targetValue[k] - cur;
+      if (Math.abs(diff) < (bandPp / 100) * totalValue) continue;
+      if (diff < 0) sells.push({ k, diff });
+      else buys.push({ k, diff });
+    }
+    for (const s of sells) {
+      const price = priceAt(s.k, i);
+      if (!(price > 0)) continue;
+      const unit = lotSize > 0 ? lotSize : 1e-4;
+      let qty = lotSize > 0 ? Math.floor(Math.abs(s.diff) / price / unit) * unit : Math.abs(s.diff) / price;
+      qty = Math.min(shares[s.k], round(qty, 4));
+      if (qty <= 1e-9) continue;
+      const proceeds = qty * price;
+      const gain = proceeds - qty * avgCost[s.k];
+      const tax = gain > 0 ? gain * taxRate : 0;
+      shares[s.k] = round(shares[s.k] - qty, 4);
+      cash += proceeds - proceeds * costRate - tax;
+      realizedTax += tax;
+      turnover += proceeds;
+      trades += 1;
+    }
+    // 매수 (현금 한도)
+    for (const b of buys) {
+      const price = priceAt(b.k, i);
+      if (!(price > 0)) continue;
+      const unit = lotSize > 0 ? lotSize : 1e-4;
+      const affordableCash = cash / (1 + costRate);
+      const want = Math.min(b.diff, affordableCash);
+      if (want <= 0) continue;
+      let qty = lotSize > 0 ? Math.floor(want / price / unit) * unit : want / price;
+      qty = round(qty, 4);
+      if (qty <= 1e-9) continue;
+      const cost = qty * price;
+      const fee = cost * costRate;
+      if (cost + fee > cash + 1e-9) continue;
+      const prevCost = shares[b.k] * avgCost[b.k];
+      shares[b.k] = round(shares[b.k] + qty, 4);
+      avgCost[b.k] = (prevCost + cost) / shares[b.k];
+      cash -= cost + fee;
+      turnover += cost;
+      trades += 1;
+    }
+    // 남은 현금으로 아직 목표에 못 미친 종목을 한 단위씩(밴드 무시, 현금 소진까지)
+    for (let n = 0; n < 50; n += 1) {
+      let bestK = null;
+      let bestGap = 0;
+      const tv = portfolioValue(i);
+      for (const k of keys) {
+        const gap = (tv * (targets[k] || 0)) / 100 - shares[k] * priceAt(k, i);
+        if (gap > bestGap) {
+          bestGap = gap;
+          bestK = k;
+        }
+      }
+      if (!bestK) break;
+      const price = priceAt(bestK, i);
+      const unit = lotSize > 0 ? lotSize : 1e-4;
+      const cost = price * unit;
+      if (!(price > 0) || cost <= 0 || cost * (1 + costRate) > cash) break;
+      const prevCost = shares[bestK] * avgCost[bestK];
+      shares[bestK] = round(shares[bestK] + unit, 4);
+      avgCost[bestK] = (prevCost + cost) / shares[bestK];
+      cash -= cost * (1 + costRate);
+      turnover += cost;
+      trades += 1;
+    }
+  };
+
+  /** 추가 납입금을 매도 없이 배분(부족액 비율 → 한 단위씩). */
+  const deployCash = (i, targets) => {
+    if (cash <= 0) return;
+    const rows = keys.map((k) => ({
+      etf: k,
+      price: priceAt(k, i),
+      currentValue: shares[k] * priceAt(k, i),
+      targetPct: targets[k] || 0,
+    }));
+    const plan = planContribution({ rows, amount: cash / (1 + costRate), lotSize });
+    for (const b of plan.buys) {
+      const cost = b.qty * b.price;
+      const fee = cost * costRate;
+      if (cost + fee > cash + 1e-9) continue;
+      const prevCost = shares[b.etf] * avgCost[b.etf];
+      shares[b.etf] = round(shares[b.etf] + b.qty, 4);
+      avgCost[b.etf] = (prevCost + cost) / shares[b.etf];
+      cash -= cost + fee;
+      turnover += cost;
+      trades += 1;
+    }
+  };
+
+  /** 납입분만큼 단위를 발행한다(단위가치 = 평가금액/단위 → 납입이 수익률을 흔들지 않는다). */
+  const contributeUnits = (add) => {
+    if (!(add > 0)) return;
+    if (!(unitValue > 0)) unitValue = 1;
+    units += add / unitValue;
+  };
+
+  const checkPause = (mk, i) => {
+    if (!pause || !pause.enabled) return;
+    if (pausedUntilMonth && mk >= pausedUntilMonth) pausedUntilMonth = null;
+    if (pausedUntilMonth) return;
+    // 같은 하락 구간에서 1년을 쉬고 나면, 새 고점을 다시 만들기 전에는 또 멈추지 않는다(시나리오는 '1년 중단').
+    if (!pauseArmed) {
+      if (unitValue >= peakUnit - 1e-12) pauseArmed = true;
+      return;
+    }
+    const dd = peakUnit > 0 ? unitValue / peakUnit - 1 : 0;
+    if (dd <= -(pause.triggerDrawdownPct ?? 15) / 100) {
+      pausedUntilMonth = addMonths(mk, 1 + (pause.durationMonths ?? 12));
+      pauseArmed = false;
+      pausePeriods.push({ from: addMonths(mk, 1), to: pausedUntilMonth, drawdownPct: round(dd * 100, 1) });
+    }
+  };
+
+  for (let i = i0; i <= i1; i += 1) {
+    const date = dates[i];
+    const mk = monthOf(date);
+    const prevMk = i > i0 ? monthOf(dates[i - 1]) : null;
+    const nextMk = i < i1 ? monthOf(dates[i + 1]) : null;
+    const firstOfMonth = prevMk !== mk;
+    const lastOfMonth = nextMk !== mk;
+
+    // 1) 전월 판정을 오늘 종가에 체결
+    if (pendingTarget) {
+      rebalance(i, pendingTarget);
+      pendingTarget = null;
+    }
+
+    // 2) 납입(월초) — 일시불은 첫날 한 번
+    const paused = pausedUntilMonth && mk < pausedUntilMonth;
+    if (i === i0 && mode === 'lump') {
+      contributed += amount;
+      cash += amount;
+      contributedByYear[yearOf(date)] = (contributedByYear[yearOf(date)] || 0) + amount;
+      contributeUnits(amount);
+      deployCash(i, targetsForMonth(mk));
+    } else if (mode === 'dca' && firstOfMonth && !paused) {
+      let add = amount;
+      if (annualCap) {
+        const y = yearOf(date);
+        const used = contributedByYear[y] || 0;
+        add = Math.max(0, Math.min(amount, annualCap - used));
+      }
+      if (add > 0) {
+        contributed += add;
+        cash += add;
+        contributedByYear[yearOf(date)] = (contributedByYear[yearOf(date)] || 0) + add;
+        contributeUnits(add);
+        deployCash(i, targetsForMonth(mk));
+      }
+    }
+
+    // 3) 평가금액 → 단위가치
+    const value = portfolioValue(i);
+    if (units <= 0) {
+      units = 1;
+      unitValue = 1;
+    } else {
+      unitValue = value / units;
+    }
+    peakUnit = Math.max(peakUnit, unitValue);
+
+    dailyValue.push(round(value, 2));
+    dailyContributed.push(round(contributed, 2));
+    dailyUnit.push(round(unitValue, 6));
+
+    // 4) 월말: 이번 달 국면(직전 월까지의 지표로 결정됨)에 맞춰 다음 거래일 종가에 리밸런싱을 예약하고,
+    //    납입중단 시나리오를 판정한다. 다음 달 국면은 아직 발표되지 않은 지표가 필요하므로 여기서 쓰지 않는다.
+    if (lastOfMonth) {
+      pendingTarget = targetsForMonth(mk);
+      monthly.push({
+        date,
+        month: mk,
+        contributed: round(contributed, 2),
+        value: round(value, 2),
+        cash: round(cash, 2),
+        unitValue: round(unitValue, 6),
+        season: seasons[mk] || null,
+      });
+      checkPause(mk, i);
+    }
+  }
+
+  const lastValue = dailyValue.length ? dailyValue[dailyValue.length - 1] : 0;
+  const finalUnit = dailyUnit.length ? dailyUnit[dailyUnit.length - 1] : 1;
+  const years = Math.max(daysBetween(dates[i0], dates[i1]) / 365.25, 1 / 365.25);
+
+  /* MDD 산식 (3단계 7개안 ⑦ 검수 결과)
+   *   MDD 는 평가금액(dailyValue) 이 아니라 **납입을 뺀 일별 기준가(dailyUnit = 단위가치/NAV)** 로 잰다.
+   *   납입이 매달 들어오면 평가금액은 계속 커져서, 고점 대비 하락이 실제보다 얕게(과소) 계산된다.
+   *   기준가는 납입액만큼 단위를 발행해 납입 시점 효과를 지운 값이라, 시장 하락만 남는다.
+   *   이 계약은 tests/backtest.test.js 의 'MDD 는 납입 유입을 제외한 일별 기준가로 계산한다' 가 고정한다.
+   */
+  const mdd = maxDrawdown(dailyUnit, dates.slice(i0, i1 + 1));
+
+  return {
+    start: dates[i0],
+    end: dates[i1],
+    years: round(years, 3),
+    contributed: round(contributed, 2),
+    value: round(lastValue, 2),
+    cash: round(cash, 2),
+    pnl: round(lastValue - contributed, 2),
+    pnlPct: contributed > 0 ? round((lastValue / contributed - 1) * 100, 2) : null,
+    unitValue: round(finalUnit, 6),
+    twrTotal: round((finalUnit - 1) * 100, 2),
+    irr: contributed > 0 ? irrFromMonthly(monthly, lastValue, dates[i0], dates[i1]) : null,
+    mdd,
+    lossVsContrib: maxLossVsContributed(dailyValue, dailyContributed, dates.slice(i0, i1 + 1)),
+    monthly,
+    dailyUnit,
+    dailyValue,
+    dailyContributed,
+    datesUsed: { start: dates[i0], end: dates[i1] },
+    contributionsByYear: contributedByYear,
+    trades,
+    turnover: round(turnover, 2),
+    realizedTax: round(realizedTax, 2),
+    pausePeriods,
+    collectStart,
+  };
+}
+
+/* ------------------------------------------------------------------ *
+ * 4. 지표
+ * ------------------------------------------------------------------ */
+
+/**
+ * 일별 기준가(= 단위가치/NAV, 납입 영향 제거) 기준 최대낙폭·회복 개월.
+ * 평가금액 배열을 넣으면 납입 유입 때문에 낙폭이 과소계산되므로 절대 넘기지 않는다.
+ */
+function maxDrawdown(series, dates = []) {
+  if (!series || series.length === 0) return { pct: 0, peakDate: null, troughDate: null, recoveryMonths: null, recovered: true };
+  let peak = series[0];
+  let peakIdx = 0;
+  let best = { dd: 0, peakIdx: 0, troughIdx: 0 };
+  for (let i = 1; i < series.length; i += 1) {
+    if (series[i] > peak) {
+      peak = series[i];
+      peakIdx = i;
+    }
+    const dd = peak > 0 ? series[i] / peak - 1 : 0;
+    if (dd < best.dd) best = { dd, peakIdx, troughIdx: i };
+  }
+  let recoveryIdx = null;
+  if (best.dd < 0) {
+    const target = series[best.peakIdx];
+    for (let i = best.troughIdx + 1; i < series.length; i += 1) {
+      if (series[i] >= target) {
+        recoveryIdx = i;
+        break;
+      }
+    }
+  }
+  const recoveryMonths =
+    best.dd < 0 && recoveryIdx != null && dates.length > recoveryIdx
+      ? Math.round((daysBetween(dates[best.peakIdx], dates[recoveryIdx]) / 30.44) * 10) / 10
+      : null;
+  return {
+    pct: round(best.dd * 100, 1),
+    peakDate: dates[best.peakIdx] || null,
+    troughDate: dates[best.troughIdx] || null,
+    recoveryMonths,
+    recovered: best.dd === 0 ? true : recoveryIdx != null,
+  };
+}
+
+/** 평가금액이 누적 납입원금을 밑돈 최대 비율(내가 버틸 선). */
+function maxLossVsContributed(values, contributed, dates = []) {
+  let worst = 0;
+  let idx = -1;
+  for (let i = 0; i < values.length; i += 1) {
+    if (!(contributed[i] > 0)) continue;
+    const r = values[i] / contributed[i] - 1;
+    if (r < worst) {
+      worst = r;
+      idx = i;
+    }
+  }
+  return { pct: round(worst * 100, 1), date: idx >= 0 ? dates[idx] || null : null };
+}
+
+/** 월별 납입흐름 + 최종 평가액으로 IRR(연율)을 이분법으로 푼다. */
+function irrFromMonthly(monthly, finalValue, startDate, endDate) {
+  if (!monthly || monthly.length === 0) return null;
+  const flows = [];
+  let prev = 0;
+  for (const m of monthly) {
+    const add = m.contributed - prev;
+    prev = m.contributed;
+    if (add > 1e-9) flows.push({ t: daysBetween(startDate, m.date) / 365.25, amount: -add });
+  }
+  const endT = daysBetween(startDate, endDate) / 365.25;
+  flows.push({ t: Math.max(endT, 1 / 365.25), amount: finalValue });
+
+  const npv = (r) => flows.reduce((s, f) => s + f.amount / (1 + r) ** f.t, 0);
+  let lo = -0.9999;
+  let hi = 2.0;
+  if (npv(lo) * npv(hi) > 0) {
+    // 해가 구간 밖(예: 원금 전액 손실 직전) — 경계값을 돌려준다.
+    return round((npv(lo) > 0 ? lo : hi) * 100, 2);
+  }
+  for (let n = 0; n < 200; n += 1) {
+    const mid = (lo + hi) / 2;
+    if (npv(lo) * npv(mid) <= 0) hi = mid;
+    else lo = mid;
+  }
+  return round(((lo + hi) / 2) * 100, 2);
+}
+
+/** 월 단위가치 → 연율 변동성·샤프(무위험 0 가정). */
+function riskStats(monthly) {
+  const rets = [];
+  for (let i = 1; i < monthly.length; i += 1) {
+    const a = monthly[i - 1].unitValue;
+    const b = monthly[i].unitValue;
+    if (a > 0) rets.push(b / a - 1);
+  }
+  if (rets.length < 2) return { volatility: null, sharpe: null };
+  const mean = rets.reduce((s, r) => s + r, 0) / rets.length;
+  const varr = rets.reduce((s, r) => s + (r - mean) ** 2, 0) / (rets.length - 1);
+  const vol = Math.sqrt(varr) * Math.sqrt(12) * 100;
+  const years = monthly.length / 12;
+  const cagr = monthly.length > 1 && monthly[0].unitValue > 0 ? (monthly[monthly.length - 1].unitValue / monthly[0].unitValue) ** (1 / years) - 1 : null;
+  return {
+    volatility: round(vol, 1),
+    sharpe: cagr != null && vol > 0 ? round((cagr * 100) / vol, 2) : null,
+  };
+}
+
+/** 시작연도별 결과 — 같은 금액·같은 규칙으로 시작 시점만 바꾼다. */
+function startYearRanges({ dates, prices, account, seasons, config, horizons = [3, 5, 10] }) {
+  const firstYear = yearOf(dates[0]);
+  const lastYear = yearOf(dates[dates.length - 1]);
+  const rows = [];
+  const byHorizon = Object.fromEntries(horizons.map((h) => [h, []]));
+  for (let y = firstYear; y <= lastYear; y += 1) {
+    const start = `${y}-01-01`;
+    if (start > config.end) break;
+    const row = { year: y };
+    for (const h of horizons) {
+      const end = `${y + h}-01-01` <= config.end ? `${y + h}-01-01` : config.end;
+      const years = daysBetween(start, end) / 365.25;
+      if (years < h * 0.9) {
+        row[`y${h}`] = null;
+        continue;
+      }
+      const sim = simulate({ dates, prices, account, seasons, config: { ...config, start, end } });
+      row[`y${h}`] = sim.irr;
+      if (sim.irr != null) byHorizon[h].push(sim.irr);
+    }
+    rows.push(row);
+  }
+  const ranges = {};
+  for (const h of horizons) {
+    const arr = byHorizon[h].slice().sort((a, b) => a - b);
+    ranges[`y${h}`] = arr.length
+      ? { min: round(arr[0], 1), median: round(arr[Math.floor(arr.length / 2)], 1), max: round(arr[arr.length - 1], 1), n: arr.length }
+      : null;
+  }
+  return { rows, ranges };
+}
+
+/* ------------------------------------------------------------------ *
+ * 5. 전체 실행: 전략 + 혼합 벤치마크 + 지수
+ * ------------------------------------------------------------------ */
+
+/**
+ * runBacktest — 화면이 한 번에 쓰는 진입점.
+ *
+ * series : { dates, prices, seasons }
+ * account: { keys, targetsBySeason, costBps, taxRate, lotSize, annualCap }
+ * indexKey: 100% 적립 비교용 지수 키(예: SPY, 069500)
+ * config : { mode, amount, start, end, bandPp, pause, withStarts }
+ */
+function runBacktest({ series, account, indexKey, config }) {
+  const { dates, prices, seasons } = series;
+  const base = { dates, prices, account, seasons, config };
+  const strategy = simulate(base);
+
+  const mix = staticMix(account.targetsBySeason);
+  const benchmark = simulate({ ...base, config: { ...config, fixedTargets: mix, withStarts: false } });
+
+  let index = null;
+  if (indexKey && prices[indexKey]) {
+    // 지수 적립은 계좌 종목이 아니라 지수 하나만 산다 → keys 에 지수를 넣은 별도 계좌로 돌린다.
+    const indexAccount = {
+      ...account,
+      keys: [indexKey],
+      targetsBySeason: Object.fromEntries(SEASONS.map((s) => [s, { [indexKey]: 100 }])),
+      lotSize: 0,
+      taxRate: 0,
+      annualCap: null,
+    };
+    index = simulate({ dates, prices, account: indexAccount, seasons, config: { ...config, fixedTargets: { [indexKey]: 100 }, withStarts: false } });
+  }
+
+  const monthly = strategy.monthly.map((m, i) => {
+    const b = benchmark.monthly[i];
+    const x = index ? index.monthly[i] : null;
+    return {
+      date: m.date,
+      contributed: m.contributed,
+      value: m.value,
+      benchmark: b ? b.value : null,
+      index: x ? x.value : null,
+      season: m.season,
+      unitValue: m.unitValue,
+    };
+  });
+
+  const regime = regimeBreakdown(strategy, benchmark, index);
+  const yearly = yearlyBreakdown(strategy, benchmark, index);
+  const stats = riskStats(strategy.monthly);
+  const benchStats = riskStats(benchmark.monthly);
+  const idxStats = index ? riskStats(index.monthly) : null;
+  const worst3y = rollingWorst(strategy.monthly, 36);
+  const worst12m = rollingWorst(strategy.monthly, 12);
+  const benchWorst3y = rollingWorst(benchmark.monthly, 36);
+  const benchWorst12m = rollingWorst(benchmark.monthly, 12);
+  const idxWorst3y = index ? rollingWorst(index.monthly, 36) : null;
+  const idxWorst12m = index ? rollingWorst(index.monthly, 12) : null;
+
+  let starts = null;
+  if (config.withStarts !== false) {
+    starts = startYearRanges({ dates, prices, account, seasons, config: { ...config, pause: config.pause } });
+  }
+
+  return {
+    meta: {
+      accountId: account.id || null,
+      start: strategy.start,
+      end: strategy.end,
+      years: strategy.years,
+      mode: config.mode,
+      amount: config.amount,
+      currency: account.currency || null,
+      benchmarkMix: Object.fromEntries(Object.entries(mix).map(([k, v]) => [k, round(v, 2)])),
+      pause: config.pause || null,
+      annualCap: account.annualCap ?? null,
+      costBps: account.costBps ?? 0,
+      taxRate: account.taxRate ?? 0,
+    },
+    headline: {
+      contributed: strategy.contributed,
+      value: strategy.value,
+      pnl: strategy.pnl,
+      pnlPct: strategy.pnlPct,
+      irr: strategy.irr,
+      twrAnnual: strategy.irr != null && strategy.monthly.length ? twrAnnual(strategy) : null,
+      twrTotal: strategy.twrTotal,
+      mdd: strategy.mdd,
+      lossVsContrib: strategy.lossVsContrib,
+      volatility: stats.volatility,
+      sharpe: stats.sharpe,
+      worst3y,
+      worst12m,
+      bench: {
+        contributed: benchmark.contributed,
+        value: benchmark.value,
+        pnl: benchmark.pnl,
+        pnlPct: benchmark.pnlPct,
+        irr: benchmark.irr,
+        twrAnnual: twrAnnual(benchmark),
+        mdd: benchmark.mdd,
+        volatility: benchStats.volatility,
+        worst3y: benchWorst3y,
+        worst12m: benchWorst12m,
+      },
+      index: index
+        ? {
+            key: indexKey,
+            contributed: index.contributed,
+            value: index.value,
+            pnl: index.pnl,
+            pnlPct: index.pnlPct,
+            irr: index.irr,
+            twrAnnual: twrAnnual(index),
+            mdd: index.mdd,
+            volatility: idxStats.volatility,
+            worst3y: idxWorst3y,
+            worst12m: idxWorst12m,
+          }
+        : null,
+      trades: strategy.trades,
+      turnover: strategy.turnover,
+      realizedTax: strategy.realizedTax,
+      pausePeriods: strategy.pausePeriods,
+    },
+    monthly,
+    yearly,
+    regime,
+    starts,
+  };
+}
+
+function twrAnnual(strategy) {
+  const m = strategy.monthly;
+  if (m.length < 2) return null;
+  const years = Math.max(daysBetween(m[0].date, m[m.length - 1].date) / 365.25, 1 / 365.25);
+  const first = m[0].unitValue;
+  const last = m[m.length - 1].unitValue;
+  if (!(first > 0)) return null;
+  return round(((last / first) ** (1 / years) - 1) * 100, 2);
+}
+
+function rollingWorst(monthly, months) {
+  let worst = null;
+  for (let i = months; i < monthly.length; i += 1) {
+    const a = monthly[i - months].unitValue;
+    const b = monthly[i].unitValue;
+    if (!(a > 0)) continue;
+    const r = (b / a - 1) * 100;
+    if (!worst || r < worst.pct) worst = { pct: round(r, 1), from: monthly[i - months].date, to: monthly[i].date };
+  }
+  return worst;
+}
+
+function monthlyReturns(monthly) {
+  const out = [];
+  for (let i = 1; i < monthly.length; i += 1) {
+    const a = monthly[i - 1].unitValue;
+    if (!(a > 0)) continue;
+    out.push({ month: monthly[i].date.slice(0, 7), season: monthly[i].season, r: monthly[i].unitValue / a - 1 });
+  }
+  return out;
+}
+
+function regimeBreakdown(strategy, benchmark, index) {
+  const s = monthlyReturns(strategy.monthly);
+  const bMap = Object.fromEntries(monthlyReturns(benchmark.monthly).map((x) => [x.month, x.r]));
+  const iMap = index ? Object.fromEntries(monthlyReturns(index.monthly).map((x) => [x.month, x.r])) : {};
+  const groups = {};
+  for (const x of s) {
+    if (!x.season) continue;
+    const g = (groups[x.season] = groups[x.season] || { season: x.season, months: 0, sum: 0, benchSum: 0, indexSum: 0, worst: null, wins: 0, compared: 0 });
+    g.months += 1;
+    g.sum += x.r;
+    g.benchSum += bMap[x.month] ?? 0;
+    g.indexSum += iMap[x.month] ?? 0;
+    if (x.r < (g.worst ?? 0)) g.worst = x.r;
+    if (iMap[x.month] != null) {
+      g.compared += 1;
+      if (x.r > iMap[x.month]) g.wins += 1;
+    }
+  }
+  return SEASONS.filter((k) => groups[k]).map((k) => {
+    const g = groups[k];
+    return {
+      season: k,
+      label: SEASON_LABELS[k],
+      months: g.months,
+      avg: round((g.sum / g.months) * 100, 2),
+      benchAvg: round((g.benchSum / g.months) * 100, 2),
+      indexAvg: g.compared ? round((g.indexSum / g.months) * 100, 2) : null,
+      worst: round(g.worst * 100, 2),
+      winRate: g.compared ? round((g.wins / g.compared) * 100, 0) : null,
+    };
+  });
+}
+
+function yearlyBreakdown(strategy, benchmark, index) {
+  const byYear = {};
+  const add = (sim, field) => {
+    for (let i = 0; i < sim.monthly.length; i += 1) {
+      const m = sim.monthly[i];
+      const y = yearOf(m.date);
+      const prev = i > 0 ? sim.monthly[i - 1] : null;
+      const g = (byYear[y] = byYear[y] || { year: y });
+      if (!prev || yearOf(prev.date) !== y) {
+        g[`${field}Start`] = prev ? prev.unitValue : m.unitValue;
+        g[`${field}ContribStart`] = prev ? prev.contributed : 0;
+      }
+      g[`${field}End`] = m.unitValue;
+      g[`${field}Contrib`] = m.contributed;
+      g[`${field}Value`] = m.value;
+    }
+  };
+  add(strategy, 's');
+  add(benchmark, 'b');
+  if (index) add(index, 'i');
+  return Object.values(byYear)
+    .sort((a, b) => a.year - b.year)
+    .map((g) => ({
+      year: g.year,
+      contributed: round((g.sContrib || 0) - (g.sContribStart || 0), 2),
+      value: g.sValue,
+      returnPct: g.sStart > 0 ? round((g.sEnd / g.sStart - 1) * 100, 1) : null,
+      benchReturnPct: g.bStart > 0 ? round((g.bEnd / g.bStart - 1) * 100, 1) : null,
+      indexReturnPct: g.iStart > 0 ? round((g.iEnd / g.iStart - 1) * 100, 1) : null,
+    }));
+}
+
+return { SEASONS, SEASON_LABELS, regimeFromMacro, simulate, maxDrawdown, maxLossVsContributed, irrFromMonthly, riskStats, startYearRanges, runBacktest };
+})();
+
+/* ---- index.js ---- */
+const engine = (() => {
+  const { REGIMES, REGIME_KEYS, AXIS_LABELS, DECISION_AXES, OVERLAY_AXES, OVERLAY_ADVICE, REGIME_MATRIX_TEXT, EXEC_RULES } = model;
+  const { legacyRegimeTable, axisScores, axisDirections, labelOf } = scoring;
+  const { dataQuality, momentumTable, fundamentalTable, profitAxisInput, signalGates, evaluateStopList, } = gates;
+  const { regimeFromAxes, agreement, decideStage, executionTargets } = stateMachine;
+  const { currentWeights, blendAllocation, riskGates, bandAction, planOrders, fxExposure, verifyTotal, } = portfolio;
+/**
+ * macro-cycle-pwa / engine/index.js
+ *
+ * 한 계좌의 한 달치 판정을 한 번에 계산하는 진입점.
+ * 입력(픽스처·사용자 입력) → 출력(히어로 카드·게이트·주문 계획) 전부 순수 계산이며,
+ * 같은 입력이면 항상 같은 출력이 나온다. (asOf 를 인자로 받는다 — 오늘 날짜에 의존하지 않음)
+ */
+
+
+
+
+
+
+const pct = (x, d = 1) => (typeof x === 'number' && Number.isFinite(x) ? x.toFixed(d) : '—');
+
+/** 사용자가 직접 고친 지표값을 반영한다(모달에서 ISM 수치 등). */
+function applyMacroOverrides(indicators, overrides = {}) {
+  return indicators.map((ind) => {
+    const o = overrides[ind.id];
+    if (!o) return ind;
+    return {
+      ...ind,
+      current: o.current ?? ind.current,
+      prior: o.prior ?? ind.prior,
+      prior2: o.prior2 ?? ind.prior2,
+      obsDate: o.obsDate ?? ind.obsDate,
+      userEdited: true,
+    };
+  });
+}
+
+function runModel(input) {
+  const {
+    accounts,
+    accountId,
+    asOf,
+    macroUS,
+    macroKR,
+    momentum,
+    fundamental,
+    holdings = {},
+    priorState = null,
+    stopListAnswers = {},
+    manualStage = null,
+    evacuation = null,
+    macroOverrides = {},
+    fundamentalOverrides = {},
+    creditSpread = null,
+  } = input;
+
+  const account = accounts.accounts.find((a) => a.id === accountId);
+  if (!account) throw new Error(`unknown account: ${accountId}`);
+  const market = account.market;
+  const macroSource = market === 'kr' ? macroKR : macroUS;
+
+  const indicators = applyMacroOverrides(macroSource.indicators, macroOverrides);
+  const dq = dataQuality(market, indicators, asOf);
+  const legacy = legacyRegimeTable(market, indicators);
+
+  // 모멘텀·펀더멘털은 계좌의 ETF 키 기준으로 정렬한다.
+  //  (엑셀 ISA 시트는 '379800 미국S&P500' 처럼 코드+이름을 함께 적으므로 선두 코드로 맞춘다)
+  const resolveEtf = (symbol) => {
+    const s = String(symbol || '').trim();
+    const head = s.split(/\s+/)[0];
+    return account.etfs.find((e) => e.key === s || e.underlying === s || e.key === head || e.underlying === head);
+  };
+  const momRows = (momentum[accountId] || []).map((m) => {
+    const etf = resolveEtf(m.symbol);
+    return { ...m, symbol: etf ? etf.key : m.symbol };
+  });
+  const mom = momentumTable(momRows);
+
+  const fundRows = (fundamental[accountId] || []).map((f) => {
+    const etf = resolveEtf(f.symbol);
+    return { ...f, symbol: etf ? etf.key : f.symbol };
+  });
+  const funds = fundamentalTable(fundRows, fundamentalOverrides);
+  const profit = profitAxisInput(funds);
+
+  const scored = axisScores(market, indicators, { profit, creditSpread });
+  const regime = regimeFromAxes({ axes: scored.axes, legacyTop: legacy.top });
+  const agr = agreement(scored.axes);
+  const stopList = evaluateStopList(stopListAnswers);
+
+  const held = currentWeights(account, holdings);
+  const strategy = blendAllocation(account, legacy.share.current);
+
+  const gates = signalGates({
+    etfs: account.etfs,
+    currentWeights: held.pct,
+    strategyWeights: strategy,
+    fundamentals: funds,
+    momentum: mom,
+    cashParkKey: account.cashPark,
+  });
+
+  const decision = decideStage({
+    now: {
+      regime,
+      second: legacy.second,
+      gapPoints: legacy.gapPoints,
+      legacyTransition: legacy.transition,
+    },
+    prior: priorState,
+    dataQuality: dq,
+    agreement: agr,
+    stopList,
+    manualStage,
+    evacuation,
+  });
+
+  const exec = executionTargets({
+    stage: decision.stage,
+    rows: gates.rows,
+    buyLocked: decision.buyLocked,
+    evacuation,
+    cashParkKey: account.cashPark,
+  });
+
+  const withBand = exec.map((r) => {
+    const band = bandAction(r.execPct, r.currentPct, account.limits.bandPp ?? EXEC_RULES.bandPp);
+    return { ...r, ...band, finalPct: r.finalPct };
+  });
+
+  const risk = riskGates({ account, rows: withBand, cashParkKey: account.cashPark });
+  const orderPlan = planOrders({ account, rows: withBand, holdings, cashParkKey: account.cashPark });
+  const fx = fxExposure(account, gates.totals.final ? Object.fromEntries(gates.rows.map((r) => [r.etf, r.finalPct])) : {});
+  const total = verifyTotal(withBand);
+
+  const overlays = OVERLAY_AXES.map((axis) => {
+    const a = scored.overlays[axis];
+    if (!a || !a.available) {
+      return { axis, label: AXIS_LABELS[axis], available: false, score: null, text: '지표 데이터 없음' };
+    }
+    const high = a.score >= 30;
+    const low = a.score <= -30;
+    const text = high ? OVERLAY_ADVICE[axis].high : low ? OVERLAY_ADVICE[axis].low : '중립 구간 — 배분을 바꿀 근거가 약합니다.';
+    return { axis, label: AXIS_LABELS[axis], available: true, score: a.score, state: high ? 'high' : low ? 'low' : 'mid', text };
+  });
+
+  const actionLine = buildActionLine({ decision, risk, orderPlan, total, account });
+  const axisTable = DECISION_AXES.map((axis) => {
+    const a = scored.axes[axis];
+    return {
+      axis,
+      label: AXIS_LABELS[axis],
+      available: Boolean(a && a.available),
+      score: a && a.available ? a.score : null,
+      level: a && a.available ? a.level : null,
+      momentum: a && a.available ? a.momentum : null,
+      availability: a ? a.availability : 0,
+      partial: Boolean(a && a.partial),
+      note: a && a.note ? a.note : null,
+    };
+  });
+
+  const checks = [
+    { id: 'dq', label: '데이터 품질', value: dq.quality, pass: dq.quality !== 'LOW', detail: `${dq.counts.FRESH}신선 / ${dq.counts.WATCH}주의 / ${dq.counts.STALE}오래됨 / ${dq.counts['DATE INPUT']}날짜없음` },
+    { id: 'gateTotal', label: 'Gate 목표 합계 100%', value: `${pct(gates.totals.final, 3)}%`, pass: gates.totalOk },
+    { id: 'execTotal', label: '실행목표 합계 99–100%', value: `${pct(total.total, 2)}% + 현금 ${pct(Math.max(0, risk.cashAfterPct), 2)}`, pass: risk.checks.find((c) => c.id === 'total').pass },
+    { id: 'risk', label: 'Risk Gate', value: risk.pass ? 'PASS' : `FAIL (${risk.failures.join(', ')})`, pass: risk.pass },
+    {
+      id: 'axis',
+      label: '축 동방향 (참고)',
+      value: `${agr.count}개 일치 / 가용 ${agr.availableAxes}축`,
+      pass: agr.ok,
+      soft: true,
+      detail: '3축 미만이면 확정이 아니라 조건부 WATCH로 봅니다(차단 사유는 아닙니다).',
+    },
+    {
+      id: 'cash',
+      label: '매매 후 현금',
+      value: `${Math.round(orderPlan.cashAfter).toLocaleString('ko-KR')}`,
+      pass: orderPlan.cashAfter >= 0,
+      detail: orderPlan.cashAdjusted ? '현금 부족으로 매수 주문을 자동으로 줄였습니다.' : '음수 아님',
+    },
+  ];
+
+  return {
+    account: {
+      id: account.id,
+      name: account.name,
+      subtitle: account.subtitle,
+      currency: account.currency,
+      cashPark: account.cashPark,
+      market,
+    },
+    asOf,
+    macro: {
+      market,
+      indicators,
+      freshness: dq,
+      legacy,
+      axes: scored.axes,
+      overlays: scored.overlays,
+      axisTable,
+      signals: scored.signals,
+    },
+    regime: {
+      ...regime,
+      label: regime.label || labelOf(regime.key),
+      share: legacy.share.current,
+      sharePct: Object.fromEntries(REGIME_KEYS.map((k) => [k, legacy.share.current[k] * 100])),
+      fitness: legacy.fitness.current,
+      second: legacy.second,
+      gapPoints: legacy.gapPoints,
+      legacyTransition: legacy.transition,
+      matrix: REGIME_MATRIX_TEXT[regime.key] || null,
+      agreement: agr,
+    },
+    dataQuality: dq,
+    stopList,
+    decision,
+    gates: { ...gates, rows: withBand },
+    risk,
+    orders: orderPlan,
+    fx,
+    overlays,
+    actionLine,
+    checks,
+    legend: {
+      regimes: REGIMES,
+      note: '국면 점수는 확률이 아니라 모델 내부 상대강도입니다. 임계값은 검증 전 설정값입니다.',
+    },
+  };
+}
+
+function buildActionLine({ decision, risk, orderPlan, total, account }) {
+  if (decision.buyLocked && decision.stage !== 'WATCH') {
+    return '오늘은 매수·비중확대를 잠그고, 축소·정리만 검토하세요.';
+  }
+  switch (decision.stage) {
+    case 'WATCH':
+      return risk.pass
+        ? '이번 달은 리밸런싱을 멈추고 데이터·신호를 확인합니다.'
+        : '매매 보류. Risk Gate 한도 위반 항목부터 정리하세요.';
+    case 'CONFIRM':
+      return `목표 차이의 ${Math.round((account.limits.confirmRate ?? EXEC_RULES.confirmRate) * 100)}%만 나눠서 실행하세요.`;
+    case 'IMPLEMENT':
+      return '실행목표까지 분할 매매(2~3회)로 이동합니다.';
+    case 'HOLD':
+    default: {
+      const moves = orderPlan.orders.filter((o) => o.qty !== 0).length;
+      if (!moves) return '밴드(1pp) 안이면 아무것도 하지 않아도 됩니다.';
+      return `밴드를 넘는 ${moves}개 종목만 목표 쪽으로 조정하세요.`;
+    }
+  }
+}
+
+return { applyMacroOverrides, runModel };
+})();
+const api = {
+  model,
+  scoring,
+  gates,
+  stateMachine,
+  portfolio,
+  backtest,
+  engine,
+  runModel: engine.runModel,
+  applyMacroOverrides: engine.applyMacroOverrides,
+};
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+global.MCE = api;
+})(typeof window !== 'undefined' ? window : globalThis);

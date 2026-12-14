@@ -1,0 +1,263 @@
+/**
+ * macro-cycle-pwa / engine/index.js
+ *
+ * 한 계좌의 한 달치 판정을 한 번에 계산하는 진입점.
+ * 입력(픽스처·사용자 입력) → 출력(히어로 카드·게이트·주문 계획) 전부 순수 계산이며,
+ * 같은 입력이면 항상 같은 출력이 나온다. (asOf 를 인자로 받는다 — 오늘 날짜에 의존하지 않음)
+ */
+import { REGIMES, REGIME_KEYS, AXIS_LABELS, DECISION_AXES, OVERLAY_AXES, OVERLAY_ADVICE, REGIME_MATRIX_TEXT, EXEC_RULES } from './model.js';
+import { legacyRegimeTable, axisScores, axisDirections, labelOf } from './scoring.js';
+import {
+  dataQuality,
+  momentumTable,
+  fundamentalTable,
+  profitAxisInput,
+  signalGates,
+  evaluateStopList,
+} from './gates.js';
+import { regimeFromAxes, agreement, decideStage, executionTargets } from './state-machine.js';
+import {
+  currentWeights,
+  blendAllocation,
+  riskGates,
+  bandAction,
+  planOrders,
+  fxExposure,
+  verifyTotal,
+} from './portfolio.js';
+
+const pct = (x, d = 1) => (typeof x === 'number' && Number.isFinite(x) ? x.toFixed(d) : '—');
+
+/** 사용자가 직접 고친 지표값을 반영한다(모달에서 ISM 수치 등). */
+export function applyMacroOverrides(indicators, overrides = {}) {
+  return indicators.map((ind) => {
+    const o = overrides[ind.id];
+    if (!o) return ind;
+    return {
+      ...ind,
+      current: o.current ?? ind.current,
+      prior: o.prior ?? ind.prior,
+      prior2: o.prior2 ?? ind.prior2,
+      obsDate: o.obsDate ?? ind.obsDate,
+      userEdited: true,
+    };
+  });
+}
+
+export function runModel(input) {
+  const {
+    accounts,
+    accountId,
+    asOf,
+    macroUS,
+    macroKR,
+    momentum,
+    fundamental,
+    holdings = {},
+    priorState = null,
+    stopListAnswers = {},
+    manualStage = null,
+    evacuation = null,
+    macroOverrides = {},
+    fundamentalOverrides = {},
+    creditSpread = null,
+  } = input;
+
+  const account = accounts.accounts.find((a) => a.id === accountId);
+  if (!account) throw new Error(`unknown account: ${accountId}`);
+  const market = account.market;
+  const macroSource = market === 'kr' ? macroKR : macroUS;
+
+  const indicators = applyMacroOverrides(macroSource.indicators, macroOverrides);
+  const dq = dataQuality(market, indicators, asOf);
+  const legacy = legacyRegimeTable(market, indicators);
+
+  // 모멘텀·펀더멘털은 계좌의 ETF 키 기준으로 정렬한다.
+  //  (엑셀 ISA 시트는 '379800 미국S&P500' 처럼 코드+이름을 함께 적으므로 선두 코드로 맞춘다)
+  const resolveEtf = (symbol) => {
+    const s = String(symbol || '').trim();
+    const head = s.split(/\s+/)[0];
+    return account.etfs.find((e) => e.key === s || e.underlying === s || e.key === head || e.underlying === head);
+  };
+  const momRows = (momentum[accountId] || []).map((m) => {
+    const etf = resolveEtf(m.symbol);
+    return { ...m, symbol: etf ? etf.key : m.symbol };
+  });
+  const mom = momentumTable(momRows);
+
+  const fundRows = (fundamental[accountId] || []).map((f) => {
+    const etf = resolveEtf(f.symbol);
+    return { ...f, symbol: etf ? etf.key : f.symbol };
+  });
+  const funds = fundamentalTable(fundRows, fundamentalOverrides);
+  const profit = profitAxisInput(funds);
+
+  const scored = axisScores(market, indicators, { profit, creditSpread });
+  const regime = regimeFromAxes({ axes: scored.axes, legacyTop: legacy.top });
+  const agr = agreement(scored.axes);
+  const stopList = evaluateStopList(stopListAnswers);
+
+  const held = currentWeights(account, holdings);
+  const strategy = blendAllocation(account, legacy.share.current);
+
+  const gates = signalGates({
+    etfs: account.etfs,
+    currentWeights: held.pct,
+    strategyWeights: strategy,
+    fundamentals: funds,
+    momentum: mom,
+    cashParkKey: account.cashPark,
+  });
+
+  const decision = decideStage({
+    now: {
+      regime,
+      second: legacy.second,
+      gapPoints: legacy.gapPoints,
+      legacyTransition: legacy.transition,
+    },
+    prior: priorState,
+    dataQuality: dq,
+    agreement: agr,
+    stopList,
+    manualStage,
+    evacuation,
+  });
+
+  const exec = executionTargets({
+    stage: decision.stage,
+    rows: gates.rows,
+    buyLocked: decision.buyLocked,
+    evacuation,
+    cashParkKey: account.cashPark,
+  });
+
+  const withBand = exec.map((r) => {
+    const band = bandAction(r.execPct, r.currentPct, account.limits.bandPp ?? EXEC_RULES.bandPp);
+    return { ...r, ...band, finalPct: r.finalPct };
+  });
+
+  const risk = riskGates({ account, rows: withBand, cashParkKey: account.cashPark });
+  const orderPlan = planOrders({ account, rows: withBand, holdings, cashParkKey: account.cashPark });
+  const fx = fxExposure(account, gates.totals.final ? Object.fromEntries(gates.rows.map((r) => [r.etf, r.finalPct])) : {});
+  const total = verifyTotal(withBand);
+
+  const overlays = OVERLAY_AXES.map((axis) => {
+    const a = scored.overlays[axis];
+    if (!a || !a.available) {
+      return { axis, label: AXIS_LABELS[axis], available: false, score: null, text: '지표 데이터 없음' };
+    }
+    const high = a.score >= 30;
+    const low = a.score <= -30;
+    const text = high ? OVERLAY_ADVICE[axis].high : low ? OVERLAY_ADVICE[axis].low : '중립 구간 — 배분을 바꿀 근거가 약합니다.';
+    return { axis, label: AXIS_LABELS[axis], available: true, score: a.score, state: high ? 'high' : low ? 'low' : 'mid', text };
+  });
+
+  const actionLine = buildActionLine({ decision, risk, orderPlan, total, account });
+  const axisTable = DECISION_AXES.map((axis) => {
+    const a = scored.axes[axis];
+    return {
+      axis,
+      label: AXIS_LABELS[axis],
+      available: Boolean(a && a.available),
+      score: a && a.available ? a.score : null,
+      level: a && a.available ? a.level : null,
+      momentum: a && a.available ? a.momentum : null,
+      availability: a ? a.availability : 0,
+      partial: Boolean(a && a.partial),
+      note: a && a.note ? a.note : null,
+    };
+  });
+
+  const checks = [
+    { id: 'dq', label: '데이터 품질', value: dq.quality, pass: dq.quality !== 'LOW', detail: `${dq.counts.FRESH}신선 / ${dq.counts.WATCH}주의 / ${dq.counts.STALE}오래됨 / ${dq.counts['DATE INPUT']}날짜없음` },
+    { id: 'gateTotal', label: 'Gate 목표 합계 100%', value: `${pct(gates.totals.final, 3)}%`, pass: gates.totalOk },
+    { id: 'execTotal', label: '실행목표 합계 99–100%', value: `${pct(total.total, 2)}% + 현금 ${pct(Math.max(0, risk.cashAfterPct), 2)}`, pass: risk.checks.find((c) => c.id === 'total').pass },
+    { id: 'risk', label: 'Risk Gate', value: risk.pass ? 'PASS' : `FAIL (${risk.failures.join(', ')})`, pass: risk.pass },
+    {
+      id: 'axis',
+      label: '축 동방향 (참고)',
+      value: `${agr.count}개 일치 / 가용 ${agr.availableAxes}축`,
+      pass: agr.ok,
+      soft: true,
+      detail: '3축 미만이면 확정이 아니라 조건부 WATCH로 봅니다(차단 사유는 아닙니다).',
+    },
+    {
+      id: 'cash',
+      label: '매매 후 현금',
+      value: `${Math.round(orderPlan.cashAfter).toLocaleString('ko-KR')}`,
+      pass: orderPlan.cashAfter >= 0,
+      detail: orderPlan.cashAdjusted ? '현금 부족으로 매수 주문을 자동으로 줄였습니다.' : '음수 아님',
+    },
+  ];
+
+  return {
+    account: {
+      id: account.id,
+      name: account.name,
+      subtitle: account.subtitle,
+      currency: account.currency,
+      cashPark: account.cashPark,
+      market,
+    },
+    asOf,
+    macro: {
+      market,
+      indicators,
+      freshness: dq,
+      legacy,
+      axes: scored.axes,
+      overlays: scored.overlays,
+      axisTable,
+      signals: scored.signals,
+    },
+    regime: {
+      ...regime,
+      label: regime.label || labelOf(regime.key),
+      share: legacy.share.current,
+      sharePct: Object.fromEntries(REGIME_KEYS.map((k) => [k, legacy.share.current[k] * 100])),
+      fitness: legacy.fitness.current,
+      second: legacy.second,
+      gapPoints: legacy.gapPoints,
+      legacyTransition: legacy.transition,
+      matrix: REGIME_MATRIX_TEXT[regime.key] || null,
+      agreement: agr,
+    },
+    dataQuality: dq,
+    stopList,
+    decision,
+    gates: { ...gates, rows: withBand },
+    risk,
+    orders: orderPlan,
+    fx,
+    overlays,
+    actionLine,
+    checks,
+    legend: {
+      regimes: REGIMES,
+      note: '국면 점수는 확률이 아니라 모델 내부 상대강도입니다. 임계값은 검증 전 설정값입니다.',
+    },
+  };
+}
+
+function buildActionLine({ decision, risk, orderPlan, total, account }) {
+  if (decision.buyLocked && decision.stage !== 'WATCH') {
+    return '오늘은 매수·비중확대를 잠그고, 축소·정리만 검토하세요.';
+  }
+  switch (decision.stage) {
+    case 'WATCH':
+      return risk.pass
+        ? '이번 달은 리밸런싱을 멈추고 데이터·신호를 확인합니다.'
+        : '매매 보류. Risk Gate 한도 위반 항목부터 정리하세요.';
+    case 'CONFIRM':
+      return `목표 차이의 ${Math.round((account.limits.confirmRate ?? EXEC_RULES.confirmRate) * 100)}%만 나눠서 실행하세요.`;
+    case 'IMPLEMENT':
+      return '실행목표까지 분할 매매(2~3회)로 이동합니다.';
+    case 'HOLD':
+    default: {
+      const moves = orderPlan.orders.filter((o) => o.qty !== 0).length;
+      if (!moves) return '밴드(1pp) 안이면 아무것도 하지 않아도 됩니다.';
+      return `밴드를 넘는 ${moves}개 종목만 목표 쪽으로 조정하세요.`;
+    }
+  }
+}

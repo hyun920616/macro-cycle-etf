@@ -1,0 +1,1372 @@
+/* macro-cycle-pwa / app/app.js
+   화면 조립만 담당한다. 계산은 전부 engine(MCE)에서 온다.
+   2단계: 쉬운 말 첫 화면(TOP 5) · 다음 적립금 배분 계산기 · 적립식 백테스트 탭 */
+(function () {
+  'use strict';
+
+  var MCE = window.MCE;
+  var F = window.MCF;
+  var MCB = window.MCB || null;
+  var STORE = 'mcpwa.v1';
+
+  var state = loadState();
+  var model = null;
+  var tab = state.account || 'us-direct';
+  var view = state.view || 'today';
+
+  /* ---------------- 저장 ---------------- */
+  function todayISO() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+
+  function defaultState() {
+    return {
+      account: 'us-direct',
+      view: 'today',
+      accounts: {},
+      macro: { us: {}, kr: {} },
+      stopList: {},
+      manualStage: null,
+      evacuation: null,
+      creditSpread: null,
+      asOf: todayISO(),
+      contrib: {},
+      bt: {},
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      return Object.assign(defaultState(), parsed, { macro: Object.assign({ us: {}, kr: {} }, parsed.macro) });
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(state));
+    } catch (e) {
+      /* file:// 등 저장이 막힌 환경에서는 조용히 넘어간다(화면은 계속 동작) */
+    }
+  }
+
+  /* ---------------- 계산 ---------------- */
+  function accountDef() {
+    return F.accounts.accounts.filter(function (a) { return a.id === tab; })[0];
+  }
+
+  function holdingsFor(account) {
+    var saved = state.accounts[account.id] || {};
+    var rows = F.momentum[account.id] || [];
+    var out = { cash: Number(saved.cash) || 0, addCash: Number(saved.addCash) || 0 };
+    account.etfs.forEach(function (etf) {
+      var row = rows.filter(function (r) { return String(r.symbol).split(/\s+/)[0] === etf.key; })[0];
+      var price = saved.price && saved.price[etf.key] != null ? Number(saved.price[etf.key]) : row ? row.price : 0;
+      out[etf.key] = {
+        qty: saved.qty && saved.qty[etf.key] != null ? Number(saved.qty[etf.key]) : 0,
+        price: price,
+        avgCost: saved.avgCost && saved.avgCost[etf.key] != null ? Number(saved.avgCost[etf.key]) : 0,
+      };
+    });
+    return out;
+  }
+
+  function hasHoldings(account) {
+    var h = holdingsFor(account);
+    if (Number(h.cash) > 0 || Number(h.addCash) > 0) return true;
+    return account.etfs.some(function (e) { return Number(h[e.key] && h[e.key].qty) > 0; });
+  }
+
+  function compute() {
+    var account = accountDef();
+    var g = F.golden[account.id];
+    model = MCE.runModel({
+      accounts: F.accounts,
+      accountId: account.id,
+      asOf: state.asOf || todayISO(),
+      macroUS: F.macroUS,
+      macroKR: F.macroKR,
+      momentum: F.momentum,
+      fundamental: F.fundamental,
+      holdings: holdingsFor(account),
+      priorState: {
+        asOf: g.stateLog.asOf,
+        stage: g.stateLog.stage,
+        regime: g.stateLog.regime,
+        second: g.stateLog.second,
+      },
+      stopListAnswers: state.stopList || {},
+      manualStage: state.manualStage || null,
+      evacuation: state.evacuation || null,
+      macroOverrides: (state.macro && state.macro[account.market]) || {},
+      creditSpread: state.creditSpread == null ? null : Number(state.creditSpread),
+    });
+    return model;
+  }
+
+  /* ---------------- 포맷 ---------------- */
+  function pct(x, d) {
+    if (x == null || !isFinite(x)) return '—';
+    return x.toFixed(d == null ? 1 : d) + '%';
+  }
+  function signed(x, d) {
+    if (x == null || !isFinite(x)) return '—';
+    var s = x.toFixed(d == null ? 1 : d);
+    return (x > 0 ? '+' : '') + s;
+  }
+  function money(x) {
+    if (x == null || !isFinite(x)) return '—';
+    var cur = accountDef().currency;
+    var rounded = Math.round(x);
+    return (cur === 'USD' ? '$' : '') + rounded.toLocaleString('ko-KR') + (cur === 'USD' ? '' : '원');
+  }
+  function usd(v) {
+    if (v == null || !isFinite(v)) return '—';
+    var sign = v < 0 ? '−' : '';
+    return sign + '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
+  }
+  function won(v) {
+    if (v == null || !isFinite(v)) return '—';
+    var sign = v < 0 ? '−' : '';
+    return sign + Math.round(Math.abs(v)).toLocaleString('ko-KR') + '원';
+  }
+  function wonShort(v) {
+    if (v == null || !isFinite(v)) return '—';
+    var a = Math.abs(v);
+    var sign = v < 0 ? '−' : '';
+    if (a >= 1e8) {
+      var eok = a / 1e8;
+      return sign + (eok >= 100 ? Math.round(eok).toLocaleString('ko-KR') : eok.toFixed(1)) + '억원';
+    }
+    if (a >= 1e4) return sign + Math.round(a / 1e4).toLocaleString('ko-KR') + '만원';
+    return sign + Math.round(a).toLocaleString('ko-KR') + '원';
+  }
+  function btMoney(v, cur) {
+    return cur === 'USD' ? usd(v) : wonShort(v);
+  }
+  function btMoneyCompact(v, cur) {
+    if (v == null || !isFinite(v)) return '—';
+    var sign = v < 0 ? '−' : '';
+    var a = Math.abs(v);
+    if (cur === 'USD') {
+      if (a >= 1e6) return sign + '$' + (a / 1e6).toFixed(2) + 'M';
+      if (a >= 1e3) return sign + '$' + Math.round(a / 1e3) + 'k';
+      return sign + '$' + Math.round(a);
+    }
+    return wonShort(v);
+  }
+  /** 소수 1자리 백분율, 음수는 '−'로. */
+  function pct1(v) {
+    if (v == null || !isFinite(v)) return '—';
+    return v.toFixed(1).replace('-', '−') + '%';
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function seasonWord(label) {
+    var m = /^(겨울|봄|여름|가을)/.exec(label || '');
+    return m ? m[1] : label;
+  }
+  function tip(text) {
+    return ' <span class="tip" title="' + esc(text) + '" aria-label="' + esc(text) + '">?</span>';
+  }
+  /** 화면에 보이는 쉬운 말로 바꾼다(pp→%포인트, Gate→매수 전 안전점검). */
+  function plain(s) {
+    return String(s == null ? '' : s)
+      .replace(/pp\b/g, '%포인트')
+      .replace(/Gate/g, '매수 전 안전점검');
+  }
+  function nextCheckLabel(asOf) {
+    var m = /^(\d{4})-(\d{2})/.exec(asOf || '');
+    if (!m) return null;
+    var month = Number(m[2]) + 1;
+    var year = Number(m[1]);
+    if (month > 12) {
+      month = 1;
+      year += 1;
+    }
+    return month === 1 ? year + '년 1월' : month + '월';
+  }
+
+  var TIPS = {
+    verdict: '결론을 먼저 보여줍니다. 보유수량을 입력하면 목표와의 차이를 계산해 오늘 할 일을 제안합니다.',
+    data: '지표 10개의 관측일을 오늘과 비교합니다. 오래된 지표가 많으면 판단을 WATCH로 잠급니다.',
+    risk: '한 상품에 너무 몰리지 않았는지, 중심축(CORE)이 너무 얇지 않은지 보는 마지막 안전장치입니다.',
+    conf: '4개 축이 같은 방향을 가리키는지와 1·2위 국면 점수 차이로 봅니다. 확률이 아닙니다.',
+    fit: '겨울·봄·여름·가을 중 지금 지표와 가장 잘 맞는 국면의 상대 점수입니다. 확률이 아닙니다.',
+    basis: '성장 축의 수준(높음/낮음)과 4개 축의 방향(개선/악화)을 함께 봅니다. 축이 많이 같은 방향이면 판단이 더 단단합니다.',
+    axes: '성장·고용·신용·이익 4개 축을 −100~+100 점수로 봅니다. +는 개선, −는 악화입니다. 물가·금리는 배분을 바꾸지 않고 경고만 합니다.',
+    interp: '±20점을 기준으로 양호/주의를, ±80점을 기준으로 아주 좋음/나쁨을 붙였습니다. −5점보다 낮으면 주의로 봅니다.',
+    orders: '이번 달 목표 비중과 지금 비중의 차이입니다. 1%포인트(밴드) 안이면 그대로 두고, 넘으면 목표 쪽으로 옮깁니다.',
+    checks: '매수 전 안전점검은 "더 사도 되나"를, 위험 한도 점검은 "한도를 넘었나"를 확인합니다. 둘은 다릅니다.',
+    stoplist: '충동 매매를 막는 5개 질문입니다. 하나라도 "예"면 오늘 매수·비중확대를 잠급니다(매도는 허용).',
+    contrib: '이번 달에 넣을 돈을 어디에 얼마나 넣을지 계산합니다. 팔지 않고 사기만 해서 목표 비중에 가장 가깝게 만듭니다.',
+    irr: '납입 시점을 반영한 연환산 수익률입니다(내부수익률). 내가 실제로 넣은 돈 기준이라, 납입이 몰린 시점에 따라 TWR과 달라집니다.',
+    twr: '납입 시점의 영향을 뺀 전략 자체의 연평균 수익률입니다. 같은 규칙이 시장에서 얼마나 벌었는지 봅니다.',
+    mdd: '납입금이 들어와도 흔들리지 않도록, 납입을 뺀 일별 기준가(단위가치)가 고점에서 가장 많이 떨어진 폭입니다. 회복까지 걸린 개월 수도 함께 봅니다.',
+    lossline: '평가금액이 그때까지 넣은 원금보다 얼마나 아래로 내려갔는지입니다. 내가 버틸 수 있는 선을 가늠합니다.',
+    bench: '같은 자산구성을 국면 타이밍 없이 고정한 혼합입니다. 지수 100%와 비교하면 채권·금을 섞은 전략이 불리해 비교 자체가 왜곡됩니다.',
+    starts: '시작 시점을 바꾸면 결과가 크게 달라집니다. 한 가지 결과만 보지 않도록 범위를 함께 봅니다.',
+  };
+
+  /* ---------------- 렌더: 오늘의 판단 ---------------- */
+  function fitText() {
+    var f = model.regime.fitness;
+    var main = seasonWord(model.regime.label);
+    var second = seasonWord(model.regime.second.label);
+    return main + ' ' + Math.round(f[model.regime.key]) + '점 / ' + second + ' ' + Math.round(model.regime.second.value) + '점';
+  }
+
+  function verdict() {
+    var m = model;
+    if (!hasHoldings(accountDef())) {
+      return {
+        line: '보유수량을 입력하면 오늘 판단을 계산할 수 있어요',
+        sub: '입력 전에는 판단을 미룹니다. 지금은 목표 비중만 보여드릴게요.',
+        tone: 'hold',
+      };
+    }
+    if (m.decision.buyLocked) {
+      return {
+        line: '오늘은 매수·비중확대를 잠그고, 줄이는 것만 검토하세요',
+        sub: '매매 전 5문항에 "예"가 있거나 급락장 대응 가이드가 켜져 있어요.',
+        tone: 'warn',
+      };
+    }
+    var moves = m.orders.orders.filter(function (o) { return o.qty !== 0; });
+    if (m.decision.stage === 'HOLD' && moves.length === 0) {
+      return { line: '오늘은 그대로 두세요', sub: '목표와 1%포인트 안이면 매매 불필요', tone: 'good' };
+    }
+    return { line: plain(m.actionLine), sub: m.decision.reasons[0] || '', tone: m.decision.stage === 'WATCH' ? 'warn' : 'info' };
+  }
+
+  function renderHero() {
+    var m = model;
+    var quality = m.dataQuality.quality;
+    var v = verdict();
+    var qualityText =
+      quality === 'HIGH' ? '데이터는 최신이에요' : quality === 'MEDIUM' ? '일부 지표가 조금 오래됐어요' : '지표 날짜가 비어 판단을 멈췄어요';
+    var riskText = m.risk.pass ? '위험 점검 통과' : '위험 한도 ' + m.risk.failures.length + '개 초과';
+    var confText =
+      m.regime.agreement.ok && m.regime.gapPoints >= 15 ? '신뢰도 높음' : m.regime.agreement.count >= 2 ? '신뢰도 보통' : '신뢰도 낮음';
+    var summary =
+      '<span class="' + (quality === 'HIGH' ? '' : 'warnish') + '">' + qualityText + tip(TIPS.data) + '</span>' +
+      '<span class="' + (m.risk.pass ? '' : 'warnish') + '">' + riskText + tip(TIPS.risk) + '</span>' +
+      '<span>' + confText + tip(TIPS.conf) + '</span>';
+    var basis =
+      m.regime.basis === 'axes'
+        ? '성장 수준 ' + (m.regime.levelHigh ? '높음' : '낮음') + ' · ' + (m.regime.improving ? '개선 방향' : '악화 방향') + ' · ' + m.regime.agreement.count + '/' + m.regime.agreement.availableAxes + '축 같은 방향'
+        : m.regime.note;
+    var next = nextCheckLabel(m.asOf);
+    var html =
+      '<div class="verdict ' + v.tone + '">' +
+      '<div class="eyebrow">오늘의 판단' + tip(TIPS.verdict) + '</div>' +
+      '<h2 class="verdict-line">' + esc(v.line) + '</h2>' +
+      '<p class="verdict-sub">' + esc(v.sub) + '</p>' +
+      '</div>' +
+      '<div class="summary-line">' + summary + '</div>' +
+      '<div class="regime regime-row">' +
+      '<span class="season">' + esc(seasonWord(m.regime.label)) + '</span>' +
+      '<span class="regime-mid">' + esc(String(m.regime.label).replace(/^[^()]*/, '').replace(/[()]/g, '')) + ' 국면</span>' +
+      '<span class="fit">' + esc(fitText()) + tip(TIPS.fit) + '</span>' +
+      '</div>' +
+      '<p class="basis">이유: ' + esc(basis) + tip(TIPS.basis) + '</p>' +
+      (next
+        ? '<p class="next-check">다음 확인은 ' + esc(next) + ' 지표 발표 후, 그전엔 안 봐도 돼요</p>'
+        : '') +
+      '<button class="row-link" data-act="holdings">' + (hasHoldings(accountDef()) ? '보유수량·현금 수정 →' : '보유수량·현금 입력하기 (선택) →') + '</button>';
+    document.getElementById('hero').innerHTML = html;
+  }
+
+  /* ---------------- 렌더: 섹션 ---------------- */
+  function axisWord(v) {
+    if (v >= 80) return { text: '아주 좋음', cls: 'good' };
+    if (v >= 20) return { text: '양호', cls: 'good' };
+    if (v > -5) return { text: '중립', cls: '' };
+    if (v > -30) return { text: '주의', cls: 'warn' };
+    return { text: '나쁨', cls: 'warn' };
+  }
+
+  function axisRow(a) {
+    if (!a.available) {
+      return (
+        '<div class="axis off"><span class="label">' + esc(a.label) + '</span>' +
+        '<span class="none">이번 달 미집계 · 판정 제외' + tip(a.note || '입력이 없어 이 축은 비어 있습니다.') + '</span><span class="val">—</span></div>'
+      );
+    }
+    var v = a.score;
+    var dir = v > 0 ? 'up' : v < 0 ? 'down' : 'flat';
+    var width = Math.min(50, Math.abs(v) / 2);
+    var fillStyle = dir === 'up' ? 'width:' + width + '%' : dir === 'down' ? 'width:' + width + '%' : 'width:2px';
+    var w = axisWord(v);
+    return (
+      '<div class="axis"><span class="label">' + esc(a.label) + (a.partial ? ' *' : '') + '</span>' +
+      '<span class="track"><span class="fill ' + dir + '" style="' + fillStyle + '"></span></span>' +
+      '<span class="val">' + signed(v, 0) + '<span class="interp ' + w.cls + '">' + w.text + '</span>' + tip(TIPS.interp) + '</span></div>'
+    );
+  }
+
+  function sectionAxes() {
+    var m = model;
+    var rows = m.macro.axisTable.map(axisRow).join('');
+    var chips = m.overlays
+      .map(function (o) {
+        var word = o.state === 'high' ? '높음' : o.state === 'low' ? '낮음' : '중립';
+        return '<span class="pill ' + (o.state === 'high' ? 'warn' : o.state === 'low' ? 'good' : '') + '">' + esc(o.label) + ' ' + (o.available ? signed(o.score, 0) + ' · ' + word : '—') + '</span>';
+      })
+      .join('');
+    var advice = m.overlays
+      .filter(function (o) { return o.available && o.state !== 'mid'; })
+      .map(function (o) { return '<p class="note">' + esc(o.text) + '</p>'; })
+      .join('');
+    var missing = m.macro.axisTable.filter(function (a) { return !a.available; });
+    var missNote = missing.length
+      ? '<p class="note">비어 있는 축: ' + missing.map(function (a) { return esc(a.label) + ' — 이번 달 미집계(판정 제외)'; }).join(' · ') + '. 결측은 다른 축으로 채우지 않습니다.</p>'
+      : '';
+    return (
+      '<section class="card sec-axes"><h2>국면을 정하는 4축' + tip(TIPS.axes) + '</h2>' +
+      '<p class="hint">엑셀 가중합 1위가 아니라, 축별 연속점수(−100~+100)와 방향으로 국면을 정합니다(판정이지 예측이 아닙니다).</p>' +
+      rows +
+      '<div class="overlay-chips">' + chips + '</div>' +
+      advice +
+      missNote +
+      '</section>'
+    );
+  }
+
+  function sectionOrders() {
+    var m = model;
+    var empty = !(m.orders.total > 0);
+    var rows = m.gates.rows
+      .slice()
+      .sort(function (a, b) { return b.execPct - a.execPct; })
+      .map(function (r) {
+        var diff = r.execPct - r.currentPct;
+        var cls = diff > 0.05 ? 'plus' : diff < -0.05 ? 'minus' : '';
+        var right = empty ? pct(r.execPct) : Math.abs(diff) < 0.05 ? '유지' : signed(diff) + '%포인트';
+        return (
+          '<li><span class="name">' + esc(r.etf) + '</span>' +
+          '<span class="desc">' + esc(r.role) + (empty ? ' · 목표 비중' : ' · 목표 ' + pct(r.execPct)) + '</span>' +
+          '<span class="amount ' + (empty ? '' : cls) + '">' + right + '</span></li>'
+        );
+      })
+      .join('');
+    var emptyNote = empty
+      ? '<p class="note">계좌가 비어 있어(보유·현금 0) 목표 비중만 보여줍니다. 보유수량과 현금을 입력하면 실제 차이와 주문 수량을 계산합니다.</p>'
+      : '';
+    var orders = m.orders.orders.filter(function (o) { return o.qty !== 0; });
+    var orderText = orders.length
+      ? orders
+          .slice(0, 6)
+          .map(function (o) {
+            return esc(o.etf) + ' ' + o.side + ' ' + Math.abs(o.qty) + '주';
+          })
+          .join(' · ')
+      : '지금은 주문 없음';
+    return (
+      '<section class="card sec-orders"><h2>이번 달 조정' + tip(TIPS.orders) + '</h2>' +
+      '<p class="hint">' + esc(plain(m.decision.reasons[0] || '')) + '</p>' +
+      '<ul class="list">' + rows + '</ul>' +
+      emptyNote +
+      '<p class="note">' + esc(orderText) +
+      ' · 매매 후 현금 ' + esc(money(m.orders.cashAfter)) + (m.orders.cashAdjusted ? ' (현금 부족으로 매수 축소)' : '') + '</p>' +
+      (m.orders.pnl.pct == null
+        ? ''
+        : '<p class="note">평가손익 ' + (m.orders.pnl.amount >= 0 ? '+' : '−') + esc(money(Math.abs(m.orders.pnl.amount))) +
+          ' (' + signed(m.orders.pnl.pct) + '%) · 매입원금 ' + esc(money(m.orders.pnl.totalCost)) + '</p>') +
+      '<button class="row-link" data-act="holdings">보유수량·현금·평단 입력 →</button>' +
+      '</section>'
+    );
+  }
+
+  /* ---------------- 다음 적립금 배분 계산기 ---------------- */
+  function contribRows() {
+    var m = model;
+    return m.gates.rows.map(function (r) {
+      var o = m.orders.orders.filter(function (x) { return x.etf === r.etf; })[0] || {};
+      return {
+        etf: r.etf,
+        name: r.name,
+        role: r.role,
+        price: Number(o.price) || 0,
+        currentValue: Number(o.heldValue) || 0,
+        targetPct: Number(r.execPct) || 0,
+      };
+    });
+  }
+
+  function contribAmount(account) {
+    var unit = account.currency === 'USD' ? 1 : 10000;
+    var saved = state.contrib[account.id];
+    var disp = saved == null ? (account.currency === 'USD' ? 1000 : 100) : Number(saved);
+    return { disp: disp, amount: disp * unit, unit: unit };
+  }
+
+  function contributionResultHtml() {
+    var account = accountDef();
+    var c = contribAmount(account);
+    var lot = account.currency === 'USD' ? 0 : 1;
+    var plan = MCE.portfolio.planContribution({ rows: contribRows(), amount: c.amount, lotSize: lot });
+    var locked = model.decision.buyLocked || model.decision.stage === 'WATCH';
+    var buys = plan.buys
+      .map(function (b) {
+        return (
+          '<li><span class="name">' + esc(b.etf) + '</span>' +
+          '<span class="desc">목표 ' + pct(b.targetPct) + '</span>' +
+          '<span class="amount plus">' + (lot ? Math.round(b.qty) + '주' : (Math.round(b.qty * 1000) / 1000) + '주') +
+          ' · ' + esc(money(b.amount)) + '</span></li>'
+        );
+      })
+      .join('');
+    return (
+      (locked ? '<p class="note warn">지금은 매매를 멈춘 상태라 실제로 사지는 않아요. 계획만 보여드립니다.</p>' : '') +
+      (plan.buys.length ? '<ul class="list">' + buys + '</ul>' : '<p class="note">넣을 금액이 없거나 목표를 이미 채웠습니다.</p>') +
+      '<p class="note">넣은 돈 ' + esc(money(plan.invested)) + ' · 남는 현금 ' + esc(money(plan.remainingCash)) +
+      ' · 목표에서 벗어난 정도 ' + plan.preDeviation.toFixed(1) + '%p → ' + plan.postDeviation.toFixed(1) + '%p' + tip(TIPS.contrib) + '</p>'
+    );
+  }
+
+  function sectionContribution() {
+    var account = accountDef();
+    var c = contribAmount(account);
+    var unitLabel = account.currency === 'USD' ? '$' : '만원';
+    return (
+      '<section class="card sec-contrib"><h2>다음 적립금 배분' + tip(TIPS.contrib) + '</h2>' +
+      '<p class="hint">이번 달에 넣을 돈을 넣으면, <b>팔지 않고</b> 목표 비중에 가장 가까워지는 매수를 계산합니다.</p>' +
+      '<div class="contrib-input">' +
+      '<span>매달</span>' +
+      (account.currency === 'USD' ? '<span class="cur">$</span>' : '') +
+      '<input id="contrib-amount" type="number" min="0" step="' + (account.currency === 'USD' ? '100' : '10') + '" value="' + esc(String(c.disp)) + '" inputmode="numeric" />' +
+      (account.currency === 'USD' ? '' : '<span class="cur">만원</span>') +
+      '</div>' +
+      '<div id="contrib-result">' + contributionResultHtml() + '</div>' +
+      '</section>'
+    );
+  }
+
+  function sectionChecks() {
+    var m = model;
+    var checks = m.checks
+      .map(function (c) {
+        var mark = c.pass ? '<span class="ok">✓</span>' : c.soft ? '<span class="dim">–</span>' : '<span class="no">✕</span>';
+        return '<tr><td>' + esc(c.label) + '</td><td>' + esc(c.value) + '</td><td>' + mark + '</td></tr>';
+      })
+      .join('');
+    var limits = m.risk.checks
+      .map(function (c) {
+        return (
+          '<tr><td>' + esc(c.label) + '</td><td>' + pct(c.value) + ' / ' + c.op + ' ' + pct(c.limit, 0) + '</td><td>' + (c.pass ? '<span class="ok">✓</span>' : '<span class="no">✕</span>') + '</td></tr>'
+        );
+      })
+      .join('');
+    var parkNote = m.risk.checks.filter(function (c) { return c.note; }).map(function (c) { return c.note; });
+    var flags = m.decision.flags
+      .map(function (f) { return '<p class="note warn">' + esc(plain(f.text)) + '</p>'; })
+      .join('');
+    return (
+      '<section class="card sec-checks"><h2>매매 전 안전 규칙 확인' + tip(TIPS.checks) + '</h2>' +
+      '<p class="hint">목표 합계 ' + pct(m.gates.totals.final, 2) + ' · 막힌 비중 ' + pct(m.gates.parkedPct, 2) + ' → ' + esc(m.account.cashPark) + ' 대기</p>' +
+      '<table class="tbl"><tbody>' + limits + '</tbody></table>' +
+      (parkNote.length ? '<p class="note">' + parkNote.map(esc).join(' ') + '</p>' : '') +
+      '<p class="hint" style="margin-top:16px">검증 체크</p>' +
+      '<table class="tbl"><tbody>' + checks + '</tbody></table>' +
+      flags +
+      '<button class="row-link" data-act="decision">급락장 대응 가이드 →</button>' +
+      '</section>'
+    );
+  }
+
+  function sectionStopList() {
+    var m = model;
+    var items = m.stopList.items
+      .map(function (i) {
+        return (
+          '<li><span class="desc">' + esc(i.text) + '</span>' +
+          '<span class="tag ' + (i.checked ? 'warn' : 'ok') + '">' + (i.checked ? '예' : '아니오') + '</span></li>'
+        );
+      })
+      .join('');
+    return (
+      '<section class="card sec-stoplist"><h2>매매 전 5문항' + tip(TIPS.stoplist) + '</h2>' +
+      '<p class="hint">' + esc(m.stopList.headline) + '</p>' +
+      '<ul class="list">' + items + '</ul>' +
+      '<button class="row-link" data-act="stoplist">5문항 점검하기 →</button>' +
+      '</section>'
+    );
+  }
+
+  function sectionData() {
+    var m = model;
+    var c = m.dataQuality.counts;
+    var rows = m.macro.indicators
+      .map(function (ind, i) {
+        var fr = m.dataQuality.rows[i];
+        return (
+          '<tr><td>' + esc(ind.label) + '</td><td>' + esc(String(ind.current)) + (ind.unit ? ' ' + esc(String(ind.unit)) : '') + '</td>' +
+          '<td>' + esc(fr.status) + ' · ' + (fr.elapsed == null ? '—' : fr.elapsed + '일') + '</td></tr>'
+        );
+      })
+      .join('');
+    return (
+      '<section class="card sec-data"><h2>지표 · 데이터' + tip(TIPS.data) + '</h2>' +
+      '<p class="hint">' + esc(m.macro.market === 'kr' ? '한국 10지표' : '미국 10지표') + ' · 신선 ' + c.FRESH + ' / 주의 ' + c.WATCH + ' / 오래됨 ' + c.STALE + ' / 날짜없음 ' + c['DATE INPUT'] + '</p>' +
+      '<table class="tbl"><thead><tr><th>지표</th><th>현재값</th><th>관측</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<button class="row-link" data-act="macro">지표 값 직접 수정 →</button>' +
+      '</section>'
+    );
+  }
+
+  function sectionGlossary() {
+    var items = [
+      ['국면(계절)', '겨울=침체, 봄=회복, 여름=확장, 가을=둔화. "여름 88점"은 확률이 아니라 모델 안에서 얼마나 잘 맞는지 나타내는 상대 점수입니다.'],
+      ['그대로 두기 / 관찰 / 일부 실행 / 실행', 'HOLD / WATCH / CONFIRM / IMPLEMENT. 관찰은 매매를 멈추고, 일부 실행은 목표 차이의 40%만 옮깁니다.'],
+      ['CORE / CYCLE / DEFENSE', '중심축(시장 전체) / 경기에 따라 기우는 위성 / 둔화 때 충격을 줄이는 방어 자산.'],
+      ['매수 전 안전점검', '"지금 더 사도 되나?"를 이익·추세·가격으로 한 번 더 검사하는 문입니다.'],
+      ['위험 한도 점검', '한 상품에 너무 몰리지 않았는지, 중심축이 너무 얇지 않은지 보는 마지막 안전장치입니다.'],
+      ['밴드(1%포인트)', '목표와 1%포인트 안쪽 차이는 거래하지 않습니다(수수료·세금 아끼기).'],
+      ['신선도', '지표가 최신인지 표시입니다. 신선 / 주의 / 오래됨 / 날짜없음.'],
+      ['현금성 대기', '안전점검에 막힌 비중을 억지로 다른 ETF에 넣지 않고 잠시 쌓아 두는 자리(SGOV·KOFR 등)입니다.'],
+      ['IRR / TWR', 'IRR은 내가 넣은 돈과 시점을 반영한 연평균(내 적립 수익률), TWR은 납입 영향을 뺀 전략 자체 수익률입니다.'],
+      ['최대 낙폭(MDD)', '일별 평가금액이 고점에서 가장 많이 떨어진 폭입니다.'],
+    ];
+    return (
+      '<section class="card sec-glossary full"><details><summary>용어가 어려우면 여기부터 (쉬운 말 풀이)</summary><dl class="glossary">' +
+      items.map(function (kv) { return '<dt>' + esc(kv[0]) + '</dt><dd>' + esc(kv[1]) + '</dd>'; }).join('') +
+      '</dl></details></section>'
+    );
+  }
+
+  function renderToday() {
+    document.getElementById('hero').hidden = false;
+    document.getElementById('backtest').hidden = true;
+    document.getElementById('sections').hidden = false;
+    renderHero();
+    document.getElementById('sections').innerHTML =
+      sectionAxes() + sectionOrders() + sectionContribution() + sectionChecks() + sectionStopList() + sectionData() + sectionGlossary();
+  }
+
+  /* ---------------- 백테스트 ---------------- */
+  function btCfg(id) {
+    var a = MCB && MCB.accounts[id];
+    if (!a) return null;
+    var raw = state.bt[id] || {};
+    var dcaDefault = a.currency === 'USD' ? 1000 : 100;
+    var lumpDefault = a.currency === 'USD' ? 10000 : 1000;
+    var cfg = {
+      mode: raw.mode === 'lump' ? 'lump' : 'dca',
+      dcaAmount: raw.dcaAmount != null ? raw.dcaAmount : raw.amount != null && raw.mode !== 'lump' ? raw.amount : dcaDefault,
+      lumpAmount: raw.lumpAmount != null ? raw.lumpAmount : raw.amount != null && raw.mode === 'lump' ? raw.amount : lumpDefault,
+      startYear: raw.startYear || Number(a.start.slice(0, 4)),
+      pause: Boolean(raw.pause),
+      showIndex: raw.showIndex !== false,
+    };
+    cfg.amount = cfg.mode === 'lump' ? cfg.lumpAmount : cfg.dcaAmount;
+    state.bt[id] = cfg;
+    return cfg;
+  }
+
+  function runBt(id, opts) {
+    opts = opts || {};
+    var a = MCB.accounts[id];
+    var cfg = btCfg(id);
+    var unit = a.currency === 'USD' ? 1 : 10000;
+    var amount = Math.max(0, Number(cfg.amount) || 0) * unit;
+    var start = Math.max(Number(a.start.slice(0, 4)), Number(cfg.startYear) || 0);
+    var startDate = start + '-01-01';
+    var base = {
+      series: { dates: a.dates, prices: a.prices, seasons: MCB.macro.seasons },
+      account: {
+        keys: a.keys,
+        targetsBySeason: a.targetsBySeason,
+        costBps: a.costBps,
+        taxRate: a.taxRate,
+        lotSize: a.lotSize,
+        annualCap: a.annualCap,
+        currency: a.currency,
+      },
+      indexKey: a.indexKey,
+      config: {
+        mode: cfg.mode,
+        amount: amount,
+        start: startDate,
+        end: a.end,
+        bandPp: 1,
+        pause: { enabled: opts.pause == null ? Boolean(cfg.pause) : Boolean(opts.pause), triggerDrawdownPct: 15, durationMonths: 12 },
+        withStarts: opts.withStarts !== false,
+      },
+    };
+    return MCE.backtest.runBacktest(base);
+  }
+
+  function btLabel(a) {
+    var cfg = btCfg(a.id);
+    return { unit: a.currency === 'USD' ? '$' : '만원', mode: cfg.mode };
+  }
+
+  /* ---------------- 백테스트: 기준·정의·균형 설명 (3단계 7개안 ③④⑥⑦) ---------------- */
+  function btMixText(res) {
+    var mix = res.meta.benchmarkMix || {};
+    return Object.keys(mix)
+      .sort(function (x, y) { return mix[y] - mix[x]; })
+      .map(function (k) { return k + ' ' + mix[k].toFixed(1) + '%'; })
+      .join(' · ');
+  }
+
+  function shortDate(iso) {
+    var p = String(iso || '').split('-');
+    return p.length === 3 ? Number(p[1]) + '/' + Number(p[2]) : String(iso || '');
+  }
+
+  /** ISA 두 계좌는 실제 상장 ETF·지표가 아니라 가정으로 근사했으므로 이름에 표시한다. */
+  function accountLabel(a) {
+    return a.id === 'us-direct' ? a.name : a.name + '(가정)';
+  }
+
+  function fxText(a) {
+    if (a.id === 'us-isa') return '기초자산 달러 수익률 × 원/달러(KRW=X) 원화 환산 · 환헤지 상품(IEF·TLT)은 환효과 0으로 가정';
+    if (a.id === 'kospi-isa') return '원화 그대로(환율 변환 없음)';
+    return '달러 그대로(원화 환산 없음)';
+  }
+
+  /** ⑦ 계좌별 기준일을 따로 보여준다 — 미국 12/11, 한국 12/14 처럼 시장별 마지막 거래일이 다르다. */
+  function btDatesLine() {
+    if (!MCB) return '';
+    var us = MCB.accounts['us-direct'];
+    var kr = MCB.accounts['kospi-isa'];
+    if (!us || !kr) return '';
+    return (
+      '가격 기준일 — 미국 계좌 ' + us.end + '(' + shortDate(us.end) + ') · 한국 ISA ' + kr.end + '(' + shortDate(kr.end) +
+      ') · 시장별 마지막 거래일이 달라 계좌마다 다릅니다'
+    );
+  }
+
+  /** ④ 무엇을 어떻게 계산했는지 화면에 그대로 공개한다. */
+  function btBasis(res, a) {
+    var m = res.meta;
+    var tax = m.taxRate
+      ? '매도 실현차익 ' + Math.round(m.taxRate * 100) + '% 과세(기본공제·손익통산 미적용)'
+      : '과세이연(ISA)' + (m.annualCap ? ' · 연 납입한도 ' + Math.round(m.annualCap / 10000).toLocaleString('ko-KR') + '만원' : '');
+    return (
+      '<div class="bt-basis">' +
+      '<p class="bt-basis-h">이 숫자가 계산된 기준</p>' +
+      '<p><b>기간</b> ' + esc(m.start) + ' ~ ' + esc(m.end) + ' (' + Number(m.years).toFixed(1) + '년) · <b>기준일</b> ' + esc(m.end) + ' 종가(' + esc(shortDate(m.end)) + ')</p>' +
+      '<p><b>IRR</b> 납입 시점을 반영한 연환산 수익률 · <b>TWR</b> 납입을 뺀 전략 자체 수익률(일별 기준가)' + tip(TIPS.irr) + tip(TIPS.twr) + '</p>' +
+      '<p><b>MDD</b> 납입을 뺀 일별 기준가(단위가치)가 고점에서 가장 많이 떨어진 폭 · 회복까지 걸린 개월 병기' + tip(TIPS.mdd) + '</p>' +
+      '<p><b>배당</b> 수정종가에 재투자(원천징수 미반영) · <b>비용</b> 거래 ' + m.costBps + 'bp · <b>세금</b> ' + esc(tax) + '</p>' +
+      '<p><b>환율</b> ' + esc(fxText(a)) + '</p>' +
+      '<p><b>혼합 벤치마크</b> ' + esc(btMixText(res)) + ' — 4국면 배분을 단순 평균해 고정한 비중, 같은 날짜·같은 금액으로 적립</p>' +
+      '</div>'
+    );
+  }
+
+  /** ③ 한 숫자만 보고 오해하지 않도록, 지수·벤치마크와 나란히 놓고 균형 설명을 붙인다. */
+  function btBalance(res, a) {
+    var h = res.headline;
+    var idx = h.index;
+    var bits = [];
+    if (idx && idx.irr != null && idx.mdd && idx.mdd.pct != null) {
+      var dIrr = h.irr - idx.irr;
+      var dMdd = h.mdd.pct - idx.mdd.pct; // +면 덜 빠졌다
+      bits.push(
+        '같은 날짜·같은 금액으로 ' + esc(a.indexLabel) + ' 100%를 적립했다면 연평균 ' + pct1(idx.irr) + ' · 최대낙폭 ' + pct1(idx.mdd.pct) + '입니다.',
+      );
+      bits.push(
+        '이 전략은 연평균 ' + pct1(h.irr) + ' · 최대낙폭 ' + pct1(h.mdd.pct) + '로, 수익은 ' + Math.abs(dIrr).toFixed(1) + '%p ' +
+          (dIrr >= 0 ? '높고' : '낮고') + ' 낙폭은 ' + Math.abs(dMdd).toFixed(1) + '%p ' + (dMdd >= 0 ? '작습니다.' : '큽니다.'),
+      );
+    }
+    if (h.mdd.pct < 0 && h.mdd.recoveryMonths == null) {
+      bits.push(
+        '낙폭 ' + pct1(h.mdd.pct) + '는 ' + esc(h.mdd.peakDate) + ' 고점 대비 아직 회복하지 못한 ' +
+          '<b>진행형 낙폭</b>입니다 — 끝난 낙폭이 아니라 지금도 그 안에 있습니다.',
+      );
+    }
+    if (a.id === 'us-isa') bits.push('미국 ISA는 국내상장 ETF 대신 기초자산의 달러 수익률을 원화로 환산한 <b>가정값</b>입니다(상품 보수·추적오차 제외).');
+    if (a.id === 'kospi-isa') bits.push('한국 지표 장기 시계열이 없어 한국 계좌에도 <b>미국 신호를 그대로</b> 적용했습니다(가정).');
+    if (!bits.length) return '';
+    return (
+      '<div class="bt-balance"><p class="bt-basis-h">균형해서 읽기</p>' +
+      bits.map(function (b) { return '<p>' + b + '</p>'; }).join('') +
+      '</div>'
+    );
+  }
+
+  /** ⑥ 납입 시점 효과로 IRR이 TWR보다 커진 계좌는 그 사실을 그 자리에서 말한다. */
+  function btIrrTwrNote(res) {
+    var h = res.headline;
+    if (h.irr == null || h.twrAnnual == null) return '';
+    var gap = h.irr - h.twrAnnual;
+    var mustShow = res.meta.accountId === 'kospi-isa';
+    if (!mustShow && gap < 2) return '';
+    return (
+      '<p class="bt-deflate">납입 시점 효과로 IRR(' + pct1(h.irr) + ')이 전략 자체 수익률(TWR ' + h.twrAnnual.toFixed(2) + '%)보다 높게 나왔습니다. ' +
+      '초반에 넣은 돈이 오래 굴러간 효과이지, 같은 규칙이 매년 ' + pct1(h.irr) + '씩 벌었다는 뜻이 아닙니다.' + tip(TIPS.irr) + '</p>'
+    );
+  }
+
+  function chartSvg(res) {
+    var monthly = res.monthly;
+    var n = monthly.length;
+    if (!n) return '';
+    var W = 760;
+    var narrow = typeof window !== 'undefined' && window.innerWidth < 640;
+    var H = narrow ? 500 : 300;
+    var L = 8;
+    var R = 8;
+    var T = 18;
+    var B = 26;
+    var max = 1;
+    monthly.forEach(function (m) {
+      [m.value, m.contributed, m.benchmark, m.index].forEach(function (v) {
+        if (v != null && v > max) max = v;
+      });
+    });
+    max *= 1.04;
+    var x = function (i) { return L + (n <= 1 ? 0 : (i / (n - 1)) * (W - L - R)); };
+    var y = function (v) { return H - B - (Math.max(0, v) / max) * (H - T - B); };
+    var line = function (key) {
+      var d = '';
+      for (var i = 0; i < n; i += 1) {
+        var v = monthly[i][key];
+        if (v == null) continue;
+        d += (d ? ' L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1);
+      }
+      return d;
+    };
+    var area = function (key) {
+      var d = 'M' + x(0).toFixed(1) + ' ' + y(0).toFixed(1);
+      var started = false;
+      for (var i = 0; i < n; i += 1) {
+        var v = monthly[i][key];
+        if (v == null) continue;
+        d += ' L' + x(i).toFixed(1) + ' ' + y(v).toFixed(1);
+        started = true;
+      }
+      if (!started) return '';
+      d += ' L' + x(n - 1).toFixed(1) + ' ' + y(0).toFixed(1) + ' Z';
+      return d;
+    };
+    var idx = function (date) {
+      for (var i = 0; i < n; i += 1) if (monthly[i].date >= date) return i;
+      return n - 1;
+    };
+    var mdd = res.headline.mdd;
+    var shade = '';
+    if (mdd && mdd.peakDate && mdd.troughDate && mdd.pct < 0) {
+      var a = idx(mdd.peakDate);
+      var b = idx(mdd.troughDate);
+      shade =
+        '<rect class="mdd-shade" x="' + x(a).toFixed(1) + '" y="' + T + '" width="' + Math.max(2, x(b) - x(a)).toFixed(1) + '" height="' + (H - T - B) + '" />' +
+        '<text class="mdd-label" x="' + ((x(a) + x(b)) / 2).toFixed(1) + '" y="' + (T + 12) + '" text-anchor="middle">최대 낙폭</text>';
+    }
+    var yearTicks = '';
+    var years = [0, Math.round((n - 1) / 2), n - 1];
+    years.forEach(function (i, k) {
+      yearTicks += '<text class="x-label" x="' + x(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + (k === 0 ? 'start' : k === 2 ? 'end' : 'middle') + '">' + monthly[i].date.slice(0, 4) + '</text>';
+    });
+    return (
+      '<svg class="bt-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="납입원금과 평가금액 추이">' +
+      shade +
+      '<path class="area-contrib" d="' + area('contributed') + '" />' +
+      '<path class="area-value" d="' + area('value') + '" />' +
+      (n ? '<path class="line-index" d="' + line('index') + '" />' : '') +
+      '<path class="line-bench" d="' + line('benchmark') + '" />' +
+      '<path class="line-contrib" d="' + line('contributed') + '" />' +
+      '<path class="line-value" d="' + line('value') + '" />' +
+      yearTicks +
+      '</svg>'
+    );
+  }
+
+  function btTiles(res) {
+    var cur = res.meta.currency;
+    var h = res.headline;
+    var contributionLabel = res.meta.mode === 'lump' ? '처음 넣은 돈' : '총 납입';
+    return (
+      '<div class="bt-tiles">' +
+      '<div class="bt-tile"><span class="k">' + contributionLabel + '</span><b class="v">' + esc(btMoney(h.contributed, cur)) + '</b></div>' +
+      '<div class="bt-tile"><span class="k">지금 평가금액</span><b class="v">' + esc(btMoney(h.value, cur)) + '</b></div>' +
+      '<div class="bt-tile"><span class="k">손익</span><b class="v ' + (h.pnl >= 0 ? 'up' : 'down') + '">' + (h.pnl >= 0 ? '+' : '') + esc(btMoney(h.pnl, cur)) + '</b><span class="s">' + (h.pnlPct == null ? '—' : signed(h.pnlPct) + '%') + '</span></div>' +
+      '</div>'
+    );
+  }
+
+  function btHeadline(res) {
+    var h = res.headline;
+    var mdd = h.mdd;
+    var rec = mdd.recoveryMonths == null ? (mdd.pct === 0 ? '낙폭 없음' : '아직 회복 전') : Math.round(mdd.recoveryMonths) + '개월';
+    var loss = h.lossVsContrib;
+    return (
+      '<p class="bt-facts">' +
+      '<span>기간 <b>' + esc(res.meta.start) + ' ~ ' + esc(res.meta.end) + '</b> (' + Number(res.meta.years).toFixed(1) + '년)</span>' +
+      '<span>연평균(IRR) <b>' + pct1(h.irr) + '</b></span>' +
+      '<span>최악(MDD) <b>' + (mdd.pct === 0 ? '—' : pct1(mdd.pct)) + '</b></span>' +
+      '</p>' +
+      '<p class="bt-rate">연평균 약 <b>' + pct1(h.irr) + '</b>씩 불어난 셈(IRR)' + tip(TIPS.irr) +
+      ' · 전략 자체 수익률 <b>' + pct1(h.twrAnnual) + '</b>(TWR)' + tip(TIPS.twr) + '</p>' +
+      '<p class="bt-drawdown">가장 힘들었던 구간 <b>' + (mdd.pct === 0 ? '—' : pct1(mdd.pct)) + '</b>' +
+      (mdd.peakDate ? ' (' + esc(mdd.peakDate) + ' → ' + esc(mdd.troughDate) + ')' : '') +
+      ' · 회복까지 <b>' + esc(rec) + '</b>' + tip(TIPS.mdd) + '</p>' +
+      '<p class="bt-drawdown">내가 버틸 선: 납입원금 대비 최대 <b>' + (loss.pct === 0 ? '—' : pct1(loss.pct)) + '</b>' + (loss.date ? ' (' + esc(loss.date) + ')' : '') + tip(TIPS.lossline) + '</p>'
+    );
+  }
+
+  function btTable(res) {
+    var h = res.headline;
+    var cur = res.meta.currency;
+    var row = function (label, a, b, c) {
+      return '<tr><td>' + esc(label) + '</td><td>' + a + '</td><td>' + b + '</td><td>' + c + '</td></tr>';
+    };
+    var p = function (v) { return pct1(v); };
+    var bench = h.bench;
+    var index = h.index;
+    return (
+      '<table class="tbl bt-tbl"><thead><tr><th>성적표</th><th>전략</th><th>혼합</th><th>' + esc((MCB && MCB.accounts[res.meta.accountId] && MCB.accounts[res.meta.accountId].indexLabel) || '지수') + '</th></tr></thead><tbody>' +
+      row('연평균(IRR)', p(h.irr), p(bench.irr), p(index && index.irr)) +
+      row('전략 자체 수익률(TWR)', p(h.twrAnnual), p(bench.twrAnnual), p(index && index.twrAnnual)) +
+      row('최대 낙폭(일별)', p(h.mdd.pct), p(bench.mdd.pct), p(index && index.mdd.pct)) +
+      row('변동성(연)', p(h.volatility), p(bench.volatility), p(index && index.volatility)) +
+      row('가장 나쁜 1년', p(h.worst12m && h.worst12m.pct), p(bench.worst12m && bench.worst12m.pct), p(index && index.worst12m && index.worst12m.pct)) +
+      row('최악 3년', p(h.worst3y && h.worst3y.pct), p(bench.worst3y && bench.worst3y.pct), p(index && index.worst3y && index.worst3y.pct)) +
+      row('지금 평가금액', esc(btMoneyCompact(h.value, cur)), esc(btMoneyCompact(bench.value, cur)), index ? esc(btMoneyCompact(index.value, cur)) : '—') +
+      '</tbody></table>'
+    );
+  }
+
+  function btRegime(res) {
+    var rows = res.regime
+      .map(function (r) {
+        return (
+          '<tr><td>' + esc(r.label) + '</td><td>' + r.months + '</td><td>' + pct1(r.avg) + '</td><td>' + pct1(r.benchAvg) + '</td><td>' +
+          (r.indexAvg == null ? '—' : pct1(r.indexAvg)) + '</td><td>' + (r.winRate == null ? '—' : r.winRate + '%') + '</td></tr>'
+        );
+      })
+      .join('');
+    return (
+      '<div class="bt-block"><h3>국면별 성과</h3><p class="hint">그 국면이었던 달의 월평균 수익률입니다(‘달’ 칸 = 그 국면이었던 개월 수). 월 단위 평균이라 낙폭은 담기지 않으니, 고점 대비 얼마나 빠졌는지는 위 성적표의 ‘최대 낙폭(일별 · 기준가 기준)’으로 보세요.</p>' +
+      '<table class="tbl bt-tbl bt-regime"><thead><tr><th>국면</th><th>달</th><th>전략</th><th>혼합</th><th>지수</th><th>승률</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+    );
+  }
+
+  function btWorst(res) {
+    var h = res.headline;
+    var worstStart = null;
+    if (res.starts) {
+      res.starts.rows.forEach(function (r) {
+        if (r.y10 != null && (worstStart == null || r.y10 < worstStart.y10)) worstStart = r;
+      });
+    }
+    var pauseNote = '';
+    if (h.pausePeriods && h.pausePeriods.length) {
+      pauseNote = '<p>납입 중단이 실제로 걸린 구간: ' + h.pausePeriods.map(function (p) { return esc(p.from + ' ~ ' + p.to) + ' (고점 대비 ' + p.drawdownPct + '%)'; }).join(', ') + '</p>';
+    }
+    return (
+      '<div class="bt-block bt-worst"><h3>가장 힘들었던 때</h3>' +
+      '<p><b>최대 낙폭 ' + (h.mdd.pct === 0 ? '—' : pct1(h.mdd.pct)) + '</b>' + (h.mdd.peakDate ? ' · ' + esc(h.mdd.peakDate) + ' → ' + esc(h.mdd.troughDate) : '') + '</p>' +
+      '<p>가장 나빴던 1년: ' + (h.worst12m ? esc(h.worst12m.from) + ' → ' + esc(h.worst12m.to) + ' · ' + pct1(h.worst12m.pct) : '—') + '</p>' +
+      (worstStart ? '<p>가장 불운하게 시작한 해: <b>' + worstStart.year + '년</b> 시작 → 10년 연평균 <b>' + pct1(worstStart.y10) + '</b></p>' : '') +
+      pauseNote +
+      '<p class="hint">이 구간을 버틸 수 있었는지가 전략의 실제 승부처입니다. 납입을 계속했을 때와 멈췄을 때를 위 토글로 비교해 보세요.</p>' +
+      '</div>'
+    );
+  }
+
+  function btStarts(res) {
+    if (!res.starts) return '';
+    var ranges = res.starts.ranges;
+    var line = function (label, key) {
+      var r = ranges[key];
+      if (!r) return '';
+      return '<li><span class="name">' + label + '</span><span class="desc">' + r.n + '개 시작연도</span><span class="amount">' + pct1(r.min) + ' ~ ' + pct1(r.max) + '<br><span class="dim">중간 ' + pct1(r.median) + '</span></span></li>';
+    };
+    var rows = res.starts.rows
+      .filter(function (r) { return r.y10 != null; })
+      .map(function (r) { return '<tr><td>' + r.year + '</td><td>' + pct1(r.y3) + '</td><td>' + pct1(r.y5) + '</td><td>' + pct1(r.y10) + '</td></tr>'; })
+      .join('');
+    return (
+      '<div class="bt-block"><h3>시작 시점을 바꾸면' + tip(TIPS.starts) + '</h3>' +
+      '<ul class="list">' + line('3년', 'y3') + line('5년', 'y5') + line('10년', 'y10') + '</ul>' +
+      '<details class="bt-details"><summary>시작연도별 표 보기</summary>' +
+      '<table class="tbl"><thead><tr><th>시작연도</th><th>3년</th><th>5년</th><th>10년</th></tr></thead><tbody>' + rows + '</tbody></table></details>' +
+      '</div>'
+    );
+  }
+
+  function btAssumptions(res, a) {
+    var meta = MCB.meta;
+    return (
+      '<details class="bt-details bt-assume"><summary>데이터·가정·한계 보기</summary>' +
+      '<p><b>왜 ‘간이’인가</b> 실제 앱은 10개 지표를 4축으로 합성해 국면을 판단합니다. 이 시뮬레이션은 그 과거 시계열을 무료로 다 구할 수 없어, 같은 2×2 발상만 <b>3개 지표</b>(미국 산업생산·실업률·하이일드 스프레드)로 재현한 <b>간이 규칙</b>입니다. 한국 계좌에도 같은 미국 신호를 적용했습니다.</p>' +
+      '<p><b>사후 수정</b> 과거 지표는 나중에 개정된 최신치를 오늘 내려받아 씁니다. 발표 시차(1개월)는 강제했지만, 그때는 알 수 없었던 값이 섞입니다(빈티지 미적용).</p>' +
+      '<p><b>기준일</b> ' + esc(res.meta.end) + ' 종가 — 미국 시장과 한국 시장의 마지막 거래일이 달라 계좌별 기준일이 다릅니다(미국 ' + esc(MCB.accounts['us-direct'].end) + ' · 한국 ' + esc(MCB.accounts['kospi-isa'].end) + ').</p>' +
+      '<p><b>혼합 벤치마크 구성</b> ' + esc(btMixText(res)) + '</p>' +
+      '<ul>' + meta.limitations.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+      '<p class="hint">출처: ' + esc(meta.sources.map(function (s) { return s.name; }).join(' / ')) + ' · 생성 ' + esc(meta.builtAt.slice(0, 10)) + '</p>' +
+      '<p class="hint">' + esc(meta.rules.execution) + ' ' + esc(meta.rules.costs) + '</p>' +
+      '</details>'
+    );
+  }
+
+  function backtestResultsHtml(res, a, cfg) {
+    var pauseCompare = '';
+    if (cfg.pause && res.headline.pauseComparison) {
+      var pc = res.headline.pauseComparison;
+      var diff = pc.value - res.headline.value;
+      pauseCompare =
+        '<div class="bt-block"><h3>1년 납입을 멈췄다면</h3>' +
+        '<p>멈춘 결과 <b>' + esc(btMoney(res.headline.value, res.meta.currency)) + '</b> vs 계속 넣은 결과 <b>' + esc(btMoney(pc.value, res.meta.currency)) + '</b></p>' +
+        '<p class="hint">계속 넣었으면 ' + esc(btMoney(Math.abs(diff), res.meta.currency)) + ' 더 ' + (diff >= 0 ? '많아요' : '적어요') + ' · 연평균 ' + pct1(res.headline.irr) + ' vs ' + pct1(pc.irr) + '</p></div>';
+    }
+    return (
+      btTiles(res) +
+      btHeadline(res) +
+      btIrrTwrNote(res) +
+      '<div class="bt-chart-wrap">' + chartSvg(res) + '</div>' +
+      '<div class="bt-legend">' +
+      '<span><i class="sw contrib"></i>납입원금</span>' +
+      '<span><i class="sw value"></i>평가금액</span>' +
+      '<span><i class="sw bench"></i>혼합 벤치마크</span>' +
+      '<span class="lg-index"><i class="sw index"></i>' + esc(a.indexLabel) + '</span>' +
+      '</div>' +
+      '<p class="hint">혼합 벤치마크는 같은 날짜·같은 금액으로 적립한 결과입니다. 지수 100%는 참고용이에요.</p>' +
+      btTable(res) +
+      btBasis(res, a) +
+      btBalance(res, a) +
+      pauseCompare +
+      btRegime(res) +
+      btWorst(res) +
+      btStarts(res) +
+      btAssumptions(res, a)
+    );
+  }
+
+  function renderBacktest() {
+    var el = document.getElementById('backtest');
+    document.getElementById('hero').hidden = true;
+    document.getElementById('sections').hidden = true;
+    el.hidden = false;
+    if (!MCB) {
+      el.innerHTML = '<div class="card"><h2>백테스트 데이터가 없어요</h2><p class="note">tools/build_backtest.mjs 를 실행해 data/backtest.json 을 만들어 주세요.</p></div>';
+      return;
+    }
+    var a = MCB.accounts[tab];
+    var cfg = btCfg(tab);
+    var cur = a.currency;
+    var years = [];
+    for (var y = Number(a.start.slice(0, 4)); y <= Number(a.end.slice(0, 4)) - 1; y += 1) years.push(y);
+    var unitLabel = cur === 'USD' ? '$' : '만원';
+    var amountLabel = cfg.mode === 'lump' ? '한 번에' : '매달';
+    el.innerHTML =
+      '<h2 class="bt-view-title">간이 전략 시뮬레이션 <span>(가정 결과)</span></h2>' +
+      '<div class="bt-notice" role="note">' +
+      '<p class="bt-notice-t">모의실험입니다 — 실제 운용 실적이 아닙니다</p>' +
+      '<p class="bt-notice-s">실제 앱의 <b>10지표 4축 판단이 아니라 3지표 간이 규칙</b>이며, <b>사후 수정된 과거 지표</b>를 썼고, <b>한국 계좌도 미국 신호</b>를 적용했습니다.</p>' +
+      '</div>' +
+      '<div class="card bt-controls">' +
+      '<div class="seg" role="group" aria-label="투자 방식">' +
+      '<button data-bt="dca" class="' + (cfg.mode === 'dca' ? 'on' : '') + '">적립식</button>' +
+      '<button data-bt="lump" class="' + (cfg.mode === 'lump' ? 'on' : '') + '">일시불</button>' +
+      '</div>' +
+      '<div class="bt-input-row">' +
+      '<span>' + amountLabel + '</span>' +
+      (cur === 'USD' ? '<span class="cur">$</span>' : '') +
+      '<input id="bt-amount" type="number" min="0" step="' + (cur === 'USD' ? '100' : '10') + '" value="' + esc(String(cfg.amount)) + '" inputmode="numeric" aria-label="납입 금액" />' +
+      (cur === 'USD' ? '' : '<span class="cur">만원</span>') +
+      '<span>·</span>' +
+      '<select id="bt-start" aria-label="시작연도">' + years.map(function (yy) { return '<option value="' + yy + '"' + (Number(cfg.startYear) === yy ? ' selected' : '') + '>' + yy + '년부터</option>'; }).join('') + '</select>' +
+      '</div>' +
+      (cfg.mode === 'dca'
+        ? '<label class="bt-check"><input type="checkbox" id="bt-pause"' + (cfg.pause ? ' checked' : '') + ' /><span>하락장에 1년 납입을 멈췄다면?</span><em>고점 대비 −15%에서 12개월 중단</em></label>'
+        : '') +
+      '<label class="bt-check small"><input type="checkbox" id="bt-index"' + (cfg.showIndex === false ? '' : ' checked') + ' /> <span>지수 100% 적립 비교 보기</span></label>' +
+      '<p class="hint">' + esc(accountLabel(a)) + ' · ' + esc(a.start) + ' ~ ' + esc(a.end) + ' · ' + esc(a.indexLabel) + ' 비교</p>' +
+      '<p class="hint bt-dates">' + esc(btDatesLine()) + '</p>' +
+      '<p class="hint">국면 판단은 미국 산업생산·실업률·하이일드 스프레드를 1개월 시차로 쓴 축약 규칙입니다.' +
+      (tab === 'kospi-isa' ? ' 한국 지표 장기 시계열이 없어 한국 계좌에도 같은 신호를 적용했습니다(가정).' : '') + '</p>' +
+      '</div>' +
+      '<div id="bt-results" class="card bt-results"><p class="note">계산 중…</p></div>';
+    updateBacktestResults();
+  }
+
+  /** ⑤ 입력 오류를 계산 전에 걸려서 알아듣기 쉬운 말로 알린다. */
+  function btAmountProblem(amount, a) {
+    if (!isFinite(amount)) return '납입 금액을 숫자로 입력해 주세요.';
+    if (amount <= 0) {
+      return '넣을 금액을 1' + (a.currency === 'USD' ? '달러' : '만원') + ' 이상으로 입력해 주세요. 0이면 수익률을 계산할 수 없습니다.';
+    }
+    if (amount > 1e9) return '금액이 너무 큽니다. 10억 ' + (a.currency === 'USD' ? '달러' : '만원') + ' 이하로 입력해 주세요.';
+    return null;
+  }
+
+  function updateBacktestResults() {
+    var box = document.getElementById('bt-results');
+    if (!box) return;
+    var a = MCB.accounts[tab];
+    var cfg = btCfg(tab);
+    box.classList.toggle('hide-index', cfg.showIndex === false);
+    var problem = btAmountProblem(Number(cfg.amount), a);
+    if (problem) {
+      box.innerHTML = '<p class="note warn">' + esc(problem) + '</p>';
+      return;
+    }
+    setTimeout(function () {
+      var res;
+      try {
+        res = runBt(tab);
+      } catch (e) {
+        box.innerHTML = '<p class="note warn">계산하지 못했어요: ' + esc(e.message) + '</p>';
+        return;
+      }
+      if (cfg.pause && cfg.mode === 'dca') {
+        try {
+          var base = runBt(tab, { pause: false, withStarts: false });
+          res.headline.pauseComparison = { value: base.headline.value, irr: base.headline.irr };
+        } catch (e) {
+          /* 비교 계산 실패는 본 결과에 영향을 주지 않는다 */
+        }
+      }
+      box.innerHTML = backtestResultsHtml(res, a, cfg);
+    }, 20);
+  }
+
+  var btTimer = null;
+  function scheduleBt() {
+    clearTimeout(btTimer);
+    btTimer = setTimeout(function () {
+      var box = document.getElementById('bt-results');
+      if (box) box.innerHTML = '<p class="note">계산 중…</p>';
+      updateBacktestResults();
+    }, 220);
+  }
+
+  function render() {
+    document.getElementById('asof').textContent = '기준일 ' + model.asOf;
+    document.title = view === 'backtest' ? '투자사이클 — 간이 전략 시뮬레이션(가정 결과)' : '투자사이클 — ETF 자동운용';
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
+      b.setAttribute('aria-selected', String(b.dataset.account === tab));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#views button'), function (b) {
+      b.setAttribute('aria-selected', String(b.dataset.view === view));
+    });
+    if (view === 'backtest') renderBacktest();
+    else renderToday();
+  }
+
+  /* ---------------- 모달 ---------------- */
+  var modal = document.getElementById('modal');
+  var sheet = document.getElementById('sheet');
+
+  function openModal(html) {
+    sheet.innerHTML = html;
+    modal.classList.add('open');
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+  }
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  function openMacro() {
+    var market = model.macro.market;
+    var saved = (state.macro[market] = state.macro[market] || {});
+    var rows = model.macro.indicators
+      .map(function (ind) {
+        var o = saved[ind.id] || {};
+        return (
+          '<div class="field"><label>' + esc(ind.label) + ' <span style="color:#8b8f86">(' + esc(String(ind.unit || '')) + ')</span></label>' +
+          '<div class="row2">' +
+          '<input type="number" step="0.01" data-m="' + esc(ind.id) + '" data-f="current" value="' + (o.current != null ? o.current : ind.current) + '" placeholder="현재" />' +
+          '<input type="number" step="0.01" data-m="' + esc(ind.id) + '" data-f="prior" value="' + (o.prior != null ? o.prior : ind.prior) + '" placeholder="직전" />' +
+          '</div>' +
+          '<input style="margin-top:6px" type="date" data-m="' + esc(ind.id) + '" data-f="obsDate" value="' + esc(o.obsDate || ind.obsDate) + '" />' +
+          '</div>'
+        );
+      })
+      .join('');
+    openModal(
+      '<h3 id="modal-title">지표 값 수정</h3>' +
+      '<p class="sub">값을 바꾸면 저장 즉시 국면·게이트·주문이 다시 계산됩니다. 관측일을 비우면 데이터 품질이 LOW로 잠깁니다.</p>' +
+      rows +
+      '<div class="actions"><button class="btn ghost" data-x="close">취소</button><button class="btn primary" data-x="macro-save">저장하고 다시 계산</button></div>'
+    );
+  }
+
+  function openHoldings() {
+    var account = accountDef();
+    var saved = state.accounts[account.id] || {};
+    var mainRows = account.etfs
+      .map(function (etf) {
+        var q = (saved.qty && saved.qty[etf.key]) || '';
+        var p = (saved.price && saved.price[etf.key]) || '';
+        return (
+          '<div class="field"><label>' + esc(etf.key) + ' · ' + esc(etf.name) + '</label>' +
+          '<div class="row2">' +
+          '<input type="number" step="0.0001" data-h="qty" data-k="' + esc(etf.key) + '" value="' + q + '" placeholder="수량" />' +
+          '<input type="number" step="0.01" data-h="price" data-k="' + esc(etf.key) + '" value="' + p + '" placeholder="현재가" />' +
+          '</div></div>'
+        );
+      })
+      .join('');
+    var costRows = account.etfs
+      .map(function (etf) {
+        var c = (saved.avgCost && saved.avgCost[etf.key]) || '';
+        return (
+          '<div class="field"><label>' + esc(etf.key) + '</label>' +
+          '<input type="number" step="0.01" data-h="avgCost" data-k="' + esc(etf.key) + '" value="' + c + '" placeholder="평단" />' +
+          '</div>'
+        );
+      })
+      .join('');
+    openModal(
+      '<h3 id="modal-title">계좌 입력 · ' + esc(accountLabel(account)) + '</h3>' +
+      '<p class="sub">' + esc(account.subtitle) + '. 수량과 현재가만 넣으면 주문·비중이 계산됩니다. 비워 두면 예시(엑셀) 가격을 씁니다.</p>' +
+      '<div class="field"><label>현금 잔액 (' + esc(account.currency) + ')</label><input type="number" step="1" data-h="cash" value="' + (saved.cash || '') + '" /></div>' +
+      '<div class="field"><label>추가 투자금 (' + esc(account.currency) + ')</label><input type="number" step="1" data-h="addCash" value="' + (saved.addCash || '') + '" /></div>' +
+      mainRows +
+      '<details class="opt"><summary>평단가 입력 (선택 · 손익을 볼 때만)</summary>' + costRows + '</details>' +
+      '<div class="actions"><button class="btn ghost" data-x="close">취소</button><button class="btn primary" data-x="holdings-save">저장하고 다시 계산</button></div>'
+    );
+  }
+
+  function openDecision() {
+    var m = model;
+    var ms = state.manualStage || {};
+    var ev = state.evacuation || {};
+    var stages = ['', 'HOLD', 'WATCH', 'CONFIRM', 'IMPLEMENT']
+      .map(function (s) {
+        var label = s === '' ? '자동(권장)' : s === 'HOLD' ? 'HOLD · 그대로 두기' : s === 'WATCH' ? 'WATCH · 관찰만' : s === 'CONFIRM' ? 'CONFIRM · 일부 실행' : 'IMPLEMENT · 실행';
+        return '<option value="' + s + '"' + ((ms.stage || '') === s ? ' selected' : '') + '>' + label + '</option>';
+      })
+      .join('');
+    openModal(
+      '<h3 id="modal-title">급락장 대응 가이드</h3>' +
+      '<p class="sub">자동 판정을 덮어쓸 때는 사유와 만료일을 남깁니다(개인용 대체통제). 데이터 품질이 낮으면 관찰 잠금이 우선합니다.</p>' +
+      '<div class="field"><label>수동 실행단계</label><select id="ms-stage">' + stages + '</select></div>' +
+      '<div class="field"><label>사유</label><input type="text" id="ms-reason" value="' + esc(ms.reason || '') + '" placeholder="예: 12월 세금·현금 필요" /></div>' +
+      '<div class="field"><label>만료일</label><input type="date" id="ms-expiry" value="' + esc(ms.expiresAt || '') + '" /></div>' +
+      '<div class="check"><input type="checkbox" id="ev-active"' + (ev.active ? ' checked' : '') + ' /><label for="ev-active"><span class="q">급락장 대응 가이드 켜기</span><br /><span class="a">매수 잠금 · 매도는 현금성 대기 방향으로만 · 하루 25% 한도</span></label></div>' +
+      '<div class="field"><label>켠 이유</label><input type="text" id="ev-reason" value="' + esc(ev.reason || '') + '" /></div>' +
+      '<div class="field"><label>끄는 날</label><input type="date" id="ev-expiry" value="' + esc(ev.expiresAt || '') + '" /></div>' +
+      (m.macro.market === 'kr'
+        ? '<div class="field"><label>한국 신용 스프레드 (회사채 AA− − 국고3년, %p)</label><input type="number" step="0.01" id="credit" value="' + (state.creditSpread == null ? '' : state.creditSpread) + '" placeholder="예: 1.2" /></div>'
+        : '') +
+      '<div class="actions"><button class="btn ghost" data-x="close">취소</button><button class="btn primary" data-x="decision-save">저장</button></div>'
+    );
+  }
+
+  function openStopList() {
+    var items = MCE.model.STOP_LIST.map(function (q) {
+      var cur = (state.stopList && state.stopList[q.id]) || {};
+      return (
+        '<div class="check"><input type="checkbox" id="' + q.id + '"' + (cur.checked ? ' checked' : '') + ' />' +
+        '<label for="' + q.id + '"><span class="q">' + esc(q.text) + '</span><br /><span class="a">' + esc(q.action) + '</span></label></div>'
+      );
+    }).join('');
+    openModal(
+      '<h3 id="modal-title">매매 전 5문항</h3>' +
+      '<p class="sub">하나라도 "예"면 오늘 매수·비중확대는 잠깁니다(매도·축소는 허용).</p>' +
+      items +
+      '<div class="actions"><button class="btn ghost" data-x="close">취소</button><button class="btn primary" data-x="stoplist-save">저장</button></div>'
+    );
+  }
+
+  /* ---------------- 이벤트 ---------------- */
+  document.getElementById('views').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-view]');
+    if (!b) return;
+    view = b.dataset.view;
+    state.view = view;
+    saveState();
+    render();
+  });
+
+  document.getElementById('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-account]');
+    if (!b) return;
+    tab = b.dataset.account;
+    state.account = tab;
+    saveState();
+    compute();
+    render();
+  });
+
+  function handleAct(e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var act = b.dataset.act;
+    if (act === 'macro') openMacro();
+    if (act === 'holdings') openHoldings();
+    if (act === 'decision') openDecision();
+    if (act === 'stoplist') openStopList();
+  }
+
+  document.getElementById('sections').addEventListener('click', handleAct);
+  document.getElementById('hero').addEventListener('click', handleAct);
+
+  document.getElementById('sections').addEventListener('input', function (e) {
+    if (e.target.id !== 'contrib-amount') return;
+    var val = Number(e.target.value);
+    if (!isFinite(val) || val < 0) {
+      val = 0;
+      e.target.value = '0';
+    }
+    state.contrib[tab] = val;
+    saveState();
+    var box = document.getElementById('contrib-result');
+    if (box) box.innerHTML = contributionResultHtml();
+  });
+
+  document.getElementById('backtest').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-bt]');
+    if (!b) return;
+    var cfg = btCfg(tab);
+    cfg.mode = b.dataset.bt;
+    saveState();
+    renderBacktest();
+  });
+
+  document.getElementById('backtest').addEventListener('input', function (e) {
+    if (e.target.id !== 'bt-amount') return;
+    var cfg = btCfg(tab);
+    var val = Number(e.target.value);
+    if (!isFinite(val) || val < 0) {
+      val = 0;
+      e.target.value = '0';
+    }
+    if (val > 1e9) {
+      val = 1e9;
+      e.target.value = '1000000000';
+    }
+    if (cfg.mode === 'lump') cfg.lumpAmount = val;
+    else cfg.dcaAmount = val;
+    cfg.amount = val;
+    saveState();
+    scheduleBt();
+  });
+
+  document.getElementById('backtest').addEventListener('change', function (e) {
+    var cfg = btCfg(tab);
+    if (e.target.id === 'bt-start') {
+      cfg.startYear = Number(e.target.value);
+      saveState();
+      scheduleBt();
+    }
+    if (e.target.id === 'bt-pause') {
+      cfg.pause = e.target.checked;
+      saveState();
+      scheduleBt();
+    }
+    if (e.target.id === 'bt-index') {
+      cfg.showIndex = e.target.checked;
+      saveState();
+      var box = document.getElementById('bt-results');
+      if (box) box.classList.toggle('hide-index', !e.target.checked);
+    }
+  });
+
+  sheet.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-x]');
+    if (!b) return;
+    var act = b.dataset.x;
+    if (act === 'close') return closeModal();
+    if (act === 'macro-save') {
+      var market = model.macro.market;
+      state.macro[market] = state.macro[market] || {};
+      Array.prototype.forEach.call(sheet.querySelectorAll('[data-m]'), function (inp) {
+        var id = inp.dataset.m;
+        var f = inp.dataset.f;
+        var v = inp.value === '' ? null : inp.type === 'number' ? Number(inp.value) : inp.value;
+        state.macro[market][id] = Object.assign({}, state.macro[market][id] || {});
+        if (v === null) delete state.macro[market][id][f];
+        else state.macro[market][id][f] = v;
+      });
+      saveState();
+      compute();
+      render();
+      closeModal();
+      toast('지표를 반영해 다시 계산했습니다.');
+    }
+    if (act === 'holdings-save') {
+      var account = accountDef();
+      var saved = { qty: {}, price: {}, avgCost: {} };
+      Array.prototype.forEach.call(sheet.querySelectorAll('[data-h]'), function (inp) {
+        var k = inp.dataset.k;
+        var f = inp.dataset.h;
+        if (f === 'cash' || f === 'addCash') saved[f] = inp.value === '' ? 0 : Number(inp.value);
+        else if (inp.value !== '') saved[f][k] = Number(inp.value);
+      });
+      state.accounts[account.id] = saved;
+      saveState();
+      compute();
+      render();
+      closeModal();
+      toast('계좌를 반영해 다시 계산했습니다.');
+    }
+    if (act === 'decision-save') {
+      var stage = sheet.querySelector('#ms-stage').value;
+      state.manualStage = stage
+        ? { stage: stage, reason: sheet.querySelector('#ms-reason').value, expiresAt: sheet.querySelector('#ms-expiry').value }
+        : null;
+      var evActive = sheet.querySelector('#ev-active').checked;
+      state.evacuation = evActive
+        ? { active: true, reason: sheet.querySelector('#ev-reason').value, expiresAt: sheet.querySelector('#ev-expiry').value, dailyFraction: 0.25 }
+        : null;
+      var credit = sheet.querySelector('#credit');
+      state.creditSpread = credit && credit.value !== '' ? Number(credit.value) : null;
+      saveState();
+      compute();
+      render();
+      closeModal();
+      toast('판단 보정을 저장했습니다.');
+    }
+    if (act === 'stoplist-save') {
+      var answers = {};
+      MCE.model.STOP_LIST.forEach(function (q) {
+        var el = sheet.querySelector('#' + q.id);
+        answers[q.id] = { checked: Boolean(el && el.checked) };
+      });
+      state.stopList = answers;
+      saveState();
+      compute();
+      render();
+      closeModal();
+      toast(model.stopList.headline);
+    }
+  });
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------------- 시작 ---------------- */
+  compute();
+  render();
+
+  // 검증 스크립트(tools/check_step2.py)가 현재 모델을 읽을 수 있게 열어 둔다. 화면 동작에는 영향 없음.
+  window.MCPWA = {
+    model: function () { return model; },
+    state: function () { return state; },
+  };
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+})();

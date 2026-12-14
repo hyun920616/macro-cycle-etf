@@ -1,0 +1,5 @@
+tools/.cache/
+screenshots/
+node_modules/
+.tools/
+*.log

@@ -1,0 +1,468 @@
+#!/usr/bin/env node
+/**
+ * tools/build_backtest.mjs — 실제 과거 데이터를 받아 data/backtest.json 을 만든다.
+ *
+ * 원칙
+ *  - 가짜·하드코딩 수치 금지. Yahoo Finance 차트 API(수정종가)와 FRED 공개 CSV만 쓴다.
+ *  - ETF 상장 이전 구간은 소급하지 않는다. 대신 '같은 역할의 실제 상장 상품'으로 잇고
+ *    어디서 무엇으로 이었는지 meta.splices 에 남긴다.
+ *  - 국면 신호는 최소 1개월 시차: M월 판정에는 M-1월까지의 지표만 쓴다.
+ *  - 원자료는 tools/.cache/backtest/ 에 캐시한다(네트워크가 막히면 캐시로 재생성).
+ *
+ * 사용
+ *   node tools/build_backtest.mjs            # 캐시가 없으면 받아서 빌드
+ *   node tools/build_backtest.mjs --refresh  # 원자료 새로 받기
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const CACHE = path.join(ROOT, 'tools', '.cache', 'backtest');
+const OUT = path.join(ROOT, 'data', 'backtest.json');
+const REFRESH = process.argv.includes('--refresh');
+const UA = 'Mozilla/5.0';
+
+fs.mkdirSync(CACHE, { recursive: true });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function getText(url, tries = 4, { withUA = true } = {}) {
+  let lastErr;
+  for (let i = 0; i < tries; i += 1) {
+    try {
+      // Node fetch 는 Yahoo 에서 429 를 자주 받는다. curl 로 받아 파일로 저장한다.
+      // FRED 는 브라우저 UA 를 주면 응답하지 않아 UA 없이 호출한다.
+      const tmp = path.join(CACHE, `.tmp_${process.pid}_${i}`);
+      const args = ['-sS', '--http1.1', '-m', '90'];
+      if (withUA) args.push('-A', UA);
+      args.push('-o', tmp, '-w', '%{http_code}', url);
+      const code = execFileSync('curl', args, { encoding: 'utf8' });
+      if (String(code).trim() !== '200') throw new Error(`HTTP ${code}`);
+      const text = fs.readFileSync(tmp, 'utf8');
+      fs.unlinkSync(tmp);
+      return text;
+    } catch (e) {
+      lastErr = e;
+      await sleep(1200 * (i + 1));
+    }
+  }
+  throw lastErr;
+}
+
+async function yahoo(symbol) {
+  const file = path.join(CACHE, `yahoo_${symbol.replace(/[^A-Za-z0-9._^-]/g, '_')}.json`);
+  if (!REFRESH && fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
+  const url =
+    `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}` +
+    `?period1=0&period2=${Math.floor(Date.now() / 1000) + 86400}&interval=1d&includeAdjustedClose=true&events=div%2Csplits`;
+  const text = await getText(url);
+  const json = JSON.parse(text);
+  const res = json?.chart?.result?.[0];
+  if (!res) throw new Error(`Yahoo: no result for ${symbol}`);
+  const adj = res.indicators?.adjclose?.[0]?.adjclose || res.indicators?.quote?.[0]?.close || [];
+  const dates = res.timestamp.map((t) => new Date(t * 1000).toISOString().slice(0, 10));
+  const rows = [];
+  for (let i = 0; i < dates.length; i += 1) if (Number(adj[i]) > 0) rows.push({ d: dates[i], c: Number(adj[i]) });
+  const out = {
+    symbol,
+    name: res.meta?.longName || res.meta?.shortName || symbol,
+    currency: res.meta?.currency || null,
+    fetchedAt: new Date().toISOString(),
+    first: rows[0]?.d || null,
+    last: rows[rows.length - 1]?.d || null,
+    rows,
+  };
+  fs.writeFileSync(file, JSON.stringify(out));
+  console.log(`  yahoo ${symbol}: ${rows.length} rows (${out.first} ~ ${out.last})`);
+  await sleep(250);
+  return out;
+}
+
+async function fred(seriesId) {
+  const file = path.join(CACHE, `fred_${seriesId}.csv`);
+  if (!REFRESH && fs.existsSync(file)) return fs.readFileSync(file, 'utf8');
+  const text = await getText(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${seriesId}`, 4, { withUA: false });
+  if (!text.startsWith('observation_date')) throw new Error(`FRED: unexpected payload for ${seriesId}`);
+  fs.writeFileSync(file, text);
+  console.log(`  fred ${seriesId}: ${text.split('\n').length - 2} rows`);
+  await sleep(250);
+  return text;
+}
+
+function parseFred(csv) {
+  const lines = csv.trim().split('\n');
+  const out = [];
+  for (let i = 1; i < lines.length; i += 1) {
+    const [d, v] = lines[i].split(',');
+    if (!d || v == null || v === '' || v === '.') continue;
+    const num = Number(v);
+    if (!Number.isFinite(num)) continue;
+    out.push({ d: d.trim(), v: num });
+  }
+  return out;
+}
+
+const monthKey = (d) => String(d).slice(0, 7);
+const addMonths = (mk, n) => {
+  const [y, m] = mk.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1 + n, 1));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
+};
+
+/** 월별 마지막 관측값. */
+function monthlyLast(rows) {
+  const map = new Map();
+  for (const r of rows) map.set(monthKey(r.d), r.v);
+  return map;
+}
+
+/** 일별 시계열을 기준 날짜 배열에 맞춰 정렬(직전값 유지). */
+function align(dates, rows, { scale } = {}) {
+  const map = new Map(rows.map((r) => [r.d, r.c]));
+  const out = [];
+  let last = null;
+  for (const d of dates) {
+    if (map.has(d)) last = map.get(d);
+    out.push(round(last != null ? last * (scale || 1) : null, 2));
+  }
+  // 시작 전 결측은 첫 값으로 채운다(이미 상장일 이후만 자르므로 발생하면 안 됨).
+  const firstIdx = out.findIndex((v) => v != null);
+  if (firstIdx > 0) for (let i = 0; i < firstIdx; i += 1) out[i] = out[firstIdx];
+  return out;
+}
+
+const round = (x, d = 2) => (x == null ? null : Math.round(x * 10 ** d) / 10 ** d);
+
+/** 두 실제 상품을 잇는다: 전환일 이전 A, 이후 B. 가격 수준은 전환일에 맞춘다. */
+function splice(dates, aRows, bRows, switchDate, scaleA = 1, scaleB = 1) {
+  const base = align(dates, aRows, { scale: scaleA });
+  const next = align(dates, bRows, { scale: scaleB });
+  const switchIdx = dates.findIndex((d) => d >= switchDate);
+  if (switchIdx <= 0) return next.every((v) => v != null) ? next : base;
+  const aAt = base[switchIdx - 1];
+  const bAt = next[switchIdx];
+  const out = base.slice();
+  if (aAt > 0 && bAt > 0) {
+    const factor = aAt / bAt;
+    for (let i = switchIdx; i < dates.length; i += 1) out[i] = round(next[i] * factor, 2);
+  } else {
+    for (let i = switchIdx; i < dates.length; i += 1) out[i] = next[i];
+  }
+  return out;
+}
+
+async function main() {
+  const accountsFixture = JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures', 'accounts.json'), 'utf8'));
+  const acct = (id) => accountsFixture.accounts.find((a) => a.id === id);
+
+  console.log('1) 시장 데이터');
+  const US_SYMBOLS = ['SPY', 'VOO', 'XLK', 'XLY', 'XLI', 'XLF', 'XLV', 'XLP', 'XLU', 'SGOV', 'SHY', 'IEF', 'TLT', 'GLD'];
+  const KR_SYMBOLS = [
+    '069500.KS',
+    '091160.KS',
+    '266390.KS',
+    '091180.KS',
+    '091170.KS',
+    '102970.KS',
+    '117680.KS',
+    '266420.KS',
+    '266410.KS',
+    '279530.KS',
+    '423160.KS',
+    '153130.KS',
+    '114260.KS',
+    '^KS11',
+  ];
+  const market = {};
+  for (const s of [...US_SYMBOLS, ...KR_SYMBOLS, 'KRW=X']) market[s] = await yahoo(s);
+
+  console.log('2) 거시지표 (FRED)');
+  const fredIds = ['INDPRO', 'UNRATE', 'BAMLH0A0HYM2', 'T10Y2Y', 'FEDFUNDS'];
+  const macroRaw = {};
+  for (const id of fredIds) macroRaw[id] = parseFred(await fred(id));
+
+  /* ---------------- 국면 신호: M월은 M-1월까지의 값만 ---------------- */
+  const indpro = monthlyLast(macroRaw.INDPRO);
+  const unrate = monthlyLast(macroRaw.UNRATE);
+  const oas = monthlyLast(macroRaw.BAMLH0A0HYM2);
+
+  const allMonths = [...indpro.keys()].sort();
+  const seasons = {};
+  const macroTrace = [];
+  const seasonRule = (await import('../engine/backtest.js')).regimeFromMacro;
+  for (const mk of allMonths) {
+    const m1 = addMonths(mk, -1);
+    const m4 = addMonths(mk, -4);
+    const m13 = addMonths(mk, -13);
+    const g = indpro.get(m1);
+    const g3 = indpro.get(m4);
+    const g13 = indpro.get(m13);
+    const u = unrate.get(m1);
+    const u3 = unrate.get(m4);
+    const o = oas.get(m1);
+    const o3 = oas.get(m4);
+    if (g == null || g3 == null || g13 == null || u == null || u3 == null) continue;
+    const sig = seasonRule({
+      growthYoY: (g / g13 - 1) * 100,
+      growthMomentum: ((g3 > 0 ? g / g3 : 1) ** 4 - 1) * 100,
+      unemploymentChange: u - u3,
+      oasLevel: o ?? null,
+      oasChange: o != null && o3 != null ? o - o3 : null,
+    });
+    seasons[mk] = sig.season;
+    if (mk >= '2004-01') {
+      macroTrace.push({
+        month: mk,
+        season: sig.season,
+        growthYoY: round((g / g13 - 1) * 100, 2),
+        growthMomentum: round(((g3 > 0 ? g / g3 : 1) ** 4 - 1) * 100, 2),
+        unemployment: round(u, 2),
+        oas: o == null ? null : round(o, 2),
+        why: sig.why,
+      });
+    }
+  }
+
+  /* ---------------- 계좌별 시계열 ---------------- */
+  const common = (account) => ({
+    id: account.id,
+    name: account.name,
+    currency: account.currency,
+    keys: account.etfs.map((e) => e.key),
+    roles: Object.fromEntries(account.etfs.map((e) => [e.key, e.role])),
+    targetsBySeason: Object.fromEntries(
+      ['winter', 'spring', 'summer', 'autumn'].map((s) => [s, Object.fromEntries(account.etfs.map((e) => [e.key, e.alloc[s] || 0]))]),
+    ),
+  });
+
+  const fxRows = market['KRW=X'].rows;
+
+  /* 미국 직투 — USD, S&P500 ETF(SPY)를 CORE 대용, SGOV 이전은 SHY */
+  const usDirect = acct('us-direct');
+  const usEnd = market.SPY.last;
+  const usStart = market.GLD.first; // GLD(2004-11-18)가 이 계좌에서 가장 늦게 상장
+  const usDates = market.SPY.rows.map((r) => r.d).filter((d) => d >= usStart && d <= usEnd);
+  const usSymbolOf = { 'VOO/VTI': 'SPY', XLK: 'XLK', XLY: 'XLY', XLI: 'XLI', XLF: 'XLF', XLV: 'XLV', XLP: 'XLP', XLU: 'XLU', SGOV: 'SGOV', IEF: 'IEF', TLT: 'TLT', GLD: 'GLD' };
+  const usPrices = {};
+  for (const e of usDirect.etfs) {
+    const sym = usSymbolOf[e.key];
+    if (e.key === 'SGOV') {
+      usPrices[e.key] = splice(usDates, market.SHY.rows, market.SGOV.rows, market.SGOV.first);
+    } else {
+      usPrices[e.key] = align(usDates, market[sym].rows);
+    }
+  }
+
+  /* 미국 ISA — 같은 미국 자산을 원화 환산. IEF·TLT 는 환헤지 상품이라 환효과 0으로 근사 */
+  const usIsa = acct('us-isa');
+  const usIsaPrices = {};
+  for (const e of usIsa.etfs) {
+    const underlying = e.underlying || e.key;
+    const sym = usSymbolOf[underlying] || underlying;
+    const baseRows = sym === 'SGOV' ? null : market[sym].rows;
+    const hedged = (e.fx || '').includes('환헤지');
+    let usd;
+    if (sym === 'SGOV') {
+      usd = splice(usDates, market.SHY.rows, market.SGOV.rows, market.SGOV.first);
+    } else {
+      usd = align(usDates, baseRows);
+    }
+    if (hedged) {
+      // 환헤지: 달러 수익률 그대로(원화 환산 없음). 표시용으로 시작 환율을 곱해 원화 스케일만 맞춘다.
+      const fx0 = align(usDates, fxRows)[0] || 1300;
+      usIsaPrices[e.key] = usd.map((v) => round(v * fx0, 0));
+    } else {
+      const fx = align(usDates, fxRows);
+      usIsaPrices[e.key] = usd.map((v, i) => (v == null || fx[i] == null ? null : round(v * fx[i], 0)));
+    }
+  }
+  usIsaPrices.__SPX_KRW = align(usDates, market.SPY.rows).map((v, i) => {
+    const fx = align(usDates, fxRows)[i];
+    return v == null || fx == null ? null : round(v * fx, 0);
+  });
+
+  /* 한국 ISA — KRW, KOFR(423160) 이전은 단기채권(153130)으로 잇는다 */
+  const krIsa = acct('kospi-isa');
+  const krStart = market['279530.KS'].first; // 2017-10-17 (이 계좌에서 가장 늦게 상장한 축)
+  const krEnd = market['069500.KS'].last;
+  const krDates = market['069500.KS'].rows.map((r) => r.d).filter((d) => d >= krStart && d <= krEnd);
+  const krSymbolOf = {
+    '069500': '069500.KS',
+    '091160': '091160.KS',
+    '266390': '266390.KS',
+    '091180': '091180.KS',
+    '091170': '091170.KS',
+    '102970': '102970.KS',
+    '117680': '117680.KS',
+    '266420': '266420.KS',
+    '266410': '266410.KS',
+    '279530': '279530.KS',
+    '423160': '423160.KS',
+    '114260': '114260.KS',
+  };
+  const krPrices = {};
+  for (const e of krIsa.etfs) {
+    const sym = krSymbolOf[e.key];
+    if (e.key === '423160') {
+      krPrices[e.key] = splice(krDates, market['153130.KS'].rows, market['423160.KS'].rows, market['423160.KS'].first);
+    } else {
+      krPrices[e.key] = align(krDates, market[sym].rows, { scale: 1 });
+      krPrices[e.key] = krPrices[e.key].map((v) => (v == null ? null : Math.round(v)));
+    }
+  }
+  const kospi = align(krDates, market['^KS11'].rows).map((v) => (v == null ? null : round(v, 2)));
+
+  const builtAt = new Date().toISOString();
+  const data = {
+    meta: {
+      builtAt,
+      disclaimer: '실제 운용 실적이 아니라, 지금 규칙을 과거에 돌려본 모의실험입니다.',
+      sources: [
+        {
+          name: 'Yahoo Finance chart API (수정종가, 배당 재투자)',
+          symbols: [...US_SYMBOLS, ...KR_SYMBOLS, 'KRW=X'],
+          note: '일별 종가, adjusted close. 조회 ' + builtAt.slice(0, 10),
+        },
+        {
+          name: 'FRED (St. Louis Fed) 공개 CSV',
+          series: {
+            INDPRO: '미국 산업생산지수',
+            UNRATE: '미국 실업률',
+            BAMLH0A0HYM2: '미국 하이일드 채권 스프레드(OAS)',
+            T10Y2Y: '미국 10년-2년 금리차',
+            FEDFUNDS: '미국 정책금리',
+          },
+          note: '최신 개정치를 내려받는다(ALFRED 빈티지 미적용). 발표 시차는 1개월로 강제했다.',
+        },
+      ],
+      rules: {
+        regime:
+          'M월 국면 = M-1월까지의 값만 사용. 산업생산 전년동월비 ≥1%면 성장수준 높음, 3개월 변화 연율 >0이고 실업률 3개월 변화 <0.3%p면 개선. ' +
+          '높음+개선=여름, 높음+둔화=가을, 낮음+개선=봄, 낮음+악화=겨울. 하이일드 OAS ≥7% 또는 (≥5.5%이고 3개월 +0.75%p 이상)=겨울(신용 스트레스).',
+        execution: '월말 종가에 다음 달 목표를 정하고, 다음 거래일 종가에 체결. 1%포인트 밴드를 넘는 종목만 거래.',
+        benchmark:
+          '혼합 벤치마크 = 이 계좌의 4국면 배분을 단순 평균해 고정한 비중(시장 타이밍 없음). 같은 날짜·같은 금액으로 적립.',
+        index: 'S&P 500(SPY 수정종가) 100% / KOSPI(^KS11 지수, 배당 제외) 100% 적립 — 참고용.',
+        costs: '거래금액의 10bp(수수료+스프레드). 미국 직투는 매도 실현차익 22% 과세(기본공제·손익통산 미적용), ISA는 과세이연.',
+        contributions: '월초 첫 거래일에 납입. ISA 연 납입한도 2,000만원 적용. 납입중단 시나리오는 고점 대비 -15%에서 12개월 중단.',
+      },
+      limitations: [
+        'FRED 최신 개정치 사용 — 발표 시차(1개월)는 강제했지만 이후 개정치는 과거 시점에 알 수 없던 값이 섞인다(빈티지 미적용).',
+        '앱의 10지표 4축 엔진을 그대로 돌린 것이 아니라, 같은 2×2 발상을 산업생산·실업률·하이일드 스프레드로 축약한 규칙이다.',
+        'ETF 상장 이전 구간은 소급하지 않았다. CORE 는 VOO 대신 같은 S&P500 의 실제 상장 상품 SPY 를 쓰고, SGOV 는 상장 전 SHY, KOFR(423160)은 상장 전 단기채권(153130)으로 이었다(meta.splices).',
+        '미국 ISA 는 국내상장 ETF 대신 기초자산의 달러 수익률을 원화로 환산해 근사했다(상품 보수·추적오차 제외, 환헤지 상품은 환효과 0).',
+        '배당은 수정종가에 재투자된 것으로 본다. 배당 원천징수·ISA 분리과세·양도세 기본공제는 반영하지 않았다.',
+        '과거 성과는 미래를 보장하지 않는다. 시작 시점을 바꾸면 결과가 크게 달라진다(시작연도별 범위 참고).',
+      ],
+      splices: {
+        'us-direct': {
+          'VOO/VTI': 'S&P500 — VOO 상장(2010-09) 이전은 SPY 수정종가',
+          SGOV: `SHY(단기국채) → SGOV ${market.SGOV.first} 전환`,
+        },
+        'kospi-isa': { '423160': `153130(단기채권) → 423160 ${market['423160.KS'].first} 전환` },
+      },
+    },
+    macro: { months: Object.keys(seasons).sort(), seasons, trace: macroTrace },
+    accounts: {
+      'us-direct': {
+        ...common(usDirect),
+        dates: usDates,
+        prices: usPrices,
+        indexKey: 'SPY',
+        indexLabel: 'S&P 500',
+        indexPrices: { SPY: align(usDates, market.SPY.rows) },
+        start: usDates[0],
+        end: usDates[usDates.length - 1],
+        lotSize: 0,
+        costBps: 10,
+        taxRate: 0.22,
+        annualCap: null,
+      },
+      'us-isa': {
+        ...common(usIsa),
+        dates: usDates,
+        prices: usIsaPrices,
+        indexKey: '__SPX_KRW',
+        indexLabel: 'S&P 500 (원화 환산)',
+        indexPrices: { __SPX_KRW: usIsaPrices.__SPX_KRW },
+        start: usDates[0],
+        end: usDates[usDates.length - 1],
+        lotSize: 0,
+        costBps: 20,
+        taxRate: 0,
+        annualCap: 20000000,
+      },
+      'kospi-isa': {
+        ...common(krIsa),
+        dates: krDates,
+        prices: krPrices,
+        indexKey: '__KOSPI',
+        indexLabel: 'KOSPI',
+        indexPrices: { __KOSPI: kospi },
+        start: krDates[0],
+        end: krDates[krDates.length - 1],
+        lotSize: 1,
+        costBps: 10,
+        taxRate: 0,
+        annualCap: 20000000,
+      },
+    },
+  };
+
+  // indexPrices 를 prices 에 합쳐 엔진이 같은 방식으로 적립할 수 있게 한다.
+  for (const a of Object.values(data.accounts)) {
+    Object.assign(a.prices, a.indexPrices);
+  }
+
+  // 검증: 모든 가격 배열이 null 없이 dates 와 같은 길이인지.
+  for (const [id, a] of Object.entries(data.accounts)) {
+    for (const [k, arr] of Object.entries(a.prices)) {
+      if (arr.length !== a.dates.length) throw new Error(`${id}/${k}: length ${arr.length} != ${a.dates.length}`);
+      if (arr.some((v) => v == null || !(v > 0))) throw new Error(`${id}/${k}: null/0 price`);
+    }
+  }
+
+  /* 같은 데이터면 meta.builtAt 을 유지한다 — 자동 수집 워크플로가 매일 빈 커밋을 만들지 않게. */
+  try {
+    const prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+    const stable = (obj) => {
+      const c = JSON.parse(JSON.stringify(obj));
+      delete c.meta.builtAt;
+      for (const s of c.meta.sources || []) s.note = String(s.note || '').replace(/조회 \d{4}-\d{2}-\d{2}/, '조회');
+      return JSON.stringify(c);
+    };
+    if (stable(prev) === stable(data)) {
+      data.meta.builtAt = prev.meta.builtAt;
+      data.meta.sources = prev.meta.sources;
+      console.log('데이터 변동 없음 — meta.builtAt 유지(커밋 없음)');
+    }
+  } catch (e) {
+    /* 이전 파일이 없거나 깨졌으면 그대로 새로 쓴다 */
+  }
+
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
+  fs.writeFileSync(OUT, JSON.stringify(data));
+  const size = fs.statSync(OUT).size;
+  console.log(`\nwrote ${path.relative(ROOT, OUT)} (${(size / 1024).toFixed(0)} KB)`);
+  for (const [id, a] of Object.entries(data.accounts)) {
+    console.log(`  ${id}: ${a.dates.length}일 ${a.start} ~ ${a.end} · ${a.keys.length}종목`);
+  }
+
+  // 시즌 분포 확인(투명성)
+  const dist = {};
+  for (const s of Object.values(seasons)) dist[s] = (dist[s] || 0) + 1;
+  console.log('  국면 월 수:', dist);
+
+  // 브라우저용 번들도 함께 갱신(있으면)
+  try {
+    execFileSync(process.execPath, [path.join(ROOT, 'tools', 'build-bundle.mjs')], { stdio: 'inherit' });
+  } catch (e) {
+    console.warn('build-bundle 실패:', e.message);
+  }
+}
+
+main().catch((e) => {
+  console.error('FAILED:', e);
+  process.exit(1);
+});

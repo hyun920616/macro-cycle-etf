@@ -1,0 +1,106 @@
+/**
+ * 7) 픽스처 무결성 — 엑셀에서 뽑아온 값이 그대로인지 지키는 회귀 방지선
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { accounts, macroUS, macroKR, momentum, fundamental, golden } from './helpers.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const formulas = JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures/workbook-formulas.json'), 'utf8'));
+const near = (a, b) => Math.abs(a - b) < 1e-9;
+
+test('원본 수식 덤프: 워크북 3종 × 필수 시트가 모두 있다', () => {
+  for (const id of ['us-direct', 'us-isa', 'kospi-isa']) {
+    const book = formulas[id];
+    assert.ok(book, id);
+    for (const sheet of ['Macro_Input', 'Scoring_Model', 'Allocation_Model', 'V3_Control', 'Signal_Gates', 'Fundamental_Gates', 'State_Log']) {
+      assert.ok(book.sheets[sheet], `${id}/${sheet}`);
+    }
+  }
+  // 수식 원문이 실제로 들어 있는지(값만 뽑고 끝나지 않았는지) 확인
+  const scoring = formulas['us-direct'].sheets.Scoring_Model;
+  const withFormula = scoring.filter((c) => typeof c.formula === 'string' && c.formula.startsWith('='));
+  assert.ok(withFormula.length > 80);
+  assert.ok(withFormula.some((c) => c.cell === 'C16' && c.formula.includes('$B$15*3')));
+});
+
+test('거시지표: 시장별 10개, 가중치 합 100, 관측일·출처가 채워짐', () => {
+  for (const [market, fixture] of [['us', macroUS], ['kr', macroKR]]) {
+    assert.equal(fixture.indicators.length, 10, market);
+    assert.ok(near(fixture.weightTotal, 100));
+    for (const ind of fixture.indicators) {
+      assert.ok(ind.label && ind.weight > 0, `${market} ${ind.id}`);
+      assert.match(ind.obsDate, /^\d{4}-\d{2}-\d{2}$/);
+      assert.ok(String(ind.source).startsWith('http'));
+      assert.ok(['FRESH', 'WATCH', 'STALE', 'DATE INPUT'].includes(ind.stale));
+    }
+  }
+  assert.deepEqual(macroUS.indicators.map((i) => i.weight), [12, 10, 10, 12, 12, 10, 8, 8, 8, 10]);
+  assert.deepEqual(macroKR.indicators.map((i) => i.weight), [15, 10, 10, 14, 12, 8, 8, 8, 8, 7]);
+});
+
+test('계좌 3종: ETF 12개, 국면별 배분 100%, 현금성 대기 자산 포함', () => {
+  assert.equal(accounts.accounts.length, 3);
+  for (const account of accounts.accounts) {
+    assert.equal(account.etfs.length, 12, account.id);
+    assert.ok(account.etfs.some((e) => e.key === account.cashPark), `${account.id} cashPark`);
+    for (const regime of ['winter', 'spring', 'summer', 'autumn']) {
+      const sum = account.etfs.reduce((s, e) => s + e.alloc[regime], 0);
+      assert.ok(near(sum, 100), `${account.id} ${regime} ${sum}`);
+    }
+    const roles = new Set(account.etfs.map((e) => e.role));
+    assert.ok(roles.has('CORE') && roles.has('CYCLE') && roles.has('DEFENSE'));
+  }
+  assert.equal(accounts.accounts.find((a) => a.id === 'kospi-isa').limits.cycleCap, 35);
+  assert.equal(accounts.accounts.find((a) => a.id === 'us-direct').limits.cycleCap, 30);
+});
+
+test('상품매핑: 미국 원형 ↔ 국내상장 코드가 12쌍 모두 연결된다', () => {
+  const isa = accounts.accounts.find((a) => a.id === 'us-isa');
+  const map = accounts.productMapping['us-isa'];
+  for (const etf of isa.etfs) {
+    const m = map[etf.underlying];
+    assert.ok(m, etf.underlying);
+    assert.equal(String(m.krCode), String(etf.key));
+  }
+  const kospiMap = accounts.productMapping['kospi-isa'];
+  assert.equal(Object.keys(kospiMap).length, 12);
+  assert.equal(kospiMap['KODEX KOFR금리액티브(합성)'].krCode, '423160');
+});
+
+test('모멘텀·펀더멘털: 계좌별 12행, 판정/게이트 타입이 들어 있다', () => {
+  for (const id of ['us-direct', 'us-isa', 'kospi-isa']) {
+    assert.equal(momentum[id].length, 12, id);
+    assert.equal(fundamental[id].length, 12, id);
+    for (const row of momentum[id]) {
+      assert.ok(['강세', '중립', '약세', '입력 필요'].includes(row.verdict));
+      assert.ok(row.price > 0 && row.ma50 > 0 && row.ma200 > 0);
+    }
+    for (const row of fundamental[id]) {
+      assert.ok(['EQUITY', 'NON-EQUITY'].includes(row.gateType));
+    }
+  }
+});
+
+test('골든: 3계좌 모두 엑셀 캐시값(국면·단계·Risk Gate)이 기록돼 있다', () => {
+  for (const id of ['us-direct', 'us-isa', 'kospi-isa']) {
+    const g = golden[id];
+    assert.ok(g.scoring.currentRegime);
+    assert.ok(['HOLD', 'WATCH', 'CONFIRM', 'IMPLEMENT'].includes(g.v3Control.finalStage));
+    assert.ok(['PASS', 'FAIL'].includes(g.v3Control.risk.overall));
+    assert.equal(g.signalGates.rows.length, 12);
+  }
+  assert.ok(near(golden['us-direct'].scoring.fitness.E, 88));
+  assert.ok(Math.abs(golden["kospi-isa"].scoring.fitness.E - 218 / 3) < 1e-6);
+  assert.equal(golden['us-direct'].validation.at(-1).result, 'PASS');
+});
+
+test('State_Log 이전월 스냅샷이 골든에 남아 있다(상태전이 대조용)', () => {
+  for (const id of ['us-direct', 'us-isa', 'kospi-isa']) {
+    const s = golden[id].stateLog;
+    assert.match(s.asOf, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(s.stage && s.regime && s.dataQuality);
+  }
+});

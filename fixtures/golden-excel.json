@@ -1,0 +1,1342 @@
+{
+  "asOf": "2026-11-30",
+  "note": "엑셀 캐시값. TODAY() 의존 셀은 2026-11-30 기준으로 계산됨.",
+  "us-direct": {
+    "scoring": {
+      "weightTotal": 100,
+      "weighted": {
+        "C": 0,
+        "D": 90,
+        "E": 264,
+        "F": 108,
+        "G": 22,
+        "H": 10,
+        "I": 238,
+        "J": 212
+      },
+      "fitness": {
+        "C": 0,
+        "D": 30,
+        "E": 88,
+        "F": 36,
+        "G": 7.333333333,
+        "H": 3.333333333,
+        "I": 79.33333333,
+        "J": 70.66666667
+      },
+      "share": {
+        "C": 0,
+        "D": 0.1948051948,
+        "E": 0.5714285714,
+        "F": 0.2337662338,
+        "G": 0.04564315353,
+        "H": 0.02074688797,
+        "I": 0.4937759336,
+        "J": 0.4398340249
+      },
+      "currentRegime": "여름(확장)",
+      "priorRegime": "전월 여름",
+      "best": 88,
+      "second": "가을(둔화)",
+      "transition": "현재 국면 우세"
+    },
+    "v3Control": {
+      "dataQuality": "HIGH",
+      "rawSignal": "HOLD",
+      "priorStage": "HOLD",
+      "autoStage": "HOLD",
+      "finalStage": "HOLD",
+      "limits": {
+        "confirmRate": 0.4,
+        "bandPp": 1.0,
+        "watchGapPp": 15.0,
+        "cycleCap": 30.0,
+        "singleNonCoreCap": 15.0,
+        "coreFloor": 45.0
+      },
+      "targets": [
+        {
+          "etf": "VOO/VTI",
+          "role": "CORE",
+          "currentPct": 55,
+          "strategyPct": 53.83116883,
+          "gatePct": 53.83116883,
+          "execPct": 53.83116883,
+          "diffPp": -1.168831169,
+          "band": "OUT",
+          "action": "감소",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "XLK",
+          "role": "CYCLE",
+          "currentPct": 12,
+          "strategyPct": 9.74025974,
+          "gatePct": 9.74025974,
+          "execPct": 9.74025974,
+          "diffPp": -2.25974026,
+          "band": "OUT",
+          "action": "감소",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "XLY",
+          "role": "CYCLE",
+          "currentPct": 7,
+          "strategyPct": 6.025974026,
+          "gatePct": 6.025974026,
+          "execPct": 6.025974026,
+          "diffPp": -0.974025974,
+          "band": "IN BAND",
+          "action": "유지",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "XLI",
+          "role": "CYCLE",
+          "currentPct": 5,
+          "strategyPct": 4.298701299,
+          "gatePct": 4.298701299,
+          "execPct": 4.298701299,
+          "diffPp": -0.7012987013,
+          "band": "IN BAND",
+          "action": "유지",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "XLF",
+          "role": "CYCLE",
+          "currentPct": 6,
+          "strategyPct": 4.87012987,
+          "gatePct": 4.87012987,
+          "execPct": 4.87012987,
+          "diffPp": -1.12987013,
+          "band": "OUT",
+          "action": "감소",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "XLV",
+          "role": "DEFENSE",
+          "currentPct": 2,
+          "strategyPct": 3.402597403,
+          "gatePct": 3.402597403,
+          "execPct": 3.402597403,
+          "diffPp": 1.402597403,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "XLP",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 1.636363636,
+          "gatePct": 1.636363636,
+          "execPct": 1.636363636,
+          "diffPp": 1.636363636,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "XLU",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 0.9350649351,
+          "gatePct": 0.4675324675,
+          "execPct": 0.4675324675,
+          "diffPp": 0.4675324675,
+          "band": "IN BAND",
+          "action": "유지",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "SGOV",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 4.805194805,
+          "gatePct": 5.272727273,
+          "execPct": 5.272727273,
+          "diffPp": 5.272727273,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "IEF",
+          "role": "DEFENSE",
+          "currentPct": 8,
+          "strategyPct": 3.324675325,
+          "gatePct": 3.324675325,
+          "execPct": 3.324675325,
+          "diffPp": -4.675324675,
+          "band": "OUT",
+          "action": "감소",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "TLT",
+          "role": "TACTICAL",
+          "currentPct": 0,
+          "strategyPct": 1.662337662,
+          "gatePct": 1.662337662,
+          "execPct": 1.662337662,
+          "diffPp": 1.662337662,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "GLD",
+          "role": "OVERLAY",
+          "currentPct": 5,
+          "strategyPct": 5.467532468,
+          "gatePct": 5.467532468,
+          "execPct": 5.467532468,
+          "diffPp": 0.4675324675,
+          "band": "IN BAND",
+          "action": "유지",
+          "riskFlag": "OK"
+        }
+      ],
+      "risk": {
+        "coreExec": 53.83116883,
+        "coreLimit": 45,
+        "coreVerdict": "PASS",
+        "cycleExec": 24.93506494,
+        "cycleLimit": 30,
+        "cycleVerdict": "PASS",
+        "maxSingle": 9.74025974,
+        "singleLimit": 15,
+        "singleVerdict": "PASS",
+        "turnover": 10.90909091,
+        "overall": "PASS"
+      }
+    },
+    "signalGates": {
+      "rows": [
+        {
+          "etf": "VOO/VTI",
+          "role": "CORE",
+          "currentPct": 55,
+          "strategyPct": 53.83116883,
+          "earnings": 0,
+          "momentum": 0,
+          "valuation": 0,
+          "gateScore": 50,
+          "verdict": "NEUTRAL",
+          "primaryPct": 53.83116883,
+          "finalPct": 53.83116883
+        },
+        {
+          "etf": "XLK",
+          "role": "CYCLE",
+          "currentPct": 12,
+          "strategyPct": 9.74025974,
+          "earnings": 0,
+          "momentum": 0,
+          "valuation": 0,
+          "gateScore": 50,
+          "verdict": "NEUTRAL",
+          "primaryPct": 9.74025974,
+          "finalPct": 9.74025974
+        },
+        {
+          "etf": "XLY",
+          "role": "CYCLE",
+          "currentPct": 7,
+          "strategyPct": 6.025974026,
+          "earnings": 0,
+          "momentum": 0,
+          "valuation": 0,
+          "gateScore": 50,
+          "verdict": "NEUTRAL",
+          "primaryPct": 6.025974026,
+          "finalPct": 6.025974026
+        },
+        {
+          "etf": "XLI",
+          "role": "CYCLE",
+          "currentPct": 5,
+          "strategyPct": 4.298701299,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 4.298701299,
+          "finalPct": 4.298701299
+        },
+        {
+          "etf": "XLF",
+          "role": "CYCLE",
+          "currentPct": 6,
+          "strategyPct": 4.87012987,
+          "earnings": 0,
+          "momentum": 1,
+          "valuation": 0,
+          "gateScore": 65,
+          "verdict": "NEUTRAL",
+          "primaryPct": 4.87012987,
+          "finalPct": 4.87012987
+        },
+        {
+          "etf": "XLV",
+          "role": "DEFENSE",
+          "currentPct": 2,
+          "strategyPct": 3.402597403,
+          "earnings": 0,
+          "momentum": 1,
+          "valuation": 0,
+          "gateScore": 65,
+          "verdict": "NEUTRAL",
+          "primaryPct": 3.402597403,
+          "finalPct": 3.402597403
+        },
+        {
+          "etf": "XLP",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 1.636363636,
+          "earnings": 0,
+          "momentum": 1,
+          "valuation": 0,
+          "gateScore": 65,
+          "verdict": "NEUTRAL",
+          "primaryPct": 1.636363636,
+          "finalPct": 1.636363636
+        },
+        {
+          "etf": "XLU",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 0.9350649351,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 0.4675324675,
+          "finalPct": 0.4675324675
+        },
+        {
+          "etf": "SGOV",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 4.805194805,
+          "earnings": 0,
+          "momentum": 1,
+          "valuation": 0,
+          "gateScore": 65,
+          "verdict": "NEUTRAL",
+          "primaryPct": 4.805194805,
+          "finalPct": 5.272727273
+        },
+        {
+          "etf": "IEF",
+          "role": "DEFENSE",
+          "currentPct": 8,
+          "strategyPct": 3.324675325,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "NEUTRAL",
+          "primaryPct": 3.324675325,
+          "finalPct": 3.324675325
+        },
+        {
+          "etf": "TLT",
+          "role": "TACTICAL",
+          "currentPct": 0,
+          "strategyPct": 1.662337662,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "NEUTRAL",
+          "primaryPct": 1.662337662,
+          "finalPct": 1.662337662
+        },
+        {
+          "etf": "GLD",
+          "role": "OVERLAY",
+          "currentPct": 5,
+          "strategyPct": 5.467532468,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "NEUTRAL",
+          "primaryPct": 5.467532468,
+          "finalPct": 5.467532468
+        }
+      ],
+      "totals": {
+        "current": 100,
+        "strategy": 100,
+        "primary": 99.53246753,
+        "final": 100
+      }
+    },
+    "stateLog": {
+      "asOf": "2026-11-23",
+      "stage": "HOLD",
+      "regime": "여름(확장)",
+      "second": "가을(둔화)",
+      "gap": 58.7,
+      "dataQuality": "HIGH"
+    },
+    "dashboard": {
+      "regime": "여름(확장)",
+      "bestText": "88.0점",
+      "second": "가을(둔화)",
+      "transition": "현재 국면 우세",
+      "stage": "HOLD",
+      "freshness": "10/0/0"
+    },
+    "validation": [
+      {
+        "test": "Macro freshness rows",
+        "expected": "10 fresh/watch/stale classifications",
+        "actual": 10,
+        "result": "PASS"
+      },
+      {
+        "test": "Current data quality",
+        "expected": "HIGH",
+        "actual": "HIGH",
+        "result": "PASS"
+      },
+      {
+        "test": "Fundamental blank fallback",
+        "expected": "0 neutral",
+        "actual": 0,
+        "result": "PASS"
+      },
+      {
+        "test": "Signal Gate total",
+        "expected": "100",
+        "actual": 100,
+        "result": "PASS"
+      },
+      {
+        "test": "Execution target total",
+        "expected": "100",
+        "actual": 100,
+        "result": "PASS"
+      },
+      {
+        "test": "Current automatic stage",
+        "expected": "HOLD",
+        "actual": "HOLD",
+        "result": "PASS"
+      },
+      {
+        "test": "Current final stage",
+        "expected": "HOLD",
+        "actual": "HOLD",
+        "result": "PASS"
+      },
+      {
+        "test": "Risk Gate",
+        "expected": "PASS",
+        "actual": "PASS",
+        "result": "PASS"
+      }
+    ]
+  },
+  "us-isa": {
+    "scoring": {
+      "weightTotal": 100,
+      "weighted": {
+        "C": 0,
+        "D": 90,
+        "E": 264,
+        "F": 108,
+        "G": 22,
+        "H": 10,
+        "I": 238,
+        "J": 212
+      },
+      "fitness": {
+        "C": 0,
+        "D": 30,
+        "E": 88,
+        "F": 36,
+        "G": 7.333333333,
+        "H": 3.333333333,
+        "I": 79.33333333,
+        "J": 70.66666667
+      },
+      "share": {
+        "C": 0,
+        "D": 0.1948051948,
+        "E": 0.5714285714,
+        "F": 0.2337662338,
+        "G": 0.04564315353,
+        "H": 0.02074688797,
+        "I": 0.4937759336,
+        "J": 0.4398340249
+      },
+      "currentRegime": "여름(확장)",
+      "priorRegime": "전월 여름",
+      "best": 88,
+      "second": "가을(둔화)",
+      "transition": "현재 국면 우세"
+    },
+    "v3Control": {
+      "dataQuality": "HIGH",
+      "rawSignal": "HOLD",
+      "priorStage": "HOLD",
+      "autoStage": "HOLD",
+      "finalStage": "HOLD",
+      "limits": {
+        "confirmRate": 0.4,
+        "bandPp": 1.0,
+        "watchGapPp": 15.0,
+        "cycleCap": 30.0,
+        "singleNonCoreCap": 15.0,
+        "coreFloor": 45.0
+      },
+      "targets": [
+        {
+          "etf": "379800 미국S&P500",
+          "role": "CORE",
+          "currentPct": 55,
+          "strategyPct": 53.83116883,
+          "gatePct": 53.83116883,
+          "execPct": 53.83116883,
+          "diffPp": -1.168831169,
+          "band": "OUT",
+          "action": "감소",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "463680 S&P500테크",
+          "role": "CYCLE",
+          "currentPct": 12,
+          "strategyPct": 9.74025974,
+          "gatePct": 9.74025974,
+          "execPct": 9.74025974,
+          "diffPp": -2.25974026,
+          "band": "OUT",
+          "action": "감소",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "453660 S&P500경기소비",
+          "role": "CYCLE",
+          "currentPct": 7,
+          "strategyPct": 6.025974026,
+          "gatePct": 6.025974026,
+          "execPct": 6.025974026,
+          "diffPp": -0.974025974,
+          "band": "IN BAND",
+          "action": "유지",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "200030 S&P500산업재",
+          "role": "CYCLE",
+          "currentPct": 5,
+          "strategyPct": 4.298701299,
+          "gatePct": 4.298701299,
+          "execPct": 4.298701299,
+          "diffPp": -0.7012987013,
+          "band": "IN BAND",
+          "action": "유지",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "453650 S&P500금융",
+          "role": "CYCLE",
+          "currentPct": 6,
+          "strategyPct": 4.87012987,
+          "gatePct": 4.87012987,
+          "execPct": 4.87012987,
+          "diffPp": -1.12987013,
+          "band": "OUT",
+          "action": "감소",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "453640 S&P500헬스케어",
+          "role": "DEFENSE",
+          "currentPct": 2,
+          "strategyPct": 3.402597403,
+          "gatePct": 3.402597403,
+          "execPct": 3.402597403,
+          "diffPp": 1.402597403,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "453630 S&P500필수소비",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 1.636363636,
+          "gatePct": 1.636363636,
+          "execPct": 1.636363636,
+          "diffPp": 1.636363636,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "463640 S&P500유틸리티",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 0.9350649351,
+          "gatePct": 0.4675324675,
+          "execPct": 0.4675324675,
+          "diffPp": 0.4675324675,
+          "band": "IN BAND",
+          "action": "유지",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "0048J0 미국머니마켓",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 4.805194805,
+          "gatePct": 6.337662338,
+          "execPct": 6.337662338,
+          "diffPp": 6.337662338,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "0091C0 미국10년국채(H)",
+          "role": "DEFENSE",
+          "currentPct": 8,
+          "strategyPct": 3.324675325,
+          "gatePct": 3.324675325,
+          "execPct": 3.324675325,
+          "diffPp": -4.675324675,
+          "band": "OUT",
+          "action": "감소",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "484790 미국30년국채(H)",
+          "role": "TACTICAL",
+          "currentPct": 0,
+          "strategyPct": 1.662337662,
+          "gatePct": 0.8311688312,
+          "execPct": 0.8311688312,
+          "diffPp": 0.8311688312,
+          "band": "IN BAND",
+          "action": "유지",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "0064K0 금액티브",
+          "role": "OVERLAY",
+          "currentPct": 5,
+          "strategyPct": 5.467532468,
+          "gatePct": 5.233766234,
+          "execPct": 5.233766234,
+          "diffPp": 0.2337662338,
+          "band": "IN BAND",
+          "action": "유지",
+          "riskFlag": "OK"
+        }
+      ],
+      "risk": {
+        "coreExec": 53.83116883,
+        "coreLimit": 45,
+        "coreVerdict": "PASS",
+        "cycleExec": 24.93506494,
+        "cycleLimit": 30,
+        "cycleVerdict": "PASS",
+        "maxSingle": 9.74025974,
+        "singleLimit": 15,
+        "singleVerdict": "PASS",
+        "turnover": 10.90909091,
+        "overall": "PASS"
+      }
+    },
+    "signalGates": {
+      "rows": [
+        {
+          "etf": "379800 미국S&P500",
+          "role": "CORE",
+          "currentPct": 55,
+          "strategyPct": 53.83116883,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CORE",
+          "primaryPct": 53.83116883,
+          "finalPct": 53.83116883
+        },
+        {
+          "etf": "463680 S&P500테크",
+          "role": "CYCLE",
+          "currentPct": 12,
+          "strategyPct": 9.74025974,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 9.74025974,
+          "finalPct": 9.74025974
+        },
+        {
+          "etf": "453660 S&P500경기소비",
+          "role": "CYCLE",
+          "currentPct": 7,
+          "strategyPct": 6.025974026,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 6.025974026,
+          "finalPct": 6.025974026
+        },
+        {
+          "etf": "200030 S&P500산업재",
+          "role": "CYCLE",
+          "currentPct": 5,
+          "strategyPct": 4.298701299,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 4.298701299,
+          "finalPct": 4.298701299
+        },
+        {
+          "etf": "453650 S&P500금융",
+          "role": "CYCLE",
+          "currentPct": 6,
+          "strategyPct": 4.87012987,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 4.87012987,
+          "finalPct": 4.87012987
+        },
+        {
+          "etf": "453640 S&P500헬스케어",
+          "role": "DEFENSE",
+          "currentPct": 2,
+          "strategyPct": 3.402597403,
+          "earnings": 0,
+          "momentum": 1,
+          "valuation": 0,
+          "gateScore": 65,
+          "verdict": "NEUTRAL",
+          "primaryPct": 3.402597403,
+          "finalPct": 3.402597403
+        },
+        {
+          "etf": "453630 S&P500필수소비",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 1.636363636,
+          "earnings": 0,
+          "momentum": 0,
+          "valuation": 0,
+          "gateScore": 50,
+          "verdict": "NEUTRAL",
+          "primaryPct": 1.636363636,
+          "finalPct": 1.636363636
+        },
+        {
+          "etf": "463640 S&P500유틸리티",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 0.9350649351,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 0.4675324675,
+          "finalPct": 0.4675324675
+        },
+        {
+          "etf": "0048J0 미국머니마켓",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 4.805194805,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 2.402597403,
+          "finalPct": 6.337662338
+        },
+        {
+          "etf": "0091C0 미국10년국채(H)",
+          "role": "DEFENSE",
+          "currentPct": 8,
+          "strategyPct": 3.324675325,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 3.324675325,
+          "finalPct": 3.324675325
+        },
+        {
+          "etf": "484790 미국30년국채(H)",
+          "role": "TACTICAL",
+          "currentPct": 0,
+          "strategyPct": 1.662337662,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 0.8311688312,
+          "finalPct": 0.8311688312
+        },
+        {
+          "etf": "0064K0 금액티브",
+          "role": "OVERLAY",
+          "currentPct": 5,
+          "strategyPct": 5.467532468,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 5.233766234,
+          "finalPct": 5.233766234
+        }
+      ],
+      "totals": {
+        "current": 100,
+        "strategy": 100,
+        "primary": 96.06493506,
+        "final": 100
+      }
+    },
+    "stateLog": {
+      "asOf": "2026-11-23",
+      "stage": "HOLD",
+      "regime": "여름(확장)",
+      "second": "가을(둔화)",
+      "gap": 58.7,
+      "dataQuality": "HIGH"
+    },
+    "dashboard": {
+      "regime": "여름(확장)",
+      "bestText": "88.0점",
+      "second": "가을(둔화)",
+      "transition": "현재 국면 우세",
+      "stage": null,
+      "freshness": "V3.1"
+    },
+    "validation": [
+      {
+        "test": "Macro 날짜 10개 입력",
+        "expected": 10.0,
+        "actual": 10,
+        "result": "PASS"
+      },
+      {
+        "test": "Macro 상태 10개 생성",
+        "expected": 10.0,
+        "actual": 10,
+        "result": "PASS"
+      },
+      {
+        "test": "Gate 목표 합계",
+        "expected": 100.0,
+        "actual": 100,
+        "result": "PASS"
+      },
+      {
+        "test": "실행 목표 합계",
+        "expected": 100.0,
+        "actual": 100,
+        "result": "PASS"
+      },
+      {
+        "test": "실행 단계 유효",
+        "expected": 1.0,
+        "actual": 1,
+        "result": "PASS"
+      },
+      {
+        "test": "Risk Gate 유효",
+        "expected": 1.0,
+        "actual": 1,
+        "result": "PASS"
+      },
+      {
+        "test": "운용계산 목표 합계",
+        "expected": 1.0,
+        "actual": 1,
+        "result": "PASS"
+      },
+      {
+        "test": "Momentum 가격연결 12개",
+        "expected": 12.0,
+        "actual": 12,
+        "result": "PASS"
+      }
+    ]
+  },
+  "kospi-isa": {
+    "scoring": {
+      "weightTotal": 100,
+      "weighted": {
+        "C": 49,
+        "D": 76,
+        "E": 218,
+        "F": 150,
+        "G": 15,
+        "H": 64,
+        "I": 257,
+        "J": 119
+      },
+      "fitness": {
+        "C": 16.33333333,
+        "D": 25.33333333,
+        "E": 72.66666667,
+        "F": 50,
+        "G": 5,
+        "H": 21.33333333,
+        "I": 85.66666667,
+        "J": 39.66666667
+      },
+      "share": {
+        "C": 0.09939148073,
+        "D": 0.154158215,
+        "E": 0.4421906694,
+        "F": 0.3042596349,
+        "G": 0.03296703297,
+        "H": 0.1406593407,
+        "I": 0.5648351648,
+        "J": 0.2615384615
+      },
+      "currentRegime": "여름(확장)",
+      "priorRegime": "여름(직전)",
+      "best": 72.66666667,
+      "second": 50,
+      "transition": "전환 감시"
+    },
+    "v3Control": {
+      "dataQuality": "HIGH",
+      "rawSignal": "HOLD",
+      "priorStage": "HOLD",
+      "autoStage": "HOLD",
+      "finalStage": "HOLD",
+      "limits": {
+        "confirmRate": 0.4,
+        "bandPp": 1.0,
+        "watchGapPp": 15.0,
+        "cycleCap": 35.0,
+        "singleNonCoreCap": 15.0,
+        "coreFloor": 45.0
+      },
+      "targets": [
+        {
+          "etf": "069500 KODEX 200",
+          "role": "CORE",
+          "currentPct": 0,
+          "strategyPct": 52.48478702,
+          "gatePct": 52.48478702,
+          "execPct": 52.48478702,
+          "diffPp": 52.48478702,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "091160 KODEX 반도체",
+          "role": "CYCLE",
+          "currentPct": 0,
+          "strategyPct": 8.369168357,
+          "gatePct": 4.184584178,
+          "execPct": 4.184584178,
+          "diffPp": 4.184584178,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "266390 KODEX 경기소비재",
+          "role": "CYCLE",
+          "currentPct": 0,
+          "strategyPct": 3.744421907,
+          "gatePct": 3.744421907,
+          "execPct": 3.744421907,
+          "diffPp": 3.744421907,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "091180 KODEX 자동차",
+          "role": "CYCLE",
+          "currentPct": 0,
+          "strategyPct": 4.186612576,
+          "gatePct": 2.093306288,
+          "execPct": 2.093306288,
+          "diffPp": 2.093306288,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "091170 KODEX 은행",
+          "role": "CYCLE",
+          "currentPct": 0,
+          "strategyPct": 4.535496957,
+          "gatePct": 2.267748479,
+          "execPct": 2.267748479,
+          "diffPp": 2.267748479,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "102970 KODEX 증권",
+          "role": "CYCLE",
+          "currentPct": 0,
+          "strategyPct": 2.689655172,
+          "gatePct": 1.344827586,
+          "execPct": 1.344827586,
+          "diffPp": 1.344827586,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "117680 KODEX 철강",
+          "role": "CYCLE",
+          "currentPct": 0,
+          "strategyPct": 2.839756592,
+          "gatePct": 1.419878296,
+          "execPct": 1.419878296,
+          "diffPp": 1.419878296,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "266420 KODEX 헬스케어",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 4.178498986,
+          "gatePct": 2.089249493,
+          "execPct": 2.089249493,
+          "diffPp": 2.089249493,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "266410 KODEX 필수소비재",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 2.92494929,
+          "gatePct": 1.462474645,
+          "execPct": 1.462474645,
+          "diffPp": 1.462474645,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "279530 KODEX 고배당주",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 4.271805274,
+          "gatePct": 2.135902637,
+          "execPct": 2.135902637,
+          "diffPp": 2.135902637,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        },
+        {
+          "etf": "423160 KODEX KOFR금리액티브",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 6.06693712,
+          "gatePct": 23.06490872,
+          "execPct": 23.06490872,
+          "diffPp": 23.06490872,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "ETF 상한"
+        },
+        {
+          "etf": "114260 KODEX 국고채3년",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 3.707910751,
+          "gatePct": 3.707910751,
+          "execPct": 3.707910751,
+          "diffPp": 3.707910751,
+          "band": "OUT",
+          "action": "증가",
+          "riskFlag": "OK"
+        }
+      ],
+      "risk": {
+        "coreExec": 52.48478702,
+        "coreLimit": 45,
+        "coreVerdict": "PASS",
+        "cycleExec": 15.05476673,
+        "cycleLimit": 35,
+        "cycleVerdict": "PASS",
+        "maxSingle": 23.06490872,
+        "singleLimit": 15,
+        "singleVerdict": "FAIL",
+        "turnover": 100,
+        "overall": "FAIL"
+      }
+    },
+    "signalGates": {
+      "rows": [
+        {
+          "etf": "069500 KODEX 200",
+          "role": "CORE",
+          "currentPct": 0,
+          "strategyPct": 52.48478702,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CORE",
+          "primaryPct": 52.48478702,
+          "finalPct": 52.48478702
+        },
+        {
+          "etf": "091160 KODEX 반도체",
+          "role": "CYCLE",
+          "currentPct": 0,
+          "strategyPct": 8.369168357,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 4.184584178,
+          "finalPct": 4.184584178
+        },
+        {
+          "etf": "266390 KODEX 경기소비재",
+          "role": "CYCLE",
+          "currentPct": 0,
+          "strategyPct": 3.744421907,
+          "earnings": 0,
+          "momentum": 1,
+          "valuation": 0,
+          "gateScore": 65,
+          "verdict": "NEUTRAL",
+          "primaryPct": 3.744421907,
+          "finalPct": 3.744421907
+        },
+        {
+          "etf": "091180 KODEX 자동차",
+          "role": "CYCLE",
+          "currentPct": 0,
+          "strategyPct": 4.186612576,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 2.093306288,
+          "finalPct": 2.093306288
+        },
+        {
+          "etf": "091170 KODEX 은행",
+          "role": "CYCLE",
+          "currentPct": 0,
+          "strategyPct": 4.535496957,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 2.267748479,
+          "finalPct": 2.267748479
+        },
+        {
+          "etf": "102970 KODEX 증권",
+          "role": "CYCLE",
+          "currentPct": 0,
+          "strategyPct": 2.689655172,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 1.344827586,
+          "finalPct": 1.344827586
+        },
+        {
+          "etf": "117680 KODEX 철강",
+          "role": "CYCLE",
+          "currentPct": 0,
+          "strategyPct": 2.839756592,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 1.419878296,
+          "finalPct": 1.419878296
+        },
+        {
+          "etf": "266420 KODEX 헬스케어",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 4.178498986,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 2.089249493,
+          "finalPct": 2.089249493
+        },
+        {
+          "etf": "266410 KODEX 필수소비재",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 2.92494929,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 1.462474645,
+          "finalPct": 1.462474645
+        },
+        {
+          "etf": "279530 KODEX 고배당주",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 4.271805274,
+          "earnings": 0,
+          "momentum": -1,
+          "valuation": 0,
+          "gateScore": 35,
+          "verdict": "CAUTION",
+          "primaryPct": 2.135902637,
+          "finalPct": 2.135902637
+        },
+        {
+          "etf": "423160 KODEX KOFR금리액티브",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 6.06693712,
+          "earnings": 0,
+          "momentum": 0,
+          "valuation": 0,
+          "gateScore": 50,
+          "verdict": "NEUTRAL",
+          "primaryPct": 6.06693712,
+          "finalPct": 23.06490872
+        },
+        {
+          "etf": "114260 KODEX 국고채3년",
+          "role": "DEFENSE",
+          "currentPct": 0,
+          "strategyPct": 3.707910751,
+          "earnings": 0,
+          "momentum": 1,
+          "valuation": 0,
+          "gateScore": 65,
+          "verdict": "NEUTRAL",
+          "primaryPct": 3.707910751,
+          "finalPct": 3.707910751
+        }
+      ],
+      "totals": {
+        "current": 0,
+        "strategy": 100,
+        "primary": 83.0020284,
+        "final": 100
+      }
+    },
+    "stateLog": {
+      "asOf": "2026-11-23",
+      "stage": "HOLD",
+      "regime": "여름(확장)",
+      "second": "봄(회복)",
+      "gap": 52.3,
+      "dataQuality": "HIGH"
+    },
+    "dashboard": {
+      "regime": "여름(확장)",
+      "bestText": "72.7점",
+      "second": "가을(둔화)",
+      "transition": "전환 감시",
+      "stage": null,
+      "freshness": null
+    },
+    "validation": [
+      {
+        "test": "Macro 날짜 10개 입력",
+        "expected": 10.0,
+        "actual": 10,
+        "result": "PASS"
+      },
+      {
+        "test": "Macro 상태 10개 생성",
+        "expected": 10.0,
+        "actual": 10,
+        "result": "PASS"
+      },
+      {
+        "test": "Gate 목표 합계",
+        "expected": 100.0,
+        "actual": 100,
+        "result": "PASS"
+      },
+      {
+        "test": "실행 목표 합계",
+        "expected": 100.0,
+        "actual": 100,
+        "result": "PASS"
+      },
+      {
+        "test": "실행 단계 유효",
+        "expected": 1.0,
+        "actual": 1,
+        "result": "PASS"
+      },
+      {
+        "test": "Risk Gate 유효",
+        "expected": 1.0,
+        "actual": 1,
+        "result": "PASS"
+      },
+      {
+        "test": "운용계산 목표 합계",
+        "expected": 1.0,
+        "actual": 1,
+        "result": "PASS"
+      },
+      {
+        "test": "Momentum 가격연결 12개",
+        "expected": 12.0,
+        "actual": 12,
+        "result": "PASS"
+      }
+    ]
+  }
+}

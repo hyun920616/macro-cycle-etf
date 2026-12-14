@@ -1,0 +1,143 @@
+[
+  {
+    "id": "us-direct",
+    "currency": "USD",
+    "start": "2004-11-18",
+    "end": "2026-12-11",
+    "years": 22.062,
+    "amount": 1000,
+    "contributed": 266000,
+    "value": 828398,
+    "pnlPct": 211.43,
+    "irr": 9.31,
+    "twr": 8.35,
+    "mdd": -36.9,
+    "mddPeak": "2007-10-09",
+    "mddTrough": "2009-03-09",
+    "rec": 38,
+    "loss": -24.1,
+    "benchIrr": 10.89,
+    "benchMdd": -43.4,
+    "idx": 12.35,
+    "idxMdd": -55.1,
+    "worst12": {
+      "pct": -26.1,
+      "from": "2007-10-31",
+      "to": "2008-10-31"
+    },
+    "ranges": {
+      "y3": {
+        "min": -9.8,
+        "median": 10.2,
+        "max": 22,
+        "n": 21
+      },
+      "y5": {
+        "min": -5.3,
+        "median": 10.1,
+        "max": 17.1,
+        "n": 19
+      },
+      "y10": {
+        "min": 7.8,
+        "median": 10.2,
+        "max": 13.1,
+        "n": 14
+      }
+    }
+  },
+  {
+    "id": "us-isa",
+    "currency": "KRW",
+    "start": "2004-11-18",
+    "end": "2026-12-11",
+    "years": 22.062,
+    "amount": 1000000,
+    "contributed": 266000000,
+    "value": 1257011192,
+    "pnlPct": 372.56,
+    "irr": 12.42,
+    "twr": 10.85,
+    "mdd": -20.2,
+    "mddPeak": "2026-06-30",
+    "mddTrough": "2026-11-20",
+    "rec": null,
+    "loss": -7.1,
+    "benchIrr": 12.39,
+    "benchMdd": -23,
+    "idx": 13.68,
+    "idxMdd": -30.2,
+    "worst12": {
+      "pct": -11.6,
+      "from": "2021-12-31",
+      "to": "2022-12-30"
+    },
+    "ranges": {
+      "y3": {
+        "min": 2.9,
+        "median": 10.1,
+        "max": 25.7,
+        "n": 21
+      },
+      "y5": {
+        "min": 4.6,
+        "median": 12.4,
+        "max": 20.6,
+        "n": 19
+      },
+      "y10": {
+        "min": 9.7,
+        "median": 12.8,
+        "max": 16.1,
+        "n": 14
+      }
+    }
+  },
+  {
+    "id": "kospi-isa",
+    "currency": "KRW",
+    "start": "2017-10-17",
+    "end": "2026-12-14",
+    "years": 9.158,
+    "amount": 1000000,
+    "contributed": 111000000,
+    "value": 238729395,
+    "pnlPct": 115.07,
+    "irr": 16.3,
+    "twr": 10.25,
+    "mdd": -42.1,
+    "mddPeak": "2026-06-18",
+    "mddTrough": "2026-11-23",
+    "rec": null,
+    "loss": -24.2,
+    "benchIrr": 16.01,
+    "benchMdd": -37.2,
+    "idx": 14.11,
+    "idxMdd": -48.5,
+    "worst12": {
+      "pct": -27,
+      "from": "2021-06-30",
+      "to": "2022-06-30"
+    },
+    "ranges": {
+      "y3": {
+        "min": -5.6,
+        "median": 17,
+        "max": 40.6,
+        "n": 8
+      },
+      "y5": {
+        "min": -0.5,
+        "median": 12.1,
+        "max": 25.9,
+        "n": 6
+      },
+      "y10": {
+        "min": 16.3,
+        "median": 16.3,
+        "max": 16.3,
+        "n": 1
+      }
+    }
+  }
+]
