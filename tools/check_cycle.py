@@ -4,6 +4,7 @@
 390 / 768 / 1280 뷰포트에서 새 탭(한·미 경기 사이클)을 열어
   - 가로 스크롤 0 · JS 오류 0
   - 독립 고지 · 4단계 사이클 SVG · 미국/한국 3축 카드 · 방어자산 가이드 존재
+  - 23라운드 — 미국 히어로 바로 아래 같은 구성의 한국 히어로(비중·국면·배지·3축 칩·트리거·12개월 막대)
   - 기존 두 화면(오늘의 판단 · 간이 전략 시뮬레이션)이 그대로 동작
 스크린샷은 screenshots/cycle-<viewport>-*.png 로 남긴다.
 """
@@ -59,6 +60,41 @@ def expected_title(c):
 
 
 TITLE = expected_title(US)
+# 23라운드 — 미국 히어로 아래에 같은 구성의 한국 히어로. 기대값도 같은 규칙으로 따로 계산한다.
+KR_TITLE = expected_title(KR) if KR else None
+
+US_HERO = "#cycle .cy-hero:not(.cy-hero-kr)"
+KR_HERO = "#cycle .cy-hero-kr"
+
+
+def hist_geometry(page, scope):
+    """12개월 막대 12칸 — 칸마다 막대·년월 라벨이 1:1 로 붙었는지 잰다(히어로별)."""
+    return page.evaluate(
+        """(scope) => {
+        const root = document.querySelector(scope);
+        if (!root) return null;
+        const cols = [...root.querySelectorAll('.cy-hist-col')];
+        const cells = [...root.querySelectorAll('.cy-hist-cell')];
+        const labs = [...root.querySelectorAll('.cy-hist-d')];
+        const years = [...root.querySelectorAll('.cy-hist-y')].map(e => e.textContent.trim());
+        const boxes = labs.map(e => e.getBoundingClientRect());
+        let overlap = 0, misalign = 0;
+        for (let i = 1; i < boxes.length; i++) if (boxes[i].left < boxes[i - 1].right - 0.5) overlap++;
+        cells.forEach((c, i) => {
+          const a = c.getBoundingClientRect(), b = boxes[i];
+          if (!b) return;
+          if (Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2) > 0.6) misalign++;
+        });
+        const tops = new Set(boxes.map(b => Math.round(b.top)));
+        const clip = labs.filter((e, i) => {
+          const c = cols[i].getBoundingClientRect(), b = boxes[i];
+          return b.left < c.left - 0.5 || b.right > c.right + 0.5;
+        }).length;
+        return { cols: cols.length, bars: cells.length, labels: labs.length, years, overlap, misalign,
+                 rows: tops.size, clip, em: root.querySelectorAll('.cy-hist em').length };
+      }""",
+        scope,
+    )
 
 
 def measure(page):
@@ -87,6 +123,128 @@ def measure(page):
           cols,
         };
       }"""
+    )
+
+def kr_hero_checks(page, check, name):
+    """23R — 미국 히어로 바로 아래의 한국 히어로: 위치·구성·숫자·12개월 막대·상태 배지."""
+    if not KR or not KR_TITLE:
+        check(f"{name}: 23R 한국 히어로(데이터 없음)", page.eval_on_selector_all(KR_HERO, "e => e.length") == 0, "")
+        return
+    geom = page.evaluate(
+        """(scope) => {
+        const us = document.querySelector('#cycle .cy-hero:not(.cy-hero-kr)');
+        const kr = document.querySelector(scope);
+        if (!us || !kr) return null;
+        const a = us.getBoundingClientRect(), b = kr.getBoundingClientRect();
+        return { below: b.top >= a.bottom - 1, aligned: Math.abs(a.left - b.left) <= 1 && Math.abs(a.width - b.width) <= 1,
+                 gap: Math.round(b.top - a.bottom), usH: Math.round(a.height), krH: Math.round(b.height) };
+      }""",
+        KR_HERO,
+    )
+    check(f"{name}: 23R 한국 히어로가 미국 바로 아래·같은 폭", bool(geom) and geom["below"] and geom["aligned"], geom)
+
+    eyebrow = page.inner_text(f"{KR_HERO} .cy-eyebrow")
+    check(f"{name}: 23R 한국 히어로 기준줄", "한국 기준" in eyebrow and KR["asOf"] in eyebrow, eyebrow)
+
+    parts = page.evaluate(
+        """(scope) => {
+        const h = document.querySelector(scope);
+        if (!h) return null;
+        const g = h.querySelector('.cy-seasons'), v = h.querySelector('.cy-verdict');
+        return {
+          seasons: g ? g.querySelectorAll('.cy-season').length : 0,
+          gridBeforeVerdict: !!(g && v && (g.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING)),
+          verdict: !!v,
+          status: !!h.querySelector('.cy-statusline'),
+          cause: !!h.querySelector('.cy-cause'),
+          chips: h.querySelectorAll('.cy-chips .pill').length,
+          trigger: !!h.querySelector('.cy-trigger'),
+          hist: !!h.querySelector('.cy-hist'),
+          leftRight: !!h.querySelector('.cy-hero-left') && !!h.querySelector('.cy-hero-right'),
+        };
+      }""",
+        KR_HERO,
+    )
+    check(
+        f"{name}: 23R 한국 히어로 구성(비중→국면·상태·원인·3칩→트리거·12개월)",
+        bool(parts)
+        and parts["seasons"] == 4
+        and parts["gridBeforeVerdict"]
+        and all(parts[k] for k in ("verdict", "status", "cause", "trigger", "hist", "leftRight"))
+        and parts["chips"] == 3,
+        parts,
+    )
+
+    kverdict = page.inner_text(f"{KR_HERO} .cy-verdict")
+    check(
+        f"{name}: 23R 한국 제목 = 1등 비중 계절",
+        "지금 국면" in kverdict and KR_TITLE["label"] in kverdict,
+        f"기대={KR_TITLE['label']} / 화면={kverdict}",
+    )
+    kstatus = page.inner_text(f"{KR_HERO} .cy-statusline")
+    check(
+        f"{name}: 23R 한국 상태 배지(참고·ECOS·KOSIS)",
+        KR["statusLabel"] in kstatus and "참고 · ECOS·KOSIS 실시간" in kstatus,
+        kstatus.replace("\n", " "),
+    )
+    if KR.get("exportAxisExcluded"):
+        check(f"{name}: 23R 한국 수출 축 제외 배지", "수출 축 제외(이상치)" in kstatus, kstatus.replace("\n", " "))
+    kchips = page.eval_on_selector_all(
+        f"{KR_HERO} .cy-chips .pill", "els => els.map(e => e.innerText.replace(/\\s+/g, ' ').trim())"
+    )
+    check(
+        f"{name}: 23R 한국 3축 칩(경기 G·물가 I·금리 R)",
+        len(kchips) == 3
+        and kchips[0].startswith("경기 G ")
+        and kchips[1].startswith("물가 I ")
+        and "%p" in kchips[1]
+        and kchips[2].startswith("금리 R "),
+        kchips,
+    )
+    kcause = page.inner_text(f"{KR_HERO} .cy-cause")
+    check(f"{name}: 23R 한국 원인 줄", "경기" in kcause and "물가" in kcause, kcause)
+    ktrigger = page.inner_text(f"{KR_HERO} .cy-trigger")
+    check(
+        f"{name}: 23R 한국 다음 트리거",
+        "다음 트리거" in ktrigger and ("'봄'" in ktrigger or "봄" in ktrigger),
+        ktrigger[:160],
+    )
+
+    kpcts = page.eval_on_selector_all(f"{KR_HERO} .cy-seasons .cy-season-pct", "els => els.map(e => parseFloat(e.textContent))")
+    check(f"{name}: 23R 한국 비중 합계 100%", len(kpcts) == 4 and abs(sum(kpcts) - 100) <= 0.4, kpcts)
+    klegend = page.eval_on_selector_all(f"{KR_HERO} .cy-hist-legend span", "els => els.map(e => e.innerText.trim())")
+    check(
+        f"{name}: 23R 한국 12개월 색 범례 4개",
+        len(klegend) == 4 and all(any(e in item for item in klegend) for e in ("🟢", "🟡", "🟠", "🔵")),
+        klegend,
+    )
+    kmonths = page.eval_on_selector_all(
+        f"{KR_HERO} .cy-hist-col .cy-hist-m", "els => els.map(e => e.innerText.replace(/\\s+/g, ' ').trim())"
+    )
+    khist = hist_geometry(page, KR_HERO)
+    check(f"{name}: 23R 한국 12칸 년월 라벨", len(kmonths) == 12 and all(kmonths), kmonths)
+    check(
+        f"{name}: 23R 한국 라벨 1:1 정렬·겹침·잘림 없음",
+        bool(khist)
+        and khist["cols"] == 12
+        and khist["bars"] == 12
+        and khist["labels"] == 12
+        and khist["overlap"] == 0
+        and khist["misalign"] == 0
+        and khist["rows"] == 1
+        and khist["clip"] == 0,
+        khist,
+    )
+    check(f"{name}: 23R 한국 연도는 첫 달·1월에만", bool(khist) and len(khist["years"]) == 2, khist and khist["years"])
+    klast = page.evaluate(
+        "(scope) => { const h = document.querySelector(scope); if (!h) return null;"
+        " const c = h.querySelectorAll('.cy-hist-cell'); return c.length ? getComputedStyle(c[c.length - 1]).backgroundColor : null; }",
+        KR_HERO,
+    )
+    check(
+        f"{name}: 23R 한국 최신 막대 색 = 1등 비중 계절",
+        klast == SEASON_HEX[KR_TITLE["top"]],
+        f"{klast} != {SEASON_HEX[KR_TITLE['top']]}",
     )
 
 
@@ -119,8 +277,8 @@ def main():
 
             title = page.inner_text("#cycle .cy-title")
             notice = page.inner_text("#cycle .cy-notice")
-            verdict = page.inner_text("#cycle .cy-verdict")
-            status = page.inner_text("#cycle .cy-statusline")
+            verdict = page.inner_text(f"{US_HERO} .cy-verdict")
+            status = page.inner_text(f"{US_HERO} .cy-statusline")
             body = page.inner_text("#cycle")
 
             check(f"{name}: 화면 제목", "한·미 경기 사이클" in title and "15라운드" in title, title)
@@ -142,17 +300,18 @@ def main():
 
             # 20라운드 — 히어로 맨 앞 4계절 비중 카드 + 확정 국면 보조 줄, 4단계 카드의 중복 표 제거
             seasons = page.eval_on_selector_all(
-                "#cycle .cy-seasons .cy-season",
+                f"{US_HERO} .cy-seasons .cy-season",
                 "els => els.map(e => e.innerText.replace(/\\s+/g, ' ').trim())",
             )
             check(f"{name}: 20R 4계절 비중 카드", len(seasons) == 4 and all("%" in s for s in seasons), seasons)
-            pcts = page.eval_on_selector_all("#cycle .cy-seasons .cy-season-pct", "els => els.map(e => parseFloat(e.textContent))")
+            pcts = page.eval_on_selector_all(f"{US_HERO} .cy-seasons .cy-season-pct", "els => els.map(e => parseFloat(e.textContent))")
             check(f"{name}: 20R 비중 합계 100%", len(pcts) == 4 and abs(sum(pcts) - 100) <= 0.4, pcts)
-            first_card = page.evaluate("() => { const h = document.querySelector('#cycle .cy-hero'); return h ? h.innerText.indexOf('지금 국면') : -1; }")
+            first_card = page.evaluate("(scope) => { const h = document.querySelector(scope); return h ? h.innerText.indexOf('지금 국면') : -1; }", US_HERO)
             grid_before = page.evaluate(
-                "() => { const h = document.querySelector('#cycle .cy-hero'); if (!h) return false;"
+                "(scope) => { const h = document.querySelector(scope); if (!h) return false;"
                 " const g = h.querySelector('.cy-seasons'); const v = h.querySelector('.cy-verdict');"
-                " return !!(g && v && (g.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING)); }"
+                " return !!(g && v && (g.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING)); }",
+                US_HERO,
             )
             check(f"{name}: 20R 비중이 지금 국면보다 먼저", grid_before and first_card > 0, f"idx={first_card}")
             check(f"{name}: 21R 불일치 해명 문구 없음", "달라도 정상" not in body and "확정 국면" not in verdict, verdict[:120])
@@ -161,36 +320,16 @@ def main():
                 check(f"{name}: 21R 경계 배지", badge in body, badge)
             else:
                 check(f"{name}: 21R 확실한 구간은 계절명만", not any(p in verdict for p in ("초" + TITLE["topKo"], "늦" + TITLE["topKo"])), verdict[:120])
-            legend = page.eval_on_selector_all("#cycle .cy-hist-legend span", "els => els.map(e => e.innerText.trim())")
+            legend = page.eval_on_selector_all(f"{US_HERO} .cy-hist-legend span", "els => els.map(e => e.innerText.trim())")
             check(f"{name}: 21R 12개월 색 범례 4개", len(legend) == 4 and all(any(e in item for item in legend) for e in ("🟢", "🟡", "🟠", "🔵")), legend)
             # 22R — 막대 12칸 각각 아래에 년월 라벨이 1:1 로 붙고, 390px 에서도 겹치지 않는다
-            months = page.eval_on_selector_all("#cycle .cy-hist-col .cy-hist-m", "els => els.map(e => e.innerText.replace(/\\s+/g, ' ').trim())")
-            hist_geom = page.evaluate(
-                """() => {
-                const cols = [...document.querySelectorAll('#cycle .cy-hist-col')];
-                const cells = [...document.querySelectorAll('#cycle .cy-hist-cell')];
-                const labs = [...document.querySelectorAll('#cycle .cy-hist-d')];
-                const years = [...document.querySelectorAll('#cycle .cy-hist-y')].map(e => e.textContent.trim());
-                const boxes = labs.map(e => e.getBoundingClientRect());
-                let overlap = 0, misalign = 0;
-                for (let i = 1; i < boxes.length; i++) if (boxes[i].left < boxes[i - 1].right - 0.5) overlap++;
-                cells.forEach((c, i) => {
-                  const a = c.getBoundingClientRect(), b = boxes[i];
-                  if (Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2) > 0.6) misalign++;
-                });
-                const tops = new Set(boxes.map(b => Math.round(b.top)));
-                const clip = labs.filter((e, i) => {
-                  const c = cols[i].getBoundingClientRect(), b = boxes[i];
-                  return b.left < c.left - 0.5 || b.right > c.right + 0.5;
-                }).length;
-                return { cols: cols.length, bars: cells.length, labels: labs.length, years, overlap, misalign,
-                         rows: tops.size, clip, em: document.querySelectorAll('#cycle .cy-hist em').length };
-              }"""
-            )
+            months = page.eval_on_selector_all(f"{US_HERO} .cy-hist-col .cy-hist-m", "els => els.map(e => e.innerText.replace(/\\s+/g, ' ').trim())")
+            hist_geom = hist_geometry(page, US_HERO)
             check(f"{name}: 22R 12칸 년월 라벨", len(months) == 12 and all(m for m in months), months)
             check(
                 f"{name}: 22R 라벨 1:1 정렬·겹침·잘림 없음",
-                hist_geom["cols"] == 12
+                bool(hist_geom)
+                and hist_geom["cols"] == 12
                 and hist_geom["bars"] == 12
                 and hist_geom["labels"] == 12
                 and hist_geom["overlap"] == 0
@@ -202,34 +341,30 @@ def main():
             check(f"{name}: 22R 연도는 첫 달·1월에만", len(hist_geom["years"]) == 2, hist_geom["years"])
             check(f"{name}: 22R 중복 요약(25-11 → 26-10) 제거", hist_geom["em"] == 0, hist_geom["em"])
             last_color = page.evaluate(
-                "() => { const c = document.querySelectorAll('#cycle .cy-hist-cell'); if (!c.length) return null; return getComputedStyle(c[c.length - 1]).backgroundColor; }"
+                "(scope) => { const root = document.querySelector(scope); if (!root) return null;"
+                " const c = root.querySelectorAll('.cy-hist-cell'); if (!c.length) return null; return getComputedStyle(c[c.length - 1]).backgroundColor; }",
+                US_HERO,
             )
             check(f"{name}: 21R 최신 막대 색 = 1등 비중 계절", last_color == SEASON_HEX[TITLE["top"]], f"{last_color} != {SEASON_HEX[TITLE['top']]}")
             hero_cols = page.evaluate(
-                "() => { const l = document.querySelector('#cycle .cy-hero-left'), r = document.querySelector('#cycle .cy-hero-right');"
+                "(scope) => { const root = document.querySelector(scope); if (!root) return null;"
+                " const l = root.querySelector('.cy-hero-left'), r = root.querySelector('.cy-hero-right');"
                 " if (!l || !r) return null; const a = l.getBoundingClientRect(), b = r.getBoundingClientRect();"
-                " return { sideBySide: a.right <= b.left + 1, gap: Math.round(b.left - a.right), leftH: Math.round(a.height), rightH: Math.round(b.height) }; }"
+                " return { sideBySide: a.right <= b.left + 1, gap: Math.round(b.left - a.right), leftH: Math.round(a.height), rightH: Math.round(b.height) }; }",
+                US_HERO,
             )
             if w >= 768:
                 check(f"{name}: 21R 히어로 좌·우 독립 컬럼", bool(hero_cols) and hero_cols["sideBySide"] and hero_cols["gap"] >= 8, hero_cols)
                 check(f"{name}: 21R 히어로 컬럼 겹침 없음", bool(hero_cols) and hero_cols["gap"] >= 8, hero_cols)
             else:
                 check(f"{name}: 모바일 히어로 1열", hero_cols is None or not hero_cols["sideBySide"], hero_cols)
-            kr_chips = page.eval_on_selector_all(
-                "#cycle .cy-season-kr .cy-season-kr-chip",
-                "els => els.map(e => e.innerText.replace(/\\s+/g, ' ').trim())",
+            # 23R — 미국 히어로 안의 작은 '한국(참고)' 칩 줄은 한국 히어로로 옮겼다(중복 없음)
+            check(
+                f"{name}: 23R 미국 히어로의 한국(참고) 칩 줄 제거",
+                page.eval_on_selector_all("#cycle .cy-season-kr, #cycle .cy-season-kr-chip", "e => e.length") == 0,
+                "",
             )
-            check(f"{name}: 20R 한국 4계절 보조 줄", len(kr_chips) == 4 and all("%" in c for c in kr_chips), kr_chips)
-            if KR:
-                kr_pcts = page.eval_on_selector_all(
-                    "#cycle .cy-season-kr .cy-season-kr-chip",
-                    "els => els.map(e => parseFloat((e.innerText.match(/([0-9.]+)%/) || [0, 'NaN'])[1]))",
-                )
-                check(
-                    "%s: 20R 한국 비중 합계 100%%" % name,
-                    abs(sum(kr_pcts) - 100) <= 0.4,
-                    kr_pcts,
-                )
+            kr_hero_checks(page, check, name)
             check(
                 f"{name}: 20R 중복 계절별 비중 표 제거",
                 page.eval_on_selector_all("#cycle .cy-weight, #cycle .cy-weight-tbl", "e => e.length") == 0

@@ -31,8 +31,8 @@ test('20-④ 헤더에는 회전 버튼이 없다 — 기기를 돌리면 저절
   assert.ok(app.includes("window.addEventListener('orientationchange'"), '회전 이벤트에 다시 배치');
 });
 
-test('20-④ 배포 캐시는 v19', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v19';"));
+test('20-④ 배포 캐시는 v20(23R에서 올림)', () => {
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v20';"));
 });
 
 /* ---------------- ① 사계절 색 ---------------- */
@@ -110,7 +110,9 @@ test('20-③ 히어로는 4계절 비중을 먼저, 그 아래 \'지금 국면\'
   const hero = /'<div class="card cy-hero">' \+([\s\S]*?)'\<div class="card cy-card cy-wheel-card">'/.exec(app)[1];
   assert.ok(hero.indexOf('cySeasonGrid(wUs)') < hero.indexOf('cyVerdict(c, dUs)'), '비중이 국면 제목보다 먼저');
   assert.ok(hero.includes('<span class="cy-verdict-tag">지금 국면</span>') || app.includes('<span class="cy-verdict-tag">지금 국면</span>'), '지금 국면은 보조 한 줄');
-  assert.ok(hero.includes('cySeasonChips'), '한국(참고) 비중도 히어로에');
+  assert.ok(hero.includes('cySeasonGrid(wUs)'), '4계절 카드');
+  assert.ok(!hero.includes('cySeasonChips') && !hero.includes('cy-season-kr'), '한국 비중은 별도 한국 히어로로 분리(23R)');
+  assert.ok(app.includes('cyKrHero(kr)'), '미국 히어로 아래 한국 히어로');
   assert.ok(!hero.includes('달라도 정상'), '불일치 해명 문구 없음(21라운드 통일)');
   assert.ok(!app.includes('class="cy-verdict "'), '큰 제목으로 쓰던 옛 마크업 제거');
   assert.match(css, /\.cy-verdict\s*\{[^}]*font-size: 13px/s);
@@ -121,5 +123,6 @@ test('20-③ 4단계 카드의 중복 계절별 비중 표는 없다', () => {
   assert.ok(!app.includes('cy-weight-tbl'), '표 마크업 제거');
   assert.ok(!css.includes('.cy-weight'), '표 CSS 제거');
   assert.ok(!app.includes('계절별 비중 <span>'), '중복 제목 제거');
-  assert.ok(app.includes('function cySeasonChips'), '한국 비중은 히어로 보조 줄로 이동');
+  assert.ok(app.includes('function cyKrHero(kr)'), '한국 히어로로 이동(23R)');
+  assert.ok(!app.includes('cy-season-kr'), '한국(참고) 보조 줄 제거');
 });

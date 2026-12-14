@@ -87,7 +87,8 @@ def main():
             ref_text = ref.inner_text() if ref.count() else ""
             page.screenshot(path=str(OUT / f"live-v10-{name}-cycle.png"), full_page=True)
             if name == "mobile":
-                page.locator("#cycle .cy-hero").screenshot(path=str(OUT / "live-cycle-mobile-hero.png"))
+                page.locator("#cycle .cy-hero:not(.cy-hero-kr)").screenshot(path=str(OUT / "live-cycle-mobile-hero.png"))
+                page.locator("#cycle .cy-hero-kr").screenshot(path=str(OUT / "live-cycle-mobile-hero-kr.png"))
             m_cycle = overscroll(page)
 
             report["screens"].append(

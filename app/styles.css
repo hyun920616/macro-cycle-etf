@@ -816,16 +816,10 @@ details.opt summary { font-size: 12.5px; }
 .cy-edge { font-size: 11px; font-weight: 700; color: #8a452d; background: var(--warn-soft); border-radius: 999px; padding: 2px 8px; }
 .cy-verdict-pcts { font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
-/* 한국(참고) 4계절 비중 — 예전 '계절별 비중' 표를 히어로 안 보조 줄로 옮긴 것 */
-.cy-season-kr { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0 0 12px; }
-.cy-season-kr-t { font-size: 11px; font-weight: 700; color: var(--ink-3); margin-right: 2px; }
-.cy-season-kr-chip {
-  display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600;
-  color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line);
-  border-radius: 999px; padding: 3px 8px; font-variant-numeric: tabular-nums;
-}
-.cy-season-kr-chip i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
-.cy-season-kr-chip.top { color: var(--ink); background: #fdfdfb; border-color: #d5dbcf; }
+/* 23라운드 — 미국 히어로 바로 아래에 같은 구성의 한국 히어로.
+   둘을 헷갈리지 않게 위쪽 실선과 '한국 기준' 눈썹줄로만 구분하고, 카드 구성·색은 그대로 둔다. */
+.cy-hero-kr { border-top: 2px solid #d5dbcf; }
+.cy-hero-kr .cy-eyebrow { color: var(--ink-2); }
 
 .cy-statusline { margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .cy-boundary { font-size: 12px; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; }

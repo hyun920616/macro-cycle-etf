@@ -958,24 +958,6 @@
     );
   }
 
-  /* 한국(참고) 4계절 비중 — 예전 '계절별 비중' 표가 있던 자리를 히어로 안 보조 줄로 옮긴다. */
-  function cySeasonChips(label, w) {
-    if (!w) return '';
-    var maxK = topSeason(w);
-    return (
-      '<p class="cy-season-kr"><span class="cy-season-kr-t">' + esc(label) + '</span>' +
-      SEASON_ORDER.map(function (k) {
-        var v = Number(w[k]);
-        if (!isFinite(v)) v = 0;
-        return (
-          '<span class="cy-season-kr-chip' + (k === maxK ? ' top' : '') + '">' +
-          '<i style="background:' + seasonFill(k) + '"></i>' + esc(SEASON_HEX[k].ko) + ' ' + v.toFixed(1) + '%</span>'
-        );
-      }).join('') +
-      '</p>'
-    );
-  }
-
   /* D8 — 국면을 정하는 G·I 와 게이트로 쓰는 R·NFCI·T10Y3M 의 기준월이 다를 수 있어 따로 적는다. */
   function cyRefLine(c) {
     var rm = (c && c.refMonths) || null;
@@ -1093,6 +1075,40 @@
       '<span class="cy-hist-label"><b>최근 12개월 흐름</b> · 색 = 그 달의 국면(가장 가까운 계절) · 흐린 달 = 확정 전</span>' +
       '<span class="cy-hist-legend" aria-label="계절 색 범례">' + legend + '</span>' +
       '<span class="cy-hist-bars">' + cells + '</span>' +
+      '</div>'
+    );
+  }
+
+  /* 23라운드 — 미국 히어로 바로 아래에 같은 구성의 한국 히어로를 세운다.
+     한국은 참고 판정이라 상태 줄에 '참고 · ECOS·KOSIS 실시간'과 수출 축 제외 여부를 그대로 적는다.
+     판정·실전 비중은 건드리지 않고, 화면에 이미 있는 한국 3축 값을 같은 모양으로 한 번 더 보여 줄 뿐이다. */
+  function cyKrHero(kr) {
+    var kc = kr && kr.current;
+    if (!kc) return '';
+    var wKr = cySeasonWeights(kc);
+    if (!wKr) return '';
+    var dKr = cyDisplay(kc, wKr);
+    var tone = kc.status === 'confirmed' ? 'ok' : 'warn';
+    return (
+      '<div class="card cy-hero cy-hero-kr">' +
+      '<p class="cy-eyebrow">한국 기준 · ' + esc(kc.asOf) + ' · 지금 위치가 어느 계절에 가까운가</p>' +
+      cySeasonGrid(wKr) +
+      '<div class="cy-hero-left">' +
+      cyVerdict(kc, dKr) +
+      '<p class="cy-statusline"><span class="tag ' + tone + '">' + esc(kc.statusLabel) + '</span>' +
+        ' <span class="cy-badge ' + (kr.live ? 'good' : 'warn') + '">참고 · ECOS·KOSIS ' + (kr.live ? '실시간' : '이전 값') + '</span>' +
+        (kc.exportAxisExcluded ? '<span class="cy-badge warn">수출 축 제외(이상치)</span>' : '') + '</p>' +
+      '<p class="cy-cause">' + esc((dKr && dKr.why) || kc.why) + '</p>' +
+      '<div class="cy-chips">' +
+      '<span class="pill">경기 G ' + cySigned(kc.g) + '</span>' +
+      '<span class="pill">물가 I ' + cySigned(kc.i) + '%p</span>' +
+      '<span class="pill">금리 R ' + cySigned(kc.r) + '</span>' +
+      '</div>' +
+      '</div>' +
+      '<div class="cy-hero-right">' +
+      '<p class="cy-trigger"><b>다음 트리거</b> — ' + esc(kc.trigger) + '</p>' +
+      cyHistory(kr.rows) +
+      '</div>' +
       '</div>'
     );
   }
@@ -1341,7 +1357,6 @@
     var c = us.current;
     var tagTone = c.status === 'confirmed' ? 'ok' : 'warn';
     var wUs = cySeasonWeights(c);
-    var wKr = kr && kr.current ? cySeasonWeights(kr.current) : null;
     var dUs = cyDisplay(c, wUs);
     var statusLine = c.statusLabel;
     el.innerHTML =
@@ -1367,11 +1382,11 @@
       '</div>' +
       '</div>' +
       '<div class="cy-hero-right">' +
-      cySeasonChips('한국(참고)', wKr) +
       '<p class="cy-trigger"><b>다음 트리거</b> — ' + esc(c.trigger) + '</p>' +
       cyHistory(us.rows) +
       '</div>' +
       '</div>' +
+      cyKrHero(kr) +
       '<div class="card cy-card cy-wheel-card">' +
       '<div class="cy-wheel-side">' +
       '<h2>피델리티 4단계 사이클</h2>' +

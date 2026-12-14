@@ -151,6 +151,6 @@ test('21-⑤ 768px 이상 히어로는 좌·우 독립 세로 컬럼(grid-row �
   assert.ok(css.includes('.cy-hero > .cy-eyebrow, .cy-hero > .cy-seasons { grid-column: 1 / -1; }'));
 });
 
-test('21-⑤ 배포 캐시는 v19(22R에서 올림)', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v19';"));
+test('21-⑤ 배포 캐시는 v20(23R에서 올림)', () => {
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v20';"));
 });
