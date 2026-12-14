@@ -219,7 +219,7 @@ async function main() {
   for (const s of [...US_SYMBOLS, ...KR_SYMBOLS, 'KRW=X']) market[s] = await yahoo(s);
 
   console.log('2) 거시지표 (FRED)');
-  const fredIds = ['INDPRO', 'UNRATE', 'BAMLH0A0HYM2', 'T10Y2Y', 'FEDFUNDS'];
+  const fredIds = ['INDPRO', 'UNRATE', 'BAMLH0A0HYM2', 'T10Y2Y', 'FEDFUNDS', 'NFCI'];
   const macroRaw = {};
   for (const id of fredIds) macroRaw[id] = parseFred(await fred(id));
 
@@ -227,6 +227,57 @@ async function main() {
   const indpro = monthlyLast(macroRaw.INDPRO);
   const unrate = monthlyLast(macroRaw.UNRATE);
   const oas = monthlyLast(macroRaw.BAMLH0A0HYM2);
+
+  /*
+   * 하이일드 OAS 결측 보완 (2026-12 수정)
+   *  - FRED 의 BAMLH0A0HYM2 공개 CSV 가 2023-12 이후만 제공되어 2004~2023년 oas 가 통째로 null 이었다.
+   *  - 1971년부터 개정 없이 이어지는 시카고연은 NFCI(전미금융여건지수)와 겹치는 달로 회귀해
+   *    'OAS 추정치'를 만들어 결측만 메운다. 실제 OAS 가 있는 달은 절대 덮어쓰지 않는다.
+   *  - 추정치는 meta.proxy 에 계수·R²·겹친 개월 수를 남기고, trace 행마다 oasSource 로 구분한다.
+   */
+  const monthlyAvg = (rows) => {
+    const agg = new Map();
+    for (const r of rows) {
+      const mk = monthKey(r.d);
+      if (!agg.has(mk)) agg.set(mk, []);
+      agg.get(mk).push(r.v);
+    }
+    return new Map([...agg].map(([mk, xs]) => [mk, xs.reduce((a, b) => a + b, 0) / xs.length]));
+  };
+  const nfciMonthly = monthlyAvg(macroRaw.NFCI || []);
+  const overlap = [...oas.keys()].filter((mk) => nfciMonthly.has(mk)).sort();
+  let oasProxy = null;
+  if (overlap.length >= 12) {
+    const xs = overlap.map((mk) => nfciMonthly.get(mk));
+    const ys = overlap.map((mk) => oas.get(mk));
+    const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
+    const my = ys.reduce((a, b) => a + b, 0) / ys.length;
+    const sxx = xs.reduce((a, b) => a + (b - mx) ** 2, 0);
+    const sxy = xs.reduce((a, b, i) => a + (b - mx) * (ys[i] - my), 0);
+    const slope = sxx > 0 ? sxy / sxx : 0;
+    const intercept = my - slope * mx;
+    const pred = xs.map((x) => intercept + slope * x);
+    const ssRes = ys.reduce((a, y, i) => a + (y - pred[i]) ** 2, 0);
+    const ssTot = ys.reduce((a, y) => a + (y - my) ** 2, 0);
+    oasProxy = {
+      intercept: round(intercept, 3),
+      slope: round(slope, 3),
+      r2: ssTot > 0 ? round(1 - ssRes / ssTot, 3) : null,
+      months: overlap.length,
+      from: overlap[0],
+      to: overlap[overlap.length - 1],
+    };
+  }
+  const OAS_PROXY_MIN = 1.5;
+  const OAS_PROXY_MAX = 25;
+  const oasAt = (mk) => {
+    if (oas.has(mk)) return { v: oas.get(mk), src: 'fred' };
+    if (oasProxy && nfciMonthly.has(mk)) {
+      const raw = oasProxy.intercept + oasProxy.slope * nfciMonthly.get(mk);
+      return { v: round(Math.min(OAS_PROXY_MAX, Math.max(OAS_PROXY_MIN, raw)), 2), src: 'nfci-proxy' };
+    }
+    return { v: null, src: null };
+  };
 
   const allMonths = [...indpro.keys()].sort();
   const seasons = {};
@@ -241,15 +292,17 @@ async function main() {
     const g13 = indpro.get(m13);
     const u = unrate.get(m1);
     const u3 = unrate.get(m4);
-    const o = oas.get(m1);
-    const o3 = oas.get(m4);
+    const o1 = oasAt(m1);
+    const o3 = oasAt(m4);
+    const o = o1.v;
+    const o3v = o3.v;
     if (g == null || g3 == null || g13 == null || u == null || u3 == null) continue;
     const sig = seasonRule({
       growthYoY: (g / g13 - 1) * 100,
       growthMomentum: ((g3 > 0 ? g / g3 : 1) ** 4 - 1) * 100,
       unemploymentChange: u - u3,
       oasLevel: o ?? null,
-      oasChange: o != null && o3 != null ? o - o3 : null,
+      oasChange: o != null && o3v != null ? o - o3v : null,
     });
     seasons[mk] = sig.season;
     if (mk >= '2004-01') {
@@ -260,6 +313,7 @@ async function main() {
         growthMomentum: round(((g3 > 0 ? g / g3 : 1) ** 4 - 1) * 100, 2),
         unemployment: round(u, 2),
         oas: o == null ? null : round(o, 2),
+        oasSource: o1.src,
         why: sig.why,
       });
     }
@@ -379,10 +433,14 @@ async function main() {
             BAMLH0A0HYM2: '미국 하이일드 채권 스프레드(OAS)',
             T10Y2Y: '미국 10년-2년 금리차',
             FEDFUNDS: '미국 정책금리',
+            NFCI: '미국 전미금융여건지수(시카고연은)',
           },
-          note: '최신 개정치를 내려받는다(ALFRED 빈티지 미적용). 발표 시차는 1개월로 강제했다.',
+          note:
+            '최신 개정치를 내려받는다(ALFRED 빈티지 미적용). 발표 시차는 1개월로 강제했다. ' +
+            'OAS 공개 CSV 가 2023-12 이후만 제공되어 그 이전은 NFCI 회귀 추정치로 메웠다(meta.oasProxy).',
         },
       ],
+      oasProxy: oasProxy,
       rules: {
         regime:
           'M월 국면 = M-1월까지의 값만 사용. 산업생산 전년동월비 ≥1%면 성장수준 높음, 3개월 변화 연율 >0이고 실업률 3개월 변화 <0.3%p면 개선. ' +
@@ -396,6 +454,7 @@ async function main() {
       },
       limitations: [
         'FRED 최신 개정치 사용 — 발표 시차(1개월)는 강제했지만 이후 개정치는 과거 시점에 알 수 없던 값이 섞인다(빈티지 미적용).',
+        '하이일드 OAS(BAMLH0A0HYM2) 공개 CSV 가 2023-12 이후만 제공되어, 2004~2023년 신용 스트레스는 NFCI 회귀 추정치로 판정했다(meta.oasProxy — 실제 OAS 가 있는 달은 그 값을 쓴다). 추정 구간의 겨울 판정은 실제 OAS 기준과 다를 수 있다.',
         '앱의 10지표 4축 엔진을 그대로 돌린 것이 아니라, 같은 2×2 발상을 산업생산·실업률·하이일드 스프레드로 축약한 규칙이다.',
         'ETF 상장 이전 구간은 소급하지 않았다. CORE 는 VOO 대신 같은 S&P500 의 실제 상장 상품 SPY 를 쓰고, SGOV 는 상장 전 SHY, KOFR(423160)은 상장 전 단기채권(153130)으로 이었다(meta.splices).',
         '미국 ISA 는 국내상장 ETF 대신 기초자산의 달러 수익률을 원화로 환산해 근사했다(상품 보수·추적오차 제외, 환헤지 상품은 환효과 0).',

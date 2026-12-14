@@ -1,4 +1,4 @@
-# macro-cycle-pwa — ETF·거시지표 자동운용 PWA (3단계)
+# macro-cycle-pwa — ETF·거시지표 자동운용 PWA (3단계 + 한·미 경기 사이클)
 
 피클 1(@yoonhyeonung9)이 쓰던 엑셀 3종(V3/V3.1)을 **실제 수식 그대로** 옮기고,
 AI 단톡방 5·6라운드에서 합의한 개선 스펙(4축 연속점수 · 클러스터 상한 · 상태전이 엔진 · 코드 가드)을 얹은
@@ -54,9 +54,11 @@ python3 -m http.server 8765        # → http://localhost:8765/app/
 ## 테스트·빌드
 
 ```bash
-node --test tests/*.test.js        # 144 tests / 0 fail
+node --test tests/*.test.js        # 165 tests / 0 fail (144 + 경기 사이클 21)
 node tools/build-bundle.mjs        # engine + fixtures + data → app/*.js (엔진 고친 뒤 필수)
 node tools/build_backtest.mjs      # 실제 데이터 수집 → data/backtest.json (--refresh 로 새로 받기)
+ECOS_API_KEY=... KOSIS_API_KEY=... node tools/build_cycle.mjs   # 한·미 3축 → data/cycle.json (--refresh)
+python3 tools/check_cycle.py       # 새 카테고리 390/768/1280 가로스크롤 0 · JS오류 0 검증 + cycle-* 캡처
 python3 tools/check_step3.py       # 390/768/1280 백테스트 7개안 문구·가로스크롤·JS오류 검증 + step3-* 캡처
 python3 tools/capture_live.py      # 배포 주소의 실제 화면 캡처(manual PDF용 live-*.png) + JS오류·가로스크롤 검사
 python3 tools/check_step2.py       # 2단계 첫 화면·계산기·백테스트 캡처 + 가로스크롤·JS오류 검증
@@ -87,6 +89,16 @@ python3 tools/responsive_check.py  # 390/768/1280 가로스크롤·2단 배치 �
   **종목별 매수 주수·금액·잔여 현금**을 즉시 계산한다(`engine/portfolio.js` 의 `planContribution`, 단위 테스트 있음).
 - 한국 계좌는 정수 주(1주), 미국 계좌는 소수점 매수로 계산한다.
 - 매매 잠금(WATCH·5문항) 상태면 "지금은 실제로 사지 않고 계획만 보여준다"고 알린다.
+
+### 2-2) 한·미 경기 사이클 탭 — 15라운드 [경기×물가×금리] 3축 (독립 카테고리)
+
+기존 '오늘의 판단'·'간이 전략 시뮬레이션'과 **계산을 섞지 않는** 독립 화면입니다(사용자 확정).
+피델리티 4단계 사이클 위에 🇺🇸 미국(판정 기준)·🇰🇷 한국(참고) 위치를 표시하고,
+미국/한국 3축 카드·가을/겨울 방어자산·C안 리밸런싱 밴드를 보여 줍니다.
+계산·데이터·한계는 **[docs/cycle-model.md](docs/cycle-model.md)** 에 정리했습니다.
+
+한국 지표는 한국은행 ECOS·통계청 KOSIS 에서 실시간으로 받습니다(인증키는 GitHub Secrets `ECOS_API_KEY`·`KOSIS_API_KEY`).
+키가 없으면 이전 값을 유지하고, 미국 축은 키 없이도 갱신됩니다.
 
 ### 3) 간이 전략 시뮬레이션(가정 결과) 탭 — 11라운드 7개안 반영
 

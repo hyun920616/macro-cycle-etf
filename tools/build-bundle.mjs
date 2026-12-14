@@ -25,6 +25,7 @@ const ORDER = [
   ['gates', 'gates.js'],
   ['stateMachine', 'state-machine.js'],
   ['portfolio', 'portfolio.js'],
+  ['cycle', 'cycle.js'],
   ['backtest', 'backtest.js'],
   ['engine', 'index.js'],
 ];
@@ -86,6 +87,7 @@ const api = {
   gates,
   stateMachine,
   portfolio,
+  cycle,
   backtest,
   engine,
   runModel: engine.runModel,
@@ -147,4 +149,18 @@ if (fs.existsSync(backtestPath)) {
   console.log(`wrote ${path.relative(ROOT, backtestOut)} (${fs.statSync(backtestOut).size} bytes)`);
 } else {
   console.warn('data/backtest.json 없음 — app/backtest-data.js 를 만들지 않았습니다.');
+}
+
+/* ---- data/cycle.json → app/cycle-data.js (한·미 경기 사이클 카테고리) ---- */
+const cyclePath = path.join(ROOT, 'data', 'cycle.json');
+const cycleOut = path.join(ROOT, 'app', 'cycle-data.js');
+if (fs.existsSync(cyclePath)) {
+  const raw = fs.readFileSync(cyclePath, 'utf8');
+  fs.writeFileSync(
+    cycleOut,
+    `/* 자동 생성 파일 — 고치지 마세요. 원본: data/cycle.json (node tools/build_cycle.mjs) */\nwindow.MCC = ${raw};\n`,
+  );
+  console.log(`wrote ${path.relative(ROOT, cycleOut)} (${fs.statSync(cycleOut).size} bytes)`);
+} else {
+  console.warn('data/cycle.json 없음 — app/cycle-data.js 를 만들지 않았습니다.');
 }

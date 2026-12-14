@@ -19,6 +19,7 @@
 
       <nav class="views" id="views" role="tablist" aria-label="화면 선택">
         <button role="tab" data-view="today" aria-selected="true">오늘의 판단</button>
+        <button role="tab" data-view="cycle" aria-selected="false">한·미 경기 사이클</button>
         <button role="tab" data-view="backtest" aria-selected="false">간이 전략 시뮬레이션(가정 결과)</button>
       </nav>
 
@@ -31,6 +32,7 @@
       <main id="main">
         <section class="hero" id="hero" aria-live="polite"></section>
         <div id="sections"></div>
+        <section id="cycle" class="cy" hidden aria-live="polite"></section>
         <section id="backtest" class="bt" hidden aria-live="polite"></section>
       </main>
 
@@ -50,6 +52,7 @@
 
     <script src="fixtures.js"></script>
     <script src="backtest-data.js"></script>
+    <script src="cycle-data.js"></script>
     <script src="engine.bundle.js"></script>
     <script src="app.js"></script>
   </body>

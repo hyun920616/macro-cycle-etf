@@ -1,0 +1,427 @@
+#!/usr/bin/env node
+/**
+ * tools/build_cycle.mjs — '한·미 경기 사이클'(15라운드 3축 모델) 데이터를 만들어 data/cycle.json 에 쓴다.
+ *
+ * 원칙
+ *  - 가짜·하드코딩 수치 금지. FRED 공개 CSV(미국), 한국은행 ECOS·통계청 KOSIS OpenAPI(한국)만 쓴다.
+ *  - 기존 '오늘의 판단'·'간이 전략 시뮬레이션' 데이터(data/backtest.json)는 건드리지 않는다.
+ *  - 인증키는 코드에 넣지 않는다. ECOS_API_KEY · KOSIS_API_KEY 환경변수로만 받는다(없으면 한국 축은 이전 값 유지/생략).
+ *  - 계산은 engine/cycle.js 가 한다. 이 스크립트는 수집·정렬·저장만.
+ *
+ * 사용
+ *   ECOS_API_KEY=... KOSIS_API_KEY=... node tools/build_cycle.mjs            # 캐시 있으면 재사용
+ *   ECOS_API_KEY=... KOSIS_API_KEY=... node tools/build_cycle.mjs --refresh  # 원자료 새로 받기
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { buildUsRows, buildKrRows, summarize, phasePoint, DEFENSIVE_GUIDE, CYCLE_PARAMS } from '../engine/cycle.js';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const CACHE = path.join(ROOT, 'tools', '.cache', 'cycle');
+const OUT = path.join(ROOT, 'data', 'cycle.json');
+const REFRESH = process.argv.includes('--refresh');
+const NOW = new Date();
+const ECOS_KEY = (process.env.ECOS_API_KEY || '').trim();
+const KOSIS_KEY = (process.env.KOSIS_API_KEY || '').trim();
+
+fs.mkdirSync(CACHE, { recursive: true });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function getText(url, { tries = 4, withUA = false, cacheFile = null } = {}) {
+  if (cacheFile && !REFRESH && fs.existsSync(cacheFile)) return fs.readFileSync(cacheFile, 'utf8');
+  let lastErr;
+  for (let i = 0; i < tries; i += 1) {
+    try {
+      const tmp = path.join(CACHE, `.tmp_${process.pid}_${i}`);
+      const args = ['-sS', '--http1.1', '-m', '90'];
+      if (withUA) args.push('-A', 'Mozilla/5.0');
+      args.push('-o', tmp, '-w', '%{http_code}', url);
+      const code = String(execFileSync('curl', args, { encoding: 'utf8' })).trim();
+      if (code !== '200') throw new Error(`HTTP ${code}`);
+      const text = fs.readFileSync(tmp, 'utf8');
+      fs.unlinkSync(tmp);
+      if (cacheFile) fs.writeFileSync(cacheFile, text);
+      await sleep(200);
+      return text;
+    } catch (e) {
+      lastErr = e;
+      await sleep(1000 * (i + 1));
+    }
+  }
+  throw lastErr;
+}
+
+/* ---------------- FRED ---------------- */
+
+async function fred(seriesId) {
+  const file = path.join(CACHE, `fred_${seriesId}.csv`);
+  const text = await getText(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${seriesId}`, { cacheFile: file });
+  if (!text.startsWith('observation_date')) throw new Error(`FRED: unexpected payload for ${seriesId}`);
+  const rows = [];
+  const lines = text.trim().split('\n');
+  for (let i = 1; i < lines.length; i += 1) {
+    const [d, v] = lines[i].split(',');
+    if (!d || v == null || v === '' || v === '.') continue;
+    const num = Number(v);
+    if (Number.isFinite(num)) rows.push({ d: d.trim(), v: num });
+  }
+  if (!rows.length) throw new Error(`FRED: no rows for ${seriesId}`);
+  console.log(`  FRED ${seriesId}: ${rows.length}건 (${rows[0].d} ~ ${rows[rows.length - 1].d})`);
+  return rows;
+}
+
+/* ---------------- ECOS / KOSIS ---------------- */
+
+async function ecos(statCode, item1, start = '199001', end = null, { freq = 'M' } = {}) {
+  if (!ECOS_KEY) throw new Error('ECOS_API_KEY 없음');
+  const endMonth = end || `${NOW.getFullYear()}${String(NOW.getMonth() + 1).padStart(2, '0')}`;
+  const url = `https://ecos.bok.or.kr/api/StatisticSearch/${ECOS_KEY}/json/kr/1/1000/${statCode}/${freq}/${start}/${endMonth}/${item1}/`;
+  const file = path.join(CACHE, `ecos_${statCode}_${item1}_${start}_${endMonth}.json`);
+  const text = await getText(url, { cacheFile: file });
+  const json = JSON.parse(text);
+  const body = json.StatisticSearch;
+  if (!body || !Array.isArray(body.row)) {
+    const msg = json.RESULT ? `${json.RESULT.CODE} ${json.RESULT.MESSAGE}` : '응답 형식 오류';
+    throw new Error(`ECOS ${statCode}/${item1}: ${msg.replace(/\s+/g, ' ').slice(0, 120)}`);
+  }
+  const rows = body.row
+    .map((r) => ({ m: `${String(r.TIME).slice(0, 4)}-${String(r.TIME).slice(4, 6)}`, v: Number(r.DATA_VALUE) }))
+    .filter((r) => /^\d{4}-\d{2}$/.test(r.m) && Number.isFinite(r.v));
+  console.log(`  ECOS ${statCode}/${item1}: ${rows.length}건 (${rows[0]?.m} ~ ${rows[rows.length - 1]?.m})`);
+  return rows;
+}
+
+async function kosisCoreCpi(start = '200501', end = null) {
+  if (!KOSIS_KEY) throw new Error('KOSIS_API_KEY 없음');
+  const endMonth = end || `${NOW.getFullYear()}${String(NOW.getMonth() + 1).padStart(2, '0')}`;
+  const url =
+    'https://kosis.kr/openapi/Param/statisticsParameterData.do?method=getList' +
+    `&apiKey=${KOSIS_KEY}&itmId=ALL&objL1=ALL&format=json&jsonVD=Y&prdSe=M&startPrdDe=${start}&endPrdDe=${endMonth}` +
+    '&orgId=101&tblId=DT_1J22007';
+  const file = path.join(CACHE, `kosis_core_cpi_${start}_${endMonth}.json`);
+  const text = await getText(url, { cacheFile: file });
+  const json = JSON.parse(text);
+  if (!Array.isArray(json)) throw new Error(`KOSIS: ${JSON.stringify(json).slice(0, 120)}`);
+  // C1='QA' 가 '농산물 및 석유류제외' 총지수(근원 CPI)
+  const rows = json
+    .filter((r) => r.C1 === 'QA' && r.ITM_ID === 'T')
+    .map((r) => ({ m: `${String(r.PRD_DE).slice(0, 4)}-${String(r.PRD_DE).slice(4, 6)}`, v: Number(r.DT) }))
+    .filter((r) => Number.isFinite(r.v))
+    .sort((a, b) => (a.m < b.m ? -1 : 1));
+  if (!rows.length) throw new Error('KOSIS: 근원 CPI 행이 비었다');
+  console.log(`  KOSIS 근원CPI: ${rows.length}건 (${rows[0].m} ~ ${rows[rows.length - 1].m})`);
+  return rows;
+}
+
+/* ---------------- 월 정리 ---------------- */
+
+const monthOf = (d) => String(d).slice(0, 7);
+
+function monthlyLast(rows) {
+  const map = new Map();
+  for (const r of rows) map.set(monthOf(r.d ?? r.m), r.v);
+  return map;
+}
+function monthlyAvg(rows) {
+  const agg = new Map();
+  for (const r of rows) {
+    const m = monthOf(r.d ?? r.m);
+    if (!agg.has(m)) agg.set(m, []);
+    agg.get(m).push(r.v);
+  }
+  return new Map([...agg].map(([m, xs]) => [m, xs.reduce((a, b) => a + b, 0) / xs.length]));
+}
+function monthsRange(from, to) {
+  const out = [];
+  let [y, m] = from.split('-').map(Number);
+  for (;;) {
+    const mk = `${y}-${String(m).padStart(2, '0')}`;
+    if (mk > to) break;
+    out.push(mk);
+    m += 1;
+    if (m > 12) {
+      m = 1;
+      y += 1;
+    }
+  }
+  return out;
+}
+
+const round = (x, d = 2) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 10 ** d) / 10 ** d);
+
+/** Map 에서 관측된 마지막 달과 값. */
+function lastOf(map) {
+  if (!map || !map.size) return null;
+  const ks = [...map.keys()].sort();
+  const m = ks[ks.length - 1];
+  return { m, v: round(map.get(m), 3) };
+}
+
+/** 지정한 달의 값. 그 달이 비어 있으면 ±1개월 이웃 값을 쓴다(발표 공백 대응). */
+function atMonth(map, mk) {
+  for (const d of [0, -1, 1, -2, 2]) {
+    const k = monthAdd(mk, d);
+    if (map.has(k)) return { m: k, v: map.get(k) };
+  }
+  return null;
+}
+
+const monthAdd = (mk, n) => {
+  const [y, m] = String(mk).split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+};
+
+/** 물가축(근원 CPI 3M·6M SAAR)을 지정 달 기준으로. */
+function inflationAt(map, mk) {
+  const now = atMonth(map, mk);
+  const a3 = atMonth(map, monthAdd(mk, -3));
+  const a6 = atMonth(map, monthAdd(mk, -6));
+  const a12 = atMonth(map, monthAdd(mk, -12));
+  if (!now) return null;
+  const saar = (a, span) => (a && a.v > 0 ? (now.v / a.v) ** (12 / span) * 100 - 100 : null);
+  const pi3 = saar(a3, 3);
+  const pi6 = saar(a6, 6);
+  return {
+    m: now.m,
+    v: round(now.v, 3),
+    pi3: round(pi3, 2),
+    pi6: round(pi6, 2),
+    i: pi3 == null || pi6 == null ? null : round(pi3 - pi6, 2),
+    yoy: a12 ? round((now.v / a12.v - 1) * 100, 2) : null,
+  };
+}
+
+/* ---------------- 본체 ---------------- */
+
+async function main() {
+  console.log('1) 미국 3축 원자료 (FRED)');
+  const [cfnai, claims, coreCpiUs, dfii5, dff, nfci, t10y3m] = [
+    await fred('CFNAIMA3'),
+    await fred('IC4WSA'),
+    await fred('CPILFESL'),
+    await fred('DFII5'),
+    await fred('DFF'),
+    await fred('NFCI'),
+    await fred('T10Y3M'),
+  ];
+
+  const usCore = monthlyLast(coreCpiUs);
+  const usCfnai = monthlyLast(cfnai);
+  const usDff = monthlyAvg(dff);
+  const usDfii5 = monthlyAvg(dfii5);
+  const usNfci = monthlyAvg(nfci);
+  const usT10y3m = monthlyAvg(t10y3m);
+  const usClaims = monthlyAvg(claims);
+
+  const lastUsMonth = [usCore, usCfnai, usDfii5, usNfci].map((m) => [...m.keys()].sort().pop()).sort()[0];
+  const usMonths = monthsRange('1980-01', lastUsMonth);
+  const usRows = buildUsRows({
+    months: usMonths,
+    cfnai: usCfnai,
+    claims: usClaims,
+    coreCpi: usCore,
+    dfii5: usDfii5,
+    dff: usDff,
+    nfci: usNfci,
+    t10y3m: usT10y3m,
+  });
+  const usSummary = summarize(usRows, { label: '미국' });
+  if (!usSummary) throw new Error('미국 요약을 만들 수 없다(신호 없음)');
+  console.log(`  미국 현재: ${usSummary.asOf} · ${usSummary.label}(${usSummary.statusLabel}) · G ${usSummary.g} · I ${usSummary.i} · R ${usSummary.r}`);
+
+  console.log('2) 한국 3축 원자료 (ECOS·KOSIS)');
+  let krSummary = null;
+  let krRows = null;
+  let krSource = null;
+  let krLatest = null;
+  let prev = null;
+  try {
+    prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+  } catch {
+    prev = null;
+  }
+  try {
+    const [leading, baseRate, cpiTotal, exportsV] = [
+      await ecos('901Y067', 'I16E'),
+      await ecos('722Y001', '0101000'),
+      await ecos('901Y009', '0'),
+      await ecos('901Y118', 'T002'),
+    ];
+    const krCore = await kosisCoreCpi('200501', null).catch((e) => {
+      console.warn(`  KOSIS 근원 CPI 실패(${e.message}) — ECOS 총지수 CPI 로 대체`);
+      return null;
+    });
+    let longRateRows = [];
+    try {
+      longRateRows = await fred('IRLTLT01KRM156N');
+    } catch (e) {
+      console.warn(`  FRED 한국 장기금리 실패: ${e.message}`);
+    }
+    const norm = (rows) => new Map(rows.map((r) => [String(r.m || r.d).slice(0, 7), r.v]));
+    const krMonthsAll = [norm(leading), norm(baseRate), norm(krCore || cpiTotal), norm(exportsV)].flatMap((m) => [...m.keys()]).sort();
+    const lastKrMonth = [norm(leading), norm(baseRate), norm(krCore || cpiTotal), norm(exportsV)]
+      .map((m) => [...m.keys()].sort().pop())
+      .sort()[0];
+    const krMonths = monthsRange(krMonthsAll[0], lastKrMonth);
+    krRows = buildKrRows({
+      months: krMonths,
+      leading: norm(leading),
+      exports: norm(exportsV),
+      coreCpi: norm(krCore || cpiTotal),
+      baseRate: norm(baseRate),
+      longRate: norm(longRateRows),
+    });
+    krSummary = summarize(krRows, { label: '한국' });
+    if (krSummary && krSummary.parts && Math.abs(krSummary.parts.expYoY || 0) > 40) krSummary.exportAnomaly = true;
+    krLatest = {
+      leading: lastOf(norm(leading)),
+      exports: lastOf(norm(exportsV)),
+      coreCpi: inflationAt(norm(krCore || cpiTotal), krSummary?.asOf || lastKrMonth),
+      baseRate: lastOf(norm(baseRate)),
+      longRate: lastOf(norm(longRateRows)),
+    };
+    krSource = {
+      stats: [
+        { name: '한국은행 ECOS 901Y067/I16E', desc: '경기선행지수 순환변동치(2020=100)' },
+        { name: '한국은행 ECOS 901Y118/T002', desc: '수출금액(천불) — 3개월 평균 전년동월비' },
+        {
+          name: krCore ? '통계청 KOSIS DT_1J22007' : '한국은행 ECOS 901Y009/0 (대체)',
+          desc: krCore ? '농산물·석유류 제외 소비자물가지수(근원, 2020=100)' : '소비자물가지수 총지수(근원 아님)',
+        },
+        { name: '한국은행 ECOS 722Y001/0101000', desc: '기준금리(연%)' },
+      ],
+      longRate: longRateRows.length ? 'FRED IRLTLT01KRM156N (국고채 10년)' : null,
+      live: true,
+    };
+    console.log(`  한국 현재: ${krSummary?.asOf} · ${krSummary?.label}(${krSummary?.statusLabel}) · G ${krSummary?.g} · I ${krSummary?.i}`);
+  } catch (e) {
+    console.warn(`  한국 축 수집 실패: ${e.message}`);
+    if (prev && prev.kr && prev.kr.current) {
+      krRows = prev.kr.rows;
+      krSummary = prev.kr.current;
+      krSource = { ...(prev.meta?.krSource || {}), live: false, note: '이번 빌드에서 수집 실패 — 이전 값 유지' };
+      console.warn('  → 이전 data/cycle.json 의 한국 값을 그대로 쓴다');
+    } else {
+      krSource = { live: false, note: `한국 축 수집 실패: ${e.message}. ECOS_API_KEY·KOSIS_API_KEY 등록 필요` };
+    }
+  }
+
+  /* 앱에 넘길 최근 구간만 남긴다(파일 크기·전송량). */
+  const trim = (rows) => (rows ? rows.slice(-60).map(stripRow) : null);
+
+  const data = {
+    meta: {
+      builtAt: new Date().toISOString(),
+      model: '15라운드 합의 — [경기흐름] × [물가] × [금리] 3축 (경기·물가로 국면, 금리·신용은 게이트)',
+      params: CYCLE_PARAMS,
+      independent: '기존 오늘의 판단(10지표 4축)·간이 전략 시뮬레이션과 계산을 섞지 않는 독립 카테고리입니다.',
+      sources: {
+        us: [
+          { name: 'FRED CFNAIMA3', desc: '시카고연은 전미활동지수 3개월 평균' },
+          { name: 'FRED IC4WSA', desc: '신규 실업수당 청구 4주 평균(주간→월평균)' },
+          { name: 'FRED CPILFESL', desc: '근원 소비자물가지수(식품·에너지 제외)' },
+          { name: 'FRED DFII5', desc: '5년 물가연동국채(TIPS) 실질금리' },
+          { name: 'FRED DFF', desc: '연방기금 실효금리' },
+          { name: 'FRED NFCI', desc: '시카고연은 전미금융여건지수(주간→월평균)' },
+          { name: 'FRED T10Y3M', desc: '10년-3개월 금리차(역전 후 재상승 게이트)' },
+        ],
+        kr: krSource?.stats || [],
+      },
+      krSource,
+      lagNote:
+        '월별 지표는 발표 시차가 있습니다(CFNAI 3~4주, 근원 CPI 약 2주, ECOS·KOSIS 2~4주). 화면에는 각 지표의 실제 관측월을 표시하고, 판정은 그 값이 발표된 시점 기준입니다.',
+      limitations: [
+        '앱의 10지표 4축 엔진과 별개인 축약 모델입니다. 확률이 아니라 규칙 기반 판정입니다.',
+        'FRED 최신 개정치를 씁니다(빈티지 미적용). 과거 판정은 그때 알 수 없던 개정치가 섞일 수 있습니다.',
+        'Z 점수는 직전 120개월 창(최소 60개월) 기준이라 시계열 초반부는 판정하지 않습니다.',
+        '한국 3축은 참고 표시입니다. 한국 ISA 비중 조정(틸트)은 백테스트 검증 전까지 0%p 로 둡니다.',
+        '한국 수출금액(ECOS 901Y118)은 2026년 들어 전년 대비 크게 뛰었습니다(계열 개편 가능성). 수출 YoY 가 ±40%를 넘으면 화면에 이상 신호로 표시합니다.',
+        '투자 조언이 아닙니다. 실제 주문 전 호가·세금·환율을 확인하세요.',
+      ],
+    },
+    us: {
+      months: usMonths,
+      current: usSummary,
+      phase: phasePoint(usSummary),
+      rows: trim(usRows),
+      latest: {
+        cfnai: lastOf(usCfnai),
+        claims: lastOf(usClaims),
+        nfci: lastOf(usNfci),
+        dfii5: lastOf(usDfii5),
+        dff: lastOf(usDff),
+        t10y3m: lastOf(usT10y3m),
+        coreCpi: inflationAt(usCore, usSummary.asOf),
+      },
+      recent: usRows.slice(-13).map((r) => ({ m: r.m, season: r.season, raw: r.rawSeason, status: r.status })),
+    },
+    kr: krSummary
+      ? { current: krSummary, phase: phasePoint(krSummary), rows: krRows === null ? [] : trim(krRows), latest: krLatest, live: Boolean(krSource?.live) }
+      : null,
+    guide: {
+      band: 'clamp(0.25 × 목표비중, 2%p, 5%p)',
+      autumn: DEFENSIVE_GUIDE.autumn,
+      winter: DEFENSIVE_GUIDE.winter,
+    },
+  };
+
+  /* ---- 검증: 결측·날짜 이상이면 기존 파일 유지 ---- */
+  const problems = [];
+  if (!data.us.current) problems.push('미국 요약 없음');
+  if (!data.us.rows || data.us.rows.length < 24) problems.push('미국 월별 행이 24개 미만');
+  const lastM = data.us.current?.asOf;
+  if (!lastM) problems.push('미국 기준월 없음');
+  else {
+    const [y, m] = lastM.split('-').map(Number);
+    const age = (NOW.getUTCFullYear() - y) * 12 + (NOW.getUTCMonth() + 1 - m);
+    if (age > 4) problems.push(`미국 기준월이 너무 낡음(${lastM})`);
+  }
+  for (const r of data.us.rows || []) {
+    for (const k of ['g', 'i']) if (r[k] != null && !Number.isFinite(r[k])) problems.push(`미국 ${r.m} ${k} 비정상`);
+  }
+  if (problems.length) {
+    console.error('\n검증 실패 — 기존 data/cycle.json 을 그대로 둔다:');
+    for (const p of problems) console.error(`  · ${p}`);
+    process.exit(1);
+  }
+
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
+  const tmp = `${OUT}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(data));
+  fs.renameSync(tmp, OUT);
+  console.log(`\nwrote ${path.relative(ROOT, OUT)} (${(fs.statSync(OUT).size / 1024).toFixed(1)} KB)`);
+
+  /* 브라우저용 번들도 갱신 */
+  try {
+    execFileSync(process.execPath, [path.join(ROOT, 'tools', 'build-bundle.mjs')], { stdio: 'inherit' });
+  } catch (e) {
+    console.warn('build-bundle 실패:', e.message);
+  }
+}
+
+function stripRow(r) {
+  const pick = (v) => (v == null ? null : v);
+  return {
+    m: r.m,
+    g: pick(r.g),
+    dG: pick(r.dG),
+    i: pick(r.i),
+    r: pick(r.r),
+    nfci: pick(r.nfci),
+    pivot: Boolean(r.pivot),
+    rawSeason: r.rawSeason || null,
+    season: r.season || null,
+    status: r.status || null,
+    candidate: r.candidate || null,
+    streak: r.streak || 0,
+    parts: r.parts || {},
+  };
+}
+
+main().catch((e) => {
+  console.error('FAILED:', e);
+  process.exit(1);
+});

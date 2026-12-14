@@ -7,6 +7,7 @@
   var MCE = window.MCE;
   var F = window.MCF;
   var MCB = window.MCB || null;
+  var MCC = window.MCC || null;
   var STORE = 'mcpwa.v1';
 
   var state = loadState();
@@ -562,9 +563,307 @@
     );
   }
 
+  /* ---------------- 한·미 경기 사이클 (15라운드 3축) ---------------- */
+
+  function cySigned(v, d) {
+    if (v == null || !isFinite(v)) return '—';
+    return (v > 0 ? '+' : '') + Number(v).toFixed(d == null ? 2 : d);
+  }
+
+  function cyTrack(v) {
+    var x = Number(v);
+    if (!isFinite(x)) return '<div class="cy-track"><span class="cy-mid"></span></div>';
+    var w = Math.min(50, (Math.abs(x) / 3) * 50);
+    return '<div class="cy-track"><span class="cy-mid"></span><span class="cy-fill ' + (x >= 0 ? 'up' : 'down') + '" style="width:' + w.toFixed(1) + '%"></span></div>';
+  }
+
+  function cyAxis(o) {
+    return (
+      '<div class="cy-axis">' +
+      '<div class="cy-axis-top"><span class="cy-axis-name">' + esc(o.name) + '</span>' +
+      '<span class="cy-axis-score">' + esc(o.score) + '</span>' +
+      '<span class="tag ' + esc(o.tone || '') + '">' + esc(o.word) + '</span></div>' +
+      cyTrack(o.v) +
+      '<p class="cy-axis-note">' + o.note + '</p>' +
+      '</div>'
+    );
+  }
+
+  /* 4단계 시계(봄=회복 → 여름=확장 → 가을=둔화 → 겨울=침체) 위에 한·미 핀 */
+  function cyWheel(us, kr) {
+    var C = 160;
+    var R = 104;
+    var rad = function (a) { return (a * Math.PI) / 180; };
+    var pt = function (a, r) { return [C + r * Math.cos(rad(a)), C - r * Math.sin(rad(a))]; };
+    var arcPath = function (a1, a2, r) {
+      var A = pt(a1, r);
+      var B = pt(a2, r);
+      return 'M ' + A[0].toFixed(1) + ' ' + A[1].toFixed(1) + ' A ' + r + ' ' + r + ' 0 0 0 ' + B[0].toFixed(1) + ' ' + B[1].toFixed(1);
+    };
+    var bands = [
+      { a1: -86, a2: -4, color: '#4f8f63', ko: '봄', en: 'Early', key: 'spring' },
+      { a1: 4, a2: 86, color: '#c08a2e', ko: '여름', en: 'Mid', key: 'summer' },
+      { a1: 94, a2: 176, color: '#a8563b', ko: '가을', en: 'Late', key: 'autumn' },
+      { a1: 184, a2: 266, color: '#3c5a7a', ko: '겨울', en: 'Recession', key: 'winter' },
+    ];
+    var nowKey = (us.current && us.current.quadrant) || null;
+    var svg = '<svg class="cy-svg" viewBox="0 0 320 320" role="img" aria-label="피델리티 4단계 사이클 위의 미국·한국 현재 위치">';
+    svg += '<title>피델리티 4단계 사이클 — 봄(회복)·여름(확장)·가을(둔화)·겨울(침체) 위의 현재 위치</title>';
+    // 축 십자
+    svg += '<line x1="' + (C - R) + '" y1="' + C + '" x2="' + (C + R) + '" y2="' + C + '" stroke="#e6e7e1" stroke-width="1" />';
+    svg += '<line x1="' + C + '" y1="' + (C - R) + '" x2="' + C + '" y2="' + (C + R) + '" stroke="#e6e7e1" stroke-width="1" />';
+    bands.forEach(function (b) {
+      svg +=
+        '<path d="' + arcPath(b.a1, b.a2, R) + '" fill="none" stroke="' + b.color + '" stroke-width="' +
+        (b.key === nowKey ? 16 : 10) + '" stroke-linecap="round" opacity="' + (b.key === nowKey ? 1 : 0.42) + '" />';
+      var mid = (b.a1 + b.a2) / 2;
+      var L = pt(mid, R + 30);
+      svg +=
+        '<text x="' + L[0].toFixed(1) + '" y="' + (L[1] - 5).toFixed(1) + '" text-anchor="middle" font-size="15" font-weight="700" fill="' + b.color + '">' +
+        b.ko + '</text>' +
+        '<text x="' + L[0].toFixed(1) + '" y="' + (L[1] + 11).toFixed(1) + '" text-anchor="middle" font-size="10.5" fill="#8b8f86">' + b.en + '</text>';
+    });
+    svg += '<text x="' + C + '" y="' + (C - R - 46) + '" text-anchor="middle" font-size="10" fill="#b3b6ad">물가 높음</text>';
+    svg += '<text x="' + C + '" y="' + (C + R + 46) + '" text-anchor="middle" font-size="10" fill="#b3b6ad">물가 낮음</text>';
+    svg += '<text x="' + (C + R + 38) + '" y="' + (C + 3.5) + '" text-anchor="middle" font-size="10" fill="#b3b6ad">경기 강함</text>';
+    svg += '<text x="' + (C - R - 38) + '" y="' + (C + 3.5) + '" text-anchor="middle" font-size="10" fill="#b3b6ad">경기 약함</text>';
+
+    function pin(phase, label, color, dash, rOff) {
+      if (!phase) return '';
+      var P = pt(phase.angleDeg, R + (rOff || 0));
+      var out = '';
+      if (rOff) {
+        var A = pt(phase.angleDeg, R - 10);
+        out += '<line x1="' + A[0].toFixed(1) + '" y1="' + A[1].toFixed(1) + '" x2="' + P[0].toFixed(1) + '" y2="' + P[1].toFixed(1) + '" stroke="' + color + '" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7" />';
+      }
+      out += '<circle cx="' + P[0].toFixed(1) + '" cy="' + P[1].toFixed(1) + '" r="13" fill="#fff" stroke="' + color + '" stroke-width="3"' + (dash ? ' stroke-dasharray="4 3"' : '') + ' />';
+      out += '<text x="' + P[0].toFixed(1) + '" y="' + (P[1] + 3.6).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="' + color + '">' + label + '</text>';
+      return out;
+    }
+    svg += pin(us.phase, 'US', '#1b1d1a', false, 0);
+    if (kr && kr.phase) svg += pin(kr.phase, 'KR', '#8b8f86', true, -34);
+    svg += '<circle cx="' + C + '" cy="' + C + '" r="3" fill="#d8dad2" />';
+    svg += '</svg>';
+    return svg;
+  }
+
+  function cyHistory(rows) {
+    if (!rows || !rows.length) return '';
+    var colors = { spring: '#4f8f63', summer: '#c08a2e', autumn: '#a8563b', winter: '#3c5a7a' };
+    var words = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
+    var last = rows.slice(-12);
+    return (
+      '<div class="cy-hist" aria-label="최근 12개월 국면">' +
+      last
+        .map(function (r) {
+          var col = colors[r.season] || '#e6e7e1';
+          return '<span class="cy-hist-cell" style="background:' + col + (r.status === 'weak' || r.status === 'pending' ? ';opacity:.55' : '') + '" title="' + esc(r.m + ' ' + (words[r.season] || '중립')) + '"></span>';
+        })
+        .join('') +
+      '<em>' + esc(last[0].m.slice(2)) + ' → ' + esc(last[last.length - 1].m.slice(2)) + '</em></div>'
+    );
+  }
+
+  function cyUsCard(us) {
+    var c = us.current;
+    var p = c.parts || {};
+    var L = us.latest || {};
+    var gw = c.g >= 0.15 ? '확장' : c.g <= -0.15 ? '수축' : '중립';
+    var iw = c.i > 0.3 ? '재가속' : c.i < -0.3 ? '둔화' : '안정';
+    var rw = c.r >= 0.5 ? '긴축' : c.r <= -0.5 ? '완화' : '중립';
+    var tone = function (w) { return w === '중립' || w === '안정' ? '' : 'warn'; };
+    var cpiLine =
+      '근원 CPI(CPILFESL) 3M ' + pct(p.pi3, 2) + ' / 6M ' + pct(p.pi6, 2) + ' → I ' + cySigned(c.i) + '%p' +
+      (c.i > 0.3 ? ' (재가속 기준 +0.3%p 초과)' : c.i < -0.3 ? ' (둔화 기준 −0.3%p 미만)' : ' (±0.3%p 안 = 안정)');
+    if (L.coreCpi && L.coreCpi.m && L.coreCpi.m !== c.asOf) {
+      cpiLine += ' · 최신 발표 ' + esc(L.coreCpi.m) + ': 3M ' + pct(L.coreCpi.pi3, 2) + ' / 6M ' + pct(L.coreCpi.pi6, 2);
+    }
+    var gate = '';
+    if (c.nfci != null && c.nfci > 1) gate += '<span class="pill warn">신용 경고 · NFCI &gt; +1 → 주식 위험예산 −5%p</span>';
+    if (c.pivot) gate += '<span class="pill warn">겨울 경계 · 금리 역전 후 재상승</span>';
+    if (!gate) gate = '<span class="pill good">게이트 미발동</span>';
+    return (
+      '<div class="card cy-card">' +
+      '<h2><span class="cy-dot us"></span>미국 3축 <span class="cy-badge">판정 기준</span></h2>' +
+      '<p class="hint">' + esc(c.asOf) + ' 기준 · 경기·물가로 국면을 정하고 금리·신용은 게이트로 얹습니다.</p>' +
+      cyAxis({
+        name: '경기흐름',
+        score: 'G ' + cySigned(c.g),
+        word: gw,
+        tone: tone(gw),
+        v: c.g,
+        note:
+          'CFNAI 3개월 평균 <b>' + (p.cfnai == null ? '—' : p.cfnai) + '</b> (Z ' + cySigned(p.cfnaiZ) + ')' +
+          ' · 신규 실업수당 <b>' + (p.claims == null ? '—' : Number(p.claims).toLocaleString()) + '건</b> (3개월 ' + cySigned(p.claimsImp) + '%)' +
+          ' → 0.6·Z(CFNAI) + 0.4·Z(−Δ₃ln청구)',
+      }) +
+      cyAxis({ name: '물가', score: 'I ' + cySigned(c.i) + '%p', word: iw, tone: tone(iw), v: c.i * 3, note: cpiLine }) +
+      cyAxis({
+        name: '금리·신용',
+        score: 'R ' + cySigned(c.r),
+        word: rw,
+        tone: tone(rw),
+        v: c.r,
+        note:
+          '5년 실질금리(DFII5) <b>' + pct(p.dfii5, 2) + '</b> (2026-10 월평균, Z ' + cySigned(p.dfii5Z) + ')' +
+          ' · 기준금리(DFF) <b>' + pct(p.dff, 2) + '</b> (3개월 ' + cySigned(p.dff3) + '%p)' +
+          ' · NFCI <b>' + cySigned(c.nfci) + '</b> · 10Y−3M <b>' + cySigned(p.t10y3m) + '%p</b>',
+      }) +
+      '<div class="cy-gates">' + gate + '</div>' +
+      '</div>'
+    );
+  }
+
+  function cyKrCard(kr) {
+    if (!kr || !kr.current) {
+      return '<div class="card cy-card"><h2><span class="cy-dot kr"></span>한국 3축 <span class="cy-badge">참고</span></h2><p class="note">한국 지표가 아직 없습니다. ECOS·KOSIS 키를 등록하고 <code>node tools/build_cycle.mjs</code> 를 실행하면 채워집니다.</p></div>';
+    }
+    var c = kr.current;
+    var p = c.parts || {};
+    var L = kr.latest || {};
+    var gw = c.g >= 0.15 ? '확장' : c.g <= -0.15 ? '수축' : '중립';
+    var iw = c.i > 0.3 ? '재가속' : c.i < -0.3 ? '둔화' : '안정';
+    var rw = c.r == null ? '—' : c.r >= 0.5 ? '긴축' : c.r <= -0.5 ? '완화' : '중립';
+    var tone = function (w) { return w === '중립' || w === '안정' ? '' : 'warn'; };
+    return (
+      '<div class="card cy-card">' +
+      '<h2><span class="cy-dot kr"></span>한국 3축 <span class="cy-badge ' + (kr.live ? 'good' : 'warn') + '">' + (kr.live ? 'ECOS·KOSIS 실시간' : '이전 값') + ' · 참고</span></h2>' +
+      '<p class="hint">' + esc(c.asOf) + ' 기준 · 발표 시차 2~4주. 판정은 참고용이고, 한국 ISA 비중 조정(틸트)은 백테스트 검증 전까지 0%p 입니다.</p>' +
+      cyAxis({
+        name: '경기흐름',
+        score: 'G ' + cySigned(c.g),
+        word: gw,
+        tone: tone(gw),
+        v: c.g,
+        note:
+          '경기선행지수 순환변동치 <b>' + (p.leading == null ? '—' : p.leading) + '</b> (Z ' + cySigned(p.leadingZ) + ')' +
+          ' · 수출 3개월 평균 전년동월비 <b>' + cySigned(p.expYoY) + '%</b> (Z ' + cySigned(p.expZ) + ')',
+      }) +
+      cyAxis({
+        name: '물가',
+        score: 'I ' + cySigned(c.i) + '%p',
+        word: iw,
+        tone: tone(iw),
+        v: c.i * 3,
+        note: '근원 CPI(농산물·석유류 제외) 3M ' + pct(p.pi3, 2) + ' / 6M ' + pct(p.pi6, 2) + ' → I ' + cySigned(c.i) + '%p · 전년동월비 ' + pct(p.coreYoy, 2),
+      }) +
+      cyAxis({
+        name: '금리',
+        score: 'R ' + cySigned(c.r),
+        word: rw,
+        tone: tone(rw),
+        v: c.r,
+        note:
+          '기준금리 <b>' + pct(p.baseRate, 2) + '</b> (3개월 ' + cySigned(p.baseChange3) + '%p)' +
+          ' · 실질 기준금리(기준금리−근원CPI) <b>' + cySigned(p.realPolicy) + '%</b> (Z ' + cySigned(p.realZ) + ')' +
+          (p.longRate != null ? ' · 국고10년 ' + pct(p.longRate, 2) : ''),
+      }) +
+      (kr.live
+        ? ''
+        : '<p class="note warn">이번 빌드에서 한국 지표를 받지 못해 이전 값을 보여 줍니다. ECOS_API_KEY·KOSIS_API_KEY 를 저장소 Secrets 에 넣으면 자동 갱신됩니다.</p>') +
+      (c.exportAnomaly
+        ? '<p class="note warn">수출 YoY ' + cySigned(p.expYoY) + '% — 계열 개편·단위 변경 같은 이상 신호입니다. 수출 축은 참고로만 보고, 판정은 선행지수 중심으로 읽으세요.</p>'
+        : '') +
+      '</div>'
+    );
+  }
+
+  function cyGuideCard(guide) {
+    var rows = (guide.autumn.rows || []).map(function (r, i) {
+      var w = guide.winter.rows[i] || {};
+      return (
+        '<tr><td>' + esc(r.key) + '</td>' +
+        '<td class="' + (r.ban ? 'no' : '') + '">' + (r.ban ? '0% · 금지' : r.pct + '%') + '</td>' +
+        '<td>' + (w.pct == null ? '—' : w.pct + '%') + '</td></tr>'
+      );
+    }).join('');
+    var band = MCE.cycle && MCE.cycle.rebalanceBand;
+    var examples = [30, 10, 5].map(function (w) {
+      var v = band ? band(w) : Math.min(5, Math.max(2, 0.25 * w));
+      return '<li>' + w + '% 목표 → <b>±' + Number(v).toFixed(1) + '%p</b> 벗어나면 다시 맞춤</li>';
+    }).join('');
+    return (
+      '<div class="card cy-card">' +
+      '<h2>가을·겨울 방어자산 &amp; 리밸런싱 밴드 <span class="cy-badge">참고 가이드</span></h2>' +
+      '<p class="hint">15라운드에서 만장일치로 정한 표입니다. 가을과 겨울은 방어자산이 다릅니다.</p>' +
+      '<table class="tbl cy-guide-tbl"><thead><tr><th>방어자산</th><th>가을 (스태그)</th><th>겨울 (침체)</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<p class="cy-guide-note"><b>가을</b> — ' + esc(guide.autumn.note) + '<br /><b>겨울</b> — ' + esc(guide.winter.note) + '</p>' +
+      '<p class="cy-guide-note"><b>리밸런싱 밴드</b> — 목표비중의 25%를 쓰되 2%p보다 좁히지 않고 5%p보다 넓히지 않습니다: <code>clamp(0.25 × w, 2%p, 5%p)</code></p>' +
+      '<ul class="cy-band">' + examples + '</ul>' +
+      '</div>'
+    );
+  }
+
+  function cyFoot(meta, us, kr) {
+    var src = (meta.sources.us || []).map(function (s) { return '<li><b>' + esc(s.name) + '</b> — ' + esc(s.desc) + '</li>'; }).join('');
+    var srcKr = (meta.sources.kr || []).map(function (s) { return '<li><b>' + esc(s.name) + '</b> — ' + esc(s.desc) + '</li>'; }).join('');
+    var lim = (meta.limitations || []).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('');
+    return (
+      '<div class="card cy-card cy-foot"><details><summary>데이터 출처 · 계산 한계 (펼쳐 보기)</summary>' +
+      '<p class="cy-foot-h">미국</p><ul class="cy-src">' + src + '</ul>' +
+      '<p class="cy-foot-h">한국</p><ul class="cy-src">' + srcKr + '</ul>' +
+      '<p class="cy-foot-h">한계</p><ul class="cy-src">' + lim + '</ul>' +
+      '<p class="hint">' + esc(meta.lagNote || '') + '</p>' +
+      '<p class="hint">생성 ' + esc(String(meta.builtAt).slice(0, 16).replace('T', ' ')) + ' UTC · 미국 ' + esc(us.current.asOf) + (kr && kr.current ? ' · 한국 ' + esc(kr.current.asOf) : '') + '</p>' +
+      '</details></div>'
+    );
+  }
+
+  function renderCycle() {
+    var el = document.getElementById('cycle');
+    document.getElementById('hero').hidden = true;
+    document.getElementById('sections').hidden = true;
+    document.getElementById('backtest').hidden = true;
+    el.hidden = false;
+    if (!MCC || !MCC.us || !MCC.us.current) {
+      el.innerHTML = '<div class="card"><h2>경기 사이클 데이터가 없어요</h2><p class="note">tools/build_cycle.mjs 를 실행해 data/cycle.json 을 만들어 주세요.</p></div>';
+      return;
+    }
+    var us = MCC.us;
+    var kr = MCC.kr;
+    var c = us.current;
+    var tagTone = c.status === 'confirmed' ? 'ok' : 'warn';
+    var headline = c.icon + ' ' + c.label + '(' + c.en + ') · ' + c.grade;
+    var statusLine = c.statusLabel;
+    el.innerHTML =
+      '<h2 class="cy-title">한·미 경기 사이클 <span>(15라운드 3축 모델)</span></h2>' +
+      '<div class="cy-notice" role="note">' +
+      '<p class="cy-notice-t">기존 \'오늘의 판단\'과는 별개로 돌아가는 모델입니다</p>' +
+      '<p class="cy-notice-s">[경기흐름] × [물가] × [금리] 3축을 <b>조건부로</b> 조합합니다(단순 합산 금지). 기존 화면의 판정·포트폴리오 계산에는 이 모델을 섞지 않았습니다.</p>' +
+      '</div>' +
+      '<div class="card cy-hero">' +
+      '<p class="cy-eyebrow">미국 기준 · ' + esc(c.asOf) + '</p>' +
+      '<h3 class="cy-verdict " style="color:' + esc(c.color) + '">' + esc(headline) + '</h3>' +
+      '<p class="cy-statusline"><span class="tag ' + tagTone + '">' + esc(statusLine) + '</span>' + (c.boundary ? ' <span class="cy-boundary">' + esc(c.boundary) + '</span>' : '') + '</p>' +
+      '<p class="cy-cause">' + esc(c.why) + '</p>' +
+      '<div class="cy-chips">' +
+      '<span class="pill">경기 G ' + cySigned(c.g) + '</span>' +
+      '<span class="pill">물가 I ' + cySigned(c.i) + '%p</span>' +
+      '<span class="pill">금리 R ' + cySigned(c.r) + '</span>' +
+      '<span class="pill ' + (c.nfci > 1 ? 'warn' : 'good') + '">NFCI ' + cySigned(c.nfci) + '</span>' +
+      '</div>' +
+      '<p class="cy-trigger"><b>다음 트리거</b> — ' + esc(c.trigger) + '</p>' +
+      cyHistory(us.rows) +
+      '</div>' +
+      '<div class="card cy-card cy-wheel-card">' +
+      '<h2>피델리티 4단계 사이클</h2>' +
+      '<p class="hint">오른쪽 위 = 경기 강함·물가 높음. 시계방향으로 봄(회복) → 여름(확장) → 가을(둔화) → 겨울(침체).</p>' +
+      cyWheel(us, kr) +
+      '<div class="cy-legend">' +
+      '<span><i class="pin-solid"></i>US · 미국 (판정 기준)</span>' +
+      '<span><i class="pin-dash"></i>KR · 한국 (참고)</span>' +
+      '</div>' +
+      '</div>' +
+      cyUsCard(us) +
+      cyKrCard(kr) +
+      cyGuideCard(MCC.guide) +
+      cyFoot(MCC.meta, us, kr);
+  }
+
   function renderToday() {
     document.getElementById('hero').hidden = false;
     document.getElementById('backtest').hidden = true;
+    document.getElementById('cycle').hidden = true;
     document.getElementById('sections').hidden = false;
     renderHero();
     document.getElementById('sections').innerHTML =
@@ -973,6 +1272,7 @@
     var el = document.getElementById('backtest');
     document.getElementById('hero').hidden = true;
     document.getElementById('sections').hidden = true;
+    document.getElementById('cycle').hidden = true;
     el.hidden = false;
     if (!MCB) {
       el.innerHTML = '<div class="card"><h2>백테스트 데이터가 없어요</h2><p class="note">tools/build_backtest.mjs 를 실행해 data/backtest.json 을 만들어 주세요.</p></div>';
@@ -1073,7 +1373,7 @@
     var fresh = freshNotice();
     asofEl.innerHTML =
       '기준일 ' + esc(model.asOf) + (fresh ? ' <span class="asof-note">· ' + esc(fresh.text) + tip(fresh.tip) + '</span>' : '');
-    document.title = view === 'backtest' ? '투자사이클 — 간이 전략 시뮬레이션(가정 결과)' : '투자사이클 — ETF 자동운용';
+    document.title = view === 'backtest' ? '투자사이클 — 간이 전략 시뮬레이션(가정 결과)' : view === 'cycle' ? '투자사이클 — 한·미 경기 사이클' : '투자사이클 — ETF 자동운용';
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
       b.setAttribute('aria-selected', String(b.dataset.account === tab));
     });
@@ -1081,6 +1381,7 @@
       b.setAttribute('aria-selected', String(b.dataset.view === view));
     });
     if (view === 'backtest') renderBacktest();
+    else if (view === 'cycle') renderCycle();
     else renderToday();
   }
 
