@@ -185,6 +185,23 @@
       .replace(/pp\b/g, '%포인트')
       .replace(/Gate/g, '매수 전 안전점검');
   }
+  /** E) 자동 수집이 실패하면 data/backtest.json 의 builtAt 이 낡는다 → 기준일 옆에 '최신 확정 종가 확인 중'. */
+  function freshNotice() {
+    if (!MCB || !MCB.meta || !MCB.meta.builtAt) return null;
+    var t = Date.parse(MCB.meta.builtAt);
+    if (!isFinite(t)) return null;
+    var hours = (Date.now() - t) / 3600000;
+    if (hours <= 24) return null;
+    var days = Math.floor(hours / 24);
+    return {
+      text: '최신 확정 종가 확인 중',
+      tip:
+        '가격 데이터는 마지막으로 ' + String(MCB.meta.builtAt).slice(0, 16).replace('T', ' ') +
+        ' UTC 에 받았습니다(' + (days >= 1 ? days + '일 전' : '오늘') +
+        '). 자동 수집이 아직 성공하지 못해 직전 확정 종가를 그대로 쓰고 있습니다.',
+    };
+  }
+
   function nextCheckLabel(asOf) {
     var m = /^(\d{4})-(\d{2})/.exec(asOf || '');
     if (!m) return null;
@@ -658,7 +675,10 @@
     return (
       '<div class="bt-basis">' +
       '<p class="bt-basis-h">이 숫자가 계산된 기준</p>' +
-      '<p><b>기간</b> ' + esc(m.start) + ' ~ ' + esc(m.end) + ' (' + Number(m.years).toFixed(1) + '년) · <b>기준일</b> ' + esc(m.end) + ' 종가(' + esc(shortDate(m.end)) + ')</p>' +
+      '<p><b>기간</b> ' + esc(m.start) + ' ~ ' + esc(m.end) + ' (' + Number(m.years).toFixed(1) + '년) · <b>기준일</b> ' + esc(m.end) + ' 종가(' + esc(shortDate(m.end)) + ')' +
+      (freshNotice() ? ' · ' + esc(freshNotice().text) : '') +
+      '</p>' +
+      '<p><b>매수·납입</b> 매월 첫 거래일 종가 매수·납입금 단위 발행도 동일 종가 가정</p>' +
       '<p><b>IRR</b> 납입 시점을 반영한 연환산 수익률 · <b>TWR</b> 납입을 뺀 전략 자체 수익률(일별 기준가)' + tip(TIPS.irr) + tip(TIPS.twr) + '</p>' +
       '<p><b>MDD</b> 납입을 뺀 일별 기준가(단위가치)가 고점에서 가장 많이 떨어진 폭 · 회복까지 걸린 개월 병기' + tip(TIPS.mdd) + '</p>' +
       '<p><b>배당</b> 수정종가에 재투자(원천징수 미반영) · <b>비용</b> 거래 ' + m.costBps + 'bp · <b>세금</b> ' + esc(tax) + '</p>' +
@@ -1049,7 +1069,10 @@
   }
 
   function render() {
-    document.getElementById('asof').textContent = '기준일 ' + model.asOf;
+    var asofEl = document.getElementById('asof');
+    var fresh = freshNotice();
+    asofEl.innerHTML =
+      '기준일 ' + esc(model.asOf) + (fresh ? ' <span class="asof-note">· ' + esc(fresh.text) + tip(fresh.tip) + '</span>' : '');
     document.title = view === 'backtest' ? '투자사이클 — 간이 전략 시뮬레이션(가정 결과)' : '투자사이클 — ETF 자동운용';
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
       b.setAttribute('aria-selected', String(b.dataset.account === tab));
@@ -1364,6 +1387,7 @@
   window.MCPWA = {
     model: function () { return model; },
     state: function () { return state; },
+    freshNotice: freshNotice,
   };
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

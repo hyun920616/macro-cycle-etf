@@ -11,6 +11,7 @@
 import json
 import os
 import pathlib
+import re
 import sys
 
 _SYSROOT = pathlib.Path("/workspace/.tools/sysroot")
@@ -24,6 +25,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP = (ROOT / "app" / "index.html").resolve()
 OUT = ROOT / "screenshots"
 OUT.mkdir(exist_ok=True)
+
+# 기준일·TWR 같은 숫자는 data/backtest.json 에서 읽는다(자동 수집이 값을 바꾸므로 고정값을 박지 않는다).
+BT = json.loads((ROOT / "data" / "backtest.json").read_text(encoding="utf-8"))
+US_END = BT["accounts"]["us-direct"]["end"]
+KR_END = BT["accounts"]["kospi-isa"]["end"]
 
 VIEWPORTS = [("mobile-390", 390, 844), ("tablet-768", 768, 1024), ("pc-1280", 1280, 900)]
 
@@ -70,6 +76,30 @@ def main():
             page.screenshot(path=str(OUT / f"step3-{name}-1-today.png"), full_page=True)
             check(f"{name}: 단정 표현 없음", "확정돼요" not in first_verdict, first_verdict)
 
+            # G) 보유수량 0·잔여현금 0 을 그대로 저장해도 계산이 깨지지 않는다
+            page.click('#sections button[data-act="holdings"]')
+            page.wait_for_selector("#modal.open")
+            page.click('#sheet button[data-x="holdings-save"]')
+            page.wait_for_timeout(250)
+            zero_verdict = page.inner_text("#hero .verdict-line")
+            check(f"{name}: 빈 계좌(0·0) 정상 처리", "보유수량을 입력하면" in zero_verdict, zero_verdict)
+
+            # E) 자동 수집이 실패해 builtAt 이 낡으면 기준일 옆에 '최신 확정 종가 확인 중'
+            fresh = page.evaluate("() => window.MCPWA.freshNotice()")
+            check(f"{name}: 최신 데이터에는 안내 없음", fresh is None, fresh)
+            page.evaluate(
+                """() => { window.MCB.meta._builtAt = window.MCB.meta.builtAt;
+                   window.MCB.meta.builtAt = new Date(Date.now() - 72 * 3600 * 1000).toISOString(); }"""
+            )
+            page.click('#tabs button[data-account="kospi-isa"]')
+            page.wait_for_timeout(250)
+            stale_asof = page.inner_text("#asof")
+            check(f"{name}: 수집 지연 시 기준일 옆 안내", "최신 확정 종가 확인 중" in stale_asof, stale_asof)
+            page.evaluate("() => { window.MCB.meta.builtAt = window.MCB.meta._builtAt; }")
+            page.click('#tabs button[data-account="us-direct"]')
+            page.wait_for_timeout(250)
+            check(f"{name}: 안내 복귀", "최신 확정 종가 확인 중" not in page.inner_text("#asof"), page.inner_text("#asof"))
+
             # 탭 라벨
             tab_labels = page.eval_on_selector_all("#views button", "els => els.map(e => e.textContent.trim())")
             check(f"{name}: 백테스트 탭 이름", any("간이 전략 시뮬레이션" in t and "가정 결과" in t for t in tab_labels), tab_labels)
@@ -106,7 +136,13 @@ def main():
                 all(k in results for k in ["이 숫자가 계산된 기준", "IRR", "TWR", "배당", "비용", "세금", "환율", "혼합 벤치마크"]),
                 "",
             )
-            check(f"{name}: 계좌별 기준일 분리", "미국 계좌 2026-12-11" in controls and "한국 ISA 2026-12-14" in controls, "")
+            # F) 매수·납입 가정 문구(12라운드 F)
+            check(
+                f"{name}: 매월 첫 거래일·동일 종가 가정 문구",
+                "매월 첫 거래일 종가 매수" in results and "납입금 단위 발행도 동일 종가 가정" in results,
+                "",
+            )
+            check(f"{name}: 계좌별 기준일 분리", f"미국 계좌 {US_END}" in controls and f"한국 ISA {KR_END}" in controls, f"US {US_END} / KR {KR_END}")
             check(f"{name}: 국면표 모순 문구 삭제", "덜 빠졌는지" not in results, "")
             check(f"{name}: 국면표 개월·MDD 안내", "그 국면이었던 개월 수" in results and "최대 낙폭(일별" in results, "")
             check(f"{name}: 균형 설명", "균형해서 읽기" in results and "S&P 500 100%" in results, "")
@@ -119,10 +155,14 @@ def main():
             m_kr = measure(page)
             page.screenshot(path=str(OUT / f"step3-{name}-3-kospi-isa.png"), full_page=True)
 
-            check(f"{name}: IRR/TWR 격차 문구", "납입 시점 효과로 IRR(" in kr and "TWR 10.2" in kr, "")
-            check(f"{name}: 진행형 낙폭 설명", "진행형 낙폭" in kr and "2026-06-18" in kr, "")
+            check(f"{name}: IRR/TWR 격차 문구", "납입 시점 효과로 IRR(" in kr and re.search(r"TWR \d+\.\d+%", kr) is not None, "")
+            check(
+                f"{name}: 진행형 낙폭 설명",
+                "진행형 낙폭" in kr and re.search(r"\d{4}-\d{2}-\d{2} 고점 대비", kr) is not None,
+                "",
+            )
             check(f"{name}: 한국 계좌 미국 신호 가정", "미국 신호를 그대로" in kr, "")
-            check(f"{name}: 한국 기준일", "2026-12-14" in kr, "")
+            check(f"{name}: 한국 기준일", KR_END in kr, KR_END)
 
             # 입력 오류 처리
             page.fill("#bt-amount", "0")

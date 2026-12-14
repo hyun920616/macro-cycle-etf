@@ -1,0 +1,211 @@
+/**
+ * tools/lib/backtest-guard.mjs — 수집 안전장치의 순수 함수 모음.
+ *
+ *  A) 확정 종가 가드: 장 마감 전에 받은 당일 봉(미완성 봉)은 버리고 직전 확정 종가까지만 쓴다.
+ *     - 한국: 15:30 마감(KST) + 15분 정산 여유, 미국: 16:00 마감(현지) + 15분.
+ *     - 서버 시각이 아니라 '그 시장의 현지 시각'으로 판단한다(한국 장중 11:12에 돌려도 안전).
+ *  B) 원자적 교체: 임시 파일에 먼저 쓰고, 구조 검증(날짜 단조 증가·NaN/무한값 없음·마지막 확정일 유효)을
+ *     통과할 때만 data/backtest.json 을 바꾼다. 실패하면 기존 파일과 builtAt 을 그대로 둔다.
+ *
+ * 여기 있는 함수는 네트워크·파일 상태와 무관하게 값만 받아 값만 돌려준다(테스트로 고정하기 쉽게).
+ */
+import fs from 'node:fs';
+
+/** 시장별 마감 시각(현지 분 단위)과 정산 여유. FX 는 24시간 거래라 UTC 하루가 끝나야 그 날 봉이 확정된다. */
+export const MARKET_CLOSE = { KR: 15 * 60 + 30, US: 16 * 60, FX: 23 * 60 + 59 };
+export const SETTLE_BUFFER_MIN = 15;
+const MARKET_TZ = { KR: 'Asia/Seoul', US: 'America/New_York', FX: 'UTC' };
+
+/** 심볼 → 시장. 한국 상장(.KS/.KQ)과 코스피 지수만 KR, 환율은 FX(UTC), 나머지 미국 ETF 는 US. */
+export function marketOfSymbol(symbol) {
+  const s = String(symbol || '');
+  if (/=X$/.test(s)) return 'FX';
+  if (/\.(KS|KQ)$/i.test(s)) return 'KR';
+  if (/^\^KS/.test(s) || /^\^KQ/.test(s)) return 'KR';
+  return 'US';
+}
+
+/** 그 시장의 현지 날짜(YYYY-MM-DD)와 분 단위 시각. */
+export function localMarketClock(now, market) {
+  const tz = MARKET_TZ[market] || MARKET_TZ.US;
+  const fmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
+  const p = {};
+  for (const part of fmt.formatToParts(new Date(now))) p[part.type] = part.value;
+  return { date: `${p.year}-${p.month}-${p.day}`, minutes: Number(p.hour) * 60 + Number(p.minute) };
+}
+
+/**
+ * 봉 날짜가 '확정'되었는가.
+ *  - 지난 날짜의 봉 → 확정
+ *  - 오늘 날짜의 봉 → 그 시장이 마감+정산 여유를 지났을 때만 확정
+ *  - 미래 날짜의 봉 → 확정 아님(버린다)
+ */
+export function isBarConfirmed(date, { market = 'US', now = new Date() } = {}) {
+  const d = String(date || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const clock = localMarketClock(now, market);
+  if (d < clock.date) return true;
+  if (d > clock.date) return false;
+  return clock.minutes >= MARKET_CLOSE[market] + SETTLE_BUFFER_MIN;
+}
+
+/** 확정된 봉만 남긴다. rows: [{d, c}]. 버린 봉은 이유와 함께 돌려준다. */
+export function confirmedRows(rows, { market = 'US', now = new Date() } = {}) {
+  const clock = localMarketClock(now, market);
+  const out = [];
+  const dropped = [];
+  for (const r of rows || []) {
+    const d = String((r && r.d) || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      dropped.push({ date: d, reason: 'bad-date' });
+      continue;
+    }
+    if (d > clock.date) {
+      dropped.push({ date: d, reason: 'future-bar' });
+      continue;
+    }
+    if (d === clock.date && clock.minutes < MARKET_CLOSE[market] + SETTLE_BUFFER_MIN) {
+      dropped.push({ date: d, reason: 'market-open' });
+      continue;
+    }
+    out.push(r);
+  }
+  return { rows: out, dropped };
+}
+
+/** 마지막 확정 봉 날짜(없으면 null). */
+export function lastConfirmedDate(rows, opts) {
+  const { rows: kept } = confirmedRows(rows, opts);
+  return kept.length ? String(kept[kept.length - 1].d) : null;
+}
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const DAY_MS = 86400000;
+
+/**
+ * data/backtest.json 구조 검증. 오류 문구 배열을 돌려준다(빈 배열 = 통과).
+ *  - 날짜가 엄격히 단조 증가(중복·역행 금지)
+ *  - 가격 배열 길이 일치, 모든 값이 유한한 양수(NaN·Infinity·0·음수 금지)
+ *  - start/end 가 실제 첫·마지막 날짜와 일치
+ *  - 마지막 봉이 '확정'이고, 그 시장의 오늘 기준 maxStaleDays 이내
+ */
+export function validateBacktest(data, { now = new Date(), maxStaleDays = 7 } = {}) {
+  const errors = [];
+  if (!data || typeof data !== 'object') return ['데이터가 객체가 아니다'];
+  const builtAt = data.meta && data.meta.builtAt;
+  if (!builtAt || Number.isNaN(Date.parse(builtAt))) errors.push(`meta.builtAt 이 ISO 시각이 아니다: ${builtAt}`);
+  const accounts = data.accounts || {};
+  const ids = Object.keys(accounts);
+  if (!ids.length) errors.push('계좌가 하나도 없다');
+
+  for (const id of ids) {
+    const a = accounts[id] || {};
+    const market = a.market || (id.startsWith('us') ? 'US' : 'KR');
+    const dates = Array.isArray(a.dates) ? a.dates : [];
+    if (!dates.length) {
+      errors.push(`${id}: dates 가 비었다`);
+      continue;
+    }
+    for (let i = 0; i < dates.length; i += 1) {
+      const d = dates[i];
+      if (!DATE_RE.test(String(d))) {
+        errors.push(`${id}: 날짜 형식 오류 ${i} ${d}`);
+        break;
+      }
+      if (i > 0 && !(String(d) > String(dates[i - 1]))) {
+        errors.push(`${id}: 날짜가 단조 증가하지 않는다 (${dates[i - 1]} → ${d})`);
+        break;
+      }
+    }
+    const end = dates[dates.length - 1];
+    if (a.start !== dates[0]) errors.push(`${id}: start ${a.start} ≠ 첫 날짜 ${dates[0]}`);
+    if (a.end !== end) errors.push(`${id}: end ${a.end} ≠ 마지막 날짜 ${end}`);
+
+    if (!isBarConfirmed(end, { market, now })) {
+      errors.push(`${id}: 마지막 봉 ${end} 이 아직 확정 전이다(${market})`);
+    } else {
+      const clock = localMarketClock(now, market);
+      const age = (Date.parse(`${clock.date}T00:00:00Z`) - Date.parse(`${end}T00:00:00Z`)) / DAY_MS;
+      if (age > maxStaleDays) errors.push(`${id}: 마지막 확정일 ${end} 이 ${age.toFixed(0)}일 전이다(허용 ${maxStaleDays}일)`);
+    }
+
+    const prices = a.prices || {};
+    const keys = Object.keys(prices);
+    if (!keys.length) errors.push(`${id}: prices 가 비었다`);
+    for (const k of keys) {
+      const arr = prices[k];
+      if (!Array.isArray(arr)) {
+        errors.push(`${id}/${k}: 배열이 아니다`);
+        continue;
+      }
+      if (arr.length !== dates.length) {
+        errors.push(`${id}/${k}: 길이 ${arr.length} ≠ ${dates.length}`);
+        continue;
+      }
+      for (let i = 0; i < arr.length; i += 1) {
+        const v = arr[i];
+        if (typeof v !== 'number' || !Number.isFinite(v) || !(v > 0)) {
+          errors.push(`${id}/${k}: ${dates[i]} 값이 유한한 양수가 아니다 (${v})`);
+          break;
+        }
+      }
+    }
+  }
+  return errors;
+}
+
+/**
+ * B-2) 직전 파일 대비 마지막 확정일이 뒤로 가지 않았는지.
+ * 예외: 직전 파일의 마지막 봉 자체가 미확정 봉이면(이번 가드로 버리는 것이 맞다) 역행을 허용한다.
+ */
+export function regressionErrors(data, prev, { now = new Date() } = {}) {
+  if (!prev || !prev.accounts) return [];
+  const errors = [];
+  for (const [id, a] of Object.entries(data.accounts || {})) {
+    const p = prev.accounts[id];
+    if (!p || !p.end) continue;
+    const market = a.market || (id.startsWith('us') ? 'US' : 'KR');
+    if (String(a.end) < String(p.end)) {
+      const prevConfirmed = isBarConfirmed(p.end, { market, now });
+      if (prevConfirmed) errors.push(`${id}: 마지막 확정일이 ${p.end} → ${a.end} 로 뒤로 갔다`);
+    }
+  }
+  return errors;
+}
+
+/**
+ * B) 원자적 교체. 임시 파일 → 검증 → rename. 실패하면 기존 파일을 건드리지 않는다.
+ * 반환: { ok, bytes } 또는 { ok:false, error }
+ */
+export function writeBacktestAtomic(outPath, data, { now = new Date(), validate = validateBacktest } = {}) {
+  const tmp = `${outPath}.tmp-${process.pid}`;
+  let text;
+  try {
+    text = JSON.stringify(data);
+  } catch (e) {
+    return { ok: false, error: `직렬화 실패: ${e.message}` };
+  }
+  try {
+    fs.writeFileSync(tmp, text);
+    const parsed = JSON.parse(fs.readFileSync(tmp, 'utf8'));
+    const errors = validate(parsed, { now });
+    if (errors.length) throw new Error(errors.slice(0, 6).join(' / '));
+    fs.renameSync(tmp, outPath);
+    return { ok: true, bytes: Buffer.byteLength(text) };
+  } catch (e) {
+    try {
+      if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+    } catch {
+      /* 임시 파일 정리 실패는 무시 — 본 작업 결과에 영향 없음 */
+    }
+    return { ok: false, error: e.message };
+  }
+}

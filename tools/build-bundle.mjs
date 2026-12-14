@@ -115,6 +115,20 @@ const data = {
   },
 };
 const dataOut = path.join(ROOT, 'app', 'fixtures.js');
+/* 같은 내용이면 builtAt(날짜)을 유지한다 — 픽스처가 그대로인데 날짜만 바뀌어 매일 커밋되는 일을 막는다. */
+try {
+  const prevText = fs.readFileSync(dataOut, 'utf8');
+  const head = 'window.MCF = ';
+  const prev = JSON.parse(prevText.slice(prevText.indexOf(head) + head.length).trim().replace(/;$/, ''));
+  const strip = (o) => {
+    const c = JSON.parse(JSON.stringify(o));
+    delete c.meta.builtAt;
+    return JSON.stringify(c);
+  };
+  if (prev.meta && prev.meta.builtAt && strip(prev) === strip(data)) data.meta.builtAt = prev.meta.builtAt;
+} catch {
+  /* 이전 파일이 없거나 깨졌으면 오늘 날짜로 쓴다 */
+}
 fs.writeFileSync(
   dataOut,
   `/* 자동 생성 파일 — 고치지 마세요. 원본: fixtures/*.json (node tools/build-bundle.mjs) */\nwindow.MCF = ${JSON.stringify(data)};\n`,

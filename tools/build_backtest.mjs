@@ -12,16 +12,33 @@
  * 사용
  *   node tools/build_backtest.mjs            # 캐시가 없으면 받아서 빌드
  *   node tools/build_backtest.mjs --refresh  # 원자료 새로 받기
+ *
+ * 수집 안전장치(A·B)는 tools/lib/backtest-guard.mjs 에 있고 테스트로 고정했다.
+ *   A) 장 마감 전에 받은 당일 미완성 봉은 버리고 직전 확정 종가까지만 쓴다.
+ *   B) 임시 파일에 먼저 쓰고 구조 검증을 통과할 때만 data/backtest.json 을 교체한다.
+ *      실패하면 기존 파일과 meta.builtAt 을 그대로 두고 종료코드 1로 끝난다(워크플로가 커밋하지 않는다).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import {
+  confirmedRows,
+  marketOfSymbol,
+  localMarketClock,
+  validateBacktest,
+  regressionErrors,
+  writeBacktestAtomic,
+} from './lib/backtest-guard.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CACHE = path.join(ROOT, 'tools', '.cache', 'backtest');
 const OUT = path.join(ROOT, 'data', 'backtest.json');
 const REFRESH = process.argv.includes('--refresh');
 const UA = 'Mozilla/5.0';
+/** 이번 실행의 기준 시각 — 한 번만 찍어 모든 종목의 확정 판정에 같이 쓴다. */
+const NOW = new Date();
+/** A) 버린 미완성 봉 기록(meta.freshness 에 남긴다). */
+const droppedBars = [];
 
 fs.mkdirSync(CACHE, { recursive: true });
 
@@ -52,30 +69,54 @@ async function getText(url, tries = 4, { withUA = true } = {}) {
 
 async function yahoo(symbol) {
   const file = path.join(CACHE, `yahoo_${symbol.replace(/[^A-Za-z0-9._^-]/g, '_')}.json`);
-  if (!REFRESH && fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
-  const url =
-    `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}` +
-    `?period1=0&period2=${Math.floor(Date.now() / 1000) + 86400}&interval=1d&includeAdjustedClose=true&events=div%2Csplits`;
-  const text = await getText(url);
-  const json = JSON.parse(text);
-  const res = json?.chart?.result?.[0];
-  if (!res) throw new Error(`Yahoo: no result for ${symbol}`);
-  const adj = res.indicators?.adjclose?.[0]?.adjclose || res.indicators?.quote?.[0]?.close || [];
-  const dates = res.timestamp.map((t) => new Date(t * 1000).toISOString().slice(0, 10));
-  const rows = [];
-  for (let i = 0; i < dates.length; i += 1) if (Number(adj[i]) > 0) rows.push({ d: dates[i], c: Number(adj[i]) });
+  const market = marketOfSymbol(symbol);
+  let raw;
+  if (!REFRESH && fs.existsSync(file)) {
+    raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } else {
+    const url =
+      `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}` +
+      `?period1=0&period2=${Math.floor(Date.now() / 1000) + 86400}&interval=1d&includeAdjustedClose=true&events=div%2Csplits`;
+    const text = await getText(url);
+    const json = JSON.parse(text);
+    const res = json?.chart?.result?.[0];
+    if (!res) throw new Error(`Yahoo: no result for ${symbol}`);
+    const adj = res.indicators?.adjclose?.[0]?.adjclose || res.indicators?.quote?.[0]?.close || [];
+    const dates = res.timestamp.map((t) => new Date(t * 1000).toISOString().slice(0, 10));
+    const rows = [];
+    for (let i = 0; i < dates.length; i += 1) if (Number(adj[i]) > 0) rows.push({ d: dates[i], c: Number(adj[i]) });
+    raw = {
+      symbol,
+      name: res.meta?.longName || res.meta?.shortName || symbol,
+      currency: res.meta?.currency || null,
+      fetchedAt: new Date().toISOString(),
+      first: rows[0]?.d || null,
+      last: rows[rows.length - 1]?.d || null,
+      rows,
+    };
+    // 원자료 캐시에는 받은 그대로(미완성 봉 포함)를 남긴다 — 필터는 매 빌드에서 다시 건다.
+    fs.writeFileSync(file, JSON.stringify(raw));
+    await sleep(250);
+  }
+
+  // A) 장 마감 전 당일 봉은 확정 종가가 아니다 → 버린다.
+  const { rows, dropped } = confirmedRows(raw.rows, { market, now: NOW });
+  for (const d of dropped) droppedBars.push({ symbol, market, date: d.date, reason: d.reason });
+  if (!rows.length) throw new Error(`Yahoo: 확정된 봉이 없다 ${symbol}`);
   const out = {
     symbol,
-    name: res.meta?.longName || res.meta?.shortName || symbol,
-    currency: res.meta?.currency || null,
-    fetchedAt: new Date().toISOString(),
-    first: rows[0]?.d || null,
-    last: rows[rows.length - 1]?.d || null,
+    name: raw.name || symbol,
+    currency: raw.currency || null,
+    market,
+    fetchedAt: raw.fetchedAt || null,
+    first: rows[0].d,
+    last: rows[rows.length - 1].d,
     rows,
   };
-  fs.writeFileSync(file, JSON.stringify(out));
-  console.log(`  yahoo ${symbol}: ${rows.length} rows (${out.first} ~ ${out.last})`);
-  await sleep(250);
+  console.log(
+    `  yahoo ${symbol} [${market}]: ${rows.length} rows (${out.first} ~ ${out.last})` +
+      (dropped.length ? ` · 미확정 봉 ${dropped.length}개 버림(${dropped.map((d) => d.date).join(', ')})` : ''),
+  );
   return out;
 }
 
@@ -314,6 +355,12 @@ async function main() {
   const kospi = align(krDates, market['^KS11'].rows).map((v) => (v == null ? null : round(v, 2)));
 
   const builtAt = new Date().toISOString();
+  const clockText = (market) => {
+    const c = localMarketClock(NOW, market);
+    return { date: c.date, time: `${c.date} ${String(Math.floor(c.minutes / 60)).padStart(2, '0')}:${String(c.minutes % 60).padStart(2, '0')}` };
+  };
+  const krClock = clockText('KR');
+  const usClock = clockText('US');
   const data = {
     meta: {
       builtAt,
@@ -355,6 +402,13 @@ async function main() {
         '배당은 수정종가에 재투자된 것으로 본다. 배당 원천징수·ISA 분리과세·양도세 기본공제는 반영하지 않았다.',
         '과거 성과는 미래를 보장하지 않는다. 시작 시점을 바꾸면 결과가 크게 달라진다(시작연도별 범위 참고).',
       ],
+      freshness: {
+        rule:
+          '장 마감 전에 받은 당일 봉(미완성 봉)은 버리고 직전 확정 종가까지만 쓴다 — 한국 15:30(KST)·미국 16:00(현지) 마감 + 15분 정산 여유 기준.',
+        builtAtLocal: { KR: krClock.time, US: usClock.time },
+        droppedBars,
+        note: '수집·검증이 실패하면 이전 파일과 builtAt 을 유지한다(임시 파일에 쓰고 검증을 통과할 때만 교체).',
+      },
       splices: {
         'us-direct': {
           'VOO/VTI': 'S&P500 — VOO 상장(2010-09) 이전은 SPY 수정종가',
@@ -367,6 +421,7 @@ async function main() {
     accounts: {
       'us-direct': {
         ...common(usDirect),
+        market: 'US',
         dates: usDates,
         prices: usPrices,
         indexKey: 'SPY',
@@ -381,6 +436,7 @@ async function main() {
       },
       'us-isa': {
         ...common(usIsa),
+        market: 'US',
         dates: usDates,
         prices: usIsaPrices,
         indexKey: '__SPX_KRW',
@@ -395,6 +451,7 @@ async function main() {
       },
       'kospi-isa': {
         ...common(krIsa),
+        market: 'KR',
         dates: krDates,
         prices: krPrices,
         indexKey: '__KOSPI',
@@ -415,17 +472,16 @@ async function main() {
     Object.assign(a.prices, a.indexPrices);
   }
 
-  // 검증: 모든 가격 배열이 null 없이 dates 와 같은 길이인지.
-  for (const [id, a] of Object.entries(data.accounts)) {
-    for (const [k, arr] of Object.entries(a.prices)) {
-      if (arr.length !== a.dates.length) throw new Error(`${id}/${k}: length ${arr.length} != ${a.dates.length}`);
-      if (arr.some((v) => v == null || !(v > 0))) throw new Error(`${id}/${k}: null/0 price`);
-    }
+  // B) 검증 → 임시 파일 → 교체. 실패하면 기존 data/backtest.json 과 meta.builtAt 을 그대로 둔다.
+  let prev = null;
+  try {
+    prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+  } catch (e) {
+    prev = null; /* 이전 파일이 없거나 깨졌으면 새로 쓰는 수밖에 없다 */
   }
 
   /* 같은 데이터면 meta.builtAt 을 유지한다 — 자동 수집 워크플로가 매일 빈 커밋을 만들지 않게. */
-  try {
-    const prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+  if (prev) {
     const stable = (obj) => {
       const c = JSON.parse(JSON.stringify(obj));
       delete c.meta.builtAt;
@@ -437,14 +493,26 @@ async function main() {
       data.meta.sources = prev.meta.sources;
       console.log('데이터 변동 없음 — meta.builtAt 유지(커밋 없음)');
     }
-  } catch (e) {
-    /* 이전 파일이 없거나 깨졌으면 그대로 새로 쓴다 */
+  }
+
+  const problems = [...validateBacktest(data, { now: NOW }), ...regressionErrors(data, prev, { now: NOW })];
+  if (problems.length) {
+    console.error('\n검증 실패 — 기존 파일을 그대로 둔다:');
+    for (const p of problems.slice(0, 12)) console.error(`  · ${p}`);
+    if (problems.length > 12) console.error(`  · … ${problems.length - 12}개 더`);
+    process.exit(1);
   }
 
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  fs.writeFileSync(OUT, JSON.stringify(data));
-  const size = fs.statSync(OUT).size;
-  console.log(`\nwrote ${path.relative(ROOT, OUT)} (${(size / 1024).toFixed(0)} KB)`);
+  const wrote = writeBacktestAtomic(OUT, data, { now: NOW });
+  if (!wrote.ok) {
+    console.error(`\n교체 실패 — 기존 파일 유지: ${wrote.error}`);
+    process.exit(1);
+  }
+  console.log(`\nwrote ${path.relative(ROOT, OUT)} (${(wrote.bytes / 1024).toFixed(0)} KB)`);
+  if (droppedBars.length) {
+    console.log(`  미확정 봉 ${droppedBars.length}개 버림: ${droppedBars.map((d) => `${d.symbol} ${d.date}(${d.reason})`).join(', ')}`);
+  }
   for (const [id, a] of Object.entries(data.accounts)) {
     console.log(`  ${id}: ${a.dates.length}일 ${a.start} ~ ${a.end} · ${a.keys.length}종목`);
   }
