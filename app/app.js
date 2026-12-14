@@ -705,7 +705,7 @@
         tone: tone(rw),
         v: c.r,
         note:
-          '5년 실질금리(DFII5) <b>' + pct(p.dfii5, 2) + '</b> (' + esc((L.dfii5 && L.dfii5.m) || c.asOf) + ' 월평균, Z ' + cySigned(p.dfii5Z) + ')' +
+          '5년 실질금리(DFII5) <b>' + pct(p.dfii5, 2) + '</b> (' + esc(c.asOf) + ' 월평균, Z ' + cySigned(p.dfii5Z) + ')' +
           ' · 기준금리(DFF) <b>' + pct(p.dff, 2) + '</b> (3개월 ' + cySigned(p.dff3) + '%p)' +
           ' · NFCI <b>' + cySigned(c.nfci) + '</b> · 10Y−3M <b>' + cySigned(p.t10y3m) + '%p</b>',
       }) +

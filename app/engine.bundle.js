@@ -2258,7 +2258,13 @@ function buildUsRows(inputs) {
     const realPolicy = dff[i] != null && coreYoy != null ? dff[i] - coreYoy : null;
     const lookback = t10y3m.slice(Math.max(0, i - (p.pivotWindowMonths - 1)), i + 1).filter((v) => v != null);
     const trough = lookback.length ? Math.min(...lookback) : null;
-    const pivot = trough != null && trough < 0 && t10y3m[i] != null && t10y3m[i] >= 0 && i > 0 && t10y3m[i] > (t10y3m[i - 1] ?? t10y3m[i]);
+    /* 겨울 경계 게이트 = 역전(−)에서 플러스로 '막 넘어온' 달만. (역전 뒤 계속 플러스인 상태는 게이트가 아니다) */
+    const prev1 = t10y3m[i - 1];
+    const prev2 = t10y3m[i - 2];
+    const pivot =
+      t10y3m[i] != null &&
+      t10y3m[i] >= 0 &&
+      ((prev1 != null && prev1 < 0) || (prev2 != null && prev2 < 0));
     return {
       m,
       g: g == null ? null : round(g, 3),
