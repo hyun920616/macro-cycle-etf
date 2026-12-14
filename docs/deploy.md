@@ -6,6 +6,9 @@
 > - Pages: `status=built`, source `main` / `/` (루트), 최신 빌드 `ec2c23a` (2026-12-14 04:47:29Z)
 > - 검증: 루트·`/app/` 모두 **HTTP 200**, JS 오류 0, 콘솔 오류 0, 가로스크롤 0 (`screenshots/live-*.png`)
 > - 워크플로 `update-data` active (ID 453004303), 수동 실행 49214772704 정상 트리거
+> - **22라운드(2026-12-14):** '최근 12개월 흐름' 막대 아래에 칸별 년월 라벨(11·12·01…10, 연도는 첫 달·1월만) — 캐시 **v19**,
+>   `node --test` **250 pass / 0 fail**, `check_cycle` 176 / `check_step3` 160 / `check_round19` 34 checks 0 fail,
+>   390·1024·1280 라이브 가로스크롤 0 · JS 오류 0 (`screenshots/live-v14-hist-months.png`).
 > 연결된 GitHub App 토큰에는 여전히 `administration`·`pages`·`workflows` 쓰기 권한이 없어 API 로는 403 이다(아래 기록 참고).
 
 ## 1. 저장소 만들고 올리기 — **완료(2026-12-14)**
