@@ -127,6 +127,23 @@ git revert <되돌릴 커밋>   # 데이터만 되돌릴 때: git revert <chore(
 | `filters` (C6·C8 월말 신호) · `accounts[].fx` | `tools/build_backtest.mjs` (엔진 `engine/filters.js`) | `data/backtest.json` → `app/backtest-data.js` | 시뮬레이션 ‘18라운드 합의 규칙’ |
 | `kr.reference` (D11 참고) | `tools/build_cycle.mjs` (ECOS 817Y002) | `data/cycle.json` → `app/cycle-data.js` | 한·미 경기 사이클 ‘참고 지표’ |
 
-- 서비스워커 캐시는 `app/sw.js` 의 `macro-cycle-v16` 이다(19라운드 P0/P1 핫픽스). 화면 파일을 고치면 이 번호를 올린다.
+- 서비스워커 캐시는 `app/sw.js` 의 `macro-cycle-v21` 이다(24라운드 — 22라운드 보강 ①~⑤). 화면 파일을 고치면 이 번호를 올린다.
 - 지표 수집이 실패하면 `build_backtest.mjs` 는 **이전 `indicatorsAuto`/`filters` 블록을 그대로 유지**하고 가격만 갱신한다(가격 검증 실패는 기존대로 종료코드 1).
 - `tools/.cache/cycle/ecos_817Y002_010200000_daily_<연도>.json` 이 있으면 ECOS 키 없이도 D11 을 재생성할 수 있다(로컬 재현용).
+
+## 8. 24라운드(22라운드 합의 보강 ①~⑤) — 워크플로 수정 없음 (2026-12-15)
+
+`data/cycle.json` 에 새로 들어간 블록은 모두 **이미 워크플로가 커밋하는 파일** 안에 실린다(스테이징 목록 변경 없음).
+
+| 블록 | 만드는 곳 | 들어가는 파일 | 화면 |
+|---|---|---|---|
+| `us.current.inflation` · `parts.iCpi/iPce/pi3Pce/pi6Pce` · `inflationConflict` | `tools/build_cycle.mjs` + `engine/cycle.js`(`inflationGap`) | `data/cycle.json` → `app/cycle-data.js` | 2번 탭 물가 축(근원 CPI + 근원 PCE 동일 비중) |
+| `us.current.expectation` (T5YIFR) · `us.current.ratePath` (DGS2−DFF) | 같음 (`FRED T5YIFR`·`FRED DGS2`) | 같음 | 2번 탭 배지·금리축 참고 줄 |
+| `us.confirm.indpro/rrsfs` | 같음 (`realSideCheck`, `FRED INDPRO`·`FRED RRSFS`) | 같음 | 2번 탭 '확인용 실물 지표'(무투표) |
+| `심리-실물 괴리` | 화면에서 `engine/cycle.js`(`softHardDivergence`) 에 ISM 3종(10지표)·CFNAI(cycle rows)·비농업고용(자동 지표)을 넘겨 계산 | `app/app.js` | 2번 탭 미국 히어로 배지 + 미국 카드 근거 |
+| `WATCH 결합 안내` | 1번 `runModel` 결과 + 2번 표시 제목(`displayVerdict`) 비교 | `app/app.js` | 1번 탭 맨 위(미국 계좌만) |
+
+- 새 FRED 계열 5개(`PCEPILFE`·`T5YIFR`·`DGS2`·`INDPRO`·`RRSFS`)은 `tools/.cache/cycle/fred_<ID>.csv` 에 캐시된다(키 필요 없음).
+- `node tools/build_cycle.mjs` 는 캐시가 있으면 네트워크·키 없이도 같은 결과를 재생성한다(ECOS·KOSIS 키가 없으면 한국 축은 이전 값 유지).
+- 자동 수집이 이 계열들을 못 받으면 `build_cycle.mjs` 는 `data/cycle.json` 을 갱신하지 않고 종료코드 1로 끝난다(화면은 직전 값을 그대로 보여 준다).
+- 서비스워커 캐시: **`macro-cycle-v21`**.

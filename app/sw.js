@@ -10,8 +10,9 @@
    이 파일 내용을 바꿔 재설치를 유도한다 — 서비스워커는 sw.js 바이트가 바뀔 때만 새로 설치하고,
    install 의 addAll 이 캐시 항목을 다시 받아 온다. */
 /* 22R: 12개월 막대 아래 년월 라벨 — 캐시 v19.
-   23R: 미국 히어로 아래 한국 히어로 추가 — 캐시 v20. */
-const CACHE = 'macro-cycle-v20';
+   23R: 미국 히어로 아래 한국 히어로 추가 — 캐시 v20.
+   24R(22라운드 보강): 표기 정직화·근원 PCE+T5YIFR·무투표 확인 카드·심리-실물 괴리 배지·DGS2−DFF — 캐시 v21. */
+const CACHE = 'macro-cycle-v21';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];

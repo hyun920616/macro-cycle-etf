@@ -907,7 +907,7 @@ details.opt summary { font-size: 12.5px; }
   .cy-svg { max-width: 380px; }
   /* 21라운드 — 히어로는 좌·우 독립 세로 컬럼. 예전 grid-row 공유로 생기던 세로 간격 어긋잠을 막는다. */
   .cy-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); column-gap: 22px; align-items: start; }
-  .cy-hero > .cy-eyebrow, .cy-hero > .cy-seasons { grid-column: 1 / -1; }
+  .cy-hero > .cy-eyebrow, .cy-hero > .cy-seasons, .cy-hero > .cy-note-mini { grid-column: 1 / -1; }
   .cy-hero > .cy-seasons { margin-bottom: 14px; }
   .cy-hero-left, .cy-hero-right { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .cy-hero-left > *, .cy-hero-right > * { margin-top: 0; margin-bottom: 0; }
@@ -1169,3 +1169,58 @@ details.opt summary { font-size: 12.5px; }
   .field .row3 { gap: 4px; }
   .field .row3 input { padding-left: 6px; padding-right: 6px; }
 }
+
+/* ============================================================
+   22라운드 — 표기 정직화(①) · 물가 다각화(②) · 실물 확인(③) · 괴리 경보(④) · 금리 기대경로(⑤)
+   모두 '읽는 눈'을 돕는 문장·배지다. 판정·실전 비중·주문 계산은 건드리지 않는다.
+   ============================================================ */
+
+/* 1번 히어로 — 점수 옆 '확률 아님' 캡션과 판정 전제 배지 */
+.hero .hero-note { margin: 6px 2px 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+.hero .hero-note b { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.hero-states { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 2px 0; }
+.state-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 700; line-height: 1.3;
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line);
+}
+.state-pill.warn { background: var(--warn-soft); color: #8a452d; border-color: transparent; }
+.hero-states-note { font-size: 11px; color: var(--ink-3); }
+
+/* 1번 히어로 아래 — 두 화면 결합 안내(WATCH/HOLD) 배너 */
+.watch-banner { border-left: 4px solid var(--warn); background: #fdf6f1; }
+.watch-banner.ok { border-left-color: var(--accent); background: #f4f8f4; }
+.watch-banner .wb-t { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.watch-banner .wb-s { margin: 0 0 8px; font-size: 12.5px; line-height: 1.65; color: var(--ink-2); }
+.watch-banner .wb-s b { color: var(--ink); }
+.watch-banner .wb-x { margin: 0 0 6px; font-size: 12.5px; line-height: 1.55; color: #8a452d; }
+.watch-banner .wb-n { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+
+/* 2번 히어로 — 4계절 % 아래 '거리 지표' 캡션 */
+.cy-note-mini { margin: 6px 0 10px; font-size: 11px; line-height: 1.55; color: var(--ink-3); }
+.cy-note-mini b { color: var(--ink-2); }
+.cy-mini { font-size: 10.5px; color: var(--ink-3); }
+
+.cy-badge.info { background: var(--info-soft); color: #2f4a66; }
+
+/* 2번 미국 카드 안 — 소프트-하드 괴리 경보 */
+.cy-divergence { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.cy-divergence .dv-t { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 4px; font-size: 12.5px; color: var(--ink); }
+.cy-divergence .dv-s { margin: 0 0 6px; font-size: 11.5px; line-height: 1.6; color: var(--ink-2); }
+.cy-divergence .dv-l { margin: 0 0 6px; padding-left: 16px; font-size: 11.5px; line-height: 1.65; color: var(--ink-2); }
+.cy-divergence .dv-l b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.cy-divergence .dv-n { margin: 0; font-size: 11.5px; line-height: 1.6; color: #8a452d; }
+
+/* 2번 탭 — 무투표 확인 카드(산업생산·실질 소매판매) */
+.cy-confirm .cc-row { padding: 9px 0; border-top: 1px solid var(--line); }
+.cy-confirm .cc-row:first-of-type { border-top: 0; padding-top: 2px; }
+.cy-confirm .cc-head { display: flex; align-items: baseline; gap: 8px; }
+.cy-confirm .cc-name { font-size: 13px; font-weight: 700; }
+.cy-confirm .cc-head .tag { margin-left: auto; }
+.cy-confirm .cc-num { margin: 4px 0 6px; font-size: 11.5px; line-height: 1.6; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.cy-confirm .cc-num b { color: var(--ink); }
+.cy-confirm .cc-tail { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 4px; }
+.cy-confirm .cc-cell { display: flex; flex-direction: column; align-items: center; gap: 1px; background: var(--surface-2); border-radius: 6px; padding: 3px 0; }
+.cy-confirm .cc-cell i { font-style: normal; font-size: 9.5px; line-height: 1.2; color: var(--ink-3); }
+.cy-confirm .cc-cell b { font-size: 10.5px; line-height: 1.2; color: var(--ink-2); font-variant-numeric: tabular-nums; }

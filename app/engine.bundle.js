@@ -2085,6 +2085,27 @@ const CYCLE_PARAMS = {
   bandRatio: 0.25,
   bandMinPp: 2,
   bandMaxPp: 5,
+  /* 22라운드 합의 D — 물가는 근원 CPI + 근원 PCE 동일 비중.
+   *  두 지표의 3M−6M SAAR 방향이 다르면(한쪽 +, 다른쪽 −) 확정을 유보한다. */
+  inflationWeights: { coreCpi: 0.5, corePce: 0.5 },
+  inflationConflictFloor: 0.05,
+  /* 22라운드 합의 D — 5년 후 5년 기대인플레이션(T5YIFR) 2.5% 상향 이탈은 경보.
+   *  판정 투표권은 주지 않고 화면 배지로만 쓴다. */
+  expectationAlertPp: 2.5,
+  expectationTopPp: 2.6,
+  /* 22라운드 합의 C — 소프트(설문)-하드(실물) 괴리 2단 경보.
+   *  ISM 3종 중 2개 이상 ≥52 이면서 (CFNAI 3개월 평균 <0 또는 비농업고용 전월비 ≤0) 2개월.
+   *  CFNAI < −0.15 이면 한 단계 위(신규 확대 감속 안내). 매매 차단은 없다. */
+  divergence: {
+    ismLevel: 52,
+    ismMinCount: 2,
+    cfnaiLevel: 0,
+    cfnaiSlow: -0.15,
+    payrollLevel: 0,
+    months: 2,
+    ismBreakdown: 50,
+    resolveCfnai: 0.15,
+  },
 };
 
 /* 20라운드 — 사계절 색을 한눈에 구분되는 팔레트로 통일한다(봄=새싹 그린 · 여름=선샤인 골드 ·
@@ -2241,7 +2262,13 @@ function classifySides(rows) {
     let season = row.g == null || row.i == null ? null : quadrantSeason(gSide, iSide);
     /* 금리 역전 후 재상승은 '겨울 경계' 게이트 — 경기가 꺾여 있으면 겨울로 못 박는다(15라운드). */
     if (season && gSide === 'down' && row.pivot) season = 'winter';
-    const strong = row.g != null && row.i != null && Math.abs(row.g) >= p.growthThreshold && Math.abs(row.i) >= p.inflationThreshold;
+    /* 22라운드 D — 근원 CPI·PCE 방향이 갈리면 판정은 하되 '확정 유보'(신호 약함)로 내린다. */
+    const strong =
+      row.g != null &&
+      row.i != null &&
+      Math.abs(row.g) >= p.growthThreshold &&
+      Math.abs(row.i) >= p.inflationThreshold &&
+      !row.inflationConflict;
     let note = '지표 결측 — 기존 국면 유지';
     if (season) {
       if (season === 'summer') {
@@ -2261,6 +2288,7 @@ function classifySides(rows) {
       } else {
         note = row.pivot ? '경기 둔화 + 물가 안정 + 금리 역전에서 막 플러스로 넘어온 달(겨울 경계)' : '경기 둔화 + 물가 안정';
       }
+      if (row.inflationConflict) note += ' · 근원 CPI와 근원 PCE의 3M−6M 방향이 달라 확정을 유보합니다';
     }
     return {
       ...row,
@@ -2327,9 +2355,9 @@ function confirmSeasons(rows) {
       status = 'hold';
     } else if (streak >= p.confirmMonths) {
       confirmed = raw;
-      status = row.strength === 'weak' ? 'weak' : 'confirmed';
+      status = row.strength === 'weak' || row.inflationConflict ? 'weak' : 'confirmed';
     } else if (raw === confirmed) {
-      status = row.strength === 'weak' ? 'weak' : 'confirmed';
+      status = row.strength === 'weak' || row.inflationConflict ? 'weak' : 'confirmed';
     } else {
       status = 'pending';
     }
@@ -2341,9 +2369,36 @@ function confirmSeasons(rows) {
 /* ---------------- 시계열 조립 ---------------- */
 
 /**
+ * 물가 I — 근원 CPI·근원 PCE 의 3M−6M SAAR 차이를 같은 비중으로 평균한다(22라운드 합의 D).
+ *  - 한쪽만 있으면 그 지표만 쓴다(결측을 다른 지표로 채우지 않는다).
+ *  - 두 지표의 방향(부호)이 다르면 conflict=true — 판정은 하되 '확정 유보'로 내린다.
+ *  - |i| ≤ inflationConflictFloor 는 방향 없음(0)으로 본다(0 근처 흔들림으로 유보하지 않게).
+ */
+function inflationGap(cpi3, cpi6, pce3, pce6, weights = CYCLE_PARAMS.inflationWeights) {
+  const iCpi = cpi3 == null || cpi6 == null ? null : round(cpi3 - cpi6, 3);
+  const iPce = pce3 == null || pce6 == null ? null : round(pce3 - pce6, 3);
+  const parts = [];
+  if (iCpi != null) parts.push([iCpi, weights.coreCpi]);
+  if (iPce != null) parts.push([iPce, weights.corePce]);
+  let i = null;
+  if (parts.length) {
+    const total = parts.reduce((a, [, w]) => a + w, 0);
+    i = total > 0 ? round(parts.reduce((a, [v, w]) => a + v * w, 0) / total, 3) : null;
+  }
+  const dir = (v) => (v == null ? 0 : v > CYCLE_PARAMS.inflationConflictFloor ? 1 : v < -CYCLE_PARAMS.inflationConflictFloor ? -1 : 0);
+  const dCpi = dir(iCpi);
+  const dPce = dir(iPce);
+  const conflict = dCpi !== 0 && dPce !== 0 && dCpi !== dPce;
+  return { i, iCpi, iPce, conflict, dCpi, dPce, source: parts.length === 2 ? 'cpi+pce' : iCpi != null ? 'cpi' : iPce != null ? 'pce' : 'none' };
+}
+
+/**
  * 미국 3축.
- * inputs: { months:string[], cfnai:Map, claims:Map, coreCpi:Map, dfii5:Map, dff:Map, nfci:Map, t10y3m:Map }
- *  - claims·dfii5·dff·nfci·t10y3m 은 일간/주간 → 월평균, coreCpi·cfnai 는 월값
+ * inputs: { months:string[], cfnai:Map, claims:Map, coreCpi:Map, dfii5:Map, dff:Map, nfci:Map, t10y3m:Map,
+ *           corePce?:Map, t5yifr?:Map, dgs2?:Map }
+ *  - claims·dfii5·dff·nfci·t10y3m 은 일간/주간 → 월평균, coreCpi·cfnai·corePce 는 월값
+ *  - corePce(근원 PCE)·t5yifr(5Y5Y 기대인플레)·dgs2(2년물)는 22라운드에서 더한 '참고' 입력이다.
+ *    없으면 예전과 똑같이 근원 CPI 단독으로 I 를 계산한다(기존 테스트·재현성 보존).
  */
 function buildUsRows(inputs) {
   const p = CYCLE_PARAMS;
@@ -2355,6 +2410,9 @@ function buildUsRows(inputs) {
   const dff = alignSeries(months, inputs.dff);
   const nfci = alignSeries(months, inputs.nfci);
   const t10y3m = alignSeries(months, inputs.t10y3m);
+  const corePce = inputs.corePce ? alignSeries(months, inputs.corePce) : months.map(() => null);
+  const t5yifr = inputs.t5yifr ? alignSeries(months, inputs.t5yifr) : months.map(() => null);
+  const dgs2 = inputs.dgs2 ? alignSeries(months, inputs.dgs2) : months.map(() => null);
 
   const cfnaiZ = rollingZ(cfnai);
   const claimsImp = months.map((m, i) => {
@@ -2378,7 +2436,10 @@ function buildUsRows(inputs) {
     const g = c == null || cl == null ? null : p.growthWeights.cfnai * c + p.growthWeights.claims * cl;
     const pi3 = piSaar(core, i, 3);
     const pi6 = piSaar(core, i, 6);
-    const infl = pi3 == null || pi6 == null ? null : pi3 - pi6;
+    const pce3 = piSaar(corePce, i, 3);
+    const pce6 = piSaar(corePce, i, 6);
+    const gap = inflationGap(pi3, pi6, pce3, pce6);
+    const infl = gap.i;
     const coreBase = backValue(core, i, 12);
     const coreYoy = core[i] != null && coreBase != null && coreBase > 0 ? (core[i] / coreBase - 1) * 100 : null;
     const dff3 = backValue(dff, i, 3);
@@ -2397,6 +2458,9 @@ function buildUsRows(inputs) {
       dff: lastFilled(dff, i),
       nfci: lastFilled(nfci, i),
       t10y3m: lastFilled(t10y3m, i),
+      corePce: lastFilled(corePce, i),
+      t5yifr: lastFilled(t5yifr, i),
+      dgs2: lastFilled(dgs2, i),
     };
     return {
       m,
@@ -2406,6 +2470,7 @@ function buildUsRows(inputs) {
       r: dfii5Z[i] == null ? null : round(dfii5Z[i], 3),
       nfci: nfci[i] == null ? null : round(nfci[i], 3),
       pivot: Boolean(pivot),
+      inflationConflict: Boolean(gap.conflict),
       ref,
       parts: {
         cfnai: cfnai[i] == null ? null : round(cfnai[i], 2),
@@ -2416,7 +2481,16 @@ function buildUsRows(inputs) {
         coreCpi: core[i] == null ? null : round(core[i], 3),
         pi3: pi3 == null ? null : round(pi3, 2),
         pi6: pi6 == null ? null : round(pi6, 2),
+        pi3Pce: pce3 == null ? null : round(pce3, 2),
+        pi6Pce: pce6 == null ? null : round(pce6, 2),
+        iCpi: gap.iCpi,
+        iPce: gap.iPce,
+        inflationSource: gap.source,
+        corePce: corePce[i] == null ? null : round(corePce[i], 3),
         coreYoy: coreYoy == null ? null : round(coreYoy, 2),
+        t5yifr: t5yifr[i] == null ? null : round(t5yifr[i], 2),
+        dgs2: dgs2[i] == null ? null : round(dgs2[i], 2),
+        dgs2Dff: dgs2[i] != null && dff[i] != null ? round(dgs2[i] - dff[i], 2) : null,
         dfii5: dfii5[i] == null ? null : round(dfii5[i], 2),
         dfii5Z: dfii5Z[i] == null ? null : round(dfii5Z[i], 3),
         dff: dff[i] == null ? null : round(dff[i], 2),
@@ -2570,6 +2644,28 @@ function summarize(rows, { label = '미국' } = {}) {
         .filter(([, v]) => !v || v.gap > 0)
         .map(([key, v]) => ({ key, m: v ? v.m : null, gap: v ? v.gap : null }))
     : [];
+  /* 22라운드 D·F — 새로 더한 축은 판정 투표권 없이 화면 표시용으로만 넘긴다. */
+  const parts = last.parts || {};
+  const t5 = parts.t5yifr;
+  const expectation =
+    t5 == null
+      ? null
+      : {
+          m: ref && ref.t5yifr ? ref.t5yifr.m : last.m,
+          v: t5,
+          alert: t5 >= CYCLE_PARAMS.expectationAlertPp,
+          level: t5 >= CYCLE_PARAMS.expectationTopPp ? 'high' : t5 >= CYCLE_PARAMS.expectationAlertPp ? 'watch' : 'ok',
+          threshold: CYCLE_PARAMS.expectationAlertPp,
+        };
+  const ratePath =
+    parts.dgs2 == null && parts.dgs2Dff == null
+      ? null
+      : {
+          m: ref && ref.dgs2 ? ref.dgs2.m : last.m,
+          dgs2: parts.dgs2 == null ? null : parts.dgs2,
+          dff: parts.dff == null ? null : parts.dff,
+          diff: parts.dgs2Dff == null ? null : parts.dgs2Dff,
+        };
   return {
     asOf: last.m,
     season,
@@ -2595,11 +2691,25 @@ function summarize(rows, { label = '미국' } = {}) {
     trigger: nextTrigger({ g, i, r: last.r }),
     cond: last.cond || null,
     parts: last.parts,
+    inflationConflict: Boolean(last.inflationConflict),
+    inflation: {
+      m: last.m,
+      iCpi: parts.iCpi == null ? null : parts.iCpi,
+      iPce: parts.iPce == null ? null : parts.iPce,
+      conflict: Boolean(last.inflationConflict),
+      source: parts.inflationSource || null,
+      weights: CYCLE_PARAMS.inflationWeights,
+    },
+    expectation,
+    ratePath,
     refMonths: ref
       ? {
           cfnai: ref.cfnai || null,
           claims: ref.claims || null,
           coreCpi: ref.coreCpi || null,
+          corePce: ref.corePce || null,
+          t5yifr: ref.t5yifr || null,
+          dgs2: ref.dgs2 || null,
           dfii5: ref.dfii5 || null,
           dff: ref.dff || null,
           nfci: ref.nfci || null,
@@ -2743,6 +2853,145 @@ function displayVerdict(summary, weights) {
   };
 }
 
+/* ---------------- 22라운드 ③·④ — 확인용 지표와 소프트-하드 괴리 ----------------
+ * 둘 다 '읽는 눈'을 돕는 참고 장치다. 국면 점수(G·I·R)·실전 비중·주문에는 손대지 않는다. */
+
+const toMap = (src) => {
+  if (!src) return new Map();
+  if (src instanceof Map) return src;
+  return new Map(Object.entries(src).filter(([, v]) => v != null && Number.isFinite(Number(v))).map(([k, v]) => [k, Number(v)]));
+};
+
+/**
+ * ③ 무투표 확인 카드 — 산업생산·실질 소매판매의 '실물 폭'을 숫자로만 보여 준다.
+ *  levels: Map<월, 값>. asOf 가 없으면 마지막 관측월.
+ *  반환: { asOf, level, mom3, mom6, yoy, dir, rows[최근 tail개월] }
+ *  mom3 = 3개월 변화의 연율(%), yoy = 전년동월비(%).
+ *  판정·투표에는 쓰지 않는다(합의 E: CFNAI·실업수당 2종 투표 유지).
+ */
+function realSideCheck(levels, { asOf = null, tail = 6 } = {}) {
+  const map = toMap(levels);
+  if (!map.size) return null;
+  const keys = [...map.keys()].sort();
+  const lastM = asOf && map.has(asOf) ? asOf : keys[keys.length - 1];
+  const at = (m) => (map.has(m) ? map.get(m) : null);
+  const now = at(lastM);
+  if (now == null) return null;
+  const a3 = at(monthAdd(lastM, -3));
+  const a6 = at(monthAdd(lastM, -6));
+  const a12 = at(monthAdd(lastM, -12));
+  const mom3 = a3 != null && a3 > 0 ? (now / a3) ** 4 * 100 - 100 : null;
+  const mom6 = a6 != null && a6 > 0 ? (now / a6) ** 2 * 100 - 100 : null;
+  const yoy = a12 != null && a12 > 0 ? (now / a12 - 1) * 100 : null;
+  const dir = mom3 == null ? null : mom3 >= 0.3 ? 'up' : mom3 <= -0.3 ? 'down' : 'flat';
+  const from = Math.max(0, keys.length - Math.max(2, tail));
+  const rows = keys.slice(from).map((m) => {
+    const b = at(monthAdd(m, -3));
+    const v = map.get(m);
+    return { m, v: round(v, 2), mom3: b != null && b > 0 && v != null ? round((v / b) ** 4 * 100 - 100, 2) : null };
+  });
+  return {
+    asOf: lastM,
+    level: round(now, 2),
+    mom3: mom3 == null ? null : round(mom3, 2),
+    mom6: mom6 == null ? null : round(mom6, 2),
+    yoy: yoy == null ? null : round(yoy, 2),
+    dir,
+    rows,
+    scope: '국면 점수·투표에 미반영(참고)',
+  };
+}
+
+/**
+ * ④ 소프트(설문)-하드(실물) 괴리 2단 경보 (22라운드 합의 C).
+ *
+ * 조건 — 아래 두 달 모두에서
+ *   소프트: ISM 3종 중 2개 이상 ≥ 52
+ *   하드  : CFNAI(3개월 평균) < 0 또는 비농업고용 전월비 ≤ 0
+ * 이면 '심리-실물 괴리' 배지. 같은 상태에서 CFNAI < −0.15 이면 2단(신규 확대 1개월 유보·감속 안내).
+ * 매매를 막지 않는다(차단 없음).
+ *
+ * 입력은 화면이 가진 값 그대로 받는다(엔진은 순수 계산만).
+ *   ismMonths: [{ m:'2026-10', values:[ISM제조, ISM신규주문, ISM서비스] }] — 최신이 마지막
+ *   cfnai    : [{ m, v }] — 월별 CFNAI 3개월 평균(오래된 순)
+ *   payrolls : [{ m, v }] — 비농업고용 전월비(천명, 오래된 순)
+ */
+function softHardDivergence({ ismMonths = [], cfnai = [], payrolls = [] } = {}) {
+  const p = CYCLE_PARAMS.divergence;
+  const latestAt = (rows, m) => {
+    const list = (rows || []).filter((r) => r && r.m && r.m <= m && r.v != null && Number.isFinite(r.v)).sort((a, b) => (a.m < b.m ? -1 : 1));
+    return list.length ? list[list.length - 1] : null;
+  };
+  const ismList = (ismMonths || []).filter((r) => r && r.m && Array.isArray(r.values) && r.values.some((v) => v != null));
+  const window = ismList.slice(-p.months);
+  const checks = window.map((mm) => {
+    const vals = mm.values.filter((v) => v != null && Number.isFinite(v));
+    const hits = vals.filter((v) => v >= p.ismLevel).length;
+    const soft = vals.length >= 3 && hits >= p.ismMinCount;
+    const c = latestAt(cfnai, mm.m);
+    const pr = latestAt(payrolls, mm.m);
+    const hardCfnai = Boolean(c && c.v < p.cfnaiLevel);
+    const hardPayroll = Boolean(pr && pr.v <= p.payrollLevel);
+    return {
+      m: mm.m,
+      ism: vals.map((v) => round(v, 2)),
+      ismHits: hits,
+      soft,
+      cfnai: c ? { m: c.m, v: round(c.v, 2) } : null,
+      payroll: pr ? { m: pr.m, v: round(pr.v, 2) } : null,
+      hard: hardCfnai || hardPayroll,
+      hardBy: hardCfnai ? 'cfnai' : hardPayroll ? 'payroll' : null,
+    };
+  });
+  const active = checks.length >= p.months && checks.every((c) => c.soft && c.hard);
+  const latest = checks.length ? checks[checks.length - 1] : null;
+  /* 아직 2개월을 못 채우고 이번 달만 조건에 맞는 상태 — 배지는 띄우되 '형성 1개월째'로 적는다. */
+  const forming = !active && Boolean(latest && latest.soft && latest.hard);
+  const lastMonth = window.length ? window[window.length - 1].m : null;
+  const latestCfnai = lastMonth ? latestAt(cfnai, lastMonth) : null;
+  const slow = Boolean(latestCfnai && latestCfnai.v < p.cfnaiSlow);
+  /* 해소 추적 — ISM 이 50 아래로 내려가면 '하방 강화', CFNAI 가 +0.15 이상 2개월이면 괴리 해소로 본다. */
+  const latestIsm = window.length ? window[window.length - 1].values.filter((v) => v != null) : [];
+  const ismBelow = latestIsm.length === 3 && latestIsm.every((v) => v < p.ismBreakdown);
+  const cfnaiTail = (cfnai || []).filter((r) => r && r.v != null).sort((a, b) => (a.m < b.m ? -1 : 1)).slice(-p.months);
+  const resolved = cfnaiTail.length >= p.months && cfnaiTail.every((r) => r.v >= p.resolveCfnai);
+  let state = 'none';
+  let level = 0;
+  if (active) {
+    state = 'active';
+    level = slow ? 3 : 2;
+  } else if (forming) {
+    state = 'forming';
+    level = 1;
+  } else if (resolved) {
+    state = 'resolved';
+  } else if (ismBelow) {
+    state = 'soft-breakdown';
+  }
+  return {
+    active,
+    forming,
+    level,
+    state,
+    slow,
+    checks,
+    asOf: lastMonth,
+    threshold: { ism: p.ismLevel, ismMinCount: p.ismMinCount, cfnai: p.cfnaiLevel, payroll: p.payrollLevel, months: p.months, slow: p.cfnaiSlow },
+    note:
+      state === 'active'
+        ? slow
+          ? '심리-실물 괴리 2단 — CFNAI 가 −0.15 아래로 더 꺾였습니다. 신규 위험자산 확대를 1개월 유보·감속하세요(매매 차단은 아닙니다).'
+          : '심리-실물 괴리 — 설문(ISM)은 52 위인데 실물(CFNAI·고용)은 0 아래입니다. 체제 전환 초기의 마찰 신호로, 새 확대는 한 번 더 확인하세요(매매 차단은 아닙니다).'
+        : state === 'forming'
+          ? '심리-실물 괴리 형성 — 이번 달만 조건에 맞고, 2개월째가 확인되면 경보로 올라갑니다(지금은 경보 아님).'
+          : state === 'resolved'
+            ? '괴리 해소 — CFNAI 가 +0.15 이상 2개월 이어졌습니다.'
+            : state === 'soft-breakdown'
+              ? 'ISM 이 50 아래로 내려가 심리도 꺾였습니다(괴리 해소가 아니라 하방 강화).'
+              : '지금은 소프트-하드 괴리 조건에 해당하지 않습니다.',
+  };
+}
+
 /** 가을/겨울 방어자산 — 15라운드 전원 합의 표(비중 %). */
 const DEFENSIVE_GUIDE = {
   autumn: {
@@ -2776,7 +3025,7 @@ function rebalanceBand(targetPct) {
   return Math.min(p.bandMaxPp, Math.max(p.bandMinPp, raw));
 }
 
-return { CYCLE_PARAMS, SEASONS, clip, mean, std, rollingZ, monthAdd, alignSeries, backValue, annualized, piSaar, quadrantSeason, classifySides, nextTrigger, confirmSeasons, buildUsRows, buildKrRows, summarize, phasePoint, SEASON_CENTERS, seasonWeights, SEASON_CYCLE, nearestSeason, displayVerdict, DEFENSIVE_GUIDE, rebalanceBand };
+return { CYCLE_PARAMS, SEASONS, clip, mean, std, rollingZ, monthAdd, alignSeries, backValue, annualized, piSaar, quadrantSeason, classifySides, nextTrigger, confirmSeasons, inflationGap, buildUsRows, buildKrRows, summarize, phasePoint, SEASON_CENTERS, seasonWeights, SEASON_CYCLE, nearestSeason, displayVerdict, realSideCheck, softHardDivergence, DEFENSIVE_GUIDE, rebalanceBand };
 })();
 
 /* ---- filters.js ---- */

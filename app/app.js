@@ -358,6 +358,90 @@
     starts: '시작 시점을 바꾸면 결과가 크게 달라집니다. 한 가지 결과만 보지 않도록 범위를 함께 봅니다.',
   };
 
+  /* ---------------- 22라운드 — 결합 안내 · 괴리 경보 (화면 표시 전용) ----------------
+   * 이 블록은 문장과 배지만 만든다. 실전 비중·주문·Gate 계산에는 손대지 않는다. */
+  function monthShift(mk, n) {
+    var y = Number(String(mk).slice(0, 4));
+    var m = Number(String(mk).slice(5, 7));
+    if (!isFinite(y) || !isFinite(m)) return mk;
+    var d = new Date(Date.UTC(y, m - 1 + n, 1));
+    return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
+  }
+
+  /* 2번 탭의 오늘 표시값(4계절 거리 비중 + 초/늦 제목). 엔진 함수만 쓴다. */
+  function cycleNow() {
+    if (!MCC || !MCC.us || !MCC.us.current || !MCE.cycle) return null;
+    var c = MCC.us.current;
+    var w = cySeasonWeights(c);
+    var d = cyDisplay(c, w);
+    if (!w || !d) return null;
+    return { c: c, w: w, d: d };
+  }
+
+  /* 22라운드 ①-G — 1번(오늘의 판단)과 2번(경기 사이클)이 같은 국면으로 확정되지 않았을 때
+     '오늘의 결합 안내'를 1번 화면 위에 깔아 준다. 새 주문·비중 변경은 만들지 않는다(안내만). */
+  function cycleCombineBanner() {
+    if (!model || !model.regime || model.macro.market !== 'us') return '';
+    var n = cycleNow();
+    if (!n) return '';
+    var sameBase = model.regime.key === n.d.season;
+    var boundary = n.d.mode === 'pair';
+    if (sameBase && !boundary) return '';
+    var fit = model.regime.fitness || {};
+    var score = Math.round(Number(fit[model.regime.key]) || 0);
+    var todayWord = seasonWord(model.regime.label);
+    var cyWord = (n.d.icon ? n.d.icon + ' ' : '') + n.d.label;
+    var why = boundary
+      ? '2번은 ' + esc(n.d.badge || '경계') + ' 상태입니다(' + esc(n.d.topLabel) + ' ' + n.d.topPct.toFixed(1) + '% vs ' + esc(n.d.secondLabel) + ' ' + n.d.secondPct.toFixed(1) + '%).'
+      : '2번은 ' + esc(n.d.label) + '(' + esc(n.d.topLabel) + ' ' + n.d.topPct.toFixed(1) + '%)로 1번과 다른 계절을 부릅니다.';
+    return (
+      '<section class="card watch-banner" role="note" aria-label="두 화면 결합 안내">' +
+      '<p class="wb-t"><b>결합 안내 — 두 화면이 같은 방향으로 확정되지 않았습니다</b></p>' +
+      '<p class="wb-s">1번 오늘의 판단은 <b>' + esc(todayWord) + ' ' + score + '점</b>(확률 아님), ' +
+      '2번 경기 사이클은 <b>' + esc(cyWord) + '</b>입니다. ' + why +
+      '</p>' +
+      '<p class="wb-x"><b>WATCH — 기존 비중 유지 · 신규 위험자산 확대 보류(정기 적립 유지)</b></p>' +
+      '<p class="wb-n">새 주문을 만들지 않고, 정기 적립 매수는 그대로 둡니다. 매매 차단도 아닙니다. ' +
+      '실전 비중·주문 수량은 계속 1번(오늘의 판단)이 정합니다 — 2번은 진단·경보만 맡습니다.</p>' +
+      '</section>'
+    );
+  }
+
+  /* 22라운드 ④ — 소프트(ISM 설문)-하드(CFNAI·고용) 괴리 2단 경보.
+     ISM 3종·비농업고용은 10지표(수동+자동), CFNAI 는 2번 탭 월별 행에서 가져온다.
+     계좌 탭과 무관하게 '미국' 값으로만 계산한다(2번 탭과 같은 값). */
+  function softHardBlock() {
+    if (!MCE.cycle || !MCE.cycle.softHardDivergence) return null;
+    if (!MCC || !MCC.us || !MCC.us.rows || !MCC.us.rows.length) return null;
+    var base = macroWithAuto(F.macroUS);
+    var inds = MCE.applyMacroOverrides(base.indicators || [], (state.macro && state.macro.us) || {});
+    var pick = function (id) {
+      return inds.filter(function (i) { return i.id === id; })[0] || null;
+    };
+    var ism = [pick('us-1'), pick('us-2'), pick('us-3')];
+    if (ism.some(function (i) { return !i; })) return null;
+    var obs = ism[0].obsDate;
+    var curM = obs ? String(obs).slice(0, 7) : null;
+    if (!curM) return null;
+    var prevM = monthShift(curM, -1);
+    var pay = pick('us-6');
+    var cfnai = MCC.us.rows
+      .map(function (r) { return { m: r.m, v: r.parts && r.parts.cfnai != null ? r.parts.cfnai : null }; })
+      .filter(function (r) { return r.v != null; });
+    try {
+      return MCE.cycle.softHardDivergence({
+        ismMonths: [
+          { m: prevM, values: ism.map(function (i) { return i.prior; }) },
+          { m: curM, values: ism.map(function (i) { return i.current; }) },
+        ],
+        cfnai: cfnai,
+        payrolls: pay ? [{ m: prevM, v: pay.prior }, { m: curM, v: pay.current }] : [],
+      });
+    } catch (e) {
+      return null;
+    }
+  }
+
   /* ---------------- 렌더: 오늘의 판단 ---------------- */
   function fitText() {
     var f = model.regime.fitness;
@@ -415,6 +499,24 @@
         ? '성장 수준 ' + (m.regime.levelHigh ? '높음' : '낮음') + ' · ' + (m.regime.improving ? '개선 방향' : '악화 방향') + ' · ' + m.regime.agreement.count + '/' + m.regime.agreement.availableAxes + '축 같은 방향'
         : m.regime.note;
     var next = nextMonthLabel(verdictMonth());
+    /* 22라운드 ①-G — 점수 옆에 '확률이 아니다'를 화면에 직접 적는다(툴팁만으로는 부족). */
+    var fitAll = m.regime.fitness || {};
+    var topScore = Math.round(Number(fitAll[m.regime.key]) || 0);
+    var scoreNote =
+      '<p class="hero-note"><b>' + esc(seasonWord(m.regime.label)) + ' ' + topScore + '점</b>은 ' +
+      '<b>보정된 확률이 아니라</b> 4개 축을 0~3점 루브릭으로 채점해 100점 만점으로 환산한 모델 내부 상대강도입니다' +
+      tip('확률·예측치가 아닙니다. 같은 지표면 같은 점수가 나오는 규칙 계산값입니다.') + '</p>';
+    /* 22라운드 ① — 판정의 전제가 비어 있으면 숨기지 않고 히어로에 그대로 적는다. */
+    var profitAxis = (m.macro.axisTable || []).filter(function (a) { return a.axis === 'profit'; })[0];
+    var agr = m.regime.agreement || {};
+    var stateBits = [];
+    if (profitAxis && !profitAxis.available) stateBits.push('이익 축 공백');
+    if (agr.ok === false) stateBits.push('3축 동방향 합의 미충족 (' + agr.count + '/' + agr.availableAxes + '축)');
+    var stateLine = stateBits.length
+      ? '<p class="hero-states">' +
+        stateBits.map(function (s) { return '<span class="state-pill warn">' + esc(s) + '</span>'; }).join('') +
+        '<span class="hero-states-note">판정의 전제가 다 채워지지 않았다는 뜻입니다 — 숨기지 않고 그대로 적습니다.</span></p>'
+      : '';
     var html =
       '<div class="verdict ' + v.tone + '">' +
       '<div class="eyebrow">오늘의 판단' + tip(TIPS.verdict) + '</div>' +
@@ -427,6 +529,8 @@
       '<span class="regime-mid">' + esc(String(m.regime.label).replace(/^[^()]*/, '').replace(/[()]/g, '')) + ' 국면</span>' +
       '<span class="fit">' + esc(fitText()) + tip(TIPS.fit) + '</span>' +
       '</div>' +
+      scoreNote +
+      stateLine +
       '<p class="basis">이유: ' + esc(basis) + tip(TIPS.basis) + '</p>' +
       (next
         ? '<p class="next-check">' +
@@ -958,6 +1062,83 @@
     );
   }
 
+  /* 22라운드 ①-G — 4계절 % 아래에 '확률이 아니라 거리 지표'임을 직접 적는다. */
+  function cyPctNote() {
+    return (
+      '<p class="cy-note-mini">위 % 는 <b>보정된 확률이 아니라</b> 지금 (경기, 물가) 위치에서 4계절 중심까지의 거리를 정규화한 지표입니다(합계 100%).</p>'
+    );
+  }
+
+  /* 22라운드 ④ — 소프트-하드 괴리 배지·근거 줄. 조건에 맞을 때만 그린다(판정·비중 불변). */
+  function cyDivergenceBlock(div) {
+    if (!div || div.state === 'none') return '';
+    var tone = div.state === 'active' ? 'warn' : div.state === 'forming' ? 'info' : div.state === 'resolved' ? 'good' : 'warn';
+    var label =
+      div.state === 'active'
+        ? div.slow
+          ? '심리-실물 괴리 · 감속'
+          : '심리-실물 괴리'
+        : div.state === 'forming'
+          ? '심리-실물 괴리 형성 1개월째'
+          : div.state === 'resolved'
+            ? '심리-실물 괴리 해소'
+            : '심리 하방 강화';
+    var list = (div.checks || [])
+      .map(function (k) {
+        return (
+          '<li><b>' + esc(k.m) + '</b> · ISM ' + esc((k.ism || []).join(' / ')) + ' → ' + esc(k.ismHits) + '/3개 ≥52 ' +
+          '· CFNAI ' + (k.cfnai ? cySigned(k.cfnai.v, 2) + ' (' + esc(k.cfnai.m) + ')' : '—') +
+          ' · 고용 ' + (k.payroll ? cySigned(k.payroll.v, 0) + '천 (' + esc(k.payroll.m) + ')' : '—') +
+          ' → ' + (k.soft && k.hard ? '조건 충족' : k.soft ? '소프트만 충족' : '미충족') + '</li>'
+        );
+      })
+      .join('');
+    return (
+      '<div class="cy-divergence">' +
+      '<p class="dv-t"><span class="cy-badge ' + tone + '">' + esc(label) + '</span> <b>설문은 52 위, 실물은 0 아래</b></p>' +
+      '<p class="dv-s">22라운드 합의 C — ISM 3종 중 2개 이상 ≥52 이면서 (CFNAI 3개월 평균 &lt;0 또는 비농업고용 전월비 ≤0) 인 달이 ' +
+      '2개 이어질 때 경보입니다. 매매 차단은 없습니다.</p>' +
+      '<ul class="dv-l">' + list + '</ul>' +
+      '<p class="dv-n">' + esc(div.note) + '</p>' +
+      '</div>'
+    );
+  }
+
+  /* 22라운드 ③ — 무투표 확인 카드(산업생산·실질 소매판매). 국면 점수·투표에는 넣지 않는다. */
+  function cyConfirmRow(o) {
+    if (!o || !o.asOf) return '';
+    var word = o.dir === 'up' ? '확장' : o.dir === 'down' ? '축소' : o.dir === 'flat' ? '횡보' : '—';
+    var tone = o.dir === 'down' ? 'warn' : o.dir === 'up' ? 'good' : '';
+    var tail = (o.rows || [])
+      .slice(-6)
+      .map(function (r) {
+        return '<span class="cc-cell" title="' + esc(r.m + ' ' + r.v + (r.mom3 == null ? '' : ' · 3M ' + r.mom3 + '%')) + '"><i>' + esc(String(r.m).slice(5)) + '</i><b>' + pct(r.mom3, 1) + '</b></span>';
+      })
+      .join('');
+    return (
+      '<div class="cc-row">' +
+      '<div class="cc-head"><span class="cc-name">' + esc(o.name) + '</span>' +
+      '<span class="tag ' + tone + '">' + esc(word) + '</span></div>' +
+      '<p class="cc-num">' + esc(o.asOf) + ' <b>' + (o.level == null ? '—' : Number(o.level).toLocaleString()) + '</b> ' + esc(o.unit || '') +
+      ' · 3개월 연율 <b>' + pct(o.mom3, 1) + '</b> · ' + (o.yoy == null ? '전년동월비 값 없음(발표 공백)' : '전년동월비 ' + pct(o.yoy, 1)) + '</p>' +
+      '<div class="cc-tail" aria-label="최근 6개월 3개월 연율">' + tail + '</div>' +
+      '</div>'
+    );
+  }
+
+  function cyConfirmCard(cf) {
+    if (!cf || (!cf.indpro && !cf.rrsfs)) return '';
+    return (
+      '<div class="card cy-card cy-confirm">' +
+      '<h2>확인용 실물 지표 <span class="cy-badge">무투표 · 판정 미반영</span></h2>' +
+      '<p class="hint">22라운드 합의 E — 산업생산·실질 소매판매는 <b>국면 점수·투표에 넣지 않고</b> 실물 폭만 확인합니다. ' +
+      '4종 투표로 올리는 것은 표본외 검증을 통과한 뒤입니다.</p>' +
+      cyConfirmRow(cf.indpro) +
+      cyConfirmRow(cf.rrsfs) +
+      '</div>'
+    );
+  }
+
   /* D8 — 국면을 정하는 G·I 와 게이트로 쓰는 R·NFCI·T10Y3M 의 기준월이 다를 수 있어 따로 적는다. */
   function cyRefLine(c) {
     var rm = (c && c.refMonths) || null;
@@ -966,13 +1147,25 @@
       var r = rm[k];
       return label + ' ' + r.m + (r.gap ? ' (' + r.gap + '개월 전 값)' : '');
     };
-    return one('DFII5', 'dfii5') + ' · ' + one('NFCI', 'nfci') + ' · ' + one('10Y−3M', 't10y3m');
+    return one('DFII5', 'dfii5') + ' · ' + one('NFCI', 'nfci') + ' · ' + one('10Y−3M', 't10y3m') +
+      ' · ' + one('근원 PCE', 'corePce') + ' · ' + one('5Y5Y', 't5yifr') + ' · ' + one('DGS2', 'dgs2');
   }
 
   function cyStaleLine(c) {
     var stale = (c && c.staleAxes) || [];
     if (!stale.length) return '';
-    var names = { cfnai: 'CFNAI', claims: '신규 실업수당', coreCpi: '근원 CPI', dfii5: 'DFII5', dff: '기준금리(DFF)', nfci: 'NFCI', t10y3m: '10Y−3M' };
+    var names = {
+      cfnai: 'CFNAI',
+      claims: '신규 실업수당',
+      coreCpi: '근원 CPI',
+      corePce: '근원 PCE',
+      t5yifr: '기대인플레(5Y5Y)',
+      dgs2: '2년물(DGS2)',
+      dfii5: 'DFII5',
+      dff: '기준금리(DFF)',
+      nfci: 'NFCI',
+      t10y3m: '10Y−3M',
+    };
     return (
       '<p class="cy-basis-warn">결측 확인 — ' +
       stale.map(function (s) { return esc(names[s.key] || s.key) + (s.m ? ' ' + esc(s.m) + ' 이후 값 없음' : ' 값 없음'); }).join(' · ') +
@@ -1093,6 +1286,7 @@
       '<div class="card cy-hero cy-hero-kr">' +
       '<p class="cy-eyebrow">한국 기준 · ' + esc(kc.asOf) + ' · 지금 위치가 어느 계절에 가까운가</p>' +
       cySeasonGrid(wKr) +
+      cyPctNote() +
       '<div class="cy-hero-left">' +
       cyVerdict(kc, dKr) +
       '<p class="cy-statusline"><span class="tag ' + tone + '">' + esc(kc.statusLabel) + '</span>' +
@@ -1119,13 +1313,23 @@
     var L = us.latest || {};
     var gw = c.g >= 0.15 ? '확장' : c.g <= -0.15 ? '수축' : '중립';
     var iw = c.i > 0.3 ? '재가속' : c.i < -0.3 ? '둔화' : '안정';
+    if (c.inflationConflict) iw = '방향 불일치';
     var rw = c.r >= 0.5 ? '긴축' : c.r <= -0.5 ? '완화' : '중립';
     var tone = function (w) { return w === '중립' || w === '안정' ? '' : 'warn'; };
+    /* 22라운드 D — 물가는 근원 CPI + 근원 PCE 동일 비중. 방향이 갈리면 확정 유보. */
     var cpiLine =
-      '근원 CPI(CPILFESL) 3M ' + pct(p.pi3, 2) + ' / 6M ' + pct(p.pi6, 2) + ' → I ' + cySigned(c.i) + '%p' +
+      '근원 CPI 3M ' + pct(p.pi3, 2) + ' / 6M ' + pct(p.pi6, 2) + ' → ' + cySigned(p.iCpi) + '%p' +
+      ' · 근원 PCE 3M ' + pct(p.pi3Pce, 2) + ' / 6M ' + pct(p.pi6Pce, 2) + ' → ' + cySigned(p.iPce) + '%p' +
+      ' → 동일 비중 평균 <b>I ' + cySigned(c.i) + '%p</b>' +
       (c.i > 0.3 ? ' (재가속 기준 +0.3%p 초과)' : c.i < -0.3 ? ' (둔화 기준 −0.3%p 미만)' : ' (±0.3%p 안 = 안정)');
+    if (c.inflationConflict) {
+      cpiLine += '<br /><b class="warnish">근원 CPI와 근원 PCE의 3M−6M 방향이 달라 판정을 확정하지 않았습니다(확정 유보).</b>';
+    }
     if (L.coreCpi && L.coreCpi.m && L.coreCpi.m !== c.asOf) {
-      cpiLine += ' · 최신 발표 ' + esc(L.coreCpi.m) + ': 3M ' + pct(L.coreCpi.pi3, 2) + ' / 6M ' + pct(L.coreCpi.pi6, 2);
+      cpiLine += ' · 근원 CPI 최신 발표 ' + esc(L.coreCpi.m) + ': 3M ' + pct(L.coreCpi.pi3, 2) + ' / 6M ' + pct(L.coreCpi.pi6, 2);
+    }
+    if (L.corePce && L.corePce.m && L.corePce.m !== c.asOf) {
+      cpiLine += ' · 근원 PCE 최신 발표 ' + esc(L.corePce.m) + ': 3M ' + pct(L.corePce.pi3, 2) + ' / 6M ' + pct(L.corePce.pi6, 2);
     }
     /* D12 — 신용 경색 게이트와 실질금리 긴축 경고를 한 배지에 섞지 않고 따로 적는다. */
     var gate = '';
@@ -1136,6 +1340,20 @@
     else if (c.r >= 0.5) gate += '<span class="pill warn">실질금리 긴축 경고: 발동 (DFII5 ' + pct(p.dfii5, 2) + ' · 장기채/듀레이션 주의)</span>';
     else gate += '<span class="pill good">실질금리 긴축 경고: 미발동 (R ' + cySigned(c.r) + ')</span>';
     if (c.pivot) gate += '<span class="pill warn">겨울 경계: 금리 역전에서 막 플러스로 넘어온 달</span>';
+    /* 22라운드 F — 기대인플레 경보는 판정 투표권 없이 배지로만 보여 준다. */
+    var exp = c.expectation;
+    if (exp) {
+      gate +=
+        '<span class="pill ' + (exp.alert ? 'warn' : 'good') + '">기대인플레 5Y5Y(T5YIFR) ' + pct(exp.v, 2) + ' · ' +
+        (exp.alert ? '경보 — ' + pct(exp.threshold, 1) + ' 상향 이탈' : '경보 아님(기준 ' + pct(exp.threshold, 1) + ')') + '</span>';
+    } else {
+      gate += '<span class="pill">기대인플레 5Y5Y: 판단 불가(결측)</span>';
+    }
+    var ratePathLine = c.ratePath
+      ? '<br />금리 기대경로 — DGS2−DFF <b>' + cySigned(c.ratePath.diff, 2) + '%p</b> (2년물 ' + pct(c.ratePath.dgs2, 2) +
+        ' − 기준금리 ' + pct(c.ratePath.dff, 2) + ' · ' + esc(c.ratePath.m) + ' 월평균) <span class="cy-mini">참고(판정 미반영)</span>'
+      : '<br />금리 기대경로 — DGS2 결측';
+    var divBlock = cyDivergenceBlock(softHardBlock());
     return (
       '<div class="card cy-card">' +
       '<h2><span class="cy-dot us"></span>미국 3축 <span class="cy-badge">판정 기준</span></h2>' +
@@ -1164,9 +1382,11 @@
           ' · 기준금리(DFF) <b>' + pct(p.dff, 2) + '</b> (판정 기준월 ' + esc(c.asOf) + ', 3개월 ' + cySigned(p.dff3) + '%p)' +
           cyLatestLag(L.dff, c) +
           ' · NFCI <b>' + cySigned(c.nfci) + '</b> · 10Y−3M <b>' + cySigned(p.t10y3m) + '%p</b>' +
+          ratePathLine +
           '<br />기준월 — ' + esc(cyRefLine(c)),
       }) +
       '<div class="cy-gates">' + gate + '</div>' +
+      divBlock +
       '</div>'
     );
   }
@@ -1332,12 +1552,13 @@
     var usCard = cyUsCard(us);
     var krCard = cyKrCard(kr);
     var basis = cyBasis(MCC.meta, us);
+    var confirmCard = cyConfirmCard(us.confirm);
     var wide = !!(window.matchMedia && window.matchMedia('(min-width: 768px)').matches);
-    if (!wide) return usCard + krCard + basis;
+    if (!wide) return usCard + confirmCard + krCard + basis;
     return (
       '<div class="cy-cols">' +
       '<div class="cy-col">' + usCard + basis + '</div>' +
-      '<div class="cy-col">' + krCard + '</div>' +
+      '<div class="cy-col">' + krCard + confirmCard + '</div>' +
       '</div>'
     );
   }
@@ -1358,6 +1579,7 @@
     var tagTone = c.status === 'confirmed' ? 'ok' : 'warn';
     var wUs = cySeasonWeights(c);
     var dUs = cyDisplay(c, wUs);
+    var sh = softHardBlock();
     var statusLine = c.statusLabel;
     el.innerHTML =
       '<h2 class="cy-title">한·미 경기 사이클 <span>(15라운드 3축 모델)</span></h2>' +
@@ -1369,10 +1591,14 @@
       '<div class="card cy-hero">' +
       '<p class="cy-eyebrow">미국 기준 · ' + esc(c.asOf) + ' · 지금 위치가 어느 계절에 가까운가</p>' +
       cySeasonGrid(wUs) +
+      cyPctNote() +
       '<div class="cy-hero-left">' +
       cyVerdict(c, dUs) +
       '<p class="cy-statusline"><span class="tag ' + tagTone + '">' + esc(statusLine) + '</span>' +
-        (c.boundary && !(dUs && dUs.badge) ? ' <span class="cy-boundary">' + esc(c.boundary) + '</span>' : '') + '</p>' +
+        (c.boundary && !(dUs && dUs.badge) ? ' <span class="cy-boundary">' + esc(c.boundary) + '</span>' : '') +
+        (sh && sh.state === 'active' ? ' <span class="cy-badge warn">심리-실물 괴리' + (sh.slow ? ' · 감속' : '') + '</span>' : '') +
+        (sh && sh.state === 'forming' ? ' <span class="cy-badge info">심리-실물 괴리 형성 1개월째</span>' : '') +
+        '</p>' +
       '<p class="cy-cause">' + esc((dUs && dUs.why) || c.why) + '</p>' +
       '<div class="cy-chips">' +
       '<span class="pill">경기 G ' + cySigned(c.g) + '</span>' +
@@ -1409,10 +1635,12 @@
    * 모바일(<768px)은 기존 순서 그대로 1열이다. */
   function sectionsHtml() {
     var wide = !!(window.matchMedia && window.matchMedia('(min-width: 768px)').matches);
+    var banner = cycleCombineBanner();
     if (!wide) {
-      return sectionAxes() + sectionOrders() + sectionContribution() + sectionChecks() + sectionStopList() + sectionData() + sectionGlossary();
+      return banner + sectionAxes() + sectionOrders() + sectionContribution() + sectionChecks() + sectionStopList() + sectionData() + sectionGlossary();
     }
     return (
+      banner +
       '<div class="sec-cols">' +
       '<div class="sec-col">' + sectionAxes() + sectionContribution() + '</div>' +
       '<div class="sec-col">' + sectionOrders() + sectionChecks() + '</div>' +

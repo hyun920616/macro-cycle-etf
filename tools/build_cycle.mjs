@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { buildUsRows, buildKrRows, summarize, phasePoint, DEFENSIVE_GUIDE, CYCLE_PARAMS, rollingZ } from '../engine/cycle.js';
+import { buildUsRows, buildKrRows, summarize, phasePoint, DEFENSIVE_GUIDE, CYCLE_PARAMS, rollingZ, realSideCheck } from '../engine/cycle.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CACHE = path.join(ROOT, 'tools', '.cache', 'cycle');
@@ -225,7 +225,7 @@ function inflationAt(map, mk) {
 
 async function main() {
   console.log('1) 미국 3축 원자료 (FRED)');
-  const [cfnai, claims, coreCpiUs, dfii5, dff, nfci, t10y3m] = [
+  const [cfnai, claims, coreCpiUs, dfii5, dff, nfci, t10y3m, corePceUs, t5yifr, dgs2, indpro, rrsfs] = [
     await fred('CFNAIMA3'),
     await fred('IC4WSA'),
     await fred('CPILFESL'),
@@ -233,6 +233,12 @@ async function main() {
     await fred('DFF'),
     await fred('NFCI'),
     await fred('T10Y3M'),
+    /* 22라운드 — 물가 다각화(근원 PCE·5Y5Y 기대인플레) · 금리 기대경로(2년물) · 실물 폭(산업생산·실소매) */
+    await fred('PCEPILFE'),
+    await fred('T5YIFR'),
+    await fred('DGS2'),
+    await fred('INDPRO'),
+    await fred('RRSFS'),
   ];
 
   const usCore = monthlyLast(coreCpiUs);
@@ -242,6 +248,11 @@ async function main() {
   const usNfci = monthlyAvg(nfci);
   const usT10y3m = monthlyAvg(t10y3m);
   const usClaims = monthlyAvg(claims);
+  const usCorePce = monthlyLast(corePceUs);
+  const usT5yifr = monthlyAvg(t5yifr);
+  const usDgs2 = monthlyAvg(dgs2);
+  const usIndpro = monthlyLast(indpro);
+  const usRrsfs = monthlyLast(rrsfs);
 
   const lastUsMonth = [usCore, usCfnai, usDfii5, usNfci].map((m) => [...m.keys()].sort().pop()).sort()[0];
   const usMonths = monthsRange('1980-01', lastUsMonth);
@@ -254,6 +265,9 @@ async function main() {
     dff: usDff,
     nfci: usNfci,
     t10y3m: usT10y3m,
+    corePce: usCorePce,
+    t5yifr: usT5yifr,
+    dgs2: usDgs2,
   });
   const usSummary = summarize(usRows, { label: '미국' });
   if (!usSummary) throw new Error('미국 요약을 만들 수 없다(신호 없음)');
@@ -401,7 +415,8 @@ async function main() {
   const data = {
     meta: {
       builtAt: new Date().toISOString(),
-      model: '15라운드 합의 — [경기흐름] × [물가] × [금리] 3축 (경기·물가로 국면, 금리·신용은 게이트) · 16라운드 수정 반영(D3·D5·D6·D8·D10)',
+      model:
+        '15라운드 합의 — [경기흐름] × [물가] × [금리] 3축 (경기·물가로 국면, 금리·신용은 게이트) · 16~22라운드 수정 반영(물가 = 근원 CPI+PCE 동일 비중 · 기대인플레·금리 기대경로·실물 확인·소프트-하드 괴리 경보)',
       params: CYCLE_PARAMS,
       independent: '기존 오늘의 판단(10지표 4축)·간이 전략 시뮬레이션과 계산을 섞지 않는 독립 카테고리입니다.',
       vintage:
@@ -411,6 +426,11 @@ async function main() {
           { name: 'FRED CFNAIMA3', desc: '시카고연은 전미활동지수 3개월 평균' },
           { name: 'FRED IC4WSA', desc: '신규 실업수당 청구 4주 평균(주간→월평균)' },
           { name: 'FRED CPILFESL', desc: '근원 소비자물가지수(식품·에너지 제외)' },
+          { name: 'FRED PCEPILFE', desc: '근원 개인소비지출 물가지수(식품·에너지 제외) — 근원 CPI와 동일 비중(22라운드 D)' },
+          { name: 'FRED T5YIFR', desc: '5년 후 5년 기대인플레이션(일별→월평균) — 2.5% 상향 이탈 경보(참고)' },
+          { name: 'FRED DGS2', desc: '미 국채 2년물 금리(일별→월평균) — DGS2−DFF 금리 기대경로(참고)' },
+          { name: 'FRED INDPRO', desc: '산업생산 지수 — 무투표 확인 카드(판정 미반영)' },
+          { name: 'FRED RRSFS', desc: '실질 소매판매 — 무투표 확인 카드(판정 미반영)' },
           { name: 'FRED DFII5', desc: '5년 물가연동국채(TIPS) 실질금리' },
           { name: 'FRED DFF', desc: '연방기금 실효금리' },
           { name: 'FRED NFCI', desc: '시카고연은 전미금융여건지수(주간→월평균)' },
@@ -420,9 +440,10 @@ async function main() {
       },
       krSource,
       lagNote:
-        '월별 지표는 발표 시차가 있습니다(CFNAI 3~4주, 근원 CPI 약 2주, ECOS·KOSIS 2~4주). 화면에는 국면을 정하는 G·I 와 게이트용 R·NFCI·T10Y3M 의 기준월을 각각 따로 표시합니다.',
+        '월별 지표는 발표 시차가 있습니다(CFNAI 3~4주, 근원 CPI 약 2주, 근원 PCE 약 4주, ECOS·KOSIS 2~4주). 화면에는 국면을 정하는 G·I 와 게이트용 R·NFCI·T10Y3M 의 기준월을 각각 따로 표시합니다.',
       limitations: [
         '앱의 10지표 4축 엔진과 별개인 축약 모델입니다. 확률이 아니라 규칙 기반 판정입니다.',
+        '22라운드에서 더한 근원 PCE·기대인플레이션(T5YIFR)·2년물(DGS2)·산업생산·실소매는 검증을 통과하기 전까지 화면에서 참고 등급입니다. 판정 투표권은 근원 PCE(물가 축 절반)에만 있고, 나머지는 경보·확인용입니다.',
         '현재 개정된 FRED 자료로 관측월별 재계산했습니다 — 당시 발표 빈티지(ALFRED)는 재현하지 않았습니다.',
         'Z 점수는 현재값을 뺀 직전 120개월 창(최소 60개월) 기준이라 시계열 초반부는 판정하지 않습니다.',
         '발표 공백이 있는 달은 정확한 시차 값이 없으면 그 달 판정을 보류합니다(이웃 달 값으로 대신 채우지 않습니다).',
@@ -445,6 +466,15 @@ async function main() {
         dff: lastOf(usDff),
         t10y3m: lastOf(usT10y3m),
         coreCpi: inflationAt(usCore, usSummary.asOf),
+        corePce: inflationAt(usCorePce, usSummary.asOf),
+        t5yifr: lastOf(usT5yifr),
+        dgs2: lastOf(usDgs2),
+      },
+      /* 22라운드 ③ — 무투표 확인 카드(산업생산·실질 소매판매). 국면 점수·투표 미반영. */
+      confirm: {
+        indpro: { ...realSideCheck(usIndpro, { asOf: usSummary.asOf }), name: '산업생산', unit: '지수(2017=100)', source: 'FRED INDPRO' },
+        rrsfs: { ...realSideCheck(usRrsfs, { asOf: usSummary.asOf }), name: '실질 소매판매', unit: '백만 달러(연율)', source: 'FRED RRSFS' },
+        scope: '22라운드 합의 E — 국면 점수·투표에는 넣지 않고 실물 폭만 보여 주는 확인용입니다.',
       },
       recent: usRows.slice(-13).map((r) => ({ m: r.m, season: r.season, raw: r.rawSeason, status: r.status })),
     },
@@ -519,6 +549,7 @@ function stripRow(r) {
     status: r.status || null,
     candidate: r.candidate || null,
     streak: r.streak || 0,
+    inflationConflict: Boolean(r.inflationConflict),
     parts: r.parts || {},
   };
 }
