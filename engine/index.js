@@ -95,7 +95,7 @@ export function runModel(input) {
   const scored = axisScores(market, indicators, { profit, creditSpread });
   const regime = regimeFromAxes({ axes: scored.axes, legacyTop: legacy.top });
   const agr = agreement(scored.axes);
-  const stopList = evaluateStopList(stopListAnswers);
+  const stopList = evaluateStopList(stopListAnswers, market);
 
   const held = currentWeights(account, holdings);
   const strategy = blendAllocation(account, legacy.share.current);

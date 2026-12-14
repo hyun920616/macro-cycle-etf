@@ -99,6 +99,7 @@
       accountId: account.id,
       asOf: state.asOf || todayISO(),
       macroUS: macroWithAuto(F.macroUS),
+      /* macroKR 은 자동 수집 대상이 아니라 픽스처(수동 10지표)를 그대로 쓴다. */
       macroKR: F.macroKR,
       momentum: F.momentum,
       fundamental: F.fundamental,
@@ -154,14 +155,21 @@
         collectedAt: a.collectedAt || block.collectedAt || null,
       });
     });
+    /* 19라운드 P0-1 — 이 픽스처에 자동 수집 값이 하나도 안 붙었으면(한국 계좌)
+     * 원래 스냅숏 문구를 그대로 둔다. '자동 7 + 수동 3 — ISM 3종' 같은 미국 문구가
+     * 한국 탭에 덮여 보이던 경로를 없앤다. */
+    if (autoCount === 0) return base;
+    const manualCount = indicators.length - autoCount;
     return Object.assign({}, base, {
       indicators: indicators,
       snapshot: {
-        kind: 'auto7-manual3',
+        kind: 'auto-manual-' + autoCount + '-' + manualCount,
         collectedAt: block.collectedAt || null,
-        label: '자동 ' + autoCount + ' + 수동 ' + (indicators.length - autoCount) + ' — ISM 3종만 직접 입력',
+        label: '자동 ' + autoCount + ' + 수동 ' + manualCount + ' — ISM ' + manualCount + '종만 직접 입력',
         note:
-          'GDP·실업률·비농업고용·근원 CPI·Fed 중간값·10Y-2Y·HY OAS 는 FRED 자료로 매일 자동 갱신되고, ISM 3종은 공식 API 가 없어 직접 입력합니다(표의 경과일 참고).',
+          'GDP·실업률·비농업고용·근원 CPI·Fed 중간값·10Y-2Y·HY OAS 는 FRED 자료로 매일 자동 갱신되고, ISM ' +
+          manualCount +
+          '종은 공식 API 가 없어 직접 입력합니다(표의 경과일 참고).',
       },
     });
   }
@@ -231,6 +239,14 @@
     var m = /^(겨울|봄|여름|가을)/.exec(label || '');
     return m ? m[1] : label;
   }
+  /* 19라운드 P0-1 — 지표 안내는 계좌 시장에 맞춰 쓴다(한국 계좌에 FRED·ISM 문구 금지). */
+  function dataTip() {
+    var market = (model && model.macro && model.macro.market) || 'us';
+    return market === 'kr'
+      ? '지표 10개의 관측일을 오늘과 비교해 경과일만 봅니다(새 발표가 나왔는지는 보지 않아요). 한국 10지표는 자동 수집 대상이 아니어서, 통계청·한국은행·산업통상자원부 발표를 보고 ‘지표 값 직접 수정’에서 직접 넣습니다.'
+      : TIPS.data;
+  }
+
   function tip(text) {
     return ' <span class="tip" title="' + esc(text) + '" aria-label="' + esc(text) + '">?</span>';
   }
@@ -276,7 +292,7 @@
 
   var TIPS = {
     verdict: '결론을 먼저 보여줍니다. 보유수량을 입력하면 목표와의 차이를 계산해 오늘 할 일을 제안합니다.',
-    data: '지표 10개의 관측일을 오늘과 비교해 경과일만 봅니다(새 발표가 나왔는지는 보지 않아요). 18라운드부터 7개(GDP·실업률·고용·근원 CPI·Fed 중간값·10Y-2Y·HY OAS)는 FRED 자료로 매일 자동 갱신되고, ISM 3종만 직접 입력합니다.',
+    data: '지표 10개의 관측일을 오늘과 비교해 경과일만 봅니다(새 발표가 나왔는지는 보지 않아요). 미국 7개(GDP·실업률·고용·근원 CPI·Fed 중간값·10Y-2Y·HY OAS)는 FRED 자료로 매일 자동 갱신되고, ISM 3종만 직접 입력합니다.',
     risk: '한 상품에 너무 몰리지 않았는지, 중심축(CORE)이 너무 얇지 않은지 보는 마지막 안전장치입니다.',
     conf: '4개 축이 같은 방향을 가리키는지와 1·2위 국면 점수 차이로 봅니다. 확률이 아닙니다.',
     fit: '겨울·봄·여름·가을 중 지금 지표와 가장 잘 맞는 국면의 상대 점수입니다. 확률이 아닙니다.',
@@ -330,17 +346,21 @@
     var m = model;
     var quality = m.dataQuality.quality;
     var v = verdict();
+    /* 19라운드 P0-1 — '자동 7 + 수동 3' 하드코딩 제거. 지금 계좌의 지표에서 센다(한국 ISA는 자동 0 + 수동 10). */
+    var autoCount = m.macro.indicators.filter(function (i) { return i.auto; }).length;
+    var manualCount = m.macro.indicators.length - autoCount;
+    var countsText = m.macro.indicators.length ? ' · 자동 ' + autoCount + ' + 수동 ' + manualCount : ' · 수동 스냅숏';
     var qualityText =
       quality === 'LOW'
         ? '지표 날짜가 비어 판단을 멈췄어요'
         : quality === 'MEDIUM'
           ? '판정 기준월 ' + verdictMonth() + ' · 일부 지표 오래됨'
-          : '판정 기준월 ' + verdictMonth() + (autoIndicators() ? ' · 자동 7 + 수동 3' : ' · 수동 스냅숏');
+          : '판정 기준월 ' + verdictMonth() + countsText;
     var riskText = m.risk.pass ? '위험 점검 통과' : '위험 한도 ' + m.risk.failures.length + '개 초과';
     var confText =
       m.regime.agreement.ok && m.regime.gapPoints >= 15 ? '신뢰도 높음' : m.regime.agreement.count >= 2 ? '신뢰도 보통' : '신뢰도 낮음';
     var summary =
-      '<span class="' + (quality === 'HIGH' ? '' : 'warnish') + '">' + qualityText + tip(TIPS.data) + '</span>' +
+      '<span class="' + (quality === 'HIGH' ? '' : 'warnish') + '">' + qualityText + tip(dataTip()) + '</span>' +
       '<span class="' + (m.risk.pass ? '' : 'warnish') + '">' + riskText + tip(TIPS.risk) + '</span>' +
       '<span>' + confText + tip(TIPS.conf) + '</span>';
     var basis =
@@ -362,7 +382,15 @@
       '</div>' +
       '<p class="basis">이유: ' + esc(basis) + tip(TIPS.basis) + '</p>' +
       (next
-        ? '<p class="next-check">' + esc(next) + ' 발표분은 아직 반영 전입니다 — 자동 7개는 다음 수집에서 자동으로 들어오고, ISM 3종만 ‘지표 값 직접 수정’에서 넣습니다</p>'
+        ? '<p class="next-check">' +
+          esc(next) +
+          (m.macro.market === 'kr'
+            ? ' 발표분은 아직 반영 전입니다 — 한국 지표는 자동 수집 대상이 아니라 발표 후 ‘지표 값 직접 수정’에서 직접 넣습니다</p>'
+            : ' 발표분은 아직 반영 전입니다 — 자동 ' +
+              autoCount +
+              '개는 다음 수집에서 자동으로 들어오고, ISM ' +
+              manualCount +
+              '종만 ‘지표 값 직접 수정’에서 넣습니다</p>')
         : '') +
       '<button class="row-link" data-act="holdings">' + (hasHoldings(accountDef()) ? '보유수량·현금 수정 →' : '보유수량·현금 입력하기 (선택) →') + '</button>';
     document.getElementById('hero').innerHTML = html;
@@ -573,7 +601,11 @@
       (plan.buys.length ? '<ul class="list contrib-list">' + buys + '</ul>' : '<p class="note">넣을 금액이 없거나 목표를 이미 채웠습니다.</p>') +
       '<p class="note">넣은 돈 ' + esc(money(plan.invested)) + ' · 남는 현금 ' + esc(money(plan.remainingCash)) +
       ' · 목표에서 벗어난 정도 ' + plan.preDeviation.toFixed(1) + '%p → ' + plan.postDeviation.toFixed(1) + '%p' + tip(TIPS.contrib) + '</p>' +
-      '<p class="note">예시 기준가 — ' + srcNote + '. 수량은 소수점 매수 가정이라 실제 주문 수량과 다를 수 있습니다.</p>'
+      '<p class="note">예시 기준가 — ' + srcNote + '. ' +
+      (lot
+        ? '수량은 1주 단위 정수 매수 기준이라 잔여 현금이 남을 수 있고, 실제 주문 수량과 다를 수 있습니다.'
+        : '수량은 소수점 매수 가정이라 실제 주문 수량과 다를 수 있습니다.') +
+      '</p>'
     );
   }
 
@@ -683,13 +715,15 @@
       })
       .join('');
     return (
-      '<section class="card sec-data"><h2>지표 · 데이터' + tip(TIPS.data) + '</h2>' +
+      '<section class="card sec-data"><h2>지표 · 데이터' + tip(dataTip()) + '</h2>' +
       '<p class="hint">' + esc(m.macro.market === 'kr' ? '한국 10지표' : '미국 10지표') + ' · <b>자동 ' + autoCount + ' / 수동 ' + manualCount + '</b> · 신선 ' + c.FRESH + ' / 주의 ' + c.WATCH + ' / 오래됨 ' + c.STALE + ' / 날짜없음 ' + c['DATE INPUT'] + ' — 신선도는 관측일이 오늘로부터 며칠 지났는지만 봅니다.</p>' +
       '<p class="note">' + esc(snap.label || '수동 스냅숏') +
       ' — 자동 수집 기준일 ' + esc(snap.collectedAt || '—') + ' · 판정 기준월 ' + esc(vm) +
       ' (지표마다 관측 시점이 다르면 아래 줄에 그대로 적었습니다). ' + esc(snap.note || '') + '</p>' +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>지표 · as_of/수집/발표</th><th>현재값</th><th>상태</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<p class="hint">자동 7 — FRED 무료·무키(GDPC1 · UNRATE · PAYEMS · CPILFESL · DFEDTARU/L · T10Y2Y · BAMLH0A0HYM2). ISM 3종은 ISM 보도자료에만 있어 직접 입력합니다.</p>' +
+      (m.macro.market === 'us'
+        ? '<p class="hint">자동 ' + autoCount + ' — FRED 무료·무키(GDPC1 · UNRATE · PAYEMS · CPILFESL · DFEDTARU/L · T10Y2Y · BAMLH0A0HYM2). ISM ' + manualCount + '종은 ISM 보도자료에만 있어 직접 입력합니다.</p>'
+        : '<p class="hint">자동 0 — 한국 10지표는 자동 수집 대상이 아니라 모두 직접 입력합니다(수동 ' + manualCount + '). 통계청(산업활동동향·고용·소비자물가) · 한국은행(기준금리·GDP·CBSI) · 산업통상자원부(수출) 발표를 보고 ‘지표 값 직접 수정’에 넣습니다.</p>') +
       '<button class="row-link" data-act="macro">지표 값 직접 수정 →</button>' +
       '</section>'
     );
@@ -2012,12 +2046,16 @@
   function openMacro() {
     var market = model.macro.market;
     var saved = (state.macro[market] = state.macro[market] || {});
+    var autoCount = model.macro.indicators.filter(function (i) { return i.auto; }).length;
+    var manualCount = model.macro.indicators.length - autoCount;
     var rows = model.macro.indicators
       .map(function (ind) {
         var o = saved[ind.id] || {};
         var badge = ind.auto ? ' <span class="tag ok">자동</span>' : ' <span class="tag warn">수동</span>';
+        /* 19라운드 P1-1 — 단위가 없으면 빈 괄호 () 를 그리지 않는다. */
+        var unit = ind.unit ? ' <span style="color:#8b8f86">(' + esc(String(ind.unit)) + ')</span>' : '';
         return (
-          '<div class="field"><label>' + esc(ind.label) + badge + ' <span style="color:#8b8f86">(' + esc(String(ind.unit || '')) + ')</span></label>' +
+          '<div class="field"><label>' + esc(ind.label) + badge + unit + '</label>' +
           '<div class="row2">' +
           '<input type="number" step="0.01" data-m="' + esc(ind.id) + '" data-f="current" value="' + (o.current != null ? o.current : ind.current) + '" placeholder="현재" />' +
           '<input type="number" step="0.01" data-m="' + esc(ind.id) + '" data-f="prior" value="' + (o.prior != null ? o.prior : ind.prior) + '" placeholder="직전" />' +
@@ -2030,7 +2068,9 @@
     openModal(
       '<h3 id="modal-title">지표 값 수정</h3>' +
       '<p class="sub">값을 바꾸면 저장 즉시 국면·게이트·주문이 다시 계산됩니다. 관측일을 비우면 데이터 품질이 LOW로 잠깁니다.</p>' +
-      '<p class="sub">자동 7개는 FRED 에서 매일 다시 받아옵니다 — 여기서 고친 값은 이 기기에만 남고 다음 자동 수집 값과 다를 수 있습니다. ISM 3종(수동)은 이 화면에서 직접 넣는 것이 정상 경로입니다.</p>' +
+      (market === 'us'
+        ? '<p class="sub">자동 ' + autoCount + '개는 FRED 에서 매일 다시 받아옵니다 — 여기서 고친 값은 이 기기에만 남고 다음 자동 수집 값과 다를 수 있습니다. ISM ' + manualCount + '종(수동)은 이 화면에서 직접 넣는 것이 정상 경로입니다.</p>'
+        : '<p class="sub">한국 ' + model.macro.indicators.length + '지표는 자동 수집 대상이 아니며, 모두 이 화면에서 직접 넣는 것이 정상 경로입니다. 통계청·한국은행·산업통상자원부 발표의 현재·직전 값과 관측일을 적어 주세요.</p>') +
       rows +
       '<div class="actions"><button class="btn ghost" data-x="close">취소</button><button class="btn primary" data-x="macro-save">저장하고 다시 계산</button></div>'
     );
@@ -2116,7 +2156,8 @@
   }
 
   function openStopList() {
-    var items = MCE.model.STOP_LIST.map(function (q) {
+    /* 19라운드 P0-2 — 3번 문항은 계좌 시장에 맞춘 문구를 쓴다(한국 ISA 에 VOO/QQQ 금지). */
+    var items = MCE.model.stopListFor(model.macro.market).map(function (q) {
       var cur = (state.stopList && state.stopList[q.id]) || {};
       var val = cur.value || (cur.checked === true ? 'yes' : cur.checked === false ? 'no' : 'unchecked');
       var opts = [
@@ -2336,7 +2377,7 @@
     }
     if (act === 'stoplist-save') {
       var answers = {};
-      MCE.model.STOP_LIST.forEach(function (q) {
+      model.stopList.items.forEach(function (q) {
         var el = sheet.querySelector('input[name="sl-' + q.id + '"]:checked');
         var v = el ? el.value : 'unchecked';
         answers[q.id] = { value: v, checked: v === 'yes' };

@@ -452,7 +452,22 @@ export const CASH_PARK_NOTE = {
   '423160': 'KODEX KOFR금리액티브(합성) — 합성 구조·거래비용을 확인하세요.',
 };
 
-/** 매매 전 Stop List 5문항(자산운용관리 매뉴얼 p.25 원문). */
+/** 매매 전 Stop List 5문항(자산운용관리 매뉴얼 p.25 원문).
+ *  19라운드 P0-2 — 3번 문항은 계좌 시장별로 문구가 다르다.
+ *  기본값(us)은 원문 그대로 두고, 한국 계좌는 국내 대표지수 ETF 중복 점검 문구를 쓴다.
+ *  STOP_LIST 는 기본(미국) 목록이라 기존 코드·테스트와 호환되고,
+ *  실제 화면·판정에는 stopListFor(market) 을 쓴다. */
+export const STOP_LIST_Q3_BY_MARKET = {
+  us: {
+    text: '이미 VOO/QQQ에 큰 비중이 있는데 같은 종목이 많은 섹터 ETF를 더 사려는가?',
+    action: '중복노출을 먼저 확인하고, 중복분만큼 확대 규모를 줄인다.',
+  },
+  kr: {
+    text: '이미 KODEX 200 같은 국내 대표지수 ETF에 큰 비중이 있는데, 같은 대형주가 많이 담긴 섹터 ETF(KODEX 반도체 등)를 더 사려는가?',
+    action: 'KODEX 200·반도체 등 국내 대표지수 ETF와 겹치는 종목이 있는지 먼저 확인하고, 중복분만큼 확대 규모를 줄인다.',
+  },
+};
+
 export const STOP_LIST = [
   {
     id: 'q1',
@@ -466,8 +481,8 @@ export const STOP_LIST = [
   },
   {
     id: 'q3',
-    text: '이미 VOO/QQQ에 큰 비중이 있는데 같은 종목이 많은 섹터 ETF를 더 사려는가?',
-    action: '중복노출을 먼저 확인하고, 중복분만큼 확대 규모를 줄인다.',
+    text: STOP_LIST_Q3_BY_MARKET.us.text,
+    action: STOP_LIST_Q3_BY_MARKET.us.action,
   },
   {
     id: 'q4',
@@ -480,6 +495,12 @@ export const STOP_LIST = [
     action: '전체 비중·CORE·중복·현금을 함께 보고 판단한다.',
   },
 ];
+
+/** 계좌 시장(us|kr)에 맞는 5문항 목록. 모르는 값은 미국으로 본다. */
+export function stopListFor(market) {
+  const key = market === 'kr' ? 'kr' : 'us';
+  return STOP_LIST.map((q) => (q.id === 'q3' ? { ...q, ...STOP_LIST_Q3_BY_MARKET[key] } : { ...q }));
+}
 
 /** 5라운드 합의: 매도 대피 플레이북 기본 한도. */
 export const EVACUATION_RULES = {

@@ -124,6 +124,6 @@ git revert <되돌릴 커밋>   # 데이터만 되돌릴 때: git revert <chore(
 | `filters` (C6·C8 월말 신호) · `accounts[].fx` | `tools/build_backtest.mjs` (엔진 `engine/filters.js`) | `data/backtest.json` → `app/backtest-data.js` | 시뮬레이션 ‘18라운드 합의 규칙’ |
 | `kr.reference` (D11 참고) | `tools/build_cycle.mjs` (ECOS 817Y002) | `data/cycle.json` → `app/cycle-data.js` | 한·미 경기 사이클 ‘참고 지표’ |
 
-- 서비스워커 캐시는 `app/sw.js` 의 `macro-cycle-v15` 이다. 화면 파일을 고치면 이 번호를 올린다.
+- 서비스워커 캐시는 `app/sw.js` 의 `macro-cycle-v16` 이다(19라운드 P0/P1 핫픽스). 화면 파일을 고치면 이 번호를 올린다.
 - 지표 수집이 실패하면 `build_backtest.mjs` 는 **이전 `indicatorsAuto`/`filters` 블록을 그대로 유지**하고 가격만 갱신한다(가격 검증 실패는 기존대로 종료코드 1).
 - `tools/.cache/cycle/ecos_817Y002_010200000_daily_<연도>.json` 이 있으면 ECOS 키 없이도 D11 을 재생성할 수 있다(로컬 재현용).

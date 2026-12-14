@@ -253,11 +253,13 @@ test('18-⑤ dataQuality: 지표별 auto·collectedAt 을 행에 남긴다', () 
 test('18-⑤ 화면: as_of·자동/수동·ISM 경과일 배지·직접 수정 안내', () => {
   assert.ok(app.includes("'as_of '"), 'as_of 표기');
   assert.ok(app.includes('최종 업데이트 D+'), '수동 경과일 배지');
-  assert.ok(app.includes('자동 7 + 수동 3'));
+  /* 19라운드 P0-1 — '자동 7 + 수동 3' 하드코딩을 없애고 지표에서 센 값(autoCount/manualCount)을 쓴다.
+   * 여기서는 '화면에 자동/수동 개수를 조합해 적는 경로'가 남아 있는지만 본다(값은 round19.test.js). */
+  assert.ok(app.includes("' · 자동 ' + autoCount + ' + 수동 ' + manualCount"), '자동/수동 개수 표기');
   assert.ok(app.includes('FRED'), '자동 출처 표기');
   assert.ok(app.includes('function macroWithAuto'), '자동 값을 픽스처 위에 덮는다');
   assert.ok(!app.includes('자동 갱신 대상이 아니라'), '자동 7개를 붙인 뒤로는 ‘자동 갱신 대상 아님’ 문구가 남지 않는다');
-  assert.ok(app.includes('자동 7개는 다음 수집에서 자동으로 들어오고'), '다음 발표 안내 문구');
+  assert.ok(app.includes('다음 수집에서 자동으로 들어오고'), '다음 발표 안내 문구');
 });
 
 /* ---------------- ⑥ D11 ---------------- */
@@ -318,10 +320,10 @@ test('18-실측: C6 월말 신호가 계좌 기간만큼 있다', () => {
 
 /* ---------------- 배포·캐시 ---------------- */
 
-test('18-배포: 캐시 버전 v15 · 데이터 번들은 네트워크 우선 · 번들에 filters 가 실린다', () => {
+test('18-배포: 캐시 버전 최신(19R v16) · 데이터 번들은 네트워크 우선 · 번들에 filters 가 실린다', () => {
   const sw = read('app/sw.js');
-  assert.ok(sw.includes('macro-cycle-v15'));
-  assert.ok(!sw.includes('macro-cycle-v14'), '이전 배포의 캐시가 남지 않게 v15 로 올렸다');
+  assert.ok(sw.includes('macro-cycle-v16'));
+  assert.ok(!sw.includes('macro-cycle-v15'), '이전 배포의 캐시가 남지 않게 v16 으로 올렸다');
   /* 자동 수집 데이터가 설치된 앱에도 닿도록 데이터 번들은 네트워크 우선 */
   assert.ok(sw.includes('DATA_ASSETS') && sw.includes('./backtest-data.js'));
   assert.ok(/if \(isDataRequest\(event\.request\.url\)\)/.test(sw), '데이터 요청 분기');

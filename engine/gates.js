@@ -7,7 +7,7 @@
  *  - 결측을 다른 ETF로 재분배하지 않는다(차단분은 현금성 대기로)
  *  - 경계 등호를 문서화하고 >= 로 확정
  */
-import { FRESHNESS, GATE_RULES, STOP_LIST, CASH_PARK_NOTE } from './model.js';
+import { FRESHNESS, GATE_RULES, STOP_LIST, stopListFor, CASH_PARK_NOTE } from './model.js';
 
 const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 
@@ -332,7 +332,9 @@ function sum(rows, field) {
  * 5) Stop List — 매수 Hard Lock / 매도 대피 플레이북
  * ------------------------------------------------------------------ */
 
-export function evaluateStopList(answers = {}) {
+/** @param {object} answers 5문항 답
+ *  @param {'us'|'kr'} market  계좌 시장 — 3번 문항 문구가 시장별로 다르다(19라운드 P0-2). */
+export function evaluateStopList(answers = {}, market = 'us') {
   const answerOf = (id) => {
     const a = answers[id];
     if (!a) return 'unchecked';
@@ -341,7 +343,7 @@ export function evaluateStopList(answers = {}) {
     if (a.checked === false) return 'no';
     return 'unchecked';
   };
-  const items = STOP_LIST.map((q) => {
+  const items = stopListFor(market).map((q) => {
     const answer = answerOf(q.id);
     return {
       ...q,

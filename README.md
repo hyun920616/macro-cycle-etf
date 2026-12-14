@@ -10,6 +10,7 @@ AI 단톡방 5·6라운드에서 합의한 개선 스펙(4축 연속점수 · �
 운영 안전장치·기준일 안내, 동일 종가 가정 문구, 입력 허용 범위)를 코드와 워크플로에 넣고 배포했다.
 15·16라운드의 **한·미 경기 사이클** 탭, 17.5라운드 C1~C5, 그리고 **18라운드 4자 만장일치 ①~⑥**
 (C6 기본 ON 규칙 · C7 실험 토글 · C8 표시용 트리거 · C9 이중 게이트 4단 표기 · 10지표 자동 7 · D11 참고)을 반영했다.
+19라운드에서는 4자 만장일치 **핫픽스 A**(계좌별 표기 정확성 3건 + 회귀 테스트)를 반영했다 — **판정·실전 비중은 그대로**다.
 **주문을 대신 내지 않는다** — 판단과 계산만 한다.
 
 > **배포 완료(2026-12-14): https://hyun920616.github.io/macro-cycle-etf/**
@@ -32,7 +33,7 @@ projects/macro-cycle-pwa/
 │   ├─ filters.js     18라운드 C6 상한·C7 낙폭 상태기계·C8 가을 트리거(시뮬레이션 전용)
 │   └─ index.js       runModel() — 한 계좌 한 달치 판정 전체
 ├─ data/backtest.json 실제 과거 데이터로 만든 원자료(1.5MB, 일별 수정종가 + 자동 지표 7 + C6·C8 신호 + 환율)
-├─ tests/             node --test 210개 (엑셀 패리티 · 가드 · 번들 패리티 · 백테스트 · MDD 산식 · UI 문구 · 18라운드 C6~C9·자동 지표)
+├─ tests/             node --test 221개 (엑셀 패리티 · 가드 · 번들 패리티 · 백테스트 · MDD 산식 · UI 문구 · 18라운드 C6~C9·자동 지표 · 19라운드 핫픽스 회귀)
 ├─ fixtures/          엑셀에서 추출한 데이터·골든값 (workbook-formulas.json = 수식 원문 1.2MB)
 ├─ app/               정적 PWA (index.html · app.js · styles.css · manifest · sw.js · .nojekyll)
 │   ├─ engine.bundle.js   engine/*.js 를 classic script 로 번들(자동 생성)
@@ -57,10 +58,11 @@ python3 -m http.server 8765        # → http://localhost:8765/app/
 ## 테스트·빌드
 
 ```bash
-node --test tests/*.test.js        # 210 tests / 0 fail (188 + 18라운드 22)
+node --test tests/*.test.js        # 221 tests / 0 fail (188 + 18라운드 22 + 19라운드 11)
 node tools/build-bundle.mjs        # engine + fixtures + data → app/*.js (엔진 고친 뒤 필수)
 node tools/build_backtest.mjs      # 실제 데이터 수집 → data/backtest.json (--refresh 로 새로 받기)
 ECOS_API_KEY=... KOSIS_API_KEY=... node tools/build_cycle.mjs   # 한·미 3축 → data/cycle.json (--refresh)
+python3 tools/check_round19.py     # 한국 ISA 탭에서 미국 문구·VOO/QQQ·빈 괄호·소수점 문구가 안 나오는지(390/1280) + r19-* 캡처
 python3 tools/check_cycle.py       # 새 카테고리 390/가로844×390/768/1280 가로스크롤 0 · JS오류 0 · 2열 독립 스택 검증 + cycle-* 캡처
 python3 tools/check_step3.py       # 390/가로844×390/768/1280 백테스트 7개안 문구·가로스크롤·JS오류 검증 + step3-* 캡처
 python3 tools/capture_live.py      # 배포 주소의 실제 화면 캡처(manual PDF용 live-*.png) + JS오류·가로스크롤 검사
@@ -124,6 +126,25 @@ python3 tools/responsive_check.py  # 390/768/1280 가로스크롤·2단 배치 �
 
 한국 지표는 한국은행 ECOS·통계청 KOSIS 에서 실시간으로 받습니다(인증키는 GitHub Secrets `ECOS_API_KEY`·`KOSIS_API_KEY`).
 키가 없으면 이전 값을 유지하고, 미국 축은 키 없이도 갱신됩니다.
+
+## 19라운드 핫픽스 A — 계좌별 표기 정확성 (2026-12-14)
+
+19라운드 4자(ChatGPT·제미나이·마누스·피클 1) **만장일치 합의안 A**. 외부 진단에서 확인된 P0 2건·P1 2건을 고쳤고,
+**판정 로직·실전 비중은 손대지 않았습니다**(합의안 H — 사용자 승인 전 불변).
+근거 문서: `handoffs/🔥-19라운드-외부-ai-진단-엔진-코드-단톡방-만장일치-끝장-토론/r19-consensus.md`.
+
+| 항목 | 문제 | 수정 |
+|---|---|---|
+| P0-1 자동/수동 개수 | hero 요약줄·지표 각주·수정 모달·지표 툴팁·다음 발표 안내가 계좌와 무관하게 `자동 7 + 수동 3 · FRED · ISM 3종` 하드코딩 → 한국 ISA(자동 0·수동 10)에서 같은 카드 안에 자체 모순 | 지표에서 `auto` 를 세어 `자동 N + 수동 M` 출력. FRED·ISM 안내는 `market === 'us'` 일 때만, 한국은 ‘한국 10지표는 자동 수집 대상 아님 · 직접 입력’ 안내 |
+| P0-2 5문항 3번 | `이미 VOO/QQQ에 큰 비중이…` 가 한국 ISA에도 노출 | `stopListFor(market)` — 한국은 `KODEX 200·반도체 등 국내 대표지수 ETF 중복` 문구. 문항 수·잠금 판정은 그대로 |
+| P1-1 빈 괄호 `()` | `macroKR` 10지표 모두 `unit: null` 인데 모달이 무조건 `( )` 를 그림 | 10지표에 단위 채움(지수·%·천명) + `ind.unit ? '(단위)' : ''` 가드 |
+| P1-2 정수 주 안내 | KRW 계좌는 1주 단위 정수 매수로 계산하는데 안내는 ‘소수점 매수 가정’ | `lotSize` 기준 분기 — KRW는 ‘1주 단위 정수 매수 기준, 잔여 현금 발생’, USD는 ‘소수점 매수 가정’ |
+
+**회귀 테스트(합의안 A 완료 조건)** — `tests/round19.test.js` + `tests/fixtures/round19-baseline.json`(수정 **전** 코드로 만든 기준값).
+3계좌 × 3시나리오(기본 · 5문항 모두 ‘아니오’ · 한국 신용스프레드 입력)에서 **국면·축 점수·목표 비중·주문 수량**이,
+적립금 배분은 **소수점·정수주 두 경로**가 수정 전과 완전히 같음을 고정했습니다.
+화면은 `tools/check_round19.py` 가 실제 브라우저(390/1280 · 한국 ISA + 미국 대조군)로 확인합니다(34/34).
+서비스워커 캐시 **v16**.
 
 ## 18라운드 합의안 전체 구현 (2026-12-14)
 

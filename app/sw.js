@@ -6,7 +6,7 @@
    18라운드: 데이터 번들(*-data.js·fixtures.js)은 '네트워크 우선'으로 받는다.
    자동 수집(7지표·C6 신호·환율)이 매일 갱신되는데, 캐시 우선이면 앱을 다시 설치하기 전까지
    예전 데이터가 계속 보이기 때문. 오프라인이면 캐시로 떨어진다. */
-const CACHE = 'macro-cycle-v15';
+const CACHE = 'macro-cycle-v16';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];
