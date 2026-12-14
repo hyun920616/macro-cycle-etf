@@ -256,6 +256,8 @@ test('18-⑤ 화면: as_of·자동/수동·ISM 경과일 배지·직접 수정 �
   assert.ok(app.includes('자동 7 + 수동 3'));
   assert.ok(app.includes('FRED'), '자동 출처 표기');
   assert.ok(app.includes('function macroWithAuto'), '자동 값을 픽스처 위에 덮는다');
+  assert.ok(!app.includes('자동 갱신 대상이 아니라'), '자동 7개를 붙인 뒤로는 ‘자동 갱신 대상 아님’ 문구가 남지 않는다');
+  assert.ok(app.includes('자동 7개는 다음 수집에서 자동으로 들어오고'), '다음 발표 안내 문구');
 });
 
 /* ---------------- ⑥ D11 ---------------- */
@@ -315,10 +317,10 @@ test('18-실측: C6 월말 신호가 계좌 기간만큼 있다', () => {
 
 /* ---------------- 배포·캐시 ---------------- */
 
-test('18-배포: 캐시 버전 v13 · 번들에 filters 가 실린다', () => {
+test('18-배포: 캐시 버전 v14 · 번들에 filters 가 실린다', () => {
   const sw = read('app/sw.js');
-  assert.ok(sw.includes('macro-cycle-v13'));
-  assert.ok(!sw.includes('macro-cycle-v12'), '이전 배포의 캐시가 남지 않게 v13 으로 올렸다');
+  assert.ok(sw.includes('macro-cycle-v14'));
+  assert.ok(!sw.includes('macro-cycle-v13'), '이전 배포의 캐시가 남지 않게 v14 로 올렸다');
   const bundle = read('app/engine.bundle.js');
   assert.ok(bundle.includes('makeFilterTransform'), '엔진 번들에 filters');
   assert.ok(bundle.includes('filters,'), 'MCE.filters 노출');

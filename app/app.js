@@ -362,7 +362,7 @@
       '</div>' +
       '<p class="basis">이유: ' + esc(basis) + tip(TIPS.basis) + '</p>' +
       (next
-        ? '<p class="next-check">' + esc(next) + ' 발표분은 미반영 — 자동 갱신 대상이 아니라 ‘지표 값 직접 수정’에서 넣어야 합니다</p>'
+        ? '<p class="next-check">' + esc(next) + ' 발표분은 아직 반영 전입니다 — 자동 7개는 다음 수집에서 자동으로 들어오고, ISM 3종만 ‘지표 값 직접 수정’에서 넣습니다</p>'
         : '') +
       '<button class="row-link" data-act="holdings">' + (hasHoldings(accountDef()) ? '보유수량·현금 수정 →' : '보유수량·현금 입력하기 (선택) →') + '</button>';
     document.getElementById('hero').innerHTML = html;
