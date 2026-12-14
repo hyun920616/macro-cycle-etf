@@ -115,6 +115,8 @@
       evacuation: state.evacuation || null,
       macroOverrides: (state.macro && state.macro[account.market]) || {},
       creditSpread: state.creditSpread == null ? null : Number(state.creditSpread),
+      /* 23라운드 ② — 이익축 보완(FRED CPATAX). 엔진이 미국 계좌에만 쓰고, 단계 판정에는 넣지 않는다. */
+      profitFallback: MCB && MCB.profitFallback ? MCB.profitFallback : null,
     });
     return model;
   }
@@ -403,6 +405,8 @@
       '<p class="wb-x"><b>WATCH — 기존 비중 유지 · 신규 위험자산 확대 보류(정기 적립 유지)</b></p>' +
       '<p class="wb-n">새 주문을 만들지 않고, 정기 적립 매수는 그대로 둡니다. 매매 차단도 아닙니다. ' +
       '실전 비중·주문 수량은 계속 1번(오늘의 판단)이 정합니다 — 2번은 진단·경보만 맡습니다.</p>' +
+      '<p class="wb-n"><b>이익축을 거시 기업이익(CPATAX)으로 보완해도 이 WATCH 는 풀지 않습니다</b>(23라운드 ⑨) — ' +
+      '보완은 표시 전용이고, 해제는 국면·축이 실제로 같은 방향으로 확정될 때만 검토합니다.</p>' +
       '</section>'
     );
   }
@@ -473,6 +477,37 @@
     return { line: plain(m.actionLine), sub: m.decision.reasons[0] || '', tone: m.decision.stage === 'WATCH' ? 'warn' : 'info' };
   }
 
+  /* 23라운드 ⑤ — ISM 3종이 '허용 45일' 경계에 걸친 달을 배지로 알린다(D+46부터는 기존 STALE/WATCH 경로). */
+  function freshnessBoundary() {
+    var rows = (model && model.dataQuality && model.dataQuality.rows) || [];
+    return rows.filter(function (r) { return r.boundary; });
+  }
+
+  function boundaryLine() {
+    var b = freshnessBoundary();
+    if (!b.length) return '';
+    /* 같은 기준월·같은 경과일 지표는 한 문장으로 묶는다(ISM 3종이 같은 달이면 한 줄). */
+    var groups = [];
+    b.forEach(function (r) {
+      var key = [r.obsMonth, r.elapsed, r.allowDays].join('|');
+      var g = groups.filter(function (x) { return x.key === key; })[0];
+      if (!g) {
+        g = { key: key, obsMonth: r.obsMonth, elapsed: r.elapsed, allowDays: r.allowDays, names: [] };
+        groups.push(g);
+      }
+      g.names.push(String(r.label).replace(/^ISM\s+/, ''));
+    });
+    return (
+      '<p class="hero-note"><b>경계 경고</b> — ' +
+      groups.map(function (g) {
+        var nm = g.names.some(function (n) { return n.indexOf('PMI') > -1; }) ? 'ISM ' + g.names.join('·') : g.names.join('·');
+        return esc(nm) + ' 기준월 ' + esc(g.obsMonth || '—') + ' (D+' + esc(String(g.elapsed)) + '일 — 허용 ' + esc(String(g.allowDays)) + '일 경계)';
+      }).join(' · ') +
+      tip('관측일이 오늘로부터 허용일수와 정확히 같은 날입니다. 아직 STALE 은 아니지만, D+46일부터는 기존 STALE/WATCH 경로로 넘어갑니다. 새 발표가 나왔는지 먼저 확인하세요.') +
+      '</p>'
+    );
+  }
+
   function renderHero() {
     var m = model;
     var quality = m.dataQuality.quality;
@@ -509,9 +544,17 @@
     /* 22라운드 ① — 판정의 전제가 비어 있으면 숨기지 않고 히어로에 그대로 적는다. */
     var profitAxis = (m.macro.axisTable || []).filter(function (a) { return a.axis === 'profit'; })[0];
     var agr = m.regime.agreement || {};
+    var agrFb = m.regime.agreementWithFallback || null;
+    var pf = m.profitFallback || null;
     var stateBits = [];
     if (profitAxis && !profitAxis.available) stateBits.push('이익 축 공백');
-    if (agr.ok === false) stateBits.push('3축 동방향 합의 미충족 (' + agr.count + '/' + agr.availableAxes + '축)');
+    /* 23라운드 ③ — 기존 agreement 와 '이익축 보완 시' 를 분리 병기한다(단계 판정은 앞의 값만 쓴다). */
+    if (agr.ok === false) {
+      var agrTxt = '3축 동방향 합의 미충족 (' + agr.count + '/' + agr.availableAxes + '축';
+      if (agrFb && agrFb.count > agr.count) agrTxt += ' — 이익축 보완 시 ' + agrFb.count + '/' + agrFb.availableAxes;
+      stateBits.push(agrTxt + ')');
+    }
+    if (pf && pf.applied) stateBits.push('이익축: 거시 기업이익(CPATAX) 보완 — 표시 전용 · 단계 판정 미반영');
     var stateLine = stateBits.length
       ? '<p class="hero-states">' +
         stateBits.map(function (s) { return '<span class="state-pill warn">' + esc(s) + '</span>'; }).join('') +
@@ -531,6 +574,7 @@
       '</div>' +
       scoreNote +
       stateLine +
+      boundaryLine() +
       '<p class="basis">이유: ' + esc(basis) + tip(TIPS.basis) + '</p>' +
       (next
         ? '<p class="next-check">' +
@@ -542,6 +586,10 @@
               '개는 다음 수집에서 자동으로 들어오고, ISM ' +
               manualCount +
               '종만 ‘지표 값 직접 수정’에서 넣습니다</p>')
+        : '') +
+      /* 23라운드 ⑥ — 한국 계좌 판정의 입력이 무엇인지 숨기지 않고 적는다. */
+      (m.macro.market === 'kr'
+        ? '<p class="hero-note"><b>판정 입력</b> — 이 판정은 <b>한국 10지표</b>(수동 입력)로 계산합니다. 미국 지표는 이 계좌 판정에 쓰지 않습니다 — 시뮬레이션의 한국 ISA 는 미국 신호를 쓴 <b>가정</b>이고, 2번 탭의 한국 3축(ECOS·KOSIS)은 <b>참고 표시(비중 미연결)</b>입니다.</p>'
         : '') +
       '<button class="row-link" data-act="holdings">' + (hasHoldings(accountDef()) ? '보유수량·현금 수정 →' : '보유수량·현금 입력하기 (선택) →') + '</button>';
     document.getElementById('hero').innerHTML = html;
@@ -568,11 +616,19 @@
     var width = Math.min(50, Math.abs(v) / 2);
     var fillStyle = dir === 'up' ? 'width:' + width + '%' : dir === 'down' ? 'width:' + width + '%' : 'width:2px';
     var w = axisWord(v);
-    return (
+    var row =
       '<div class="axis"><span class="label">' + esc(a.label) + (a.partial ? ' *' : '') + '</span>' +
       '<span class="track"><span class="fill ' + dir + '" style="' + fillStyle + '"></span></span>' +
-      '<span class="val">' + signed(v, 0) + '<span class="interp ' + w.cls + '">' + w.text + '</span>' + tip(TIPS.interp) + '</span></div>'
-    );
+      '<span class="val">' + signed(v, 0) + '<span class="interp ' + w.cls + '">' + w.text + '</span>' + tip(TIPS.interp) + '</span></div>';
+    /* 23라운드 ② — CPATAX 폴백은 '표시 전용'임을 카드 안에 그대로 적는다. */
+    if (a.fallback) {
+      var fb = a.fallbackInfo || {};
+      row +=
+        '<p class="axis-src"><b>이익(집계·분기) ' + signed(v, 0) + ' · ' + esc(fb.source || 'FRED CPATAX') + ' · ' + esc(fb.m || '—') + ' · ' +
+        esc(String(fb.delayMonths == null ? 2 : fb.delayMonths)) + '개월 지연 · 미국 전체 세후이익</b> — ' +
+        '거시 기업이익(CPATAX·분기 지연) 대체 적용. 종목 EPS 리비전이 아니고, <b>단계 판정·목표비중에는 반영하지 않습니다</b>.</p>';
+    }
+    return row;
   }
 
   function sectionAxes() {
@@ -590,7 +646,8 @@
       .join('');
     var missing = m.macro.axisTable.filter(function (a) { return !a.available; });
     var missNote = missing.length
-      ? '<p class="note">비어 있는 축: ' + missing.map(function (a) { return esc(a.label) + ' — 이번 달 미집계(판정 제외)'; }).join(' · ') + '. 결측은 다른 축으로 채우지 않습니다.</p>'
+      ? '<p class="note">비어 있는 축: ' + missing.map(function (a) { return esc(a.label) + ' — 이번 달 미집계(판정 제외)'; }).join(' · ') +
+        '. 결측은 0(중립)이 아니라 <b>미집계·판정 제외</b>이고, 다른 축으로 채우지 않습니다.</p>'
       : '';
     return (
       '<section class="card sec-axes"><h2>국면을 정하는 4축' + tip(TIPS.axes) + '</h2>' +
@@ -600,6 +657,19 @@
       advice +
       missNote +
       '</section>'
+    );
+  }
+
+  /* 23라운드 ⑧ — Gate 채점에 쓰는 종목 값의 '미집계'를 0(중립)과 구분해 적는다. */
+  function missingGateNote(m) {
+    var rows = (m.gates && m.gates.rows) || [];
+    var miss = rows.filter(function (r) { return r.missing && (r.missing.earnings || r.missing.valuation); });
+    if (!miss.length) return '';
+    var earn = miss.filter(function (r) { return r.missing.earnings; }).length;
+    var val = miss.filter(function (r) { return r.missing.valuation; }).length;
+    return (
+      '<p class="note"><b>미집계 ≠ 중립(0)</b> — ' + miss.length + '종목의 Gate 입력이 비었습니다 (이익 ' + earn + ' · 밸류 ' + val + '). ' +
+      '화면에서는 <b>미집계</b>로 적고 0(중립)과 같은 값으로 보지 않습니다. Gate 채점식은 이번 라운드에서 바꾸지 않았습니다(비중 불변).</p>'
     );
   }
 
@@ -638,6 +708,7 @@
       '<p class="hint">' + esc(plain(m.decision.reasons[0] || '')) + '</p>' +
       '<ul class="list">' + rows + '</ul>' +
       emptyNote +
+      missingGateNote(m) +
       '<p class="note">' + esc(orderText) +
       ' · 매매 후 현금 ' + esc(money(m.orders.cashAfter)) + (m.orders.cashAdjusted ? ' (현금 부족으로 매수 축소)' : '') + '</p>' +
       (m.orders.pnl.pct == null
@@ -863,7 +934,7 @@
           '<td><b>' + esc(String(ind.current)) + (ind.unit ? ' ' + esc(String(ind.unit)) : '') + '</b></td>' +
           '<td>' + (ind.prior == null ? '—' : esc(String(ind.prior))) + '</td>' +
           '<td>' + (ind.prior2 == null ? '—' : esc(String(ind.prior2))) + '</td>' +
-          '<td>' + esc(fr.status) + ' · ' + (fr.elapsed == null ? '—' : fr.elapsed + '일') + '</td></tr>'
+          '<td>' + esc(fr.status) + ' · ' + (fr.elapsed == null ? '—' : fr.elapsed + '일') + (fr.boundary ? ' · <b class="warnish">경계</b>' : '') + '</td></tr>'
         );
       })
       .join('');
@@ -1026,6 +1097,24 @@
       return null;
     }
   }
+  /* 23라운드 ④ — 확정 국면(season) vs 현재 사분면(quadrant) 을 분리해 병기하고,
+     유예(pending)면 몇 개월 더 확인해야 하는지 숫자로 적는다(미국·한국 동일). */
+  function cySplitLine(c) {
+    if (!c) return '';
+    var KO = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
+    var seasonKo = c.season ? KO[c.season] : '없음';
+    var quadKo = c.quadrant ? KO[c.quadrant] : '없음';
+    var pending = c.status === 'pending';
+    var remain = pending ? Math.max(0, 2 - (Number(c.streak) || 0)) : 0;
+    var same = Boolean(c.season && c.quadrant && c.season === c.quadrant);
+    return (
+      '<p class="cy-split"><b>확정 국면</b> ' + esc(seasonKo) + ' <span class="cy-mini">(2개월 연속 규칙)</span>' +
+      ' · <b>현재 사분면</b> ' + esc(quadKo) + (same ? ' <span class="cy-mini">(확정과 같음)</span>' : '') +
+      ' · <b>확인 남은 개월</b> ' + (pending ? remain + '개월' : '0개월(확정)') +
+      '</p>'
+    );
+  }
+
   /* 히스테리시스 없이 그 달 G·I 부호만으로 보는 '가장 가까운 계절' — 막대 색에 쓴다. */
   function cyNearSeason(r) {
     if (!r) return null;
@@ -1203,7 +1292,17 @@
       '<p><b>기준월 개별 표기</b> — 국면은 경기(G)·물가(I) 로 정하고, 금리·신용은 게이트로 봅니다. ' + esc(cyRefLine(us.current)) + '.</p>' +
       cyStaleLine(us.current) +
       '<p><b>빈티지</b> — ' + esc((meta && meta.vintage) || '현재 개정된 FRED 자료로 관측월별 재계산했습니다 — 당시 발표 빈티지(ALFRED)는 재현하지 않았습니다.') + '</p>' +
-      '<p><b>규칙 범위</b> — NFCI −5%p 는 이 독립 화면의 참고 규칙이며, 기존 포트폴리오 목표비중에는 자동으로 적용하지 않습니다.</p>' +
+      '<p><b>규칙 범위</b> — NFCI·실질금리(R)는 <b>경보</b>입니다. 국면 판정과 목표비중에 쓰지 않으며, 신규 확대 보류 연동은 백테스트·24라운드 합의 전에는 켜지 않습니다.</p>' +
+      (us && us.current && (us.current.alertHistory || []).length
+        ? '<p><b>경보 이력</b> — ' +
+          (us.current.alertHistory || [])
+            .map(function (a) {
+              var nm = a.code === 'NFCI_STRESS' ? 'NFCI > +1 (신용 경색)' : 'R > +1.5 (실질금리 긴축)';
+              return esc(nm) + ' <b>' + a.months + '개월</b>' + (a.months ? ' (' + esc(a.first) + '~' + esc(a.last) + ')' : '');
+            })
+            .join(' · ') +
+          ' — 경보는 데이터(data/cycle.json)에 남기고, 판정·비중은 바꾸지 않습니다.</p>'
+        : '') +
       '</div>'
     );
   }
@@ -1253,7 +1352,7 @@
         var yearLine = i === 0 || mon === '01' ? '<span class="cy-hist-y">' + esc(ym[0] || '') + '</span>' : '';
         return (
           '<span class="cy-hist-col" title="' +
-          esc(r.m + ' ' + (words[near] || '중립') + mark) + '">' +
+          esc(r.m + ' ' + (near ? words[near] : '결측') + mark) + '">' +
           '<span class="cy-hist-cell' + (faded ? ' faded' : '') + '" data-season="' + esc(near || '') + '" style="background:' + seasonFill(near) + '"></span>' +
           '<span class="cy-hist-m">' + yearLine + '<span class="cy-hist-d">' + esc(mon) + '</span></span>' +
           '</span>'
@@ -1289,6 +1388,7 @@
       cyPctNote() +
       '<div class="cy-hero-left">' +
       cyVerdict(kc, dKr) +
+      cySplitLine(kc) +
       '<p class="cy-statusline"><span class="tag ' + tone + '">' + esc(kc.statusLabel) + '</span>' +
         ' <span class="cy-badge ' + (kr.live ? 'good' : 'warn') + '">참고 · ECOS·KOSIS ' + (kr.live ? '실시간' : '이전 값') + '</span>' +
         (kc.exportAxisExcluded ? '<span class="cy-badge warn">수출 축 제외(이상치)</span>' : '') + '</p>' +
@@ -1333,10 +1433,11 @@
     }
     /* D12 — 신용 경색 게이트와 실질금리 긴축 경고를 한 배지에 섞지 않고 따로 적는다. */
     var gate = '';
-    if (c.nfci == null) gate += '<span class="pill">신용 경색 게이트: 판단 불가 (NFCI 결측)</span>';
-    else if (c.nfci > 1) gate += '<span class="pill warn">신용 경색 게이트: 발동 (NFCI ' + cySigned(c.nfci) + ' · 주식 위험예산 −5%p)</span>';
-    else gate += '<span class="pill good">신용 경색 게이트: 미발동 (NFCI ' + cySigned(c.nfci) + ')</span>';
-    if (c.r == null) gate += '<span class="pill">실질금리 긴축 경고: 판단 불가 (R 결측)</span>';
+    if (c.nfci == null) gate += '<span class="pill">신용 경색 경보: 판단 불가 (NFCI 결측 — 미집계)</span>';
+    else if (c.nfci > 1) gate += '<span class="pill warn">신용 경색 경보: 발동 (NFCI ' + cySigned(c.nfci) + ' · 판정·비중 미반영)</span>';
+    else gate += '<span class="pill good">신용 경색 경보: 미발동 (NFCI ' + cySigned(c.nfci) + ')</span>';
+    if (c.r == null) gate += '<span class="pill">실질금리 긴축 경보: 판단 불가 (R 결측 — 미집계)</span>';
+    else if (c.r > 1.5) gate += '<span class="pill warn">실질금리 긴축 경보: 발동 (R ' + cySigned(c.r) + ' > +1.5 · 판정·비중 미반영)</span>';
     else if (c.r >= 0.5) gate += '<span class="pill warn">실질금리 긴축 경고: 발동 (DFII5 ' + pct(p.dfii5, 2) + ' · 장기채/듀레이션 주의)</span>';
     else gate += '<span class="pill good">실질금리 긴축 경고: 미발동 (R ' + cySigned(c.r) + ')</span>';
     if (c.pivot) gate += '<span class="pill warn">겨울 경계: 금리 역전에서 막 플러스로 넘어온 달</span>';
@@ -1594,6 +1695,7 @@
       cyPctNote() +
       '<div class="cy-hero-left">' +
       cyVerdict(c, dUs) +
+      cySplitLine(c) +
       '<p class="cy-statusline"><span class="tag ' + tagTone + '">' + esc(statusLine) + '</span>' +
         (c.boundary && !(dUs && dUs.badge) ? ' <span class="cy-boundary">' + esc(c.boundary) + '</span>' : '') +
         (sh && sh.state === 'active' ? ' <span class="cy-badge warn">심리-실물 괴리' + (sh.slow ? ' · 감속' : '') + '</span>' : '') +
@@ -2165,6 +2267,61 @@
     );
   }
 
+  /* 23라운드 ⑦ — 성적표가 '어떤 기준'인지 항상 구분해 적는다.
+     23라운드 만장일치 보고서의 264개월 실측(계좌·기간·가격·수수료·세금·1%p 밴드·월초 납입 동일)을 그대로 옮겼다.
+     이 화면은 '순수 1번' 또는 '1번+C6' 만 계산하고, '2번+22R보강' 은 계산하지 않는다(참고 수치만 병기). */
+  var BT_R23_BASELINES = [
+    {
+      key: 'pure1',
+      label: '순수 1번 (C6 OFF)',
+      note: '1번 국면 규칙 · 18라운드 위험 상한 없음',
+      us: { twr: 8.51, mdd: -35.1, calmar: 0.24 },
+      isa: { twr: 10.96, mdd: -20.2, calmar: 0.54 },
+      kr: { twr: 10.2, mdd: -42.0, calmar: 0.24 },
+    },
+    {
+      key: 'c6',
+      label: '1번+C6 (기본값)',
+      note: '1번 국면 규칙 + C6 4계층 위험 상한',
+      us: { twr: 8.27, mdd: -31.6, calmar: 0.26 },
+      isa: { twr: 10.57, mdd: -19.7, calmar: 0.54 },
+      kr: { twr: 10.34, mdd: -36.7, calmar: 0.28 },
+    },
+    {
+      key: 'cycle',
+      label: '2번+22R보강',
+      note: '2번 국면 규칙(근원 CPI+PCE)으로만 교체 · 이 화면에서는 계산하지 않음',
+      us: { twr: 8.87, mdd: -36.4, calmar: 0.24 },
+      isa: { twr: 10.96, mdd: -18.1, calmar: 0.61 },
+      kr: { twr: 9.35, mdd: -34.8, calmar: 0.27 },
+    },
+  ];
+
+  function btCompareBasis(cfg) {
+    var mine = cfg && cfg.c6 ? 'c6' : 'pure1';
+    var line = function (name, o) {
+      return (
+        '<li><span class="cmp-acct">' + esc(name) + '</span>' +
+        '<span class="cmp-num">TWR <b>' + pct1(o.twr) + '</b> · MDD <b>' + pct1(o.mdd) + '</b> · Calmar <b>' + Number(o.calmar).toFixed(2) + '</b></span></li>'
+      );
+    };
+    return (
+      '<div class="bt-block bt-cmp"><h3>비교 기준 — 이 숫자가 무엇을 비교한 것인지</h3>' +
+      '<p class="hint">계좌·기간·가격·수수료·세금·1%p 밴드·월초 납입을 똑같이 두고 <b>국면을 정하는 규칙만</b> 바꿔 돌린 264개월(2004-11~2026-10) 실측입니다.</p>' +
+      BT_R23_BASELINES.map(function (b) {
+        return (
+          '<div class="cmp-item' + (b.key === mine ? ' on' : '') + '">' +
+          '<p class="cmp-t"><b>' + esc(b.label) + '</b>' + (b.key === mine ? ' <span class="tag ok">이 화면</span>' : '') + '</p>' +
+          '<p class="cmp-note">' + esc(b.note) + '</p>' +
+          '<ul class="cmp-rows">' + line('미국 직투', b.us) + line('미국 ISA', b.isa) + line('한국 ISA', b.kr) + '</ul>' +
+          '</div>'
+        );
+      }).join('') +
+      '<p class="note">위 C6 토글이 <b>' + (cfg && cfg.c6 ? '켜져 있어 이 화면은 1번+C6 기준' : '꺼져 있어 이 화면은 순수 1번 기준') +
+      '</b>으로 계산됩니다. 2번 기준은 실행단계 승격 심사 전이라 이 화면에서 계산하지 않습니다(23라운드 합의 B).</p></div>'
+    );
+  }
+
   function btTable(res) {
     var h = res.headline;
     var cur = res.meta.currency;
@@ -2286,6 +2443,7 @@
       '</div>' +
       '<p class="hint">혼합 벤치마크는 같은 날짜·같은 금액으로 ' + (res.meta.mode === 'lump' ? '한 번에 넣은' : '적립한') + ' 결과입니다. 지수 100%는 참고용이에요.</p>' +
       btTable(res) +
+      btCompareBasis(cfg) +
       btGate(res, a) +
       btBasis(res, a) +
       btBalance(res, a) +

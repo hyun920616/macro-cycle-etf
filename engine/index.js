@@ -61,6 +61,7 @@ export function runModel(input) {
     macroOverrides = {},
     fundamentalOverrides = {},
     creditSpread = null,
+    profitFallback = null,
   } = input;
 
   const account = accounts.accounts.find((a) => a.id === accountId);
@@ -90,11 +91,20 @@ export function runModel(input) {
     return { ...f, symbol: etf ? etf.key : f.symbol };
   });
   const funds = fundamentalTable(fundRows, fundamentalOverrides);
-  const profit = profitAxisInput(funds);
+  /* 23라운드 ② (합의 C — CPATAX A안)
+   *  - 폴백은 **미국 계좌에만** 전달한다(한국 계좌는 종목 EPS 경로 그대로).
+   *  - `profitBase` = 폴백 제외(기존 방식) · `profit` = 폴백 포함(표시용).
+   *  - 국면·agreement·단계 판정은 **profitBase** 로만 계산한다 → CPATAX 보완만으로 WATCH 가 풀리거나
+   *    과거 주문이 바뀌지 않는다(합의 C-③). 폴백 포함 agreement 는 화면 표기용으로만 넘긴다. */
+  const fallbackForMarket = market === 'kr' ? null : profitFallback;
+  const profitBase = profitAxisInput(funds);
+  const profit = profitAxisInput(funds, fallbackForMarket);
 
+  const scoredBase = axisScores(market, indicators, { profit: profitBase, creditSpread });
   const scored = axisScores(market, indicators, { profit, creditSpread });
-  const regime = regimeFromAxes({ axes: scored.axes, legacyTop: legacy.top });
-  const agr = agreement(scored.axes);
+  const regime = regimeFromAxes({ axes: scoredBase.axes, legacyTop: legacy.top });
+  const agr = agreement(scoredBase.axes);
+  const agrWithFallback = agreement(scored.axes);
   const stopList = evaluateStopList(stopListAnswers, market);
 
   const held = currentWeights(account, holdings);
@@ -166,6 +176,8 @@ export function runModel(input) {
       availability: a ? a.availability : 0,
       partial: Boolean(a && a.partial),
       note: a && a.note ? a.note : null,
+      fallback: Boolean(axis === 'profit' && profit.fallback),
+      fallbackInfo: axis === 'profit' && profit.fallback ? profit.fallbackInfo || null : null,
     };
   });
 
@@ -180,7 +192,11 @@ export function runModel(input) {
       value: `${agr.count}개 일치 / 가용 ${agr.availableAxes}축`,
       pass: agr.ok,
       soft: true,
-      detail: '3축 미만이면 확정이 아니라 조건부 WATCH로 봅니다(차단 사유는 아닙니다).',
+      detail:
+        '3축 미만이면 확정이 아니라 조건부 WATCH로 봅니다(차단 사유는 아닙니다).' +
+        (profit.fallback && agrWithFallback.count !== agr.count
+          ? ` 이익축 보완(CPATAX) 시 ${agrWithFallback.count}/${agrWithFallback.availableAxes}축 — 단계 판정에는 반영하지 않습니다.`
+          : ''),
     },
     {
       id: 'cash',
@@ -222,7 +238,12 @@ export function runModel(input) {
       legacyTransition: legacy.transition,
       matrix: REGIME_MATRIX_TEXT[regime.key] || null,
       agreement: agr,
+      /* 23라운드 ③ — 이익축 보완(CPATAX)까지 포함한 참고 agreement. 단계 판정에는 쓰지 않는다. */
+      agreementWithFallback: agrWithFallback,
     },
+    profitFallback: profit.fallback
+      ? { applied: true, ...(profit.fallbackInfo || {}), note: profit.note }
+      : { applied: false, note: profitBase.note || null },
     dataQuality: dq,
     stopList,
     decision,

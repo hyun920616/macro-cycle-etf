@@ -147,6 +147,80 @@ function parseFred(csv) {
 }
 
 const monthKey = (d) => String(d).slice(0, 7);
+
+/**
+ * 23라운드 ② (합의 C — CPATAX A안) — 미국 전체 세후 기업이익(FRED CPATAX, 분기)으로 이익축을 보완한다.
+ *
+ *  - 권장식: level = clamp(YoY/10, ±1) · momentum = clamp(가속/5, ±1) · score = 100×(0.6·level + 0.4·momentum)
+ *  - 가속 = 이번 분기 YoY − 직전 분기 YoY(%p)
+ *  - **발표 시차 준수**: 분기 종료 후 약 2개월이 지나야 쓸 수 있다(delayMonths=2).
+ *    아직 발표되지 않은 분기는 쓰지 않고 그 이전 분기로 내려간다(미래 정보를 끌어오지 않는다).
+ *  - 이 값은 표시·이익축 폴백 전용이다. 실행단계(decideStage)·목표비중·주문에는 쓰지 않는다.
+ */
+function buildProfitFallback(rows, { now = new Date(), delayMonths = 2 } = {}) {
+  if (!Array.isArray(rows) || rows.length < 8) return null;
+  /* 분기(관측일) → 값. FRED CPATAX 는 분기 첫날 날짜로 내려온다(2026-07-01 = 2026Q3). */
+  const byQuarter = new Map();
+  for (const r of rows) if (Number.isFinite(r.v)) byQuarter.set(monthKey(r.d), r.v);
+  const quarters = [...byQuarter.keys()].sort();
+  const quarterEnd = (mk) => {
+    const [y, m] = mk.split('-').map(Number);
+    const startMonth = Math.floor((m - 1) / 3) * 3 + 1;
+    return new Date(Date.UTC(y, startMonth - 1 + 3, 0)); // 분기 마지막 날
+  };
+  const quarterLabel = (mk) => {
+    const [y, m] = mk.split('-').map(Number);
+    return `${y}Q${Math.floor((m - 1) / 3) + 1}`;
+  };
+  const publishedAt = (mk) => {
+    const d = quarterEnd(mk);
+    d.setUTCMonth(d.getUTCMonth() + delayMonths);
+    return d;
+  };
+  /* 발표 시차를 지킨 마지막 분기 — 오늘 기준으로 실제 볼 수 있는 분기. */
+  let idx = -1;
+  for (let i = quarters.length - 1; i >= 0; i -= 1) {
+    if (publishedAt(quarters[i]).getTime() <= now.getTime()) {
+      idx = i;
+      break;
+    }
+  }
+  if (idx < 4) return null;
+  const yoyOf = (i) => {
+    if (i < 4) return null;
+    const a = byQuarter.get(quarters[i]);
+    const b = byQuarter.get(quarters[i - 4]);
+    if (!(a > 0) || !(b > 0)) return null;
+    return round((a / b - 1) * 100, 2);
+  };
+  const yoy = yoyOf(idx);
+  const prevYoy = yoyOf(idx - 1);
+  if (yoy == null) return null;
+  const accel = prevYoy == null ? 0 : round(yoy - prevYoy, 2);
+  const clamp = (x) => Math.max(-1, Math.min(1, x));
+  const level = clamp(yoy / 10);
+  const momentum = clamp(accel / 5);
+  const score = round(100 * (0.6 * level + 0.4 * momentum), 1);
+  const mk = quarters[idx];
+  return {
+    series: 'CPATAX',
+    m: quarterLabel(mk),
+    mKey: mk,
+    level: round(byQuarter.get(mk), 1),
+    prevLevel: idx >= 4 ? round(byQuarter.get(quarters[idx - 4]), 1) : null,
+    yoy,
+    prevYoy,
+    accel,
+    levelScore: round(level, 3),
+    momentumScore: round(momentum, 3),
+    score,
+    delayMonths,
+    publishedAt: publishedAt(mk).toISOString().slice(0, 10),
+    scope: '미국 전체 세후이익',
+    source: 'FRED CPATAX',
+    usedFor: '1번 탭 이익축 폴백(표시 전용) — 단계 판정·목표비중·주문 미반영, 한국 계좌 미적용',
+  };
+}
 const addMonths = (mk, n) => {
   const [y, m] = mk.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1 + n, 1));
@@ -237,6 +311,8 @@ async function main() {
     'CPILFESL',
     'DFEDTARU',
     'DFEDTARL',
+    /* 23라운드 ② (합의 C — CPATAX A안) — 미국 전체 세후 기업이익(분기). 1번 탭 이익축 폴백. */
+    'CPATAX',
   ];
   const macroRaw = {};
   for (const id of fredIds) macroRaw[id] = parseFred(await fred(id));
@@ -515,6 +591,7 @@ async function main() {
             CPILFESL: '미국 근원 CPI(자동 수집 지표)',
             DFEDTARU: 'Fed 목표범위 상한(자동 수집 지표)',
             DFEDTARL: 'Fed 목표범위 하한(자동 수집 지표)',
+            CPATAX: '미국 전체 세후 기업이익(분기) — 1번 탭 이익축 폴백(23라운드, 표시 전용)',
           },
           note:
             '최신 개정치를 내려받는다(ALFRED 빈티지 미적용). 발표 시차는 1개월로 강제했다. ' +
@@ -709,6 +786,17 @@ async function main() {
     indicatorsBlock = (prevBefore && prevBefore.indicatorsAuto) || null;
   }
   if (indicatorsBlock) data.indicatorsAuto = indicatorsBlock;
+
+  /* 23라운드 ② — 이익축 폴백(FRED CPATAX). 수집에 실패하면 이전 파일의 값을 그대로 둔다. */
+  try {
+    const fb = buildProfitFallback(macroRaw.CPATAX || [], { now: NOW, delayMonths: 2 });
+    if (!fb) throw new Error('CPATAX 에서 쓸 수 있는 분기가 없다');
+    data.profitFallback = fb;
+    console.log(`  profitFallback CPATAX: ${fb.m} YoY ${fb.yoy}% · 가속 ${fb.accel}%p → score ${fb.score} (발표 ${fb.publishedAt} 이후 사용)`);
+  } catch (e) {
+    console.warn(`  이익축 폴백(CPATAX) 실패(${e.message}) — 이전 값 유지`);
+    data.profitFallback = (prevBefore && prevBefore.profitFallback) || null;
+  }
 
   // B) 검증 → 임시 파일 → 교체. 실패하면 기존 data/backtest.json 과 meta.builtAt 을 그대로 둔다.
   const prev = prevBefore;

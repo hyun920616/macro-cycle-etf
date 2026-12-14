@@ -11,8 +11,11 @@
    install 의 addAll 이 캐시 항목을 다시 받아 온다. */
 /* 22R: 12개월 막대 아래 년월 라벨 — 캐시 v19.
    23R: 미국 히어로 아래 한국 히어로 추가 — 캐시 v20.
-   24R(22라운드 보강): 표기 정직화·근원 PCE+T5YIFR·무투표 확인 카드·심리-실물 괴리 배지·DGS2−DFF — 캐시 v21. */
-const CACHE = 'macro-cycle-v21';
+   24R(22라운드 보강): 표기 정직화·근원 PCE+T5YIFR·무투표 확인 카드·심리-실물 괴리 배지·DGS2−DFF — 캐시 v21.
+   25R(23라운드 만장일치 ①~⑨): R·NFCI 경보 배선(위험예산 −5%p 문구 삭제) · CPATAX 이익축 폴백(표시 전용) ·
+     동방향 분리 병기 · 확정/사분면 분리 · ISM D+45 경계 배지 · 한국 계좌 판정 입력 표기 ·
+     백테스트 3기준 표 · 결측≠중립 표기 — 캐시 v22. */
+const CACHE = 'macro-cycle-v22';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];

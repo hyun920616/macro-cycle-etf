@@ -378,10 +378,25 @@ def main():
                 check(f"{name}: D2 경기 중립 표기", "경기 중립" in body, US.get("g"))
             check(f"{name}: D7 빈티지 미재현 고지", "빈티지" in body and "재현하지 않았" in body, "")
             check(f"{name}: D8 기준월 개별 표기", all(k in body for k in ["기준월", "DFII5", "NFCI", "10Y−3M"]), "")
-            check(f"{name}: D9 NFCI 참고 규칙 범위", "자동으로 적용하지 않습니다" in body, "")
+            # 23라운드 ① — NFCI·R 은 '경보'(권한 0). '위험예산 −5%p' 단정 문구는 사라졌다.
+            check(
+                f"{name}: D9 NFCI 참고 규칙 범위",
+                "국면 판정과 목표비중에 쓰지 않으며" in body and "위험예산" not in body,
+                "",
+            )
             check(
                 f"{name}: D12 게이트 배지 분리",
-                "신용 경색 게이트" in body and "실질금리 긴축 경고" in body and ("미발동" in body or "발동" in body),
+                "신용 경색 경보" in body and "실질금리 긴축 경" in body and ("미발동" in body or "발동" in body),
+                "",
+            )
+            check(
+                f"{name}: 23R ① 경보 권한 0 표기",
+                "판정·비중 미반영" in body and "경보 이력" in body,
+                "",
+            )
+            check(
+                f"{name}: 23R ④ 확정 국면·현재 사분면 분리",
+                "확정 국면" in body and "현재 사분면" in body and "확인 남은 개월" in body,
                 "",
             )
             check(f"{name}: D13 두 화면 괴리 브릿지", ("두 화면의 판정이 왜 다른가" in notice) or ("두 화면은 같은 판정" in notice), notice.replace("\n", " ")[:200])

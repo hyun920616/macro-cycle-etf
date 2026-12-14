@@ -1224,3 +1224,45 @@ details.opt summary { font-size: 12.5px; }
 .cy-confirm .cc-cell { display: flex; flex-direction: column; align-items: center; gap: 1px; background: var(--surface-2); border-radius: 6px; padding: 3px 0; }
 .cy-confirm .cc-cell i { font-style: normal; font-size: 9.5px; line-height: 1.2; color: var(--ink-3); }
 .cy-confirm .cc-cell b { font-size: 10.5px; line-height: 1.2; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* 23라운드 만장일치 ①~⑨ — 표시만 더한다(판정·비중 불변).
+   ① 경보는 '경보'라고 적고 비중 미반영을 붙인다.
+   ② 이익축 CPATAX 폴백은 카드 안 출처 줄로 분리한다.
+   ④ 확정 국면과 현재 사분면을 한 줄에 병기한다.
+   ⑦ 백테스트 비교 기준 3종 표. */
+.axis-src {
+  margin: -2px 0 8px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border-left: 3px solid #c9b27a;
+  border-radius: 6px;
+}
+.axis-src b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.cy-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.cy-split b { color: var(--ink-2); font-weight: 700; }
+
+.bt-cmp { margin-top: 18px; }
+.bt-cmp .cmp-item { padding: 10px 12px; margin-top: 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.bt-cmp .cmp-item.on { background: var(--surface-2); border-color: #cfd8c6; box-shadow: inset 3px 0 0 var(--accent); padding-left: 17px; }
+.bt-cmp .cmp-t { margin: 0; font-size: 13px; }
+.bt-cmp .cmp-t b { font-weight: 750; }
+.bt-cmp .cmp-note { margin: 2px 0 6px; font-size: 11.5px; line-height: 1.5; color: var(--ink-3); }
+.bt-cmp .cmp-rows { margin: 0; padding: 0; list-style: none; }
+.bt-cmp .cmp-rows li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 3px 0; font-size: 12px; }
+.bt-cmp .cmp-acct { min-width: 68px; color: var(--ink-2); font-weight: 650; }
+.bt-cmp .cmp-num { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bt-cmp .cmp-num b { color: var(--ink); }

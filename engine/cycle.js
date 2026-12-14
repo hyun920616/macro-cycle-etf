@@ -4,13 +4,23 @@
  *  - 기존 '오늘의 판단'(10지표 4축)과 '간이 전략 시뮬레이션'에는 이 모델을 섞지 않는다(사용자 확정: 완전 독립).
  *  - 이 파일은 계산만 한다. 수집은 tools/build_cycle.mjs, 그리기는 app/app.js 가 맡는다.
  *
- * 15라운드 확정식 (AI 단톡방 전원 합의)
+ * 15라운드 확정식 (AI 단톡방 전원 합의) — 23라운드에서 이 주석을 실제 코드와 일치시켰다
  *   경기 G = 0.60·Z(CFNAIMA3) + 0.40·Z(−Δ₃ln IC4WSA)        Z: 직전 120개월(현재값 제외), 최소 60개월, ±3 절단
- *   물가 I = π3M − π6M   (근원 CPI, 연율 %)                   +0.3%p 초과 = 재가속
- *   금리 R = Z₁₂₀(DFII5 월평균)                               R ≥ 0.5 = 긴축
- *   신용 게이트 = NFCI 원지수 > +1 이면 주식 위험예산 −5%p
+ *   물가 I = π3M − π6M (근원 CPI·근원 PCE 동일 비중, 연율 %)   |I| > 0.3 이면 방향 확정
+ *   금리 R = Z₁₂₀(DFII5 월평균)  — **경보용**. 국면 판정·목표비중·주문에 쓰지 않는다.
+ *   신용 NFCI = 원지수 그대로       — **경보용**. 국면 판정·목표비중·주문에 쓰지 않는다.
+ *     (15라운드 문구의 'NFCI > +1 이면 주식 위험예산 −5%p' 규칙은 코드에서 계산된 적이 없고,
+ *      23라운드 만장일치 A 로 상수(nfciGate·riskBudgetCutPp)와 화면 단정 문구를 삭제했다.)
  *   겨울 경계 게이트 = T10Y3M 역전(<0) → 다음 달 막 플러스(≥0)로 넘어온 달만
- *   판정 = 경기×물가 2축 + 금리/신용 게이트, 월간 신호 2회 연속에서 전환, 중립·결측은 기존 국면 유지
+ *   판정 = 경기×물가 2축 + pivot 게이트, 월간 신호 2회 연속에서 전환, 중립·결측은 기존 국면 유지
+ *
+ * 23라운드(4자 만장일치 A) — R·NFCI '경보 배선, 권한 0'
+ *   금리 R·신용 NFCI 는 경보이며 국면 판정·비중에 쓰지 않는다.
+ *   여름 = 경기 G방향 up ∧ 물가 I방향 up
+ *          (물가 방향은 |I| > +0.3%p 에서 확정되고, 중립 밴드 |I| ≤ 0.3 에서는 직전 방향을 유지한다)
+ *   가을 = 경기 G방향 down ∧ 물가방향 up
+ *   경보는 코드가 실제로 만든다 — NFCI > +1 (NFCI_STRESS) · R > +1.5 (REAL_RATE_TIGHT).
+ *   요약(summary.alerts·alertHistory)과 각 행(row.alerts)에 남겨 data/cycle.json 에 이력이 보존된다.
  *
  * 16라운드 4자 만장일치 반영(D3·D5·D6·D8·D10)
  *   D3 한국: 수출 YoY |x|>40% 달은 수출 가중 0 — 선행지수 단독(g=leadZ) + 화면 '수출 축 제외(이상치)'
@@ -37,8 +47,8 @@ export const CYCLE_PARAMS = {
   inflationThreshold: 0.3,
   exportAnomalyPct: 40,
   rateTightZ: 0.5,
-  nfciGate: 1.0,
-  riskBudgetCutPp: 5,
+  /* 23라운드 — 경보 임계값. 판정 투표권은 없고 row.alerts 로만 남는다. */
+  alertRules: { nfciStress: 1.0, realRateTight: 1.5 },
   confirmMonths: 2,
   pivotWindowMonths: 12,
   bandRatio: 0.25,
@@ -233,7 +243,7 @@ export function classifySides(rows) {
       if (season === 'summer') {
         note =
           row.nfci != null && row.nfci > 0
-            ? '경기 확장 + 물가 재가속 — 다만 신용 여건(NFCI)이 조여 위험예산 −5%p'
+            ? '경기 확장 + 물가 재가속 — 다만 신용 여건(NFCI)이 조여 있습니다(경보 — 비중 미반영)'
             : '경기 확장 + 물가 재가속 + 신용 여건 완화';
       } else if (season === 'spring') {
         note = '경기 확장 + 물가 재가속 아님';
@@ -249,8 +259,18 @@ export function classifySides(rows) {
       }
       if (row.inflationConflict) note += ' · 근원 CPI와 근원 PCE의 3M−6M 방향이 달라 확정을 유보합니다';
     }
+    /* 23라운드 ① — 경보를 코드가 실제로 만든다(판정·비중에는 쓰지 않는다).
+     * 값이 없으면(null) 경보도 만들지 않는다 — 결측을 '중립 0'으로 바꿔 판단하지 않는다(23라운드 ⑧). */
+    const alerts = [];
+    if (row.nfci != null && row.nfci > p.alertRules.nfciStress) {
+      alerts.push({ code: 'NFCI_STRESS', level: 'warn', m: row.m, value: row.nfci });
+    }
+    if (row.r != null && row.r > p.alertRules.realRateTight) {
+      alerts.push({ code: 'REAL_RATE_TIGHT', level: 'warn', m: row.m, value: row.r });
+    }
     return {
       ...row,
+      alerts,
       gSide,
       iSide,
       sideSince: { g: gSince, i: iSince },
@@ -650,6 +670,14 @@ export function summarize(rows, { label = '미국' } = {}) {
     trigger: nextTrigger({ g, i, r: last.r }),
     cond: last.cond || null,
     parts: last.parts,
+    /* 23라운드 ① — 경보(권한 0). 지금 달의 경보와 전체 기간의 발생 이력을 함께 넘긴다.
+     * 화면·데이터가 '경보를 띄웠다'는 사실과 '비중을 바꾸지 않았다'는 사실을 같이 남길 수 있게. */
+    alerts: last.alerts || [],
+    alertHistory: ['NFCI_STRESS', 'REAL_RATE_TIGHT'].map((code) => {
+      const hit = rows.filter((r) => (r.alerts || []).some((a) => a.code === code));
+      return { code, months: hit.length, first: hit.length ? hit[0].m : null, last: hit.length ? hit[hit.length - 1].m : null };
+    }),
+    alertRules: CYCLE_PARAMS.alertRules,
     inflationConflict: Boolean(last.inflationConflict),
     inflation: {
       m: last.m,

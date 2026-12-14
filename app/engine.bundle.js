@@ -1044,13 +1044,17 @@ function daysBetween(asOf, dateStr) {
 }
 
 function freshnessOf(obsDate, allowDays, asOf) {
-  if (!obsDate) return { status: 'DATE INPUT', elapsed: null, obsMonth: null };
+  if (!obsDate) return { status: 'DATE INPUT', elapsed: null, obsMonth: null, boundary: false };
   const elapsed = daysBetween(asOf, obsDate);
-  if (elapsed === null) return { status: 'DATE INPUT', elapsed: null, obsMonth: null };
+  if (elapsed === null) return { status: 'DATE INPUT', elapsed: null, obsMonth: null, boundary: false };
   const obsMonth = String(obsDate).slice(0, 7);
-  if (elapsed <= allowDays) return { status: 'FRESH', elapsed, obsMonth };
-  if (elapsed <= allowDays * FRESHNESS.watchFactor) return { status: 'WATCH', elapsed, obsMonth };
-  return { status: 'STALE', elapsed, obsMonth };
+  /* 23라운드 ⑤ — 경과일이 하용일수와 '정확히 같은 날'을 경계로 따로 표시한다.
+   *  경계는 여전히 FRESH(판정 가능)이고, D+(allowDays+1)부터 기존 WATCH 경로로 넘어간다.
+   *  판정 결과는 바뀌지 않는다(표시만). */
+  const boundary = elapsed === allowDays;
+  if (elapsed <= allowDays) return { status: 'FRESH', elapsed, obsMonth, boundary };
+  if (elapsed <= allowDays * FRESHNESS.watchFactor) return { status: 'WATCH', elapsed, obsMonth, boundary: false };
+  return { status: 'STALE', elapsed, obsMonth, boundary: false };
 }
 
 /**
@@ -1097,6 +1101,8 @@ function dataQuality(market, indicators, asOf, snapshot = null) {
   const stale = count('STALE');
   const watch = count('WATCH');
   const dateInput = count('DATE INPUT');
+  /* 23라운드 ⑤ — 하용일수 경계에 걸친 지표 목록(표시용). LOW/MEDIUM 판정에는 넣지 않는다. */
+  const boundaryRows = rows.filter((r) => r.boundary).map((r) => ({ id: r.id, label: r.label, obsMonth: r.obsMonth, elapsed: r.elapsed, allowDays: r.allowDays }));
   let quality = 'HIGH';
   if (dateInput > 0 || stale >= FRESHNESS.lowStaleCount) quality = 'LOW';
   else if (stale === 1 || watch >= FRESHNESS.mediumWatchCount) quality = 'MEDIUM';
@@ -1107,6 +1113,7 @@ function dataQuality(market, indicators, asOf, snapshot = null) {
     verdictMonth,
     snapshot: snapshot || null,
     counts: { FRESH: count('FRESH'), WATCH: watch, STALE: stale, 'DATE INPUT': dateInput },
+    boundary: boundaryRows,
     freshRatio: rows.length ? count('FRESH') / rows.length : 0,
     rows,
     locked: quality === 'LOW',
@@ -1208,8 +1215,15 @@ function fundamentalTable(rows, overrides = {}) {
   });
 }
 
-/** 이익축 재료: 주식형 ETF 의 Earnings 신호 평균(가용 비율 함께). */
-function profitAxisInput(fundamentals) {
+/** 이익축 재료: 주식형 ETF 의 Earnings 신호 평균(가용 비율 함께).
+ *
+ * 23라운드(합의 C — CPATAX A안) — 종목 EPS Revision·Forward EPS Growth 가 50% 미만으로
+ * 차 있으면 `fallback`(거시 기업이익 FRED CPATAX, 분기 2개월 지연)으로 축을 채운다.
+ *  - 50% 이상 차 있으면 **기존 종목 EPS 를 우선**한다(폴백을 쓰지 않는다).
+ *  - 폴백 값은 `available:true · availability:0 · fallback:true` 로 돌려주고, score 는 0~1 로 정규화한다.
+ *  - 이 값은 **표시용**이다. 실행단계(decideStage)의 agreement 는 폴백 제외 버전으로 계산한다(engine/index.js).
+ */
+function profitAxisInput(fundamentals, fallback = null) {
   const equity = fundamentals.filter((f) => (f.gateType || '').toUpperCase() === 'EQUITY');
   if (!equity.length) {
     return { available: false, availability: 0, score: 0, note: '주식형 ETF 가 없습니다.' };
@@ -1217,6 +1231,21 @@ function profitAxisInput(fundamentals) {
   const withData = equity.filter((f) => f.earningsAuto.raw !== null && f.earningsAuto.raw !== undefined);
   const availability = withData.length / equity.length;
   if (availability < 0.5) {
+    const fb = usableFallback(fallback);
+    if (fb) {
+      return {
+        available: true,
+        availability: 0,
+        score: fb.score / 100,
+        fallback: true,
+        sample: 0,
+        source: fb.source || 'FRED CPATAX',
+        fallbackInfo: fb,
+        note:
+          `EPS Revision·Forward EPS Growth 입력이 ${Math.round(availability * 100)}%뿐이라 ` +
+          `거시 기업이익(${fb.source || 'FRED CPATAX'}·분기 ${fb.delayMonths == null ? 2 : fb.delayMonths}개월 지연) 대체 적용`,
+      };
+    }
     return {
       available: false,
       availability,
@@ -1226,6 +1255,14 @@ function profitAxisInput(fundamentals) {
   }
   const mean = withData.reduce((s, f) => s + f.earningsAuto.raw, 0) / withData.length;
   return { available: true, availability, score: mean, note: null, sample: withData.length };
+}
+
+/** 폴백 입력이 실제로 쓸 수 있는 값인지 확인한다(0 은 유효한 '중립'이 아니라 '미집계'다 — 23라운드 ⑧). */
+function usableFallback(fallback) {
+  if (!fallback || typeof fallback !== 'object') return null;
+  const score = num(fallback.score);
+  if (score === null || score === 0) return null;
+  return fallback;
 }
 
 /* ------------------------------------------------------------------ *
@@ -2045,13 +2082,23 @@ const cycle = (() => {
  *  - 기존 '오늘의 판단'(10지표 4축)과 '간이 전략 시뮬레이션'에는 이 모델을 섞지 않는다(사용자 확정: 완전 독립).
  *  - 이 파일은 계산만 한다. 수집은 tools/build_cycle.mjs, 그리기는 app/app.js 가 맡는다.
  *
- * 15라운드 확정식 (AI 단톡방 전원 합의)
+ * 15라운드 확정식 (AI 단톡방 전원 합의) — 23라운드에서 이 주석을 실제 코드와 일치시켰다
  *   경기 G = 0.60·Z(CFNAIMA3) + 0.40·Z(−Δ₃ln IC4WSA)        Z: 직전 120개월(현재값 제외), 최소 60개월, ±3 절단
- *   물가 I = π3M − π6M   (근원 CPI, 연율 %)                   +0.3%p 초과 = 재가속
- *   금리 R = Z₁₂₀(DFII5 월평균)                               R ≥ 0.5 = 긴축
- *   신용 게이트 = NFCI 원지수 > +1 이면 주식 위험예산 −5%p
+ *   물가 I = π3M − π6M (근원 CPI·근원 PCE 동일 비중, 연율 %)   |I| > 0.3 이면 방향 확정
+ *   금리 R = Z₁₂₀(DFII5 월평균)  — **경보용**. 국면 판정·목표비중·주문에 쓰지 않는다.
+ *   신용 NFCI = 원지수 그대로       — **경보용**. 국면 판정·목표비중·주문에 쓰지 않는다.
+ *     (15라운드 문구의 'NFCI > +1 이면 주식 위험예산 −5%p' 규칙은 코드에서 계산된 적이 없고,
+ *      23라운드 만장일치 A 로 상수(nfciGate·riskBudgetCutPp)와 화면 단정 문구를 삭제했다.)
  *   겨울 경계 게이트 = T10Y3M 역전(<0) → 다음 달 막 플러스(≥0)로 넘어온 달만
- *   판정 = 경기×물가 2축 + 금리/신용 게이트, 월간 신호 2회 연속에서 전환, 중립·결측은 기존 국면 유지
+ *   판정 = 경기×물가 2축 + pivot 게이트, 월간 신호 2회 연속에서 전환, 중립·결측은 기존 국면 유지
+ *
+ * 23라운드(4자 만장일치 A) — R·NFCI '경보 배선, 권한 0'
+ *   금리 R·신용 NFCI 는 경보이며 국면 판정·비중에 쓰지 않는다.
+ *   여름 = 경기 G방향 up ∧ 물가 I방향 up
+ *          (물가 방향은 |I| > +0.3%p 에서 확정되고, 중립 밴드 |I| ≤ 0.3 에서는 직전 방향을 유지한다)
+ *   가을 = 경기 G방향 down ∧ 물가방향 up
+ *   경보는 코드가 실제로 만든다 — NFCI > +1 (NFCI_STRESS) · R > +1.5 (REAL_RATE_TIGHT).
+ *   요약(summary.alerts·alertHistory)과 각 행(row.alerts)에 남겨 data/cycle.json 에 이력이 보존된다.
  *
  * 16라운드 4자 만장일치 반영(D3·D5·D6·D8·D10)
  *   D3 한국: 수출 YoY |x|>40% 달은 수출 가중 0 — 선행지수 단독(g=leadZ) + 화면 '수출 축 제외(이상치)'
@@ -2078,8 +2125,8 @@ const CYCLE_PARAMS = {
   inflationThreshold: 0.3,
   exportAnomalyPct: 40,
   rateTightZ: 0.5,
-  nfciGate: 1.0,
-  riskBudgetCutPp: 5,
+  /* 23라운드 — 경보 임계값. 판정 투표권은 없고 row.alerts 로만 남는다. */
+  alertRules: { nfciStress: 1.0, realRateTight: 1.5 },
   confirmMonths: 2,
   pivotWindowMonths: 12,
   bandRatio: 0.25,
@@ -2274,7 +2321,7 @@ function classifySides(rows) {
       if (season === 'summer') {
         note =
           row.nfci != null && row.nfci > 0
-            ? '경기 확장 + 물가 재가속 — 다만 신용 여건(NFCI)이 조여 위험예산 −5%p'
+            ? '경기 확장 + 물가 재가속 — 다만 신용 여건(NFCI)이 조여 있습니다(경보 — 비중 미반영)'
             : '경기 확장 + 물가 재가속 + 신용 여건 완화';
       } else if (season === 'spring') {
         note = '경기 확장 + 물가 재가속 아님';
@@ -2290,8 +2337,18 @@ function classifySides(rows) {
       }
       if (row.inflationConflict) note += ' · 근원 CPI와 근원 PCE의 3M−6M 방향이 달라 확정을 유보합니다';
     }
+    /* 23라운드 ① — 경보를 코드가 실제로 만든다(판정·비중에는 쓰지 않는다).
+     * 값이 없으면(null) 경보도 만들지 않는다 — 결측을 '중립 0'으로 바꿔 판단하지 않는다(23라운드 ⑧). */
+    const alerts = [];
+    if (row.nfci != null && row.nfci > p.alertRules.nfciStress) {
+      alerts.push({ code: 'NFCI_STRESS', level: 'warn', m: row.m, value: row.nfci });
+    }
+    if (row.r != null && row.r > p.alertRules.realRateTight) {
+      alerts.push({ code: 'REAL_RATE_TIGHT', level: 'warn', m: row.m, value: row.r });
+    }
     return {
       ...row,
+      alerts,
       gSide,
       iSide,
       sideSince: { g: gSince, i: iSince },
@@ -2691,6 +2748,14 @@ function summarize(rows, { label = '미국' } = {}) {
     trigger: nextTrigger({ g, i, r: last.r }),
     cond: last.cond || null,
     parts: last.parts,
+    /* 23라운드 ① — 경보(권한 0). 지금 달의 경보와 전체 기간의 발생 이력을 함께 넘긴다.
+     * 화면·데이터가 '경보를 띄웠다'는 사실과 '비중을 바꾸지 않았다'는 사실을 같이 남길 수 있게. */
+    alerts: last.alerts || [],
+    alertHistory: ['NFCI_STRESS', 'REAL_RATE_TIGHT'].map((code) => {
+      const hit = rows.filter((r) => (r.alerts || []).some((a) => a.code === code));
+      return { code, months: hit.length, first: hit.length ? hit[0].m : null, last: hit.length ? hit[hit.length - 1].m : null };
+    }),
+    alertRules: CYCLE_PARAMS.alertRules,
     inflationConflict: Boolean(last.inflationConflict),
     inflation: {
       m: last.m,
@@ -4252,6 +4317,7 @@ function runModel(input) {
     macroOverrides = {},
     fundamentalOverrides = {},
     creditSpread = null,
+    profitFallback = null,
   } = input;
 
   const account = accounts.accounts.find((a) => a.id === accountId);
@@ -4281,11 +4347,20 @@ function runModel(input) {
     return { ...f, symbol: etf ? etf.key : f.symbol };
   });
   const funds = fundamentalTable(fundRows, fundamentalOverrides);
-  const profit = profitAxisInput(funds);
+  /* 23라운드 ② (합의 C — CPATAX A안)
+   *  - 폴백은 **미국 계좌에만** 전달한다(한국 계좌는 종목 EPS 경로 그대로).
+   *  - `profitBase` = 폴백 제외(기존 방식) · `profit` = 폴백 포함(표시용).
+   *  - 국면·agreement·단계 판정은 **profitBase** 로만 계산한다 → CPATAX 보완만으로 WATCH 가 풀리거나
+   *    과거 주문이 바뀌지 않는다(합의 C-③). 폴백 포함 agreement 는 화면 표기용으로만 넘긴다. */
+  const fallbackForMarket = market === 'kr' ? null : profitFallback;
+  const profitBase = profitAxisInput(funds);
+  const profit = profitAxisInput(funds, fallbackForMarket);
 
+  const scoredBase = axisScores(market, indicators, { profit: profitBase, creditSpread });
   const scored = axisScores(market, indicators, { profit, creditSpread });
-  const regime = regimeFromAxes({ axes: scored.axes, legacyTop: legacy.top });
-  const agr = agreement(scored.axes);
+  const regime = regimeFromAxes({ axes: scoredBase.axes, legacyTop: legacy.top });
+  const agr = agreement(scoredBase.axes);
+  const agrWithFallback = agreement(scored.axes);
   const stopList = evaluateStopList(stopListAnswers, market);
 
   const held = currentWeights(account, holdings);
@@ -4357,6 +4432,8 @@ function runModel(input) {
       availability: a ? a.availability : 0,
       partial: Boolean(a && a.partial),
       note: a && a.note ? a.note : null,
+      fallback: Boolean(axis === 'profit' && profit.fallback),
+      fallbackInfo: axis === 'profit' && profit.fallback ? profit.fallbackInfo || null : null,
     };
   });
 
@@ -4371,7 +4448,11 @@ function runModel(input) {
       value: `${agr.count}개 일치 / 가용 ${agr.availableAxes}축`,
       pass: agr.ok,
       soft: true,
-      detail: '3축 미만이면 확정이 아니라 조건부 WATCH로 봅니다(차단 사유는 아닙니다).',
+      detail:
+        '3축 미만이면 확정이 아니라 조건부 WATCH로 봅니다(차단 사유는 아닙니다).' +
+        (profit.fallback && agrWithFallback.count !== agr.count
+          ? ` 이익축 보완(CPATAX) 시 ${agrWithFallback.count}/${agrWithFallback.availableAxes}축 — 단계 판정에는 반영하지 않습니다.`
+          : ''),
     },
     {
       id: 'cash',
@@ -4413,7 +4494,12 @@ function runModel(input) {
       legacyTransition: legacy.transition,
       matrix: REGIME_MATRIX_TEXT[regime.key] || null,
       agreement: agr,
+      /* 23라운드 ③ — 이익축 보완(CPATAX)까지 포함한 참고 agreement. 단계 판정에는 쓰지 않는다. */
+      agreementWithFallback: agrWithFallback,
     },
+    profitFallback: profit.fallback
+      ? { applied: true, ...(profit.fallbackInfo || {}), note: profit.note }
+      : { applied: false, note: profitBase.note || null },
     dataQuality: dq,
     stopList,
     decision,

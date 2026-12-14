@@ -320,9 +320,9 @@ test('18-실측: C6 월말 신호가 계좌 기간만큼 있다', () => {
 
 /* ---------------- 배포·캐시 ---------------- */
 
-test('18-배포: 캐시 버전 최신(24R v21) · 데이터 번들은 네트워크 우선 · 번들에 filters 가 실린다', () => {
+test('18-배포: 캐시 버전 최신(25R v22) · 데이터 번들은 네트워크 우선 · 번들에 filters 가 실린다', () => {
   const sw = read('app/sw.js');
-  assert.ok(sw.includes('macro-cycle-v21'));
+  assert.ok(sw.includes('macro-cycle-v22'));
   assert.ok(!sw.includes('macro-cycle-v19'), '이전 배포의 캐시가 남지 않게 v20 으로 올렸다');
   /* 자동 수집 데이터가 설치된 앱에도 닿도록 데이터 번들은 네트워크 우선 */
   assert.ok(sw.includes('DATA_ASSETS') && sw.includes('./backtest-data.js'));

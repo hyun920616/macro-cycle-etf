@@ -24,13 +24,17 @@ export function daysBetween(asOf, dateStr) {
 }
 
 export function freshnessOf(obsDate, allowDays, asOf) {
-  if (!obsDate) return { status: 'DATE INPUT', elapsed: null, obsMonth: null };
+  if (!obsDate) return { status: 'DATE INPUT', elapsed: null, obsMonth: null, boundary: false };
   const elapsed = daysBetween(asOf, obsDate);
-  if (elapsed === null) return { status: 'DATE INPUT', elapsed: null, obsMonth: null };
+  if (elapsed === null) return { status: 'DATE INPUT', elapsed: null, obsMonth: null, boundary: false };
   const obsMonth = String(obsDate).slice(0, 7);
-  if (elapsed <= allowDays) return { status: 'FRESH', elapsed, obsMonth };
-  if (elapsed <= allowDays * FRESHNESS.watchFactor) return { status: 'WATCH', elapsed, obsMonth };
-  return { status: 'STALE', elapsed, obsMonth };
+  /* 23라운드 ⑤ — 경과일이 하용일수와 '정확히 같은 날'을 경계로 따로 표시한다.
+   *  경계는 여전히 FRESH(판정 가능)이고, D+(allowDays+1)부터 기존 WATCH 경로로 넘어간다.
+   *  판정 결과는 바뀌지 않는다(표시만). */
+  const boundary = elapsed === allowDays;
+  if (elapsed <= allowDays) return { status: 'FRESH', elapsed, obsMonth, boundary };
+  if (elapsed <= allowDays * FRESHNESS.watchFactor) return { status: 'WATCH', elapsed, obsMonth, boundary: false };
+  return { status: 'STALE', elapsed, obsMonth, boundary: false };
 }
 
 /**
@@ -77,6 +81,8 @@ export function dataQuality(market, indicators, asOf, snapshot = null) {
   const stale = count('STALE');
   const watch = count('WATCH');
   const dateInput = count('DATE INPUT');
+  /* 23라운드 ⑤ — 하용일수 경계에 걸친 지표 목록(표시용). LOW/MEDIUM 판정에는 넣지 않는다. */
+  const boundaryRows = rows.filter((r) => r.boundary).map((r) => ({ id: r.id, label: r.label, obsMonth: r.obsMonth, elapsed: r.elapsed, allowDays: r.allowDays }));
   let quality = 'HIGH';
   if (dateInput > 0 || stale >= FRESHNESS.lowStaleCount) quality = 'LOW';
   else if (stale === 1 || watch >= FRESHNESS.mediumWatchCount) quality = 'MEDIUM';
@@ -87,6 +93,7 @@ export function dataQuality(market, indicators, asOf, snapshot = null) {
     verdictMonth,
     snapshot: snapshot || null,
     counts: { FRESH: count('FRESH'), WATCH: watch, STALE: stale, 'DATE INPUT': dateInput },
+    boundary: boundaryRows,
     freshRatio: rows.length ? count('FRESH') / rows.length : 0,
     rows,
     locked: quality === 'LOW',
@@ -188,8 +195,15 @@ export function fundamentalTable(rows, overrides = {}) {
   });
 }
 
-/** 이익축 재료: 주식형 ETF 의 Earnings 신호 평균(가용 비율 함께). */
-export function profitAxisInput(fundamentals) {
+/** 이익축 재료: 주식형 ETF 의 Earnings 신호 평균(가용 비율 함께).
+ *
+ * 23라운드(합의 C — CPATAX A안) — 종목 EPS Revision·Forward EPS Growth 가 50% 미만으로
+ * 차 있으면 `fallback`(거시 기업이익 FRED CPATAX, 분기 2개월 지연)으로 축을 채운다.
+ *  - 50% 이상 차 있으면 **기존 종목 EPS 를 우선**한다(폴백을 쓰지 않는다).
+ *  - 폴백 값은 `available:true · availability:0 · fallback:true` 로 돌려주고, score 는 0~1 로 정규화한다.
+ *  - 이 값은 **표시용**이다. 실행단계(decideStage)의 agreement 는 폴백 제외 버전으로 계산한다(engine/index.js).
+ */
+export function profitAxisInput(fundamentals, fallback = null) {
   const equity = fundamentals.filter((f) => (f.gateType || '').toUpperCase() === 'EQUITY');
   if (!equity.length) {
     return { available: false, availability: 0, score: 0, note: '주식형 ETF 가 없습니다.' };
@@ -197,6 +211,21 @@ export function profitAxisInput(fundamentals) {
   const withData = equity.filter((f) => f.earningsAuto.raw !== null && f.earningsAuto.raw !== undefined);
   const availability = withData.length / equity.length;
   if (availability < 0.5) {
+    const fb = usableFallback(fallback);
+    if (fb) {
+      return {
+        available: true,
+        availability: 0,
+        score: fb.score / 100,
+        fallback: true,
+        sample: 0,
+        source: fb.source || 'FRED CPATAX',
+        fallbackInfo: fb,
+        note:
+          `EPS Revision·Forward EPS Growth 입력이 ${Math.round(availability * 100)}%뿐이라 ` +
+          `거시 기업이익(${fb.source || 'FRED CPATAX'}·분기 ${fb.delayMonths == null ? 2 : fb.delayMonths}개월 지연) 대체 적용`,
+      };
+    }
     return {
       available: false,
       availability,
@@ -206,6 +235,14 @@ export function profitAxisInput(fundamentals) {
   }
   const mean = withData.reduce((s, f) => s + f.earningsAuto.raw, 0) / withData.length;
   return { available: true, availability, score: mean, note: null, sample: withData.length };
+}
+
+/** 폴백 입력이 실제로 쓸 수 있는 값인지 확인한다(0 은 유효한 '중립'이 아니라 '미집계'다 — 23라운드 ⑧). */
+function usableFallback(fallback) {
+  if (!fallback || typeof fallback !== 'object') return null;
+  const score = num(fallback.score);
+  if (score === null || score === 0) return null;
+  return fallback;
 }
 
 /* ------------------------------------------------------------------ *

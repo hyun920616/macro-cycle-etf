@@ -246,7 +246,9 @@ test('cycle: NFCI>0 이면 여름 판정에 신용 경고가 붙는다', () => {
   const out = classifySides(rows)[0];
   assert.equal(out.rawSeason, 'summer');
   assert.ok(out.why.includes('NFCI'));
-  assert.ok(out.why.includes('위험예산'));
+  /* 23라운드 ① — '위험예산 −5%p' 단정 문구 삭제. 경보이고 비중에는 반영하지 않는다. */
+  assert.ok(out.why.includes('경보 — 비중 미반영'));
+  assert.equal(out.why.includes('위험예산'), false);
 });
 
 test('cycle: 금리 역전 후 재상승이면 겨울 경계 문구', () => {
