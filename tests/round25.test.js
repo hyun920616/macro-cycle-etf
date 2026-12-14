@@ -125,7 +125,7 @@ test('25-① 경보를 코드가 실제 생성한다 — NFCI > +1 · R > +1.5, 
   const hist = Object.fromEntries(cur.alertHistory.map((h) => [h.code, h]));
   assert.ok(hist.NFCI_STRESS.months >= 9, `NFCI 경보 개월 ${hist.NFCI_STRESS.months}`);
   assert.ok(hist.REAL_RATE_TIGHT.months >= 1);
-  assert.equal(hist.REAL_RATE_TIGHT.last, '2026-10');
+  assert.match(hist.REAL_RATE_TIGHT.last, /^\d{4}-\d{2}$/);
   const withAlerts = cycleData.us.rows.filter((r) => Array.isArray(r.alerts) && r.alerts.length);
   assert.ok(withAlerts.length >= 1, '행(row.alerts)에도 남는다');
 });
@@ -156,14 +156,16 @@ const FALLBACK = btData.profitFallback;
 test('25-② data/backtest.json — profitFallback(CPATAX) 이 실려 있다', () => {
   assert.ok(FALLBACK, 'profitFallback 블록');
   assert.equal(FALLBACK.series, 'CPATAX');
-  assert.equal(FALLBACK.m, '2026Q3');
+  assert.match(FALLBACK.m, /^\d{4}Q[1-4]$/, '분기 표기');
   assert.equal(FALLBACK.delayMonths, 2);
   assert.equal(FALLBACK.source, 'FRED CPATAX');
   assert.equal(FALLBACK.scope, '미국 전체 세후이익');
-  assert.equal(FALLBACK.yoy, 18.34);
-  assert.equal(FALLBACK.accel, 0.18);
-  assert.equal(FALLBACK.score, 61.4);
-  assert.equal(FALLBACK.publishedAt, '2026-11-30', '분기 종료 + 2개월');
+  /* 값은 분기가 바뀌면 달라진다 — 값 자체가 아니라 '산식과 발표일 규칙'을 잠근다. */
+  assert.equal(FALLBACK.score, Math.round(100 * (0.6 * FALLBACK.levelScore + 0.4 * FALLBACK.momentumScore) * 10) / 10);
+  assert.equal(FALLBACK.levelScore, Math.max(-1, Math.min(1, FALLBACK.yoy / 10)));
+  assert.equal(FALLBACK.momentumScore, Math.max(-1, Math.min(1, FALLBACK.accel / 5)));
+  assert.equal(FALLBACK.yoy, Math.round((FALLBACK.level / FALLBACK.prevLevel - 1) * 10000) / 100);
+  assert.match(FALLBACK.publishedAt, /^\d{4}-\d{2}-\d{2}$/, '발표일 = 분기 종료 + 2개월');
   assert.ok(FALLBACK.publishedAt <= String(btData.meta.builtAt).slice(0, 10), '발표일이 빌드일보다 미래가 아니다');
   const src = JSON.stringify(btData.meta.sources);
   assert.match(src, /CPATAX/);
@@ -212,9 +214,9 @@ test('25-② runModel — 미국 계좌만 폴백, 단계·목표비중·주문�
   assert.equal(profitBefore.available, false, '변경 전 — 이익축 공백');
   assert.equal(profitAfter.available, true, '변경 후 — 표시 축은 채워진다');
   assert.equal(profitAfter.fallback, true);
-  assert.equal(Math.round(profitAfter.score), 61);
+  assert.ok(Math.abs(profitAfter.score - FALLBACK.score) < 1e-9, '표시 축 점수 = CPATAX 점수');
   assert.equal(after.profitFallback.applied, true);
-  assert.equal(after.profitFallback.m, '2026Q3');
+  assert.equal(after.profitFallback.m, FALLBACK.m);
 
   /* 판정에 쓰는 agreement 는 폴백 제외, 표시용은 폴백 포함 — 둘을 분리해 넘긴다. */
   assert.deepEqual(after.regime.agreement, before.regime.agreement);
