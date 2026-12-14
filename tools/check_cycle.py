@@ -163,6 +163,44 @@ def main():
                 check(f"{name}: 21R 확실한 구간은 계절명만", not any(p in verdict for p in ("초" + TITLE["topKo"], "늦" + TITLE["topKo"])), verdict[:120])
             legend = page.eval_on_selector_all("#cycle .cy-hist-legend span", "els => els.map(e => e.innerText.trim())")
             check(f"{name}: 21R 12개월 색 범례 4개", len(legend) == 4 and all(any(e in item for item in legend) for e in ("🟢", "🟡", "🟠", "🔵")), legend)
+            # 22R — 막대 12칸 각각 아래에 년월 라벨이 1:1 로 붙고, 390px 에서도 겹치지 않는다
+            months = page.eval_on_selector_all("#cycle .cy-hist-col .cy-hist-m", "els => els.map(e => e.innerText.replace(/\\s+/g, ' ').trim())")
+            hist_geom = page.evaluate(
+                """() => {
+                const cols = [...document.querySelectorAll('#cycle .cy-hist-col')];
+                const cells = [...document.querySelectorAll('#cycle .cy-hist-cell')];
+                const labs = [...document.querySelectorAll('#cycle .cy-hist-d')];
+                const years = [...document.querySelectorAll('#cycle .cy-hist-y')].map(e => e.textContent.trim());
+                const boxes = labs.map(e => e.getBoundingClientRect());
+                let overlap = 0, misalign = 0;
+                for (let i = 1; i < boxes.length; i++) if (boxes[i].left < boxes[i - 1].right - 0.5) overlap++;
+                cells.forEach((c, i) => {
+                  const a = c.getBoundingClientRect(), b = boxes[i];
+                  if (Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2) > 0.6) misalign++;
+                });
+                const tops = new Set(boxes.map(b => Math.round(b.top)));
+                const clip = labs.filter((e, i) => {
+                  const c = cols[i].getBoundingClientRect(), b = boxes[i];
+                  return b.left < c.left - 0.5 || b.right > c.right + 0.5;
+                }).length;
+                return { cols: cols.length, bars: cells.length, labels: labs.length, years, overlap, misalign,
+                         rows: tops.size, clip, em: document.querySelectorAll('#cycle .cy-hist em').length };
+              }"""
+            )
+            check(f"{name}: 22R 12칸 년월 라벨", len(months) == 12 and all(m for m in months), months)
+            check(
+                f"{name}: 22R 라벨 1:1 정렬·겹침·잘림 없음",
+                hist_geom["cols"] == 12
+                and hist_geom["bars"] == 12
+                and hist_geom["labels"] == 12
+                and hist_geom["overlap"] == 0
+                and hist_geom["misalign"] == 0
+                and hist_geom["rows"] == 1
+                and hist_geom["clip"] == 0,
+                hist_geom,
+            )
+            check(f"{name}: 22R 연도는 첫 달·1월에만", len(hist_geom["years"]) == 2, hist_geom["years"])
+            check(f"{name}: 22R 중복 요약(25-11 → 26-10) 제거", hist_geom["em"] == 0, hist_geom["em"])
             last_color = page.evaluate(
                 "() => { const c = document.querySelectorAll('#cycle .cy-hist-cell'); if (!c.length) return null; return getComputedStyle(c[c.length - 1]).backgroundColor; }"
             )

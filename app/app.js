@@ -1059,20 +1059,29 @@
   }
 
   /* 20라운드 — 최근 12개월 막대. 21라운드 — 색은 그 달 G·I로 본 '가장 가까운 계절'로 통일하고
-     색 범례(🟢 봄 · 🟡 여름 · 🟠 가을 · 🔵 겨울)를 바로 위에 붙인다. 확정 전(유보·유예) 달은 0.72 로만 흐리다. */
+     색 범례(🟢 봄 · 🟡 여름 · 🟠 가을 · 🔵 겨울)를 바로 위에 붙인다. 확정 전(유보·유예) 달은 0.72 로만 흐리다.
+     22라운드 — 막대를 12칸 그리드로 세우고 각 막대 아래에 그 달의 년월을 1:1 로 적는다.
+     연도는 첫 달과 해가 바뀌는 1월에만 윗줄로 붙이고(25 / 11 처럼 두 줄), 나머지는 두 자리 월만.
+     오른쪽 끝 '25-11 → 26-10' 요약은 칸마다 월이 붙어 중복이라 없앴다. */
   function cyHistory(rows) {
     if (!rows || !rows.length) return '';
     var words = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
     var dots = { spring: '🟢', summer: '🟡', autumn: '🟠', winter: '🔵' };
     var last = rows.slice(-12);
     var cells = last
-      .map(function (r) {
+      .map(function (r, i) {
         var faded = r.status === 'weak' || r.status === 'pending';
         var mark = r.status === 'weak' ? ' · 확정 유보' : r.status === 'pending' ? ' · 확정 전' : '';
         var near = cyNearSeason(r);
+        var ym = String(r.m || '').split('-');
+        var mon = ym[1] || '';
+        var yearLine = i === 0 || mon === '01' ? '<span class="cy-hist-y">' + esc(ym[0] || '') + '</span>' : '';
         return (
-          '<span class="cy-hist-cell' + (faded ? ' faded' : '') + '" data-season="' + esc(near || '') + '" style="background:' + seasonFill(near) + '" title="' +
-          esc(r.m + ' ' + (words[near] || '중립') + mark) + '"></span>'
+          '<span class="cy-hist-col" title="' +
+          esc(r.m + ' ' + (words[near] || '중립') + mark) + '">' +
+          '<span class="cy-hist-cell' + (faded ? ' faded' : '') + '" data-season="' + esc(near || '') + '" style="background:' + seasonFill(near) + '"></span>' +
+          '<span class="cy-hist-m">' + yearLine + '<span class="cy-hist-d">' + esc(mon) + '</span></span>' +
+          '</span>'
         );
       })
       .join('');
@@ -1083,8 +1092,8 @@
       '<div class="cy-hist" aria-label="최근 12개월 국면">' +
       '<span class="cy-hist-label"><b>최근 12개월 흐름</b> · 색 = 그 달의 국면(가장 가까운 계절) · 흐린 달 = 확정 전</span>' +
       '<span class="cy-hist-legend" aria-label="계절 색 범례">' + legend + '</span>' +
-      cells +
-      '<em>' + esc(last[0].m.slice(2)) + ' → ' + esc(last[last.length - 1].m.slice(2)) + '</em></div>'
+      '<span class="cy-hist-bars">' + cells + '</span>' +
+      '</div>'
     );
   }
 

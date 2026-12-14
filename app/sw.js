@@ -9,7 +9,8 @@
 /* 21R 같은 날 핫픽스(D11 참고 표 tbl-wrap · 지표 5열 표의 모바일 배치)도 v18 캐시에 실리도록
    이 파일 내용을 바꿔 재설치를 유도한다 — 서비스워커는 sw.js 바이트가 바뀔 때만 새로 설치하고,
    install 의 addAll 이 캐시 항목을 다시 받아 온다. */
-const CACHE = 'macro-cycle-v18';
+/* 22R: 12개월 막대 아래 년월 라벨 — 캐시 v19. */
+const CACHE = 'macro-cycle-v19';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];
