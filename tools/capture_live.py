@@ -7,6 +7,8 @@ GitHub Pages 에 실제로 올라간 주소를 열어
   screenshots/live-mobile-sim.png     (390 · 간이 전략 시뮬레이션 첫 화면)
   screenshots/live-pc-today.png       (1280 · 오늘의 판단 히어로)
   screenshots/live-pc-sim.png         (1280 · 간이 전략 시뮬레이션 첫 화면)
+  screenshots/live-cycle-mobile.png   (390 · 한·미 경기 사이클 히어로)
+  screenshots/live-cycle-pc.png       (1280 · 한·미 경기 사이클 전체)
 를 남기고, HTTP 상태·JS 오류·가로 스크롤을 함께 검사한다.
 
 사용: python3 tools/capture_live.py [URL]
@@ -69,6 +71,16 @@ def main():
             page.screenshot(path=str(OUT / f"live-{name}-sim.png"))
             m_sim = overscroll(page)
 
+            # 새 카테고리 — 한·미 경기 사이클
+            page.click('#views button[data-view="cycle"]')
+            page.wait_for_selector("#cycle .cy-verdict", timeout=30000)
+            page.wait_for_timeout(500)
+            cycle_text = page.inner_text("#cycle")
+            page.screenshot(path=str(OUT / f"live-cycle-{name}.png"), full_page=name == "pc")
+            if name == "mobile":
+                page.locator("#cycle .cy-hero").screenshot(path=str(OUT / "live-cycle-mobile-hero.png"))
+            m_cycle = overscroll(page)
+
             report["screens"].append(
                 {
                     "viewport": f"{name}-{w}",
@@ -77,7 +89,8 @@ def main():
                     "verdict": hero,
                     "contrib": contrib_text[:160].replace("\n", " "),
                     "sim_tiles": "지금 평가금액" in sim_text,
-                    "horizontal": {"today": m_today["hscroll"], "contrib": m_contrib["hscroll"], "sim": m_sim["hscroll"]},
+                    "cycle": cycle_text[:180].replace("\n", " "),
+                    "horizontal": {"today": m_today["hscroll"], "contrib": m_contrib["hscroll"], "sim": m_sim["hscroll"], "cycle": m_cycle["hscroll"]},
                     "page_errors": errors,
                     "console_errors": console[:5],
                 }

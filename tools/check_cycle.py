@@ -84,7 +84,7 @@ def main():
             body = page.inner_text("#cycle")
 
             check(f"{name}: 화면 제목", "한·미 경기 사이클" in title and "15라운드" in title, title)
-            check(f"{name}: 독립 고지", "오늘의 판단" in notice and "별개" in notice and "섞지 않았" in notice, notice.replace("\n", " "))
+            check(f"{name}: 독립 고지", all(k in notice for k in ["오늘의 판단", "별개", "15라운드", "피델리티", "섞지 않았"]), notice.replace("\n", " "))
             check(f"{name}: 판정 배지", US["label"] in verdict and US["en"] in verdict, verdict)
             check(f"{name}: 상태·경계 표시", US["statusLabel"] in status, status)
             check(f"{name}: 4단계 SVG", page.eval_on_selector_all("#cycle .cy-svg path", "e => e.length") >= 4, "")

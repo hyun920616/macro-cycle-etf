@@ -705,7 +705,7 @@
         tone: tone(rw),
         v: c.r,
         note:
-          '5년 실질금리(DFII5) <b>' + pct(p.dfii5, 2) + '</b> (2026-10 월평균, Z ' + cySigned(p.dfii5Z) + ')' +
+          '5년 실질금리(DFII5) <b>' + pct(p.dfii5, 2) + '</b> (' + esc((L.dfii5 && L.dfii5.m) || c.asOf) + ' 월평균, Z ' + cySigned(p.dfii5Z) + ')' +
           ' · 기준금리(DFF) <b>' + pct(p.dff, 2) + '</b> (3개월 ' + cySigned(p.dff3) + '%p)' +
           ' · NFCI <b>' + cySigned(c.nfci) + '</b> · 10Y−3M <b>' + cySigned(p.t10y3m) + '%p</b>',
       }) +
@@ -783,7 +783,7 @@
       return '<li>' + w + '% 목표 → <b>±' + Number(v).toFixed(1) + '%p</b> 벗어나면 다시 맞춤</li>';
     }).join('');
     return (
-      '<div class="card cy-card">' +
+      '<div class="card cy-card cy-guide-card">' +
       '<h2>가을·겨울 방어자산 &amp; 리밸런싱 밴드 <span class="cy-badge">참고 가이드</span></h2>' +
       '<p class="hint">15라운드에서 만장일치로 정한 표입니다. 가을과 겨울은 방어자산이 다릅니다.</p>' +
       '<table class="tbl cy-guide-tbl"><thead><tr><th>방어자산</th><th>가을 (스태그)</th><th>겨울 (침체)</th></tr></thead><tbody>' + rows + '</tbody></table>' +
@@ -829,7 +829,7 @@
       '<h2 class="cy-title">한·미 경기 사이클 <span>(15라운드 3축 모델)</span></h2>' +
       '<div class="cy-notice" role="note">' +
       '<p class="cy-notice-t">기존 \'오늘의 판단\'과는 별개로 돌아가는 모델입니다</p>' +
-      '<p class="cy-notice-s">[경기흐름] × [물가] × [금리] 3축을 <b>조건부로</b> 조합합니다(단순 합산 금지). 기존 화면의 판정·포트폴리오 계산에는 이 모델을 섞지 않았습니다.</p>' +
+      '<p class="cy-notice-s">15라운드에서 합의한 <b>[경기흐름] × [물가] × [금리] 3축</b>을 조건부로 조합합니다(단순 합산 금지). 피델리티 4단계 사이클은 화면 뼈대로만 쓰고, 판정식은 우리 데이터로 만든 규칙입니다. 기존 화면의 판정·포트폴리오 계산에는 이 모델을 섞지 않았습니다.</p>' +
       '</div>' +
       '<div class="card cy-hero">' +
       '<p class="cy-eyebrow">미국 기준 · ' + esc(c.asOf) + '</p>' +
