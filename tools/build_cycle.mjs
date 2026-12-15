@@ -450,6 +450,8 @@ async function main() {
         '한국 3축은 참고 표시입니다. 한국 ISA 비중 조정(틸트)은 백테스트 검증 전까지 0%p 로 둡니다.',
         '한국 수출금액(ECOS 901Y118)은 2026년 들어 전년 대비 크게 뛰었습니다(계열 개편 가능성). 수출 YoY 가 ±40%를 넘는 달은 수출 가중을 0으로 두고 선행지수 단독으로 계산하며, 화면에 수출 축 제외(이상치)를 표시합니다.',
         'NFCI·실질금리(R)는 경보입니다(권한 0) — 국면 판정·목표비중·주문에 쓰지 않고, 신규 확대 보류 연동은 백테스트 후 24라운드 합의 전까지 켜지 않습니다. 경보는 요약(alerts·alertHistory)과 행(row.alerts)에 남습니다.',
+        '27라운드 — 한국 수출 원자료(ECOS 901Y118)는 금액(천불)만 있기에 물량·단가를 나눈 원지수는 아직 붙이지 않았습니다. 화면에는 수출금액 3개월 평균(원지수)과 내수 쪽 선행지수를 나란히 적고, 소매판매·서비스업 지수는 미연동으로 적습니다.',
+        '27라운드 — NFCI 가 없는 달(한국은 구조적으로 없음)은 신용을 "완화"로 쓰지 않고 "신용 미확인(데이터 미연동)"으로 적습니다. NFCI 가 0 이면 "중립"입니다.',
         '투자 조언이 아닙니다. 실제 주문 전 호가·세금·환율을 확인하세요.',
       ],
     },
@@ -542,6 +544,10 @@ function stripRow(r) {
     /* 23라운드 ① — 경보(권한 0). 판정은 바꾸지 않고 데이터에 이력만 남긴다. */
     alerts: Array.isArray(r.alerts) ? r.alerts : [],
     exportAxisExcluded: Boolean(r.exportAxisExcluded),
+    /* 27라운드 C — 연속 제외 개월수·실제 적용 가중치 · 27라운드 A — 신용축 상태 */
+    exportExcludedMonths: Number(r.exportExcludedMonths) || 0,
+    exportAppliedWeights: r.exportAppliedWeights || null,
+    creditState: r.creditState || null,
     ref: r.ref || null,
     sideSince: r.sideSince || null,
     gSide: r.gSide || null,

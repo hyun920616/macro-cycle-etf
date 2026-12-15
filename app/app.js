@@ -155,6 +155,11 @@
         autoNote: a.note || null,
         releaseLag: a.releaseLag || null,
         collectedAt: a.collectedAt || block.collectedAt || null,
+        /* 27라운드 B — T10Y2Y·HY OAS 는 월간 기준(전월 말) 정렬. 당월 잠정(MTD)·전일 변동은 참고 전용. */
+        basis: a.basis || null,
+        basisMonth: a.basisMonth || null,
+        mtd: a.mtd || null,
+        prevDay: a.prevDay || null,
       });
     });
     /* 19라운드 P0-1 — 이 픽스처에 자동 수집 값이 하나도 안 붙었으면(한국 계좌)
@@ -529,9 +534,16 @@
       '<span class="' + (quality === 'HIGH' ? '' : 'warnish') + '">' + qualityText + tip(dataTip()) + '</span>' +
       '<span class="' + (m.risk.pass ? '' : 'warnish') + '">' + riskText + tip(TIPS.risk) + '</span>' +
       '<span>' + confText + tip(TIPS.conf) + '</span>';
+    var agr0 = m.regime.agreement || {};
+    /* 27라운드 A — 일치도(count/가용 축)와 데이터 충족률(핵심 3축 중 몇 축)을 분리해 적는다.
+     *  한국 계좌는 신용 축이 미연동(수동 스프레드 없음)이라 '일치도 2/2축 · 충족 2/3축'이 된다. */
+    var coverageText =
+      '일치도 ' + agr0.count + '/' + agr0.availableAxes + '축' +
+      (agr0.coreAvailable != null ? ' · 데이터 충족 ' + agr0.coreAvailable + '/' + (agr0.coreAxes || 3) + '축' : '') +
+      (agr0.profitAvailable ? ' + 이익축' : '');
     var basis =
       m.regime.basis === 'axes'
-        ? '성장 수준 ' + (m.regime.levelHigh ? '높음' : '낮음') + ' · ' + (m.regime.improving ? '개선 방향' : '악화 방향') + ' · ' + m.regime.agreement.count + '/' + m.regime.agreement.availableAxes + '축 같은 방향'
+        ? '성장 수준 ' + (m.regime.levelHigh ? '높음' : '낮음') + ' · ' + (m.regime.improving ? '개선 방향' : '악화 방향') + ' · ' + coverageText
         : m.regime.note;
     var next = nextMonthLabel(verdictMonth());
     /* 22라운드 ①-G — 점수 옆에 '확률이 아니다'를 화면에 직접 적는다(툴팁만으로는 부족). */
@@ -539,18 +551,22 @@
     var topScore = Math.round(Number(fitAll[m.regime.key]) || 0);
     var scoreNote =
       '<p class="hero-note"><b>' + esc(seasonWord(m.regime.label)) + ' ' + topScore + '점</b>은 ' +
-      '<b>보정된 확률이 아니라</b> 4개 축을 0~3점 루브릭으로 채점해 100점 만점으로 환산한 모델 내부 상대강도입니다' +
-      tip('확률·예측치가 아닙니다. 같은 지표면 같은 점수가 나오는 규칙 계산값입니다.') + '</p>';
+      '<b>보정된 확률이 아니라</b> <b>10개 지표를 0~3점으로 채점해 가중합한 국면 적합도</b>(100점 만점 = 10지표 가중치 합 × 3점)를 환산한 모델 내부 상대강도입니다' +
+      tip('확률·예측치가 아닙니다. 같은 지표면 같은 점수가 나오는 규칙 계산값입니다. 27라운드 문구 정정 — 예전에는 “4개 축 0~3점 루브릭”이라고 적었지만, 이 점수의 출처는 4축 점수가 아니라 엑셀 Scoring_Model 의 10지표 0~3점 가중합입니다.') + '</p>';
     /* 22라운드 ① — 판정의 전제가 비어 있으면 숨기지 않고 히어로에 그대로 적는다. */
     var profitAxis = (m.macro.axisTable || []).filter(function (a) { return a.axis === 'profit'; })[0];
     var agr = m.regime.agreement || {};
     var agrFb = m.regime.agreementWithFallback || null;
     var pf = m.profitFallback || null;
     var stateBits = [];
+    /* 27라운드 A — 결측 축을 '공백'으로 숨기지 않고 적는다(결측≠중립≠완화). */
+    var creditAxis = (m.macro.axisTable || []).filter(function (a) { return a.axis === 'credit'; })[0];
+    if (creditAxis && !creditAxis.available) stateBits.push('신용 축 미연동(수동 스프레드 없음) — 결측을 중립·완화로 쓰지 않음');
     if (profitAxis && !profitAxis.available) stateBits.push('이익 축 공백');
     /* 23라운드 ③ — 기존 agreement 와 '이익축 보완 시' 를 분리 병기한다(단계 판정은 앞의 값만 쓴다). */
     if (agr.ok === false) {
-      var agrTxt = '3축 동방향 합의 미충족 (' + agr.count + '/' + agr.availableAxes + '축';
+      var agrTxt = '3축 동방향 합의 미충족 (일치 ' + agr.count + '/' + agr.availableAxes + '축' +
+        (agr.coreAvailable != null ? ' · 데이터 충족 ' + agr.coreAvailable + '/' + (agr.coreAxes || 3) + '축' : '');
       if (agrFb && agrFb.count > agr.count) agrTxt += ' — 이익축 보완 시 ' + agrFb.count + '/' + agrFb.availableAxes;
       stateBits.push(agrTxt + ')');
     }
@@ -629,6 +645,36 @@
         '거시 기업이익(CPATAX·분기 지연) 대체 적용. 종목 EPS 리비전이 아니고, <b>단계 판정·목표비중에는 반영하지 않습니다</b>.</p>';
     }
     return row;
+  }
+
+  /* 27라운드 D(④ P0) — 이름이 비슷한 세 숫자를 한 자리에서 구분해 적는다.
+     · 대표 국면 = 4축 방향 규칙이 정한 '이름'(점수 아님)
+     · 계절 혼합 비중 = 10지표 적합도를 합 100으로 나눈 비율
+     · ETF 기본배분 혼합비 = 위 비율만큼 4계절 기본배분을 섞은 값(목표비중의 재료)
+     계산식은 바꾸지 않고 표기만 분리한다. */
+  function sectionRegimeMix() {
+    var m = model;
+    var share = m.regime.sharePct || {};
+    var fit = m.regime.fitness || {};
+    var keys = ['winter', 'spring', 'summer', 'autumn'];
+    var words = { winter: '겨울', spring: '봄', summer: '여름', autumn: '가을' };
+    var shareLine = keys
+      .map(function (k) { return esc(words[k]) + ' <b>' + (share[k] == null ? '—' : share[k].toFixed(1) + '%') + '</b>'; })
+      .join(' · ');
+    var fitLine = keys
+      .map(function (k) { return esc(words[k]) + ' ' + (fit[k] == null ? '—' : Math.round(fit[k]) + '점'); })
+      .join(' · ');
+    var top = m.regime.key;
+    return (
+      '<section class="card sec-mix"><h2>대표 국면 · 계절 혼합 비중 · ETF 기본배분 혼합비' + tip('세 숫자는 이름이 비슷해 보이지만 쓰임이 다릅니다. 대표 국면은 이름이고, 계절 혼합 비중은 적합도를 합 100으로 나눈 비율이며, ETF 기본배분 혼합비는 그 비율만큼 4계절 기본배분을 섞은 값입니다.') + '</h2>' +
+      '<p class="hint">이름만 보면 섞여 헷갈리기 쉬운 세 가지를 분리해 적었습니다(계산식은 그대로).</p>' +
+      '<dl class="regime-mix">' +
+      '<dt>대표 국면</dt><dd><b>' + esc(seasonWord(m.regime.label)) + '</b> — 4축 <b>방향 규칙</b>(성장 축 수준 높음/낮음 + 개선/악화)으로 정한 <b>이름</b>입니다. 점수·확률이 아닙니다.</dd>' +
+      '<dt>계절 혼합 비중</dt><dd>' + shareLine + ' (합 100%) — 10지표 적합도(' + fitLine + ')를 합 100으로 나눈 상대 비율입니다.</dd>' +
+      '<dt>ETF 기본배분 혼합비</dt><dd>위 혼합 비중만큼 4계절 <b>기본배분</b>을 섞어 ETF 목표비중을 만듭니다 — 이 계좌의 대표 국면(' + esc(seasonWord(m.regime.label)) + ') 섞임 비율 <b>' + (share[top] == null ? '—' : share[top].toFixed(1) + '%') + '</b>. 월 단위 판정이 바뀌면 이 비율이 따라 바뀝니다.' +
+      (m.macro.market === 'kr' ? ' 한국 계좌는 한국 10지표로 따로 계산합니다.' : '') + '</dd>' +
+      '</dl></section>'
+    );
   }
 
   function sectionAxes() {
@@ -906,6 +952,35 @@
     );
   }
 
+  /* 27라운드 B(③ P0) — 일별로만 갱신되는 두 지표(10Y-2Y · HY OAS)를 **월간 판정(전월 말)** 으로 정렬한 사실과,
+     당월 잠정(MTD)·전일 변동을 **참고 전용(판정 입력 아님)** 으로 분리해 적는다. */
+  function monthlyBasisNote() {
+    var list = (model.macro.indicators || []).filter(function (i) { return i.basis === 'month-end'; });
+    if (!list.length) return '';
+    var items = list
+      .map(function (i) {
+        var mtd = i.mtd || {};
+        var pd = i.prevDay || {};
+        var bits = [];
+        if (mtd.v != null) {
+          bits.push('당월 잠정(MTD) <b>' + esc(String(mtd.v)) + '</b> (' + esc(mtd.d || '') +
+            (mtd.vsMonthEnd == null ? '' : ', 전월 말 대비 ' + signed(mtd.vsMonthEnd, 2)) + ')');
+        }
+        if (pd.v != null) {
+          bits.push('전일 <b>' + esc(String(pd.v)) + '</b> (' + esc(pd.d || '') +
+            (pd.chg == null ? '' : ', ' + signed(pd.chg, 2)) + ')');
+        }
+        return '<li><b>' + esc(i.label) + '</b> — 판정 입력: 전월 말(' + esc(i.basisMonth || '') + ') <b>' + esc(String(i.current)) +
+          '</b> / 재전월 말 ' + esc(String(i.prior)) + ' · ' + bits.join(' · ') + '</li>';
+      })
+      .join('');
+    return (
+      '<p class="note monthly-basis-note"><b>월간 판정(전월 말)</b> — T10Y2Y·HY OAS 는 일별로 발표되지만, 엑셀 점수표는 월 단위 3개월치를 비교합니다. ' +
+      '그래서 이 두 지표는 <b>이미 끝난 달의 말일값</b>으로 채워 가을·겨울 판정에 넣고, 당월 잠정(MTD)과 전일 변동은 판정 입력에서 빼 두었습니다.</p>' +
+      '<details class="monthly-basis"><summary>당월 잠정(MTD) · 전일 변동 보기 — 참고용, 판정 미반영</summary><ul>' + items + '</ul></details>'
+    );
+  }
+
   function sectionData() {
     var m = model;
     var c = m.dataQuality.counts;
@@ -945,11 +1020,14 @@
       ' — 자동 수집 기준일 ' + esc(snap.collectedAt || '—') + ' · 판정 기준월 ' + esc(vm) +
       ' (지표마다 관측 시점이 다르면 아래 줄에 그대로 적었습니다). ' + esc(snap.note || '') + '</p>' +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>지표 · as_of/수집/발표</th><th>현재값</th><th>전월</th><th>2개월 전</th><th>상태</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      monthlyBasisNote() +
       '<p class="hint tbl-scroll-note">표를 옆으로 넘기면 <b>전월 · 2개월 전</b> 값이 보입니다 →</p>' +
       '<p class="hint">스프레드시트 Macro_Input 과 같이 <b>현재·전월·2개월 전 3개월치</b>를 함께 적었습니다 — 국면 점수는 ‘현재 vs 전월’과 ‘전월 vs 2개월 전’을 같이 봐서 방향을 정합니다.</p>' +
       (m.macro.market === 'us'
-        ? '<p class="hint">자동 ' + autoCount + ' — FRED 무료·무키(GDPC1 · UNRATE · PAYEMS · CPILFESL · DFEDTARU/L · T10Y2Y · BAMLH0A0HYM2). ISM ' + manualCount + '종은 ISM 보도자료에만 있어 직접 입력합니다.</p>'
-        : '<p class="hint">자동 0 — 한국 10지표는 자동 수집 대상이 아니라 모두 직접 입력합니다(수동 ' + manualCount + '). 통계청(산업활동동향·고용·소비자물가) · 한국은행(기준금리·GDP·CBSI) · 산업통상자원부(수출) 발표를 보고 ‘지표 값 직접 수정’에 넣습니다.</p>') +
+        ? '<p class="hint">자동 ' + autoCount + ' — FRED 무료·무키(GDPC1 · UNRATE · PAYEMS · CPILFESL · DFEDTARU/L · T10Y2Y · BAMLH0A0HYM2). ISM ' + manualCount + '종은 ISM 보도자료에만 있어 직접 입력합니다.</p>' +
+          '<p class="hint"><b>신용 지표 역할 분리(27라운드 E)</b> — 이 탭의 <b>신용 축은 HY OAS</b>(10지표)가 맡고, 2번 탭의 <b>NFCI 는 경보 전용(권한 0)</b>입니다. NFCI 가 나빠져도 이 탭의 국면·목표비중은 바뀌지 않습니다.</p>'
+        : '<p class="hint">자동 0 — 한국 10지표는 자동 수집 대상이 아니라 모두 직접 입력합니다(수동 ' + manualCount + '). 통계청(산업활동동향·고용·소비자물가) · 한국은행(기준금리·GDP·CBSI) · 산업통상자원부(수출) 발표를 보고 ‘지표 값 직접 수정’에 넣습니다.</p>' +
+          '<p class="hint"><b>신용 축(27라운드 A)</b> — 한국 계좌는 신용 스프레드를 직접 넣기 전까지 <b>신용 축이 미연동</b>입니다. 이때 신용을 ‘완화’나 0(중립)으로 채우지 않고 <b>데이터 충족 2/3축</b>으로 적습니다.</p>') +
       '<button class="row-link" data-act="macro">지표 값 직접 수정 →</button>' +
       '</section>'
     );
@@ -1151,10 +1229,29 @@
     );
   }
 
-  /* 22라운드 ①-G — 4계절 % 아래에 '확률이 아니라 거리 지표'임을 직접 적는다. */
-  function cyPctNote() {
+  /* 22라운드 ①-G — 4계절 % 아래에 '확률이 아니라 거리 지표'임을 직접 적는다.
+     27라운드 E(⑤ P1) — '2축 상대 가중치 · 확률 아님 · 현재 조건에서의 포화값 · NFCI 미반영'을 숫자와 함께 적는다. */
+  function cyPctNote(c) {
+    var extra = '';
+    if (c) {
+      var w = cySeasonWeights(c);
+      var top = w ? topSeason(w) : null;
+      var ko = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
+      var x = Math.min(1, Math.abs(Number(c.i)) / 0.6);
+      var y = Math.min(1, Math.abs(Number(c.g)) / 0.6);
+      var sat = [];
+      if (x >= 0.999) sat.push('물가 I');
+      if (y >= 0.999) sat.push('경기 G');
+      if (top && w) {
+        extra =
+          ' 지금 값은 ' + (sat.length ? '<b>' + esc(sat.join('·')) + ' 가 상한(±0.6)에 붙은 포화값</b>' : '<b>포화 전</b>') +
+          ' — ' + esc(ko[top]) + ' <b>' + Number(w[top]).toFixed(1) + '%</b>' +
+          (sat.length ? '(더 움직여도 이 비율은 상한을 넘지 않습니다)' : '') + '.';
+      }
+    }
     return (
-      '<p class="cy-note-mini">위 % 는 <b>보정된 확률이 아니라</b> 지금 (경기, 물가) 위치에서 4계절 중심까지의 거리를 정규화한 지표입니다(합계 100%).</p>'
+      '<p class="cy-note-mini">위 % 는 <b>보정된 확률이 아니라</b> 경기·물가 <b>2축 상대 가중치</b> — 지금 (경기, 물가) 위치에서 4계절 중심까지의 거리를 정규화한 지표입니다(합 100%).' + extra +
+      ' 이 계산에는 <b>NFCI·금리·신용이 들어 있지 않습니다</b> — 신용은 1번 탭의 HY OAS 가 맡고, 이 탭 NFCI 는 경보(권한 0)입니다.</p>'
     );
   }
 
@@ -1292,6 +1389,11 @@
       '<p><b>기준월 개별 표기</b> — 국면은 경기(G)·물가(I) 로 정하고, 금리·신용은 게이트로 봅니다. ' + esc(cyRefLine(us.current)) + '.</p>' +
       cyStaleLine(us.current) +
       '<p><b>빈티지</b> — ' + esc((meta && meta.vintage) || '현재 개정된 FRED 자료로 관측월별 재계산했습니다 — 당시 발표 빈티지(ALFRED)는 재현하지 않았습니다.') + '</p>' +
+      /* 27라운드 F(⑥ P1) — CFNAI 중복 가중과 22년 백테스트의 3지표 대체 규칙을 숨기지 않고 적는다. */
+      '<p><b>CFNAI 중복 가중</b> — 경기 G = 0.6·Z(CFNAI) + 0.4·Z(−Δ₃ln 신규실업수당) 입니다. CFNAI 는 85개 지표를 묶은 합성지수라 <b>신규 실업수당 청구가 이미 안에 들어 있습니다</b>. ' +
+      '그래서 같은 정보가 두 번 들어가는 <b>중복 가중</b>입니다 — 27라운드에 이 사실을 화면에 적고, 가중치(60:40)는 바꾸지 않았습니다(바꿀 근거는 백테스트 후 P2).</p>' +
+      '<p><b>22년 백테스트의 대체 규칙</b> — 3번 탭의 22년 시뮬레이션은 이 탭의 10지표 4축 엔진을 돌린 성과가 아니라 <b>INDPRO · UNRATE · HY OAS 3지표</b>로 축약한 규칙입니다. ' +
+      'ALFRED 실시간 빈티지도 재현하지 않아 과거 판정에는 나중에 개정된 값이 섞입니다. 그래서 그 성과를 <b>현행 엔진의 검증 성과로 홍보하지 않습니다</b>.</p>' +
       '<p><b>규칙 범위</b> — NFCI·실질금리(R)는 <b>경보</b>입니다. 국면 판정과 목표비중에 쓰지 않으며, 신규 확대 보류 연동은 백테스트·24라운드 합의 전에는 켜지 않습니다.</p>' +
       (us && us.current && (us.current.alertHistory || []).length
         ? '<p><b>경보 이력</b> — ' +
@@ -1385,13 +1487,17 @@
       '<div class="card cy-hero cy-hero-kr">' +
       '<p class="cy-eyebrow">한국 기준 · ' + esc(kc.asOf) + ' · 지금 위치가 어느 계절에 가까운가</p>' +
       cySeasonGrid(wKr) +
-      cyPctNote() +
+      cyPctNote(kc) +
       '<div class="cy-hero-left">' +
       cyVerdict(kc, dKr) +
       cySplitLine(kc) +
       '<p class="cy-statusline"><span class="tag ' + tone + '">' + esc(kc.statusLabel) + '</span>' +
         ' <span class="cy-badge ' + (kr.live ? 'good' : 'warn') + '">참고 · ECOS·KOSIS ' + (kr.live ? '실시간' : '이전 값') + '</span>' +
-        (kc.exportAxisExcluded ? '<span class="cy-badge warn">수출 축 제외(이상치)</span>' : '') + '</p>' +
+        (kc.exportStreakWarn
+          ? '<span class="cy-badge warn">수출 축 <b>3개월 이상 연속 제외</b>(' + (kc.exportExcludedMonths || 0) + '개월)</span>'
+          : kc.exportAxisExcluded
+            ? '<span class="cy-badge warn">수출 축 제외(이상치)</span>'
+            : '') + '</p>' +
       '<p class="cy-cause">' + esc((dKr && dKr.why) || kc.why) + '</p>' +
       '<div class="cy-chips">' +
       '<span class="pill">경기 G ' + cySigned(kc.g) + '</span>' +
@@ -1404,6 +1510,37 @@
       cyHistory(kr.rows) +
       '</div>' +
       '</div>'
+    );
+  }
+
+  /* 27라운드 C(② P0·P1) — 수출 축이 빠진 달의 실제 적용 가중치를 그대로 적는다(선행 100% / 수출 0%). */
+  function cyExportWeights(c) {
+    var w = c && c.exportAppliedWeights;
+    if (!w) return '';
+    var lead = Math.round(Number(w.lead) * 100);
+    var exp = Math.round(Number(w.exports) * 100);
+    return '적용 가중치 — 선행 ' + lead + '% / 수출 ' + exp + '%' + (exp === 0 ? ' <b>(수출 축 제외)</b>' : '');
+  }
+
+  /* 27라운드 C(P1) — 외수(수출 원지수)와 내수(선행지수)를 나란히 적어 디커플링이 보이게 한다.
+     가용 범위: 수출금액(천불) 3개월 평균 · 경기선행지수 순환변동치. 물량·단가 분리, 소매판매·서비스는 미연동. */
+  function cyKrSplitParts(c) {
+    var p = (c && c.parts) || {};
+    if (p.expYoY == null && p.leading == null) return '';
+    var ext =
+      '<div><b>외수 · 수출(원지수)</b><span>' +
+      (p.exports3m == null
+        ? '—'
+        : (Number(p.exports3m) / 100000).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '억달러 (3개월 평균, 천불 원자료)') +
+      ' · 전년동월비 <b>' + cySigned(p.expYoY) + '%</b> (Z ' + cySigned(p.expZ) + ')</span></div>';
+    var dom =
+      '<div><b>내수 · 경기선행지수</b><span>' +
+      (p.leading == null ? '—' : p.leading + ' (2020=100)') +
+      ' · 3개월 변화 <b>' + cySigned(p.leadingMom3) + '</b> (Z ' + cySigned(p.leadingZ) + ')</span></div>';
+    return (
+      '<div class="cy-split-parts">' + ext + dom + '</div>' +
+      '<p class="cy-note-mini">외수(수출)와 내수가 반대로 움직이면(디커플링) 경기 판정이 어느 쪽을 보고 있는지 이 줄에서 확인하세요. ' +
+      '수출금액만 받아오므로 <b>물량·단가 분리 원지수</b>와 <b>소매판매·서비스업 지수</b>는 아직 미연동입니다(가용 범위).</p>'
     );
   }
 
@@ -1506,7 +1643,11 @@
     return (
       '<div class="card cy-card">' +
       '<h2><span class="cy-dot kr"></span>한국 3축 <span class="cy-badge ' + (kr.live ? 'good' : 'warn') + '">' + (kr.live ? 'ECOS·KOSIS 실시간' : '이전 값') + ' · 참고</span>' +
-      (c.exportAxisExcluded ? '<span class="cy-badge warn">수출 축 제외(이상치)</span>' : '') +
+      (c.exportAxisExcluded && c.exportStreakWarn
+        ? '<span class="cy-badge warn">수출 축 3개월 이상 연속 제외(' + (c.exportExcludedMonths || 0) + '개월)</span>'
+        : c.exportAxisExcluded
+          ? '<span class="cy-badge warn">수출 축 제외(이상치)</span>'
+          : '') +
       '</h2>' +
       '<p class="hint">' + esc(c.asOf) + ' 기준 · 발표 시차 2~4주. 판정은 참고용이고, 한국 ISA 비중 조정(틸트)은 백테스트 검증 전까지 0%p 입니다.</p>' +
       cyAxis({
@@ -1518,8 +1659,13 @@
         note:
           '경기선행지수 순환변동치 <b>' + (p.leading == null ? '—' : p.leading) + '</b> (Z ' + cySigned(p.leadingZ) + ')' +
           ' · 수출 3개월 평균 전년동월비 <b>' + cySigned(p.expYoY) + '%</b> (Z ' + cySigned(p.expZ) + ')' +
-          (c.exportAxisExcluded ? '<br />수출 축 제외(이상치) — 이 달 경기 G 는 수출 가중 0, 선행지수 단독(g = leadZ)입니다.' : ''),
+          (cyExportWeights(c) ? '<br />' + cyExportWeights(c) : '') +
+          (c.exportAxisExcluded
+            ? '<br />수출 축 제외(이상치) — 이 달 경기 G 는 수출 가중 0, 선행지수 단독(g = leadZ)' +
+              (c.exportExcludedMonths ? ' · <b>' + c.exportExcludedMonths + '개월째 연속</b>' : '') + '입니다.'
+            : ''),
       }) +
+      cyKrSplitParts(c) +
       cyAxis({
         name: '물가',
         score: 'I ' + cySigned(c.i) + '%p',
@@ -1543,9 +1689,13 @@
       (kr.live
         ? ''
         : '<p class="note warn">이번 빌드에서 한국 지표를 받지 못해 이전 값을 보여 줍니다. ECOS_API_KEY·KOSIS_API_KEY 를 저장소 Secrets 에 넣으면 자동 갱신됩니다.</p>') +
-      (c.exportAnomaly || c.exportAxisExcluded
-        ? '<p class="note warn">수출 YoY ' + cySigned(p.expYoY) + '% — 계열 개편·단위 변경 같은 이상 신호입니다. 이 달은 수출 가중을 0으로 두고 선행지수 단독으로 판정했습니다(수출 축 제외).</p>'
-        : '') +
+      (c.exportAxisExcluded && c.exportStreakWarn
+        ? '<p class="note warn"><b>수출 축 3개월 이상 연속 제외</b> — 수출 YoY ' + cySigned(p.expYoY) + '% 가 ' + (c.exportExcludedMonths || 0) +
+          '개월째 ±40%를 넘어, 이 기간 경기 G 는 <b>' + (cyExportWeights(c) || '선행 100% / 수출 0%') + '</b> 로 계산됐습니다. ' +
+          '수출을 빼고 보면 내수만으로 판정하는 셈이라, 해석할 때 수출 원지수와 내수 지표를 함께 보세요.</p>'
+        : c.exportAnomaly || c.exportAxisExcluded
+          ? '<p class="note warn">수출 YoY ' + cySigned(p.expYoY) + '% — 계열 개편·단위 변경 같은 이상 신호입니다. 이 달은 ' + (cyExportWeights(c) || '수출 가중 0') + ' 으로 판정했습니다.</p>'
+          : '') +
       cyKrRateLag(kr) +
       '</div>'
     );
@@ -1692,7 +1842,7 @@
       '<div class="card cy-hero">' +
       '<p class="cy-eyebrow">미국 기준 · ' + esc(c.asOf) + ' · 지금 위치가 어느 계절에 가까운가</p>' +
       cySeasonGrid(wUs) +
-      cyPctNote() +
+      cyPctNote(c) +
       '<div class="cy-hero-left">' +
       cyVerdict(c, dUs) +
       cySplitLine(c) +
@@ -1739,12 +1889,12 @@
     var wide = !!(window.matchMedia && window.matchMedia('(min-width: 768px)').matches);
     var banner = cycleCombineBanner();
     if (!wide) {
-      return banner + sectionAxes() + sectionOrders() + sectionContribution() + sectionChecks() + sectionStopList() + sectionData() + sectionGlossary();
+      return banner + sectionAxes() + sectionRegimeMix() + sectionOrders() + sectionContribution() + sectionChecks() + sectionStopList() + sectionData() + sectionGlossary();
     }
     return (
       banner +
       '<div class="sec-cols">' +
-      '<div class="sec-col">' + sectionAxes() + sectionContribution() + '</div>' +
+      '<div class="sec-col">' + sectionAxes() + sectionRegimeMix() + sectionContribution() + '</div>' +
       '<div class="sec-col">' + sectionOrders() + sectionChecks() + '</div>' +
       '</div>' +
       sectionStopList() +
@@ -2476,7 +2626,7 @@
       '<h2 class="bt-view-title">간이 전략 시뮬레이션 <span>(가정 결과)</span></h2>' +
       '<div class="bt-notice" role="note">' +
       '<p class="bt-notice-t">모의실험입니다 — 실제 운용 실적이 아닙니다</p>' +
-      '<p class="bt-notice-s">실제 앱의 <b>10지표 4축 판단이 아니라 3지표 간이 규칙</b>이며, <b>사후 수정된 과거 지표</b>를 썼고, <b>한국 계좌도 미국 신호</b>를 적용했습니다. 18라운드 C6·C7 은 이 규칙 위에 얹은 리스크 상한입니다.</p>' +
+      '<p class="bt-notice-s">실제 앱의 <b>10지표 4축 판단이 아니라 <b>INDPRO · UNRATE · HY OAS</b> 3지표 간이 규칙</b>이며, <b>사후 수정된 과거 지표</b>를 썼고(ALFRED 실시간 빈티지 미재현), <b>한국 계좌도 미국 신호</b>를 적용했습니다. 18라운드 C6·C7 은 이 규칙 위에 얹은 리스크 상한입니다.</p>' +
       '</div>' +
       '<div class="card bt-controls">' +
       '<div class="seg" role="group" aria-label="투자 방식">' +

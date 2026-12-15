@@ -249,8 +249,9 @@ test('24-① 2번 히어로 — 45.0% 아래 "거리 지표" 캡션(미국·한�
   assert.ok(app.includes('4계절 중심까지의 거리를 정규화한 지표'), '거리 지표 캡션');
   const us = /function renderCycle\(\) \{([\s\S]*?)\n  \}\n/.exec(app)[1];
   const kr = /function cyKrHero\(kr\) \{([\s\S]*?)\n  \}\n/.exec(app)[1];
-  assert.ok(us.includes('cyPctNote()'), '미국 히어로');
-  assert.ok(kr.includes('cyPctNote()'), '한국 히어로');
+  /* 27라운드 E — 캠션은 그대로 두고, 그 아래에 '포화값·NFCI 미반영'을 붙이기 위해 계좌 값을 받는다. */
+  assert.ok(us.includes('cyPctNote(c)'), '미국 히어로');
+  assert.ok(kr.includes('cyPctNote(kc)'), '한국 히어로');
 });
 
 /* ---------------- 데이터·배포 ---------------- */
@@ -264,8 +265,8 @@ test('24-데이터 새 지표는 모두 FRED 자동 수집이고 캐시에도 �
   assert.ok(data.meta.limitations.join(' ').includes('참고 등급'), '한계 고지에 참고 등급');
 });
 
-test('24-배포 캐시는 v23(26R에서 올림)', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v23';"));
+test('24-배포 캐시는 v24(27R에서 올림)', () => {
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v24';"));
   assert.ok(!sw.includes('macro-cycle-v20'), '이전 캐시 이름이 남지 않는다');
 });
 

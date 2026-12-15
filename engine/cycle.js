@@ -241,10 +241,17 @@ export function classifySides(rows) {
     let note = '지표 결측 — 기존 국면 유지';
     if (season) {
       if (season === 'summer') {
-        note =
-          row.nfci != null && row.nfci > 0
-            ? '경기 확장 + 물가 재가속 — 다만 신용 여건(NFCI)이 조여 있습니다(경보 — 비중 미반영)'
-            : '경기 확장 + 물가 재가속 + 신용 여건 완화';
+        /* 27라운드 A(① P0) — 결측(null)을 '완화'로 쓰지 않는다. NFCI 0 은 '중립'(완화 아님).
+         *  한국 행은 구조적으로 nfci 가 null 이라(ECOS·KOSIS 에 NFCI 없음) 예전에는 늘 '완화'로 찍혔다. */
+        if (row.nfci == null) {
+          note = '경기 확장 + 물가 재가속 + 신용 미확인(데이터 미연동)';
+        } else if (row.nfci > 0) {
+          note = '경기 확장 + 물가 재가속 — 다만 신용 여건(NFCI)이 조여 있습니다(경보 — 비중 미반영)';
+        } else if (row.nfci === 0) {
+          note = '경기 확장 + 물가 재가속 + 신용 여건 중립(NFCI 0)';
+        } else {
+          note = '경기 확장 + 물가 재가속 + 신용 여건 완화';
+        }
       } else if (season === 'spring') {
         note = '경기 확장 + 물가 재가속 아님';
       } else if (season === 'autumn') {
@@ -268,9 +275,12 @@ export function classifySides(rows) {
     if (row.r != null && row.r > p.alertRules.realRateTight) {
       alerts.push({ code: 'REAL_RATE_TIGHT', level: 'warn', m: row.m, value: row.r });
     }
+    /* 27라운드 A — 신용 상태를 문장과 별도로 값으로 남긴다(화면·테스트가 같은 값을 본다). */
+    const creditState = row.nfci == null ? 'unknown' : row.nfci > 0 ? 'tight' : row.nfci === 0 ? 'neutral' : 'easy';
     return {
       ...row,
       alerts,
+      creditState,
       gSide,
       iSide,
       sideSince: { g: gSince, i: iSince },
@@ -509,6 +519,17 @@ export function buildKrRows(inputs) {
   const longRate = inputs.longRate ? alignSeries(months, inputs.longRate) : months.map(() => null);
 
   const leadZ = rollingZ(leading);
+  /* 27라운드 C(P1) — 수출 원지수(금액) 3개월 평균 수준과, 내수 쪽 선행지수의 3개월 변화.
+   * 외수(수출)와 내수(선행지수)를 화면에서 나란히 볼 수 있게 값으로 남긴다(판정식 불변). */
+  const expLevel3 = months.map((m, i) => {
+    const s = exportsV.slice(i - 2, i + 1);
+    return s.length === 3 && s.every((v) => v != null) ? s.reduce((a, b) => a + b, 0) / 3 : null;
+  });
+  const leadingMom3 = months.map((m, i) => {
+    const a = i >= 3 ? leading[i - 3] : null;
+    if (a == null || leading[i] == null) return null;
+    return leading[i] - a;
+  });
   const expYoY = months.map((m, i) => {
     const win3 = (end) => {
       const s = exportsV.slice(end - 2, end + 1);
@@ -527,10 +548,14 @@ export function buildKrRows(inputs) {
     return null;
   };
 
+  /* 27라운드 C — 수출 축이 빠진 달이 몇 달째 이어지는지 세는 카운터. */
+  let exportStreak = 0;
   const raw = months.map((m, i) => {
     /* D3 — 수출 YoY 가 ±40%를 넘으면 계열 개편·단위 변경 의심이므로 수출 축을 뺐다.
      * 그 달의 경기는 선행지수 단독(g = leadZ)으로 계산하고, 화면에 '수출 축 제외(이상치)'를 붙인다. */
     const exportAnomaly = expYoY[i] != null && Math.abs(expYoY[i]) > p.exportAnomalyPct;
+    /* 27라운드 C(P0) — 몇 달째 연속으로 빠졌는지 센다. 3개월 이상이면 화면에 강조 경고를 세운다. */
+    exportStreak = exportAnomaly ? exportStreak + 1 : 0;
     const gWeighted =
       leadZ[i] == null || expZ[i] == null ? null : p.growthWeights.cfnai * leadZ[i] + p.growthWeights.claims * expZ[i];
     const g = exportAnomaly ? (leadZ[i] == null ? null : leadZ[i]) : gWeighted;
@@ -550,6 +575,11 @@ export function buildKrRows(inputs) {
       nfci: null,
       pivot: false,
       exportAxisExcluded: Boolean(exportAnomaly),
+      /* 27라운드 C — 연속 제외 개월수와 그 달 실제로 적용한 가중치(동적 표시용). */
+      exportExcludedMonths: exportAnomaly ? exportStreak : 0,
+      exportAppliedWeights: exportAnomaly
+        ? { lead: 1, exports: 0 }
+        : { lead: p.growthWeights.cfnai, exports: p.growthWeights.claims },
       ref: {
         leading: lastFilled(leading, i),
         exports: lastFilled(exportsV, i),
@@ -560,8 +590,10 @@ export function buildKrRows(inputs) {
         leading: leading[i] == null ? null : round(leading[i], 2),
         leadingZ: leadZ[i] == null ? null : round(leadZ[i], 3),
         exports: exportsV[i] == null ? null : Math.round(exportsV[i]),
+        exports3m: expLevel3[i] == null ? null : Math.round(expLevel3[i]),
         expYoY: expYoY[i] == null ? null : round(expYoY[i], 2),
         expZ: expZ[i] == null ? null : round(expZ[i], 3),
+        leadingMom3: leadingMom3[i] == null ? null : round(leadingMom3[i], 2),
         coreCpi: core[i] == null ? null : round(core[i], 3),
         pi3: pi3 == null ? null : round(pi3, 2),
         pi6: pi6 == null ? null : round(pi6, 2),
@@ -711,6 +743,12 @@ export function summarize(rows, { label = '미국' } = {}) {
     gSide: last.gSide || null,
     iSide: last.iSide || null,
     exportAxisExcluded: Boolean(last.exportAxisExcluded),
+    /* 27라운드 C — 연속 제외 개월수 · 실제 적용 가중치(선행 100% / 수출 0%). */
+    exportExcludedMonths: Number(last.exportExcludedMonths) || 0,
+    exportStreakWarn: (Number(last.exportExcludedMonths) || 0) >= 3,
+    exportAppliedWeights: last.exportAppliedWeights || null,
+    /* 27라운드 A — 신용축 상태(unknown = 데이터 미연동, 결측≠중립≠완화). */
+    creditState: last.creditState || null,
     market: label,
   };
 }
@@ -819,6 +857,17 @@ export function displayVerdict(summary, weights) {
     summary.i > p.inflationThreshold ? '물가 재가속' : summary.i < -p.inflationThreshold ? '물가 둔화' : '물가 안정';
   const rWord =
     summary.r == null ? null : summary.r >= p.rateTightZ ? '실질금리 긴축' : summary.r <= -p.rateTightZ ? '실질금리 완화' : null;
+  /* 27라운드 A — 신용 상태를 히어로 원인 줄에도 그대로 적는다(결측을 '완화'로 쓰지 않는다). */
+  const creditWord =
+    summary.creditState === 'unknown'
+      ? '신용 미확인(데이터 미연동)'
+      : summary.creditState === 'neutral'
+        ? '신용 중립'
+        : summary.creditState === 'tight'
+          ? '신용 조임(경보)'
+          : summary.creditState === 'easy'
+            ? '신용 완화'
+            : null;
   return {
     mode: pair ? 'pair' : 'single',
     season: topKey,
@@ -836,7 +885,7 @@ export function displayVerdict(summary, weights) {
     weak,
     edge: pair ? (isNext ? 'late' : 'early') : null,
     badge: pair ? `${isNext ? `${top.ko}↔${second.ko}` : `${second.ko}↔${top.ko}`} 경계 · 신호 약함` : null,
-    why: [gWord, iWord, rWord].filter(Boolean).join(' + '),
+    why: [gWord, iWord, rWord, creditWord].filter(Boolean).join(' + '),
   };
 }
 

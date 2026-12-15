@@ -7,7 +7,7 @@
  *
  * 입력은 전부 순수 값이다(현재 시각·네트워크 없음) → 테스트 가능.
  */
-import { AXIS_RULES, EXEC_RULES, EVACUATION_RULES } from './model.js';
+import { AXIS_RULES, EXEC_RULES, EVACUATION_RULES, CORE_DECISION_AXES } from './model.js';
 import { axisDirections } from './scoring.js';
 
 /**
@@ -46,11 +46,17 @@ export function agreement(axes) {
   const dominant = up.length >= down.length ? 'up' : 'down';
   const count = dominant === 'up' ? up.length : down.length;
   const availableAxes = Object.values(dirs).filter((d) => d !== 'none').length;
+  /* 27라운드 A — '일치도(count/availableAxes)' 와 '데이터 충족률(핵심 3축 중 몇 축이 있는가)'을
+   * 섬어 적기 위한 값. 이익(profit) 축은 23라운드에서 더한 보완축이라 분모에서 빼고 따로 적늁다.
+   * (한국 계좌: 성장·고용만 있고 신용은 수동 스프레드가 없어 미연동 → 일치도 2/2축 · 충족률 2/3축) */
+  const coreAxes = CORE_DECISION_AXES.length;
+  const coreAvailable = CORE_DECISION_AXES.filter((a) => dirs[a] !== 'none').length;
+  const profitAvailable = dirs.profit !== 'none';
   // 6라운드: 3축 동방향이 원칙. 단 축이 2개만 살아 있을 때는 그 2개 일치로 판정하고
   // '축 부족'은 경고로 따로 남긴다(없는 데이터로 3축을 만들지 않는다).
   const required = Math.min(AXIS_RULES.agreementMinAxes, availableAxes);
   const ok = availableAxes >= 2 && count >= required;
-  return { count, dominant, up, down, dirs, availableAxes, required, ok };
+  return { count, dominant, up, down, dirs, availableAxes, required, ok, coreAxes, coreAvailable, profitAvailable };
 }
 
 /**

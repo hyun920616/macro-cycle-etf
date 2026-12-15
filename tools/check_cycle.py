@@ -188,7 +188,10 @@ def kr_hero_checks(page, check, name):
         kstatus.replace("\n", " "),
     )
     if KR.get("exportAxisExcluded"):
-        check(f"{name}: 23R 한국 수출 축 제외 배지", "수출 축 제외(이상치)" in kstatus, kstatus.replace("\n", " "))
+        # 27라운드 C — 3개월 이상 연속이면 '수출 축 3개월 이상 연속 제외(N개월)' 강조 배지로 바뀐다(같은 사실의 강한 표기).
+        streak = int(KR.get("exportExcludedMonths") or 0)
+        ok_badge = ("수출 축 제외(이상치)" in kstatus) or (streak >= 3 and f"수출 축 3개월 이상 연속 제외({streak}개월)" in kstatus)
+        check(f"{name}: 23R 한국 수출 축 제외 배지", ok_badge, kstatus.replace("\n", " "))
     kchips = page.eval_on_selector_all(
         f"{KR_HERO} .cy-chips .pill", "els => els.map(e => e.innerText.replace(/\\s+/g, ' ').trim())"
     )

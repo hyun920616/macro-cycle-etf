@@ -10,8 +10,8 @@
  *  - PAYEMS  비농업고용(천명) → 전월 대비 증감(천명)
  *  - CPILFESL 근원 CPI 지수 → 전년동월비(%)
  *  - DFEDTARU/L Fed 목표범위 상·하한 → 중간값(%)
- *  - T10Y2Y  10년-2년 금리차(%p, 일별)
- *  - BAMLH0A0HYM2 미국 하이일드 OAS(%p, 일별)
+ *  - T10Y2Y  10년-2년 금리차(%p, 일별) → 27라운드 B부터 **전월 말** 기준으로 판정 입력
+ *  - BAMLH0A0HYM2 미국 하이일드 OAS(%p, 일별) → 위와 같음(전월 말). 당월 잠정·전일은 참고 전용
  *
  * 가짜 값은 만들지 않는다. 시리즈가 비었거나 오래됐으면 그 지표는 '자동 갱신 실패'로 남기고
  * 앱은 기존 수동 스냅숏 값을 그대로 쓴다.
@@ -49,6 +49,56 @@ function monthlyMap(rows) {
   const map = new Map();
   for (const r of rows) map.set(r.d.slice(0, 7), r);
   return map;
+}
+
+/**
+ * 27라운드 B(③ P0) — 일별 시리즈를 '월간 기준(전월 말)'으로 정렬한다.
+ *
+ *  엑셀 Scoring_Model 은 월 단위 현재·전월·2개월 전 3개월치를 비교한다.
+ *  us-9(T10Y2Y)·us-10(HY OAS)만 일별 마지막 3거래일을 넣으면 '하루 변동'이 월간 판정 입력이 되어,
+ *  '전월' 표기가 거짓이 되고 국면 적합도가 하루치 잡음에 흔든다.
+ *
+ *  - 판정 입력(current·prior·prior2) = **이미 끝난 달의 마지막 관측값**(전월 말·재전월 말·3개월 전 말)
+ *  - 당월 잠정(MTD)과 직전 거래일 변동은 mtd·prevDay 에 **참고로만** 남기고 판정에 쓰지 않는다.
+ *  - 달이 끝났는지는 collectedAt(오늘)로 판단한다: 그 달의 달력 말일이 오늘보다 앞서야 '끝난 달'.
+ *    (오늘이 그 달의 마지막 날이면 그 달은 아직 잠정이다.)
+ */
+function monthlyBasis(rows, collectedAt) {
+  const last = rows[rows.length - 1];
+  const lastMonth = String(last.d).slice(0, 7);
+  const monthEnds = [...monthlyMap(rows).entries()]
+    .map(([m, r]) => ({ m, d: r.d, v: r.v }))
+    .sort((a, b) => (a.m < b.m ? -1 : a.m > b.m ? 1 : 0));
+  const today = collectedAt || null;
+  const done = monthEnds.filter((x) => (today ? lastDayOfMonth(x.m) < today : x.m < lastMonth));
+  if (done.length < 3) {
+    return {
+      basis: 'daily-fallback',
+      current: last.v,
+      prior: rows.length > 1 ? rows[rows.length - 2].v : null,
+      prior2: rows.length > 2 ? rows[rows.length - 3].v : null,
+      obsDate: last.d,
+      mtd: null,
+      prevDay: null,
+      basisMonth: lastMonth,
+      note: `${last.d} 기준 — 끝난 달이 3개월이 안 돼 월간 정렬을 못 했습니다(일별 값 그대로).`,
+    };
+  }
+  const cur = done[done.length - 1];
+  const pri = done[done.length - 2];
+  const pr2 = done[done.length - 3];
+  const prev = rows.length > 1 ? rows[rows.length - 2] : null;
+  return {
+    basis: 'month-end',
+    current: cur.v,
+    prior: pri.v,
+    prior2: pr2.v,
+    obsDate: cur.d,
+    basisMonth: cur.m,
+    mtd: { v: last.v, d: last.d, m: lastMonth, vsMonthEnd: round(last.v - cur.v, 3) },
+    prevDay: prev ? { v: prev.v, d: prev.d, chg: round(last.v - prev.v, 3) } : null,
+    note: `${cur.d} 월말 기준 — 월간 판정(전월 말 ${cur.v} / 재전월 말 ${pri.v}). 당월 잠정(MTD) ${last.v}(${last.d})는 참고이고 판정 입력이 아닙니다.`,
+  };
 }
 
 /** 같은 값이 이어지는 구간을 건너뛰며 직전 '다른 값'을 찾는다. */
@@ -231,45 +281,53 @@ export function computeIndicators({ series, collectedAt = null }) {
     push({ id: 'us-8', label: 'Fed 목표금리 중간값', unit: '%', failed: 'FRED DFEDTARU/L 응답 없음' });
   }
 
-  /* 9) 10Y-2Y */
+  /* 9) 10Y-2Y — 27라운드 B: 판정 입력은 전월 말(월간 기준), 당월 잠정·전일은 참고 전용. */
   const t10y2y = series.T10Y2Y || [];
   if (t10y2y.length >= 3) {
-    const last = t10y2y.length - 1;
+    const mb = monthlyBasis(t10y2y, collectedAt);
     push({
       id: 'us-9',
       label: '미 국채 10Y-2Y 스프레드',
       unit: '%p',
-      current: round(t10y2y[last].v, 2),
-      prior: round(t10y2y[last - 1].v, 2),
-      prior2: round(t10y2y[last - 2].v, 2),
-      obsDate: t10y2y[last].d,
-      allowDays: 21,
+      current: round(mb.current, 2),
+      prior: round(mb.prior, 2),
+      prior2: round(mb.prior2, 2),
+      obsDate: mb.obsDate,
+      allowDays: 40,
+      basis: mb.basis,
+      basisMonth: mb.basisMonth,
+      mtd: mb.mtd,
+      prevDay: mb.prevDay,
       source: 'FRED T10Y2Y',
       sourceUrl: 'https://fred.stlouisfed.org/series/T10Y2Y',
-      releaseLag: '일별(1일 지연)',
-      note: `${t10y2y[last].d} 미국 10Y-2Y 일별 ${round(t10y2y[last].v, 2)}%p`,
+      releaseLag: '일별(1일 지연) — 판정은 전월 말 값, 당월 잠정은 참고',
+      note: mb.note,
     });
   } else {
     push({ id: 'us-9', label: '미 국채 10Y-2Y 스프레드', unit: '%p', failed: 'FRED T10Y2Y 응답 없음' });
   }
 
-  /* 10) HY OAS */
+  /* 10) HY OAS — 27라운드 B: 같은 이유로 전월 말 정렬. */
   const oas = series.BAMLH0A0HYM2 || [];
   if (oas.length >= 3) {
-    const last = oas.length - 1;
+    const mb = monthlyBasis(oas, collectedAt);
     push({
       id: 'us-10',
       label: '미국 HY OAS',
       unit: '%p',
-      current: round(oas[last].v, 2),
-      prior: round(oas[last - 1].v, 2),
-      prior2: round(oas[last - 2].v, 2),
-      obsDate: oas[last].d,
-      allowDays: 21,
+      current: round(mb.current, 2),
+      prior: round(mb.prior, 2),
+      prior2: round(mb.prior2, 2),
+      obsDate: mb.obsDate,
+      allowDays: 40,
+      basis: mb.basis,
+      basisMonth: mb.basisMonth,
+      mtd: mb.mtd,
+      prevDay: mb.prevDay,
       source: 'FRED BAMLH0A0HYM2',
       sourceUrl: 'https://fred.stlouisfed.org/series/BAMLH0A0HYM2',
-      releaseLag: '일별(1일 지연). FRED CSV 는 라이선스 때문에 2023-12-12 이후만 제공',
-      note: `${oas[last].d} 미국 하이일드 OAS ${round(oas[last].v, 2)}%p`,
+      releaseLag: '일별(1일 지연) — 판정은 전월 말 값, 당월 잠정은 참고. FRED CSV 는 라이선스 때문에 2023-12-12 이후만 제공',
+      note: mb.note,
     });
   } else {
     push({ id: 'us-10', label: '미국 HY OAS', unit: '%p', failed: 'FRED BAMLH0A0HYM2 응답 없음' });
@@ -283,7 +341,7 @@ export function validateIndicators(list, nowISO) {
   const problems = [];
   const ok = (list || []).filter((i) => !i.failed);
   if (ok.length < 5) problems.push(`자동 7개 중 성공 ${ok.length}개뿐`);
-  const limitDays = { 'us-4': 140, 'us-5': 60, 'us-6': 60, 'us-7': 60, 'us-8': 90, 'us-9': 30, 'us-10': 30 };
+  const limitDays = { 'us-4': 140, 'us-5': 60, 'us-6': 60, 'us-7': 60, 'us-8': 90, 'us-9': 55, 'us-10': 55 };
   for (const ind of ok) {
     for (const f of ['current', 'prior']) {
       if (num(ind[f]) == null) problems.push(`${ind.id} ${f} 값 없음`);

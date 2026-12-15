@@ -331,6 +331,26 @@ details[open] summary::after { content: "  ▴"; }
 .glossary dt { font-size: 12.5px; font-weight: 700; color: var(--ink); }
 .glossary dd { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-2); }
 
+/* 27라운드 D — 대표 국면 / 계절 혼합 비중 / ETF 기본배분 혼합비 구분표 */
+.regime-mix { margin: 12px 0 0; display: grid; gap: 10px; }
+.regime-mix dt { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.regime-mix dd { margin: 2px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+.regime-mix dd b { color: var(--ink); }
+
+/* 27라운드 B — 월간 기준(전월 말) 표기와 참고 전용 접이식 */
+.monthly-basis { margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2, #fafbf8); }
+.monthly-basis > summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.monthly-basis ul { margin: 8px 0 0; padding-left: 18px; }
+.monthly-basis li { margin: 4px 0; font-size: 12px; line-height: 1.55; color: var(--ink-2); }
+.monthly-basis .mb-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: #eef2e9; color: var(--ink-2); }
+
+/* 27라운드 C — 수출(외수) vs 내수 병기 */
+.cy-split-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 0; }
+.cy-split-parts > div { padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; }
+.cy-split-parts b { display: block; font-size: 11.5px; color: var(--ink-2); margin-bottom: 4px; }
+.cy-split-parts span { font-size: 12px; color: var(--ink); }
+@media (max-width: 520px) { .cy-split-parts { grid-template-columns: 1fr; } }
+
 /* 넓은 화면에서는 모달을 가운데 시트로 */
 @media (min-width: 768px) {
   .modal-backdrop { align-items: center; padding: 24px; }

@@ -122,9 +122,9 @@ async function yahoo(symbol) {
   return out;
 }
 
-async function fred(seriesId) {
+async function fred(seriesId, { fresh = false } = {}) {
   const file = path.join(CACHE, `fred_${seriesId}.csv`);
-  if (!REFRESH && fs.existsSync(file)) return fs.readFileSync(file, 'utf8');
+  if (!REFRESH && !fresh && fs.existsSync(file)) return fs.readFileSync(file, 'utf8');
   const text = await getText(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${seriesId}`, 4, { withUA: false });
   if (!text.startsWith('observation_date')) throw new Error(`FRED: unexpected payload for ${seriesId}`);
   fs.writeFileSync(file, text);
@@ -269,7 +269,76 @@ function splice(dates, aRows, bRows, switchDate, scaleA = 1, scaleB = 1) {
   return out;
 }
 
+/**
+ * 18라운드 ⑤ — 10지표 중 자동 7개(FRED) 블록.
+ *  27라운드: 본 빌드(main)와 --indicators-only 가 **같은 코드**로 만들도록 떼어 냈다.
+ *  us-9·us-10 은 tools/lib/indicators.mjs 의 monthlyBasis() 로 전월 말 정렬된다.
+ */
+function makeIndicatorsBlock({ series, todayISO, builtAt }) {
+  const pick = {};
+  for (const id of ['GDPC1', 'UNRATE', 'PAYEMS', 'CPILFESL', 'DFEDTARU', 'DFEDTARL', 'T10Y2Y', 'BAMLH0A0HYM2']) {
+    pick[id] = series[id] || [];
+  }
+  const list = computeIndicators({ series: pick, collectedAt: todayISO });
+  const probs = validateIndicators(list, todayISO);
+  if (probs.length) throw new Error(probs.slice(0, 3).join(' / '));
+  return {
+    builtAt,
+    collectedAt: todayISO,
+    method: 'FRED 공개 CSV(무료·무키)의 마지막 관측치. ISM 3종은 공식 API 가 없어 수동 입력을 유지한다.',
+    indicators: list,
+    sources: [
+      { name: 'FRED GDPC1', desc: '실질 GDP(분기) → 전기 대비 연율' },
+      { name: 'FRED UNRATE', desc: '실업률(월)' },
+      { name: 'FRED PAYEMS', desc: '비농업고용(월) → 전월 차분' },
+      { name: 'FRED CPILFESL', desc: '근원 CPI(월) → 전년동월비' },
+      { name: 'FRED DFEDTARU·DFEDTARL', desc: 'Fed 목표범위 상·하한 → 중간값' },
+      { name: 'FRED T10Y2Y', desc: '10년-2년 금리차(일별→전월 말 월간 기준, 27라운드)' },
+      { name: 'FRED BAMLH0A0HYM2', desc: '미국 하이일드 OAS(일별→전월 말 월간 기준, 2023-12-12 이후)' },
+    ],
+    note:
+      '자동 7개만 갱신한다. ISM 3종(us-1~3)은 보도자료 수동 입력이고, 화면에 최종 업데이트 경과일을 표시한다. ' +
+      '27라운드부터 T10Y2Y·HY OAS 의 판정 입력은 월간 기준(전월 말)이고, 당월 잠정(MTD)·전일 변동은 참고로만 적는다.',
+  };
+}
+
+/** 시장 자료(Yahoo)는 건드리지 않고 indicatorsAuto 만 다시 만든다. */
+async function indicatorsOnly() {
+  const prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+  const todayISO = NOW.toISOString().slice(0, 10);
+  const series = {};
+  for (const id of ['GDPC1', 'UNRATE', 'PAYEMS', 'CPILFESL', 'DFEDTARU', 'DFEDTARL', 'T10Y2Y', 'BAMLH0A0HYM2']) {
+    try {
+      series[id] = parseFred(await fred(id, { fresh: true }));
+    } catch (e) {
+      const file = path.join(CACHE, `fred_${id}.csv`);
+      if (!fs.existsSync(file)) throw e;
+      console.warn(`  ${id} 새로 받기 실패(${e.message}) — 캐시 사용`);
+      series[id] = parseFred(fs.readFileSync(file, 'utf8'));
+    }
+  }
+  const block = makeIndicatorsBlock({ series, todayISO, builtAt: prev.meta?.builtAt || new Date().toISOString() });
+  console.log(
+    `  indicators: ${block.indicators.filter((i) => !i.failed).length}/7 — ${block.indicators.filter((i) => !i.failed).map((i) => `${i.id} ${i.current}(${i.obsDate})`).join(' · ')}`,
+  );
+  const data = { ...prev, indicatorsAuto: block };
+  const wrote = writeBacktestAtomic(OUT, data, { now: NOW });
+  if (!wrote.ok) {
+    console.error(`\n교체 실패 — 기존 파일 유지: ${wrote.error}`);
+    process.exit(1);
+  }
+  console.log(`wrote ${path.relative(ROOT, OUT)} (${(wrote.bytes / 1024).toFixed(0)} KB) — 시장 자료는 그대로`);
+  execFileSync(process.execPath, [path.join(ROOT, 'tools', 'build-bundle.mjs')], { stdio: 'inherit' });
+}
+
 async function main() {
+  /* 운영용 단일 단계 모드 — 시장(Yahoo) 자료는 그대로 두고 10지표 자동 7개만 다시 모은다.
+   * Yahoo 가 429 를 돌려주는 환경에서 지표만 갱신할 때 쓴다.
+   * 사용: node tools/build_backtest.mjs --indicators-only */
+  if (process.argv.includes('--indicators-only')) {
+    await indicatorsOnly();
+    return;
+  }
   const accountsFixture = JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures', 'accounts.json'), 'utf8'));
   const acct = (id) => accountsFixture.accounts.find((a) => a.id === id);
 
@@ -757,30 +826,8 @@ async function main() {
   const todayISO = NOW.toISOString().slice(0, 10);
   let indicatorsBlock = null;
   try {
-    const series = {};
-    for (const id of ['GDPC1', 'UNRATE', 'PAYEMS', 'CPILFESL', 'DFEDTARU', 'DFEDTARL', 'T10Y2Y', 'BAMLH0A0HYM2']) {
-      series[id] = macroRaw[id] || [];
-    }
-    const list = computeIndicators({ series, collectedAt: todayISO });
-    const probs = validateIndicators(list, todayISO);
-    if (probs.length) throw new Error(probs.slice(0, 3).join(' / '));
-    indicatorsBlock = {
-      builtAt: builtAt,
-      collectedAt: todayISO,
-      method: 'FRED 공개 CSV(무료·무키)의 마지막 관측치. ISM 3종은 공식 API 가 없어 수동 입력을 유지한다.',
-      indicators: list,
-      sources: [
-        { name: 'FRED GDPC1', desc: '실질 GDP(분기) → 전기 대비 연율' },
-        { name: 'FRED UNRATE', desc: '실업률(월)' },
-        { name: 'FRED PAYEMS', desc: '비농업고용(월) → 전월 차분' },
-        { name: 'FRED CPILFESL', desc: '근원 CPI(월) → 전년동월비' },
-        { name: 'FRED DFEDTARU·DFEDTARL', desc: 'Fed 목표범위 상·하한 → 중간값' },
-        { name: 'FRED T10Y2Y', desc: '10년-2년 금리차(일별)' },
-        { name: 'FRED BAMLH0A0HYM2', desc: '미국 하이일드 OAS(일별, 2023-12-12 이후)' },
-      ],
-      note: '자동 7개만 갱신한다. ISM 3종(us-1~3)은 보도자료 수동 입력이고, 화면에 최종 업데이트 경과일을 표시한다.',
-    };
-    console.log(`  indicators: ${list.filter((i) => !i.failed).length}/7 자동 수집 — ${list.filter((i) => !i.failed).map((i) => `${i.id} ${i.current}(${i.obsDate})`).join(' · ')}`);
+    indicatorsBlock = makeIndicatorsBlock({ series: macroRaw, todayISO, builtAt });
+    console.log(`  indicators: ${indicatorsBlock.indicators.filter((i) => !i.failed).length}/7 자동 수집 — ${indicatorsBlock.indicators.filter((i) => !i.failed).map((i) => `${i.id} ${i.current}(${i.obsDate})`).join(' · ')}`);
   } catch (e) {
     console.warn(`  10지표 자동 수집 실패(${e.message}) — 이전 값 유지`);
     indicatorsBlock = (prevBefore && prevBefore.indicatorsAuto) || null;

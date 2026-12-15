@@ -415,6 +415,9 @@ export const AXIS_CLUSTERS = {
 };
 
 export const DECISION_AXES = ['growth', 'employment', 'credit', 'profit'];
+/* 27라운드 A — '데이터 충족률'의 분모. 이익(profit) 축은 23라운드에서 더한 보완축이라
+ * 핵심 3축(성장·고용·신용)과 섬어 적는다(한국: 신용 미연동 → 충족률 2/3축). */
+export const CORE_DECISION_AXES = ['growth', 'employment', 'credit'];
 export const OVERLAY_AXES = ['inflation', 'rate'];
 
 export const AXIS_LABELS = {
