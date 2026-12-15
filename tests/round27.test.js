@@ -337,16 +337,17 @@ test('27-④ 대표 국면 / 계절 혼합 비중 / ETF 기본배분 혼합비�
 /* ================= ⑤ 포화값·NFCI 역할 분리 ================= */
 
 test('27-⑤ 2번 탭 계절 비중은 2축 상대 가중치 — 포화값·NFCI 미반영을 숫자와 함께 적는다', () => {
-  /* 한국 2026-10 값(G 2.653 · I 0.953). 경기·물가가 모두 clip 상한(0.6)에 붙어 포화값 68.4%. */
-  const w = seasonWeights({ g: 2.653, i: 0.953 });
-  assert.equal(w.summer, 68.4, 'clip 상한이면 여름 68.4%');
+  /* clip 상한(28라운드 ±1.0)에 두 축이 모두 붙은 경우의 최대값 = 여름 68.4%.
+     (27라운드 당시 상한은 ±0.6 이라 한국 G 2.653·I 0.953 이 둘 다 상한이었고, 지금은 물가 0.953 < 1.0 이라 67.5% 다.) */
+  const w = seasonWeights({ g: 3, i: 3 });
+  assert.equal(w.summer, 68.4, '두 축이 상한이면 여름 68.4%');
   /* 상한에 붙지 않으면 더 움직인다고 비율이 고정되지 않는다(포화 아님). */
   const loose = seasonWeights({ g: 0.2, i: 0.2 });
   assert.notEqual(loose.summer, 68.4);
   assert.ok(app.includes('포화값'), '포화값 표기');
   assert.ok(app.includes('2축 상대 가중치'), '2축 상대 가중치 표기');
   assert.ok(app.includes('NFCI·금리·신용이 들어 있지 않습니다'), 'NFCI 미반영 표기');
-  assert.ok(app.includes('상한(±0.6)'), 'clip 상한 설명');
+  assert.ok(app.includes("상한(±' + clipTxt + ')"), 'clip 상한 설명(28라운드 ±1.0)');
 });
 
 test('27-⑤ 1번 탭(HY OAS)과 2번 탭(NFCI) 역할 분리 — NFCI 권한 0 유지', () => {
@@ -381,8 +382,8 @@ test('27-⑥ CFNAI 중복 가중 · ALFRED 빈티지 미재현 · 22년 백테�
 
 /* ================= 배포 ================= */
 
-test('27-배포 — 캐시 v24 · 27R 이력이 sw.js 에 남는다', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v24';"));
+test('27-배포 — 캐시 v25 · 27R 이력이 sw.js 에 남는다', () => {
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v25';"));
   assert.ok(sw.includes('27R'), 'sw.js 27R 이력');
   assert.ok(sw.includes('전월 말'), 'sw.js 캐시 사유');
 });

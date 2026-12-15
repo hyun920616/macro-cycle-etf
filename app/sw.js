@@ -19,8 +19,11 @@
      한국 수출(11월 100.2%) · 3분기 GDP 잠정(1.1%) · CPI(11월 2.7%) — 캐시 v23.
    27R(26라운드 만장일치 P0·P1 ①~⑥): 신용 결측 표기(미확인·중립) · HY OAS·10Y2Y 월간(전월 말) 정렬 ·
      수출 축 연속 제외 경고+적용 가중치 동적 표시 · 원지수/내수 병기 · 적합도 문구 정정(10지표 0~3점 가중합) ·
-     포화값·NFCI 역할 분리 · CFNAI 중복 가중·빈티지·3지표 대체 규칙 명시 — 캐시 v24. */
-const CACHE = 'macro-cycle-v24';
+     포화값·NFCI 역할 분리 · CFNAI 중복 가중·빈티지·3지표 대체 규칙 명시 — 캐시 v24.
+   28R(P2 백테스트·연구 5자 만장일치 A~F): 계절 비중 상한 ±0.6 → ±1.0 · 수출 ±40% 제외 표기 보강(적용 가중치·연속 기간·
+     판정 불변) · R > +1.5 게이트 폐기·NFCI 꼬리보험 플래그 설계만(기본 OFF) · 빈티지 종결·BIS P3 ·
+     백테스트 한계 6건(명목·세전·비용 민감도·표본 편중·미완결 12월·발표 시차) — 캐시 v25. */
+const CACHE = 'macro-cycle-v25';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];

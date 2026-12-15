@@ -36,12 +36,31 @@
  *   ❄️ 겨울   G≤0    ∧ (P≤0 ∨ 금리역전 후 재상승)
  *   P = I > +0.3%p. 빈 칸(여름인데 NFCI>0 / 가을인데 R 완화)은 국면을 유지하되 경고를 붙인다.
  *   신호 강도: |G| ≥ 0.15 이고 |I| ≥ 0.3 일 때 '강함', 아니면 '약함'(확정 유보 표시).
- *   축별 히스테리시스: 중립 구간(|G|<0.15, |I|<0.3)에서는 직전 방향을 유지한다. */
+ *   축별 히스테리시스: 중립 구간(|G|<0.15, |I|<0.3)에서는 직전 방향을 유지한다.
+ *
+ * 28라운드(P2 백테스트·연구 5자 만장일치) — 계절 비중 축 상한만 바꿨다
+ *   ② weightClip 0.6 → 1.0 : 계절 비중의 (G, I) 정규화 상한을 ±1.0 으로 넓혔다.
+ *      근거 — ±0.6 은 2004년 이후 달의 17.2%를 포화시켰다(1등 계절이 상한에 붙어 G·I 가 더 움직여도 비중이
+ *      반응하지 않음). ±1.0 이면 포화가 6.2%로 줄고 거래가 9% 줄며 CAGR +0.10%p(미국 직투 9.08→9.18%),
+ *      MDD 는 사실상 같다. 성과 개선이 아니라 '극단에서도 모델이 반응하게' 만드는 정합성 수정이다.
+ *      **국면 판정·목표비중·주문 산식은 그대로다** — 이 상한은 2번 탭의 표시용 계절 비중(과 시계 핀 위치)에만 쓰인다.
+ *      ±1.5 승격은 사전 고정 조건(하위기간 CAGR −0.05%p·MDD +0.3%p 이내, 1등 계절 평균 35% 이상 유지,
+ *      거래비용 반영 재확인, 사용자 승인)을 만족할 때 다음 배포에서 검토한다(docs/r28-p2-decisions.md).
+ *   ③ 게이트 — R > +1.5 자동 위험자산 상한 캡 배선 계획은 공식 폐기(2022-10~2025-02 27개월 주식 축소가
+ *      회복 구간이었고 MDD 개선 0 · CAGR −0.38%p). NFCI > +1 −10%p 는 tailInsurance 플래그로 설계만 두고
+ *      기본 OFF 다 — 현행 '경보 + 신규 확대 보류'를 유지한다. */
 
 export const CYCLE_PARAMS = {
   zWindow: 120,
   zMin: 60,
   zClip: 3,
+  /* 28라운드 ② — 계절 비중·시계 핀의 (G, I) 정규화 상한. 0.6 → 1.0 (포화 17.2% → 6.2%). */
+  weightClip: 1.0,
+  /* 28라운드 ③ — 꼬리보험 플래그 '설계만, 기본 OFF'.
+   *  켜면 NFCI > +1 인 달에 위험자산 상한을 riskCutPp 만큼 낮춘다(백테스트: GFC 9개월, MDD −2.1%p, CAGR −0.05%p).
+   *  표본이 2008 한 번뿐이라 자동 배선하지 않는다 — 켜려면 사용자 승인 + 거래비용 반영 재확인이 필요하다.
+   *  R > +1.5 게이트는 28라운드에서 폐기했다(자동 상한 캡 배선 없음). */
+  tailInsurance: { enabled: false, nfciAbove: 1.0, riskCutPp: 10, source: '28R P2 백테스트(NFCI 단독 −10%p: 미국 직투 MDD −39.4→−37.3%, CAGR 9.08→9.03%)' },
   growthWeights: { cfnai: 0.6, claims: 0.4 },
   growthThreshold: 0.15,
   inflationThreshold: 0.3,
@@ -705,6 +724,9 @@ export function summarize(rows, { label = '미국' } = {}) {
     /* 23라운드 ① — 경보(권한 0). 지금 달의 경보와 전체 기간의 발생 이력을 함께 넘긴다.
      * 화면·데이터가 '경보를 띄웠다'는 사실과 '비중을 바꾸지 않았다'는 사실을 같이 남길 수 있게. */
     alerts: last.alerts || [],
+    /* 28라운드 ③ — 꼬리보험 플래그 상태를 데이터에도 남긴다(기본 OFF · 국면·비중·주문에 미적용). */
+    tailInsurance: { enabled: Boolean(CYCLE_PARAMS.tailInsurance.enabled), nfciAbove: CYCLE_PARAMS.tailInsurance.nfciAbove, riskCutPp: CYCLE_PARAMS.tailInsurance.riskCutPp },
+    weightClip: CYCLE_PARAMS.weightClip,
     alertHistory: ['NFCI_STRESS', 'REAL_RATE_TIGHT'].map((code) => {
       const hit = rows.filter((r) => (r.alerts || []).some((a) => a.code === code));
       return { code, months: hit.length, first: hit.length ? hit[0].m : null, last: hit.length ? hit[hit.length - 1].m : null };
@@ -761,8 +783,8 @@ export function summarize(rows, { label = '미국' } = {}) {
  */
 export function phasePoint(summary, { radius = 0.325 } = {}) {
   if (!summary || summary.g == null || summary.i == null) return null;
-  const ix = clip(summary.i / 0.6, -1, 1);
-  const gy = clip(summary.g / 0.6, -1, 1);
+  const ix = clip(summary.i / CYCLE_PARAMS.weightClip, -1, 1);
+  const gy = clip(summary.g / CYCLE_PARAMS.weightClip, -1, 1);
   const ang = Math.atan2(gy, ix);
   return {
     angleDeg: round((ang * 180) / Math.PI, 1),
@@ -785,11 +807,13 @@ export const SEASON_CENTERS = {
  * 계절별 비중(%) — (G, I) 위치에서 4계절 중심까지의 거리를 소프트맥스로 바꾸고 합계 100으로 맞춘다.
  *  확률 예측이 아니라 '지금 위치가 어느 계절에 가까운가'를 나타내는 상대 비중이다.
  *  σ=0.8: 경계선 부근이면 인접한 두 계절이 비슷하게, 중심에 가까우면 그 계절이 크게 나온다.
+ *  (G, I) 는 CYCLE_PARAMS.weightClip(28라운드 0.6→1.0) 으로 나눈 뒤 ±1 로 자른다 — 상한에 붙으면
+ *  그 축은 더 움직여도 비중이 반응하지 않는다(화면이 그 사실을 '포화값'으로 적는다).
  */
 export function seasonWeights(summary, { sigma = 0.8 } = {}) {
   if (!summary || summary.g == null || summary.i == null) return null;
-  const x = clip(summary.i / 0.6, -1, 1);
-  const y = clip(summary.g / 0.6, -1, 1);
+  const x = clip(summary.i / CYCLE_PARAMS.weightClip, -1, 1);
+  const y = clip(summary.g / CYCLE_PARAMS.weightClip, -1, 1);
   const keys = Object.keys(SEASON_CENTERS);
   const raw = {};
   let sum = 0;

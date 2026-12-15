@@ -106,7 +106,7 @@ test('23-⑤ 두 히어로는 같은 카드 규칙을 쓰고 한국은 눈썹줄
   assert.match(css, /@media \(min-width: 768px\)[\s\S]*\.cy-hero-left, \.cy-hero-right \{[^}]*flex-direction: column;/);
 });
 
-test('23-⑤ 배포 캐시는 v24(27R에서 올림)', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v24';"));
+test('23-⑤ 배포 캐시는 v25(28R에서 올림)', () => {
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v25';"));
   assert.ok(!sw.includes('macro-cycle-v19'), '이전 캐시 이름이 남지 않는다');
 });
