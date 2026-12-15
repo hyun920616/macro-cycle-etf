@@ -14,8 +14,10 @@
    24R(22라운드 보강): 표기 정직화·근원 PCE+T5YIFR·무투표 확인 카드·심리-실물 괴리 배지·DGS2−DFF — 캐시 v21.
    25R(23라운드 만장일치 ①~⑨): R·NFCI 경보 배선(위험예산 −5%p 문구 삭제) · CPATAX 이익축 폴백(표시 전용) ·
      동방향 분리 병기 · 확정/사분면 분리 · ISM D+45 경계 배지 · 한국 계좌 판정 입력 표기 ·
-     백테스트 3기준 표 · 결측≠중립 표기 — 캐시 v22. */
-const CACHE = 'macro-cycle-v22';
+     백테스트 3기준 표 · 결측≠중립 표기 — 캐시 v22.
+   26R(수동 데이터 갱신): ISM 3종 11월 발표분(제조업 55.4 · 신규주문 56.9 · 서비스 55.8) ·
+     한국 수출(11월 100.2%) · 3분기 GDP 잠정(1.1%) · CPI(11월 2.7%) — 캐시 v23. */
+const CACHE = 'macro-cycle-v23';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];

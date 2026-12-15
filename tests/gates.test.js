@@ -18,7 +18,7 @@ import {
   evaluateStopList,
   profitAxisInput,
 } from '../engine/gates.js';
-import { macroUS, macroKR, momentum, fundamental, golden, AS_OF, near } from './helpers.mjs';
+import { macroUS, macroKR, macroUSExcel, momentum, fundamental, golden, AS_OF, near } from './helpers.mjs';
 
 const excelRow = (collection, accountId, symbol) => collection[accountId].find((r) => String(r.symbol).split(/\s+/)[0] === symbol);
 
@@ -174,7 +174,8 @@ test('이익축: 분기 입력이 없으면 축을 비우고, 절반 이상 들�
 });
 
 test('C1: 판정 기준월은 다수 관측월(2026-10) — 지표별 관측·발표·수집일을 따로 남긴다', () => {
-  const dq = dataQuality('us', macroUS.indicators, AS_OF, macroUS.snapshot);
+  /* 엑셀 받은 시점(2026-11-27) 스냅숏으로 검증한다 — live 픽스처는 26R에서 11월 발표분으로 갱신됨. */
+  const dq = dataQuality('us', macroUSExcel.indicators, AS_OF, macroUSExcel.snapshot);
   assert.equal(dq.verdictMonth, '2026-10');
   assert.equal(dq.snapshot.kind, 'manual');
   assert.equal(dq.snapshot.collectedAt, '2026-11-27');
@@ -187,7 +188,7 @@ test('C1: 판정 기준월은 다수 관측월(2026-10) — 지표별 관측·�
   assert.equal(hy.obsMonth, '2026-11', '일별 신용지표는 11월 관측');
   assert.equal(hy.collectedAt, '2026-11-27');
   // 스냅숏을 넘기지 않으면 수집일은 비고, 판정 기준월은 그대로 계산된다
-  const bare = dataQuality('us', macroUS.indicators, AS_OF);
+  const bare = dataQuality('us', macroUSExcel.indicators, AS_OF);
   assert.equal(bare.rows[0].collectedAt, null);
   assert.equal(bare.verdictMonth, '2026-10');
 });

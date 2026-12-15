@@ -20,7 +20,7 @@ import { CYCLE_PARAMS, classifySides, confirmSeasons, quadrantSeason, summarize 
 import { profitAxisInput, fundamentalTable, freshnessOf, dataQuality, earningsGate } from '../engine/gates.js';
 import { runModel } from '../engine/index.js';
 import { agreement, regimeFromAxes, decideStage } from '../engine/state-machine.js';
-import { accounts, macroUS, macroKR, momentum, fundamental, AS_OF } from './helpers.mjs';
+import { accounts, macroUS, macroKR, macroUSExcel, momentum, fundamental, AS_OF } from './helpers.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -314,7 +314,8 @@ test('25-⑤ freshnessOf — 허용일수와 정확히 같은 날은 boundary, D
 });
 
 test('25-⑤ 1번 화면 — 기준월·D+45 경계 배지 + 지표 표의 상태 표시', () => {
-  const dq = dataQuality('us', withAuto(macroUS).indicators, '2026-12-15', null);
+  /* 26R: live 픽스처는 11월 발표분이라 경계가 사라졌다 → 경계 사례는 엑셀 스냅숏(10월)으로 검증한다. */
+  const dq = dataQuality('us', withAuto(macroUSExcel).indicators, '2026-12-15', null);
   assert.ok(dq.boundary.length >= 1, '경계 지표 목록');
   assert.ok(dq.boundary.every((b) => b.elapsed === b.allowDays));
   assert.equal(dq.quality, 'HIGH', '경계는 판정 잠금이 아니다');
@@ -368,9 +369,9 @@ test('25-⑨ WATCH 배너 — CPATAX 보완으로 해제하지 않는다', () =>
 
 /* ================= 배포 ================= */
 
-test('25-배포 — 캐시 v22 · 엔진 번들에 경보·경계 코드가 실린다', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v22';"));
-  assert.equal(sw.includes('macro-cycle-v21'), false);
+test('25-배포 — 캐시 v23 · 엔진 번들에 경보·경계 코드가 실린다', () => {
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v23';"));
+  assert.equal(sw.includes('macro-cycle-v22'), false);
   const bundle = read('app/engine.bundle.js');
   assert.match(bundle, /alertRules/);
   assert.match(bundle, /NFCI_STRESS/);

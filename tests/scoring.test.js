@@ -5,10 +5,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { legacyRegimeTable, axisScores, interp, indicatorSignal, axisDirections } from '../engine/scoring.js';
 import { MACRO_KEYS, AXIS_CLUSTERS } from '../engine/model.js';
-import { macroUS, macroKR, golden, near } from './helpers.mjs';
+import { macroUS, macroKR, macroUSExcel, golden, near } from './helpers.mjs';
 
 test('미국 Scoring_Model: 가중점수·적합도·국면 비중이 엑셀과 같다', () => {
-  const t = legacyRegimeTable('us', macroUS.indicators);
+  /* 엑셀을 받은 2026-11 스냅숏(동결 사본)으로 대조한다 — live 픽스처는 매달 발표분으로 움직인다(26R). */
+  const t = legacyRegimeTable('us', macroUSExcel.indicators);
   const g = golden['us-direct'].scoring;
   assert.equal(t.weightTotal, 100);
   assert.equal(t.weighted.current.winter, g.weighted.C);
@@ -31,7 +32,7 @@ test('미국 Scoring_Model: 가중점수·적합도·국면 비중이 엑셀과 
 });
 
 test('미국 전월 점수(G:J열)도 엑셀과 같다', () => {
-  const t = legacyRegimeTable('us', macroUS.indicators);
+  const t = legacyRegimeTable('us', macroUSExcel.indicators);
   assert.ok(near(t.fitness.prior.winter, 22 / 3));
   assert.ok(near(t.fitness.prior.summer, 238 / 3));
   assert.ok(near(t.fitness.prior.autumn, 212 / 3));

@@ -15,6 +15,13 @@ export const fundamental = read('fixtures/fundamental.json');
 export const golden = read('fixtures/golden-excel.json');
 export const coreOptions = read('fixtures/core-options.json');
 
+/* 엑셀 워크북을 받은 시점(2026-11-27 / 2026-11-30)의 10지표 동결 사본.
+ *  - fixtures/macro-*.json 은 매달 공식 발표분으로 갱신된다(26R부터).
+ *  - 엑셀 Scoring_Model 캐시값과 1:1 대조하는 패리티 테스트는 이 동결 사본으로 돌린다 —
+ *    그래야 '엔진이 엑셀을 그대로 재현하는가'를 데이터 갱신과 분리해 계속 지킬 수 있다. */
+export const macroUSExcel = read('tests/fixtures/excel-2026-11/macro-us.json');
+export const macroKRExcel = read('tests/fixtures/excel-2026-11/macro-kr.json');
+
 export const AS_OF = '2026-11-30';
 
 export const accountOf = (id) => accounts.accounts.find((a) => a.id === id);
@@ -64,6 +71,11 @@ export function baseInput(accountId, extra = {}) {
 }
 
 export const near = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
+
+/** 엑셀 스냅숏(2026-11) 기준 입력 — 패리티·회귀 기준값 대조용. */
+export function excelInput(accountId, extra = {}) {
+  return baseInput(accountId, { macroUS: macroUSExcel, macroKR: macroKRExcel, ...extra });
+}
 
 /** 부동소수 오차를 감안한 비중 비교(소수 4자리). */
 export const pctNear = (a, b, eps = 1e-3) => Math.abs(a - b) <= eps;

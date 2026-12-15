@@ -20,7 +20,7 @@ import { runModel } from '../engine/index.js';
 import { planContribution } from '../engine/portfolio.js';
 import { evaluateStopList } from '../engine/gates.js';
 import { STOP_LIST, stopListFor } from '../engine/model.js';
-import { baseInput, accounts, macroKR } from './helpers.mjs';
+import { baseInput, excelInput, accounts, macroKR } from './helpers.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -49,15 +49,18 @@ function snapshot(m) {
 /* ---------------- 회귀: 실전 판정·비중·주문이 하나도 달라지지 않았다 ---------------- */
 
 test('19-회귀: 3계좌 × 시나리오에서 국면·축 점수·목표 비중·주문 수량이 핫픽스 전과 완전히 같다', () => {
+  /* 기준값은 19라운드 당시 픽스처(엑셀 2026-11 스냅숏)로 만든 것이다.
+   * 26R에서 live 픽스처가 11월 발표분으로 움직였으므로, 회귀 대조는 동결 스냅숏으로 돌린다 —
+   * 판정·비중·주문 계산 로직이 그대로인지는 이 방식으로 계속 지킨다. */
   const scenarios = {
-    base: () => baseInput,
+    base: () => excelInput,
     'stop-list-no': (id) => (x) =>
-      baseInput(id, { stopListAnswers: Object.fromEntries(['q1', 'q2', 'q3', 'q4', 'q5'].map((q) => [q, { value: 'no' }])) }),
+      excelInput(id, { stopListAnswers: Object.fromEntries(['q1', 'q2', 'q3', 'q4', 'q5'].map((q) => [q, { value: 'no' }])) }),
   };
   for (const id of ['us-direct', 'us-isa', 'kospi-isa']) {
     for (const key of Object.keys(baseline.scenarios[id])) {
       const input =
-        key === 'credit-spread' ? baseInput(id, { creditSpread: 1.2 }) : key === 'stop-list-no' ? scenarios['stop-list-no'](id)(id) : baseInput(id);
+        key === 'credit-spread' ? excelInput(id, { creditSpread: 1.2 }) : key === 'stop-list-no' ? scenarios['stop-list-no'](id)(id) : excelInput(id);
       const now = snapshot(runModel(input));
       const before = baseline.scenarios[id][key];
       assert.deepEqual(now, before, `${id} / ${key}`);

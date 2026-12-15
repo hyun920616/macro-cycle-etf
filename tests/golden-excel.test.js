@@ -8,13 +8,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runModel } from '../engine/index.js';
-import { baseInput, golden, accountOf, near } from './helpers.mjs';
+import { baseInput, excelInput, golden, accountOf, near } from './helpers.mjs';
 
 const keyOf = (label) => String(label).split(/\s+/)[0];
 const mapKey = (r) => (r.etf ? keyOf(r.etf) : keyOf(r.symbol));
 
 test('미국 직투: 국면·실행단계·게이트·Risk Gate 가 엑셀과 같다', () => {
-  const out = runModel(baseInput('us-direct'));
+  /* 엑셀 캐시값은 2026-11-30 계산분 — 동결 스냅숏으로 대조한다(26R: live 픽스처는 11월 발표분으로 갱신). */
+  const out = runModel(excelInput('us-direct'));
   const g = golden['us-direct'];
   assert.equal(out.regime.key, 'summer');
   assert.equal(out.regime.label, g.scoring.currentRegime);
@@ -32,7 +33,7 @@ test('미국 직투: 국면·실행단계·게이트·Risk Gate 가 엑셀과 �
 });
 
 test('미국 ISA: 같은 미국 지표·같은 배분, 상품만 국내상장으로 바뀐다', () => {
-  const out = runModel(baseInput('us-isa'));
+  const out = runModel(excelInput('us-isa'));
   const g = golden['us-isa'];
   assert.equal(out.regime.label, g.scoring.currentRegime);
   assert.equal(out.decision.stage, g.v3Control.finalStage);
@@ -44,7 +45,7 @@ test('미국 ISA: 같은 미국 지표·같은 배분, 상품만 국내상장으
 });
 
 test('한국 ISA: 4지표 국면·단계는 엑셀과 같고, Risk Gate 만 의도적으로 다르다', () => {
-  const out = runModel(baseInput('kospi-isa'));
+  const out = runModel(excelInput('kospi-isa'));
   const g = golden['kospi-isa'];
   assert.equal(out.regime.label, g.scoring.currentRegime); // 여름(확장)
   assert.ok(near(out.regime.fitness.summer, g.scoring.fitness.E, 1e-6));
@@ -92,8 +93,8 @@ test('해석(축) 레이어: 두 레이어가 정면으로 어긋나면 경고�
 });
 
 test('입력 보정: 사용자가 ISM 수치를 고치면 즉시 재계산되고 흔적이 남는다', () => {
-  const base = runModel(baseInput('us-direct'));
-  const input = baseInput('us-direct');
+  const base = runModel(excelInput('us-direct'));
+  const input = excelInput('us-direct');
   input.macroOverrides = { 'us-1': { current: 48, prior: 54.5, obsDate: '2026-11-30' } };
   const changed = runModel(input);
   assert.ok(changed.macro.indicators[0].userEdited);
