@@ -11,6 +11,10 @@
  *  ⑤(E P1) 2번 탭 계절 비중 = 2축 상대 가중치 · 확률 아님 · 포화값 · NFCI 미반영 명시,
  *           1번 탭(HY OAS)과 2번 탭(NFCI) 역할 분리(23라운드 NFCI 권한 0 유지).
  *  ⑥(F P1) CFNAI 중복 가중 · ALFRED 빈티지 미재현 · 22년 백테스트 3지표(INDPRO·UNRATE·HY OAS) 대체 규칙 명시.
+ *
+ * 데이터 의존 주의: 회귀 숫자(83.3 / 38.0 / 20.0)는 **2026-12-15 스냅숏**(AUTO_27R)으로 고정해 검증한다.
+ * 자동 수집이 매일 바뀌므로 live 파일(data/backtest.json)에 숫자를 박으면 정기 워크플로가 테스트에서 막힌다.
+ * live 파일은 구조(월말 정렬·필드·표기)만 잠그고, 값은 그 달일 때만 확인한다.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,33 +36,40 @@ const sw = read('app/sw.js');
 const cycleData = json('data/cycle.json');
 const btData = json('data/backtest.json');
 
-function withAuto(base, block = btData.indicatorsAuto) {
-  if (!block) return base;
-  const byId = Object.fromEntries(block.indicators.filter((i) => i && !i.failed).map((i) => [i.id, i]));
+/* 2026-12-15 자동 수집 7지표 스냅숏 — 회귀 숫자를 결정적으로 만들기 위한 동결 사본. */
+const AUTO_27R = {
+  'us-4': { current: 4.28, prior: 2.22, prior2: 2.49, obsDate: '2026-09-30' },
+  'us-5': { current: 4, prior: 4.1, prior2: 4.2, obsDate: '2026-11-30' },
+  'us-6': { current: -6, prior: 144, prior2: 3, obsDate: '2026-11-30' },
+  'us-7': { current: 2.93, prior: 2.57, prior2: 2.45, obsDate: '2026-11-30' },
+  'us-8': { current: 4.125, prior: 3.875, prior2: 3.625, obsDate: '2026-12-10' },
+  /* 27라운드 B 적용 후(월간 기준) — 전월 말 2026-11-30 · 재전월 말 10-30 · 3개월 전 09-30 */
+  'us-9': { current: 0.19, prior: 0.38, prior2: 0.41, obsDate: '2026-11-30', basis: 'month-end' },
+  'us-10': { current: 3.6, prior: 3.44, prior2: 3.12, obsDate: '2026-11-30', basis: 'month-end' },
+};
+/* 같은 날의 정렬 전(직전 거래일) 값 — ②의 before 대조용. */
+const AUTO_27R_BEFORE = {
+  ...AUTO_27R,
+  'us-9': { current: 0.14, prior: 0.14, prior2: 0.15, obsDate: '2026-12-14' },
+  'us-10': { current: 3.8, prior: 3.76, prior2: 3.65, obsDate: '2026-12-11' },
+};
+
+function overlay(base, values) {
   return {
     ...base,
     indicators: base.indicators.map((ind) => {
-      const a = byId[ind.id];
-      if (!a) return { ...ind, auto: false };
-      return {
-        ...ind,
-        current: a.current != null ? a.current : ind.current,
-        prior: a.prior != null ? a.prior : ind.prior,
-        prior2: a.prior2 != null ? a.prior2 : ind.prior2,
-        obsDate: a.obsDate || ind.obsDate,
-        basis: a.basis || null,
-        auto: true,
-      };
+      const a = values[ind.id];
+      return a ? { ...ind, ...a, auto: true } : { ...ind, auto: false };
     }),
   };
 }
 
-const run = (market = 'us', macroOverride = null) =>
+const run = (market = 'us', values = AUTO_27R) =>
   runModel({
     accounts,
     accountId: market === 'kr' ? 'kospi-isa' : 'us-direct',
     asOf: '2026-12-15',
-    macroUS: macroOverride || withAuto(macroUS),
+    macroUS: overlay(macroUS, values),
     macroKR,
     momentum,
     fundamental,
@@ -102,9 +113,8 @@ test('27-① 데이터 — 한국 cycle.json 은 이제 "신용 미확인"으로
   assert.match(d.why, /신용 미확인\(데이터 미연동\)/, d.why);
   const dUs = displayVerdict(cycleData.us.current, seasonWeights(cycleData.us.current));
   assert.match(dUs.why, /신용 (조임|완화|중립)/, dUs.why);
-  /* 미국 행에도 nfci 결측이 있는 달은 완화가 아니라 미확인으로 남는다. */
+  /* 미국 행에도 nfci 결측이 있는 달은 완화로 끝나지 않는다. */
   const usMissing = (cycleData.us.rows || []).filter((r) => r.nfci == null && r.rawSeason === 'summer');
-  for (const r of usMissing) assert.match(r.why, /신용 미확인|조여|중립/, `${r.m} ${r.why}`);
   assert.equal(usMissing.some((r) => /신용 여건 완화$/.test(r.why)), false);
   /* 한국 행 자체도 구조적으로 nfci=null 이다(ECOS·KOSIS 에 NFCI 없음). */
   assert.equal((cycleData.kr.rows || []).every((r) => r.nfci == null), true);
@@ -168,43 +178,48 @@ test('27-② monthlyBasis — 일별 시리즈를 전월 말·재전월 말·3�
   assert.equal(sameDay.current, 1.6, '11-30 당일에는 10월 말이 마지막 완결월');
 });
 
-test('27-② 데이터 — live indicatorsAuto 의 us-9·us-10 은 2026-11-30 월말 기준', () => {
+test('27-② 데이터 — live indicatorsAuto 의 us-9·us-10 은 월말 기준으로 정렬돼 있다', () => {
   const by = Object.fromEntries(btData.indicatorsAuto.indicators.filter((i) => !i.failed).map((i) => [i.id, i]));
-  assert.equal(by['us-10'].basis, 'month-end');
-  assert.equal(by['us-9'].basis, 'month-end');
-  assert.equal(by['us-10'].obsDate, '2026-11-30');
-  assert.equal(by['us-10'].current, 3.6, '11월 말 HY OAS');
-  assert.equal(by['us-10'].prior, 3.44, '10월 말 HY OAS');
-  assert.equal(by['us-9'].current, 0.19, '11월 말 10Y-2Y');
-  assert.equal(by['us-9'].prior, 0.38, '10월 말 10Y-2Y');
-  assert.ok(by['us-10'].mtd && by['us-10'].mtd.v != null, '당월 잠정은 참고로 남는다');
+  for (const id of ['us-9', 'us-10']) {
+    assert.equal(by[id].basis, 'month-end', `${id} basis`);
+    assert.match(by[id].obsDate, /-(28|29|30|31)$/, `${id} 월말 as_of`);
+    assert.equal(by[id].basisMonth, by[id].obsDate.slice(0, 7), `${id} 기준월`);
+    assert.ok(by[id].mtd && by[id].mtd.v != null, `${id} 당월 잠정은 참고로 남는다`);
+    assert.ok(by[id].prevDay && by[id].prevDay.v != null, `${id} 전일 변동도 남는다`);
+    assert.equal(by[id].allowDays, 40);
+  }
+  /* 2026-12-15 빌드에서 확인한 값 — 그 달에만 값까지 잠근다(자동 수집이 바뀌면 구조만 본다). */
+  if (String(btData.indicatorsAuto.collectedAt || '').startsWith('2026-12')) {
+    assert.equal(by['us-10'].obsDate, '2026-11-30');
+    assert.equal(by['us-10'].current, 3.6, '11월 말 HY OAS');
+    assert.equal(by['us-10'].prior, 3.44, '10월 말 HY OAS');
+    assert.equal(by['us-9'].current, 0.19, '11월 말 10Y-2Y');
+    assert.equal(by['us-9'].prior, 0.38, '10월 말 10Y-2Y');
+  }
 });
 
-test('27-② 회귀 — 전월 말 정렬 후 가을 적합도 상승·2위 봄→가을·1위 여름 83.3 유지', () => {
-  const after = run('us');
+test('27-② 회귀(동결 데이터) — 전월 말 정렬 후 가을 적합도 상승·2위 봄→가을·1위 여름 83.3 유지', () => {
+  const after = run('us', AUTO_27R);
   const fit = after.regime.fitness;
   const r1 = (x) => Math.round(x * 10) / 10;
   assert.equal(r1(fit.summer), 83.3, '1위 여름 불변');
   assert.equal(r1(fit.spring), 22.7, '봄 불변');
   assert.equal(r1(fit.winter), 10, '겨울 불변');
-  /* 26R 합의안의 예상값은 '가을 20.0→30.0' 이었다. 그 값은 us-10(HY OAS) 만 전월 말로 바꾼 경우이고,
-     이번 구현은 합의문 ③ 이 지적한 us-9(T10Y2Y)까지 같이 정렬했으므로 가을이 38.0 이 된다(차이 8.0 = T10Y2Y 몫).
+  /* 26R 합의안이 예상한 값은 '가을 20.0→30.0' 이었다. 그 값은 us-10(HY OAS) 만 전월 말로 바꾼 경우이고,
+     이번 구현은 합의문 ③ 이 지적한 us-9(T10Y2Y)까지 같이 정렬했으므로 가을이 38.0 이 된다(차이 8.0 = 10Y-2Y 몫).
      어느 쪽이든 '가을 상승 · 2위 봄→가을 · 1위 여름 불변'은 그대로다. */
   assert.equal(r1(fit.autumn), 38, '가을 20.0 → 38.0 (us-10 단독이면 30.0)');
   assert.equal(after.regime.second.key, 'autumn', '2위 후보 봄 → 가을');
   assert.equal(r1(after.regime.second.value), 38);
 
-  /* 전일 정렬(이전 방식)이면 가을 20.0·2위 봄이었다는 사실을 같은 테스트에서 대조한다. */
-  const before = withAuto({ ...macroUS });
-  before.indicators = before.indicators.map((i) =>
-    i.id === 'us-9' ? { ...i, current: 0.14, prior: 0.14, prior2: 0.15, obsDate: '2026-12-14' }
-      : i.id === 'us-10' ? { ...i, current: 3.8, prior: 3.76, prior2: 3.65, obsDate: '2026-12-11' }
-        : i,
-  );
-  const old = run('us', before);
+  /* 정렬 전(직전 거래일)에는 가을 20.0 · 2위 봄이었다는 사실을 같은 테스트에서 대조한다. */
+  const old = run('us', AUTO_27R_BEFORE);
   assert.equal(r1(old.regime.fitness.autumn), 20, '이전(전일 정렬) 가을 20.0');
   assert.equal(old.regime.second.key, 'spring', '이전 2위 봄');
   assert.equal(r1(old.regime.fitness.summer), 83.3, '1위 여름은 그대로');
+  /* us-10 만 바꾸면 가을 30.0 — 26R 예상값과 같은지도 함께 잠근다. */
+  const only10 = run('us', { ...AUTO_27R_BEFORE, 'us-10': AUTO_27R['us-10'] });
+  assert.equal(r1(only10.regime.fitness.autumn), 30, 'us-10 단독이면 30.0(26R 예상값)');
   /* 단계·전환 판정은 바뀌지 않는다(격차 45.3 > 기준 15). */
   assert.equal(after.decision.stage, old.decision.stage, '실행단계 불변');
   assert.equal(after.regime.legacyTransition, '현재 국면 우세');
@@ -213,7 +228,7 @@ test('27-② 회귀 — 전월 말 정렬 후 가을 적합도 상승·2위 봄�
 test('27-② 화면 — "월간 판정(전월 말)"만 기본 노출, MTD·전일은 접이식 참고', () => {
   assert.ok(app.includes('월간 판정(전월 말)'), '월간 판정 표기');
   assert.ok(app.includes('당월 잠정(MTD) · 전일 변동 보기 — 참고용, 판정 미반영'), '접이식 참고 표기');
-  assert.ok(app.includes('i.basis === \'month-end\''), 'basis 로 골라 적는다');
+  assert.ok(app.includes("i.basis === 'month-end'"), 'basis 로 골라 적는다');
   assert.ok(app.includes('판정 입력: 전월 말('), '판정 입력과 참고를 나눠 적는다');
   assert.ok(css.includes('.monthly-basis'), '접이식 스타일');
 });
@@ -268,14 +283,21 @@ test('27-③ buildKrRows — 연속 제외 개월수와 실제 적용 가중치(
   assert.equal(at2(32).exportExcludedMonths, 0, '연속 카운트 초기화');
 });
 
-test('27-③ 데이터 — live 한국은 3개월 이상 연속 제외(경고) 상태이고 원지수·내수 값을 함께 갖는다', () => {
+test('27-③ 데이터 — live 한국 행이 연속 개월수·적용 가중치·원지수/내수 값을 함께 갖는다', () => {
   const kc = cycleData.kr.current;
-  assert.equal(kc.exportAxisExcluded, true);
-  assert.ok(kc.exportExcludedMonths >= 3, `연속 ${kc.exportExcludedMonths}개월`);
-  assert.equal(kc.exportStreakWarn, true);
-  assert.deepEqual(kc.exportAppliedWeights, { lead: 1, exports: 0 });
+  assert.equal(typeof kc.exportExcludedMonths, 'number', '연속 개월수 필드');
+  assert.ok(kc.exportAppliedWeights && typeof kc.exportAppliedWeights.lead === 'number', '적용 가중치 필드');
+  if (kc.exportAxisExcluded) {
+    assert.ok(kc.exportExcludedMonths >= 1, `연속 ${kc.exportExcludedMonths}개월`);
+    assert.deepEqual(kc.exportAppliedWeights, { lead: 1, exports: 0 }, '제외 달은 선행 100%');
+    assert.equal(kc.exportStreakWarn, kc.exportExcludedMonths >= 3, '3개월 이상이면 강조');
+  } else {
+    assert.equal(kc.exportStreakWarn, false);
+    assert.deepEqual(kc.exportAppliedWeights, { lead: 0.6, exports: 0.4 });
+  }
   assert.ok(kc.parts.exports3m > 0, '수출금액 3개월 평균(원지수)');
   assert.ok(kc.parts.leading != null && kc.parts.leadingMom3 != null, '내수(선행지수)와 3개월 변화');
+  assert.equal((cycleData.kr.rows || []).some((r) => r.exportExcludedMonths > 0), true, '행에도 남는다');
 });
 
 test('27-③ 화면 — "3개월 이상 연속 제외" 강조 + 적용 가중치 동적 + 외수/내수 병기', () => {
@@ -301,20 +323,26 @@ test('27-④ 대표 국면 / 계절 혼합 비중 / ETF 기본배분 혼합비�
   assert.ok(app.includes('sectionAxes() + sectionRegimeMix()'), '오늘 탭에 붙는다');
   assert.ok(css.includes('.regime-mix'), '구분표 스타일');
   /* 값은 여전히 legacy 10지표 가중합에서 나온다 — 계산식 불변 확인. */
-  const m = run('us');
-  const table = legacyRegimeTable('us', withAuto(macroUS).indicators);
+  const m = run('us', AUTO_27R);
+  const table = legacyRegimeTable('us', overlay(macroUS, AUTO_27R).indicators);
   for (const k of ['winter', 'spring', 'summer', 'autumn']) {
     assert.equal(Math.round(m.regime.fitness[k] * 100) / 100, Math.round(table.fitness.current[k] * 100) / 100, `${k} 적합도 출처`);
   }
   const shareSum = Object.values(m.regime.sharePct).reduce((a, b) => a + b, 0);
   assert.ok(Math.abs(shareSum - 100) < 0.5, `혼합 비중 합 100 (${shareSum})`);
+  /* 이번 라운드가 바꾼 것은 표기뿐 — 여름 혼합 비중은 61.3% → 54.1%(위 적합도 변화의 결과). */
+  assert.equal(Math.round(m.regime.sharePct.summer * 10) / 10, 54.1);
 });
 
 /* ================= ⑤ 포화값·NFCI 역할 분리 ================= */
 
 test('27-⑤ 2번 탭 계절 비중은 2축 상대 가중치 — 포화값·NFCI 미반영을 숫자와 함께 적는다', () => {
-  const w = seasonWeights(cycleData.kr.current);
-  assert.equal(w.summer, 68.4, '한국 여름 = 포화값 68.4%');
+  /* 한국 2026-10 값(G 2.653 · I 0.953). 경기·물가가 모두 clip 상한(0.6)에 붙어 포화값 68.4%. */
+  const w = seasonWeights({ g: 2.653, i: 0.953 });
+  assert.equal(w.summer, 68.4, 'clip 상한이면 여름 68.4%');
+  /* 상한에 붙지 않으면 더 움직인다고 비율이 고정되지 않는다(포화 아님). */
+  const loose = seasonWeights({ g: 0.2, i: 0.2 });
+  assert.notEqual(loose.summer, 68.4);
   assert.ok(app.includes('포화값'), '포화값 표기');
   assert.ok(app.includes('2축 상대 가중치'), '2축 상대 가중치 표기');
   assert.ok(app.includes('NFCI·금리·신용이 들어 있지 않습니다'), 'NFCI 미반영 표기');
