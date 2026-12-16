@@ -1,0 +1,91 @@
+{
+ "fetchedAt": "2026-12-16",
+ "source": "Naver 종목 API (m.stock.naver.com/api/stock/{code}/integration)",
+ "pairs": [
+  {
+   "code": "360750",
+   "name": "TIGER 미국S&P500",
+   "issuer": "미래에셋자산운용",
+   "totalFeePct": 0.0068,
+   "feeLabel": "0.007%",
+   "nav": "23,288.37",
+   "deviationRatePct": 0.74,
+   "returnRate1yPct": -5.29,
+   "returnRate3mPct": -8.23,
+   "marketValue": "20조 145억",
+   "dividendYieldTtm": 1.08
+  },
+  {
+   "code": "448290",
+   "name": "TIGER 미국S&P500(H)",
+   "issuer": "미래에셋자산운용",
+   "totalFeePct": 0.07,
+   "feeLabel": "0.07%",
+   "nav": "16,088.91",
+   "deviationRatePct": 0.78,
+   "returnRate1yPct": 1.52,
+   "returnRate3mPct": -7.58,
+   "marketValue": "5,329억",
+   "dividendYieldTtm": 1.01
+  },
+  {
+   "code": "379800",
+   "name": "KODEX 미국S&P500",
+   "issuer": "삼성자산운용(ETF)",
+   "totalFeePct": 0.0062,
+   "feeLabel": "0.006%",
+   "nav": "21,111.27",
+   "deviationRatePct": 0.68,
+   "returnRate1yPct": -5.34,
+   "returnRate3mPct": -8.3,
+   "marketValue": "10조 303억",
+   "dividendYieldTtm": 2.29
+  },
+  {
+   "code": "449180",
+   "name": "KODEX 미국S&P500(H)",
+   "issuer": "삼성자산운용(ETF)",
+   "totalFeePct": 0.0099,
+   "feeLabel": "0.01%",
+   "nav": "15,541.25",
+   "deviationRatePct": 0.76,
+   "returnRate1yPct": 1.74,
+   "returnRate3mPct": -7.5,
+   "marketValue": "1조 454억",
+   "dividendYieldTtm": 1.07
+  },
+  {
+   "code": "143850",
+   "name": "TIGER 미국S&P500선물(H)",
+   "issuer": "미래에셋자산운용",
+   "totalFeePct": 0.3,
+   "feeLabel": "0.23%",
+   "nav": "69,756.47",
+   "deviationRatePct": 0.67,
+   "returnRate1yPct": -0.89,
+   "returnRate3mPct": -8.19,
+   "marketValue": "814억",
+   "dividendYieldTtm": 1.12
+  },
+  {
+   "code": "219480",
+   "name": "KODEX 미국S&P500선물(H)",
+   "issuer": "삼성자산운용(ETF)",
+   "totalFeePct": 0.05,
+   "feeLabel": "0.05%",
+   "nav": "30,003.15",
+   "deviationRatePct": 0.82,
+   "returnRate1yPct": 0.98,
+   "returnRate3mPct": -7.77,
+   "marketValue": "1,355억",
+   "dividendYieldTtm": 0.81
+  }
+ ],
+ "krx": {
+  "attempts": 3,
+  "endpoint": "https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd",
+  "result": "HTTP 400 LOGOUT (세션 필요)",
+  "status": "확보 불발",
+  "note": "Referer를 붙여도 동일. 재시도·우회하지 않음(사전 등록 §2-3)."
+ }
+}
