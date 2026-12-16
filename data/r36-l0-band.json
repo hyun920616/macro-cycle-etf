@@ -1,6 +1,6 @@
 {
  "round": "36R L0 리밸런싱 밴드 A/B 역사 구간 재확인",
- "generatedAt": "2026-12-16T10:43:10.095Z",
+ "generatedAt": "2026-12-16T12:43:21.136Z",
  "preregistration": {
   "doc": "docs/r36-preregistration.md",
   "commit": "8e5842b",
@@ -34,9 +34,30 @@
   "data": "data/r36-snapshot-backtest-2026-12-15.json.gz (= e36a693 data/backtest.json, builtAt 2026-12-15T23:13:30.045Z, sha256 5d3de7aad433184171a6287f81a28c5b092756337cf0210c73a03a0764899349) · 월말 판정 → 다음 거래일 종가 체결 · 신규 적립금 우선 배분",
   "dataSource": {
    "source": "data/r36-snapshot-backtest-2026-12-15.json.gz",
-   "builtAt": "2026-12-15T23:13:30.045Z",
+   "file": "data/r36-snapshot-backtest-2026-12-15.json.gz",
+   "fileSha256": "6566cf79f72c984364d0cbfcd2a8d82ca2f10ed9ff8bc72772a4c70853c67644",
    "sha256": "5d3de7aad433184171a6287f81a28c5b092756337cf0210c73a03a0764899349",
-   "note": "사전 등록 시점 데이터 스냅숏 고정. 2026-12-16 10:36Z 자동 수집이 과거 가격 일부를 1센트 단위로 수정해 라이브 data/backtest.json 만으로는 33R·35R 패리티를 재현할 수 없음."
+   "jsonSha256": "5d3de7aad433184171a6287f81a28c5b092756337cf0210c73a03a0764899349",
+   "builtAt": "2026-12-15T23:13:30.045Z",
+   "builtAtKst": "2026-12-16T08:13:30.045+09:00",
+   "sourceCommit": "e36a693",
+   "autoCollection": {
+    "commit": "a454486",
+    "builtAt": "2026-12-16T10:36:50.484Z",
+    "commitAt": "2026-12-16T10:40:02Z",
+    "note": "같은 날 자동 수집(라이브 data/backtest.json, builtAt 2026-12-16T10:36:50.484Z)이 과거 가격 일부를 1센트 단위로 수정해 라이브 파일만으로는 33R·35R 패리티를 재현할 수 없음. UTC 선후관계: 스냅숏 builtAt 2026-12-15T23:13:30.045Z → e36a693 커밋 2026-12-16T10:33:56Z → 사전 등록 8e5842b 작성·자동 수집 builtAt 10:36:50Z대 → 부록 A 정정 a9f67b9 작성 10:38:10Z → 자동 수집 a454486 커밋 10:40:02Z → 사전 등록·정정 커밋 10:41:52Z → 리포트 6eb053b 커밋 10:43:27Z."
+   },
+   "note": "사전 등록 시점 데이터 스냅숏 고정. fileSha256 = .json.gz 파일 자체의 SHA-256, sha256/jsonSha256 = 압축 해제한 JSON 바이트의 SHA-256(패리티 검증 기준값)."
+  },
+  "runtime": {
+   "script": "tools/r36_l0_band_backtest.mjs",
+   "node": "v22.14.0",
+   "platform": "linux",
+   "arch": "x64",
+   "runAt": "2026-12-16T12:43:21.136Z",
+   "input": "data/r36-snapshot-backtest-2026-12-15.json.gz",
+   "preregistrationCommit": "8e5842b",
+   "errataCommit": "a9f67b9"
   },
   "period": {
    "evaluation": {

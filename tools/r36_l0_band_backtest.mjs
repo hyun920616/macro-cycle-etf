@@ -40,6 +40,9 @@ if (btArgIdx >= 0 && process.argv[btArgIdx + 1]) {
 }
 const BT = JSON.parse(BT_BYTES.toString('utf8'));
 const BT_SHA256 = crypto.createHash('sha256').update(BT_BYTES).digest('hex');
+/* 스냅숏 .json.gz 파일 자체의 SHA-256(압축 해제 JSON 바이트의 해시는 BT_SHA256) */
+const SNAPSHOT_FILE = 'data/r36-snapshot-backtest-2026-12-15.json.gz';
+const SNAPSHOT_FILE_SHA256 = fs.existsSync(SNAPSHOT_PATH) ? crypto.createHash('sha256').update(fs.readFileSync(SNAPSHOT_PATH)).digest('hex') : null;
 const R33 = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'r33-p0.json'), 'utf8'));
 const R35 = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'r35-transition.json'), 'utf8'));
 const OUT = path.join(ROOT, 'data', 'r36-l0-band.json');
@@ -432,7 +435,33 @@ const out = {
   },
   conditions: {
     data: `data/r36-snapshot-backtest-2026-12-15.json.gz (= e36a693 data/backtest.json, builtAt ${BT.meta?.builtAt || '?'}, sha256 ${BT_SHA256}) · 월말 판정 → 다음 거래일 종가 체결 · 신규 적립금 우선 배분`,
-    dataSource: { source: BT_SOURCE, builtAt: BT.meta?.builtAt || null, sha256: BT_SHA256, note: '사전 등록 시점 데이터 스냅숏 고정. 2026-12-16 10:36Z 자동 수집이 과거 가격 일부를 1센트 단위로 수정해 라이브 data/backtest.json 만으로는 33R·35R 패리티를 재현할 수 없음.' },
+    dataSource: {
+      source: BT_SOURCE,
+      file: SNAPSHOT_FILE,
+      fileSha256: SNAPSHOT_FILE_SHA256,
+      sha256: BT_SHA256,
+      jsonSha256: BT_SHA256,
+      builtAt: BT.meta?.builtAt || null,
+      builtAtKst: '2026-12-16T08:13:30.045+09:00',
+      sourceCommit: 'e36a693',
+      autoCollection: {
+        commit: 'a454486',
+        builtAt: '2026-12-16T10:36:50.484Z',
+        commitAt: '2026-12-16T10:40:02Z',
+        note: '같은 날 자동 수집(라이브 data/backtest.json, builtAt 2026-12-16T10:36:50.484Z)이 과거 가격 일부를 1센트 단위로 수정해 라이브 파일만으로는 33R·35R 패리티를 재현할 수 없음. UTC 선후관계: 스냅숏 builtAt 2026-12-15T23:13:30.045Z → e36a693 커밋 2026-12-16T10:33:56Z → 사전 등록 8e5842b 작성·자동 수집 builtAt 10:36:50Z대 → 부록 A 정정 a9f67b9 작성 10:38:10Z → 자동 수집 a454486 커밋 10:40:02Z → 사전 등록·정정 커밋 10:41:52Z → 리포트 6eb053b 커밋 10:43:27Z.',
+      },
+      note: '사전 등록 시점 데이터 스냅숏 고정. fileSha256 = .json.gz 파일 자체의 SHA-256, sha256/jsonSha256 = 압축 해제한 JSON 바이트의 SHA-256(패리티 검증 기준값).',
+    },
+    runtime: {
+      script: 'tools/r36_l0_band_backtest.mjs',
+      node: process.version,
+      platform: process.platform,
+      arch: process.arch,
+      runAt: new Date().toISOString(),
+      input: btArgIdx >= 0 ? path.relative(ROOT, BT_SOURCE) : SNAPSHOT_FILE,
+      preregistrationCommit: PREREG_COMMIT,
+      errataCommit: PREREG_ERRATA_COMMIT,
+    },
     period: { evaluation: OOS, observations: 132, returnIntervals: 131, start: '2016-01-29', end: '2026-12-15', label: '역사적 탐색·재확인(표본외 아님) · 2016~2026 미국 강세·원화 약세 레짐 상한 · 2026-12 는 12/15 부분월(월말 판정 신호는 다음 거래일이 없어 미체결)' },
     strategy: 'L0 = legacy-excel(macro.seasons 3지표 국면 + targetsBySeason 원 배분표, C6 OFF, cycleCap 30%)',
     accounts: {
