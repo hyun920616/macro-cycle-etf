@@ -1,0 +1,64 @@
+{
+ "generatedAt": "2026-12-16T04:57:45.009Z",
+ "note": "31라운드 P0-① 사전 고정용 학습 구간(2004-01~2015-12) 물가 레벨 분포. 표본외(2016~) 성과는 이 스크립트에서 계산하지 않는다.",
+ "series": "coreYoy = (근원 CPI YoY + 근원 PCE YoY)/2 (v26 classifySidesV26 의 parts.coreYoy 와 같은 정의)",
+ "quantileRule": "학습 구간 70백분위수 채택(75백분위수는 기록만) · T1=max(Q70,2.0) · T2=max(Q85,2.2) · T3=max(Q95,3.0)",
+ "trainWindow": {
+  "from": "2004-01",
+  "to": "2015-12"
+ },
+ "revised": {
+  "n": 144,
+  "quantiles": {
+   "q50": 1.79,
+   "q70": 2.12,
+   "q75": 2.15,
+   "q85": 2.24,
+   "q95": 2.46
+  },
+  "mean": 1.82,
+  "sd": 0.42,
+  "medianPlusSd": 2.21,
+  "thresholds": {
+   "inflationLevelFloor": 2.12,
+   "inflationLevelWarn": 2.24,
+   "inflationLevelSticky": 3
+  },
+  "altMedianSd": {
+   "inflationLevelFloor": 2.21
+  },
+  "firstMonth": "2004-01",
+  "lastMonth": "2015-12"
+ },
+ "vintage": {
+  "vintageDate": "2016-01-31",
+  "n": 144,
+  "quantiles": {
+   "q50": 1.81,
+   "q70": 2.11,
+   "q75": 2.15,
+   "q85": 2.27,
+   "q95": 2.39
+  },
+  "mean": 1.82,
+  "sd": 0.41,
+  "medianPlusSd": 2.22,
+  "thresholds": {
+   "inflationLevelFloor": 2.11,
+   "inflationLevelWarn": 2.27,
+   "inflationLevelSticky": 3
+  },
+  "altMedianSd": {
+   "inflationLevelFloor": 2.22
+  },
+  "firstMonth": "2004-01",
+  "lastMonth": "2015-12",
+  "maxAbsRevisionPp": 0.44
+ },
+ "chosen": {
+  "inflationLevelFloor": 2.11,
+  "inflationLevelWarn": 2.27,
+  "inflationLevelSticky": 3
+ },
+ "chosenSource": "실시간 빈티지(ALFRED 2016-01-31) — 학습 구간 임계는 그 시점에 알 수 있던 값으로 정한다"
+}
