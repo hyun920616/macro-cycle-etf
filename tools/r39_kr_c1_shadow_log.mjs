@@ -40,6 +40,22 @@ const LEDGER_ID = '38R-kr-c1-shadow';
 const SCHEMA_REVISION = 'r39-kr-c1-shadow-v1';
 const ACCOUNT_ID = 'kospi-isa';
 
+/* 39R 합의 A·C항(2026-12-17) — 사전 등록 등급표 문구는 바꾸지 않고 운용 상태를 병기한다. */
+const OPERATIONAL_STATUS = {
+  label: '전진 검증 대상 · 실전 적용 미승인 · 실전 교체 미승인',
+  preObservationPerformance: '검증 개시 전 — 성과 판정 불가',
+  promotionApproved: false,
+  liveReplacementApproved: false,
+  since: '2026-12-17',
+  basis: '39R 합의 A·C·E항',
+  note: '실전 교체 승인이 아니다. 사전 등록 등급표 문구(승격 후보(위험 한도 충족))는 변경하지 않고 운용 상태만 병기한다.',
+};
+function r39WithOperationalStatus(status, observationCount) {
+  const base = String(status ?? '').split(' · 전진 검증 대상')[0];
+  const perf = observationCount === 0 ? ` · ${OPERATIONAL_STATUS.preObservationPerformance}` : '';
+  return `${base} · ${OPERATIONAL_STATUS.label}${perf}`;
+}
+
 /* 시작점·앵커 — 38R 마지막 관측 거래일 다음 거래일 / 2026년 12월 마지막 거래일. */
 const LAST_OBSERVED_BY_38R = '2026-12-16';
 const ANCHOR_MONTH = '2026-12';
@@ -584,6 +600,8 @@ function r39NewLog(data) {
         maxObservationMonths: CHECKPOINTS.maxObservationMonths,
         a4Note: 'A4(최장 수중 60개월)는 60개월 판정에서만 실질 검증된다 — 36개월에 대체하지 않는다.',
         earlyPromotionBan: '36개월에 위기가 없으면 A1·A4 미검증으로 적고, 수익이 좋다는 이유로 조기 승격하지 않는다.',
+        safetyCheckNote: '36개월 = 안전성 점검(승격 심사 아님). 위기 정의(MDD ≤ −15.0%) 미달 시 A1·A4 미검증으로 적고 조기 승격 금지(39R 합의 E항).',
+        a4RightCensoring: '60개월 시점 수중 미회복 = A4 미검증(우측 검열) → 승격 요건 미충족(승격 불가). 실질 미달 소급 표기 없음·관측 기간 연장으로 문턱 우회 금지·회복 추적은 판정 외 진단 부록으로만(39R 합의 E항).',
       },
       promotionRule: {
         basis: '미관측 섀도우 구간(앵커~관측일) · 10bp · 동일 산식',
@@ -616,7 +634,8 @@ function r39NewLog(data) {
       reproduce: 'node tools/r39_kr_c1_shadow_log.mjs',
       status: 'node tools/r39_kr_c1_shadow_log.mjs --status',
     },
-    status: '관측 대기(앵커 2026-12-31 이전 · 관측 0개월 · 앵커 없음)',
+    operationalStatus: { ...OPERATIONAL_STATUS },
+    status: r39WithOperationalStatus('관측 대기(앵커 2026-12-31 이전 · 관측 0개월 · 앵커 없음)', 0),
     observationCount: 0,
     anchor: null,
     observations: [],
@@ -728,6 +747,7 @@ function r39EnsureSchema(log, data) {
   if (!Array.isArray(log.evaluations)) log.evaluations = [];
   if (!Array.isArray(log.changeLog)) log.changeLog = [];
   if (log.promotionEligible === undefined) log.promotionEligible = true;
+  if (!log.operationalStatus) log.operationalStatus = { ...OPERATIONAL_STATUS };
   return log;
 }
 
@@ -758,7 +778,7 @@ function r39Update() {
   log.baseline.dataSha256 = sha256File(DATA_PATH);
 
   if (!shadowStart || observationDates.length === 0) {
-    log.status = `관측 대기(앵커 ${ANCHOR_REFERENCE_DATE} 이전 · 관측 0개월 · 앵커 없음)`;
+    log.status = r39WithOperationalStatus(`관측 대기(앵커 ${ANCHOR_REFERENCE_DATE} 이전 · 관측 0개월 · 앵커 없음)`, 0);
     log.observationCount = 0;
     let changed = false;
     if (existed && prevDataSha && prevDataSha !== log.baseline.dataSha256) {
@@ -842,8 +862,10 @@ function r39Update() {
   if (!log.final) {
     const n = log.observationCount;
     log.status = n === 0
-      ? `관측 대기(앵커 ${anchorDate ?? ANCHOR_REFERENCE_DATE} 기록됨 · 관측 0개월)`
-      : `관측 중(${n}개월 / 중간 심사 ${CHECKPOINTS.interim}개월 · 최종 ${CHECKPOINTS.final}개월)${log.promotionEligible ? '' : ' · 승격 자격 상실'}`;
+      ? r39WithOperationalStatus(`관측 대기(앵커 ${anchorDate ?? ANCHOR_REFERENCE_DATE} 기록됨 · 관측 0개월)`, 0)
+      : r39WithOperationalStatus(`관측 중(${n}개월 / 중간 심사 ${CHECKPOINTS.interim}개월 · 최종 ${CHECKPOINTS.final}개월)${log.promotionEligible ? '' : ' · 승격 자격 상실'}`, n);
+  } else {
+    log.status = r39WithOperationalStatus(log.status, log.observationCount);
   }
   if (newObs > 0) log.updatedAt = new Date().toISOString();
   if (newObs > 0 || existed) fs.writeFileSync(LOG_PATH, `${JSON.stringify(log, null, 1)}\n`);
@@ -862,6 +884,7 @@ function r39Suspend(reason) {
   log.status = '중단(운용 불가) — 재설계';
   log.updatedAt = at;
   log.changeLog.push({ seq: log.changeLog.length, action: 'unusable_suspend_manual', ...r39RunContext(data), detail: { reason } });
+  log.status = r39WithOperationalStatus(log.status, log.observationCount);
   fs.writeFileSync(LOG_PATH, `${JSON.stringify(log, null, 1)}\n`);
   return { log, note: `중단 기록: ${reason}` };
 }

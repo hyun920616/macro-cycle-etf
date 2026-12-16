@@ -1,0 +1,20 @@
+{
+ "kind": "live-update-log",
+ "version": 1,
+ "note": "38R·39R 테스트가 지키는 라이브 산출물(data/backtest.json) 변경 이력(39R 합의 A·B항 후속, 2026-12-17). data/backtest.json 전체는 영구 고정하지 않고, 지정 갱신 워크플로(update-data: schedule·workflow_dispatch)에서만 라이브 해시 변경을 허용한다. 38R 판정 필드·원천 스냅숏은 data/r38-kr-locked-fixture.json 에 영구 잠금한다.",
+ "designatedWorkflow": "update-data",
+ "designatedWorkflowFile": ".github/workflows/update-data.yml",
+ "allowedEvents": [
+  "schedule",
+  "workflow_dispatch"
+ ],
+ "policy": "③ builtAt 단조 증가(직전 승인 버전 대비 엄격 >) · ② 변경 파일·전후 SHA-256·실행 주체·커밋 diff 로그 · ④ 지정 워크플로만 라이브 해시 변경 허용",
+ "baseline": {
+  "file": "data/backtest.json",
+  "sha256": "497ee7509ffe0a1f1ec414d429f537d84354423f2a865705bb7d150436e7caee",
+  "builtAt": "2026-12-16T10:36:50.484Z",
+  "note": "38R 계산 시점 스냅숏(기록 기준선). 이후 갱신은 지정 워크플로가 entries 에 잇는다."
+ },
+ "updatedAt": null,
+ "entries": []
+}

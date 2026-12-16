@@ -19,6 +19,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { checkLiveSnapshot } from '../tools/lib/live-update-guard.mjs';
 import {
   PREREG,
   WINDOWS,
@@ -51,16 +52,20 @@ const REPORT = fs.readFileSync(REPORT_PATH, 'utf8');
 const SCRIPT = fs.readFileSync(SCRIPT_PATH, 'utf8');
 const sha256 = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 
-/* 보호 파일 — 사전 등록 §9: 이 라운드가 한 글자도 바꾸지 않는다. */
+/* 보호 파일 — 사전 등록 §9: 이 라운드가 한 글자도 바꾸지 않는다.
+ * data/backtest.json 은 update-data 가 매일 갱신하는 라이브 파일이라 고정 해시 대신
+ * 39R 합의 A·B항 후속(2026-12-17)의 라이브 갱신 가드로 검증한다(기록 스냅숏과 같거나,
+ * 지정 워크플로의 기록된 갱신이어야 한다). data/r39-kr-c1-shadow-log.json 은
+ * 39R 합의 A·C·E항 운용 상태 표기만 병기해 해시가 갱신됐다(판정 수치·관측 0개월 불변). */
 const PROTECTED = {
-  'data/backtest.json': '497ee7509ffe0a1f1ec414d429f537d84354423f2a865705bb7d150436e7caee',
   'data/r36-shadow-log.json': '9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11',
-  'data/r39-kr-c1-shadow-log.json': '4a595712183497c0012b60b148242a84b66d4899a12dc1d1d9052b1d8c17c879',
+  'data/r39-kr-c1-shadow-log.json': '190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21',
   'data/r39-kr-c1-shadow-baseline.json': 'b0590156767acedc2ac7805d831dd6d267c381215c8f0601ab25134457fe2a07',
   'data/r37-kr-p1.json': '7031efd3ad0ba16fedc7cbcdd3b6346613ac56aa926d9939e8dafd532ae891bf',
   'data/r38-kr.json': '6d7d885bc09df1c62d2019300f1f421cbb0785b112e3884daab921a1f3064a88',
   'docs/r38-investigation.json': '7db1b78cb746fd1c64db2da7ee0f47803f0bf4a41326b1c9ca4d4973a70037cd',
 };
+const R38_FIXTURE = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'r38-kr-locked-fixture.json'), 'utf8'));
 
 test('39R FX ① 사전 등록 — 선커밋·핵심 조항이 문서에 고정돼 있다', () => {
   assert.equal(DATA.preregistration.doc, 'docs/r39-fx-preregistration.md');
@@ -278,6 +283,9 @@ test('39R FX ⑨ 분리 — C1 섀도우·36R 모듈 미사용 · 보호 파일 
   for (const [rel, hash] of Object.entries(PROTECTED)) {
     assert.equal(sha256(path.join(ROOT, rel)), hash, `${rel} 가 바뀌었다`);
   }
+  /* 라이브 data/backtest.json — 기록 스냅숏 그대로이거나 지정 워크플로의 기록된 갱신만 허용 */
+  const live = checkLiveSnapshot(ROOT, R38_FIXTURE.sourceSnapshot);
+  assert.equal(live.ok, true, `라이브 스냅숏 검증 실패: ${live.errors.join(' / ')}`);
   /* 원천 스냅숏은 이 트랙 전용 계열 8개만 담는다 */
   assert.equal(SNAP.kind, 'r39-fx-baseline');
   assert.deepEqual(Object.keys(SNAP.series).sort(), ['143850.KS', '219480.KS', '360750.KS', '448290.KS', '^SP500TR', 'DEXKOUS', 'DFF', 'ECOS:722Y001/0101000'].sort());

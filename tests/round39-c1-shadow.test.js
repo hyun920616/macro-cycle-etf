@@ -123,6 +123,18 @@ test('39R ① 사전 등록 — 선커밋·핵심 조항·사용자 확인이 �
     '위기 존재',
     '**실거래 추적오차**',
     '합성 국고3Y·합성 단기금리(`SYNTH_*`) **사용 금지**',
+    '**전진 검증 대상 · 실전 적용 미승인 · 실전 교체 미승인**',
+    '**검증 개시 전 — 성과 판정 불가**',
+    '12/17~앵커 구간 산입 (39R 합의 C항 · 2026-12-17 문서 확정)',
+    "'안전성 점검', 승격 심사 아님",
+    '미검증(우측 검열)',
+    '승격 요건 미충족(승격 불가)',
+    "'운용 불가능' 판정의 절차",
+    '객관적 발동 조건',
+    '결정자',
+    '결정 일시',
+    '소급 금지',
+    'W1 기준 미명시',
   ]) {
     assert.ok(PREREG.includes(needle), `사전 등록 누락: ${needle}`);
   }
@@ -149,6 +161,17 @@ test('39R ② 원장 초기 상태 — 관측 0개월·앵커 없음·전용 스
   assert.equal(LOG.final, null);
   assert.equal(LOG.promotionEligible, true);
   assert.match(LOG.status, /관측 대기|관측 중/);
+  assert.match(LOG.status, /전진 검증 대상 · 실전 적용 미승인 · 실전 교체 미승인/);
+  assert.match(LOG.status, /검증 개시 전 — 성과 판정 불가/);
+  assert.equal(LOG.operationalStatus.label, '전진 검증 대상 · 실전 적용 미승인 · 실전 교체 미승인');
+  assert.equal(LOG.operationalStatus.preObservationPerformance, '검증 개시 전 — 성과 판정 불가');
+  assert.equal(LOG.operationalStatus.promotionApproved, false);
+  assert.equal(LOG.operationalStatus.liveReplacementApproved, false);
+  assert.match(LOG.thresholds.checkpoints.safetyCheckNote, /안전성 점검\(승격 심사 아님\)/);
+  assert.match(LOG.thresholds.checkpoints.a4RightCensoring, /미검증\(우측 검열\)/);
+  assert.match(LOG.thresholds.checkpoints.a4RightCensoring, /승격 요건 미충족\(승격 불가\)/);
+  assert.match(LOG.thresholds.anchorStartInclusion.rule, /12\/17~앵커/);
+  assert.match(LOG.thresholds.w1Retraction, /철회/);
   assert.equal(LOG.dataSource.synthetic, false);
   assert.match(LOG.dataSource.syntheticBan, /SYNTH/);
   assert.match(LOG.dataSource.priceBasis.type, /수정주가|TR/);
@@ -443,4 +466,47 @@ test('39R ⑩ 37R·38R 원본과 36R 원장이 바뀌지 않았다', () => {
   for (const [k, v] of Object.entries(w)) {
     assert.ok(Math.abs((LOG.comparison.benchmark.weightsPct[k] ?? 0) - v) < 1e-5, `벤치마크 가중치 ${k}`);
   }
+});
+
+test('39R ⑪ 시작일부터 MDD 고점을 잡는다 — 앵커에서 리셋하지 않는다 (합의 C항)', () => {
+  /* 12/17(섀도우 시작일)~앵커(12/31) 사이에 낙폭을 만들고 앵커 이후에 회복시키면,
+   * 그 낙폭이 앵커 뒤 첫 관측(O1)의 MDD에 그대로 남아야 한다.
+   * 만약 앵커에서 고점을 리셋한다면 O1 MDD는 0(또는 앵커 이후 낙폭만)으로 작아진다. */
+  const data = futureData(3);
+  const account = data.accounts['kospi-isa'];
+  const dates = account.dates;
+  const { shadowStart, observationDates, anchorDate } = r39ShadowDates(dates);
+  assert.equal(shadowStart, '2026-12-17');
+  assert.equal(anchorDate, '2026-12-31');
+  const startIdx = dates.indexOf(shadowStart);
+  const anchorIdx = dates.indexOf(anchorDate);
+  assert.ok(startIdx > 0 && anchorIdx > startIdx);
+  for (const k of [...C1_KEYS]) {
+    const arr = account.prices[k];
+    let p = arr[startIdx - 1];
+    /* 시작일부터 앵커까지 매 거래일 −2.5% → 약 −21% 낙폭(고점 = 시작일) */
+    for (let i = startIdx; i <= anchorIdx; i += 1) {
+      p *= 0.975;
+      arr[i] = Math.round(p * 100) / 100;
+    }
+    /* 앵커 이후 회복 − 시작일 수준을 넘어 새 고점 */
+    for (let i = anchorIdx + 1; i < arr.length; i += 1) {
+      p *= i <= anchorIdx + 15 ? 1.03 : 1.0005;
+      arr[i] = Math.round(p * 100) / 100;
+    }
+  }
+  const log = r39NewLog(BT);
+  const o0 = r39BuildObservation({ data, log, shadowStart, obsDate: observationDates[0], observationNo: 0 });
+  const o1 = r39BuildObservation({ data, log, shadowStart, obsDate: observationDates[1], observationNo: 1 });
+  /* O0(앵커) 시점에 이미 낙폭이 잡혀 있고 고점·저점은 시작일~앵커 구간에 있다. */
+  assert.ok(o0.c1.mdd <= -20, `앵커 MDD ${o0.c1.mdd}`);
+  assert.equal(o0.c1.mddPeak, shadowStart, '고점은 시작일 값');
+  assert.equal(o0.c1.mddTrough, anchorDate, '저점은 앵커일');
+  /* O1 에서도 앵커에서 리셋하지 않으므로 같은 낙폭이 유지된다. */
+  assert.equal(o1.c1.mdd, o0.c1.mdd, '앵커 이후 첫 관측 MDD 가 앵커에서 리셋되면 안 된다');
+  assert.equal(o1.c1.mddPeak, shadowStart, '앵커 이후 관측의 MDD 고점도 시작일부터 잡는다');
+  assert.ok(o1.c1.mddPeak <= anchorDate, '고점이 앵커 이전(시작일)이다');
+  assert.equal(o1.c1.mddTrough, anchorDate);
+  /* 앵커~O1 구간만 보면 낙폭이 아니므로(A4·낙폭이 리셋 판별) MDD 가 0 이 아니다. */
+  assert.ok(o1.c1.mdd < -20);
 });

@@ -147,7 +147,9 @@
    "finalMonths": 60,
    "maxObservationMonths": 60,
    "a4Note": "A4(최장 수중 60개월)는 60개월 판정에서만 실질 검증된다 — 36개월에 대체하지 않는다.",
-   "earlyPromotionBan": "36개월에 위기가 없으면 A1·A4 미검증으로 적고, 수익이 좋다는 이유로 조기 승격하지 않는다."
+   "earlyPromotionBan": "36개월에 위기가 없으면 A1·A4 미검증으로 적고, 수익이 좋다는 이유로 조기 승격하지 않는다.",
+   "safetyCheckNote": "36개월 = 안전성 점검(승격 심사 아님). 위기 정의(MDD ≤ −15.0%) 미달 시 A1·A4 미검증으로 적고 조기 승격 금지(39R 합의 E항).",
+   "a4RightCensoring": "60개월 시점 수중 미회복 = A4 미검증(우측 검열) → 승격 요건 미충족(승격 불가). 실질 미달 소급 표기 없음·관측 기간 연장으로 문턱 우회 금지·회복 추적은 판정 외 진단 부록으로만(39R 합의 E항)."
   },
   "promotionRule": {
    "basis": "미관측 섀도우 구간(앵커~관측일) · 10bp · 동일 산식",
@@ -222,14 +224,19 @@
    "item": "단위가치 −40% 부근에서의 행동(감내 수준)",
    "answer": "단위가치 −40% 부근에서도 적립을 중단하지 않고 계속 매수(\"그래도 사야지\")",
    "effect": "행동 전제(납입 계속)의 확인. A1 40.0% 문턱은 38R 선고정 그대로이며 이 확인으로 조정하지 않았다."
-  }
+  },
+  "anchorStartInclusion": {
+   "rule": "12/17~앵커 구간은 §2 시작일·§5 MDD 고점(앵커에서 리셋하지 않음)에 이미 포함으로 고정돼 있다 — 문서 확정 + 각주(39R 합의 C항).",
+   "since": "2026-12-17"
+  },
+  "w1Retraction": "뮤즈 1의 W1 기준 미명시 지적은 안건 요약 누락에 의한 것으로 철회 기록(39R 합의 E항). W1 = comparison.benchmark(SR α=0.30, 12자산 가중치 합 100%)."
  },
  "execution": {
   "script": "tools/r39_kr_c1_shadow_log.mjs",
   "reproduce": "node tools/r39_kr_c1_shadow_log.mjs",
   "status": "node tools/r39_kr_c1_shadow_log.mjs --status"
  },
- "status": "관측 대기(앵커 2026-12-31 이전 · 관측 0개월 · 앵커 없음)",
+ "status": "관측 대기(앵커 2026-12-31 이전 · 관측 0개월 · 앵커 없음) · 전진 검증 대상 · 실전 적용 미승인 · 실전 교체 미승인 · 검증 개시 전 — 성과 판정 불가",
  "observationCount": 0,
  "anchor": null,
  "observations": [],
@@ -240,5 +247,14 @@
  "promotionEligible": true,
  "scheduleState": null,
  "final": null,
- "changeLog": []
+ "changeLog": [],
+ "operationalStatus": {
+  "label": "전진 검증 대상 · 실전 적용 미승인 · 실전 교체 미승인",
+  "preObservationPerformance": "검증 개시 전 — 성과 판정 불가",
+  "promotionApproved": false,
+  "liveReplacementApproved": false,
+  "since": "2026-12-17",
+  "basis": "39R 합의 A·C·E항",
+  "note": "실전 교체 승인이 아니다. 사전 등록 등급표 문구(승격 후보(위험 한도 충족))는 변경하지 않고 운용 상태만 병기한다."
+ }
 }
