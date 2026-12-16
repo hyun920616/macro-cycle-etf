@@ -1,0 +1,8673 @@
+{
+ "round": "31R P0",
+ "generatedAt": "2026-12-16T05:03:25.032Z",
+ "preregistration": {
+  "doc": "docs/r31-preregistration.md",
+  "commit": "0d7e5da",
+  "thresholds": {
+   "inflationLevelFloor": 2.11,
+   "inflationLevelWarn": 2.27,
+   "inflationLevelSticky": 3
+  },
+  "nTrials": 125,
+  "thresholdsSource": "실시간 빈티지(ALFRED 2016-01-31) — 학습 구간 임계는 그 시점에 알 수 있던 값으로 정한다",
+  "quantileRule": "학습 구간 70백분위수 채택(75백분위수는 기록만) · T1=max(Q70,2.0) · T2=max(Q85,2.2) · T3=max(Q95,3.0)"
+ },
+ "conditions": {
+  "data": "data/backtest.json (앱이 쓰는 그 파일) · 월말 판정 → 다음 거래일 종가 체결 · 1%p 밴드",
+  "split": {
+   "train": {
+    "start": "2004-01-01",
+    "end": "2015-12-31"
+   },
+   "oos": {
+    "start": "2016-01-01",
+    "end": "2026-12-15"
+   },
+   "note": "한국 ISA 는 2017-10 시작 → 학습 구간 없음(표본외 판정 불가)"
+  },
+  "lag": "E1~E4 는 사전 고정 발표 시차 적용(CFNAI·CPI·PCE +1개월). E0 은 사전 계산된 macro.seasons 라 시차 미적용",
+  "c6": "C6 ON 은 계좌 roles 를 넘겨 실제 작동시킨다(앱 화면 경로는 roles 미전달로 no-op). C6 신호는 data/backtest.json filters 사전 계산값",
+  "cost": "us-direct 10bp · ISA 20bp (비용 2배는 ×2), 미국 직투 매도 실현차익 22%",
+  "cagr": "TWR 연율(twrAnnual) · Sharpe = 월수익률×√12 무위험 0 · Calmar = TWR연율/|MDD|",
+  "cycleCap": "P0-③ 강제: 계좌별 상한(미국 30 · 한국 35)을 목표비중 단계에서 적용"
+ },
+ "engineGrid": {
+  "us-direct|full|E0|c6=off": {
+   "key": "us-direct|full|E0|c6=off",
+   "engine": "E0",
+   "engineName": "V0 legacy 3지표(현행)",
+   "c6": false,
+   "period": "full",
+   "account": "us-direct",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000,
+   "value": 822579,
+   "afterTax": 700132,
+   "cagr": 8.42,
+   "irr": 9.2,
+   "mdd": -35,
+   "mddPeak": "2007-10-09",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 36.9,
+   "vol": 11.7,
+   "sharpe": 0.72,
+   "calmar": 0.241,
+   "turnover": 224.4,
+   "trades": 5838,
+   "worst3y": -16.4,
+   "worst5y": 11.8,
+   "longestUnderwaterMonths": 37,
+   "from": "2007-11-30",
+   "to": "2010-11-30",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.7311,
+    "sd": 3.3701,
+    "srMonthly": 0.2169,
+    "skew": -0.274,
+    "kurt": 3.623
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "us-direct|full|E0|c6=on": {
+   "key": "us-direct|full|E0|c6=on",
+   "engine": "E0",
+   "engineName": "V0 legacy 3지표(현행)",
+   "c6": true,
+   "period": "full",
+   "account": "us-direct",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000,
+   "value": 783024,
+   "afterTax": 669279,
+   "cagr": 8.15,
+   "irr": 8.83,
+   "mdd": -31.6,
+   "mddPeak": "2007-10-09",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 30.2,
+   "vol": 11.2,
+   "sharpe": 0.73,
+   "calmar": 0.258,
+   "turnover": 232,
+   "trades": 6402,
+   "worst3y": -12.9,
+   "worst5y": 13.5,
+   "longestUnderwaterMonths": 35,
+   "from": "2007-11-30",
+   "to": "2010-09-30",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.7054,
+    "sd": 3.2209,
+    "srMonthly": 0.219,
+    "skew": -0.332,
+    "kurt": 3.372
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 83,
+   "costBps": 10
+  },
+  "us-direct|full|E1|c6=off": {
+   "key": "us-direct|full|E1|c6=off",
+   "engine": "E1",
+   "engineName": "V1 v26 통합(현행 임계 2.0/2.2/3.0)",
+   "c6": false,
+   "period": "full",
+   "account": "us-direct",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000,
+   "value": 840711,
+   "afterTax": 714275,
+   "cagr": 8.53,
+   "irr": 9.37,
+   "mdd": -36.1,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 34.8,
+   "vol": 11.5,
+   "sharpe": 0.74,
+   "calmar": 0.236,
+   "turnover": 61.4,
+   "trades": 4337,
+   "worst3y": -18.5,
+   "worst5y": 12,
+   "longestUnderwaterMonths": 37,
+   "from": "2007-11-30",
+   "to": "2010-11-30",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.7385,
+    "sd": 3.3284,
+    "srMonthly": 0.2219,
+    "skew": -0.532,
+    "kurt": 4.32
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "us-direct|full|E1|c6=on": {
+   "key": "us-direct|full|E1|c6=on",
+   "engine": "E1",
+   "engineName": "V1 v26 통합(현행 임계 2.0/2.2/3.0)",
+   "c6": true,
+   "period": "full",
+   "account": "us-direct",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000,
+   "value": 802738,
+   "afterTax": 684655,
+   "cagr": 8.33,
+   "irr": 9.02,
+   "mdd": -32.3,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 28.1,
+   "vol": 11,
+   "sharpe": 0.75,
+   "calmar": 0.258,
+   "turnover": 75.1,
+   "trades": 4450,
+   "worst3y": -14.1,
+   "worst5y": 16,
+   "longestUnderwaterMonths": 29,
+   "from": "2007-11-30",
+   "to": "2010-03-31",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.7179,
+    "sd": 3.1719,
+    "srMonthly": 0.2263,
+    "skew": -0.512,
+    "kurt": 3.631
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 83,
+   "costBps": 10
+  },
+  "us-direct|full|E2|c6=off": {
+   "key": "us-direct|full|E2|c6=off",
+   "engine": "E2",
+   "engineName": "V2 물가 레벨 단독(현행 임계)",
+   "c6": false,
+   "period": "full",
+   "account": "us-direct",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000,
+   "value": 843465,
+   "afterTax": 716422,
+   "cagr": 8.54,
+   "irr": 9.39,
+   "mdd": -36.1,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 34.8,
+   "vol": 11.5,
+   "sharpe": 0.74,
+   "calmar": 0.237,
+   "turnover": 62,
+   "trades": 4233,
+   "worst3y": -18.5,
+   "worst5y": 12,
+   "longestUnderwaterMonths": 37,
+   "from": "2007-11-30",
+   "to": "2010-11-30",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.74,
+    "sd": 3.3339,
+    "srMonthly": 0.222,
+    "skew": -0.531,
+    "kurt": 4.292
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "us-direct|full|E2|c6=on": {
+   "key": "us-direct|full|E2|c6=on",
+   "engine": "E2",
+   "engineName": "V2 물가 레벨 단독(현행 임계)",
+   "c6": true,
+   "period": "full",
+   "account": "us-direct",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000,
+   "value": 805929,
+   "afterTax": 687144,
+   "cagr": 8.35,
+   "irr": 9.05,
+   "mdd": -32.3,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 28.1,
+   "vol": 11,
+   "sharpe": 0.75,
+   "calmar": 0.259,
+   "turnover": 75.7,
+   "trades": 4342,
+   "worst3y": -14.1,
+   "worst5y": 16,
+   "longestUnderwaterMonths": 29,
+   "from": "2007-11-30",
+   "to": "2010-03-31",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.7196,
+    "sd": 3.1774,
+    "srMonthly": 0.2265,
+    "skew": -0.511,
+    "kurt": 3.608
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 83,
+   "costBps": 10
+  },
+  "us-direct|full|E3|c6=off": {
+   "key": "us-direct|full|E3|c6=off",
+   "engine": "E3",
+   "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+   "c6": false,
+   "period": "full",
+   "account": "us-direct",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000,
+   "value": 840976,
+   "afterTax": 714481,
+   "cagr": 8.52,
+   "irr": 9.37,
+   "mdd": -36.2,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 34.8,
+   "vol": 11.5,
+   "sharpe": 0.73,
+   "calmar": 0.235,
+   "turnover": 61.5,
+   "trades": 4195,
+   "worst3y": -18.7,
+   "worst5y": 11.9,
+   "longestUnderwaterMonths": 37,
+   "from": "2007-11-30",
+   "to": "2010-11-30",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.7383,
+    "sd": 3.3301,
+    "srMonthly": 0.2217,
+    "skew": -0.531,
+    "kurt": 4.315
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "us-direct|full|E3|c6=on": {
+   "key": "us-direct|full|E3|c6=on",
+   "engine": "E3",
+   "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+   "c6": true,
+   "period": "full",
+   "account": "us-direct",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000,
+   "value": 805189,
+   "afterTax": 686567,
+   "cagr": 8.34,
+   "irr": 9.04,
+   "mdd": -32.3,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 28.1,
+   "vol": 11,
+   "sharpe": 0.76,
+   "calmar": 0.258,
+   "turnover": 74.9,
+   "trades": 4719,
+   "worst3y": -14.2,
+   "worst5y": 15.9,
+   "longestUnderwaterMonths": 29,
+   "from": "2007-11-30",
+   "to": "2010-03-31",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.7189,
+    "sd": 3.1703,
+    "srMonthly": 0.2268,
+    "skew": -0.512,
+    "kurt": 3.629
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 83,
+   "costBps": 10
+  },
+  "us-direct|full|E4|c6=off": {
+   "key": "us-direct|full|E4|c6=off",
+   "engine": "E4",
+   "engineName": "E2+사전고정 임계",
+   "c6": false,
+   "period": "full",
+   "account": "us-direct",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000,
+   "value": 844275,
+   "afterTax": 717055,
+   "cagr": 8.54,
+   "irr": 9.4,
+   "mdd": -36.2,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 34.8,
+   "vol": 11.6,
+   "sharpe": 0.74,
+   "calmar": 0.236,
+   "turnover": 62,
+   "trades": 4038,
+   "worst3y": -18.7,
+   "worst5y": 11.9,
+   "longestUnderwaterMonths": 37,
+   "from": "2007-11-30",
+   "to": "2010-11-30",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.74,
+    "sd": 3.3356,
+    "srMonthly": 0.2218,
+    "skew": -0.529,
+    "kurt": 4.287
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "us-direct|full|E4|c6=on": {
+   "key": "us-direct|full|E4|c6=on",
+   "engine": "E4",
+   "engineName": "E2+사전고정 임계",
+   "c6": true,
+   "period": "full",
+   "account": "us-direct",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000,
+   "value": 808263,
+   "afterTax": 688965,
+   "cagr": 8.36,
+   "irr": 9.07,
+   "mdd": -32.3,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 28.1,
+   "vol": 11,
+   "sharpe": 0.76,
+   "calmar": 0.259,
+   "turnover": 75.4,
+   "trades": 4810,
+   "worst3y": -14.2,
+   "worst5y": 15.9,
+   "longestUnderwaterMonths": 29,
+   "from": "2007-11-30",
+   "to": "2010-03-31",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.7205,
+    "sd": 3.1751,
+    "srMonthly": 0.2269,
+    "skew": -0.51,
+    "kurt": 3.607
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 83,
+   "costBps": 10
+  },
+  "us-direct|train|E0|c6=off": {
+   "key": "us-direct|train|E0|c6=off",
+   "engine": "E0",
+   "engineName": "V0 legacy 3지표(현행)",
+   "c6": false,
+   "period": "train",
+   "account": "us-direct",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000,
+   "value": 219767,
+   "afterTax": 200898,
+   "cagr": 7.28,
+   "irr": 8.53,
+   "mdd": -35,
+   "mddPeak": "2007-10-09",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 36.9,
+   "vol": 11.1,
+   "sharpe": 0.65,
+   "calmar": 0.208,
+   "turnover": 126.7,
+   "trades": 2464,
+   "worst3y": -16.4,
+   "worst5y": 11.8,
+   "longestUnderwaterMonths": 37,
+   "from": "2007-11-30",
+   "to": "2010-11-30",
+   "lastPeak": "2015-02-27",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.6388,
+    "sd": 3.2017,
+    "srMonthly": 0.1995,
+    "skew": -0.416,
+    "kurt": 4.326
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "us-direct|train|E0|c6=on": {
+   "key": "us-direct|train|E0|c6=on",
+   "engine": "E0",
+   "engineName": "V0 legacy 3지표(현행)",
+   "c6": true,
+   "period": "train",
+   "account": "us-direct",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000,
+   "value": 217821,
+   "afterTax": 199381,
+   "cagr": 7.23,
+   "irr": 8.38,
+   "mdd": -31.6,
+   "mddPeak": "2007-10-09",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 30.2,
+   "vol": 10.6,
+   "sharpe": 0.68,
+   "calmar": 0.229,
+   "turnover": 134.3,
+   "trades": 3010,
+   "worst3y": -12.9,
+   "worst5y": 13.5,
+   "longestUnderwaterMonths": 35,
+   "from": "2007-11-30",
+   "to": "2010-09-30",
+   "lastPeak": "2015-02-27",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.6294,
+    "sd": 3.0512,
+    "srMonthly": 0.2063,
+    "skew": -0.42,
+    "kurt": 3.856
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 39,
+   "costBps": 10
+  },
+  "us-direct|train|E1|c6=off": {
+   "key": "us-direct|train|E1|c6=off",
+   "engine": "E1",
+   "engineName": "V1 v26 통합(현행 임계 2.0/2.2/3.0)",
+   "c6": false,
+   "period": "train",
+   "account": "us-direct",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000,
+   "value": 221247,
+   "afterTax": 202053,
+   "cagr": 7.28,
+   "irr": 8.64,
+   "mdd": -36.1,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 34.8,
+   "vol": 11.1,
+   "sharpe": 0.65,
+   "calmar": 0.202,
+   "turnover": 51.8,
+   "trades": 2146,
+   "worst3y": -18.5,
+   "worst5y": 12,
+   "longestUnderwaterMonths": 37,
+   "from": "2007-11-30",
+   "to": "2010-11-30",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.6387,
+    "sd": 3.1974,
+    "srMonthly": 0.1998,
+    "skew": -0.662,
+    "kurt": 5.475
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "us-direct|train|E1|c6=on": {
+   "key": "us-direct|train|E1|c6=on",
+   "engine": "E1",
+   "engineName": "V1 v26 통합(현행 임계 2.0/2.2/3.0)",
+   "c6": true,
+   "period": "train",
+   "account": "us-direct",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000,
+   "value": 217748,
+   "afterTax": 199324,
+   "cagr": 7.27,
+   "irr": 8.38,
+   "mdd": -32.3,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 28.1,
+   "vol": 10.4,
+   "sharpe": 0.69,
+   "calmar": 0.225,
+   "turnover": 72.3,
+   "trades": 2124,
+   "worst3y": -14.1,
+   "worst5y": 16,
+   "longestUnderwaterMonths": 29,
+   "from": "2007-11-30",
+   "to": "2010-03-31",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.6314,
+    "sd": 3.0104,
+    "srMonthly": 0.2097,
+    "skew": -0.526,
+    "kurt": 4.137
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 39,
+   "costBps": 10
+  },
+  "us-direct|train|E2|c6=off": {
+   "key": "us-direct|train|E2|c6=off",
+   "engine": "E2",
+   "engineName": "V2 물가 레벨 단독(현행 임계)",
+   "c6": false,
+   "period": "train",
+   "account": "us-direct",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000,
+   "value": 221247,
+   "afterTax": 202053,
+   "cagr": 7.28,
+   "irr": 8.64,
+   "mdd": -36.1,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 34.8,
+   "vol": 11.1,
+   "sharpe": 0.65,
+   "calmar": 0.202,
+   "turnover": 51.8,
+   "trades": 2146,
+   "worst3y": -18.5,
+   "worst5y": 12,
+   "longestUnderwaterMonths": 37,
+   "from": "2007-11-30",
+   "to": "2010-11-30",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.6387,
+    "sd": 3.1974,
+    "srMonthly": 0.1998,
+    "skew": -0.662,
+    "kurt": 5.475
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "us-direct|train|E2|c6=on": {
+   "key": "us-direct|train|E2|c6=on",
+   "engine": "E2",
+   "engineName": "V2 물가 레벨 단독(현행 임계)",
+   "c6": true,
+   "period": "train",
+   "account": "us-direct",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000,
+   "value": 217748,
+   "afterTax": 199324,
+   "cagr": 7.27,
+   "irr": 8.38,
+   "mdd": -32.3,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 28.1,
+   "vol": 10.4,
+   "sharpe": 0.69,
+   "calmar": 0.225,
+   "turnover": 72.3,
+   "trades": 2124,
+   "worst3y": -14.1,
+   "worst5y": 16,
+   "longestUnderwaterMonths": 29,
+   "from": "2007-11-30",
+   "to": "2010-03-31",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.6314,
+    "sd": 3.0104,
+    "srMonthly": 0.2097,
+    "skew": -0.526,
+    "kurt": 4.137
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 39,
+   "costBps": 10
+  },
+  "us-direct|train|E3|c6=off": {
+   "key": "us-direct|train|E3|c6=off",
+   "engine": "E3",
+   "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+   "c6": false,
+   "period": "train",
+   "account": "us-direct",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000,
+   "value": 221165,
+   "afterTax": 201989,
+   "cagr": 7.27,
+   "irr": 8.64,
+   "mdd": -36.2,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 34.8,
+   "vol": 11.1,
+   "sharpe": 0.65,
+   "calmar": 0.201,
+   "turnover": 51.8,
+   "trades": 2066,
+   "worst3y": -18.7,
+   "worst5y": 11.9,
+   "longestUnderwaterMonths": 37,
+   "from": "2007-11-30",
+   "to": "2010-11-30",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.6376,
+    "sd": 3.1975,
+    "srMonthly": 0.1994,
+    "skew": -0.661,
+    "kurt": 5.474
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "us-direct|train|E3|c6=on": {
+   "key": "us-direct|train|E3|c6=on",
+   "engine": "E3",
+   "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+   "c6": true,
+   "period": "train",
+   "account": "us-direct",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000,
+   "value": 217732,
+   "afterTax": 199311,
+   "cagr": 7.26,
+   "irr": 8.37,
+   "mdd": -32.3,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 28.1,
+   "vol": 10.4,
+   "sharpe": 0.69,
+   "calmar": 0.225,
+   "turnover": 72.2,
+   "trades": 2255,
+   "worst3y": -14.2,
+   "worst5y": 15.9,
+   "longestUnderwaterMonths": 29,
+   "from": "2007-11-30",
+   "to": "2010-03-31",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.6309,
+    "sd": 3.0115,
+    "srMonthly": 0.2095,
+    "skew": -0.525,
+    "kurt": 4.137
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 39,
+   "costBps": 10
+  },
+  "us-direct|train|E4|c6=off": {
+   "key": "us-direct|train|E4|c6=off",
+   "engine": "E4",
+   "engineName": "E2+사전고정 임계",
+   "c6": false,
+   "period": "train",
+   "account": "us-direct",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000,
+   "value": 221165,
+   "afterTax": 201989,
+   "cagr": 7.27,
+   "irr": 8.64,
+   "mdd": -36.2,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 34.8,
+   "vol": 11.1,
+   "sharpe": 0.65,
+   "calmar": 0.201,
+   "turnover": 51.8,
+   "trades": 2066,
+   "worst3y": -18.7,
+   "worst5y": 11.9,
+   "longestUnderwaterMonths": 37,
+   "from": "2007-11-30",
+   "to": "2010-11-30",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.6376,
+    "sd": 3.1975,
+    "srMonthly": 0.1994,
+    "skew": -0.661,
+    "kurt": 5.474
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "us-direct|train|E4|c6=on": {
+   "key": "us-direct|train|E4|c6=on",
+   "engine": "E4",
+   "engineName": "E2+사전고정 임계",
+   "c6": true,
+   "period": "train",
+   "account": "us-direct",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000,
+   "value": 217732,
+   "afterTax": 199311,
+   "cagr": 7.26,
+   "irr": 8.37,
+   "mdd": -32.3,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 28.1,
+   "vol": 10.4,
+   "sharpe": 0.69,
+   "calmar": 0.225,
+   "turnover": 72.2,
+   "trades": 2255,
+   "worst3y": -14.2,
+   "worst5y": 15.9,
+   "longestUnderwaterMonths": 29,
+   "from": "2007-11-30",
+   "to": "2010-03-31",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.6309,
+    "sd": 3.0115,
+    "srMonthly": 0.2095,
+    "skew": -0.525,
+    "kurt": 4.137
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 39,
+   "costBps": 10
+  },
+  "us-direct|oos|E0|c6=off": {
+   "key": "us-direct|oos|E0|c6=off",
+   "engine": "E0",
+   "engineName": "V0 legacy 3지표(현행)",
+   "c6": false,
+   "period": "oos",
+   "account": "us-direct",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000,
+   "value": 229119,
+   "afterTax": 207753,
+   "cagr": 10.28,
+   "irr": 9.7,
+   "mdd": -22.4,
+   "mddPeak": "2021-12-29",
+   "mddTrough": "2022-10-12",
+   "recoveryMonths": 25,
+   "vol": 12.3,
+   "sharpe": 0.83,
+   "calmar": 0.459,
+   "turnover": 245,
+   "trades": 3668,
+   "worst3y": 11.2,
+   "worst5y": 33,
+   "longestUnderwaterMonths": 25,
+   "from": "2022-01-31",
+   "to": "2024-01-31",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 0.8779,
+    "sd": 3.5385,
+    "srMonthly": 0.2481,
+    "skew": -0.217,
+    "kurt": 3.128
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "us-direct|oos|E0|c6=on": {
+   "key": "us-direct|oos|E0|c6=on",
+   "engine": "E0",
+   "engineName": "V0 legacy 3지표(현행)",
+   "c6": true,
+   "period": "oos",
+   "account": "us-direct",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000,
+   "value": 221884,
+   "afterTax": 202109,
+   "cagr": 9.78,
+   "irr": 9.15,
+   "mdd": -22.3,
+   "mddPeak": "2021-12-29",
+   "mddTrough": "2022-10-12",
+   "recoveryMonths": 25.5,
+   "vol": 11.8,
+   "sharpe": 0.82,
+   "calmar": 0.439,
+   "turnover": 260.6,
+   "trades": 3815,
+   "worst3y": 10.8,
+   "worst5y": 30.5,
+   "longestUnderwaterMonths": 25,
+   "from": "2022-01-31",
+   "to": "2024-01-31",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 0.835,
+    "sd": 3.394,
+    "srMonthly": 0.246,
+    "skew": -0.304,
+    "kurt": 3.034
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 44,
+   "costBps": 10
+  },
+  "us-direct|oos|E1|c6=off": {
+   "key": "us-direct|oos|E1|c6=off",
+   "engine": "E1",
+   "engineName": "V1 v26 통합(현행 임계 2.0/2.2/3.0)",
+   "c6": false,
+   "period": "oos",
+   "account": "us-direct",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000,
+   "value": 232155,
+   "afterTax": 210121,
+   "cagr": 11.01,
+   "irr": 9.92,
+   "mdd": -23.6,
+   "mddPeak": "2022-01-04",
+   "mddTrough": "2022-10-12",
+   "recoveryMonths": 24.9,
+   "vol": 12,
+   "sharpe": 0.91,
+   "calmar": 0.467,
+   "turnover": 73.7,
+   "trades": 2091,
+   "worst3y": 16.3,
+   "worst5y": 31.4,
+   "longestUnderwaterMonths": 25,
+   "from": "2022-01-31",
+   "to": "2024-01-31",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 0.9307,
+    "sd": 3.4669,
+    "srMonthly": 0.2685,
+    "skew": -0.463,
+    "kurt": 3.448
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "us-direct|oos|E1|c6=on": {
+   "key": "us-direct|oos|E1|c6=on",
+   "engine": "E1",
+   "engineName": "V1 v26 통합(현행 임계 2.0/2.2/3.0)",
+   "c6": true,
+   "period": "oos",
+   "account": "us-direct",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000,
+   "value": 227517,
+   "afterTax": 206503,
+   "cagr": 10.61,
+   "irr": 9.58,
+   "mdd": -24,
+   "mddPeak": "2022-01-04",
+   "mddTrough": "2022-10-12",
+   "recoveryMonths": 25.6,
+   "vol": 11.6,
+   "sharpe": 0.91,
+   "calmar": 0.442,
+   "turnover": 86.1,
+   "trades": 2402,
+   "worst3y": 14.2,
+   "worst5y": 30.2,
+   "longestUnderwaterMonths": 25,
+   "from": "2022-01-31",
+   "to": "2024-01-31",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 0.8969,
+    "sd": 3.3432,
+    "srMonthly": 0.2683,
+    "skew": -0.523,
+    "kurt": 3.283
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 44,
+   "costBps": 10
+  },
+  "us-direct|oos|E2|c6=off": {
+   "key": "us-direct|oos|E2|c6=off",
+   "engine": "E2",
+   "engineName": "V2 물가 레벨 단독(현행 임계)",
+   "c6": false,
+   "period": "oos",
+   "account": "us-direct",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000,
+   "value": 232325,
+   "afterTax": 210253,
+   "cagr": 11.01,
+   "irr": 9.94,
+   "mdd": -23.6,
+   "mddPeak": "2022-01-04",
+   "mddTrough": "2022-10-12",
+   "recoveryMonths": 24.9,
+   "vol": 12,
+   "sharpe": 0.9,
+   "calmar": 0.467,
+   "turnover": 74.4,
+   "trades": 2039,
+   "worst3y": 16.3,
+   "worst5y": 31.5,
+   "longestUnderwaterMonths": 25,
+   "from": "2022-01-31",
+   "to": "2024-01-31",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 0.9314,
+    "sd": 3.4731,
+    "srMonthly": 0.2682,
+    "skew": -0.461,
+    "kurt": 3.415
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "us-direct|oos|E2|c6=on": {
+   "key": "us-direct|oos|E2|c6=on",
+   "engine": "E2",
+   "engineName": "V2 물가 레벨 단독(현행 임계)",
+   "c6": true,
+   "period": "oos",
+   "account": "us-direct",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000,
+   "value": 227639,
+   "afterTax": 206598,
+   "cagr": 10.62,
+   "irr": 9.59,
+   "mdd": -24,
+   "mddPeak": "2022-01-04",
+   "mddTrough": "2022-10-12",
+   "recoveryMonths": 25.6,
+   "vol": 11.6,
+   "sharpe": 0.9,
+   "calmar": 0.442,
+   "turnover": 86.5,
+   "trades": 2396,
+   "worst3y": 14.2,
+   "worst5y": 30.3,
+   "longestUnderwaterMonths": 25,
+   "from": "2022-01-31",
+   "to": "2024-01-31",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 0.8975,
+    "sd": 3.3496,
+    "srMonthly": 0.2679,
+    "skew": -0.521,
+    "kurt": 3.253
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 44,
+   "costBps": 10
+  },
+  "us-direct|oos|E3|c6=off": {
+   "key": "us-direct|oos|E3|c6=off",
+   "engine": "E3",
+   "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+   "c6": false,
+   "period": "oos",
+   "account": "us-direct",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000,
+   "value": 232155,
+   "afterTax": 210121,
+   "cagr": 11.01,
+   "irr": 9.92,
+   "mdd": -23.6,
+   "mddPeak": "2022-01-04",
+   "mddTrough": "2022-10-12",
+   "recoveryMonths": 24.9,
+   "vol": 12,
+   "sharpe": 0.91,
+   "calmar": 0.467,
+   "turnover": 73.7,
+   "trades": 2091,
+   "worst3y": 16.3,
+   "worst5y": 31.4,
+   "longestUnderwaterMonths": 25,
+   "from": "2022-01-31",
+   "to": "2024-01-31",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 0.9307,
+    "sd": 3.4669,
+    "srMonthly": 0.2685,
+    "skew": -0.463,
+    "kurt": 3.448
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "us-direct|oos|E3|c6=on": {
+   "key": "us-direct|oos|E3|c6=on",
+   "engine": "E3",
+   "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+   "c6": true,
+   "period": "oos",
+   "account": "us-direct",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000,
+   "value": 227517,
+   "afterTax": 206503,
+   "cagr": 10.61,
+   "irr": 9.58,
+   "mdd": -24,
+   "mddPeak": "2022-01-04",
+   "mddTrough": "2022-10-12",
+   "recoveryMonths": 25.6,
+   "vol": 11.6,
+   "sharpe": 0.91,
+   "calmar": 0.442,
+   "turnover": 86.1,
+   "trades": 2402,
+   "worst3y": 14.2,
+   "worst5y": 30.2,
+   "longestUnderwaterMonths": 25,
+   "from": "2022-01-31",
+   "to": "2024-01-31",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 0.8969,
+    "sd": 3.3432,
+    "srMonthly": 0.2683,
+    "skew": -0.523,
+    "kurt": 3.283
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 44,
+   "costBps": 10
+  },
+  "us-direct|oos|E4|c6=off": {
+   "key": "us-direct|oos|E4|c6=off",
+   "engine": "E4",
+   "engineName": "E2+사전고정 임계",
+   "c6": false,
+   "period": "oos",
+   "account": "us-direct",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000,
+   "value": 232325,
+   "afterTax": 210253,
+   "cagr": 11.01,
+   "irr": 9.94,
+   "mdd": -23.6,
+   "mddPeak": "2022-01-04",
+   "mddTrough": "2022-10-12",
+   "recoveryMonths": 24.9,
+   "vol": 12,
+   "sharpe": 0.9,
+   "calmar": 0.467,
+   "turnover": 74.4,
+   "trades": 2039,
+   "worst3y": 16.3,
+   "worst5y": 31.5,
+   "longestUnderwaterMonths": 25,
+   "from": "2022-01-31",
+   "to": "2024-01-31",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 0.9314,
+    "sd": 3.4731,
+    "srMonthly": 0.2682,
+    "skew": -0.461,
+    "kurt": 3.415
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "us-direct|oos|E4|c6=on": {
+   "key": "us-direct|oos|E4|c6=on",
+   "engine": "E4",
+   "engineName": "E2+사전고정 임계",
+   "c6": true,
+   "period": "oos",
+   "account": "us-direct",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000,
+   "value": 227639,
+   "afterTax": 206598,
+   "cagr": 10.62,
+   "irr": 9.59,
+   "mdd": -24,
+   "mddPeak": "2022-01-04",
+   "mddTrough": "2022-10-12",
+   "recoveryMonths": 25.6,
+   "vol": 11.6,
+   "sharpe": 0.9,
+   "calmar": 0.442,
+   "turnover": 86.5,
+   "trades": 2396,
+   "worst3y": 14.2,
+   "worst5y": 30.3,
+   "longestUnderwaterMonths": 25,
+   "from": "2022-01-31",
+   "to": "2024-01-31",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 0.8975,
+    "sd": 3.3496,
+    "srMonthly": 0.2679,
+    "skew": -0.521,
+    "kurt": 3.253
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 44,
+   "costBps": 10
+  },
+  "us-direct|full|E0|c6=off|cost2": {
+   "key": "us-direct|full|E0|c6=off|cost2",
+   "engine": "E0",
+   "c6": false,
+   "period": "full",
+   "costX": 2,
+   "account": "us-direct",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000,
+   "value": 799135,
+   "afterTax": 681845,
+   "cagr": 8.21,
+   "irr": 8.98,
+   "mdd": -35.3,
+   "mddPeak": "2007-10-09",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 36.9,
+   "vol": 11.7,
+   "sharpe": 0.7,
+   "calmar": 0.233,
+   "turnover": 221.2,
+   "trades": 5670,
+   "worst3y": -16.9,
+   "worst5y": 10.7,
+   "longestUnderwaterMonths": 37,
+   "from": "2007-11-30",
+   "to": "2010-11-30",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.7147,
+    "sd": 3.3716,
+    "srMonthly": 0.212,
+    "skew": -0.27,
+    "kurt": 3.61
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-direct|full|E0|c6=on|cost2": {
+   "key": "us-direct|full|E0|c6=on|cost2",
+   "engine": "E0",
+   "c6": true,
+   "period": "full",
+   "costX": 2,
+   "account": "us-direct",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000,
+   "value": 757539,
+   "afterTax": 649400,
+   "cagr": 7.92,
+   "irr": 8.58,
+   "mdd": -31.9,
+   "mddPeak": "2007-10-09",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 30.5,
+   "vol": 11.1,
+   "sharpe": 0.71,
+   "calmar": 0.248,
+   "turnover": 231.6,
+   "trades": 6899,
+   "worst3y": -13.5,
+   "worst5y": 12.4,
+   "longestUnderwaterMonths": 35,
+   "from": "2007-11-30",
+   "to": "2010-09-30",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.6873,
+    "sd": 3.2175,
+    "srMonthly": 0.2136,
+    "skew": -0.334,
+    "kurt": 3.371
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 83,
+   "costBps": 20
+  },
+  "us-direct|full|E3|c6=off|cost2": {
+   "key": "us-direct|full|E3|c6=off|cost2",
+   "engine": "E3",
+   "c6": false,
+   "period": "full",
+   "costX": 2,
+   "account": "us-direct",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000,
+   "value": 833293,
+   "afterTax": 708488,
+   "cagr": 8.44,
+   "irr": 9.3,
+   "mdd": -36.1,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 34.8,
+   "vol": 11.5,
+   "sharpe": 0.73,
+   "calmar": 0.234,
+   "turnover": 61.7,
+   "trades": 4595,
+   "worst3y": -18.8,
+   "worst5y": 11.3,
+   "longestUnderwaterMonths": 37,
+   "from": "2007-11-30",
+   "to": "2010-11-30",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.7317,
+    "sd": 3.3284,
+    "srMonthly": 0.2198,
+    "skew": -0.53,
+    "kurt": 4.322
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-direct|full|E3|c6=on|cost2": {
+   "key": "us-direct|full|E3|c6=on|cost2",
+   "engine": "E3",
+   "c6": true,
+   "period": "full",
+   "costX": 2,
+   "account": "us-direct",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000,
+   "value": 796871,
+   "afterTax": 680080,
+   "cagr": 8.24,
+   "irr": 8.96,
+   "mdd": -32.5,
+   "mddPeak": "2007-12-10",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 28.1,
+   "vol": 11,
+   "sharpe": 0.75,
+   "calmar": 0.254,
+   "turnover": 73.8,
+   "trades": 4657,
+   "worst3y": -14.7,
+   "worst5y": 14.8,
+   "longestUnderwaterMonths": 35,
+   "from": "2007-11-30",
+   "to": "2010-09-30",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.7107,
+    "sd": 3.1683,
+    "srMonthly": 0.2243,
+    "skew": -0.51,
+    "kurt": 3.627
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 83,
+   "costBps": 20
+  },
+  "us-isa|full|E0|c6=off": {
+   "key": "us-isa|full|E0|c6=off",
+   "engine": "E0",
+   "engineName": "V0 legacy 3지표(현행)",
+   "c6": false,
+   "period": "full",
+   "account": "us-isa",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000000,
+   "value": 1225192525,
+   "afterTax": 1225192525,
+   "cagr": 10.82,
+   "irr": 12.16,
+   "mdd": -20.6,
+   "mddPeak": "2026-06-30",
+   "mddTrough": "2026-12-15",
+   "recoveryMonths": null,
+   "vol": 11,
+   "sharpe": 0.98,
+   "calmar": 0.525,
+   "turnover": 226.8,
+   "trades": 6847,
+   "worst3y": 11.4,
+   "worst5y": 29.7,
+   "longestUnderwaterMonths": 17,
+   "from": "2022-01-31",
+   "to": "2023-05-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.9085,
+    "sd": 3.1746,
+    "srMonthly": 0.2862,
+    "skew": -0.209,
+    "kurt": 3.569
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-isa|full|E0|c6=on": {
+   "key": "us-isa|full|E0|c6=on",
+   "engine": "E0",
+   "engineName": "V0 legacy 3지표(현행)",
+   "c6": true,
+   "period": "full",
+   "account": "us-isa",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000000,
+   "value": 1162682559,
+   "afterTax": 1162682559,
+   "cagr": 10.48,
+   "irr": 11.77,
+   "mdd": -19.7,
+   "mddPeak": "2026-06-30",
+   "mddTrough": "2026-11-20",
+   "recoveryMonths": null,
+   "vol": 10.7,
+   "sharpe": 0.97,
+   "calmar": 0.532,
+   "turnover": 239,
+   "trades": 7590,
+   "worst3y": 11.8,
+   "worst5y": 29.2,
+   "longestUnderwaterMonths": 17,
+   "from": "2022-01-31",
+   "to": "2023-05-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.8805,
+    "sd": 3.1029,
+    "srMonthly": 0.2837,
+    "skew": -0.212,
+    "kurt": 3.551
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 92,
+   "costBps": 20
+  },
+  "us-isa|full|E1|c6=off": {
+   "key": "us-isa|full|E1|c6=off",
+   "engine": "E1",
+   "engineName": "V1 v26 통합(현행 임계 2.0/2.2/3.0)",
+   "c6": false,
+   "period": "full",
+   "account": "us-isa",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000000,
+   "value": 1208967655,
+   "afterTax": 1208967655,
+   "cagr": 10.76,
+   "irr": 12.06,
+   "mdd": -18.4,
+   "mddPeak": "2026-07-01",
+   "mddTrough": "2026-12-15",
+   "recoveryMonths": null,
+   "vol": 10.9,
+   "sharpe": 0.98,
+   "calmar": 0.585,
+   "turnover": 64,
+   "trades": 4617,
+   "worst3y": 9.6,
+   "worst5y": 29.4,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.9027,
+    "sd": 3.1369,
+    "srMonthly": 0.2878,
+    "skew": -0.406,
+    "kurt": 3.823
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-isa|full|E1|c6=on": {
+   "key": "us-isa|full|E1|c6=on",
+   "engine": "E1",
+   "engineName": "V1 v26 통합(현행 임계 2.0/2.2/3.0)",
+   "c6": true,
+   "period": "full",
+   "account": "us-isa",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000000,
+   "value": 1172739429,
+   "afterTax": 1172739429,
+   "cagr": 10.59,
+   "irr": 11.84,
+   "mdd": -18,
+   "mddPeak": "2020-02-21",
+   "mddTrough": "2020-03-23",
+   "recoveryMonths": 5,
+   "vol": 10.6,
+   "sharpe": 0.99,
+   "calmar": 0.588,
+   "turnover": 73.4,
+   "trades": 5199,
+   "worst3y": 12.1,
+   "worst5y": 30.5,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.887,
+    "sd": 3.0596,
+    "srMonthly": 0.2899,
+    "skew": -0.361,
+    "kurt": 3.658
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 92,
+   "costBps": 20
+  },
+  "us-isa|full|E2|c6=off": {
+   "key": "us-isa|full|E2|c6=off",
+   "engine": "E2",
+   "engineName": "V2 물가 레벨 단독(현행 임계)",
+   "c6": false,
+   "period": "full",
+   "account": "us-isa",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000000,
+   "value": 1211364638,
+   "afterTax": 1211364638,
+   "cagr": 10.77,
+   "irr": 12.07,
+   "mdd": -18.4,
+   "mddPeak": "2026-07-01",
+   "mddTrough": "2026-12-15",
+   "recoveryMonths": null,
+   "vol": 10.9,
+   "sharpe": 0.99,
+   "calmar": 0.585,
+   "turnover": 65,
+   "trades": 4604,
+   "worst3y": 9.6,
+   "worst5y": 29.4,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.9035,
+    "sd": 3.137,
+    "srMonthly": 0.288,
+    "skew": -0.407,
+    "kurt": 3.824
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-isa|full|E2|c6=on": {
+   "key": "us-isa|full|E2|c6=on",
+   "engine": "E2",
+   "engineName": "V2 물가 레벨 단독(현행 임계)",
+   "c6": true,
+   "period": "full",
+   "account": "us-isa",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000000,
+   "value": 1175038006,
+   "afterTax": 1175038006,
+   "cagr": 10.6,
+   "irr": 11.85,
+   "mdd": -18,
+   "mddPeak": "2020-02-21",
+   "mddTrough": "2020-03-23",
+   "recoveryMonths": 5,
+   "vol": 10.6,
+   "sharpe": 0.99,
+   "calmar": 0.589,
+   "turnover": 74.4,
+   "trades": 5288,
+   "worst3y": 12.1,
+   "worst5y": 30.5,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.8877,
+    "sd": 3.0597,
+    "srMonthly": 0.2901,
+    "skew": -0.362,
+    "kurt": 3.658
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 92,
+   "costBps": 20
+  },
+  "us-isa|full|E3|c6=off": {
+   "key": "us-isa|full|E3|c6=off",
+   "engine": "E3",
+   "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+   "c6": false,
+   "period": "full",
+   "account": "us-isa",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000000,
+   "value": 1207757300,
+   "afterTax": 1207757300,
+   "cagr": 10.75,
+   "irr": 12.05,
+   "mdd": -18.4,
+   "mddPeak": "2026-07-01",
+   "mddTrough": "2026-12-15",
+   "recoveryMonths": null,
+   "vol": 10.9,
+   "sharpe": 0.98,
+   "calmar": 0.584,
+   "turnover": 63.9,
+   "trades": 4472,
+   "worst3y": 9.5,
+   "worst5y": 29.2,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.9019,
+    "sd": 3.1356,
+    "srMonthly": 0.2876,
+    "skew": -0.404,
+    "kurt": 3.817
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-isa|full|E3|c6=on": {
+   "key": "us-isa|full|E3|c6=on",
+   "engine": "E3",
+   "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+   "c6": true,
+   "period": "full",
+   "account": "us-isa",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000000,
+   "value": 1170172308,
+   "afterTax": 1170172308,
+   "cagr": 10.57,
+   "irr": 11.82,
+   "mdd": -18,
+   "mddPeak": "2020-02-21",
+   "mddTrough": "2020-03-23",
+   "recoveryMonths": 5,
+   "vol": 10.6,
+   "sharpe": 0.99,
+   "calmar": 0.587,
+   "turnover": 74.1,
+   "trades": 5078,
+   "worst3y": 12.2,
+   "worst5y": 30.3,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.8857,
+    "sd": 3.0606,
+    "srMonthly": 0.2894,
+    "skew": -0.362,
+    "kurt": 3.662
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 92,
+   "costBps": 20
+  },
+  "us-isa|full|E4|c6=off": {
+   "key": "us-isa|full|E4|c6=off",
+   "engine": "E4",
+   "engineName": "E2+사전고정 임계",
+   "c6": false,
+   "period": "full",
+   "account": "us-isa",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000000,
+   "value": 1210141613,
+   "afterTax": 1210141613,
+   "cagr": 10.76,
+   "irr": 12.07,
+   "mdd": -18.4,
+   "mddPeak": "2026-07-01",
+   "mddTrough": "2026-12-15",
+   "recoveryMonths": null,
+   "vol": 10.9,
+   "sharpe": 0.98,
+   "calmar": 0.585,
+   "turnover": 65,
+   "trades": 4515,
+   "worst3y": 9.5,
+   "worst5y": 29.2,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.9027,
+    "sd": 3.1356,
+    "srMonthly": 0.2879,
+    "skew": -0.405,
+    "kurt": 3.817
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-isa|full|E4|c6=on": {
+   "key": "us-isa|full|E4|c6=on",
+   "engine": "E4",
+   "engineName": "E2+사전고정 임계",
+   "c6": true,
+   "period": "full",
+   "account": "us-isa",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000000,
+   "value": 1172492087,
+   "afterTax": 1172492087,
+   "cagr": 10.58,
+   "irr": 11.84,
+   "mdd": -18,
+   "mddPeak": "2020-02-21",
+   "mddTrough": "2020-03-23",
+   "recoveryMonths": 5,
+   "vol": 10.6,
+   "sharpe": 0.99,
+   "calmar": 0.588,
+   "turnover": 75.2,
+   "trades": 5123,
+   "worst3y": 12.2,
+   "worst5y": 30.3,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.8865,
+    "sd": 3.0607,
+    "srMonthly": 0.2896,
+    "skew": -0.363,
+    "kurt": 3.662
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 92,
+   "costBps": 20
+  },
+  "us-isa|train|E0|c6=off": {
+   "key": "us-isa|train|E0|c6=off",
+   "engine": "E0",
+   "engineName": "V0 legacy 3지표(현행)",
+   "c6": false,
+   "period": "train",
+   "account": "us-isa",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000000,
+   "value": 255790303,
+   "afterTax": 255790303,
+   "cagr": 8.98,
+   "irr": 11.07,
+   "mdd": -15.4,
+   "mddPeak": "2011-02-14",
+   "mddTrough": "2011-08-19",
+   "recoveryMonths": 10.2,
+   "vol": 10.2,
+   "sharpe": 0.88,
+   "calmar": 0.583,
+   "turnover": 128.1,
+   "trades": 2886,
+   "worst3y": 11.4,
+   "worst5y": 29.7,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2015-12-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.7614,
+    "sd": 2.9358,
+    "srMonthly": 0.2593,
+    "skew": 0.056,
+    "kurt": 4.372
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-isa|train|E0|c6=on": {
+   "key": "us-isa|train|E0|c6=on",
+   "engine": "E0",
+   "engineName": "V0 legacy 3지표(현행)",
+   "c6": true,
+   "period": "train",
+   "account": "us-isa",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000000,
+   "value": 252205913,
+   "afterTax": 252205913,
+   "cagr": 8.77,
+   "irr": 10.83,
+   "mdd": -15.1,
+   "mddPeak": "2011-02-14",
+   "mddTrough": "2011-08-19",
+   "recoveryMonths": 10.2,
+   "vol": 10.2,
+   "sharpe": 0.86,
+   "calmar": 0.581,
+   "turnover": 140.8,
+   "trades": 3581,
+   "worst3y": 11.8,
+   "worst5y": 29.2,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2015-12-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.7452,
+    "sd": 2.9367,
+    "srMonthly": 0.2538,
+    "skew": 0.173,
+    "kurt": 4.449
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 50,
+   "costBps": 20
+  },
+  "us-isa|train|E1|c6=off": {
+   "key": "us-isa|train|E1|c6=off",
+   "engine": "E1",
+   "engineName": "V1 v26 통합(현행 임계 2.0/2.2/3.0)",
+   "c6": false,
+   "period": "train",
+   "account": "us-isa",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000000,
+   "value": 248616737,
+   "afterTax": 248616737,
+   "cagr": 8.76,
+   "irr": 10.59,
+   "mdd": -15.7,
+   "mddPeak": "2008-10-07",
+   "mddTrough": "2009-05-07",
+   "recoveryMonths": 18.2,
+   "vol": 10.1,
+   "sharpe": 0.86,
+   "calmar": 0.558,
+   "turnover": 50.7,
+   "trades": 2139,
+   "worst3y": 9.6,
+   "worst5y": 29.4,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.7444,
+    "sd": 2.9246,
+    "srMonthly": 0.2545,
+    "skew": -0.298,
+    "kurt": 4.723
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-isa|train|E1|c6=on": {
+   "key": "us-isa|train|E1|c6=on",
+   "engine": "E1",
+   "engineName": "V1 v26 통합(현행 임계 2.0/2.2/3.0)",
+   "c6": true,
+   "period": "train",
+   "account": "us-isa",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000000,
+   "value": 247448584,
+   "afterTax": 247448584,
+   "cagr": 8.72,
+   "irr": 10.51,
+   "mdd": -14.4,
+   "mddPeak": "2008-10-07",
+   "mddTrough": "2009-05-07",
+   "recoveryMonths": 17.5,
+   "vol": 10.1,
+   "sharpe": 0.86,
+   "calmar": 0.606,
+   "turnover": 63,
+   "trades": 2496,
+   "worst3y": 12.1,
+   "worst5y": 30.5,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.7406,
+    "sd": 2.9062,
+    "srMonthly": 0.2548,
+    "skew": -0.06,
+    "kurt": 4.549
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 50,
+   "costBps": 20
+  },
+  "us-isa|train|E2|c6=off": {
+   "key": "us-isa|train|E2|c6=off",
+   "engine": "E2",
+   "engineName": "V2 물가 레벨 단독(현행 임계)",
+   "c6": false,
+   "period": "train",
+   "account": "us-isa",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000000,
+   "value": 248616737,
+   "afterTax": 248616737,
+   "cagr": 8.76,
+   "irr": 10.59,
+   "mdd": -15.7,
+   "mddPeak": "2008-10-07",
+   "mddTrough": "2009-05-07",
+   "recoveryMonths": 18.2,
+   "vol": 10.1,
+   "sharpe": 0.86,
+   "calmar": 0.558,
+   "turnover": 50.7,
+   "trades": 2139,
+   "worst3y": 9.6,
+   "worst5y": 29.4,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.7444,
+    "sd": 2.9246,
+    "srMonthly": 0.2545,
+    "skew": -0.298,
+    "kurt": 4.723
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-isa|train|E2|c6=on": {
+   "key": "us-isa|train|E2|c6=on",
+   "engine": "E2",
+   "engineName": "V2 물가 레벨 단독(현행 임계)",
+   "c6": true,
+   "period": "train",
+   "account": "us-isa",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000000,
+   "value": 247448584,
+   "afterTax": 247448584,
+   "cagr": 8.72,
+   "irr": 10.51,
+   "mdd": -14.4,
+   "mddPeak": "2008-10-07",
+   "mddTrough": "2009-05-07",
+   "recoveryMonths": 17.5,
+   "vol": 10.1,
+   "sharpe": 0.86,
+   "calmar": 0.606,
+   "turnover": 63,
+   "trades": 2496,
+   "worst3y": 12.1,
+   "worst5y": 30.5,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.7406,
+    "sd": 2.9062,
+    "srMonthly": 0.2548,
+    "skew": -0.06,
+    "kurt": 4.549
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 50,
+   "costBps": 20
+  },
+  "us-isa|train|E3|c6=off": {
+   "key": "us-isa|train|E3|c6=off",
+   "engine": "E3",
+   "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+   "c6": false,
+   "period": "train",
+   "account": "us-isa",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000000,
+   "value": 248508469,
+   "afterTax": 248508469,
+   "cagr": 8.74,
+   "irr": 10.59,
+   "mdd": -15.7,
+   "mddPeak": "2008-10-07",
+   "mddTrough": "2009-05-07",
+   "recoveryMonths": 18.2,
+   "vol": 10.1,
+   "sharpe": 0.86,
+   "calmar": 0.557,
+   "turnover": 50.3,
+   "trades": 2154,
+   "worst3y": 9.5,
+   "worst5y": 29.2,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.7433,
+    "sd": 2.9209,
+    "srMonthly": 0.2545,
+    "skew": -0.293,
+    "kurt": 4.711
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-isa|train|E3|c6=on": {
+   "key": "us-isa|train|E3|c6=on",
+   "engine": "E3",
+   "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+   "c6": true,
+   "period": "train",
+   "account": "us-isa",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000000,
+   "value": 247394360,
+   "afterTax": 247394360,
+   "cagr": 8.71,
+   "irr": 10.51,
+   "mdd": -14.4,
+   "mddPeak": "2008-10-07",
+   "mddTrough": "2009-05-07",
+   "recoveryMonths": 17.5,
+   "vol": 10.1,
+   "sharpe": 0.86,
+   "calmar": 0.605,
+   "turnover": 63,
+   "trades": 2549,
+   "worst3y": 12.2,
+   "worst5y": 30.3,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.7397,
+    "sd": 2.9042,
+    "srMonthly": 0.2547,
+    "skew": -0.059,
+    "kurt": 4.558
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 50,
+   "costBps": 20
+  },
+  "us-isa|train|E4|c6=off": {
+   "key": "us-isa|train|E4|c6=off",
+   "engine": "E4",
+   "engineName": "E2+사전고정 임계",
+   "c6": false,
+   "period": "train",
+   "account": "us-isa",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000000,
+   "value": 248508469,
+   "afterTax": 248508469,
+   "cagr": 8.74,
+   "irr": 10.59,
+   "mdd": -15.7,
+   "mddPeak": "2008-10-07",
+   "mddTrough": "2009-05-07",
+   "recoveryMonths": 18.2,
+   "vol": 10.1,
+   "sharpe": 0.86,
+   "calmar": 0.557,
+   "turnover": 50.3,
+   "trades": 2154,
+   "worst3y": 9.5,
+   "worst5y": 29.2,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.7433,
+    "sd": 2.9209,
+    "srMonthly": 0.2545,
+    "skew": -0.293,
+    "kurt": 4.711
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-isa|train|E4|c6=on": {
+   "key": "us-isa|train|E4|c6=on",
+   "engine": "E4",
+   "engineName": "E2+사전고정 임계",
+   "c6": true,
+   "period": "train",
+   "account": "us-isa",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000000,
+   "value": 247394360,
+   "afterTax": 247394360,
+   "cagr": 8.71,
+   "irr": 10.51,
+   "mdd": -14.4,
+   "mddPeak": "2008-10-07",
+   "mddTrough": "2009-05-07",
+   "recoveryMonths": 17.5,
+   "vol": 10.1,
+   "sharpe": 0.86,
+   "calmar": 0.605,
+   "turnover": 63,
+   "trades": 2549,
+   "worst3y": 12.2,
+   "worst5y": 30.3,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.7397,
+    "sd": 2.9042,
+    "srMonthly": 0.2547,
+    "skew": -0.059,
+    "kurt": 4.558
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 50,
+   "costBps": 20
+  },
+  "us-isa|oos|E0|c6=off": {
+   "key": "us-isa|oos|E0|c6=off",
+   "engine": "E0",
+   "engineName": "V0 legacy 3지표(현행)",
+   "c6": false,
+   "period": "oos",
+   "account": "us-isa",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000000,
+   "value": 273294591,
+   "afterTax": 273294591,
+   "cagr": 12.56,
+   "irr": 12.7,
+   "mdd": -20.6,
+   "mddPeak": "2026-06-30",
+   "mddTrough": "2026-12-15",
+   "recoveryMonths": null,
+   "vol": 11.8,
+   "sharpe": 1.05,
+   "calmar": 0.61,
+   "turnover": 247.6,
+   "trades": 3446,
+   "worst3y": 24.1,
+   "worst5y": 55.6,
+   "longestUnderwaterMonths": 17,
+   "from": "2022-01-31",
+   "to": "2023-05-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 1.0453,
+    "sd": 3.4081,
+    "srMonthly": 0.3067,
+    "skew": -0.415,
+    "kurt": 3.071
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-isa|oos|E0|c6=on": {
+   "key": "us-isa|oos|E0|c6=on",
+   "engine": "E0",
+   "engineName": "V0 legacy 3지표(현행)",
+   "c6": true,
+   "period": "oos",
+   "account": "us-isa",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000000,
+   "value": 266071494,
+   "afterTax": 266071494,
+   "cagr": 12.03,
+   "irr": 12.24,
+   "mdd": -19.7,
+   "mddPeak": "2026-06-30",
+   "mddTrough": "2026-11-20",
+   "recoveryMonths": null,
+   "vol": 11.3,
+   "sharpe": 1.05,
+   "calmar": 0.611,
+   "turnover": 259.7,
+   "trades": 3745,
+   "worst3y": 22.4,
+   "worst5y": 55.9,
+   "longestUnderwaterMonths": 17,
+   "from": "2022-01-31",
+   "to": "2023-05-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 1.0011,
+    "sd": 3.2763,
+    "srMonthly": 0.3056,
+    "skew": -0.526,
+    "kurt": 2.998
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 42,
+   "costBps": 20
+  },
+  "us-isa|oos|E1|c6=off": {
+   "key": "us-isa|oos|E1|c6=off",
+   "engine": "E1",
+   "engineName": "V1 v26 통합(현행 임계 2.0/2.2/3.0)",
+   "c6": false,
+   "period": "oos",
+   "account": "us-isa",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000000,
+   "value": 275004586,
+   "afterTax": 275004586,
+   "cagr": 12.9,
+   "irr": 12.8,
+   "mdd": -18.3,
+   "mddPeak": "2026-07-01",
+   "mddTrough": "2026-12-15",
+   "recoveryMonths": null,
+   "vol": 11.6,
+   "sharpe": 1.1,
+   "calmar": 0.705,
+   "turnover": 74.3,
+   "trades": 2388,
+   "worst3y": 27.6,
+   "worst5y": 55.6,
+   "longestUnderwaterMonths": 15,
+   "from": "2022-01-31",
+   "to": "2023-03-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 1.0686,
+    "sd": 3.3463,
+    "srMonthly": 0.3193,
+    "skew": -0.516,
+    "kurt": 3.243
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-isa|oos|E1|c6=on": {
+   "key": "us-isa|oos|E1|c6=on",
+   "engine": "E1",
+   "engineName": "V1 v26 통합(현행 임계 2.0/2.2/3.0)",
+   "c6": true,
+   "period": "oos",
+   "account": "us-isa",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000000,
+   "value": 271091248,
+   "afterTax": 271091248,
+   "cagr": 12.56,
+   "irr": 12.56,
+   "mdd": -18.1,
+   "mddPeak": "2020-02-21",
+   "mddTrough": "2020-03-23",
+   "recoveryMonths": 5,
+   "vol": 11.2,
+   "sharpe": 1.11,
+   "calmar": 0.694,
+   "turnover": 82.8,
+   "trades": 2510,
+   "worst3y": 27.2,
+   "worst5y": 57,
+   "longestUnderwaterMonths": 15,
+   "from": "2022-01-31",
+   "to": "2023-03-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 1.0387,
+    "sd": 3.219,
+    "srMonthly": 0.3227,
+    "skew": -0.619,
+    "kurt": 3.084
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 42,
+   "costBps": 20
+  },
+  "us-isa|oos|E2|c6=off": {
+   "key": "us-isa|oos|E2|c6=off",
+   "engine": "E2",
+   "engineName": "V2 물가 레벨 단독(현행 임계)",
+   "c6": false,
+   "period": "oos",
+   "account": "us-isa",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000000,
+   "value": 274964955,
+   "afterTax": 274964955,
+   "cagr": 12.9,
+   "irr": 12.8,
+   "mdd": -18.3,
+   "mddPeak": "2026-07-01",
+   "mddTrough": "2026-12-15",
+   "recoveryMonths": null,
+   "vol": 11.6,
+   "sharpe": 1.1,
+   "calmar": 0.705,
+   "turnover": 74.3,
+   "trades": 2226,
+   "worst3y": 27.6,
+   "worst5y": 55.6,
+   "longestUnderwaterMonths": 15,
+   "from": "2022-01-31",
+   "to": "2023-03-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 1.0684,
+    "sd": 3.3457,
+    "srMonthly": 0.3193,
+    "skew": -0.518,
+    "kurt": 3.245
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-isa|oos|E2|c6=on": {
+   "key": "us-isa|oos|E2|c6=on",
+   "engine": "E2",
+   "engineName": "V2 물가 레벨 단독(현행 임계)",
+   "c6": true,
+   "period": "oos",
+   "account": "us-isa",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000000,
+   "value": 271035644,
+   "afterTax": 271035644,
+   "cagr": 12.55,
+   "irr": 12.55,
+   "mdd": -18.1,
+   "mddPeak": "2020-02-21",
+   "mddTrough": "2020-03-23",
+   "recoveryMonths": 5,
+   "vol": 11.1,
+   "sharpe": 1.11,
+   "calmar": 0.693,
+   "turnover": 82.8,
+   "trades": 2499,
+   "worst3y": 27.2,
+   "worst5y": 57,
+   "longestUnderwaterMonths": 15,
+   "from": "2022-01-31",
+   "to": "2023-03-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 1.0384,
+    "sd": 3.2181,
+    "srMonthly": 0.3227,
+    "skew": -0.621,
+    "kurt": 3.087
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 42,
+   "costBps": 20
+  },
+  "us-isa|oos|E3|c6=off": {
+   "key": "us-isa|oos|E3|c6=off",
+   "engine": "E3",
+   "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+   "c6": false,
+   "period": "oos",
+   "account": "us-isa",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000000,
+   "value": 275004586,
+   "afterTax": 275004586,
+   "cagr": 12.9,
+   "irr": 12.8,
+   "mdd": -18.3,
+   "mddPeak": "2026-07-01",
+   "mddTrough": "2026-12-15",
+   "recoveryMonths": null,
+   "vol": 11.6,
+   "sharpe": 1.1,
+   "calmar": 0.705,
+   "turnover": 74.3,
+   "trades": 2388,
+   "worst3y": 27.6,
+   "worst5y": 55.6,
+   "longestUnderwaterMonths": 15,
+   "from": "2022-01-31",
+   "to": "2023-03-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 1.0686,
+    "sd": 3.3463,
+    "srMonthly": 0.3193,
+    "skew": -0.516,
+    "kurt": 3.243
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-isa|oos|E3|c6=on": {
+   "key": "us-isa|oos|E3|c6=on",
+   "engine": "E3",
+   "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+   "c6": true,
+   "period": "oos",
+   "account": "us-isa",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000000,
+   "value": 271091248,
+   "afterTax": 271091248,
+   "cagr": 12.56,
+   "irr": 12.56,
+   "mdd": -18.1,
+   "mddPeak": "2020-02-21",
+   "mddTrough": "2020-03-23",
+   "recoveryMonths": 5,
+   "vol": 11.2,
+   "sharpe": 1.11,
+   "calmar": 0.694,
+   "turnover": 82.8,
+   "trades": 2510,
+   "worst3y": 27.2,
+   "worst5y": 57,
+   "longestUnderwaterMonths": 15,
+   "from": "2022-01-31",
+   "to": "2023-03-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 1.0387,
+    "sd": 3.219,
+    "srMonthly": 0.3227,
+    "skew": -0.619,
+    "kurt": 3.084
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 42,
+   "costBps": 20
+  },
+  "us-isa|oos|E4|c6=off": {
+   "key": "us-isa|oos|E4|c6=off",
+   "engine": "E4",
+   "engineName": "E2+사전고정 임계",
+   "c6": false,
+   "period": "oos",
+   "account": "us-isa",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000000,
+   "value": 274964955,
+   "afterTax": 274964955,
+   "cagr": 12.9,
+   "irr": 12.8,
+   "mdd": -18.3,
+   "mddPeak": "2026-07-01",
+   "mddTrough": "2026-12-15",
+   "recoveryMonths": null,
+   "vol": 11.6,
+   "sharpe": 1.1,
+   "calmar": 0.705,
+   "turnover": 74.3,
+   "trades": 2226,
+   "worst3y": 27.6,
+   "worst5y": 55.6,
+   "longestUnderwaterMonths": 15,
+   "from": "2022-01-31",
+   "to": "2023-03-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 1.0684,
+    "sd": 3.3457,
+    "srMonthly": 0.3193,
+    "skew": -0.518,
+    "kurt": 3.245
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "us-isa|oos|E4|c6=on": {
+   "key": "us-isa|oos|E4|c6=on",
+   "engine": "E4",
+   "engineName": "E2+사전고정 임계",
+   "c6": true,
+   "period": "oos",
+   "account": "us-isa",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000000,
+   "value": 271035644,
+   "afterTax": 271035644,
+   "cagr": 12.55,
+   "irr": 12.55,
+   "mdd": -18.1,
+   "mddPeak": "2020-02-21",
+   "mddTrough": "2020-03-23",
+   "recoveryMonths": 5,
+   "vol": 11.1,
+   "sharpe": 1.11,
+   "calmar": 0.693,
+   "turnover": 82.8,
+   "trades": 2499,
+   "worst3y": 27.2,
+   "worst5y": 57,
+   "longestUnderwaterMonths": 15,
+   "from": "2022-01-31",
+   "to": "2023-03-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 1.0384,
+    "sd": 3.2181,
+    "srMonthly": 0.3227,
+    "skew": -0.621,
+    "kurt": 3.087
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 42,
+   "costBps": 20
+  },
+  "us-isa|full|E0|c6=off|cost2": {
+   "key": "us-isa|full|E0|c6=off|cost2",
+   "engine": "E0",
+   "c6": false,
+   "period": "full",
+   "costX": 2,
+   "account": "us-isa",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000000,
+   "value": 1156858682,
+   "afterTax": 1156858682,
+   "cagr": 10.43,
+   "irr": 11.74,
+   "mdd": -20.6,
+   "mddPeak": "2026-06-30",
+   "mddTrough": "2026-12-15",
+   "recoveryMonths": null,
+   "vol": 11,
+   "sharpe": 0.94,
+   "calmar": 0.506,
+   "turnover": 225.3,
+   "trades": 6374,
+   "worst3y": 10.7,
+   "worst5y": 27.9,
+   "longestUnderwaterMonths": 17,
+   "from": "2022-01-31",
+   "to": "2023-05-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.8791,
+    "sd": 3.1787,
+    "srMonthly": 0.2766,
+    "skew": -0.207,
+    "kurt": 3.583
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 40
+  },
+  "us-isa|full|E0|c6=on|cost2": {
+   "key": "us-isa|full|E0|c6=on|cost2",
+   "engine": "E0",
+   "c6": true,
+   "period": "full",
+   "costX": 2,
+   "account": "us-isa",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000000,
+   "value": 1091185723,
+   "afterTax": 1091185723,
+   "cagr": 10.03,
+   "irr": 11.31,
+   "mdd": -19.7,
+   "mddPeak": "2026-06-30",
+   "mddTrough": "2026-11-20",
+   "recoveryMonths": null,
+   "vol": 10.8,
+   "sharpe": 0.93,
+   "calmar": 0.509,
+   "turnover": 237.9,
+   "trades": 7560,
+   "worst3y": 10.7,
+   "worst5y": 26.2,
+   "longestUnderwaterMonths": 17,
+   "from": "2022-01-31",
+   "to": "2023-05-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.8457,
+    "sd": 3.1049,
+    "srMonthly": 0.2724,
+    "skew": -0.212,
+    "kurt": 3.547
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 92,
+   "costBps": 40
+  },
+  "us-isa|full|E3|c6=off|cost2": {
+   "key": "us-isa|full|E3|c6=off|cost2",
+   "engine": "E3",
+   "c6": false,
+   "period": "full",
+   "costX": 2,
+   "account": "us-isa",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000000,
+   "value": 1186255327,
+   "afterTax": 1186255327,
+   "cagr": 10.57,
+   "irr": 11.92,
+   "mdd": -18.5,
+   "mddPeak": "2026-07-01",
+   "mddTrough": "2026-12-15",
+   "recoveryMonths": null,
+   "vol": 10.9,
+   "sharpe": 0.97,
+   "calmar": 0.571,
+   "turnover": 63.8,
+   "trades": 4335,
+   "worst3y": 9.1,
+   "worst5y": 26.9,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.8886,
+    "sd": 3.1363,
+    "srMonthly": 0.2833,
+    "skew": -0.408,
+    "kurt": 3.823
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 40
+  },
+  "us-isa|full|E3|c6=on|cost2": {
+   "key": "us-isa|full|E3|c6=on|cost2",
+   "engine": "E3",
+   "c6": true,
+   "period": "full",
+   "costX": 2,
+   "account": "us-isa",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000000,
+   "value": 1146198386,
+   "afterTax": 1146198386,
+   "cagr": 10.37,
+   "irr": 11.67,
+   "mdd": -18,
+   "mddPeak": "2020-02-21",
+   "mddTrough": "2020-03-23",
+   "recoveryMonths": 5,
+   "vol": 10.6,
+   "sharpe": 0.97,
+   "calmar": 0.576,
+   "turnover": 73.2,
+   "trades": 5259,
+   "worst3y": 11.6,
+   "worst5y": 27.7,
+   "longestUnderwaterMonths": 15,
+   "from": "2008-12-31",
+   "to": "2010-02-26",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.8704,
+    "sd": 3.0575,
+    "srMonthly": 0.2847,
+    "skew": -0.365,
+    "kurt": 3.655
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 92,
+   "costBps": 40
+  },
+  "kospi-isa|full|E0|c6=off": {
+   "key": "kospi-isa|full|E0|c6=off",
+   "engine": "E0",
+   "engineName": "V0 legacy 3지표(현행)",
+   "c6": false,
+   "period": "full",
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 232579971,
+   "afterTax": 232579971,
+   "cagr": 9.97,
+   "irr": 15.53,
+   "mdd": -41.9,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 22.8,
+   "sharpe": 0.43,
+   "calmar": 0.238,
+   "turnover": 258.6,
+   "trades": 1817,
+   "worst3y": -9.8,
+   "worst5y": -3.1,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 1.0003,
+    "sd": 6.5906,
+    "srMonthly": 0.1518,
+    "skew": 0.676,
+    "kurt": 5.657
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 66,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "kospi-isa|full|E0|c6=on": {
+   "key": "kospi-isa|full|E0|c6=on",
+   "engine": "E0",
+   "engineName": "V0 legacy 3지표(현행)",
+   "c6": true,
+   "period": "full",
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 238472558,
+   "afterTax": 238472558,
+   "cagr": 10.12,
+   "irr": 16.04,
+   "mdd": -36.7,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 21.6,
+   "sharpe": 0.46,
+   "calmar": 0.276,
+   "turnover": 256.1,
+   "trades": 1738,
+   "worst3y": -9.3,
+   "worst5y": -4.7,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 0.9899,
+    "sd": 6.243,
+    "srMonthly": 0.1586,
+    "skew": 0.684,
+    "kurt": 5.335
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 29,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 74,
+   "costBps": 10
+  },
+  "kospi-isa|full|E1|c6=off": {
+   "key": "kospi-isa|full|E1|c6=off",
+   "engine": "E1",
+   "engineName": "V1 v26 통합(현행 임계 2.0/2.2/3.0)",
+   "c6": false,
+   "period": "full",
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 244208058,
+   "afterTax": 244208058,
+   "cagr": 10.58,
+   "irr": 16.53,
+   "mdd": -41.1,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 24.7,
+   "sharpe": 0.42,
+   "calmar": 0.257,
+   "turnover": 82.3,
+   "trades": 1649,
+   "worst3y": -9.9,
+   "worst5y": -3.2,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 1.0806,
+    "sd": 7.1357,
+    "srMonthly": 0.1514,
+    "skew": 0.842,
+    "kurt": 6.142
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 52,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "kospi-isa|full|E1|c6=on": {
+   "key": "kospi-isa|full|E1|c6=on",
+   "engine": "E1",
+   "engineName": "V1 v26 통합(현행 임계 2.0/2.2/3.0)",
+   "c6": true,
+   "period": "full",
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 248953834,
+   "afterTax": 248953834,
+   "cagr": 10.65,
+   "irr": 16.92,
+   "mdd": -36.9,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 23.4,
+   "sharpe": 0.45,
+   "calmar": 0.289,
+   "turnover": 120.3,
+   "trades": 1842,
+   "worst3y": -8.4,
+   "worst5y": -4.7,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 1.0617,
+    "sd": 6.7669,
+    "srMonthly": 0.1569,
+    "skew": 0.833,
+    "kurt": 5.93
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 16,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 74,
+   "costBps": 10
+  },
+  "kospi-isa|full|E2|c6=off": {
+   "key": "kospi-isa|full|E2|c6=off",
+   "engine": "E2",
+   "engineName": "V2 물가 레벨 단독(현행 임계)",
+   "c6": false,
+   "period": "full",
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 209653131,
+   "afterTax": 209653131,
+   "cagr": 7.68,
+   "irr": 13.39,
+   "mdd": -41.1,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 23.2,
+   "sharpe": 0.33,
+   "calmar": 0.187,
+   "turnover": 94.4,
+   "trades": 1792,
+   "worst3y": -9.7,
+   "worst5y": -14.3,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 0.8322,
+    "sd": 6.7024,
+    "srMonthly": 0.1242,
+    "skew": 0.707,
+    "kurt": 6.805
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 42,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "kospi-isa|full|E2|c6=on": {
+   "key": "kospi-isa|full|E2|c6=on",
+   "engine": "E2",
+   "engineName": "V2 물가 레벨 단독(현행 임계)",
+   "c6": true,
+   "period": "full",
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 216069426,
+   "afterTax": 216069426,
+   "cagr": 8.1,
+   "irr": 14.01,
+   "mdd": -36.9,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 22,
+   "sharpe": 0.36,
+   "calmar": 0.22,
+   "turnover": 114.6,
+   "trades": 1864,
+   "worst3y": -9.8,
+   "worst5y": -13.5,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 0.8424,
+    "sd": 6.3491,
+    "srMonthly": 0.1327,
+    "skew": 0.669,
+    "kurt": 6.397
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 3,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 74,
+   "costBps": 10
+  },
+  "kospi-isa|full|E3|c6=off": {
+   "key": "kospi-isa|full|E3|c6=off",
+   "engine": "E3",
+   "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+   "c6": false,
+   "period": "full",
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 242293690,
+   "afterTax": 242293690,
+   "cagr": 10.48,
+   "irr": 16.37,
+   "mdd": -41.1,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 24.7,
+   "sharpe": 0.42,
+   "calmar": 0.255,
+   "turnover": 82.8,
+   "trades": 1585,
+   "worst3y": -9.9,
+   "worst5y": -3.2,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 1.0725,
+    "sd": 7.1324,
+    "srMonthly": 0.1504,
+    "skew": 0.846,
+    "kurt": 6.16
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 50,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "kospi-isa|full|E3|c6=on": {
+   "key": "kospi-isa|full|E3|c6=on",
+   "engine": "E3",
+   "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+   "c6": true,
+   "period": "full",
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 247005813,
+   "afterTax": 247005813,
+   "cagr": 10.55,
+   "irr": 16.76,
+   "mdd": -36.9,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 23.4,
+   "sharpe": 0.44,
+   "calmar": 0.286,
+   "turnover": 121,
+   "trades": 1769,
+   "worst3y": -8.4,
+   "worst5y": -4.6,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 1.0536,
+    "sd": 6.7641,
+    "srMonthly": 0.1558,
+    "skew": 0.837,
+    "kurt": 5.951
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 14,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 74,
+   "costBps": 10
+  },
+  "kospi-isa|full|E4|c6=off": {
+   "key": "kospi-isa|full|E4|c6=off",
+   "engine": "E4",
+   "engineName": "E2+사전고정 임계",
+   "c6": false,
+   "period": "full",
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 208220725,
+   "afterTax": 208220725,
+   "cagr": 7.59,
+   "irr": 13.25,
+   "mdd": -41.1,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 23.2,
+   "sharpe": 0.32,
+   "calmar": 0.185,
+   "turnover": 83.5,
+   "trades": 1608,
+   "worst3y": -9.7,
+   "worst5y": -14.3,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 0.8249,
+    "sd": 6.6969,
+    "srMonthly": 0.1232,
+    "skew": 0.709,
+    "kurt": 6.823
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 40,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10
+  },
+  "kospi-isa|full|E4|c6=on": {
+   "key": "kospi-isa|full|E4|c6=on",
+   "engine": "E4",
+   "engineName": "E2+사전고정 임계",
+   "c6": true,
+   "period": "full",
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 214586304,
+   "afterTax": 214586304,
+   "cagr": 8.01,
+   "irr": 13.87,
+   "mdd": -36.9,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 22,
+   "sharpe": 0.36,
+   "calmar": 0.217,
+   "turnover": 103.4,
+   "trades": 1670,
+   "worst3y": -9.8,
+   "worst5y": -13.5,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 0.8352,
+    "sd": 6.3447,
+    "srMonthly": 0.1316,
+    "skew": 0.672,
+    "kurt": 6.419
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 1,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 74,
+   "costBps": 10
+  },
+  "kospi-isa|full|E0|c6=off|cost2": {
+   "key": "kospi-isa|full|E0|c6=off|cost2",
+   "engine": "E0",
+   "c6": false,
+   "period": "full",
+   "costX": 2,
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 229389050,
+   "afterTax": 229389050,
+   "cagr": 9.68,
+   "irr": 15.24,
+   "mdd": -41.9,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 22.8,
+   "sharpe": 0.42,
+   "calmar": 0.231,
+   "turnover": 257.6,
+   "trades": 1756,
+   "worst3y": -10.8,
+   "worst5y": -4.3,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 0.9781,
+    "sd": 6.5899,
+    "srMonthly": 0.1484,
+    "skew": 0.677,
+    "kurt": 5.65
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 66,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "kospi-isa|full|E0|c6=on|cost2": {
+   "key": "kospi-isa|full|E0|c6=on|cost2",
+   "engine": "E0",
+   "c6": true,
+   "period": "full",
+   "costX": 2,
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 235071225,
+   "afterTax": 235071225,
+   "cagr": 9.82,
+   "irr": 15.74,
+   "mdd": -36.8,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 21.6,
+   "sharpe": 0.45,
+   "calmar": 0.267,
+   "turnover": 256.1,
+   "trades": 1750,
+   "worst3y": -10.2,
+   "worst5y": -5.8,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 0.967,
+    "sd": 6.2417,
+    "srMonthly": 0.1549,
+    "skew": 0.687,
+    "kurt": 5.331
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 29,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 74,
+   "costBps": 20
+  },
+  "kospi-isa|full|E3|c6=off|cost2": {
+   "key": "kospi-isa|full|E3|c6=off|cost2",
+   "engine": "E3",
+   "c6": false,
+   "period": "full",
+   "costX": 2,
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 241125005,
+   "afterTax": 241125005,
+   "cagr": 10.34,
+   "irr": 16.27,
+   "mdd": -41.1,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 24.7,
+   "sharpe": 0.41,
+   "calmar": 0.252,
+   "turnover": 82.9,
+   "trades": 1589,
+   "worst3y": -10.1,
+   "worst5y": -3.9,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 1.0622,
+    "sd": 7.1311,
+    "srMonthly": 0.149,
+    "skew": 0.846,
+    "kurt": 6.159
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 50,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 20
+  },
+  "kospi-isa|full|E3|c6=on|cost2": {
+   "key": "kospi-isa|full|E3|c6=on|cost2",
+   "engine": "E3",
+   "c6": true,
+   "period": "full",
+   "costX": 2,
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 245237666,
+   "afterTax": 245237666,
+   "cagr": 10.38,
+   "irr": 16.61,
+   "mdd": -36.9,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 23.4,
+   "sharpe": 0.44,
+   "calmar": 0.281,
+   "turnover": 120.6,
+   "trades": 1719,
+   "worst3y": -8.6,
+   "worst5y": -5.5,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 1.04,
+    "sd": 6.7549,
+    "srMonthly": 0.154,
+    "skew": 0.836,
+    "kurt": 5.937
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 14,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 74,
+   "costBps": 20
+  }
+ },
+ "static": {
+  "us-direct|full": {
+   "account": "us-direct",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000,
+   "value": 1004612,
+   "afterTax": 842117,
+   "cagr": 9.53,
+   "irr": 10.7,
+   "mdd": -43.4,
+   "mddPeak": "2007-10-12",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 38.7,
+   "vol": 11.6,
+   "sharpe": 0.82,
+   "calmar": 0.22,
+   "turnover": 8.8,
+   "trades": 3473,
+   "worst3y": -26,
+   "worst5y": 11.5,
+   "longestUnderwaterMonths": 38,
+   "from": "2007-11-30",
+   "to": "2010-12-31",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.8167,
+    "sd": 3.3531,
+    "srMonthly": 0.2436,
+    "skew": -0.565,
+    "kurt": 4.337
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 17,
+    "maxAfter": 17,
+    "rolesMissing": false
+   }
+  },
+  "us-direct|train": {
+   "account": "us-direct",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000,
+   "value": 225520,
+   "afterTax": 205386,
+   "cagr": 7.52,
+   "irr": 8.96,
+   "mdd": -43.4,
+   "mddPeak": "2007-10-12",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 38.7,
+   "vol": 11.2,
+   "sharpe": 0.66,
+   "calmar": 0.173,
+   "turnover": 15.3,
+   "trades": 1754,
+   "worst3y": -26,
+   "worst5y": 11.5,
+   "longestUnderwaterMonths": 38,
+   "from": "2007-11-30",
+   "to": "2010-12-31",
+   "lastPeak": "2015-05-29",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.6586,
+    "sd": 3.2431,
+    "srMonthly": 0.2031,
+    "skew": -0.819,
+    "kurt": 5.616
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 17,
+    "maxAfter": 17,
+    "rolesMissing": false
+   }
+  },
+  "us-direct|oos": {
+   "account": "us-direct",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000,
+   "value": 256041,
+   "afterTax": 228752,
+   "cagr": 12.11,
+   "irr": 11.59,
+   "mdd": -26.3,
+   "mddPeak": "2020-02-19",
+   "mddTrough": "2020-03-23",
+   "recoveryMonths": 5,
+   "vol": 11.9,
+   "sharpe": 1,
+   "calmar": 0.46,
+   "turnover": 15.1,
+   "trades": 1686,
+   "worst3y": 19.7,
+   "worst5y": 46.1,
+   "longestUnderwaterMonths": 23,
+   "from": "2022-01-31",
+   "to": "2023-11-30",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 1.0128,
+    "sd": 3.4436,
+    "srMonthly": 0.2941,
+    "skew": -0.376,
+    "kurt": 3.371
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 17,
+    "maxAfter": 17,
+    "rolesMissing": false
+   }
+  },
+  "us-direct|full|cost2": {
+   "account": "us-direct",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000,
+   "value": 1002795,
+   "afterTax": 840700,
+   "cagr": 9.51,
+   "irr": 10.68,
+   "mdd": -43.5,
+   "mddPeak": "2007-10-12",
+   "mddTrough": "2009-03-09",
+   "recoveryMonths": 39,
+   "vol": 11.6,
+   "sharpe": 0.81,
+   "calmar": 0.219,
+   "turnover": 8.8,
+   "trades": 3426,
+   "worst3y": -26,
+   "worst5y": 11.2,
+   "longestUnderwaterMonths": 38,
+   "from": "2007-11-30",
+   "to": "2010-12-31",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.8144,
+    "sd": 3.3526,
+    "srMonthly": 0.2429,
+    "skew": -0.565,
+    "kurt": 4.336
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 17,
+    "maxAfter": 17,
+    "rolesMissing": false
+   }
+  },
+  "us-isa|full": {
+   "account": "us-isa",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000000,
+   "value": 1229790185,
+   "afterTax": 1229790185,
+   "cagr": 10.74,
+   "irr": 12.19,
+   "mdd": -23,
+   "mddPeak": "2020-02-21",
+   "mddTrough": "2020-03-23",
+   "recoveryMonths": 4.9,
+   "vol": 10.7,
+   "sharpe": 1,
+   "calmar": 0.467,
+   "turnover": 8.4,
+   "trades": 3218,
+   "worst3y": 8.8,
+   "worst5y": 26,
+   "longestUnderwaterMonths": 15,
+   "from": "2022-01-31",
+   "to": "2023-03-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.8999,
+    "sd": 3.0893,
+    "srMonthly": 0.2913,
+    "skew": -0.391,
+    "kurt": 4.091
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 17,
+    "maxAfter": 17,
+    "rolesMissing": false
+   }
+  },
+  "us-isa|train": {
+   "account": "us-isa",
+   "years": 11.12,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2015-12-31"
+   },
+   "contributed": 134000000,
+   "value": 245605457,
+   "afterTax": 245605457,
+   "cagr": 8.48,
+   "irr": 10.39,
+   "mdd": -17.1,
+   "mddPeak": "2008-10-07",
+   "mddTrough": "2009-03-11",
+   "recoveryMonths": 17.5,
+   "vol": 9.9,
+   "sharpe": 0.85,
+   "calmar": 0.496,
+   "turnover": 14.4,
+   "trades": 1614,
+   "worst3y": 8.8,
+   "worst5y": 26,
+   "longestUnderwaterMonths": 11,
+   "from": "2008-12-31",
+   "to": "2009-10-30",
+   "lastPeak": "2015-07-31",
+   "monthlyStats": {
+    "n": 133,
+    "mean": 0.7206,
+    "sd": 2.845,
+    "srMonthly": 0.2533,
+    "skew": -0.348,
+    "kurt": 5.49
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 268,
+    "cappedMonths": 0,
+    "maxBefore": 17,
+    "maxAfter": 17,
+    "rolesMissing": false
+   }
+  },
+  "us-isa|oos": {
+   "account": "us-isa",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000000,
+   "value": 284123795,
+   "afterTax": 284123795,
+   "cagr": 13.14,
+   "irr": 13.35,
+   "mdd": -23,
+   "mddPeak": "2020-02-21",
+   "mddTrough": "2020-03-23",
+   "recoveryMonths": 4.8,
+   "vol": 11.5,
+   "sharpe": 1.13,
+   "calmar": 0.571,
+   "turnover": 14.5,
+   "trades": 1753,
+   "worst3y": 26.9,
+   "worst5y": 63.4,
+   "longestUnderwaterMonths": 15,
+   "from": "2022-01-31",
+   "to": "2023-03-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 1.0853,
+    "sd": 3.3222,
+    "srMonthly": 0.3267,
+    "skew": -0.447,
+    "kurt": 3.309
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 17,
+    "maxAfter": 17,
+    "rolesMissing": false
+   }
+  },
+  "us-isa|full|cost2": {
+   "account": "us-isa",
+   "years": 22.07,
+   "window": {
+    "start": "2004-11-18",
+    "end": "2026-12-15"
+   },
+   "contributed": 266000000,
+   "value": 1224338736,
+   "afterTax": 1224338736,
+   "cagr": 10.68,
+   "irr": 12.15,
+   "mdd": -23,
+   "mddPeak": "2020-02-21",
+   "mddTrough": "2020-03-23",
+   "recoveryMonths": 4.9,
+   "vol": 10.7,
+   "sharpe": 0.99,
+   "calmar": 0.464,
+   "turnover": 8,
+   "trades": 3383,
+   "worst3y": 8.5,
+   "worst5y": 25.1,
+   "longestUnderwaterMonths": 15,
+   "from": "2022-01-31",
+   "to": "2023-03-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 265,
+    "mean": 0.8955,
+    "sd": 3.09,
+    "srMonthly": 0.2898,
+    "skew": -0.389,
+    "kurt": 4.083
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 532,
+    "cappedMonths": 0,
+    "maxBefore": 17,
+    "maxAfter": 17,
+    "rolesMissing": false
+   }
+  },
+  "kospi-isa|full": {
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 229950678,
+   "afterTax": 229950678,
+   "cagr": 9.93,
+   "irr": 15.29,
+   "mdd": -37.1,
+   "mddPeak": "2018-01-29",
+   "mddTrough": "2020-03-19",
+   "recoveryMonths": 33.6,
+   "vol": 22.6,
+   "sharpe": 0.43,
+   "calmar": 0.268,
+   "turnover": 37.5,
+   "trades": 1428,
+   "worst3y": -7.1,
+   "worst5y": -1.9,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 0.9931,
+    "sd": 6.5208,
+    "srMonthly": 0.1523,
+    "skew": 0.582,
+    "kurt": 5.049
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 0,
+    "maxBefore": 22,
+    "maxAfter": 22,
+    "rolesMissing": false
+   }
+  },
+  "kospi-isa|full|cost2": {
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 229601645,
+   "afterTax": 229601645,
+   "cagr": 9.86,
+   "irr": 15.26,
+   "mdd": -37.2,
+   "mddPeak": "2018-01-29",
+   "mddTrough": "2020-03-19",
+   "recoveryMonths": 33.6,
+   "vol": 22.6,
+   "sharpe": 0.43,
+   "calmar": 0.265,
+   "turnover": 37.5,
+   "trades": 1424,
+   "worst3y": -7.1,
+   "worst5y": -2.2,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 0.9885,
+    "sd": 6.5223,
+    "srMonthly": 0.1516,
+    "skew": 0.583,
+    "kurt": 5.049
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 0,
+    "maxBefore": 22,
+    "maxAfter": 22,
+    "rolesMissing": false
+   }
+  }
+ },
+ "riskMatched": {
+  "us-direct": {
+   "period": "oos",
+   "candidate": {
+    "key": "us-direct|oos|E3|c6=on",
+    "engine": "E3",
+    "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+    "c6": true,
+    "period": "oos",
+    "account": "us-direct",
+    "years": 10.95,
+    "window": {
+     "start": "2016-01-04",
+     "end": "2026-12-15"
+    },
+    "contributed": 132000,
+    "value": 227517,
+    "afterTax": 206503,
+    "cagr": 10.61,
+    "irr": 9.58,
+    "mdd": -24,
+    "mddPeak": "2022-01-04",
+    "mddTrough": "2022-10-12",
+    "recoveryMonths": 25.6,
+    "vol": 11.6,
+    "sharpe": 0.91,
+    "calmar": 0.442,
+    "turnover": 86.1,
+    "trades": 2402,
+    "worst3y": 14.2,
+    "worst5y": 30.2,
+    "longestUnderwaterMonths": 25,
+    "from": "2022-01-31",
+    "to": "2024-01-31",
+    "lastPeak": "2026-08-31",
+    "monthlyStats": {
+     "n": 131,
+     "mean": 0.8969,
+     "sd": 3.3432,
+     "srMonthly": 0.2683,
+     "skew": -0.523,
+     "kurt": 3.283
+    },
+    "cycleCap": {
+     "capPct": 30,
+     "months": 264,
+     "cappedMonths": 0,
+     "maxBefore": 30,
+     "maxAfter": 30,
+     "rolesMissing": false
+    },
+    "c6Months": 44,
+    "costBps": 10,
+    "costX": 1
+   },
+   "candidateCost2": {
+    "account": "us-direct",
+    "years": 10.95,
+    "window": {
+     "start": "2016-01-04",
+     "end": "2026-12-15"
+    },
+    "contributed": 132000,
+    "value": 226263,
+    "afterTax": 205525,
+    "cagr": 10.51,
+    "irr": 9.48,
+    "mdd": -24,
+    "mddPeak": "2022-01-04",
+    "mddTrough": "2022-10-12",
+    "recoveryMonths": 25.9,
+    "vol": 11.6,
+    "sharpe": 0.9,
+    "calmar": 0.438,
+    "turnover": 86,
+    "trades": 2633,
+    "worst3y": 14,
+    "worst5y": 29.7,
+    "longestUnderwaterMonths": 25,
+    "from": "2022-01-31",
+    "to": "2024-01-31",
+    "lastPeak": "2026-08-31",
+    "monthlyStats": {
+     "n": 131,
+     "mean": 0.8887,
+     "sd": 3.3441,
+     "srMonthly": 0.2658,
+     "skew": -0.524,
+     "kurt": 3.283
+    },
+    "cycleCap": {
+     "capPct": 30,
+     "months": 264,
+     "cappedMonths": 0,
+     "maxBefore": 30,
+     "maxAfter": 30,
+     "rolesMissing": false
+    },
+    "c6Months": 44,
+    "costBps": 20
+   },
+   "riskMatchedStatic": {
+    "alpha": 0.64,
+    "account": "us-direct",
+    "years": 10.95,
+    "window": {
+     "start": "2016-01-04",
+     "end": "2026-12-15"
+    },
+    "contributed": 132000,
+    "value": 230393,
+    "afterTax": 208746,
+    "cagr": 10.13,
+    "irr": 9.79,
+    "mdd": -20.1,
+    "mddPeak": "2020-02-19",
+    "mddTrough": "2020-03-23",
+    "recoveryMonths": 3.6,
+    "vol": 9.6,
+    "sharpe": 1.04,
+    "calmar": 0.504,
+    "turnover": 19,
+    "trades": 2128,
+    "worst3y": 13.4,
+    "worst5y": 39,
+    "longestUnderwaterMonths": 23,
+    "from": "2022-01-31",
+    "to": "2023-11-30",
+    "lastPeak": "2026-08-31",
+    "monthlyStats": {
+     "n": 131,
+     "mean": 0.8427,
+     "sd": 2.7756,
+     "srMonthly": 0.3036,
+     "skew": -0.376,
+     "kurt": 3.12
+    },
+    "cycleCap": {
+     "capPct": 30,
+     "months": 264,
+     "cappedMonths": 0,
+     "maxBefore": 10.88,
+     "maxAfter": 10.88,
+     "rolesMissing": false
+    }
+   },
+   "riskMatchedStaticCost2": {
+    "account": "us-direct",
+    "years": 10.95,
+    "window": {
+     "start": "2016-01-04",
+     "end": "2026-12-15"
+    },
+    "contributed": 132000,
+    "value": 230004,
+    "afterTax": 208443,
+    "cagr": 10.08,
+    "irr": 9.76,
+    "mdd": -20.1,
+    "mddPeak": "2020-02-19",
+    "mddTrough": "2020-03-23",
+    "recoveryMonths": 3.6,
+    "vol": 9.6,
+    "sharpe": 1.04,
+    "calmar": 0.501,
+    "turnover": 19.1,
+    "trades": 2125,
+    "worst3y": 13.4,
+    "worst5y": 38.8,
+    "longestUnderwaterMonths": 23,
+    "from": "2022-01-31",
+    "to": "2023-11-30",
+    "lastPeak": "2026-08-31",
+    "monthlyStats": {
+     "n": 131,
+     "mean": 0.839,
+     "sd": 2.7753,
+     "srMonthly": 0.3023,
+     "skew": -0.376,
+     "kurt": 3.119
+    },
+    "cycleCap": {
+     "capPct": 30,
+     "months": 264,
+     "cappedMonths": 0,
+     "maxBefore": 10.88,
+     "maxAfter": 10.88,
+     "rolesMissing": false
+    }
+   },
+   "staticFull": {
+    "account": "us-direct",
+    "years": 10.95,
+    "window": {
+     "start": "2016-01-04",
+     "end": "2026-12-15"
+    },
+    "contributed": 132000,
+    "value": 256041,
+    "afterTax": 228752,
+    "cagr": 12.11,
+    "irr": 11.59,
+    "mdd": -26.3,
+    "mddPeak": "2020-02-19",
+    "mddTrough": "2020-03-23",
+    "recoveryMonths": 5,
+    "vol": 11.9,
+    "sharpe": 1,
+    "calmar": 0.46,
+    "turnover": 15.1,
+    "trades": 1686,
+    "worst3y": 19.7,
+    "worst5y": 46.1,
+    "longestUnderwaterMonths": 23,
+    "from": "2022-01-31",
+    "to": "2023-11-30",
+    "lastPeak": "2026-08-31",
+    "monthlyStats": {
+     "n": 131,
+     "mean": 1.0128,
+     "sd": 3.4436,
+     "srMonthly": 0.2941,
+     "skew": -0.376,
+     "kurt": 3.371
+    },
+    "cycleCap": {
+     "capPct": 30,
+     "months": 264,
+     "cappedMonths": 0,
+     "maxBefore": 17,
+     "maxAfter": 17,
+     "rolesMissing": false
+    }
+   },
+   "checks": [
+    {
+     "id": "C1",
+     "label": "MDD ≥ −35.0%",
+     "value": -24,
+     "pass": true
+    },
+    {
+     "id": "C2",
+     "label": "CAGR ≥ 위험대응 Static +0.25%p",
+     "value": 0.48,
+     "pass": true
+    },
+    {
+     "id": "C3",
+     "label": "Calmar ≥ 위험대응 Static",
+     "value": -0.062,
+     "pass": false
+    },
+    {
+     "id": "C4",
+     "label": "DSR ≥ 0.95",
+     "value": 0.9819,
+     "pass": true
+    },
+    {
+     "id": "C5",
+     "label": "비용 2배에서도 CAGR 우위",
+     "value": 0.43,
+     "pass": true
+    },
+    {
+     "id": "C6",
+     "label": "최악 롤링 3년(Static−1.0%p 이상)",
+     "value": 0.8,
+     "pass": true
+    }
+   ]
+  },
+  "us-isa": {
+   "period": "oos",
+   "candidate": {
+    "key": "us-isa|oos|E3|c6=on",
+    "engine": "E3",
+    "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+    "c6": true,
+    "period": "oos",
+    "account": "us-isa",
+    "years": 10.95,
+    "window": {
+     "start": "2016-01-04",
+     "end": "2026-12-15"
+    },
+    "contributed": 132000000,
+    "value": 271091248,
+    "afterTax": 271091248,
+    "cagr": 12.56,
+    "irr": 12.56,
+    "mdd": -18.1,
+    "mddPeak": "2020-02-21",
+    "mddTrough": "2020-03-23",
+    "recoveryMonths": 5,
+    "vol": 11.2,
+    "sharpe": 1.11,
+    "calmar": 0.694,
+    "turnover": 82.8,
+    "trades": 2510,
+    "worst3y": 27.2,
+    "worst5y": 57,
+    "longestUnderwaterMonths": 15,
+    "from": "2022-01-31",
+    "to": "2023-03-31",
+    "lastPeak": "2026-06-30",
+    "monthlyStats": {
+     "n": 131,
+     "mean": 1.0387,
+     "sd": 3.219,
+     "srMonthly": 0.3227,
+     "skew": -0.619,
+     "kurt": 3.084
+    },
+    "cycleCap": {
+     "capPct": 30,
+     "months": 264,
+     "cappedMonths": 0,
+     "maxBefore": 30,
+     "maxAfter": 30,
+     "rolesMissing": false
+    },
+    "c6Months": 42,
+    "costBps": 20,
+    "costX": 1
+   },
+   "candidateCost2": {
+    "account": "us-isa",
+    "years": 10.95,
+    "window": {
+     "start": "2016-01-04",
+     "end": "2026-12-15"
+    },
+    "contributed": 132000000,
+    "value": 268108610,
+    "afterTax": 268108610,
+    "cagr": 12.34,
+    "irr": 12.37,
+    "mdd": -18.1,
+    "mddPeak": "2020-02-21",
+    "mddTrough": "2020-03-23",
+    "recoveryMonths": 5,
+    "vol": 11.2,
+    "sharpe": 1.09,
+    "calmar": 0.682,
+    "turnover": 82.7,
+    "trades": 2532,
+    "worst3y": 26.2,
+    "worst5y": 55.9,
+    "longestUnderwaterMonths": 15,
+    "from": "2022-01-31",
+    "to": "2023-03-31",
+    "lastPeak": "2026-06-30",
+    "monthlyStats": {
+     "n": 131,
+     "mean": 1.0225,
+     "sd": 3.2197,
+     "srMonthly": 0.3176,
+     "skew": -0.623,
+     "kurt": 3.081
+    },
+    "cycleCap": {
+     "capPct": 30,
+     "months": 264,
+     "cappedMonths": 0,
+     "maxBefore": 30,
+     "maxAfter": 30,
+     "rolesMissing": false
+    },
+    "c6Months": 42,
+    "costBps": 40
+   },
+   "riskMatchedStatic": {
+    "alpha": 0.8,
+    "account": "us-isa",
+    "years": 10.95,
+    "window": {
+     "start": "2016-01-04",
+     "end": "2026-12-15"
+    },
+    "contributed": 132000000,
+    "value": 268435137,
+    "afterTax": 268435137,
+    "cagr": 12.09,
+    "irr": 12.39,
+    "mdd": -19.8,
+    "mddPeak": "2020-02-21",
+    "mddTrough": "2020-03-23",
+    "recoveryMonths": 3.4,
+    "vol": 10.2,
+    "sharpe": 1.17,
+    "calmar": 0.611,
+    "turnover": 17.2,
+    "trades": 1975,
+    "worst3y": 22.3,
+    "worst5y": 59.4,
+    "longestUnderwaterMonths": 9,
+    "from": "2022-01-31",
+    "to": "2022-09-30",
+    "lastPeak": "2026-06-30",
+    "monthlyStats": {
+     "n": 131,
+     "mean": 0.9957,
+     "sd": 2.9588,
+     "srMonthly": 0.3365,
+     "skew": -0.459,
+     "kurt": 3.253
+    },
+    "cycleCap": {
+     "capPct": 30,
+     "months": 264,
+     "cappedMonths": 0,
+     "maxBefore": 13.600000000000001,
+     "maxAfter": 13.600000000000001,
+     "rolesMissing": false
+    }
+   },
+   "riskMatchedStaticCost2": {
+    "account": "us-isa",
+    "years": 10.95,
+    "window": {
+     "start": "2016-01-04",
+     "end": "2026-12-15"
+    },
+    "contributed": 132000000,
+    "value": 267695913,
+    "afterTax": 267695913,
+    "cagr": 12,
+    "irr": 12.35,
+    "mdd": -19.8,
+    "mddPeak": "2020-02-21",
+    "mddTrough": "2020-03-23",
+    "recoveryMonths": 3.4,
+    "vol": 10.2,
+    "sharpe": 1.16,
+    "calmar": 0.606,
+    "turnover": 17.2,
+    "trades": 2022,
+    "worst3y": 21.6,
+    "worst5y": 59.2,
+    "longestUnderwaterMonths": 15,
+    "from": "2022-01-31",
+    "to": "2023-03-31",
+    "lastPeak": "2026-06-30",
+    "monthlyStats": {
+     "n": 131,
+     "mean": 0.9888,
+     "sd": 2.9581,
+     "srMonthly": 0.3343,
+     "skew": -0.459,
+     "kurt": 3.248
+    },
+    "cycleCap": {
+     "capPct": 30,
+     "months": 264,
+     "cappedMonths": 0,
+     "maxBefore": 13.600000000000001,
+     "maxAfter": 13.600000000000001,
+     "rolesMissing": false
+    }
+   },
+   "staticFull": {
+    "account": "us-isa",
+    "years": 10.95,
+    "window": {
+     "start": "2016-01-04",
+     "end": "2026-12-15"
+    },
+    "contributed": 132000000,
+    "value": 284123795,
+    "afterTax": 284123795,
+    "cagr": 13.14,
+    "irr": 13.35,
+    "mdd": -23,
+    "mddPeak": "2020-02-21",
+    "mddTrough": "2020-03-23",
+    "recoveryMonths": 4.8,
+    "vol": 11.5,
+    "sharpe": 1.13,
+    "calmar": 0.571,
+    "turnover": 14.5,
+    "trades": 1753,
+    "worst3y": 26.9,
+    "worst5y": 63.4,
+    "longestUnderwaterMonths": 15,
+    "from": "2022-01-31",
+    "to": "2023-03-31",
+    "lastPeak": "2026-06-30",
+    "monthlyStats": {
+     "n": 131,
+     "mean": 1.0853,
+     "sd": 3.3222,
+     "srMonthly": 0.3267,
+     "skew": -0.447,
+     "kurt": 3.309
+    },
+    "cycleCap": {
+     "capPct": 30,
+     "months": 264,
+     "cappedMonths": 0,
+     "maxBefore": 17,
+     "maxAfter": 17,
+     "rolesMissing": false
+    }
+   },
+   "checks": [
+    {
+     "id": "C1",
+     "label": "MDD ≥ −35.0%",
+     "value": -18.1,
+     "pass": true
+    },
+    {
+     "id": "C2",
+     "label": "CAGR ≥ 위험대응 Static +0.25%p",
+     "value": 0.47,
+     "pass": true
+    },
+    {
+     "id": "C3",
+     "label": "Calmar ≥ 위험대응 Static",
+     "value": 0.083,
+     "pass": true
+    },
+    {
+     "id": "C4",
+     "label": "DSR ≥ 0.95",
+     "value": 0.9952,
+     "pass": true
+    },
+    {
+     "id": "C5",
+     "label": "비용 2배에서도 CAGR 우위",
+     "value": 0.34,
+     "pass": true
+    },
+    {
+     "id": "C6",
+     "label": "최악 롤링 3년(Static−1.0%p 이상)",
+     "value": 4.9,
+     "pass": true
+    }
+   ]
+  },
+  "kospi-isa": {
+   "period": "full",
+   "candidate": {
+    "key": "kospi-isa|full|E3|c6=on",
+    "engine": "E3",
+    "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+    "c6": true,
+    "period": "full",
+    "account": "kospi-isa",
+    "years": 9.16,
+    "window": {
+     "start": "2017-10-17",
+     "end": "2026-12-15"
+    },
+    "contributed": 111000000,
+    "value": 247005813,
+    "afterTax": 247005813,
+    "cagr": 10.55,
+    "irr": 16.76,
+    "mdd": -36.9,
+    "mddPeak": "2026-06-18",
+    "mddTrough": "2026-11-23",
+    "recoveryMonths": null,
+    "vol": 23.4,
+    "sharpe": 0.44,
+    "calmar": 0.286,
+    "turnover": 121,
+    "trades": 1769,
+    "worst3y": -8.4,
+    "worst5y": -4.6,
+    "longestUnderwaterMonths": 47,
+    "from": "2021-07-30",
+    "to": "2025-05-30",
+    "lastPeak": "2026-05-29",
+    "monthlyStats": {
+     "n": 110,
+     "mean": 1.0536,
+     "sd": 6.7641,
+     "srMonthly": 0.1558,
+     "skew": 0.837,
+     "kurt": 5.951
+    },
+    "cycleCap": {
+     "capPct": 35,
+     "months": 222,
+     "cappedMonths": 14,
+     "maxBefore": 37,
+     "maxAfter": 35,
+     "rolesMissing": false
+    },
+    "c6Months": 74,
+    "costBps": 10,
+    "costX": 1
+   },
+   "candidateCost2": {
+    "account": "kospi-isa",
+    "years": 9.16,
+    "window": {
+     "start": "2017-10-17",
+     "end": "2026-12-15"
+    },
+    "contributed": 111000000,
+    "value": 245237666,
+    "afterTax": 245237666,
+    "cagr": 10.38,
+    "irr": 16.61,
+    "mdd": -36.9,
+    "mddPeak": "2026-06-18",
+    "mddTrough": "2026-11-23",
+    "recoveryMonths": null,
+    "vol": 23.4,
+    "sharpe": 0.44,
+    "calmar": 0.281,
+    "turnover": 120.6,
+    "trades": 1719,
+    "worst3y": -8.6,
+    "worst5y": -5.5,
+    "longestUnderwaterMonths": 47,
+    "from": "2021-07-30",
+    "to": "2025-05-30",
+    "lastPeak": "2026-05-29",
+    "monthlyStats": {
+     "n": 110,
+     "mean": 1.04,
+     "sd": 6.7549,
+     "srMonthly": 0.154,
+     "skew": 0.836,
+     "kurt": 5.937
+    },
+    "cycleCap": {
+     "capPct": 35,
+     "months": 222,
+     "cappedMonths": 14,
+     "maxBefore": 37,
+     "maxAfter": 35,
+     "rolesMissing": false
+    },
+    "c6Months": 74,
+    "costBps": 20
+   },
+   "riskMatchedStatic": {
+    "alpha": null,
+    "account": "kospi-isa",
+    "years": 9.16,
+    "window": {
+     "start": "2017-10-17",
+     "end": "2026-12-15"
+    },
+    "contributed": 111000000,
+    "value": 229950678,
+    "afterTax": 229950678,
+    "cagr": 9.93,
+    "irr": 15.29,
+    "mdd": -37.1,
+    "mddPeak": "2018-01-29",
+    "mddTrough": "2020-03-19",
+    "recoveryMonths": 33.6,
+    "vol": 22.6,
+    "sharpe": 0.43,
+    "calmar": 0.268,
+    "turnover": 37.5,
+    "trades": 1428,
+    "worst3y": -7.1,
+    "worst5y": -1.9,
+    "longestUnderwaterMonths": 47,
+    "from": "2021-07-30",
+    "to": "2025-05-30",
+    "lastPeak": "2026-05-29",
+    "monthlyStats": {
+     "n": 110,
+     "mean": 0.9931,
+     "sd": 6.5208,
+     "srMonthly": 0.1523,
+     "skew": 0.582,
+     "kurt": 5.049
+    },
+    "cycleCap": {
+     "capPct": 35,
+     "months": 222,
+     "cappedMonths": 0,
+     "maxBefore": 22,
+     "maxAfter": 22,
+     "rolesMissing": false
+    }
+   },
+   "riskMatchedStaticCost2": {
+    "account": "kospi-isa",
+    "years": 9.16,
+    "window": {
+     "start": "2017-10-17",
+     "end": "2026-12-15"
+    },
+    "contributed": 111000000,
+    "value": 229601645,
+    "afterTax": 229601645,
+    "cagr": 9.86,
+    "irr": 15.26,
+    "mdd": -37.2,
+    "mddPeak": "2018-01-29",
+    "mddTrough": "2020-03-19",
+    "recoveryMonths": 33.6,
+    "vol": 22.6,
+    "sharpe": 0.43,
+    "calmar": 0.265,
+    "turnover": 37.5,
+    "trades": 1424,
+    "worst3y": -7.1,
+    "worst5y": -2.2,
+    "longestUnderwaterMonths": 47,
+    "from": "2021-07-30",
+    "to": "2025-05-30",
+    "lastPeak": "2026-05-29",
+    "monthlyStats": {
+     "n": 110,
+     "mean": 0.9885,
+     "sd": 6.5223,
+     "srMonthly": 0.1516,
+     "skew": 0.583,
+     "kurt": 5.049
+    },
+    "cycleCap": {
+     "capPct": 35,
+     "months": 222,
+     "cappedMonths": 0,
+     "maxBefore": 22,
+     "maxAfter": 22,
+     "rolesMissing": false
+    }
+   },
+   "staticFull": {
+    "account": "kospi-isa",
+    "years": 9.16,
+    "window": {
+     "start": "2017-10-17",
+     "end": "2026-12-15"
+    },
+    "contributed": 111000000,
+    "value": 229950678,
+    "afterTax": 229950678,
+    "cagr": 9.93,
+    "irr": 15.29,
+    "mdd": -37.1,
+    "mddPeak": "2018-01-29",
+    "mddTrough": "2020-03-19",
+    "recoveryMonths": 33.6,
+    "vol": 22.6,
+    "sharpe": 0.43,
+    "calmar": 0.268,
+    "turnover": 37.5,
+    "trades": 1428,
+    "worst3y": -7.1,
+    "worst5y": -1.9,
+    "longestUnderwaterMonths": 47,
+    "from": "2021-07-30",
+    "to": "2025-05-30",
+    "lastPeak": "2026-05-29",
+    "monthlyStats": {
+     "n": 110,
+     "mean": 0.9931,
+     "sd": 6.5208,
+     "srMonthly": 0.1523,
+     "skew": 0.582,
+     "kurt": 5.049
+    },
+    "cycleCap": {
+     "capPct": 35,
+     "months": 222,
+     "cappedMonths": 0,
+     "maxBefore": 22,
+     "maxAfter": 22,
+     "rolesMissing": false
+    }
+   },
+   "checks": [
+    {
+     "id": "C1",
+     "label": "MDD ≥ −35.0%",
+     "value": -36.9,
+     "pass": false
+    },
+    {
+     "id": "C2",
+     "label": "CAGR ≥ 위험대응 Static +0.25%p",
+     "value": 0.62,
+     "pass": true
+    },
+    {
+     "id": "C3",
+     "label": "Calmar ≥ 위험대응 Static",
+     "value": 0.018,
+     "pass": true
+    },
+    {
+     "id": "C4",
+     "label": "DSR ≥ 0.95",
+     "value": 0.8316,
+     "pass": false
+    },
+    {
+     "id": "C5",
+     "label": "비용 2배에서도 CAGR 우위",
+     "value": 0.52,
+     "pass": true
+    },
+    {
+     "id": "C6",
+     "label": "최악 롤링 3년(Static−1.0%p 이상)",
+     "value": -1.3,
+     "pass": false
+    }
+   ]
+  }
+ },
+ "alpha": {
+  "us-direct": {
+   "alpha": 0.64,
+   "targetMdd": -32.3,
+   "matchedMdd": -32.2,
+   "reason": null
+  },
+  "us-isa": {
+   "alpha": 0.8,
+   "targetMdd": -14.4,
+   "matchedMdd": -14.4,
+   "reason": null
+  },
+  "kospi-isa": {
+   "alpha": null,
+   "reason": "학습 구간 없음"
+  }
+ },
+ "alphaGrid": {
+  "us-direct_grid": [
+   {
+    "alpha": 0.3,
+    "cagr": 7.54,
+    "mdd": -20.7,
+    "diff": 11.6
+   },
+   {
+    "alpha": 0.31,
+    "cagr": 7.54,
+    "mdd": -21,
+    "diff": 11.3
+   },
+   {
+    "alpha": 0.32,
+    "cagr": 7.54,
+    "mdd": -21.4,
+    "diff": 10.9
+   },
+   {
+    "alpha": 0.33,
+    "cagr": 7.54,
+    "mdd": -21.7,
+    "diff": 10.6
+   },
+   {
+    "alpha": 0.34,
+    "cagr": 7.55,
+    "mdd": -22,
+    "diff": 10.3
+   },
+   {
+    "alpha": 0.35,
+    "cagr": 7.54,
+    "mdd": -22.3,
+    "diff": 10
+   },
+   {
+    "alpha": 0.36,
+    "cagr": 7.55,
+    "mdd": -22.6,
+    "diff": 9.7
+   },
+   {
+    "alpha": 0.37,
+    "cagr": 7.55,
+    "mdd": -23,
+    "diff": 9.3
+   },
+   {
+    "alpha": 0.38,
+    "cagr": 7.56,
+    "mdd": -23.3,
+    "diff": 9
+   },
+   {
+    "alpha": 0.39,
+    "cagr": 7.56,
+    "mdd": -23.6,
+    "diff": 8.7
+   },
+   {
+    "alpha": 0.4,
+    "cagr": 7.57,
+    "mdd": -24,
+    "diff": 8.3
+   },
+   {
+    "alpha": 0.41,
+    "cagr": 7.57,
+    "mdd": -24.4,
+    "diff": 7.9
+   },
+   {
+    "alpha": 0.42,
+    "cagr": 7.56,
+    "mdd": -24.7,
+    "diff": 7.6
+   },
+   {
+    "alpha": 0.43,
+    "cagr": 7.57,
+    "mdd": -25.1,
+    "diff": 7.2
+   },
+   {
+    "alpha": 0.44,
+    "cagr": 7.57,
+    "mdd": -25.4,
+    "diff": 6.9
+   },
+   {
+    "alpha": 0.45,
+    "cagr": 7.57,
+    "mdd": -25.8,
+    "diff": 6.5
+   },
+   {
+    "alpha": 0.46,
+    "cagr": 7.57,
+    "mdd": -26.1,
+    "diff": 6.2
+   },
+   {
+    "alpha": 0.47,
+    "cagr": 7.56,
+    "mdd": -26.5,
+    "diff": 5.8
+   },
+   {
+    "alpha": 0.48,
+    "cagr": 7.57,
+    "mdd": -26.8,
+    "diff": 5.5
+   },
+   {
+    "alpha": 0.49,
+    "cagr": 7.56,
+    "mdd": -27.2,
+    "diff": 5.1
+   },
+   {
+    "alpha": 0.5,
+    "cagr": 7.56,
+    "mdd": -27.5,
+    "diff": 4.8
+   },
+   {
+    "alpha": 0.51,
+    "cagr": 7.56,
+    "mdd": -27.9,
+    "diff": 4.4
+   },
+   {
+    "alpha": 0.52,
+    "cagr": 7.56,
+    "mdd": -28.2,
+    "diff": 4.1
+   },
+   {
+    "alpha": 0.53,
+    "cagr": 7.56,
+    "mdd": -28.6,
+    "diff": 3.7
+   },
+   {
+    "alpha": 0.54,
+    "cagr": 7.57,
+    "mdd": -28.9,
+    "diff": 3.4
+   },
+   {
+    "alpha": 0.55,
+    "cagr": 7.57,
+    "mdd": -29.2,
+    "diff": 3.1
+   },
+   {
+    "alpha": 0.56,
+    "cagr": 7.57,
+    "mdd": -29.6,
+    "diff": 2.7
+   },
+   {
+    "alpha": 0.57,
+    "cagr": 7.57,
+    "mdd": -29.9,
+    "diff": 2.4
+   },
+   {
+    "alpha": 0.58,
+    "cagr": 7.57,
+    "mdd": -30.2,
+    "diff": 2.1
+   },
+   {
+    "alpha": 0.59,
+    "cagr": 7.57,
+    "mdd": -30.6,
+    "diff": 1.7
+   },
+   {
+    "alpha": 0.6,
+    "cagr": 7.57,
+    "mdd": -30.9,
+    "diff": 1.4
+   },
+   {
+    "alpha": 0.61,
+    "cagr": 7.57,
+    "mdd": -31.2,
+    "diff": 1.1
+   },
+   {
+    "alpha": 0.62,
+    "cagr": 7.57,
+    "mdd": -31.5,
+    "diff": 0.8
+   },
+   {
+    "alpha": 0.63,
+    "cagr": 7.56,
+    "mdd": -31.9,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.64,
+    "cagr": 7.56,
+    "mdd": -32.2,
+    "diff": 0.1
+   },
+   {
+    "alpha": 0.65,
+    "cagr": 7.56,
+    "mdd": -32.5,
+    "diff": 0.2
+   },
+   {
+    "alpha": 0.66,
+    "cagr": 7.56,
+    "mdd": -32.8,
+    "diff": 0.5
+   },
+   {
+    "alpha": 0.67,
+    "cagr": 7.56,
+    "mdd": -33.1,
+    "diff": 0.8
+   },
+   {
+    "alpha": 0.68,
+    "cagr": 7.55,
+    "mdd": -33.5,
+    "diff": 1.2
+   },
+   {
+    "alpha": 0.69,
+    "cagr": 7.56,
+    "mdd": -33.8,
+    "diff": 1.5
+   },
+   {
+    "alpha": 0.7,
+    "cagr": 7.56,
+    "mdd": -34.1,
+    "diff": 1.8
+   },
+   {
+    "alpha": 0.71,
+    "cagr": 7.56,
+    "mdd": -34.4,
+    "diff": 2.1
+   },
+   {
+    "alpha": 0.72,
+    "cagr": 7.56,
+    "mdd": -34.7,
+    "diff": 2.4
+   },
+   {
+    "alpha": 0.73,
+    "cagr": 7.56,
+    "mdd": -35,
+    "diff": 2.7
+   },
+   {
+    "alpha": 0.74,
+    "cagr": 7.56,
+    "mdd": -35.3,
+    "diff": 3
+   },
+   {
+    "alpha": 0.75,
+    "cagr": 7.57,
+    "mdd": -35.6,
+    "diff": 3.3
+   },
+   {
+    "alpha": 0.76,
+    "cagr": 7.57,
+    "mdd": -36,
+    "diff": 3.7
+   },
+   {
+    "alpha": 0.77,
+    "cagr": 7.57,
+    "mdd": -36.2,
+    "diff": 3.9
+   },
+   {
+    "alpha": 0.78,
+    "cagr": 7.57,
+    "mdd": -36.5,
+    "diff": 4.2
+   },
+   {
+    "alpha": 0.79,
+    "cagr": 7.58,
+    "mdd": -36.9,
+    "diff": 4.6
+   },
+   {
+    "alpha": 0.8,
+    "cagr": 7.57,
+    "mdd": -37.2,
+    "diff": 4.9
+   },
+   {
+    "alpha": 0.81,
+    "cagr": 7.58,
+    "mdd": -37.5,
+    "diff": 5.2
+   },
+   {
+    "alpha": 0.82,
+    "cagr": 7.57,
+    "mdd": -37.8,
+    "diff": 5.5
+   },
+   {
+    "alpha": 0.83,
+    "cagr": 7.57,
+    "mdd": -38.2,
+    "diff": 5.9
+   },
+   {
+    "alpha": 0.84,
+    "cagr": 7.56,
+    "mdd": -38.5,
+    "diff": 6.2
+   },
+   {
+    "alpha": 0.85,
+    "cagr": 7.56,
+    "mdd": -38.8,
+    "diff": 6.5
+   },
+   {
+    "alpha": 0.86,
+    "cagr": 7.56,
+    "mdd": -39.1,
+    "diff": 6.8
+   },
+   {
+    "alpha": 0.87,
+    "cagr": 7.56,
+    "mdd": -39.4,
+    "diff": 7.1
+   },
+   {
+    "alpha": 0.88,
+    "cagr": 7.55,
+    "mdd": -39.7,
+    "diff": 7.4
+   },
+   {
+    "alpha": 0.89,
+    "cagr": 7.55,
+    "mdd": -40.1,
+    "diff": 7.8
+   },
+   {
+    "alpha": 0.9,
+    "cagr": 7.56,
+    "mdd": -40.3,
+    "diff": 8
+   },
+   {
+    "alpha": 0.91,
+    "cagr": 7.55,
+    "mdd": -40.6,
+    "diff": 8.3
+   },
+   {
+    "alpha": 0.92,
+    "cagr": 7.55,
+    "mdd": -40.9,
+    "diff": 8.6
+   },
+   {
+    "alpha": 0.93,
+    "cagr": 7.54,
+    "mdd": -41.2,
+    "diff": 8.9
+   },
+   {
+    "alpha": 0.94,
+    "cagr": 7.55,
+    "mdd": -41.5,
+    "diff": 9.2
+   },
+   {
+    "alpha": 0.95,
+    "cagr": 7.54,
+    "mdd": -41.8,
+    "diff": 9.5
+   },
+   {
+    "alpha": 0.96,
+    "cagr": 7.53,
+    "mdd": -42.2,
+    "diff": 9.9
+   },
+   {
+    "alpha": 0.97,
+    "cagr": 7.53,
+    "mdd": -42.5,
+    "diff": 10.2
+   },
+   {
+    "alpha": 0.98,
+    "cagr": 7.52,
+    "mdd": -42.8,
+    "diff": 10.5
+   },
+   {
+    "alpha": 0.99,
+    "cagr": 7.52,
+    "mdd": -43.1,
+    "diff": 10.8
+   },
+   {
+    "alpha": 1,
+    "cagr": 7.52,
+    "mdd": -43.4,
+    "diff": 11.1
+   }
+  ],
+  "us-isa_grid": [
+   {
+    "alpha": 0.3,
+    "cagr": 8.54,
+    "mdd": -13.9,
+    "diff": 0.5
+   },
+   {
+    "alpha": 0.31,
+    "cagr": 8.54,
+    "mdd": -13.9,
+    "diff": 0.5
+   },
+   {
+    "alpha": 0.32,
+    "cagr": 8.54,
+    "mdd": -13.9,
+    "diff": 0.5
+   },
+   {
+    "alpha": 0.33,
+    "cagr": 8.57,
+    "mdd": -13.9,
+    "diff": 0.5
+   },
+   {
+    "alpha": 0.34,
+    "cagr": 8.55,
+    "mdd": -13.9,
+    "diff": 0.5
+   },
+   {
+    "alpha": 0.35,
+    "cagr": 8.56,
+    "mdd": -13.9,
+    "diff": 0.5
+   },
+   {
+    "alpha": 0.36,
+    "cagr": 8.55,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.37,
+    "cagr": 8.55,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.38,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.39,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.4,
+    "cagr": 8.55,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.41,
+    "cagr": 8.55,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.42,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.43,
+    "cagr": 8.55,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.44,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.45,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.46,
+    "cagr": 8.55,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.47,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.48,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.49,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.5,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.51,
+    "cagr": 8.57,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.52,
+    "cagr": 8.57,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.53,
+    "cagr": 8.57,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.54,
+    "cagr": 8.57,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.55,
+    "cagr": 8.57,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.56,
+    "cagr": 8.57,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.57,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.58,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.59,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.6,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.61,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.62,
+    "cagr": 8.57,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.63,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.64,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.65,
+    "cagr": 8.56,
+    "mdd": -14,
+    "diff": 0.4
+   },
+   {
+    "alpha": 0.66,
+    "cagr": 8.56,
+    "mdd": -14.1,
+    "diff": 0.3
+   },
+   {
+    "alpha": 0.67,
+    "cagr": 8.55,
+    "mdd": -13.9,
+    "diff": 0.5
+   },
+   {
+    "alpha": 0.68,
+    "cagr": 8.56,
+    "mdd": -13.9,
+    "diff": 0.5
+   },
+   {
+    "alpha": 0.69,
+    "cagr": 8.56,
+    "mdd": -14.1,
+    "diff": 0.3
+   },
+   {
+    "alpha": 0.7,
+    "cagr": 8.56,
+    "mdd": -13.9,
+    "diff": 0.5
+   },
+   {
+    "alpha": 0.71,
+    "cagr": 8.55,
+    "mdd": -13.9,
+    "diff": 0.5
+   },
+   {
+    "alpha": 0.72,
+    "cagr": 8.55,
+    "mdd": -13.9,
+    "diff": 0.5
+   },
+   {
+    "alpha": 0.73,
+    "cagr": 8.54,
+    "mdd": -14.1,
+    "diff": 0.3
+   },
+   {
+    "alpha": 0.74,
+    "cagr": 8.54,
+    "mdd": -14.1,
+    "diff": 0.3
+   },
+   {
+    "alpha": 0.75,
+    "cagr": 8.55,
+    "mdd": -14.1,
+    "diff": 0.3
+   },
+   {
+    "alpha": 0.76,
+    "cagr": 8.55,
+    "mdd": -14.1,
+    "diff": 0.3
+   },
+   {
+    "alpha": 0.77,
+    "cagr": 8.56,
+    "mdd": -14.1,
+    "diff": 0.3
+   },
+   {
+    "alpha": 0.78,
+    "cagr": 8.55,
+    "mdd": -14.1,
+    "diff": 0.3
+   },
+   {
+    "alpha": 0.79,
+    "cagr": 8.56,
+    "mdd": -14.3,
+    "diff": 0.1
+   },
+   {
+    "alpha": 0.8,
+    "cagr": 8.54,
+    "mdd": -14.4,
+    "diff": 0
+   },
+   {
+    "alpha": 0.81,
+    "cagr": 8.54,
+    "mdd": -14.6,
+    "diff": 0.2
+   },
+   {
+    "alpha": 0.82,
+    "cagr": 8.53,
+    "mdd": -14.7,
+    "diff": 0.3
+   },
+   {
+    "alpha": 0.83,
+    "cagr": 8.53,
+    "mdd": -14.9,
+    "diff": 0.5
+   },
+   {
+    "alpha": 0.84,
+    "cagr": 8.53,
+    "mdd": -15,
+    "diff": 0.6
+   },
+   {
+    "alpha": 0.85,
+    "cagr": 8.53,
+    "mdd": -15.1,
+    "diff": 0.7
+   },
+   {
+    "alpha": 0.86,
+    "cagr": 8.52,
+    "mdd": -15.3,
+    "diff": 0.9
+   },
+   {
+    "alpha": 0.87,
+    "cagr": 8.51,
+    "mdd": -15.4,
+    "diff": 1
+   },
+   {
+    "alpha": 0.88,
+    "cagr": 8.53,
+    "mdd": -15.4,
+    "diff": 1
+   },
+   {
+    "alpha": 0.89,
+    "cagr": 8.53,
+    "mdd": -15.6,
+    "diff": 1.2
+   },
+   {
+    "alpha": 0.9,
+    "cagr": 8.52,
+    "mdd": -15.7,
+    "diff": 1.3
+   },
+   {
+    "alpha": 0.91,
+    "cagr": 8.52,
+    "mdd": -15.8,
+    "diff": 1.4
+   },
+   {
+    "alpha": 0.92,
+    "cagr": 8.51,
+    "mdd": -16,
+    "diff": 1.6
+   },
+   {
+    "alpha": 0.93,
+    "cagr": 8.51,
+    "mdd": -16.1,
+    "diff": 1.7
+   },
+   {
+    "alpha": 0.94,
+    "cagr": 8.5,
+    "mdd": -16.3,
+    "diff": 1.9
+   },
+   {
+    "alpha": 0.95,
+    "cagr": 8.5,
+    "mdd": -16.4,
+    "diff": 2
+   },
+   {
+    "alpha": 0.96,
+    "cagr": 8.49,
+    "mdd": -16.6,
+    "diff": 2.2
+   },
+   {
+    "alpha": 0.97,
+    "cagr": 8.49,
+    "mdd": -16.7,
+    "diff": 2.3
+   },
+   {
+    "alpha": 0.98,
+    "cagr": 8.49,
+    "mdd": -16.8,
+    "diff": 2.4
+   },
+   {
+    "alpha": 0.99,
+    "cagr": 8.48,
+    "mdd": -17,
+    "diff": 2.6
+   },
+   {
+    "alpha": 1,
+    "cagr": 8.48,
+    "mdd": -17.1,
+    "diff": 2.7
+   }
+  ]
+ },
+ "dsr": {
+  "us-direct": {
+   "dsr": 0.9819,
+   "srStar": 0.0686,
+   "sdTrials": 0.0263,
+   "nTrials": 125,
+   "nTrialObs": 20
+  },
+  "us-isa": {
+   "dsr": 0.9952,
+   "srStar": 0.0686,
+   "sdTrials": 0.0263,
+   "nTrials": 125,
+   "nTrialObs": 20
+  },
+  "kospi-isa": {
+   "dsr": 0.8316,
+   "srStar": 0.0686,
+   "sdTrials": 0.0263,
+   "nTrials": 125,
+   "nTrialObs": 20
+  }
+ },
+ "verdict": {
+  "us-direct": {
+   "status": "불합격",
+   "failed": [
+    "C3"
+   ]
+  },
+  "us-isa": {
+   "status": "통과",
+   "failed": []
+  },
+  "kospi-isa": {
+   "status": "판정보류",
+   "reason": "학습 구간(2004~2015) 없음 — 표본외 분리 불가",
+   "failed": []
+  }
+ },
+ "walkForward": {
+  "expanding|us-direct": {
+   "account": "us-direct",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000,
+   "value": 220279,
+   "afterTax": 200858,
+   "cagr": 10.23,
+   "irr": 9.02,
+   "mdd": -24,
+   "mddPeak": "2022-01-04",
+   "mddTrough": "2022-10-12",
+   "recoveryMonths": 26.2,
+   "vol": 11.5,
+   "sharpe": 0.88,
+   "calmar": 0.426,
+   "turnover": 79.9,
+   "trades": 2686,
+   "worst3y": 9.4,
+   "worst5y": 25.4,
+   "longestUnderwaterMonths": 26,
+   "from": "2022-01-31",
+   "to": "2024-02-29",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 0.8669,
+    "sd": 3.311,
+    "srMonthly": 0.2618,
+    "skew": -0.577,
+    "kurt": 3.35
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 44,
+   "costBps": 10,
+   "riskMatched": {
+    "alpha": 0.64,
+    "cagr": 10.13,
+    "mdd": -20.1,
+    "calmar": 0.504,
+    "sharpe": 1.04
+   },
+   "refits": [
+    {
+     "year": 2016,
+     "thresholds": {
+      "inflationLevelFloor": 2.12,
+      "inflationLevelWarn": 2.24,
+      "inflationLevelSticky": 3,
+      "n": 144
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2015-12"
+    },
+    {
+     "year": 2017,
+     "thresholds": {
+      "inflationLevelFloor": 2.1,
+      "inflationLevelWarn": 2.23,
+      "inflationLevelSticky": 3,
+      "n": 156
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2016-12"
+    },
+    {
+     "year": 2018,
+     "thresholds": {
+      "inflationLevelFloor": 2.06,
+      "inflationLevelWarn": 2.21,
+      "inflationLevelSticky": 3,
+      "n": 168
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2017-12"
+    },
+    {
+     "year": 2019,
+     "thresholds": {
+      "inflationLevelFloor": 2.07,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3,
+      "n": 180
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2018-12"
+    },
+    {
+     "year": 2020,
+     "thresholds": {
+      "inflationLevelFloor": 2.06,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3,
+      "n": 192
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2019-12"
+    },
+    {
+     "year": 2021,
+     "thresholds": {
+      "inflationLevelFloor": 2.03,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3,
+      "n": 204
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2020-12"
+    },
+    {
+     "year": 2022,
+     "thresholds": {
+      "inflationLevelFloor": 2.06,
+      "inflationLevelWarn": 2.22,
+      "inflationLevelSticky": 3,
+      "n": 216
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2021-12"
+    },
+    {
+     "year": 2023,
+     "thresholds": {
+      "inflationLevelFloor": 2.1,
+      "inflationLevelWarn": 2.34,
+      "inflationLevelSticky": 5.15,
+      "n": 228
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2022-12"
+    },
+    {
+     "year": 2024,
+     "thresholds": {
+      "inflationLevelFloor": 2.14,
+      "inflationLevelWarn": 2.62,
+      "inflationLevelSticky": 5.29,
+      "n": 240
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2023-12"
+    },
+    {
+     "year": 2025,
+     "thresholds": {
+      "inflationLevelFloor": 2.17,
+      "inflationLevelWarn": 3.1,
+      "inflationLevelSticky": 5.28,
+      "n": 252
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2024-12"
+    },
+    {
+     "year": 2026,
+     "thresholds": {
+      "inflationLevelFloor": 2.24,
+      "inflationLevelWarn": 3.07,
+      "inflationLevelSticky": 5.26,
+      "n": 264
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2025-12"
+    }
+   ]
+  },
+  "expanding|us-isa": {
+   "account": "us-isa",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000000,
+   "value": 260162840,
+   "afterTax": 260162840,
+   "cagr": 12.1,
+   "irr": 11.86,
+   "mdd": -18.1,
+   "mddPeak": "2020-02-21",
+   "mddTrough": "2020-03-23",
+   "recoveryMonths": 5,
+   "vol": 11,
+   "sharpe": 1.09,
+   "calmar": 0.669,
+   "turnover": 75.9,
+   "trades": 2790,
+   "worst3y": 27.2,
+   "worst5y": 50.2,
+   "longestUnderwaterMonths": 15,
+   "from": "2022-01-31",
+   "to": "2023-03-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 1.0026,
+    "sd": 3.1655,
+    "srMonthly": 0.3167,
+    "skew": -0.614,
+    "kurt": 3.117
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 42,
+   "costBps": 20,
+   "riskMatched": {
+    "alpha": 0.8,
+    "cagr": 12.09,
+    "mdd": -19.8,
+    "calmar": 0.611,
+    "sharpe": 1.17
+   },
+   "refits": [
+    {
+     "year": 2016,
+     "thresholds": {
+      "inflationLevelFloor": 2.12,
+      "inflationLevelWarn": 2.24,
+      "inflationLevelSticky": 3,
+      "n": 144
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2015-12"
+    },
+    {
+     "year": 2017,
+     "thresholds": {
+      "inflationLevelFloor": 2.1,
+      "inflationLevelWarn": 2.23,
+      "inflationLevelSticky": 3,
+      "n": 156
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2016-12"
+    },
+    {
+     "year": 2018,
+     "thresholds": {
+      "inflationLevelFloor": 2.06,
+      "inflationLevelWarn": 2.21,
+      "inflationLevelSticky": 3,
+      "n": 168
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2017-12"
+    },
+    {
+     "year": 2019,
+     "thresholds": {
+      "inflationLevelFloor": 2.07,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3,
+      "n": 180
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2018-12"
+    },
+    {
+     "year": 2020,
+     "thresholds": {
+      "inflationLevelFloor": 2.06,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3,
+      "n": 192
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2019-12"
+    },
+    {
+     "year": 2021,
+     "thresholds": {
+      "inflationLevelFloor": 2.03,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3,
+      "n": 204
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2020-12"
+    },
+    {
+     "year": 2022,
+     "thresholds": {
+      "inflationLevelFloor": 2.06,
+      "inflationLevelWarn": 2.22,
+      "inflationLevelSticky": 3,
+      "n": 216
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2021-12"
+    },
+    {
+     "year": 2023,
+     "thresholds": {
+      "inflationLevelFloor": 2.1,
+      "inflationLevelWarn": 2.34,
+      "inflationLevelSticky": 5.15,
+      "n": 228
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2022-12"
+    },
+    {
+     "year": 2024,
+     "thresholds": {
+      "inflationLevelFloor": 2.14,
+      "inflationLevelWarn": 2.62,
+      "inflationLevelSticky": 5.29,
+      "n": 240
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2023-12"
+    },
+    {
+     "year": 2025,
+     "thresholds": {
+      "inflationLevelFloor": 2.17,
+      "inflationLevelWarn": 3.1,
+      "inflationLevelSticky": 5.28,
+      "n": 252
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2024-12"
+    },
+    {
+     "year": 2026,
+     "thresholds": {
+      "inflationLevelFloor": 2.24,
+      "inflationLevelWarn": 3.07,
+      "inflationLevelSticky": 5.26,
+      "n": 264
+     },
+     "windowFrom": "2004-01",
+     "windowTo": "2025-12"
+    }
+   ]
+  },
+  "rolling10y|us-direct": {
+   "account": "us-direct",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000,
+   "value": 219965,
+   "afterTax": 200612,
+   "cagr": 10.21,
+   "irr": 9,
+   "mdd": -24,
+   "mddPeak": "2022-01-04",
+   "mddTrough": "2022-10-12",
+   "recoveryMonths": 26.7,
+   "vol": 11.4,
+   "sharpe": 0.89,
+   "calmar": 0.425,
+   "turnover": 70.5,
+   "trades": 2656,
+   "worst3y": 8.9,
+   "worst5y": 25.1,
+   "longestUnderwaterMonths": 26,
+   "from": "2022-01-31",
+   "to": "2024-02-29",
+   "lastPeak": "2026-08-31",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 0.8642,
+    "sd": 3.2875,
+    "srMonthly": 0.2629,
+    "skew": -0.59,
+    "kurt": 3.432
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 44,
+   "costBps": 10,
+   "riskMatched": {
+    "alpha": 0.64,
+    "cagr": 10.13,
+    "mdd": -20.1,
+    "calmar": 0.504,
+    "sharpe": 1.04
+   },
+   "refits": [
+    {
+     "year": 2016,
+     "thresholds": {
+      "inflationLevelFloor": 2.1,
+      "inflationLevelWarn": 2.3,
+      "inflationLevelSticky": 3,
+      "n": 120
+     },
+     "windowFrom": "2006-01",
+     "windowTo": "2015-12"
+    },
+    {
+     "year": 2017,
+     "thresholds": {
+      "inflationLevelFloor": 2,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3,
+      "n": 120
+     },
+     "windowFrom": "2007-01",
+     "windowTo": "2016-12"
+    },
+    {
+     "year": 2018,
+     "thresholds": {
+      "inflationLevelFloor": 2,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3,
+      "n": 120
+     },
+     "windowFrom": "2008-01",
+     "windowTo": "2017-12"
+    },
+    {
+     "year": 2019,
+     "thresholds": {
+      "inflationLevelFloor": 2,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3,
+      "n": 120
+     },
+     "windowFrom": "2009-01",
+     "windowTo": "2018-12"
+    },
+    {
+     "year": 2020,
+     "thresholds": {
+      "inflationLevelFloor": 2,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3,
+      "n": 120
+     },
+     "windowFrom": "2010-01",
+     "windowTo": "2019-12"
+    },
+    {
+     "year": 2021,
+     "thresholds": {
+      "inflationLevelFloor": 2,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3,
+      "n": 120
+     },
+     "windowFrom": "2011-01",
+     "windowTo": "2020-12"
+    },
+    {
+     "year": 2022,
+     "thresholds": {
+      "inflationLevelFloor": 2,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3.63,
+      "n": 120
+     },
+     "windowFrom": "2012-01",
+     "windowTo": "2021-12"
+    },
+    {
+     "year": 2023,
+     "thresholds": {
+      "inflationLevelFloor": 2,
+      "inflationLevelWarn": 3.66,
+      "inflationLevelSticky": 5.69,
+      "n": 120
+     },
+     "windowFrom": "2013-01",
+     "windowTo": "2022-12"
+    },
+    {
+     "year": 2024,
+     "thresholds": {
+      "inflationLevelFloor": 2.1,
+      "inflationLevelWarn": 4.91,
+      "inflationLevelSticky": 5.69,
+      "n": 120
+     },
+     "windowFrom": "2014-01",
+     "windowTo": "2023-12"
+    },
+    {
+     "year": 2025,
+     "thresholds": {
+      "inflationLevelFloor": 3.17,
+      "inflationLevelWarn": 4.91,
+      "inflationLevelSticky": 5.69,
+      "n": 120
+     },
+     "windowFrom": "2015-01",
+     "windowTo": "2024-12"
+    },
+    {
+     "year": 2026,
+     "thresholds": {
+      "inflationLevelFloor": 3.17,
+      "inflationLevelWarn": 4.91,
+      "inflationLevelSticky": 5.69,
+      "n": 120
+     },
+     "windowFrom": "2016-01",
+     "windowTo": "2025-12"
+    }
+   ]
+  },
+  "rolling10y|us-isa": {
+   "account": "us-isa",
+   "years": 10.95,
+   "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-15"
+   },
+   "contributed": 132000000,
+   "value": 258552117,
+   "afterTax": 258552117,
+   "cagr": 12.02,
+   "irr": 11.76,
+   "mdd": -18.1,
+   "mddPeak": "2020-02-21",
+   "mddTrough": "2020-03-23",
+   "recoveryMonths": 5,
+   "vol": 10.9,
+   "sharpe": 1.09,
+   "calmar": 0.664,
+   "turnover": 65.7,
+   "trades": 2701,
+   "worst3y": 27.2,
+   "worst5y": 49,
+   "longestUnderwaterMonths": 15,
+   "from": "2022-01-31",
+   "to": "2023-03-31",
+   "lastPeak": "2026-06-30",
+   "monthlyStats": {
+    "n": 131,
+    "mean": 0.9961,
+    "sd": 3.1507,
+    "srMonthly": 0.3162,
+    "skew": -0.627,
+    "kurt": 3.158
+   },
+   "cycleCap": {
+    "capPct": 30,
+    "months": 264,
+    "cappedMonths": 0,
+    "maxBefore": 30,
+    "maxAfter": 30,
+    "rolesMissing": false
+   },
+   "c6Months": 42,
+   "costBps": 20,
+   "riskMatched": {
+    "alpha": 0.8,
+    "cagr": 12.09,
+    "mdd": -19.8,
+    "calmar": 0.611,
+    "sharpe": 1.17
+   },
+   "refits": [
+    {
+     "year": 2016,
+     "thresholds": {
+      "inflationLevelFloor": 2.1,
+      "inflationLevelWarn": 2.3,
+      "inflationLevelSticky": 3,
+      "n": 120
+     },
+     "windowFrom": "2006-01",
+     "windowTo": "2015-12"
+    },
+    {
+     "year": 2017,
+     "thresholds": {
+      "inflationLevelFloor": 2,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3,
+      "n": 120
+     },
+     "windowFrom": "2007-01",
+     "windowTo": "2016-12"
+    },
+    {
+     "year": 2018,
+     "thresholds": {
+      "inflationLevelFloor": 2,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3,
+      "n": 120
+     },
+     "windowFrom": "2008-01",
+     "windowTo": "2017-12"
+    },
+    {
+     "year": 2019,
+     "thresholds": {
+      "inflationLevelFloor": 2,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3,
+      "n": 120
+     },
+     "windowFrom": "2009-01",
+     "windowTo": "2018-12"
+    },
+    {
+     "year": 2020,
+     "thresholds": {
+      "inflationLevelFloor": 2,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3,
+      "n": 120
+     },
+     "windowFrom": "2010-01",
+     "windowTo": "2019-12"
+    },
+    {
+     "year": 2021,
+     "thresholds": {
+      "inflationLevelFloor": 2,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3,
+      "n": 120
+     },
+     "windowFrom": "2011-01",
+     "windowTo": "2020-12"
+    },
+    {
+     "year": 2022,
+     "thresholds": {
+      "inflationLevelFloor": 2,
+      "inflationLevelWarn": 2.2,
+      "inflationLevelSticky": 3.63,
+      "n": 120
+     },
+     "windowFrom": "2012-01",
+     "windowTo": "2021-12"
+    },
+    {
+     "year": 2023,
+     "thresholds": {
+      "inflationLevelFloor": 2,
+      "inflationLevelWarn": 3.66,
+      "inflationLevelSticky": 5.69,
+      "n": 120
+     },
+     "windowFrom": "2013-01",
+     "windowTo": "2022-12"
+    },
+    {
+     "year": 2024,
+     "thresholds": {
+      "inflationLevelFloor": 2.1,
+      "inflationLevelWarn": 4.91,
+      "inflationLevelSticky": 5.69,
+      "n": 120
+     },
+     "windowFrom": "2014-01",
+     "windowTo": "2023-12"
+    },
+    {
+     "year": 2025,
+     "thresholds": {
+      "inflationLevelFloor": 3.17,
+      "inflationLevelWarn": 4.91,
+      "inflationLevelSticky": 5.69,
+      "n": 120
+     },
+     "windowFrom": "2015-01",
+     "windowTo": "2024-12"
+    },
+    {
+     "year": 2026,
+     "thresholds": {
+      "inflationLevelFloor": 3.17,
+      "inflationLevelWarn": 4.91,
+      "inflationLevelSticky": 5.69,
+      "n": 120
+     },
+     "windowFrom": "2016-01",
+     "windowTo": "2025-12"
+    }
+   ]
+  }
+ },
+ "rollingStarts": {
+  "us-direct": {
+   "windows": [
+    {
+     "startYear": 2004,
+     "end": "2014-01-01",
+     "years": 9.12,
+     "cagr": 7.57,
+     "mdd": -32.3,
+     "calmar": 0.234,
+     "staticCagr": 7.85,
+     "staticMdd": -32.2,
+     "staticCalmar": 0.244,
+     "diff": -0.28
+    },
+    {
+     "startYear": 2005,
+     "end": "2015-01-01",
+     "years": 9.99,
+     "cagr": 8.21,
+     "mdd": -32.3,
+     "calmar": 0.254,
+     "staticCagr": 8.39,
+     "staticMdd": -32.2,
+     "staticCalmar": 0.261,
+     "diff": -0.18
+    },
+    {
+     "startYear": 2006,
+     "end": "2016-01-01",
+     "years": 9.99,
+     "cagr": 7.38,
+     "mdd": -32.2,
+     "calmar": 0.229,
+     "staticCagr": 7.42,
+     "staticMdd": -32.1,
+     "staticCalmar": 0.231,
+     "diff": -0.04
+    },
+    {
+     "startYear": 2007,
+     "end": "2017-01-01",
+     "years": 9.99,
+     "cagr": 7.12,
+     "mdd": -32.2,
+     "calmar": 0.221,
+     "staticCagr": 7.03,
+     "staticMdd": -32.1,
+     "staticCalmar": 0.219,
+     "diff": 0.09
+    },
+    {
+     "startYear": 2008,
+     "end": "2018-01-01",
+     "years": 9.99,
+     "cagr": 8.56,
+     "mdd": -31.6,
+     "calmar": 0.271,
+     "staticCagr": 8.01,
+     "staticMdd": -31.1,
+     "staticCalmar": 0.258,
+     "diff": 0.55
+    },
+    {
+     "startYear": 2009,
+     "end": "2019-01-01",
+     "years": 9.99,
+     "cagr": 10.74,
+     "mdd": -16.7,
+     "calmar": 0.643,
+     "staticCagr": 10.44,
+     "staticMdd": -16.1,
+     "staticCalmar": 0.648,
+     "diff": 0.3
+    },
+    {
+     "startYear": 2010,
+     "end": "2020-01-01",
+     "years": 9.99,
+     "cagr": 11.02,
+     "mdd": -16.8,
+     "calmar": 0.656,
+     "staticCagr": 10.42,
+     "staticMdd": -10.1,
+     "staticCalmar": 1.032,
+     "diff": 0.6
+    },
+    {
+     "startYear": 2011,
+     "end": "2021-01-01",
+     "years": 9.99,
+     "cagr": 10.66,
+     "mdd": -20.8,
+     "calmar": 0.513,
+     "staticCagr": 10.63,
+     "staticMdd": -20,
+     "staticCalmar": 0.532,
+     "diff": 0.03
+    },
+    {
+     "startYear": 2012,
+     "end": "2022-01-01",
+     "years": 9.99,
+     "cagr": 12.51,
+     "mdd": -20.8,
+     "calmar": 0.601,
+     "staticCagr": 10.93,
+     "staticMdd": -20.1,
+     "staticCalmar": 0.544,
+     "diff": 1.58
+    },
+    {
+     "startYear": 2013,
+     "end": "2023-01-01",
+     "years": 9.99,
+     "cagr": 9.14,
+     "mdd": -24.1,
+     "calmar": 0.379,
+     "staticCagr": 8.46,
+     "staticMdd": -20.1,
+     "staticCalmar": 0.421,
+     "diff": 0.68
+    },
+    {
+     "startYear": 2014,
+     "end": "2024-01-01",
+     "years": 9.99,
+     "cagr": 9.65,
+     "mdd": -24,
+     "calmar": 0.402,
+     "staticCagr": 8.99,
+     "staticMdd": -20.1,
+     "staticCalmar": 0.447,
+     "diff": 0.66
+    },
+    {
+     "startYear": 2015,
+     "end": "2025-01-01",
+     "years": 10,
+     "cagr": 10.05,
+     "mdd": -23.9,
+     "calmar": 0.421,
+     "staticCagr": 9.02,
+     "staticMdd": -20.1,
+     "staticCalmar": 0.449,
+     "diff": 1.03
+    },
+    {
+     "startYear": 2016,
+     "end": "2026-01-01",
+     "years": 9.99,
+     "cagr": 11.73,
+     "mdd": -24,
+     "calmar": 0.489,
+     "staticCagr": 10.99,
+     "staticMdd": -20.1,
+     "staticCalmar": 0.547,
+     "diff": 0.74
+    }
+   ],
+   "summary": {
+    "n": 13,
+    "medianDiff": 0.55,
+    "minDiff": -0.28,
+    "maxDiff": 1.58,
+    "winCount": 10
+   }
+  },
+  "us-isa": {
+   "windows": [
+    {
+     "startYear": 2004,
+     "end": "2014-01-01",
+     "years": 9.12,
+     "cagr": 7.9,
+     "mdd": -14.4,
+     "calmar": 0.549,
+     "staticCagr": 7.83,
+     "staticMdd": -14.4,
+     "staticCalmar": 0.544,
+     "diff": 0.07
+    },
+    {
+     "startYear": 2005,
+     "end": "2015-01-01",
+     "years": 9.99,
+     "cagr": 9.2,
+     "mdd": -14.4,
+     "calmar": 0.639,
+     "staticCagr": 9.03,
+     "staticMdd": -14.4,
+     "staticCalmar": 0.627,
+     "diff": 0.17
+    },
+    {
+     "startYear": 2006,
+     "end": "2016-01-01",
+     "years": 9.99,
+     "cagr": 9.95,
+     "mdd": -14.4,
+     "calmar": 0.691,
+     "staticCagr": 9.5,
+     "staticMdd": -14.4,
+     "staticCalmar": 0.66,
+     "diff": 0.45
+    },
+    {
+     "startYear": 2007,
+     "end": "2017-01-01",
+     "years": 9.99,
+     "cagr": 10.36,
+     "mdd": -14.3,
+     "calmar": 0.724,
+     "staticCagr": 9.63,
+     "staticMdd": -14.4,
+     "staticCalmar": 0.669,
+     "diff": 0.73
+    },
+    {
+     "startYear": 2008,
+     "end": "2018-01-01",
+     "years": 9.99,
+     "cagr": 10.26,
+     "mdd": -14.3,
+     "calmar": 0.717,
+     "staticCagr": 9.48,
+     "staticMdd": -14.3,
+     "staticCalmar": 0.663,
+     "diff": 0.78
+    },
+    {
+     "startYear": 2009,
+     "end": "2019-01-01",
+     "years": 9.99,
+     "cagr": 9.49,
+     "mdd": -16.3,
+     "calmar": 0.582,
+     "staticCagr": 9.25,
+     "staticMdd": -11.5,
+     "staticCalmar": 0.804,
+     "diff": 0.24
+    },
+    {
+     "startYear": 2010,
+     "end": "2020-01-01",
+     "years": 9.99,
+     "cagr": 11.88,
+     "mdd": -16.4,
+     "calmar": 0.724,
+     "staticCagr": 11.21,
+     "staticMdd": -11.7,
+     "staticCalmar": 0.958,
+     "diff": 0.67
+    },
+    {
+     "startYear": 2011,
+     "end": "2021-01-01",
+     "years": 9.99,
+     "cagr": 11.23,
+     "mdd": -18.1,
+     "calmar": 0.62,
+     "staticCagr": 11.13,
+     "staticMdd": -19.8,
+     "staticCalmar": 0.562,
+     "diff": 0.1
+    },
+    {
+     "startYear": 2012,
+     "end": "2022-01-01",
+     "years": 9.99,
+     "cagr": 13.97,
+     "mdd": -18,
+     "calmar": 0.776,
+     "staticCagr": 12.79,
+     "staticMdd": -19.8,
+     "staticCalmar": 0.646,
+     "diff": 1.18
+    },
+    {
+     "startYear": 2013,
+     "end": "2023-01-01",
+     "years": 9.99,
+     "cagr": 11.52,
+     "mdd": -18,
+     "calmar": 0.64,
+     "staticCagr": 10.91,
+     "staticMdd": -19.8,
+     "staticCalmar": 0.551,
+     "diff": 0.61
+    },
+    {
+     "startYear": 2014,
+     "end": "2024-01-01",
+     "years": 9.99,
+     "cagr": 12.1,
+     "mdd": -18,
+     "calmar": 0.672,
+     "staticCagr": 11.61,
+     "staticMdd": -19.7,
+     "staticCalmar": 0.589,
+     "diff": 0.49
+    },
+    {
+     "startYear": 2015,
+     "end": "2025-01-01",
+     "years": 10,
+     "cagr": 13.66,
+     "mdd": -18,
+     "calmar": 0.759,
+     "staticCagr": 13.01,
+     "staticMdd": -19.7,
+     "staticCalmar": 0.66,
+     "diff": 0.65
+    },
+    {
+     "startYear": 2016,
+     "end": "2026-01-01",
+     "years": 9.99,
+     "cagr": 14.26,
+     "mdd": -18.1,
+     "calmar": 0.788,
+     "staticCagr": 13.86,
+     "staticMdd": -19.8,
+     "staticCalmar": 0.7,
+     "diff": 0.4
+    }
+   ],
+   "summary": {
+    "n": 13,
+    "medianDiff": 0.49,
+    "minDiff": 0.07,
+    "maxDiff": 1.18,
+    "winCount": 13
+   }
+  }
+ },
+ "krFx": {
+  "fx0": {
+   "fx": 0,
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 242293690,
+   "afterTax": 242293690,
+   "cagr": 10.48,
+   "irr": 16.37,
+   "mdd": -41.1,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 24.7,
+   "sharpe": 0.42,
+   "calmar": 0.255,
+   "turnover": 82.8,
+   "trades": 1585,
+   "worst3y": -9.9,
+   "worst5y": -3.2,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 1.0725,
+    "sd": 7.1324,
+    "srMonthly": 0.1504,
+    "skew": 0.846,
+    "kurt": 6.16
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 50,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10,
+   "dsr": {
+    "dsr": 0.8159,
+    "srStar": 0.0686,
+    "sdTrials": 0.0263,
+    "nTrials": 125,
+    "nTrialObs": 20
+   }
+  },
+  "fx0.05": {
+   "fx": 0.05,
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 244430657,
+   "afterTax": 244430657,
+   "cagr": 10.73,
+   "irr": 16.55,
+   "mdd": -41.1,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 24.5,
+   "sharpe": 0.43,
+   "calmar": 0.261,
+   "turnover": 83.4,
+   "trades": 1595,
+   "worst3y": -7.7,
+   "worst5y": 0.3,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 1.0859,
+    "sd": 7.0636,
+    "srMonthly": 0.1537,
+    "skew": 0.918,
+    "kurt": 6.255
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 38,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10,
+   "dsr": {
+    "dsr": 0.827,
+    "srStar": 0.0686,
+    "sdTrials": 0.0263,
+    "nTrials": 125,
+    "nTrialObs": 20
+   },
+   "checks": [
+    {
+     "id": "F1",
+     "label": "CAGR ≥ 0% +0.25%p",
+     "value": 0.25,
+     "pass": true
+    },
+    {
+     "id": "F2",
+     "label": "MDD 악화 ≤ 2.0%p",
+     "value": 0,
+     "pass": true
+    },
+    {
+     "id": "F3",
+     "label": "Calmar ≥ 0%",
+     "value": 0.006,
+     "pass": true
+    },
+    {
+     "id": "F4",
+     "label": "DSR ≥ 0.95",
+     "value": 0.827,
+     "pass": false
+    }
+   ]
+  },
+  "fx0.1": {
+   "fx": 0.1,
+   "account": "kospi-isa",
+   "years": 9.16,
+   "window": {
+    "start": "2017-10-17",
+    "end": "2026-12-15"
+   },
+   "contributed": 111000000,
+   "value": 244430657,
+   "afterTax": 244430657,
+   "cagr": 10.73,
+   "irr": 16.55,
+   "mdd": -41.1,
+   "mddPeak": "2026-06-18",
+   "mddTrough": "2026-11-23",
+   "recoveryMonths": null,
+   "vol": 24.5,
+   "sharpe": 0.43,
+   "calmar": 0.261,
+   "turnover": 83.4,
+   "trades": 1595,
+   "worst3y": -7.7,
+   "worst5y": 0.3,
+   "longestUnderwaterMonths": 47,
+   "from": "2021-07-30",
+   "to": "2025-05-30",
+   "lastPeak": "2026-05-29",
+   "monthlyStats": {
+    "n": 110,
+    "mean": 1.0859,
+    "sd": 7.0636,
+    "srMonthly": 0.1537,
+    "skew": 0.918,
+    "kurt": 6.255
+   },
+   "cycleCap": {
+    "capPct": 35,
+    "months": 222,
+    "cappedMonths": 38,
+    "maxBefore": 37,
+    "maxAfter": 35,
+    "rolesMissing": false
+   },
+   "c6Months": 0,
+   "costBps": 10,
+   "dsr": {
+    "dsr": 0.827,
+    "srStar": 0.0686,
+    "sdTrials": 0.0263,
+    "nTrials": 125,
+    "nTrialObs": 20
+   },
+   "checks": [
+    {
+     "id": "F1",
+     "label": "CAGR ≥ 0% +0.25%p",
+     "value": 0.25,
+     "pass": true
+    },
+    {
+     "id": "F2",
+     "label": "MDD 악화 ≤ 2.0%p",
+     "value": 0,
+     "pass": true
+    },
+    {
+     "id": "F3",
+     "label": "Calmar ≥ 0%",
+     "value": 0.006,
+     "pass": true
+    },
+    {
+     "id": "F4",
+     "label": "DSR ≥ 0.95",
+     "value": 0.827,
+     "pass": false
+    }
+   ]
+  }
+ },
+ "lagCompare": {
+  "us-direct": {
+   "withLag": {
+    "key": "us-direct|full|E3|c6=on",
+    "engine": "E3",
+    "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+    "c6": true,
+    "period": "full",
+    "account": "us-direct",
+    "years": 22.07,
+    "window": {
+     "start": "2004-11-18",
+     "end": "2026-12-15"
+    },
+    "contributed": 266000,
+    "value": 805189,
+    "afterTax": 686567,
+    "cagr": 8.34,
+    "irr": 9.04,
+    "mdd": -32.3,
+    "mddPeak": "2007-12-10",
+    "mddTrough": "2009-03-09",
+    "recoveryMonths": 28.1,
+    "vol": 11,
+    "sharpe": 0.76,
+    "calmar": 0.258,
+    "turnover": 74.9,
+    "trades": 4719,
+    "worst3y": -14.2,
+    "worst5y": 15.9,
+    "longestUnderwaterMonths": 29,
+    "from": "2007-11-30",
+    "to": "2010-03-31",
+    "lastPeak": "2026-08-31",
+    "monthlyStats": {
+     "n": 265,
+     "mean": 0.7189,
+     "sd": 3.1703,
+     "srMonthly": 0.2268,
+     "skew": -0.512,
+     "kurt": 3.629
+    },
+    "cycleCap": {
+     "capPct": 30,
+     "months": 532,
+     "cappedMonths": 0,
+     "maxBefore": 30,
+     "maxAfter": 30,
+     "rolesMissing": false
+    },
+    "c6Months": 83,
+    "costBps": 10
+   },
+   "noLag": {
+    "account": "us-direct",
+    "years": 22.07,
+    "window": {
+     "start": "2004-11-18",
+     "end": "2026-12-15"
+    },
+    "contributed": 266000,
+    "value": 804800,
+    "afterTax": 686264,
+    "cagr": 8.41,
+    "irr": 9.04,
+    "mdd": -33.2,
+    "mddPeak": "2007-12-10",
+    "mddTrough": "2009-03-09",
+    "recoveryMonths": 34.8,
+    "vol": 11.1,
+    "sharpe": 0.75,
+    "calmar": 0.253,
+    "turnover": 84.6,
+    "trades": 4595,
+    "worst3y": -14.7,
+    "worst5y": 14.6,
+    "longestUnderwaterMonths": 35,
+    "from": "2007-11-30",
+    "to": "2010-09-30",
+    "lastPeak": "2026-08-31",
+    "monthlyStats": {
+     "n": 265,
+     "mean": 0.7253,
+     "sd": 3.2073,
+     "srMonthly": 0.2261,
+     "skew": -0.498,
+     "kurt": 3.577
+    },
+    "cycleCap": {
+     "capPct": 30,
+     "months": 532,
+     "cappedMonths": 0,
+     "maxBefore": 30,
+     "maxAfter": 30,
+     "rolesMissing": false
+    },
+    "c6Months": 83,
+    "costBps": 10
+   }
+  },
+  "us-isa": {
+   "withLag": {
+    "key": "us-isa|full|E3|c6=on",
+    "engine": "E3",
+    "engineName": "E1+사전고정 임계 2.11/2.27/3.00",
+    "c6": true,
+    "period": "full",
+    "account": "us-isa",
+    "years": 22.07,
+    "window": {
+     "start": "2004-11-18",
+     "end": "2026-12-15"
+    },
+    "contributed": 266000000,
+    "value": 1170172308,
+    "afterTax": 1170172308,
+    "cagr": 10.57,
+    "irr": 11.82,
+    "mdd": -18,
+    "mddPeak": "2020-02-21",
+    "mddTrough": "2020-03-23",
+    "recoveryMonths": 5,
+    "vol": 10.6,
+    "sharpe": 0.99,
+    "calmar": 0.587,
+    "turnover": 74.1,
+    "trades": 5078,
+    "worst3y": 12.2,
+    "worst5y": 30.3,
+    "longestUnderwaterMonths": 15,
+    "from": "2008-12-31",
+    "to": "2010-02-26",
+    "lastPeak": "2026-06-30",
+    "monthlyStats": {
+     "n": 265,
+     "mean": 0.8857,
+     "sd": 3.0606,
+     "srMonthly": 0.2894,
+     "skew": -0.362,
+     "kurt": 3.662
+    },
+    "cycleCap": {
+     "capPct": 30,
+     "months": 532,
+     "cappedMonths": 0,
+     "maxBefore": 30,
+     "maxAfter": 30,
+     "rolesMissing": false
+    },
+    "c6Months": 92,
+    "costBps": 20
+   },
+   "noLag": {
+    "account": "us-isa",
+    "years": 22.07,
+    "window": {
+     "start": "2004-11-18",
+     "end": "2026-12-15"
+    },
+    "contributed": 266000000,
+    "value": 1181677549,
+    "afterTax": 1181677549,
+    "cagr": 10.7,
+    "irr": 11.89,
+    "mdd": -18,
+    "mddPeak": "2020-02-21",
+    "mddTrough": "2020-03-23",
+    "recoveryMonths": 5,
+    "vol": 10.6,
+    "sharpe": 1,
+    "calmar": 0.594,
+    "turnover": 84.4,
+    "trades": 5795,
+    "worst3y": 15.4,
+    "worst5y": 29.4,
+    "longestUnderwaterMonths": 17,
+    "from": "2022-01-31",
+    "to": "2023-05-31",
+    "lastPeak": "2026-06-30",
+    "monthlyStats": {
+     "n": 265,
+     "mean": 0.8961,
+     "sd": 3.0664,
+     "srMonthly": 0.2922,
+     "skew": -0.335,
+     "kurt": 3.647
+    },
+    "cycleCap": {
+     "capPct": 30,
+     "months": 532,
+     "cappedMonths": 0,
+     "maxBefore": 30,
+     "maxAfter": 30,
+     "rolesMissing": false
+    },
+    "c6Months": 92,
+    "costBps": 20
+   }
+  }
+ },
+ "validation": {
+  "us-direct": {
+   "engine": {
+    "cagr": 8.34,
+    "irr": 9.04,
+    "mdd": -32.3,
+    "years": 22.07
+   },
+   "independent": {
+    "twrAnnual": 8.34,
+    "irr": 9.09,
+    "mdd": -32.32,
+    "years": 22.04
+   },
+   "diff": {
+    "twrAnnualPp": 0.002,
+    "irrPp": 0.05,
+    "mddPp": -0.016
+   },
+   "identity": {
+    "contributed": 266000,
+    "pnl": 539188.88,
+    "value": 805188.88,
+    "absError": 0,
+    "twrProductError": 0
+   },
+   "cashFlows": 266,
+   "notes": "독립 TWR = (unitEnd/unitStart)^(1/년수)−1 · 독립 IRR = 월별 납입현금흐름+최종평가액 이분법 · 독립 MDD = meta.nav 일별 단위가치에서 직접"
+  },
+  "us-isa": {
+   "engine": {
+    "cagr": 10.57,
+    "irr": 11.82,
+    "mdd": -18,
+    "years": 22.07
+   },
+   "independent": {
+    "twrAnnual": 10.57,
+    "irr": 11.88,
+    "mdd": -18.03,
+    "years": 22.04
+   },
+   "diff": {
+    "twrAnnualPp": -0.001,
+    "irrPp": 0.065,
+    "mddPp": -0.029
+   },
+   "identity": {
+    "contributed": 266000000,
+    "pnl": 904172308.33,
+    "value": 1170172308.33,
+    "absError": 0,
+    "twrProductError": 0
+   },
+   "cashFlows": 266,
+   "notes": "독립 TWR = (unitEnd/unitStart)^(1/년수)−1 · 독립 IRR = 월별 납입현금흐름+최종평가액 이분법 · 독립 MDD = meta.nav 일별 단위가치에서 직접"
+  },
+  "kospi-isa": {
+   "engine": {
+    "cagr": 10.55,
+    "irr": 16.76,
+    "mdd": -36.9,
+    "years": 9.16
+   },
+   "independent": {
+    "twrAnnual": 10.55,
+    "irr": 17,
+    "mdd": -36.87,
+    "years": 9.12
+   },
+   "diff": {
+    "twrAnnualPp": -0.002,
+    "irrPp": 0.245,
+    "mddPp": 0.026
+   },
+   "identity": {
+    "contributed": 111000000,
+    "pnl": 136005813.33,
+    "value": 247005813.33,
+    "absError": 0,
+    "twrProductError": 0
+   },
+   "cashFlows": 111,
+   "notes": "독립 TWR = (unitEnd/unitStart)^(1/년수)−1 · 독립 IRR = 월별 납입현금흐름+최종평가액 이분법 · 독립 MDD = meta.nav 일별 단위가치에서 직접"
+  }
+ },
+ "trace": {
+  "path": "data/r31-p0-trace.json",
+  "accounts": {
+   "us-direct": {
+    "months": 132,
+    "cagrFromTrace": 10.61,
+    "cagrDiffPp": 0.005
+   },
+   "us-isa": {
+    "months": 132,
+    "cagrFromTrace": 12.56,
+    "cagrDiffPp": -0.003
+   },
+   "kospi-isa": {
+    "months": 111,
+    "cagrFromTrace": 10.55,
+    "cagrDiffPp": -0.002
+   }
+  }
+ },
+ "postHoc": {
+  "postHocOosMatch": {
+   "us-direct": {
+    "candidate": {
+     "cagr": 10.61,
+     "mdd": -24,
+     "calmar": 0.442
+    },
+    "matched": {
+     "alpha": 0.86,
+     "cagr": 11.36,
+     "mdd": -23.9,
+     "calmar": 0.475,
+     "diffMdd": 0.1
+    },
+    "timingEffectPp": -0.75,
+    "note": "사후(표본외 MDD 일치) 참고값. 사전 고정 판정에는 쓰지 않는다 — 위험을 OOS 에서 맞추면 표본외 정보를 쓰는 셈이다.",
+    "grid": [
+     {
+      "alpha": 0.2,
+      "cagr": 7.67,
+      "mdd": -14.2,
+      "calmar": 0.54,
+      "diffMdd": 9.8
+     },
+     {
+      "alpha": 0.22,
+      "cagr": 7.79,
+      "mdd": -14.3,
+      "calmar": 0.545,
+      "diffMdd": 9.7
+     },
+     {
+      "alpha": 0.24,
+      "cagr": 7.9,
+      "mdd": -14.5,
+      "calmar": 0.545,
+      "diffMdd": 9.5
+     },
+     {
+      "alpha": 0.26,
+      "cagr": 8.02,
+      "mdd": -14.6,
+      "calmar": 0.549,
+      "diffMdd": 9.4
+     },
+     {
+      "alpha": 0.28,
+      "cagr": 8.12,
+      "mdd": -14.8,
+      "calmar": 0.549,
+      "diffMdd": 9.2
+     },
+     {
+      "alpha": 0.3,
+      "cagr": 8.23,
+      "mdd": -14.9,
+      "calmar": 0.552,
+      "diffMdd": 9.1
+     },
+     {
+      "alpha": 0.32,
+      "cagr": 8.35,
+      "mdd": -15.1,
+      "calmar": 0.553,
+      "diffMdd": 8.9
+     },
+     {
+      "alpha": 0.34,
+      "cagr": 8.47,
+      "mdd": -15.2,
+      "calmar": 0.557,
+      "diffMdd": 8.8
+     },
+     {
+      "alpha": 0.36,
+      "cagr": 8.58,
+      "mdd": -15.4,
+      "calmar": 0.557,
+      "diffMdd": 8.6
+     },
+     {
+      "alpha": 0.38,
+      "cagr": 8.69,
+      "mdd": -15.6,
+      "calmar": 0.557,
+      "diffMdd": 8.4
+     },
+     {
+      "alpha": 0.4,
+      "cagr": 8.81,
+      "mdd": -15.9,
+      "calmar": 0.554,
+      "diffMdd": 8.1
+     },
+     {
+      "alpha": 0.42,
+      "cagr": 8.91,
+      "mdd": -16.2,
+      "calmar": 0.55,
+      "diffMdd": 7.8
+     },
+     {
+      "alpha": 0.44,
+      "cagr": 9.04,
+      "mdd": -16.6,
+      "calmar": 0.545,
+      "diffMdd": 7.4
+     },
+     {
+      "alpha": 0.46,
+      "cagr": 9.15,
+      "mdd": -16.9,
+      "calmar": 0.541,
+      "diffMdd": 7.1
+     },
+     {
+      "alpha": 0.48,
+      "cagr": 9.26,
+      "mdd": -17.3,
+      "calmar": 0.535,
+      "diffMdd": 6.7
+     },
+     {
+      "alpha": 0.5,
+      "cagr": 9.37,
+      "mdd": -17.7,
+      "calmar": 0.529,
+      "diffMdd": 6.3
+     },
+     {
+      "alpha": 0.52,
+      "cagr": 9.47,
+      "mdd": -18,
+      "calmar": 0.526,
+      "diffMdd": 6
+     },
+     {
+      "alpha": 0.54,
+      "cagr": 9.59,
+      "mdd": -18.3,
+      "calmar": 0.524,
+      "diffMdd": 5.7
+     },
+     {
+      "alpha": 0.56,
+      "cagr": 9.7,
+      "mdd": -18.7,
+      "calmar": 0.519,
+      "diffMdd": 5.3
+     },
+     {
+      "alpha": 0.58,
+      "cagr": 9.81,
+      "mdd": -19,
+      "calmar": 0.516,
+      "diffMdd": 5
+     },
+     {
+      "alpha": 0.6,
+      "cagr": 9.92,
+      "mdd": -19.4,
+      "calmar": 0.511,
+      "diffMdd": 4.6
+     },
+     {
+      "alpha": 0.62,
+      "cagr": 10.02,
+      "mdd": -19.7,
+      "calmar": 0.509,
+      "diffMdd": 4.3
+     },
+     {
+      "alpha": 0.64,
+      "cagr": 10.13,
+      "mdd": -20.1,
+      "calmar": 0.504,
+      "diffMdd": 3.9
+     },
+     {
+      "alpha": 0.66,
+      "cagr": 10.24,
+      "mdd": -20.4,
+      "calmar": 0.502,
+      "diffMdd": 3.6
+     },
+     {
+      "alpha": 0.68,
+      "cagr": 10.35,
+      "mdd": -20.8,
+      "calmar": 0.498,
+      "diffMdd": 3.2
+     },
+     {
+      "alpha": 0.7,
+      "cagr": 10.47,
+      "mdd": -21.1,
+      "calmar": 0.496,
+      "diffMdd": 2.9
+     },
+     {
+      "alpha": 0.72,
+      "cagr": 10.58,
+      "mdd": -21.5,
+      "calmar": 0.492,
+      "diffMdd": 2.5
+     },
+     {
+      "alpha": 0.74,
+      "cagr": 10.69,
+      "mdd": -21.8,
+      "calmar": 0.49,
+      "diffMdd": 2.2
+     },
+     {
+      "alpha": 0.76,
+      "cagr": 10.83,
+      "mdd": -22.2,
+      "calmar": 0.488,
+      "diffMdd": 1.8
+     },
+     {
+      "alpha": 0.78,
+      "cagr": 10.92,
+      "mdd": -22.5,
+      "calmar": 0.485,
+      "diffMdd": 1.5
+     },
+     {
+      "alpha": 0.8,
+      "cagr": 11.03,
+      "mdd": -22.9,
+      "calmar": 0.482,
+      "diffMdd": 1.1
+     },
+     {
+      "alpha": 0.82,
+      "cagr": 11.14,
+      "mdd": -23.2,
+      "calmar": 0.48,
+      "diffMdd": 0.8
+     },
+     {
+      "alpha": 0.84,
+      "cagr": 11.23,
+      "mdd": -23.5,
+      "calmar": 0.478,
+      "diffMdd": 0.5
+     },
+     {
+      "alpha": 0.86,
+      "cagr": 11.36,
+      "mdd": -23.9,
+      "calmar": 0.475,
+      "diffMdd": 0.1
+     },
+     {
+      "alpha": 0.88,
+      "cagr": 11.48,
+      "mdd": -24.2,
+      "calmar": 0.474,
+      "diffMdd": 0.2
+     },
+     {
+      "alpha": 0.9,
+      "cagr": 11.58,
+      "mdd": -24.6,
+      "calmar": 0.471,
+      "diffMdd": 0.6
+     },
+     {
+      "alpha": 0.92,
+      "cagr": 11.68,
+      "mdd": -24.9,
+      "calmar": 0.469,
+      "diffMdd": 0.9
+     },
+     {
+      "alpha": 0.94,
+      "cagr": 11.78,
+      "mdd": -25.3,
+      "calmar": 0.466,
+      "diffMdd": 1.3
+     },
+     {
+      "alpha": 0.96,
+      "cagr": 11.9,
+      "mdd": -25.6,
+      "calmar": 0.465,
+      "diffMdd": 1.6
+     },
+     {
+      "alpha": 0.98,
+      "cagr": 12.01,
+      "mdd": -25.9,
+      "calmar": 0.464,
+      "diffMdd": 1.9
+     },
+     {
+      "alpha": 1,
+      "cagr": 12.11,
+      "mdd": -26.3,
+      "calmar": 0.46,
+      "diffMdd": 2.3
+     }
+    ]
+   },
+   "us-isa": {
+    "candidate": {
+     "cagr": 12.56,
+     "mdd": -18.1,
+     "calmar": 0.694
+    },
+    "matched": {
+     "alpha": 0.7,
+     "cagr": 11.56,
+     "mdd": -18.1,
+     "calmar": 0.639,
+     "diffMdd": 0
+    },
+    "timingEffectPp": 1,
+    "note": "사후(표본외 MDD 일치) 참고값. 사전 고정 판정에는 쓰지 않는다 — 위험을 OOS 에서 맞추면 표본외 정보를 쓰는 셈이다.",
+    "grid": [
+     {
+      "alpha": 0.2,
+      "cagr": 8.68,
+      "mdd": -12.9,
+      "calmar": 0.673,
+      "diffMdd": 5.2
+     },
+     {
+      "alpha": 0.22,
+      "cagr": 8.81,
+      "mdd": -12.9,
+      "calmar": 0.683,
+      "diffMdd": 5.2
+     },
+     {
+      "alpha": 0.24,
+      "cagr": 8.93,
+      "mdd": -13,
+      "calmar": 0.687,
+      "diffMdd": 5.1
+     },
+     {
+      "alpha": 0.26,
+      "cagr": 9.04,
+      "mdd": -13.2,
+      "calmar": 0.685,
+      "diffMdd": 4.9
+     },
+     {
+      "alpha": 0.28,
+      "cagr": 9.17,
+      "mdd": -13.3,
+      "calmar": 0.689,
+      "diffMdd": 4.8
+     },
+     {
+      "alpha": 0.3,
+      "cagr": 9.3,
+      "mdd": -13.5,
+      "calmar": 0.689,
+      "diffMdd": 4.6
+     },
+     {
+      "alpha": 0.32,
+      "cagr": 9.41,
+      "mdd": -13.6,
+      "calmar": 0.692,
+      "diffMdd": 4.5
+     },
+     {
+      "alpha": 0.34,
+      "cagr": 9.52,
+      "mdd": -13.7,
+      "calmar": 0.695,
+      "diffMdd": 4.4
+     },
+     {
+      "alpha": 0.36,
+      "cagr": 9.64,
+      "mdd": -13.8,
+      "calmar": 0.699,
+      "diffMdd": 4.3
+     },
+     {
+      "alpha": 0.38,
+      "cagr": 9.75,
+      "mdd": -13.9,
+      "calmar": 0.701,
+      "diffMdd": 4.2
+     },
+     {
+      "alpha": 0.4,
+      "cagr": 9.86,
+      "mdd": -14.1,
+      "calmar": 0.699,
+      "diffMdd": 4
+     },
+     {
+      "alpha": 0.42,
+      "cagr": 9.99,
+      "mdd": -14.2,
+      "calmar": 0.704,
+      "diffMdd": 3.9
+     },
+     {
+      "alpha": 0.44,
+      "cagr": 10.1,
+      "mdd": -14.3,
+      "calmar": 0.706,
+      "diffMdd": 3.8
+     },
+     {
+      "alpha": 0.46,
+      "cagr": 10.2,
+      "mdd": -14.5,
+      "calmar": 0.703,
+      "diffMdd": 3.6
+     },
+     {
+      "alpha": 0.48,
+      "cagr": 10.32,
+      "mdd": -14.6,
+      "calmar": 0.707,
+      "diffMdd": 3.5
+     },
+     {
+      "alpha": 0.5,
+      "cagr": 10.43,
+      "mdd": -14.9,
+      "calmar": 0.7,
+      "diffMdd": 3.2
+     },
+     {
+      "alpha": 0.52,
+      "cagr": 10.55,
+      "mdd": -15.2,
+      "calmar": 0.694,
+      "diffMdd": 2.9
+     },
+     {
+      "alpha": 0.54,
+      "cagr": 10.65,
+      "mdd": -15.6,
+      "calmar": 0.683,
+      "diffMdd": 2.5
+     },
+     {
+      "alpha": 0.56,
+      "cagr": 10.77,
+      "mdd": -15.9,
+      "calmar": 0.677,
+      "diffMdd": 2.2
+     },
+     {
+      "alpha": 0.58,
+      "cagr": 10.88,
+      "mdd": -16.2,
+      "calmar": 0.672,
+      "diffMdd": 1.9
+     },
+     {
+      "alpha": 0.6,
+      "cagr": 10.99,
+      "mdd": -16.5,
+      "calmar": 0.666,
+      "diffMdd": 1.6
+     },
+     {
+      "alpha": 0.62,
+      "cagr": 11.1,
+      "mdd": -16.9,
+      "calmar": 0.657,
+      "diffMdd": 1.2
+     },
+     {
+      "alpha": 0.64,
+      "cagr": 11.21,
+      "mdd": -17.2,
+      "calmar": 0.652,
+      "diffMdd": 0.9
+     },
+     {
+      "alpha": 0.66,
+      "cagr": 11.33,
+      "mdd": -17.5,
+      "calmar": 0.647,
+      "diffMdd": 0.6
+     },
+     {
+      "alpha": 0.68,
+      "cagr": 11.45,
+      "mdd": -17.8,
+      "calmar": 0.643,
+      "diffMdd": 0.3
+     },
+     {
+      "alpha": 0.7,
+      "cagr": 11.56,
+      "mdd": -18.1,
+      "calmar": 0.639,
+      "diffMdd": 0
+     },
+     {
+      "alpha": 0.72,
+      "cagr": 11.67,
+      "mdd": -18.5,
+      "calmar": 0.631,
+      "diffMdd": 0.4
+     },
+     {
+      "alpha": 0.74,
+      "cagr": 11.77,
+      "mdd": -18.8,
+      "calmar": 0.626,
+      "diffMdd": 0.7
+     },
+     {
+      "alpha": 0.76,
+      "cagr": 11.89,
+      "mdd": -19.1,
+      "calmar": 0.623,
+      "diffMdd": 1
+     },
+     {
+      "alpha": 0.78,
+      "cagr": 11.99,
+      "mdd": -19.4,
+      "calmar": 0.618,
+      "diffMdd": 1.3
+     },
+     {
+      "alpha": 0.8,
+      "cagr": 12.09,
+      "mdd": -19.8,
+      "calmar": 0.611,
+      "diffMdd": 1.7
+     },
+     {
+      "alpha": 0.82,
+      "cagr": 12.2,
+      "mdd": -20.1,
+      "calmar": 0.607,
+      "diffMdd": 2
+     },
+     {
+      "alpha": 0.84,
+      "cagr": 12.29,
+      "mdd": -20.4,
+      "calmar": 0.602,
+      "diffMdd": 2.3
+     },
+     {
+      "alpha": 0.86,
+      "cagr": 12.4,
+      "mdd": -20.7,
+      "calmar": 0.599,
+      "diffMdd": 2.6
+     },
+     {
+      "alpha": 0.88,
+      "cagr": 12.51,
+      "mdd": -21,
+      "calmar": 0.596,
+      "diffMdd": 2.9
+     },
+     {
+      "alpha": 0.9,
+      "cagr": 12.61,
+      "mdd": -21.4,
+      "calmar": 0.589,
+      "diffMdd": 3.3
+     },
+     {
+      "alpha": 0.92,
+      "cagr": 12.72,
+      "mdd": -21.7,
+      "calmar": 0.586,
+      "diffMdd": 3.6
+     },
+     {
+      "alpha": 0.94,
+      "cagr": 12.82,
+      "mdd": -22,
+      "calmar": 0.583,
+      "diffMdd": 3.9
+     },
+     {
+      "alpha": 0.96,
+      "cagr": 12.93,
+      "mdd": -22.3,
+      "calmar": 0.58,
+      "diffMdd": 4.2
+     },
+     {
+      "alpha": 0.98,
+      "cagr": 13.04,
+      "mdd": -22.6,
+      "calmar": 0.577,
+      "diffMdd": 4.5
+     },
+     {
+      "alpha": 1,
+      "cagr": 13.14,
+      "mdd": -23,
+      "calmar": 0.571,
+      "diffMdd": 4.9
+     }
+    ]
+   }
+  },
+  "seasonDiff": {
+   "E0 vs E1": {
+    "full": {
+     "changedMonths": 199,
+     "comparedMonths": 274,
+     "changedPct": 72.6
+    },
+    "oos": {
+     "changedMonths": 84,
+     "comparedMonths": 130,
+     "changedPct": 64.6
+    }
+   },
+   "E1 vs E2": {
+    "full": {
+     "changedMonths": 2,
+     "comparedMonths": 274,
+     "changedPct": 0.7
+    },
+    "oos": {
+     "changedMonths": 2,
+     "comparedMonths": 130,
+     "changedPct": 1.5
+    }
+   },
+   "E1 vs E3": {
+    "full": {
+     "changedMonths": 3,
+     "comparedMonths": 274,
+     "changedPct": 1.1
+    },
+    "oos": {
+     "changedMonths": 0,
+     "comparedMonths": 130,
+     "changedPct": 0
+    }
+   },
+   "E3 vs E3rev": {
+    "full": {
+     "changedMonths": 0,
+     "comparedMonths": 274,
+     "changedPct": 0
+    },
+    "oos": {
+     "changedMonths": 0,
+     "comparedMonths": 130,
+     "changedPct": 0
+    }
+   }
+  },
+  "distributions": {
+   "E1": {
+    "oos": {
+     "winter": 23.8,
+     "spring": 32.3,
+     "summer": 15.4,
+     "autumn": 28.5
+    }
+   },
+   "E2": {
+    "oos": {
+     "winter": 25.4,
+     "spring": 32.3,
+     "summer": 15.4,
+     "autumn": 26.9
+    }
+   },
+   "E3": {
+    "oos": {
+     "winter": 23.8,
+     "spring": 32.3,
+     "summer": 15.4,
+     "autumn": 28.5
+    }
+   },
+   "E4": {
+    "oos": {
+     "winter": 25.4,
+     "spring": 32.3,
+     "summer": 15.4,
+     "autumn": 26.9
+    }
+   },
+   "E3rev": {
+    "oos": {
+     "winter": 23.8,
+     "spring": 32.3,
+     "summer": 15.4,
+     "autumn": 28.5
+    }
+   },
+   "E0": {
+    "oos": {
+     "winter": 33.8,
+     "spring": 26.2,
+     "summer": 26.9,
+     "autumn": 13.1
+    }
+   }
+  }
+ }
+}

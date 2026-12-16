@@ -394,6 +394,60 @@ export function planContribution({ rows, amount, lotSize = 0 }) {
   };
 }
 
+/* ------------------------------------------------------------------ *
+ * 31라운드 P0-③ — CYCLE 합계 상한(cycleCap) 강제
+ * ------------------------------------------------------------------ */
+
+/** 계좌별 CYCLE 상한 기본값(엑셀 V3_Control · v26 한국 후보표 30%). */
+export const DEFAULT_CYCLE_CAP = { 'us-direct': 30, 'us-isa': 30, 'kospi-isa': 35 };
+
+/**
+ * 목표비중에서 CYCLE 합계가 capPct 를 넘으면 CYCLE 을 비례 축소하고
+ * 줄인 만큼을 방어자산(DEFENSE) 비중에 비례 배분한다.
+ *  - TACTICAL·OVERLAY·EXCLUDED 는 건드리지 않는다(C8 장기채·금은 별도 규칙).
+ *  - 방어자산이 없으면 현금성 대체자산 → 나머지 비CYCLE 순으로 돌린다.
+ *  - capPct 가 null/undefined 이거나 역할 정보가 없으면 그대로 돌려준다(기존 동작 불변).
+ *
+ * @param {object} targets { ETF키: 비중% }
+ * @param {{roles?:object, capPct?:number|null}} input
+ * @returns {{targets:object, cycleBefore:number, cycleAfter:number, capped:boolean}}
+ */
+export function enforceCycleCap(targets, { roles = {}, capPct = null } = {}) {
+  const out = { ...(targets || {}) };
+  const keys = Object.keys(out);
+  const roleOf = (k) => roles[k] || null;
+  const cycle = keys.filter((k) => roleOf(k) === 'CYCLE');
+  const cycleSum = cycle.reduce((s, k) => s + (Number(out[k]) || 0), 0);
+  const cap = capPct == null ? null : Number(capPct);
+  if (cap == null || !Number.isFinite(cap) || cap < 0 || !cycle.length) {
+    return { targets: out, cycleBefore: cycleSum, cycleAfter: cycleSum, capped: false };
+  }
+  if (cycleSum <= cap + 1e-9) {
+    return { targets: out, cycleBefore: cycleSum, cycleAfter: cycleSum, capped: false };
+  }
+  const scale = cap / cycleSum;
+  let freed = 0;
+  for (const k of cycle) {
+    const w = (Number(out[k]) || 0) * scale;
+    freed += (Number(out[k]) || 0) - w;
+    out[k] = w;
+  }
+  const def = keys.filter((k) => roleOf(k) === 'DEFENSE');
+  const defSum = def.reduce((s, k) => s + (Number(out[k]) || 0), 0);
+  if (defSum > 1e-9) {
+    for (const k of def) out[k] = (Number(out[k]) || 0) + (freed * (Number(out[k]) || 0)) / defSum;
+  } else {
+    /* 방어자산이 없으면 현금성 대체자산, 그다음 나머지 비CYCLE 로 넘긴다. */
+    const park = keys.find((k) => /SGOV|423160|453640|0048J0/.test(k) && roleOf(k) !== 'CYCLE');
+    const fallback = park ? [park] : keys.filter((k) => roleOf(k) !== 'CYCLE');
+    const sum = fallback.reduce((s, k) => s + (Number(out[k]) || 0), 0);
+    if (sum > 1e-9) for (const k of fallback) out[k] = (Number(out[k]) || 0) + (freed * (Number(out[k]) || 0)) / sum;
+    else if (fallback.length) out[fallback[0]] = (Number(out[fallback[0]]) || 0) + freed;
+  }
+  const cycleAfter = cycle.reduce((s, k) => s + (Number(out[k]) || 0), 0);
+  return { targets: out, cycleBefore: cycleSum, cycleAfter, capped: true };
+}
+
 /** 국면 4개 비중의 평균 = '타이밍 없이 같은 자산구성을 고정한' 혼합 벤치마크. */
 export function staticMix(allocBySeason) {
   const keys = Object.keys(allocBySeason[REGIME_KEYS[0]] || {});

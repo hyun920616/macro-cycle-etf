@@ -15,7 +15,7 @@
  * 이 파일은 전부 순수 함수다(전역 상태·네트워크·Date.now 없음).
  */
 
-import { planContribution, staticMix } from './portfolio.js';
+import { planContribution, staticMix, enforceCycleCap } from './portfolio.js';
 
 const round = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
 
@@ -109,6 +109,31 @@ export function simulate({ dates, prices, account, seasons, config }) {
   const annualCap = account.annualCap ?? null;
   const keys = account.keys;
 
+  /* 31라운드 P0-③ — CYCLE 합계 상한(cycleCap) 강제.
+   *  config.cycleCapPct 를 명시하면 그 값을, 없으면 계좌가 선언한 limits.cycleCap 을 쓴다.
+   *  계좌가 limits 를 선언하지 않은 기존 데이터 경로(앱 백테스트·기존 테스트)는 cap=null 로 예전과 완전히 같다. */
+  const cycleCapPct =
+    config.cycleCapPct !== undefined ? config.cycleCapPct : account.limits?.cycleCap ?? null;
+  const hasRoles = Boolean(account.roles && Object.keys(account.roles).length);
+  const cycleCapLog = {
+    capPct: cycleCapPct == null ? null : Number(cycleCapPct),
+    months: 0,
+    cappedMonths: 0,
+    maxBefore: 0,
+    maxAfter: 0,
+    /* 상한은 선언했는데 역할(roles) 정보가 없으면 CYCLE 을 찾을 수 없어 강제할 수 없다 — 침묵하지 않고 표시한다. */
+    rolesMissing: cycleCapPct != null && !hasRoles,
+  };
+  const applyCycleCap = (targets) => {
+    if (cycleCapPct == null) return targets;
+    const res = enforceCycleCap(targets, { roles: account.roles || {}, capPct: Number(cycleCapPct) });
+    cycleCapLog.months += 1;
+    cycleCapLog.maxBefore = Math.max(cycleCapLog.maxBefore, res.cycleBefore);
+    cycleCapLog.maxAfter = Math.max(cycleCapLog.maxAfter, res.cycleAfter);
+    if (res.capped) cycleCapLog.cappedMonths += 1;
+    return res.targets;
+  };
+
   let i0 = dates.findIndex((d) => d >= start);
   if (i0 < 0) i0 = dates.length - 1;
   let i1 = dates.length - 1;
@@ -162,9 +187,9 @@ export function simulate({ dates, prices, account, seasons, config }) {
    */
   const resolveTargets = (mk, i, monthEnd = false) => {
     const base = targetsForMonth(mk);
-    if (typeof config.targetsTransform !== 'function') return base;
+    if (typeof config.targetsTransform !== 'function') return applyCycleCap(base);
     const next = config.targetsTransform({ month: mk, date: dates[i], targets: base, unitValue, peakUnit, index: i, monthEnd });
-    return next && typeof next === 'object' ? next : base;
+    return applyCycleCap(next && typeof next === 'object' ? next : base);
   };
 
   /** 목표 비중으로 리밸런싱(밴드 넘는 것만, 매도 먼저). 체결가는 그날 종가. */
@@ -402,6 +427,7 @@ export function simulate({ dates, prices, account, seasons, config }) {
     pausePeriods,
     collectStart,
     cashFlows,
+    cycleCap: cycleCapLog,
   };
 }
 
@@ -598,7 +624,8 @@ export function runBacktest({ series, account, indexKey, config }) {
       taxRate: 0,
       annualCap: null,
     };
-    index = simulate({ dates, prices, account: indexAccount, seasons, config: { ...plainConfig, fixedTargets: { [indexKey]: 100 }, withStarts: false } });
+    /* 지수 적립은 '전략'이 아니라 비교 지표다 — cycleCap 을 걸면 비교가 왜곡되므로 명시적으로 끈다. */
+    index = simulate({ dates, prices, account: indexAccount, seasons, config: { ...plainConfig, cycleCapPct: null, fixedTargets: { [indexKey]: 100 }, withStarts: false } });
   }
 
   const monthly = strategy.monthly.map((m, i) => {
@@ -646,6 +673,9 @@ export function runBacktest({ series, account, indexKey, config }) {
       annualCap: account.annualCap ?? null,
       costBps: account.costBps ?? 0,
       taxRate: account.taxRate ?? 0,
+      /* 31라운드 P0-③ — CYCLE 상한이 실제로 얼마나 걸렸는지(백테스트 전용 기록). */
+      cycleCap: strategy.cycleCap,
+      cycleCapBench: benchmark.cycleCap,
       /* 18라운드 ④C9 — 이중 게이트(USD·KRW)는 일별 기준가(NAV)를 환율로 바꿔 다시 잰다. */
       nav: strategy.dailyUnit,
     },

@@ -2069,6 +2069,60 @@ function planContribution({ rows, amount, lotSize = 0 }) {
   };
 }
 
+/* ------------------------------------------------------------------ *
+ * 31라운드 P0-③ — CYCLE 합계 상한(cycleCap) 강제
+ * ------------------------------------------------------------------ */
+
+/** 계좌별 CYCLE 상한 기본값(엑셀 V3_Control · v26 한국 후보표 30%). */
+const DEFAULT_CYCLE_CAP = { 'us-direct': 30, 'us-isa': 30, 'kospi-isa': 35 };
+
+/**
+ * 목표비중에서 CYCLE 합계가 capPct 를 넘으면 CYCLE 을 비례 축소하고
+ * 줄인 만큼을 방어자산(DEFENSE) 비중에 비례 배분한다.
+ *  - TACTICAL·OVERLAY·EXCLUDED 는 건드리지 않는다(C8 장기채·금은 별도 규칙).
+ *  - 방어자산이 없으면 현금성 대체자산 → 나머지 비CYCLE 순으로 돌린다.
+ *  - capPct 가 null/undefined 이거나 역할 정보가 없으면 그대로 돌려준다(기존 동작 불변).
+ *
+ * @param {object} targets { ETF키: 비중% }
+ * @param {{roles?:object, capPct?:number|null}} input
+ * @returns {{targets:object, cycleBefore:number, cycleAfter:number, capped:boolean}}
+ */
+function enforceCycleCap(targets, { roles = {}, capPct = null } = {}) {
+  const out = { ...(targets || {}) };
+  const keys = Object.keys(out);
+  const roleOf = (k) => roles[k] || null;
+  const cycle = keys.filter((k) => roleOf(k) === 'CYCLE');
+  const cycleSum = cycle.reduce((s, k) => s + (Number(out[k]) || 0), 0);
+  const cap = capPct == null ? null : Number(capPct);
+  if (cap == null || !Number.isFinite(cap) || cap < 0 || !cycle.length) {
+    return { targets: out, cycleBefore: cycleSum, cycleAfter: cycleSum, capped: false };
+  }
+  if (cycleSum <= cap + 1e-9) {
+    return { targets: out, cycleBefore: cycleSum, cycleAfter: cycleSum, capped: false };
+  }
+  const scale = cap / cycleSum;
+  let freed = 0;
+  for (const k of cycle) {
+    const w = (Number(out[k]) || 0) * scale;
+    freed += (Number(out[k]) || 0) - w;
+    out[k] = w;
+  }
+  const def = keys.filter((k) => roleOf(k) === 'DEFENSE');
+  const defSum = def.reduce((s, k) => s + (Number(out[k]) || 0), 0);
+  if (defSum > 1e-9) {
+    for (const k of def) out[k] = (Number(out[k]) || 0) + (freed * (Number(out[k]) || 0)) / defSum;
+  } else {
+    /* 방어자산이 없으면 현금성 대체자산, 그다음 나머지 비CYCLE 로 넘긴다. */
+    const park = keys.find((k) => /SGOV|423160|453640|0048J0/.test(k) && roleOf(k) !== 'CYCLE');
+    const fallback = park ? [park] : keys.filter((k) => roleOf(k) !== 'CYCLE');
+    const sum = fallback.reduce((s, k) => s + (Number(out[k]) || 0), 0);
+    if (sum > 1e-9) for (const k of fallback) out[k] = (Number(out[k]) || 0) + (freed * (Number(out[k]) || 0)) / sum;
+    else if (fallback.length) out[fallback[0]] = (Number(out[fallback[0]]) || 0) + freed;
+  }
+  const cycleAfter = cycle.reduce((s, k) => s + (Number(out[k]) || 0), 0);
+  return { targets: out, cycleBefore: cycleSum, cycleAfter, capped: true };
+}
+
 /** 국면 4개 비중의 평균 = '타이밍 없이 같은 자산구성을 고정한' 혼합 벤치마크. */
 function staticMix(allocBySeason) {
   const keys = Object.keys(allocBySeason[REGIME_KEYS[0]] || {});
@@ -2079,7 +2133,7 @@ function staticMix(allocBySeason) {
   return mix;
 }
 
-return { blendAllocation, normalizeTo100, currentWeights, riskGates, bandAction, planOrders, fxExposure, verifyTotal, planContribution, staticMix };
+return { blendAllocation, normalizeTo100, currentWeights, riskGates, bandAction, planOrders, fxExposure, verifyTotal, planContribution, DEFAULT_CYCLE_CAP, enforceCycleCap, staticMix };
 })();
 
 /* ---- cycle.js ---- */
@@ -3841,7 +3895,7 @@ return { C6_CAPS, C7_A, C7_B, C7_RULES, FILTER_THRESHOLDS, asOfIndex, prevMonth,
 
 /* ---- backtest.js ---- */
 const backtest = (() => {
-  const { planContribution, staticMix } = portfolio;
+  const { planContribution, staticMix, enforceCycleCap } = portfolio;
 /**
  * macro-cycle-pwa / engine/backtest.js
  *
@@ -3953,6 +4007,31 @@ function simulate({ dates, prices, account, seasons, config }) {
   const annualCap = account.annualCap ?? null;
   const keys = account.keys;
 
+  /* 31라운드 P0-③ — CYCLE 합계 상한(cycleCap) 강제.
+   *  config.cycleCapPct 를 명시하면 그 값을, 없으면 계좌가 선언한 limits.cycleCap 을 쓴다.
+   *  계좌가 limits 를 선언하지 않은 기존 데이터 경로(앱 백테스트·기존 테스트)는 cap=null 로 예전과 완전히 같다. */
+  const cycleCapPct =
+    config.cycleCapPct !== undefined ? config.cycleCapPct : account.limits?.cycleCap ?? null;
+  const hasRoles = Boolean(account.roles && Object.keys(account.roles).length);
+  const cycleCapLog = {
+    capPct: cycleCapPct == null ? null : Number(cycleCapPct),
+    months: 0,
+    cappedMonths: 0,
+    maxBefore: 0,
+    maxAfter: 0,
+    /* 상한은 선언했는데 역할(roles) 정보가 없으면 CYCLE 을 찾을 수 없어 강제할 수 없다 — 침묵하지 않고 표시한다. */
+    rolesMissing: cycleCapPct != null && !hasRoles,
+  };
+  const applyCycleCap = (targets) => {
+    if (cycleCapPct == null) return targets;
+    const res = enforceCycleCap(targets, { roles: account.roles || {}, capPct: Number(cycleCapPct) });
+    cycleCapLog.months += 1;
+    cycleCapLog.maxBefore = Math.max(cycleCapLog.maxBefore, res.cycleBefore);
+    cycleCapLog.maxAfter = Math.max(cycleCapLog.maxAfter, res.cycleAfter);
+    if (res.capped) cycleCapLog.cappedMonths += 1;
+    return res.targets;
+  };
+
   let i0 = dates.findIndex((d) => d >= start);
   if (i0 < 0) i0 = dates.length - 1;
   let i1 = dates.length - 1;
@@ -4006,9 +4085,9 @@ function simulate({ dates, prices, account, seasons, config }) {
    */
   const resolveTargets = (mk, i, monthEnd = false) => {
     const base = targetsForMonth(mk);
-    if (typeof config.targetsTransform !== 'function') return base;
+    if (typeof config.targetsTransform !== 'function') return applyCycleCap(base);
     const next = config.targetsTransform({ month: mk, date: dates[i], targets: base, unitValue, peakUnit, index: i, monthEnd });
-    return next && typeof next === 'object' ? next : base;
+    return applyCycleCap(next && typeof next === 'object' ? next : base);
   };
 
   /** 목표 비중으로 리밸런싱(밴드 넘는 것만, 매도 먼저). 체결가는 그날 종가. */
@@ -4246,6 +4325,7 @@ function simulate({ dates, prices, account, seasons, config }) {
     pausePeriods,
     collectStart,
     cashFlows,
+    cycleCap: cycleCapLog,
   };
 }
 
@@ -4442,7 +4522,8 @@ function runBacktest({ series, account, indexKey, config }) {
       taxRate: 0,
       annualCap: null,
     };
-    index = simulate({ dates, prices, account: indexAccount, seasons, config: { ...plainConfig, fixedTargets: { [indexKey]: 100 }, withStarts: false } });
+    /* 지수 적립은 '전략'이 아니라 비교 지표다 — cycleCap 을 걸면 비교가 왜곡되므로 명시적으로 끈다. */
+    index = simulate({ dates, prices, account: indexAccount, seasons, config: { ...plainConfig, cycleCapPct: null, fixedTargets: { [indexKey]: 100 }, withStarts: false } });
   }
 
   const monthly = strategy.monthly.map((m, i) => {
@@ -4490,6 +4571,9 @@ function runBacktest({ series, account, indexKey, config }) {
       annualCap: account.annualCap ?? null,
       costBps: account.costBps ?? 0,
       taxRate: account.taxRate ?? 0,
+      /* 31라운드 P0-③ — CYCLE 상한이 실제로 얼마나 걸렸는지(백테스트 전용 기록). */
+      cycleCap: strategy.cycleCap,
+      cycleCapBench: benchmark.cycleCap,
       /* 18라운드 ④C9 — 이중 게이트(USD·KRW)는 일별 기준가(NAV)를 환율로 바꿔 다시 잰다. */
       nav: strategy.dailyUnit,
     },

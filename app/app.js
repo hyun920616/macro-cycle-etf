@@ -2119,6 +2119,10 @@
       series: { dates: a.dates, prices: a.prices, seasons: MCB.macro.seasons },
       account: {
         keys: a.keys,
+        /* 31라운드 P0-③ — 계좌가 상한·역할을 선언하면 시뮬레이터가 cycleCap 을 강제한다.
+           data/backtest.json 계좌에는 두 필드가 없어 지금 화면 수치는 그대로다(선언이 생기면 자동 적용). */
+        roles: a.roles,
+        limits: a.limits,
         targetsBySeason: a.targetsBySeason,
         costBps: a.costBps,
         taxRate: a.taxRate,

@@ -7,3 +7,6 @@ screenshots/
 node_modules/
 .tools/
 *.log
+
+# 31R 단계별 중간 산출물(합본 data/r31-p0.json 만 남긴다)
+data/r31-part-*.json
