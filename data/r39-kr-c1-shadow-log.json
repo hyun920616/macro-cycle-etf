@@ -3,8 +3,8 @@
  "version": 1,
  "schemaRevision": "r39-kr-c1-shadow-v1",
  "ledgerId": "38R-kr-c1-shadow",
- "createdAt": "2026-12-16T14:41:35.224Z",
- "updatedAt": "2026-12-16T14:41:35.224Z",
+ "createdAt": "2026-12-16T14:45:08.548Z",
+ "updatedAt": "2026-12-16T14:45:08.548Z",
  "preregistration": {
   "doc": "docs/r39-kr-c1-preregistration.md",
   "commit": "76c70cd",
@@ -108,7 +108,7 @@
   "syntheticBan": "합성 국고3Y·합성 단기금리(SYNTH_*) 사용 금지(38R 합의 E항).",
   "snapshot": {
    "file": "data/r39-kr-c1-shadow-baseline.json",
-   "sha256": "9b8c72213cc1fe14156c2b746dabd71d4ac7195624a3bcddc34d6ebd51798846",
+   "sha256": "b0590156767acedc2ac7805d831dd6d267c381215c8f0601ab25134457fe2a07",
    "range": {
     "start": "2017-10-17",
     "end": "2026-12-16",

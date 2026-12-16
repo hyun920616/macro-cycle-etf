@@ -430,6 +430,13 @@ test('39R ⑩ 37R·38R 원본과 36R 원장이 바뀌지 않았다', () => {
   assert.equal(SNAP.kind, 'r39-kr-c1-shadow-baseline');
   assert.equal(SNAP.source.file, 'data/backtest.json');
   assert.equal(SNAP.source.account, 'kospi-isa');
+  /* 원장이 가리키는 스냅숏 해시는 실제 파일과 같아야 한다(스냅숏 재생성 시 원장도 같이 갱신) */
+  assert.equal(LOG.dataSource.snapshot.file, 'data/r39-kr-c1-shadow-baseline.json');
+  assert.equal(LOG.dataSource.snapshot.sha256, sha256(SNAP_PATH));
+  for (const k of C1_KEYS) {
+    assert.equal(LOG.dataSource.snapshot.seriesSha256[k], SNAP.series[k].sha256, `스냅숏 계열 해시 ${k}`);
+  }
+  assert.deepEqual(LOG.dataSource.snapshot.range, SNAP.range);
   /* 벤치마크 가중치는 사전 등록 시점에 고정돼 있고 합이 100 이다 */
   const w = r39BenchmarkWeights(BT.accounts['kospi-isa']);
   assert.ok(Math.abs(Object.values(w).reduce((a, b) => a + b, 0) - 100) < 1e-6);
