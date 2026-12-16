@@ -81,6 +81,50 @@ export function confirmedRows(rows, { market = 'US', now = new Date() } = {}) {
   return { rows: out, dropped };
 }
 
+/**
+ * C) 마지막 봉의 '종가 누락' 보정.
+ *
+ *  2026-12-16 확인 — Yahoo chart API 가 **마지막 거래일 봉**에 시가·고가·저가·거래량은 그대로 주면서
+ *  close·adjclose 만 null 로 내려 주는 일이 있다(SPY·VOO·GLD·IEF·SHY·XLU·SGOV 전부 2026-12-15 봉).
+ *  그 봉을 그냥 버리면 마지막 확정일이 하루 뒤로 밀려 regressionErrors 의 '뒤로 갔다' 에 걸리고,
+ *  자동 갱신이 그날 내내 멈춘다(12-16 17:19 실행이 이 이유로 실패).
+ *
+ *  그래서 아래 조건을 **모두** 만족할 때만 그 봉의 종가를 같은 응답의 meta.regularMarketPrice 로 채운다.
+ *   - 그 봉이 시리즈의 마지막 봉이고 날짜 형식이 맞다
+ *   - regularMarketTime 의 '그 시장 현지 날짜'가 그 봉의 날짜와 같다(다른 세션 가격을 끌어오지 않는다)
+ *   - regularMarketPrice 가 그 봉의 저가~고가 안에 있다(단위·통화가 어긋나지 않았다는 확인)
+ *   - 그 봉의 거래량이 0보다 크다(실제로 거래된 봉이다)
+ *  하나라도 어긋나면 null 을 돌려준다 — 그때는 예전처럼 봉을 버린다(추측으로 채우지 않는다).
+ *
+ *  lastBar: { date, adj, quoteClose, low, high, volume, regularMarketPrice, regularMarketTime }
+ *  반환: { date, price, source } | null
+ */
+export function repairTrailingBar(lastBar, { market = 'US', now = new Date() } = {}) {
+  if (!lastBar || typeof lastBar !== 'object') return null;
+  const date = String(lastBar.date || '');
+  if (!DATE_RE.test(date)) return null;
+  /* 그 봉 자체에 쓸 만한 종가가 있으면 그것을 쓴다(조회값 우선). */
+  for (const [source, v] of [['adj', lastBar.adj], ['close', lastBar.quoteClose]]) {
+    const n = Number(v);
+    if (Number.isFinite(n) && n > 0) return { date, price: n, source };
+  }
+  const price = Number(lastBar.regularMarketPrice);
+  if (!(Number.isFinite(price) && price > 0)) return null;
+  const stamp = lastBar.regularMarketTime == null ? null : new Date(Number(lastBar.regularMarketTime) * 1000);
+  if (!stamp || Number.isNaN(stamp.getTime())) return null;
+  if (localMarketClock(stamp, market).date !== date) return null;
+  const low = Number(lastBar.low);
+  const high = Number(lastBar.high);
+  const volume = Number(lastBar.volume);
+  if (!(Number.isFinite(low) && Number.isFinite(high) && low > 0 && high >= low)) return null;
+  /* 저가·고가는 소수점 아래를 그대로 주는데 regularMarketPrice 는 센트로 반올림돼 온다(예: SGOV 100.57 vs high 100.56999…).
+     센트 이하 오차만 받아 준다 — 다른 세션 가격이면 이 폭에 들어올 수 없다. */
+  const tol = Math.max(0.005, price * 1e-4);
+  if (!(price >= low - tol && price <= high + tol)) return null;
+  if (!(Number.isFinite(volume) && volume > 0)) return null;
+  return { date, price, source: 'regularMarketPrice' };
+}
+
 /** 마지막 확정 봉 날짜(없으면 null). */
 export function lastConfirmedDate(rows, opts) {
   const { rows: kept } = confirmedRows(rows, opts);

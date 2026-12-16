@@ -14,6 +14,7 @@ import {
   isBarConfirmed,
   confirmedRows,
   lastConfirmedDate,
+  repairTrailingBar,
   validateBacktest,
   regressionErrors,
   writeBacktestAtomic,
@@ -82,6 +83,75 @@ test('A: 미래 날짜 봉은 확정이 아니므로 버린다 · 마지막 확�
   assert.deepEqual(out.dropped, [{ date: '2026-12-15', reason: 'future-bar' }]);
   assert.equal(lastConfirmedDate(rows, { market: 'KR', now: new Date('2026-12-14T04:00:00Z') }), '2026-12-11');
   assert.equal(lastConfirmedDate([], { market: 'KR' }), null);
+});
+
+/* ---------------- C) 마지막 봉 종가 누락 보정 ---------------- */
+
+const US_CLOSED = new Date('2026-12-16T08:19:00Z'); // 2026-12-16 03:19 ET(장 마감 뒤)
+
+function nullCloseBar(over = {}) {
+  return {
+    date: '2026-12-15',
+    adj: null,
+    quoteClose: null,
+    low: 688.45,
+    high: 701.88,
+    volume: 74816897,
+    regularMarketPrice: 688.57,
+    regularMarketTime: 1797368400, // 2026-12-15 21:00 UTC = 16:00 ET
+    ...over,
+  };
+}
+
+test('C: 마지막 봉 close 가 null 이고 meta 가 같은 날 마감가를 주면 그 값으로 채운다', () => {
+  const r = repairTrailingBar(nullCloseBar(), { market: 'US', now: US_CLOSED });
+  assert.deepEqual(r, { date: '2026-12-15', price: 688.57, source: 'regularMarketPrice' });
+});
+
+test('C: 봉에 종가가 있으면 그것을 먼저 쓴다(보정 아님)', () => {
+  const r = repairTrailingBar(nullCloseBar({ adj: 690.1, quoteClose: 690.1 }), { market: 'US', now: US_CLOSED });
+  assert.deepEqual(r, { date: '2026-12-15', price: 690.1, source: 'adj' });
+});
+
+test('C: 저가·고가가 센트 밑까지 있어도 반올림 오차는 받아 준다(SGOV 100.57 vs 고가 100.56999…)', () => {
+  const r = repairTrailingBar(
+    nullCloseBar({ low: 100.55999755859375, high: 100.56999969482422, regularMarketPrice: 100.57, volume: 24915474, regularMarketTime: 1797368423 }),
+    { market: 'US', now: US_CLOSED },
+  );
+  assert.deepEqual(r, { date: '2026-12-15', price: 100.57, source: 'regularMarketPrice' });
+});
+
+test('C: 조건이 하나라도 어긋나면 채우지 않는다(추측 금지)', () => {
+  // ① 가격이 그 봉의 저가~고가 밖
+  assert.equal(repairTrailingBar(nullCloseBar({ regularMarketPrice: 1200 }), { market: 'US', now: US_CLOSED }), null);
+  // ② regularMarketTime 이 다른 날(다른 세션 가격을 끌어오지 않는다)
+  assert.equal(repairTrailingBar(nullCloseBar({ regularMarketTime: 1797368400 - 86400 }), { market: 'US', now: US_CLOSED }), null);
+  // ③ 거래량 0(거래된 봉이 아니다)
+  assert.equal(repairTrailingBar(nullCloseBar({ volume: 0 }), { market: 'US', now: US_CLOSED }), null);
+  // ④ 가격·시각이 아예 없다
+  assert.equal(repairTrailingBar(nullCloseBar({ regularMarketPrice: null }), { market: 'US', now: US_CLOSED }), null);
+  assert.equal(repairTrailingBar(nullCloseBar({ regularMarketTime: null }), { market: 'US', now: US_CLOSED }), null);
+  // ⑤ 봉 정보 자체가 없다
+  assert.equal(repairTrailingBar(null, { market: 'US', now: US_CLOSED }), null);
+});
+
+test('C: 보정한 봉을 이어 붙이면 마지막 확정일 역행 검증을 통과한다', () => {
+  const now = new Date('2026-12-16T08:19:00Z');
+  const rows = [
+    { d: '2026-12-11', c: 100 },
+    { d: '2026-12-14', c: 101 },
+  ];
+  const r = repairTrailingBar(nullCloseBar({ low: 95, high: 105, regularMarketPrice: 99 }), { market: 'US', now });
+  assert.ok(r);
+  const next = sampleData([...rows.map((x) => x.d), r.date], [100, 101, r.price]);
+  next.accounts['kospi-isa'].market = 'US';
+  const prev = sampleData(['2026-12-11', '2026-12-15'], [100, 102]);
+  prev.accounts['kospi-isa'].market = 'US';
+  // 보정 봉이 없으면 12-14 로 되돌아가 역행에 걸린다.
+  const withoutRepair = sampleData(['2026-12-11', '2026-12-14'], [100, 101]);
+  withoutRepair.accounts['kospi-isa'].market = 'US';
+  assert.ok(regressionErrors(withoutRepair, prev, { now })[0].includes('뒤로 갔다'));
+  assert.deepEqual(regressionErrors(next, prev, { now }), []);
 });
 
 /* ---------------- B) 구조 검증 ---------------- */

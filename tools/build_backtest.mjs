@@ -25,6 +25,7 @@ import {
   confirmedRows,
   marketOfSymbol,
   localMarketClock,
+  repairTrailingBar,
   validateBacktest,
   regressionErrors,
   writeBacktestAtomic,
@@ -41,6 +42,8 @@ const UA = 'Mozilla/5.0';
 const NOW = new Date();
 /** A) 버린 미완성 봉 기록(meta.freshness 에 남긴다). */
 const droppedBars = [];
+/** C) 종가 누락을 보정한 봉 기록(meta.freshness 에 남긴다 — 추측이 아님을 밝힌다). */
+const repairedBars = [];
 
 fs.mkdirSync(CACHE, { recursive: true });
 
@@ -84,9 +87,27 @@ async function yahoo(symbol) {
     const res = json?.chart?.result?.[0];
     if (!res) throw new Error(`Yahoo: no result for ${symbol}`);
     const adj = res.indicators?.adjclose?.[0]?.adjclose || res.indicators?.quote?.[0]?.close || [];
+    const quote = res.indicators?.quote?.[0] || {};
     const dates = res.timestamp.map((t) => new Date(t * 1000).toISOString().slice(0, 10));
     const rows = [];
-    for (let i = 0; i < dates.length; i += 1) if (Number(adj[i]) > 0) rows.push({ d: dates[i], c: Number(adj[i]) });
+    let lastBar = null;
+    for (let i = 0; i < dates.length; i += 1) {
+      if (Number(adj[i]) > 0) {
+        rows.push({ d: dates[i], c: Number(adj[i]) });
+      } else if (i === dates.length - 1) {
+        /* C) 마지막 봉이 비어 있으면 보정 후보로 남긴다(캐시에도 같이 저장). */
+        lastBar = {
+          date: dates[i],
+          adj: res.indicators?.adjclose?.[0]?.adjclose?.[i] ?? null,
+          quoteClose: quote.close?.[i] ?? null,
+          low: quote.low?.[i] ?? null,
+          high: quote.high?.[i] ?? null,
+          volume: quote.volume?.[i] ?? null,
+          regularMarketPrice: res.meta?.regularMarketPrice ?? null,
+          regularMarketTime: res.meta?.regularMarketTime ?? null,
+        };
+      }
+    }
     raw = {
       symbol,
       name: res.meta?.longName || res.meta?.shortName || symbol,
@@ -95,14 +116,28 @@ async function yahoo(symbol) {
       first: rows[0]?.d || null,
       last: rows[rows.length - 1]?.d || null,
       rows,
+      lastBar,
     };
     // 원자료 캐시에는 받은 그대로(미완성 봉 포함)를 남긴다 — 필터는 매 빌드에서 다시 건다.
     fs.writeFileSync(file, JSON.stringify(raw));
     await sleep(250);
   }
 
+  /*
+   * C) 마지막 봉 종가 누락 보정 — Yahoo 가 마지막 거래일 봉의 close/adjclose 만 null 로 주는 경우
+   *    (2026-12-16 SPY 등). 조건이 맞을 때만 meta.regularMarketPrice 로 채우고, 아니면 예전처럼 버린다.
+   */
+  const repaired = repairTrailingBar(raw.lastBar, { market, now: NOW });
+  let rawRows = raw.rows;
+  if (repaired && (!raw.rows.length || String(repaired.date) > String(raw.rows[raw.rows.length - 1].d))) {
+    rawRows = [...raw.rows, { d: repaired.date, c: repaired.price }];
+    repairedBars.push({ symbol, market, date: repaired.date, price: repaired.price, source: repaired.source });
+  } else if (raw.lastBar && !repaired) {
+    console.warn(`  yahoo ${symbol}: 마지막 봉 ${raw.lastBar.date} 종가가 비었고 보정 조건도 맞지 않아 버린다`);
+  }
+
   // A) 장 마감 전 당일 봉은 확정 종가가 아니다 → 버린다.
-  const { rows, dropped } = confirmedRows(raw.rows, { market, now: NOW });
+  const { rows, dropped } = confirmedRows(rawRows, { market, now: NOW });
   for (const d of dropped) droppedBars.push({ symbol, market, date: d.date, reason: d.reason });
   if (!rows.length) throw new Error(`Yahoo: 확정된 봉이 없다 ${symbol}`);
   const out = {
@@ -117,6 +152,7 @@ async function yahoo(symbol) {
   };
   console.log(
     `  yahoo ${symbol} [${market}]: ${rows.length} rows (${out.first} ~ ${out.last})` +
+      (repaired && repaired.date === out.last ? ` · 마지막 봉 ${repaired.date} 종가 누락 → ${repaired.source} ${repaired.price} 로 보정` : '') +
       (dropped.length ? ` · 미확정 봉 ${dropped.length}개 버림(${dropped.map((d) => d.date).join(', ')})` : ''),
   );
   return out;
@@ -703,6 +739,7 @@ async function main() {
           '장 마감 전에 받은 당일 봉(미완성 봉)은 버리고 직전 확정 종가까지만 쓴다 — 한국 15:30(KST)·미국 16:00(현지) 마감 + 15분 정산 여유 기준.',
         builtAtLocal: { KR: krClock.time, US: usClock.time },
         droppedBars,
+        repairedBars,
         note: '수집·검증이 실패하면 이전 파일과 builtAt 을 유지한다(임시 파일에 쓰고 검증을 통과할 때만 교체).',
       },
       splices: {
@@ -892,6 +929,9 @@ async function main() {
   console.log(`\nwrote ${path.relative(ROOT, OUT)} (${(wrote.bytes / 1024).toFixed(0)} KB)`);
   if (droppedBars.length) {
     console.log(`  미확정 봉 ${droppedBars.length}개 버림: ${droppedBars.map((d) => `${d.symbol} ${d.date}(${d.reason})`).join(', ')}`);
+  }
+  if (repairedBars.length) {
+    console.log(`  종가 누락 보정 ${repairedBars.length}개: ${repairedBars.map((d) => `${d.symbol} ${d.date}=${d.price}(${d.source})`).join(', ')}`);
   }
   for (const [id, a] of Object.entries(data.accounts)) {
     console.log(`  ${id}: ${a.dates.length}일 ${a.start} ~ ${a.end} · ${a.keys.length}종목`);
