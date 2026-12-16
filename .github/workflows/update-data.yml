@@ -36,6 +36,8 @@ jobs:
       # 검증에 실패하면 기존 파일·builtAt 이 그대로 남고 이 단계가 실패한다 → 아래 커밋 단계가 실행되지 않는다.
       - name: 원자료 새로 받아 data/backtest.json 생성 (--refresh)
         run: node tools/build_backtest.mjs --refresh
+      - name: 라이브 갱신 diff 로그 기록 (지정 워크플로 한정)
+        run: node tools/record_live_update.mjs
 
       # '한·미 경기 사이클' — 미국 FRED + 한국 ECOS·KOSIS. 인증키는 Secrets 에서만 읽는다(코드·저장소에 넣지 않는다).
       # 키가 없으면 스크립트가 이전 data/cycle.json 의 한국 값을 유지하고 경고만 남긴다(미국 축은 키 없이도 갱신).
