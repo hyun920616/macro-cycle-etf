@@ -1,0 +1,90 @@
+{
+ "kind": "r36-shadow-log",
+ "version": 1,
+ "createdAt": "2026-12-16T10:43:10.885Z",
+ "preregistration": {
+  "doc": "docs/r36-preregistration.md",
+  "commit": "8e5842b",
+  "errataCommit": "a9f67b9",
+  "registeredAt": "2026-12-16"
+ },
+ "comparison": {
+  "current": "L0 밴드 1%p (현행)",
+  "challenger": "L0 밴드 ±5%p (도전)",
+  "sensitivityNotRecorded": "±7%p 는 선택 불가 민감도 — 섀도우 승격 기록에 쓰지 않는다"
+ },
+ "baseline": {
+  "date": "2026-12-15",
+  "dataBuiltAt": "2026-12-16T10:36:50.484Z",
+  "note": "사전 등록 커밋(8e5842b) 직전 마지막 데이터 관측. 섀도우 계산은 2026-12-16(다음 거래일)부터. 2026-12-31 월말(O0)이 앵커."
+ },
+ "parameters": {
+  "accounts": [
+   "us-direct",
+   "us-isa"
+  ],
+  "currency": {
+   "us-direct": "USD",
+   "us-isa": "KRW"
+  },
+  "taxRate": {
+   "us-direct": 0.22,
+   "us-isa": 0
+  },
+  "dcaAmount": {
+   "us-direct": 1000,
+   "us-isa": 1000000
+  },
+  "costBps": [
+   10,
+   25,
+   50
+  ],
+  "baseCostBps": 10,
+  "cycleCapPct": {
+   "us-direct": 30,
+   "us-isa": 30
+  },
+  "mode": "dca",
+  "strategy": "L0 legacy-excel (macro.seasons + targetsBySeason, C6 OFF)"
+ },
+ "thresholds": {
+  "source": "docs/r36-preregistration.md §6-3·§8-4·§8-5",
+  "minObservationMonths": 36,
+  "evaluationMonths": [
+   36,
+   48,
+   60
+  ],
+  "maxMonths": 60,
+  "gates": {
+   "G1": "DCA·10bp CAGR·XIRR ≥ 1%p − 0.25%p (각 계좌)",
+   "G2": "|MDD| ≤ 30.0% (각 계좌)",
+   "G3": "Calmar(표시 3자리) ≥ 1%p Calmar (P3 게이트 유지·교체 금지)",
+   "G4": "연 회전율(양방향) ≤ 50.0%",
+   "G5": "25bp·50bp 각각 CAGR·XIRR ≥ 1%p",
+   "G6": "최악 롤링 3년(36개월 누적) ≥ 1%p − 1.0%p",
+   "diagnostics": "Sortino·UPI·Sharpe·연변동성·최악 5년·최장 수중기간·회복 개월·거래 건수·실현세금 — 필수 병기(게이트 아님)"
+  },
+  "earlyStop": {
+   "drawdownMinObs": 6,
+   "drawdownAbsolutePct": 30,
+   "drawdownGapPp": 3,
+   "cumulativeMinObs": 12,
+   "cumulativeGapPp": 2,
+   "note": "한 계좌라도 조건 해당 시 즉시 조기 중단(실패) → 현행 1%p 유지, 기준 완화·재심사·기간 연장 금지"
+  },
+  "combined": "두 계좌 모두 모든 게이트(G1~G6)를 동시에 충족해야 승격 후보. 한 계좌라도 미달이면 승격 후보 아님·개선 표현 금지·현행 1%p 유지. 승격 후보 판정도 실전 변경 아님(37R 검수+사용자 확인).",
+  "promotionMarginPp": 0.25,
+  "allowedMddPct": 30,
+  "turnoverCapPct": 50,
+  "tailMarginPp": 1
+ },
+ "status": "관측 대기(기준점 2026-12-15, 사전 등록 이후 미관측 기간 데이터 없음)",
+ "observationCount": 0,
+ "anchor": null,
+ "observations": [],
+ "evaluations": [],
+ "earlyStop": null,
+ "final": null
+}
