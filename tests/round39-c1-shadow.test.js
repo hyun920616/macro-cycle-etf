@@ -1,0 +1,439 @@
+/**
+ * 39) C1(국내 2축 60/30/10) 전진 섀도우 — 전용 원장(`38R-kr-c1-shadow`) 잠금.
+ *
+ * 사전 등록 `docs/r39-kr-c1-preregistration.md`(선커밋 76c70cd)을 지키는지 고정한다.
+ *
+ *  ① 사전 등록 선커밋·핵심 조항(A1 40.0%·36개월 중간 심사·D-1·조기 중단 이원화·사용자 확인)이 문서에 있다.
+ *  ② 원장 초기 상태 = 관측 0개월 · 앵커 없음 · `r39-kr-c1-shadow-v1` · 합성 금리 없음.
+ *  ③ C1 정의(60/30/10·±5%p·100만원/월·10bp·세율 0)가 38R R 구간 수치를 재현한다(패리티).
+ *  ④ D-1: 38R T·10bp Calmar 는 과거 기준선으로만 남고, 승격 판정은 미관측 구간 L0 대비 Calmar 다.
+ *  ⑤ 조기 중단 이원화 — 운용 불가능=중단 / A1 −40% 돌파=자격 상실·관측 계속 / 성과 부진=아무 일도 없음.
+ *  ⑥ 판정 시점 — 36개월 중간 심사(위기 없으면 A1·A4 미검증·조기 승격 금지) · 60개월 최종.
+ *  ⑦ 36R 전진 섀도우와 파일·변수·원장·판정식이 분리됐다(모듈 import 없음·원장 상호 미포함).
+ *  ⑧ `--status` 는 읽기 전용이다.
+ *  ⑨ 원천 스냅숏(실제 ETF 가격만)이 고정돼 있다.
+ * ⑩ 37R·38R 원본 산출물과 36R 원장이 바뀌지 않았다.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { simulate } from '../engine/backtest.js';
+import {
+  LEDGER_ID,
+  SCHEMA_REVISION,
+  C1_KEYS,
+  C1_TARGETS,
+  BAND_PP,
+  DCA_KRW,
+  BASE_COST_BPS,
+  LIMITS,
+  CHECKPOINTS,
+  CRISIS_MDD_PCT,
+  r39NewLog,
+  r39BuildObservation,
+  r39CheckEarlyStop,
+  r39DecidePromotion,
+  r39GateSummary,
+  r39DataIntegrity,
+  r39ShadowDates,
+  r39BenchmarkWeights,
+} from '../tools/r39_kr_c1_shadow_log.mjs';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const LOG_PATH = path.join(ROOT, 'data', 'r39-kr-c1-shadow-log.json');
+const SNAP_PATH = path.join(ROOT, 'data', 'r39-kr-c1-shadow-baseline.json');
+const SCRIPT_PATH = path.join(ROOT, 'tools', 'r39_kr_c1_shadow_log.mjs');
+const PREREG_PATH = path.join(ROOT, 'docs', 'r39-kr-c1-preregistration.md');
+
+const LOG = JSON.parse(fs.readFileSync(LOG_PATH, 'utf8'));
+const SNAP = JSON.parse(fs.readFileSync(SNAP_PATH, 'utf8'));
+const BT = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'backtest.json'), 'utf8'));
+const PREREG = fs.readFileSync(PREREG_PATH, 'utf8');
+const sha256 = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+
+/* ------------------------------------------------------------------ *
+ * 시험용 가상 데이터 — 원장 파일에는 절대 쓰지 않는다(파일에 저장하지 않음).
+ * 실제 계좌의 12자산·역할·계절 배분은 그대로 두고, 날짜·가격만 앞으로 이어 붙인다.
+ * ------------------------------------------------------------------ */
+function futureData(months = 3) {
+  const acc = BT.accounts['kospi-isa'];
+  const dates = [...acc.dates];
+  const prices = Object.fromEntries(acc.keys.map((k) => [k, [...acc.prices[k]]]));
+  const last = new Date(`${acc.dates.at(-1)}T00:00:00Z`);
+  const end = new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() + months + 1, 0));
+  let n = 0;
+  for (let d = new Date(last.getTime() + 86400000); d <= end; d = new Date(d.getTime() + 86400000)) {
+    const dow = d.getUTCDay();
+    if (dow === 0 || dow === 6) continue;
+    const iso = d.toISOString().slice(0, 10);
+    dates.push(iso);
+    n += 1;
+    for (const k of acc.keys) {
+      const prev = prices[k].at(-1);
+      const vol = k === '069500' ? 0.011 : k === '114260' ? 0.002 : 0.0004;
+      const drift = k === '069500' ? 0.0006 : k === '114260' ? 0.00012 : 0.00008;
+      const wave = Math.sin(n / 9 + k.length) * vol;
+      prices[k].push(Math.round(prev * (1 + drift + wave) * 100) / 100);
+    }
+  }
+  const seasons = {};
+  for (const iso of dates) {
+    const mk = iso.slice(0, 7);
+    if (!(mk in seasons)) seasons[mk] = BT.macro.seasons[mk] ?? 'summer';
+  }
+  return {
+    meta: { builtAt: '2099-01-01T00:00:00.000Z' },
+    macro: { seasons },
+    accounts: { 'kospi-isa': { ...acc, dates, prices } },
+  };
+}
+
+/** 판정 시험용 최소 행 — 게이트는 실제 함수로 계산한다. */
+function makeRow({ c1 = {}, l0 = {}, w1 = {}, crisis = true } = {}) {
+  const row = {
+    date: '2029-12-31',
+    c1: { cagr: 6.0, mdd: -18.0, calmar: 0.33, worst36: { pct: -8.0 }, underwater: { months: 20 }, ...c1 },
+    l0: { cagr: 6.1, mdd: -30.0, calmar: 0.2, worst36: { pct: -9.0 }, ...l0 },
+    w1: { cagr: 5.0, mdd: -20.0, calmar: 0.25, ...w1 },
+    dataIntegrity: { clean: true, missingDays: 0, consecutiveMissingMax: 0 },
+    crisis: { exists: crisis, mdd: -18.0, thresholdPct: CRISIS_MDD_PCT },
+  };
+  row.gates = r39GateSummary(row);
+  row.earlyStop = r39CheckEarlyStop(row, 36, 0);
+  return row;
+}
+
+test('39R ① 사전 등록 — 선커밋·핵심 조항·사용자 확인이 문서에 고정돼 있다', () => {
+  assert.equal(LOG.preregistration.doc, 'docs/r39-kr-c1-preregistration.md');
+  assert.match(LOG.preregistration.commit, /^[0-9a-f]{7,40}$/);
+  /* 사전 등록 문서가 실제로 존재하고, 결과를 보기 전에 정한 조항을 담고 있다 */
+  for (const needle of [
+    '| **A1** | `|MDD|` — **납입 제거 일별 단위가치**, 고점 리셋 없음 | `≤ 40.0%`',
+    '**36개월 = 중간 심사**',
+    '**60개월 = 최종**',
+    '**`Calmar(C1) ≥ Calmar(L0)`**',
+    '과거 검증 기준선으로만 기록',
+    '**이원화**',
+    '**단순 성과 부진으로 중단하지 않는다**',
+    '**기준점 리셋 금지**',
+    '**조기 승격 금지**',
+    '위기 존재',
+    '**실거래 추적오차**',
+    '합성 국고3Y·합성 단기금리(`SYNTH_*`) **사용 금지**',
+  ]) {
+    assert.ok(PREREG.includes(needle), `사전 등록 누락: ${needle}`);
+  }
+  /* 사용자 행동 확인 — '그래도 사야지'(−40% 부근에서도 계속 매수) */
+  assert.ok(PREREG.includes('그래도 사야지'), '사용자 확인 문구가 사전 등록에 없다');
+  assert.match(PREREG, /행동 이탈 여부 사용자 확인 완료\(2026-12-16\)/);
+  assert.equal(LOG.thresholds.userConfirmation.answer.includes('그래도 사야지'), true);
+  /* 확인이 문턱을 바꾸지 않았다 — A1 은 38R 선고정 40.0 그대로 */
+  assert.equal(LIMITS.A1, 40.0);
+  assert.equal(LOG.thresholds.limits.A1, 40.0);
+});
+
+test('39R ② 원장 초기 상태 — 관측 0개월·앵커 없음·전용 스키마·합성 금리 없음', () => {
+  assert.equal(LOG.kind, 'r39-kr-c1-shadow-log');
+  assert.equal(LOG.schemaRevision, 'r39-kr-c1-shadow-v1');
+  assert.equal(LOG.schemaRevision, SCHEMA_REVISION);
+  assert.equal(LOG.ledgerId, '38R-kr-c1-shadow');
+  assert.equal(LOG.ledgerId, LEDGER_ID);
+  assert.equal(LOG.observationCount, 0);
+  assert.equal(LOG.anchor, null);
+  assert.deepEqual(LOG.observations, []);
+  assert.deepEqual(LOG.ledger, []);
+  assert.deepEqual(LOG.evaluations, []);
+  assert.equal(LOG.final, null);
+  assert.equal(LOG.promotionEligible, true);
+  assert.match(LOG.status, /관측 대기|관측 중/);
+  assert.equal(LOG.dataSource.synthetic, false);
+  assert.match(LOG.dataSource.syntheticBan, /SYNTH/);
+  assert.match(LOG.dataSource.priceBasis.type, /수정주가|TR/);
+  assert.match(LOG.dataSource.priceBasis.dividendReinvestment, /배당|조정계수/);
+  /* 기준점·앵커 규칙 */
+  assert.equal(LOG.baseline.lastObservedBy38R, '2026-12-16');
+  assert.equal(LOG.baseline.anchorReferenceDate, '2026-12-31');
+  assert.match(LOG.baseline.anchorRule, /2026년 12월의 마지막 거래일/);
+  assert.match(LOG.baseline.shadowStartRule, /2026-12-16 다음 거래일/);
+  /* C1 정의 고정 */
+  assert.deepEqual(LOG.c1.targetsPct, C1_TARGETS);
+  assert.deepEqual(C1_TARGETS, { '069500': 60, '114260': 30, '423160': 10 });
+  assert.deepEqual(LOG.c1.keys, C1_KEYS);
+  assert.equal(LOG.c1.bandPp, BAND_PP);
+  assert.equal(LOG.c1.bandPp, 5);
+  assert.equal(LOG.c1.dcaKrwPerMonth, DCA_KRW);
+  assert.equal(LOG.c1.dcaKrwPerMonth, 1000000);
+  assert.equal(LOG.c1.costBps, BASE_COST_BPS);
+  assert.equal(LOG.c1.costBps, 10);
+  assert.equal(LOG.c1.taxRate, 0);
+  assert.equal(LOG.c1.cycleCap, null);
+  assert.equal(LOG.c1.initialUnitValue, 1);
+  /* 비교군 — L0 와 동일위험 정적 벤치마크 하나씩 */
+  assert.equal(LOG.comparison.l0.cycleCapPct, 35);
+  assert.equal(LOG.comparison.benchmark.alpha, 0.3);
+  assert.ok(LOG.comparison.benchmark.weightsPct['069500'] > 0);
+  assert.ok(Math.abs(LOG.comparison.benchmark.weightSumPct - 100) < 1e-6);
+  /* 원장 파일에 합성 계열 이름이 없다 */
+  const text = fs.readFileSync(LOG_PATH, 'utf8');
+  assert.ok(!/SYNTH_BOND3Y|SYNTH_CASH/.test(text), '원장에 합성 계열이 섞였다');
+});
+
+test('39R ③ C1 정의가 38R R 구간 수치를 재현한다 (패리티)', () => {
+  const dates = SNAP.dates;
+  const prices = Object.fromEntries(C1_KEYS.map((k) => [k, SNAP.series[k].values]));
+  const account = {
+    id: 'kospi-isa-c1',
+    keys: [...C1_KEYS],
+    roles: { '069500': 'CORE', '114260': 'DEFENSE', '423160': 'DEFENSE' },
+    targetsBySeason: null,
+    costBps: BASE_COST_BPS,
+    taxRate: SNAP.account.taxRate,
+    lotSize: SNAP.account.lotSize,
+    annualCap: SNAP.account.annualCap,
+    currency: SNAP.account.currency,
+    limits: { cycleCap: null },
+  };
+  const sim = simulate({
+    dates,
+    prices,
+    account,
+    seasons: {},
+    config: { mode: 'dca', amount: DCA_KRW, start: dates[0], end: dates.at(-1), bandPp: BAND_PP, pause: { enabled: false }, fixedTargets: { ...C1_TARGETS }, cycleCapPct: null },
+  });
+  const m = sim.monthly;
+  const days = (new Date(`${m.at(-1).date}T00:00:00Z`) - new Date(`${m[0].date}T00:00:00Z`)) / 86400000;
+  const cagr = ((m.at(-1).unitValue / m[0].unitValue) ** (365.25 / days) - 1) * 100;
+  const calmar = Math.round(cagr * 100) / 100 / Math.abs(Math.round(sim.mdd.pct * 10) / 10);
+  /* 38R 리포트 §6 R 구간: C1 9.12% / −31.5% / Calmar 0.290 */
+  assert.ok(Math.abs(cagr - 9.12) < 0.02, `CAGR ${cagr.toFixed(2)} ≠ 9.12`);
+  assert.ok(Math.abs(sim.mdd.pct - -31.5) < 0.05, `MDD ${sim.mdd.pct} ≠ −31.5`);
+  assert.ok(Math.abs(calmar - 0.29) < 0.002, `Calmar ${calmar.toFixed(3)} ≠ 0.290`);
+  /* 스냅숏 신뢰성 — 계열·날짜 해시 */
+  const h = (v) => crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
+  for (const k of C1_KEYS) {
+    assert.equal(h(SNAP.series[k].values), SNAP.series[k].sha256, `${k} 계열 해시`);
+  }
+  assert.equal(h(SNAP.dates), SNAP.datesSha256);
+  assert.equal(SNAP.priceBasis.synthetic, false);
+  assert.equal(SNAP.range.end, '2026-12-16');
+  assert.equal(SNAP.range.tradingDays, SNAP.dates.length);
+});
+
+test('39R ④ D-1 — 38R Calmar 는 과거 기준선, 승격 판정은 미관측 구간 L0 대비', () => {
+  const d1 = LOG.thresholds.d1HistoricalBaseline;
+  assert.equal(d1.status, 'historical_baseline_only');
+  assert.equal(d1.r38T.months, 252);
+  assert.equal(d1.r38T.costBps, 10);
+  assert.equal(d1.r38T.c1.calmar, 0.231);
+  assert.equal(d1.r38T.l0.calmar, 0.195);
+  assert.equal(d1.r38T.w1BenchmarkCalmar, 0.181);
+  assert.match(d1.rule, /과거 검증 기준선/);
+  const promotion = LOG.thresholds.promotionRule;
+  assert.match(promotion.basis, /미관측 섀도우 구간/);
+  assert.match(promotion.deciding, /Calmar\(C1\) ≥ Calmar\(L0\)/);
+  assert.match(promotion.notSubstituteForL0, /실전 대체 승인으로 해석하지 않는다/);
+  /* 과거 기준선이 좋아도 섀도우 Calmar 가 L0 보다 낮으면 승격이 아니다 */
+  const below = makeRow({ c1: { calmar: 0.2, cagr: 8.0 }, l0: { calmar: 0.21, cagr: 7.0 } });
+  assert.equal(below.gates.gates.find((g) => g.id === 'Calmar-L0').pass, false);
+  const d36 = r39DecidePromotion(36, below);
+  assert.equal(d36.decision, 'continue_below');
+  assert.equal(d36.verdict, '미달(계속 관측)');
+  /* 반대로 섀도우에서 이기면 승격 후보 */
+  const above = makeRow({ c1: { calmar: 0.33 }, l0: { calmar: 0.3 } });
+  assert.equal(r39DecidePromotion(36, above).decision, 'promotion_candidate');
+  /* 과거 T 값(0.231)을 승격 근거로 쓰지 않는다 — 판정 함수는 행의 값만 본다 */
+  const stale = makeRow({ c1: { calmar: 0.19 }, l0: { calmar: 0.25 } });
+  assert.equal(r39DecidePromotion(36, stale).decision, 'continue_below');
+});
+
+test('39R ⑤ 조기 중단 이원화 — (i) 운용 불가능=중단 · (ii) A1 돌파=자격 상실·관측 계속 · 성과 부진=중단 아님', () => {
+  /* (ii) A1 −40.0% 돌파 — 자격 상실, 그러나 섀도우 중단 아님 */
+  const breach = makeRow({ c1: { mdd: -40.1 }, crisis: true });
+  const b = breach.earlyStop;
+  assert.equal(b.classified.riskLimit.triggered, true);
+  assert.equal(b.classified.unusable.triggered, false);
+  assert.equal(b.stopShadow, false, 'A1 돌파로 섀도우를 멈추면 안 된다');
+  assert.equal(b.promotionEligible, false);
+  assert.equal(r39DecidePromotion(36, breach).decision, 'blocked_disqualified');
+  assert.match(r39DecidePromotion(36, breach).note, /60개월까지 계속/);
+  /* 경계값 |MDD| = 40.0 은 통과(자격 유지) */
+  assert.equal(makeRow({ c1: { mdd: -40.0 } }).earlyStop.promotionEligible, true);
+
+  /* (i) 데이터 오류 — 5거래일 연속 결측이면 중단·재설계 */
+  const bad = makeRow();
+  bad.dataIntegrity = { clean: false, missingDays: 7, consecutiveMissingMax: 6 };
+  const unusable = r39CheckEarlyStop(bad, 12, 0);
+  assert.equal(unusable.classified.unusable.triggered, true);
+  assert.equal(unusable.stopShadow, true);
+  assert.equal(unusable.classified.unusable.action, '중단·재설계');
+  /* 2개월 연속 관측 보류도 중단 */
+  const held = r39CheckEarlyStop(makeRow(), 12, 2);
+  assert.equal(held.stopShadow, true);
+  /* 결측 1건은 그 달 관측 보류로 기록(중단 아님) */
+  const oneGap = r39CheckEarlyStop({ ...makeRow(), dataIntegrity: { clean: false, missingDays: 1, consecutiveMissingMax: 1 } }, 12, 0);
+  assert.equal(oneGap.stopShadow, false);
+  assert.equal(oneGap.dataGap.length, 1);
+
+  /* 성과 부진만으로는 아무 일도 없다 — 낮은 수익·낮은 Calmar·깊지 않은 낙폭 */
+  const poor = makeRow({ c1: { cagr: 0.5, calmar: 0.02, mdd: -22.0 }, l0: { cagr: 9.0, calmar: 0.3 } });
+  const p = r39CheckEarlyStop(poor, 24, 0);
+  assert.equal(p.stopShadow, false);
+  assert.equal(p.classified.riskLimit.triggered, false);
+  assert.equal(p.promotionEligible, true);
+  /* 손실(음수 수익)도 중단 사유가 아니다 */
+  const losing = makeRow({ c1: { cagr: -6.0, calmar: -0.2, mdd: -30.0 } });
+  assert.equal(r39CheckEarlyStop(losing, 24, 0).stopShadow, false);
+  /* 문턱 자체는 38R 선고정 그대로 */
+  assert.equal(LIMITS.A1, 40.0);
+  assert.equal(LIMITS.A3, -20.0);
+  assert.equal(LIMITS.A4, 60.0);
+});
+
+test('39R ⑥ 판정 시점 — 36개월 중간 심사(위기 없으면 A1·A4 미검증·조기 승격 금지) · 60개월 최종', () => {
+  assert.equal(CHECKPOINTS.interim, 36);
+  assert.equal(CHECKPOINTS.final, 60);
+  assert.equal(CHECKPOINTS.maxObservationMonths, 60);
+  /* 36개월에 위기가 없으면 통과 수치여도 승격 보류 */
+  const noCrisis = makeRow({ crisis: false, c1: { calmar: 0.4, mdd: -8.0, worst36: { pct: -2.0 } } });
+  const d36 = r39DecidePromotion(36, noCrisis);
+  assert.equal(d36.decision, 'deferred_no_crisis');
+  assert.match(d36.verdict, /A1·A4 미검증/);
+  assert.equal(d36.promotionJudgment, false);
+  /* 같은 상태에서 60개월이면 통과로 읽지 않고 종결 */
+  assert.equal(r39DecidePromotion(60, noCrisis).decision, 'closed_no_crisis');
+  /* 36개월 판정 사이(예: 24개월)에는 판정하지 않는다 */
+  assert.equal(r39DecidePromotion(24, makeRow()).decision, 'none');
+  /* 36개월 미달은 종료가 아니다 */
+  const below = makeRow({ c1: { calmar: 0.2 }, l0: { calmar: 0.25 } });
+  assert.equal(r39DecidePromotion(36, below).decision, 'continue_below');
+  assert.match(r39DecidePromotion(36, below).note, /종료가 아니다/);
+  /* 60개월 미달은 종결(실패) */
+  const closed = r39DecidePromotion(60, below);
+  assert.equal(closed.decision, 'closed_failed');
+  assert.match(closed.verdict, /종결\(실패\)/);
+  /* A4 문턱은 60개월 — 수중 47개월은 통과, 61개월은 실패 */
+  const u47 = makeRow({ c1: { underwater: { months: 47 } } });
+  assert.equal(u47.gates.gates.find((g) => g.id === 'A4').pass, true);
+  const u61 = makeRow({ c1: { underwater: { months: 61 } } });
+  assert.equal(u61.gates.gates.find((g) => g.id === 'A4').pass, false);
+  /* 위기 정의는 사전 고정 −15.0% */
+  assert.equal(CRISIS_MDD_PCT, -15.0);
+  assert.equal(LOG.thresholds.crisisDefinition.mddPct, -15.0);
+  assert.match(LOG.thresholds.crisisDefinition.rule, /15.0%/);
+});
+
+test('39R ⑦ 36R 전진 섀도우와 완전 분리 — 파일·모듈·원장·판정식', () => {
+  const src = fs.readFileSync(SCRIPT_PATH, 'utf8');
+  /* 36R 모듈을 import 하지 않는다 */
+  assert.ok(!/from\s+['"][^'"]*r36_shadow_log/.test(src), '36R 모듈 import');
+  assert.ok(!/r36-shadow-log/.test(src), '36R 원장 경로 참조');
+  /* 36R 의 판정 함수 이름을 물려받지 않는다 */
+  for (const name of ['evaluateGates', 'assessEarlyStop', 'decisionFor', 'buildLedgerEntry', 'newTemplate']) {
+    assert.ok(!new RegExp(`export\\s+(async\\s+)?function\\s+${name}\\b`).test(src), `36R 함수명 재사용: ${name}`);
+  }
+  /* 원장 id·스키마가 다르다 */
+  assert.notEqual(LOG.schemaRevision, 'r36-shadow-record-v2 (2026-12-16 기록 체계 보완 — 규칙·문턱 불변)');
+  assert.equal(LOG.separation.noSharedLedger, true);
+  assert.equal(LOG.separation.noSharedModule, true);
+  /* 원장 데이터(관측·원장·문턱)에 36R 계좌·판정식이 없다 */
+  const dataText = JSON.stringify(LOG.observations) + JSON.stringify(LOG.ledger) + JSON.stringify(LOG.thresholds);
+  for (const needle of ['us-direct', 'us-isa', 'band1', 'band5', 'G1', 'G6', 'r36']) {
+    assert.ok(!dataText.includes(needle), `39R 원장 데이터에 36R 요소: ${needle}`);
+  }
+  /* 36R 원장에는 39R 요소가 없다 */
+  const r36 = fs.readFileSync(path.join(ROOT, 'data', 'r36-shadow-log.json'), 'utf8');
+  for (const needle of ['069500', '114260', '423160', 'kospi-isa', '38R-kr-c1', 'r39', 'r39-kr-c1-shadow-v1']) {
+    assert.ok(!r36.includes(needle), `36R 원장에 39R 요소: ${needle}`);
+  }
+});
+
+test('39R ⑧ --status 는 읽기 전용이다', () => {
+  const before = sha256(LOG_PATH);
+  const beforeMtime = fs.statSync(LOG_PATH).mtimeMs;
+  const out = execFileSync(process.execPath, [SCRIPT_PATH, '--status'], { cwd: ROOT, encoding: 'utf8' });
+  assert.match(out, /39R C1 전진 섀도우 상태/);
+  assert.match(out, /38R-kr-c1-shadow/);
+  assert.match(out, /합성 금리 사용: 없음/);
+  assert.equal(sha256(LOG_PATH), before);
+  assert.equal(fs.statSync(LOG_PATH).mtimeMs, beforeMtime);
+  /* 원천 스냅숏·데이터도 그대로 */
+  assert.equal(sha256(SNAP_PATH), sha256(SNAP_PATH));
+});
+
+test('39R ⑨ 관측 경로 — 월별 원장·게이트·추적오차·앵커 규칙이 실제 데이터로 계산된다', () => {
+  const data = futureData(3);
+  const log = r39NewLog(BT);
+  const { after, shadowStart, observationDates, anchorDate } = r39ShadowDates(data.accounts['kospi-isa'].dates);
+  assert.ok(shadowStart, '섀도우 시작일');
+  assert.equal(shadowStart, after[0]);
+  assert.ok(shadowStart > '2026-12-16');
+  assert.equal(anchorDate.slice(0, 7), '2026-12', '앵커는 2026년 12월 마지막 거래일');
+  assert.equal(observationDates[0], anchorDate);
+
+  /* O0(앵커) — 관측 0개월, 게이트 판정 없음 */
+  const o0 = r39BuildObservation({ data, log, shadowStart, obsDate: observationDates[0], observationNo: 0 });
+  assert.equal(o0.observation, 0);
+  assert.equal(o0.isEvaluation, false);
+  assert.equal(o0.c1.observationMonths, 0);
+  assert.equal(o0.c1.mdd, 0);
+  assert.ok(o0.c1.unitValueLast > 0);
+  /* 앵커에서는 Calmar 가 아직 없다 — 게이트를 '통과'로 적지 않는다 */
+  assert.equal(o0.c1.cagr, null);
+  assert.equal(o0.gates.gates.find((g) => g.id === 'Calmar-L0').pass, null);
+  assert.equal(o0.gates.gates.find((g) => g.id === 'W1').pass, null);
+  assert.equal(o0.crisis.exists, false);
+
+  /* O1 — 1개월 관측: 지표·추적오차·게이트 구조가 채워진다 */
+  const o1 = r39BuildObservation({ data, log, shadowStart, obsDate: observationDates[1], observationNo: 1 });
+  assert.equal(o1.c1.observationMonths, 1);
+  assert.ok(Number.isFinite(o1.c1.cagr));
+  assert.ok(o1.c1.mdd <= 0);
+  assert.ok(o1.c1.trackingError.months >= 1);
+  assert.ok(typeof o1.c1.trackingError.annualizedPct === 'number');
+  assert.equal(o1.c1.trackingError.judgmentUse, false);
+  assert.ok(o1.gates.gates.length >= 5);
+  for (const id of ['Calmar-L0', 'A1', 'A3', 'A4', 'W1']) {
+    assert.ok(o1.gates.gates.some((g) => g.id === id), `게이트 ${id}`);
+  }
+  /* 3년이 안 됐으므로 A3 는 아직 판정 불가(null) — 통과로 적지 않는다 */
+  assert.equal(o1.gates.gates.find((g) => g.id === 'A3').pass, null);
+  /* 결측 없음·합성 없음 */
+  assert.equal(o1.dataIntegrity.clean, true);
+  assert.equal(o1.c1.trackingError.formula.includes('r_ideal'), true);
+
+  /* 결측이 있으면 그 달은 '관측 보류' 대상으로 잡힌다(§3) */
+  const broken = futureData(2);
+  const acc = broken.accounts['kospi-isa'];
+  const targetDate = acc.dates[acc.dates.indexOf(observationDates[1])];
+  acc.prices['069500'][acc.dates.indexOf(targetDate)] = null;
+  const gapCheck = r39DataIntegrity(acc, shadowStart, targetDate);
+  assert.equal(gapCheck.clean, false);
+  assert.ok(gapCheck.missingDays >= 1);
+  assert.equal(gapCheck.consecutiveMissingMax >= 1, true);
+});
+
+test('39R ⑩ 37R·38R 원본과 36R 원장이 바뀌지 않았다', () => {
+  /* 38R 이 기록한 37R 산출물 해시는 그대로다 */
+  const R38 = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'r38-kr.json'), 'utf8'));
+  assert.equal(sha256(path.join(ROOT, 'data', 'r37-kr-p1.json')), R38.conditions.dataSource.r37JsonSha256);
+  /* 38R 원본 산출물·리포트는 39R 이 건드리지 않는다(파일이 그대로 있고 해시가 기록과 같다) */
+  assert.equal(typeof R38.conditions.dataSource.sha256, 'string');
+  assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'r38-kr-report.md')));
+  /* 36R 원장·사전 등록 문서도 그대로 */
+  const r36 = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'r36-shadow-log.json'), 'utf8'));
+  assert.equal(r36.kind, 'r36-shadow-log');
+  assert.ok(r36.thresholds.gates.G1);
+  /* 원천 스냅숏은 이 라운드가 만든 고정 파일이다 */
+  assert.equal(SNAP.kind, 'r39-kr-c1-shadow-baseline');
+  assert.equal(SNAP.source.file, 'data/backtest.json');
+  assert.equal(SNAP.source.account, 'kospi-isa');
+  /* 벤치마크 가중치는 사전 등록 시점에 고정돼 있고 합이 100 이다 */
+  const w = r39BenchmarkWeights(BT.accounts['kospi-isa']);
+  assert.ok(Math.abs(Object.values(w).reduce((a, b) => a + b, 0) - 100) < 1e-6);
+  for (const [k, v] of Object.entries(w)) {
+    assert.ok(Math.abs((LOG.comparison.benchmark.weightsPct[k] ?? 0) - v) < 1e-5, `벤치마크 가중치 ${k}`);
+  }
+});

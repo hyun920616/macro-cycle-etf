@@ -1,0 +1,244 @@
+{
+ "kind": "r39-kr-c1-shadow-log",
+ "version": 1,
+ "schemaRevision": "r39-kr-c1-shadow-v1",
+ "ledgerId": "38R-kr-c1-shadow",
+ "createdAt": "2026-12-16T14:41:35.224Z",
+ "updatedAt": "2026-12-16T14:41:35.224Z",
+ "preregistration": {
+  "doc": "docs/r39-kr-c1-preregistration.md",
+  "commit": "76c70cd",
+  "registeredAt": "2026-12-16"
+ },
+ "separation": {
+  "ledgerId": "38R-kr-c1-shadow",
+  "distinctFrom": [
+   "36R 전진 섀도우(us-direct·us-isa 전용, 자체 원장·자체 판정 G1~G6)"
+  ],
+  "noSharedLedger": true,
+  "noSharedModule": true,
+  "rule": "36R 원장·변수·판정식과 파일·변수 단위로 분리한다. 상호 참조·값 복사·합산을 금지하고, 이 원장의 수치를 36R 문턱·계속/종료 조건에 쓰지 않는다(사전 등록 §8)."
+ },
+ "c1": {
+  "account": "kospi-isa (KRW, taxRate 0, lotSize 1, annualCap 20000000)",
+  "keys": [
+   "069500",
+   "114260",
+   "423160"
+  ],
+  "roles": {
+   "114260": "DEFENSE",
+   "423160": "DEFENSE",
+   "069500": "CORE"
+  },
+  "targetsPct": {
+   "114260": 30,
+   "423160": 10,
+   "069500": 60
+  },
+  "bandPp": 5,
+  "dcaKrwPerMonth": 1000000,
+  "costBps": 10,
+  "stressCostBps": [
+   20,
+   50
+  ],
+  "taxRate": 0,
+  "cycleCap": null,
+  "initialUnitValue": 1,
+  "signal": "없음 — 고정 60/30/10(시장 타이밍·국면 신호 미사용)",
+  "execution": "월말 마지막 거래일 종가 판정 → 다음 거래일 종가 체결 · 신규 납입금 우선 배분"
+ },
+ "comparison": {
+  "l0": {
+   "name": "L0(현행) — 1번 탭 실전 규칙 그대로",
+   "cycleCapPct": 35,
+   "bandPp": 5,
+   "costBps": 10,
+   "note": "12자산·macro.seasons·targetsBySeason, C6 OFF"
+  },
+  "benchmark": {
+   "id": "W1",
+   "name": "동일위험 정적 벤치마크 SR(α=0.30)",
+   "source": "38R §4-4 — C1 학습 MDD(−31.8%)와 가장 가까운 α(학습 −33.3%, 격차 1.5%p, ±1.0%p 밖)",
+   "alpha": 0.3,
+   "cycleCapPct": 35,
+   "weightsPct": {
+    "102970": 0.675,
+    "114260": 13.854907,
+    "117680": 0.675,
+    "266390": 0.975,
+    "266410": 10.938084,
+    "266420": 15.313318,
+    "279530": 14.584112,
+    "423160": 23.334579,
+    "069500": 15.375,
+    "091160": 2.025,
+    "091180": 1.05,
+    "091170": 1.2
+   },
+   "weightSumPct": 100,
+   "note": "가중치는 사전 등록 시점에 고정한다(사후 재선택 금지)."
+  }
+ },
+ "baseline": {
+  "lastObservedBy38R": "2026-12-16",
+  "anchorMonth": "2026-12",
+  "anchorReferenceDate": "2026-12-31",
+  "anchorRule": "2026년 12월의 마지막 거래일(기준일 2026-12-31, 휴장이면 그 이전 마지막 거래일)",
+  "shadowStart": null,
+  "shadowStartRule": "2026-12-16 다음 거래일(첫 관측 때 확정·기록)",
+  "dataBuiltAt": "2026-12-16T10:36:50.484Z",
+  "dataSha256": "497ee7509ffe0a1f1ec414d429f537d84354423f2a865705bb7d150436e7caee"
+ },
+ "dataSource": {
+  "file": "data/backtest.json",
+  "account": "kospi-isa",
+  "keys": [
+   "069500",
+   "114260",
+   "423160"
+  ],
+  "priceBasis": {
+   "type": "Yahoo Finance adjusted close — 수정주가(TR)",
+   "dividendReinvestment": "조정계수에 반영(ex-date 기준), 별도 배당 현금흐름 없음",
+   "segment": "2017-10-17~ 전부 실측 ETF 가격(프록시·합성 없음)"
+  },
+  "synthetic": false,
+  "syntheticBan": "합성 국고3Y·합성 단기금리(SYNTH_*) 사용 금지(38R 합의 E항).",
+  "snapshot": {
+   "file": "data/r39-kr-c1-shadow-baseline.json",
+   "sha256": "9b8c72213cc1fe14156c2b746dabd71d4ac7195624a3bcddc34d6ebd51798846",
+   "range": {
+    "start": "2017-10-17",
+    "end": "2026-12-16",
+    "tradingDays": 2220
+   },
+   "seriesSha256": {
+    "114260": "f63d36e435cc67634af0836fd6fcf385b3c14a6030461054f76ad941dabe2de3",
+    "423160": "ec6e76242def9bf5cc1604a4dda34e9986ba17914b7caa3faf18a4d3786ceb7f",
+    "069500": "2a1018a5d63d8f171b0552a7f131789636fc3ef84112861ec1fb9a52c8171bb1"
+   }
+  },
+  "integrityRule": {
+   "maxConsecutiveMissingDays": 5,
+   "maxConsecutiveHeldMonths": 2,
+   "jumpWarnPct": 25,
+   "missingHandling": "결측 1거래일이라도 있으면 그 달은 관측으로 기록하지 않고 dataGaps에 남긴다(보간·대체 없음). 5거래일 연속 결측 또는 2개월 연속 보류 → 운용 불가능(i)."
+  }
+ },
+ "thresholds": {
+  "source": "docs/r39-kr-c1-preregistration.md",
+  "limits": {
+   "A1": 40,
+   "A3": -20,
+   "A4": 60
+  },
+  "relativeMargins": {
+   "R1_CAGR_PP": 0.25,
+   "R3_TAIL_PP": 1
+  },
+  "crisisDefinition": {
+   "mddPct": -15,
+   "rule": "섀도우 구간(시작일~관측일) 일별 단위가치 고점 대비 낙폭 15.0% 이상이 한 번이라도 존재하면 위기 존재(MDD ≤ −15.0%)"
+  },
+  "checkpoints": {
+   "interimMonths": 36,
+   "finalMonths": 60,
+   "maxObservationMonths": 60,
+   "a4Note": "A4(최장 수중 60개월)는 60개월 판정에서만 실질 검증된다 — 36개월에 대체하지 않는다.",
+   "earlyPromotionBan": "36개월에 위기가 없으면 A1·A4 미검증으로 적고, 수익이 좋다는 이유로 조기 승격하지 않는다."
+  },
+  "promotionRule": {
+   "basis": "미관측 섀도우 구간(앵커~관측일) · 10bp · 동일 산식",
+   "deciding": "Calmar(C1) ≥ Calmar(L0) · A1 · A3 · A4 · W1 전부 통과",
+   "relative": "R1·R2·R3·R4 병기(승격을 막지도 구제하지도 않음)",
+   "notSubstituteForL0": "C1 승격을 L0 실전 대체 승인으로 해석하지 않는다. 실전 변경은 별도 라운드 + 사용자 확인."
+  },
+  "d1HistoricalBaseline": {
+   "rule": "38R T 구간(252개월)·10bp Calmar는 과거 검증 기준선으로만 기록하고 39R 승격 판정에 쓰지 않는다(D-1).",
+   "r38T": {
+    "window": "2006-01-02~2026-12-16",
+    "months": 252,
+    "costBps": 10,
+    "c1": {
+     "cagr": 7.35,
+     "mdd": -31.8,
+     "calmar": 0.231
+    },
+    "l0": {
+     "cagr": 8.33,
+     "mdd": -42.8,
+     "calmar": 0.195
+    },
+    "w1BenchmarkCalmar": 0.181,
+    "w1GapPp": 1.5
+   },
+   "r38R": {
+    "window": "2017-10-17~2026-12-16",
+    "months": 111,
+    "costBps": 10,
+    "c1": {
+     "cagr": 9.12,
+     "mdd": -31.5,
+     "calmar": 0.29
+    },
+    "l0": {
+     "cagr": 10,
+     "mdd": -41,
+     "calmar": 0.244
+    }
+   },
+   "r38Verdict": "C1 `승격 후보(위험 한도 충족)` · 운용 상태 「전진 검증 대기·실전 교체 미승인·R1·R4 미달」 (R1 −0.98%p, R4 ✗)",
+   "status": "historical_baseline_only"
+  },
+  "earlyStopDuality": {
+   "i": {
+    "kind": "unusable",
+    "action": "중단·재설계",
+    "reasons": [
+     "상품 폐지·상장폐지·코드 변경",
+     "원천 데이터 오류(결측 규칙 초과·값 오류)",
+     "세제·운용 규칙의 중대한 변경"
+    ]
+   },
+   "ii": {
+    "kind": "risk_limit",
+    "action": "승격 자격 상실·관측 계속",
+    "threshold": "|MDD| > 40%"
+   },
+   "forbidden": [
+    "단순 성과 부진으로 중단 금지",
+    "기준점(앵커)·고점 리셋 금지",
+    "문턱 완화·재심사·기간 연장 금지"
+   ]
+  },
+  "trackingError": {
+   "formula": "d_t = (1 + r_ledger,t)/(1 + r_ideal,t) − 1 · r_ideal,t = Σ w_i (P_i,t/P_i,t−1 − 1) (고정 60/30/10·실제 종가·현금·수수료 없음) · 연율화 = SD(d_t)×√12×100 (%p), 월 2개부터 · 평균 괴리 = mean(d_t)×12 (%p/년)",
+   "judgmentUse": false
+  },
+  "userConfirmation": {
+   "at": "2026-12-16",
+   "item": "단위가치 −40% 부근에서의 행동(감내 수준)",
+   "answer": "단위가치 −40% 부근에서도 적립을 중단하지 않고 계속 매수(\"그래도 사야지\")",
+   "effect": "행동 전제(납입 계속)의 확인. A1 40.0% 문턱은 38R 선고정 그대로이며 이 확인으로 조정하지 않았다."
+  }
+ },
+ "execution": {
+  "script": "tools/r39_kr_c1_shadow_log.mjs",
+  "reproduce": "node tools/r39_kr_c1_shadow_log.mjs",
+  "status": "node tools/r39_kr_c1_shadow_log.mjs --status"
+ },
+ "status": "관측 대기(앵커 2026-12-31 이전 · 관측 0개월 · 앵커 없음)",
+ "observationCount": 0,
+ "anchor": null,
+ "observations": [],
+ "ledger": [],
+ "evaluations": [],
+ "earlyStop": null,
+ "riskLimitBreach": null,
+ "promotionEligible": true,
+ "scheduleState": null,
+ "final": null,
+ "changeLog": []
+}
