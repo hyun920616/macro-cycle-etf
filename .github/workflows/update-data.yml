@@ -36,8 +36,6 @@ jobs:
       # 검증에 실패하면 기존 파일·builtAt 이 그대로 남고 이 단계가 실패한다 → 아래 커밋 단계가 실행되지 않는다.
       - name: 원자료 새로 받아 data/backtest.json 생성 (--refresh)
         run: node tools/build_backtest.mjs --refresh
-      - name: 라이브 갱신 diff 로그 기록 (지정 워크플로 한정)
-        run: node tools/record_live_update.mjs
 
       # '한·미 경기 사이클' — 미국 FRED + 한국 ECOS·KOSIS. 인증키는 Secrets 에서만 읽는다(코드·저장소에 넣지 않는다).
       # 키가 없으면 스크립트가 이전 data/cycle.json 의 한국 값을 유지하고 경고만 남긴다(미국 축은 키 없이도 갱신).
@@ -51,6 +49,9 @@ jobs:
       - name: 엔진 번들·픽스처 번들 재생성
         run: node tools/build-bundle.mjs
 
+      - name: 라이브 갱신 diff 로그 기록 (지정 워크플로 한정)
+        run: node tools/record_live_update.mjs
+
       - name: 테스트 (실패하면 커밋하지 않는다)
         run: node --test tests/*.test.js
 
@@ -60,7 +61,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # C) 디렉터리 전체가 아니라 '생성물 경로'만 명시적으로 스테이징한다(작업 중 파일이 딸려 들어가지 않게).
-          git add data/backtest.json app/backtest-data.js app/engine.bundle.js app/fixtures.js
+          git add data/backtest.json app/backtest-data.js app/engine.bundle.js app/fixtures.js data/live-update-log.json
           if [ -f data/cycle.json ]; then git add data/cycle.json app/cycle-data.js; fi
           if git diff --cached --quiet; then
             echo "변경 없음 — 커밋하지 않습니다."
@@ -95,5 +96,5 @@ jobs:
         if: always()
         run: |
           node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('data/backtest.json','utf8'));const out=['### 데이터 갱신','- builtAt '+d.meta.builtAt,'- 규칙: '+(d.meta.freshness?.rule||'-'),'- 버린 미완성 봉 '+(d.meta.freshness?.droppedBars?.length||0)+'개'];for(const [k,a] of Object.entries(d.accounts))out.push('- '+k+' '+a.start+' ~ '+a.end+' '+a.dates.length+'일');fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,out.join('\n')+'\n')"
-          node -e "const fs=require('fs');if(!fs.existsSync('data/cycle.json'))process.exit(0);const c=JSON.parse(fs.readFileSync('data/cycle.json','utf8'));const u=c.us.current,k=c.kr&&c.kr.current;const out=['### 한·미 경기 사이클','- 미국 '+u.asOf+' '+u.label+'('+u.statusLabel+') G '+u.g+' I '+u.i+' R '+u.r];if(k)out.push('- 한국 '+k.asOf+' '+k.label+'('+k.statusLabel+') G '+k.g+' I '+k.i);out.push('- 한국 소스: '+(c.meta.krSource?(c.meta.krSource.live?'ECOS·KOSIS 실시간':'이전 값 유지'):'-'));fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,out.join('\n')+'\n')"
+          node -e "const fs=require('fs');if(!fs.existsSync('data/cycle.json'))process.exit(0);const c=JSON.parse(fs.readFileSync('data/cycle.json','utf8'));const u=c.us.current,k=c.kr&&c.kr.current;const out=['### 한·미 경기 사이클','- 미국 '+u.asOf+' '+u.label+'('+u.statusLabel+') G '+u.g+' I '+u.i+' R '+u.r];if(k)out.push('- 한국 '+k.asOf+' '+k.label+'('+k.statusLabel+') G '+u.g+' I '+u.i);out.push('- 한국 소스: '+(c.meta.krSource?(c.meta.krSource.live?'ECOS·KOSIS 실시간':'이전 값 유지'):'-'));fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,out.join('\n')+'\n')"
           echo "- 테스트·커밋: 위 단계 결과 참고" >> $GITHUB_STEP_SUMMARY
