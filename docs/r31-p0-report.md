@@ -4,7 +4,7 @@
 - 사전 고정 문서: `docs/r31-preregistration.md` — **커밋 `0d7e5da`(표본외 계산 전)**. 이 리포트는 그 문서의 규칙을 실행한 결과다.
 - 재현: `node tools/r31_p0_backtest.mjs` (전체) → `data/r31-p0.json` · 월별 trace `data/r31-p0-trace.json`
 - 원칙: **1번 탭 실전 엔진(legacy-excel)·실전 비중·주문은 바꾸지 않았다.** 이 라운드는 검증 코드·테스트·리포트만 만든다(30R I항).
-- 테스트: `node --test tests/*.test.js` **356 pass / 0 fail**(기존 349 + 31R 7) · `python3 tools/check_cycle.py` **240 checks / 0 failed · page_errors 0** · `node tools/build-bundle.mjs` 갱신 완료.
+- 테스트: `node --test tests/*.test.js` **356 pass / 0 fail**(기존 349 + 31R 7) · `python3 tools/check_cycle.py` **240 checks / 0 failed · page_errors 0** · `node tools/build-bundle.mjs` 갱신 완료 · 서비스워커 캐시 v27.
 
 ---
 
@@ -304,6 +304,7 @@
 | `engine/backtest.js` | `simulate` 상한 강제·`meta.cycleCap` 기록 |
 | `tests/round31-p0.test.js` | 31R 단위·통합 테스트 7건 |
 | `app/app.js` | 백테스트 계좌에 `roles`/`limits` 배선(동작 변화 없음) |
+| `app/sw.js` | 서비스워커 캐시 v26 → **v27**(앱 파일 변경 반영) |
 
 ```bash
 node tools/r31_prereg_thresholds.mjs     # 학습 임계(사전 고정용)

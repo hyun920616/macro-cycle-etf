@@ -24,8 +24,10 @@
      판정 불변) · R > +1.5 게이트 폐기·NFCI 꼬리보험 플래그 설계만(기본 OFF) · 빈티지 종결·BIS P3 ·
      백테스트 한계 6건(명목·세전·비용 민감도·표본 편중·미완결 12월·발표 시차) — 캐시 v25.
    29R(29라운드 5자 만장일치 A~J): 실전 기본 엔진은 legacy-excel 그대로, v26 통합 엔진은 섀도우/토글(명시 설정)로만
-     — 물가 레벨 게이트·겨울 경계 6개월 창·한국 G_kr 4요소·회사채 스프레드 경보·헬스케어 제외 배분표(v26) 병렬 기록 — 캐시 v26. */
-const CACHE = 'macro-cycle-v26';
+     — 물가 레벨 게이트·겨울 경계 6개월 창·한국 G_kr 4요소·회사채 스프레드 경보·헬스케어 제외 배분표(v26) 병렬 기록 — 캐시 v26.
+   31R(30라운드 H항 P0): 실전 엔진·비중 불변. 시뮬레이터에 cycleCap(계좌별 상한) 강제를 넣고,
+     백테스트 계좌에 roles/limits 를 넘긴다(현재 데이터는 선언이 없어 화면 수치 그대로) — 캐시 v27. */
+const CACHE = 'macro-cycle-v27';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];

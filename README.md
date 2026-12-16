@@ -175,7 +175,7 @@ python3 tools/responsive_check.py  # 390/768/1280 가로스크롤·2단 배치 �
 | cycleCap 30% 강제 (F항 해소) | `enforceCycleCap` 신설 · `simulate` 가 계좌 `limits.cycleCap` 을 목표비중 단계에서 강제 · `meta.cycleCap` 기록 · **7개 테스트**. 한국 ISA 표에서 실제 초과(37%→35%, C6 OFF 50개월 발동), 미국 표는 최대 30%로 초과 0 |
 | 계산 검증 | 독립 TWR·IRR·MDD 재계산: CAGR 0.00%p · IRR +0.05~0.08%p(현금흐름 시점 정의 차) · MDD 0.02~0.03%p · 납입+손익=평가액 오차 0 · 월별 trace `data/r31-p0-trace.json` 역산 CAGR 차 ≤0.005%p |
 | 워크포워드 | expanding/rolling-10y 재추정 시 2023년 이후 상위 분위수가 3.0 → 5.15~5.69%로 폭발(게이트 사실상 해제) → **분위수 재추정은 위험**, 고정 임계 1회 평가가 옳다(결과는 10.23 vs 10.61 로 비슷) |
-| 검증 | `node --test` **356 pass / 0 fail** · `check_cycle.py` 240/240 · `build-bundle` 갱신 |
+| 검증 | `node --test` **356 pass / 0 fail** · `check_cycle.py` 240/240 · `build-bundle` 갱신 · 서비스워커 캐시 **v27** |
 
 **29R 수치 정정:** 커밋된 `data/r29-shadow.json` 의 미국 직투 V0 `8.46% / $830,585` 는 지금 스크립트로 재실행하면 **8.42% / $822,579** 로 나옵니다(이번 라운드 값과 일치). 30R 문서의 인용은 이번 값으로 갈음합니다.
 

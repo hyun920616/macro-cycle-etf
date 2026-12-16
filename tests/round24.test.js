@@ -265,8 +265,8 @@ test('24-데이터 새 지표는 모두 FRED 자동 수집이고 캐시에도 �
   assert.ok(data.meta.limitations.join(' ').includes('참고 등급'), '한계 고지에 참고 등급');
 });
 
-test('24-배포 캐시는 v26(29R에서 올림)', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v26';"));
+test('24-배포 캐시는 v27(31R에서 올림)', () => {
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v27';"));
   assert.ok(!sw.includes('macro-cycle-v20'), '이전 캐시 이름이 남지 않는다');
 });
 
