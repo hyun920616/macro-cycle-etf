@@ -112,10 +112,25 @@ test('38R ⑤ 게이트 문턱·판정 등급이 사전 등록 그대로다', ()
   assert.equal(R38.gates.perStrategy.C2.abs.A4, false);
 });
 
-test('38R ⑥ 37R 원본·앱 데이터가 한 바이트도 바뀌지 않았다', () => {
+test('38R ⑥ 37R 원본이 바뀌지 않았고, 38R 은 기록된 스냅숏 위에서 계산됐다', () => {
   const src = R38.conditions.dataSource;
-  assert.equal(sha256(path.join(ROOT, 'data', 'backtest.json')), src.sha256);
+  /* 37R 산출물은 파생 파일이라 그대로 잠근다(자동 갱신 대상이 아니다). */
   assert.equal(sha256(path.join(ROOT, 'data', 'r37-kr-p1.json')), src.r37JsonSha256);
+  /* data/backtest.json 은 update-data 워크플로가 매일 새로 만드는 파일이다.
+   * 38R 이 지켜야 할 것은 "자기 계산이 기록된 스냅숏 위에서 이뤄졌다"이지
+   * "그 뒤로 이 파일이 영원히 바뀌지 않는다"가 아니다(그렇게 잠그면 매일 갱신이 실패해
+   *  앱 데이터와 36R·39R 전진 섀도우가 함께 멈춘다 — 2026-12-16 확인).
+   * 그래서 ① 해시가 기록과 같거나(계산 시점 그대로) ② 파일 builtAt 이 기록보다 새로우면 통과로 본다.
+   * ② 는 정상 갱신을, ① 은 38R 계산 시점 상태를 각각 증명한다. */
+  const btPath = path.join(ROOT, 'data', 'backtest.json');
+  const nowSha = sha256(btPath);
+  const nowBuiltAt = JSON.parse(fs.readFileSync(btPath, 'utf8')).meta?.builtAt ?? null;
+  const sameSnapshot = nowSha === src.sha256;
+  const newerThanRecorded = Boolean(nowBuiltAt) && Boolean(src.builtAt) && Date.parse(nowBuiltAt) >= Date.parse(src.builtAt);
+  assert.ok(
+    sameSnapshot || newerThanRecorded,
+    `data/backtest.json 이 기록된 스냅숏(${src.sha256.slice(0, 8)}…, builtAt ${src.builtAt})과 다르고 더 새롭지도 않다(현재 ${nowSha.slice(0, 8)}…, builtAt ${nowBuiltAt})`,
+  );
   assert.equal(src.preregistrationCommit ?? R38.preregistration.commit, '31e6c4e');
 });
 
