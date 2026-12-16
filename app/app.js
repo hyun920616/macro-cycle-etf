@@ -59,6 +59,15 @@
     }
   }
 
+  function v26ShareFor(account) {
+    var v = MCC && MCC.v26;
+    if (!v) return null;
+    var c = account.market === 'kr' ? (v.kr && v.kr.current) : (v.us && v.us.current);
+    if (!c || !MCE.cycle || !MCE.cycle.seasonWeights) return null;
+    var w = MCE.cycle.seasonWeights(c);
+    return w && MCE.cycle.seasonWeightsToShare ? MCE.cycle.seasonWeightsToShare(w) : null;
+  }
+
   /* ---------------- 계산 ---------------- */
   function accountDef() {
     return F.accounts.accounts.filter(function (a) { return a.id === tab; })[0];
@@ -91,11 +100,11 @@
     return account.etfs.some(function (e) { return Number(h[e.key] && h[e.key].qty) > 0; });
   }
 
-  function compute() {
-    var account = accountDef();
+  function modelInput(account) {
     var g = F.golden[account.id];
-    model = MCE.runModel({
+    return {
       accounts: F.accounts,
+      accountsV26: F.accountsV26 || null,
       accountId: account.id,
       asOf: state.asOf || todayISO(),
       macroUS: macroWithAuto(F.macroUS),
@@ -117,8 +126,30 @@
       creditSpread: state.creditSpread == null ? null : Number(state.creditSpread),
       /* 23라운드 ② — 이익축 보완(FRED CPATAX). 엔진이 미국 계좌에만 쓰고, 단계 판정에는 넣지 않는다. */
       profitFallback: MCB && MCB.profitFallback ? MCB.profitFallback : null,
-    });
+    };
+  }
+
+  function computeModel() {
+    var account = accountDef();
+    /* 29라운드 — 실전 엔진은 기본 'legacy-excel'. 'unified-v26' 은 명시 설정(localStorage)일 때만 쓰고,
+     *  그때 필요한 계절 비중(shareOverride)은 이 상위 레이어가 cycle.js(번들 MCE.cycle)로 계산해 주입한다.
+     *  엔진(engine/index.js)은 cycle.js 를 import 하지 않는다 — 29라운드 합의 B. */
+    var engine = state.allocationEngine === 'unified-v26' ? 'unified-v26' : 'legacy-excel';
+    var v26Share = engine === 'unified-v26' ? v26ShareFor(account) : null;
+    model = MCE.runModel(Object.assign(modelInput(account), { allocationEngine: engine, shareOverride: v26Share }));
     return model;
+  }
+
+  /* 29라운드 합의 A — 'unified-v26' 을 명시했는데 신호가 결측이면 엔진이 던진다.
+   *  여기서 legacy 로 조용히 되돌리지 않고, 화면을 멈추고 사유·복구 버튼을 보여 준다. */
+  var engineError = null;
+  function compute() {
+    try {
+      computeModel();
+      engineError = null;
+    } catch (e) {
+      engineError = e;
+    }
   }
 
   /* ---------------- 18라운드 ⑤ — 10지표 중 자동 7개 ----------------
@@ -1784,6 +1815,96 @@
   }
 
   /** 18라운드 ⑥ D11 — 한국 경기 모멘텀·국고3Y 스프레드는 '참고'로만 보여 준다(판정 불변). */
+  /* ---------------- 29라운드 — v26 섀도우 카드 ----------------
+   * 2번 탭에 "v26 통합 엔진이면 지금 어떻게 다른가"를 병렬로 적는다.
+   * 29라운드 합의 A·I — 실전 비중·주문은 legacy 그대로이고, 이 카드는 기록·비교만 한다. */
+  function cyV26Card() {
+    var v = MCC && MCC.v26;
+    if (!v) return '';
+    var rows = [];
+    ['us', 'kr'].forEach(function (key) {
+      var side = v[key];
+      if (!side || !side.current) return;
+      var c = side.current;
+      var w = side.season || {};
+      var top = Object.keys(w).sort(function (a, b) { return w[b] - w[a]; })[0];
+      var ko = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' }[top] || '—';
+      rows.push(
+        '<div class="cy-v26-row">' +
+        '<b>' + (key === 'us' ? '미국' : '한국') + ' v26</b>' +
+        '<span>G ' + cySigned(c.g) + ' · I ' + cySigned(c.i) + '%p</span>' +
+        '<span>' + esc(ko) + ' 우세 ' + (w[top] == null ? '—' : w[top] + '%') + '</span>' +
+        '<span class="cy-v26-sub">' + esc(c.asOf || '') + '</span>' +
+        '</div>',
+      );
+    });
+    var cmp = [];
+    ['us', 'kr'].forEach(function (key) {
+      var side = v[key];
+      if (!side || !side.compare || !side.compare.summary) return;
+      var s = side.compare.summary;
+      cmp.push(
+        '<li><b>' + (key === 'us' ? '미국' : '한국') + '</b> — 최근 ' + s.monthsCompared + '개월 중 계절 판정이 다른 달 ' + s.seasonChangedMonths +
+          '개(' + s.seasonChangedPct + '%) · 계절 비중 최대 차 ' + (s.maxDiffPp == null ? '—' : s.maxDiffPp + '%p') +
+          ' · 평균 최대 차 ' + (s.avgMaxDiffPp == null ? '—' : s.avgMaxDiffPp + '%p') + '</li>',
+      );
+    });
+    var miss = (v.missing && (v.missing.us || []).concat(v.missing.kr || [])) || [];
+    var lastKr = v.kr && v.kr.compare && v.kr.compare.rows && v.kr.compare.rows[v.kr.compare.rows.length - 1];
+    var spreadVal = lastKr && lastKr.v26 ? lastKr.v26.krCreditSpread : null;
+    var rates = v.inputs && v.inputs.krRates;
+    var preview = v26Preview();
+    var previewHtml = '';
+    if (preview && preview.rows.length) {
+      previewHtml =
+        '<details class="cy-v26-prev"><summary>1번 탭 목표비중 미리보기 — ' + esc(preview.account) + ' (legacy → v26)</summary>' +
+        preview.rows.slice(0, 8).map(function (r) {
+          var d = Math.round((r.v26 - r.legacy) * 10) / 10;
+          return (
+            '<div class="cy-v26-etf"><span>' + esc(r.name) + '</span>' +
+            '<span>' + pct1(r.legacy) + '%</span><span>' + pct1(r.v26) + '%</span>' +
+            '<span class="' + (d > 0 ? 'up' : d < 0 ? 'down' : '') + '">' + (d > 0 ? '+' : '') + d + '%p</span></div>'
+          );
+        }).join('') +
+        '<p class="cy-v26-note">차이 0.5%p 이상만 적었습니다. 주문·단계 판정은 이 미리보기로 바꾸지 않습니다.</p></details>';
+    }
+    return (
+      '<div class="card cy-card cy-v26">' +
+      '<h2>29R 섀도우 — v26 통합 엔진 <span class="cy-badge">실전 미적용</span></h2>' +
+      '<p class="hint">29라운드 5자 만장일치 A~J에 따라 v26을 <b>1번 탭과 병렬로만</b> 계산합니다. 지금 실전 목표비중·주문은 legacy-excel(10지표)이 정합니다 — 승격은 30라운드 심사입니다.</p>' +
+      '<div class="cy-v26-grid">' + rows.join('') + '</div>' +
+      (cmp.length ? '<ul class="cy-v26-cmp">' + cmp.join('') + '</ul>' : '') +
+      '<p class="cy-v26-note"><b>한국 회사채 스프레드</b> — ' + (spreadVal == null ? '결측' : spreadVal + '%p') +
+        ' (주의 1.2 · 경색 1.8%p, 2006~ ' + (rates && rates.spread ? rates.spread.months : '—') + '개월) · <b>표시·경보용</b>, 비중 산출에는 넣지 않습니다.</p>' +
+      '<p class="cy-v26-note"><b>결측</b> — ' + (miss.length ? esc(miss.join(', ')) : '없음') + '. 빈 축은 0(중립)으로 대신 채우지 않습니다.</p>' +
+      previewHtml +
+      '</div>'
+    );
+  }
+
+  /** v26 으로 계산했을 때의 계좌 목표비중(미리보기) — 실패하면 null. 전역 model 은 건드리지 않는다. */
+  function v26Preview() {
+    try {
+      if (!MCC || !MCC.v26) return null;
+      var account = accountDef();
+      var share = v26ShareFor(account);
+      if (!share) return null;
+      var legacy = MCE.runModel(modelInput(account));
+      var uni = MCE.runModel(Object.assign(modelInput(account), { allocationEngine: 'unified-v26', shareOverride: share }));
+      var by = {};
+      legacy.gates.rows.forEach(function (r) { by[r.etf] = r.strategyPct; });
+      var out = uni.gates.rows
+        .map(function (r) {
+          return { etf: r.etf, name: r.name || r.etf, legacy: by[r.etf] || 0, v26: r.strategyPct || 0 };
+        })
+        .filter(function (r) { return Math.abs(r.v26 - r.legacy) >= 0.5; })
+        .sort(function (a, b) { return Math.abs(b.v26 - b.legacy) - Math.abs(a.v26 - a.legacy); });
+      return { account: account.name || account.id, rows: out };
+    } catch (e) {
+      return null;
+    }
+  }
+
   function cyRefCard(ref) {
     if (!ref || !ref.lead || !ref.lead.m) return '';
     var lead = ref.lead;
@@ -1920,6 +2041,7 @@
       cyWheel(us, kr) +
       '</div>' +
       cyColumns(us, kr) +
+      cyV26Card() +
       cyRefCard(kr && kr.reference) +
       cyGuideCard(MCC.guide || {}) +
       cyFoot(MCC.meta, us, kr);
@@ -2750,6 +2872,10 @@
   }
 
   function render() {
+    if (engineError) {
+      renderEngineError(engineError);
+      return;
+    }
     var asofEl = document.getElementById('asof');
     var fresh = freshNotice();
     asofEl.innerHTML =
@@ -2769,6 +2895,32 @@
     if (view === 'backtest') renderBacktest();
     else if (view === 'cycle') renderCycle();
     else renderToday();
+  }
+
+  /* 29라운드 — 실험 엔진(v26) 결측으로 계산이 멈춘 상태. 조용한 legacy 대신 사유와 복구 경로를 보여 준다. */
+  function renderEngineError(err) {
+    Array.prototype.forEach.call(['hero', 'sections', 'backtest', 'cycle'], function (id) {
+      var el = document.getElementById(id);
+      if (el) el.hidden = true;
+    });
+    var box = document.getElementById('sections');
+    if (!box) return;
+    box.hidden = false;
+    box.innerHTML =
+      '<div class="card"><h2>계산을 멈췄습니다 — v26 실험 엔진 데이터 결측</h2>' +
+      '<p class="note">지금 설정은 <b>unified-v26</b>(실험)인데, 이번 달 v26 계절 비중을 만들 수 없습니다. ' +
+      '29라운드 합의 A에 따라 <b>legacy 엔진으로 조용히 대신 계산하지 않습니다</b> — 잘못된 주문이 나가지 않게 멈춥니다.</p>' +
+      '<p class="note">사유: <code>' + esc(String(err && err.message ? err.message : err)) + '</code></p>' +
+      '<div class="actions"><button class="btn primary" data-x="engine-legacy">legacy-excel 로 되돌리기</button></div></div>';
+    var btn = box.querySelector('[data-x="engine-legacy"]');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        state.allocationEngine = 'legacy-excel';
+        saveState();
+        compute();
+        render();
+      });
+    }
   }
 
   /* ---------------- 모달 ---------------- */

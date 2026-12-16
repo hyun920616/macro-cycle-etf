@@ -1294,3 +1294,51 @@ details.opt summary { font-size: 12.5px; }
 .bt-cmp .cmp-acct { min-width: 68px; color: var(--ink-2); font-weight: 650; }
 .bt-cmp .cmp-num { color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .bt-cmp .cmp-num b { color: var(--ink); }
+
+/* 29라운드 — v26 섀도우 카드(2번 탭). 실전 미적용 표시가 먼저 보이게 한다. */
+.cy-v26 {
+  border-left: 3px solid #b9c6d8;
+}
+.cy-v26-grid {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+.cy-v26-row {
+  display: grid;
+  grid-template-columns: minmax(64px, 0.9fr) minmax(0, 1.4fr) minmax(0, 1.3fr) minmax(0, 0.8fr);
+  gap: 4px 8px;
+  align-items: baseline;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.cy-v26-row b { color: var(--ink); font-weight: 750; }
+.cy-v26-sub { color: var(--ink-3); font-size: 11px; text-align: right; }
+.cy-v26-cmp { margin: 0 0 8px; padding-left: 16px; font-size: 11.5px; line-height: 1.6; color: var(--ink-2); }
+.cy-v26-cmp b { color: var(--ink); }
+.cy-v26-note { margin: 4px 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+.cy-v26-note b { color: var(--ink-2); }
+.cy-v26-prev { margin-top: 8px; }
+.cy-v26-prev > summary { cursor: pointer; font-size: 12px; font-weight: 650; color: var(--ink-2); }
+.cy-v26-etf {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
+  gap: 2px 8px;
+  padding: 3px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.cy-v26-etf span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cy-v26-etf .up { color: #8a452d; }
+.cy-v26-etf .down { color: #23543c; }
+@media (max-width: 420px) {
+  .cy-v26-row { grid-template-columns: minmax(58px, 0.8fr) minmax(0, 1.5fr) minmax(0, 1.2fr); }
+  .cy-v26-sub { display: none; }
+}

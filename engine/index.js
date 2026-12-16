@@ -7,6 +7,9 @@
  */
 import { REGIMES, REGIME_KEYS, AXIS_LABELS, DECISION_AXES, OVERLAY_AXES, OVERLAY_ADVICE, REGIME_MATRIX_TEXT, EXEC_RULES } from './model.js';
 import { legacyRegimeTable, axisScores, axisDirections, labelOf } from './scoring.js';
+/* 29라운드 합의 B — 이 파일은 engine/cycle.js 를 import 하지 않는다(2번 탭 독립성 유지).
+ *  통합 엔진(v26)의 계절 비중은 상위 레이어(app/tools)가 cycle.js 로 계산해
+ *  `shareOverride`(0~1 비율)로 주입한다. 엔진은 검증·적용만 한다. */
 import {
   dataQuality,
   momentumTable,
@@ -62,9 +65,22 @@ export function runModel(input) {
     fundamentalOverrides = {},
     creditSpread = null,
     profitFallback = null,
+    /* 29라운드 — 실전 기본은 'legacy-excel'. 'unified-v26' 은 명시적으로 줄 때만 쓴다. */
+    allocationEngine = 'legacy-excel',
+    shareOverride = null,
+    accountsV26 = null,
   } = input;
 
-  const account = accounts.accounts.find((a) => a.id === accountId);
+  const v26Requested = allocationEngine === 'unified-v26';
+  const v26Share = v26Requested ? normalizeShareOverride(shareOverride) : null;
+  /* 29라운드 합의 A — 결측 시 자동 legacy 폴백 금지: 명시 요청인데 비중이 없으면 계산을 멈춘다
+   *  (조용히 legacy 로 주문을 내지 않는다). 화면은 이 오류를 잡아 사유를 그대로 보여 준다. */
+  if (v26Requested && !v26Share) {
+    throw new Error('UNIFIED_V26_SHARE_MISSING: allocationEngine=unified-v26 인데 유효한 shareOverride 가 없습니다');
+  }
+
+  const activeAccounts = v26Requested && accountsV26 ? accountsV26 : accounts;
+  const account = activeAccounts.accounts.find((a) => a.id === accountId);
   if (!account) throw new Error(`unknown account: ${accountId}`);
   const market = account.market;
   const macroSource = market === 'kr' ? macroKR : macroUS;
@@ -108,7 +124,8 @@ export function runModel(input) {
   const stopList = evaluateStopList(stopListAnswers, market);
 
   const held = currentWeights(account, holdings);
-  const strategy = blendAllocation(account, legacy.share.current);
+  const activeShare = v26Share || legacy.share.current;
+  const strategy = blendAllocation(account, activeShare);
 
   const gates = signalGates({
     etfs: account.etfs,
@@ -254,11 +271,36 @@ export function runModel(input) {
     overlays,
     actionLine,
     checks,
+    /* 29라운드 — 어느 엔진이 실전 비중을 정했는지 화면·로그에 그대로 남긴다. */
+    allocationEngine: v26Share ? 'unified-v26' : 'legacy-excel',
+    activeShare,
+    diagnosticLegacy: {
+      top: legacy.top,
+      share: legacy.share.current,
+      fitness: legacy.fitness.current,
+    },
     legend: {
       regimes: REGIMES,
-      note: '국면 점수는 확률이 아니라 모델 내부 상대강도입니다. 임계값은 검증 전 설정값입니다.',
+      note: v26Share
+        ? '29R 실험 모드 — 실전 목표비중이 2번 탭(cycle.js) 계절 가중치를 씁니다. 30라운드 승격 심사 전에는 기본값이 아닙니다.'
+        : '국면 점수는 확률이 아니라 모델 내부 상대강도입니다. 임계값은 검증 전 설정값입니다.',
     },
   };
+}
+
+/**
+ * 29라운드 — 상위 레이어가 넣어 준 계절 비중(0~1)을 검증한다.
+ *  - 네 계절 키가 모두 유한한 0 이상 수이고 합이 1(±2%)일 때만 정규화해 돌려준다.
+ *  - 하나라도 빠지거나 0 합이면 null → 호출부가 '결측'으로 처리한다(자동 대체 없음).
+ */
+export function normalizeShareOverride(share) {
+  if (!share || typeof share !== 'object') return null;
+  const keys = ['winter', 'spring', 'summer', 'autumn'];
+  const vals = keys.map((k) => Number(share[k]));
+  if (vals.some((v) => !Number.isFinite(v) || v < 0)) return null;
+  const total = vals.reduce((a, b) => a + b, 0);
+  if (total <= 0 || Math.abs(total - 1) > 0.02) return null;
+  return Object.fromEntries(keys.map((k, i) => [k, vals[i] / total]));
 }
 
 function buildActionLine({ decision, risk, orderPlan, total, account }) {

@@ -16,6 +16,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { buildUsRows, buildKrRows, summarize, phasePoint, DEFENSIVE_GUIDE, CYCLE_PARAMS, rollingZ, realSideCheck } from '../engine/cycle.js';
+import { CYCLE_PARAMS_V26, buildUsRowsV26, buildKrRowsV26, seasonWeights } from '../engine/cycle.js';
+import { krRateMonthly, spreadMap } from './lib/kr-rates.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CACHE = path.join(ROOT, 'tools', '.cache', 'cycle');
@@ -225,7 +227,7 @@ function inflationAt(map, mk) {
 
 async function main() {
   console.log('1) 미국 3축 원자료 (FRED)');
-  const [cfnai, claims, coreCpiUs, dfii5, dff, nfci, t10y3m, corePceUs, t5yifr, dgs2, indpro, rrsfs] = [
+  const [cfnai, claims, coreCpiUs, dfii5, dff, nfci, t10y3m, corePceUs, t5yifr, dgs2, indpro, rrsfs, dexkous] = [
     await fred('CFNAIMA3'),
     await fred('IC4WSA'),
     await fred('CPILFESL'),
@@ -239,6 +241,8 @@ async function main() {
     await fred('DGS2'),
     await fred('INDPRO'),
     await fred('RRSFS'),
+    /* 29라운드 D② — 원/달러 환율(무키 FRED DEXKOUS, 1981~현재 일별 → 월말 종가) */
+    await fred('DEXKOUS'),
   ];
 
   const usCore = monthlyLast(coreCpiUs);
@@ -253,6 +257,7 @@ async function main() {
   const usDgs2 = monthlyAvg(dgs2);
   const usIndpro = monthlyLast(indpro);
   const usRrsfs = monthlyLast(rrsfs);
+  const usUsdkrw = monthlyLast(dexkous);
 
   const lastUsMonth = [usCore, usCfnai, usDfii5, usNfci].map((m) => [...m.keys()].sort().pop()).sort()[0];
   const usMonths = monthsRange('1980-01', lastUsMonth);
@@ -273,12 +278,34 @@ async function main() {
   if (!usSummary) throw new Error('미국 요약을 만들 수 없다(신호 없음)');
   console.log(`  미국 현재: ${usSummary.asOf} · ${usSummary.label}(${usSummary.statusLabel}) · G ${usSummary.g} · I ${usSummary.i} · R ${usSummary.r}`);
 
+  /* 29라운드 — 같은 원자료로 v26 통합 엔진 시계열을 병렬 산출(섀도우). 실전 비중은 건드리지 않는다. */
+  const usRowsV26 = buildUsRowsV26({
+    months: usMonths,
+    cfnai: usCfnai,
+    claims: usClaims,
+    coreCpi: usCore,
+    dfii5: usDfii5,
+    dff: usDff,
+    nfci: usNfci,
+    t10y3m: usT10y3m,
+    corePce: usCorePce,
+    t5yifr: usT5yifr,
+    dgs2: usDgs2,
+  });
+  const usSummaryV26 = summarize(usRowsV26, { label: '미국' });
+  const usSeasonV26 = usSummaryV26 ? seasonWeights(usSummaryV26) : null;
+  console.log(
+    `  미국 v26(섀도우): ${usSummaryV26?.asOf} · ${usSummaryV26?.label} · G ${usSummaryV26?.g} · I ${usSummaryV26?.i} · 계절 ${usSeasonV26 ? Object.entries(usSeasonV26).map(([k, v]) => `${k} ${v}`).join(' ') : '—'}`,
+  );
+
   console.log('2) 한국 3축 원자료 (ECOS·KOSIS)');
   let krSummary = null;
   let krRows = null;
   let krSource = null;
   let krLatest = null;
   let krReference = null;
+  let krV26 = null;
+  let krRatesMeta = null;
   let prev = null;
   try {
     prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
@@ -334,12 +361,50 @@ async function main() {
           desc: krCore ? '농산물·석유류 제외 소비자물가지수(근원, 2020=100)' : '소비자물가지수 총지수(근원 아님)',
         },
         { name: '한국은행 ECOS 722Y001/0101000', desc: '기준금리(연%)' },
-        { name: '한국은행 ECOS 817Y002/010200000', desc: '국고채 3년(일별→월평균) — D11 참고 스프레드' },
+        { name: '한국은행 ECOS 817Y002/010200000', desc: '국고채 3년(일별) — 29R D11 참고 스프레드 · v26 krCreditSpread 기준금리' },
+        { name: '한국은행 ECOS 817Y002/010300000', desc: '회사채 3년 AA-(일별) — 29R v26 krCreditSpread(2006~ 백필)' },
       ],
       longRate: longRateRows.length ? 'FRED IRLTLT01KRM156N (국고채 10년)' : null,
       live: true,
     };
     console.log(`  한국 현재: ${krSummary?.asOf} · ${krSummary?.label}(${krSummary?.statusLabel}) · G ${krSummary?.g} · I ${krSummary?.i}`);
+
+    /* 29라운드 — v26 G_kr 4요소용: 회사채3년 AA-·국고채3년(2006~) 백필 + 원/달러.
+     *  백필은 tools/lib/kr-rates.mjs(연도 캐시). 키가 있으면 월평균, 없으면 sample 키 월말값이다. */
+    try {
+      const corp3 = await krRateMonthly({ item: '010300000', key: ECOS_KEY, refresh: REFRESH });
+      const gov3 = await krRateMonthly({ item: '010200000', key: ECOS_KEY, refresh: REFRESH });
+      const krSpread = spreadMap(corp3, gov3);
+      krRatesMeta = {
+        corp3: { months: Object.keys(corp3.rows).length, method: corp3.method, from: corp3.from, to: corp3.to },
+        gov3: { months: Object.keys(gov3.rows).length, method: gov3.method, from: gov3.from, to: gov3.to },
+        spread: { months: krSpread.size },
+        source: '한국은행 ECOS 817Y002/010300000(회사채 3년 AA-) − 010200000(국고채 3년)',
+        note: '스프레드는 표시·경보용입니다. 29라운드 합의 D③ — 임계 1.2/1.8%p 와 비중 반영은 30라운드 검증 전까지 보류.',
+      };
+      const usGMap = new Map(usRowsV26.filter((r) => r.g != null).map((r) => [r.m, r.g]));
+      const lastKr = krSummary?.asOf || lastKrMonth;
+      const v26Months = monthsRange('2006-01', lastKr);
+      const v26Rows = buildKrRowsV26({
+        months: v26Months,
+        leading: norm(leading),
+        exports: norm(exportsV),
+        coreCpi: norm(krCore || cpiTotal),
+        baseRate: norm(baseRate),
+        longRate: norm(longRateRows),
+        usG: usGMap,
+        usdkrw: usUsdkrw,
+        krCreditSpread: krSpread,
+      });
+      const v26Summary = summarize(v26Rows, { label: '한국' });
+      krV26 = { rows: v26Rows, summary: v26Summary, season: v26Summary ? seasonWeights(v26Summary) : null };
+      console.log(
+        `  한국 v26(섀도우): ${v26Summary?.asOf} · ${v26Summary?.label} · G_kr ${v26Summary?.g} (v25 ${krSummary?.g}) · ` +
+          `가용 ${v26Summary ? '' : ''}${v26Rows[v26Rows.length - 1]?.parts?.weightCoverage ?? '—'} · 스프레드 ${krSpread.get(lastKr) ?? '결측'}%p`,
+      );
+    } catch (e) {
+      console.warn(`  v26 한국 신용·환율 배선 실패: ${e.message} — v26 블록은 결측으로 기록`);
+    }
 
     /* D11 — 한국 경기 모멘텀·국고3Y 스프레드. 참고 표시 전용이고 판정식은 건드리지 않는다. */
     try {
@@ -435,6 +500,7 @@ async function main() {
           { name: 'FRED DFF', desc: '연방기금 실효금리' },
           { name: 'FRED NFCI', desc: '시카고연은 전미금융여건지수(주간→월평균)' },
           { name: 'FRED T10Y3M', desc: '10년-3개월 금리차(역전 후 재상승 게이트)' },
+          { name: 'FRED DEXKOUS', desc: '원/달러 환율(일별→월말 종가) — 29R v26 한국 G_kr 환율 축(무키)' },
         ],
         kr: krSource?.stats || [],
       },
@@ -453,6 +519,8 @@ async function main() {
         '27라운드 — 한국 수출 원자료(ECOS 901Y118)는 금액(천불)만 있기에 물량·단가를 나눈 원지수는 아직 붙이지 않았습니다. 화면에는 수출금액 3개월 평균(원지수)과 내수 쪽 선행지수를 나란히 적고, 소매판매·서비스업 지수는 미연동으로 적습니다.',
         '27라운드 — NFCI 가 없는 달(한국은 구조적으로 없음)은 신용을 "완화"로 쓰지 않고 "신용 미확인(데이터 미연동)"으로 적습니다. NFCI 가 0 이면 "중립"입니다.',
         '투자 조언이 아닙니다. 실제 주문 전 호가·세금·환율을 확인하세요.',
+        '29라운드 — v26 블록은 섀도우(병렬 기록)입니다. 1번 탭 실전 비중·주문은 legacy-excel 그대로이고, v26 승격은 30라운드 심사입니다.',
+        '29라운드 — 회사채 3년 AA-·국고채 3년 백필은 ECOS 817Y002 일별입니다. 수집 방식(월평균/월말)은 v26.inputs.krRates 에 적습니다(sample 키는 호출당 10건 제한으로 월말값).',
       ],
     },
     us: {
@@ -490,6 +558,8 @@ async function main() {
           live: Boolean(krSource?.live),
         }
       : null,
+    /* 29라운드 — v26 통합 엔진 섀도우(실전 미적용). 30라운드 승격 심사 자료. */
+    v26: buildV26Block({ usRows, usRowsV26, usSummaryV26, usSeasonV26, krRows, krV26, krRatesMeta, usdkrw: usUsdkrw }),
     guide: {
       band: 'clamp(0.25 × 목표비중, 2%p, 5%p)',
       autumn: DEFENSIVE_GUIDE.autumn,
@@ -529,6 +599,137 @@ async function main() {
   } catch (e) {
     console.warn('build-bundle 실패:', e.message);
   }
+}
+
+/**
+ * 29라운드 — v26 섀도우 블록.
+ *  "legacy(15~28R 3축) vs v26 통합 엔진" 의 월별 계절 비중 차이와 결측을 남긴다.
+ *  실전 비중·주문은 건드리지 않는다(appliedToTrading: false).
+ */
+function buildV26Block({ usRows, usRowsV26, usSummaryV26, usSeasonV26, krRows, krV26, krRatesMeta, usdkrw }) {
+  const seasonKeys = ['winter', 'spring', 'summer', 'autumn'];
+  const missingOf = (row, market = 'kr') => {
+    const out = [];
+    if (row.g == null) out.push('G');
+    if (row.i == null) out.push('I');
+    if (row.parts?.coreYoy == null) out.push('coreYoy');
+    if (market === 'kr') {
+      if (row.parts?.usG == null) out.push('usG');
+      if (row.parts?.expZ == null) out.push('exports');
+      if (row.parts?.fxZ == null) out.push('usdkrw');
+      if (row.krCreditSpread == null && row.parts?.krCreditSpread == null) out.push('krCreditSpread');
+    } else if (row.parts?.claimsSpiked == null) {
+      out.push('claims');
+    }
+    return out;
+  };
+
+  const compare = (legacyRows, v26Rows, market = 'kr', months = 36) => {
+    const legacyBy = new Map((legacyRows || []).map((r) => [r.m, r]));
+    const rows = (v26Rows || [])
+      .slice(-months)
+      .map((r) => {
+        const L = legacyBy.get(r.m) || null;
+        const lw = L && L.g != null && L.i != null ? seasonWeights({ g: L.g, i: L.i }) : null;
+        const vw = r.g != null && r.i != null ? seasonWeights({ g: r.g, i: r.i }) : null;
+        const diffs = lw && vw ? seasonKeys.map((k) => Math.abs(lw[k] - vw[k])) : null;
+        return {
+          m: r.m,
+          legacy: L ? { g: L.g, i: L.i, season: L.season, weights: lw } : null,
+          v26: {
+            g: r.g,
+            i: r.i,
+            season: r.season,
+            weights: vw,
+            pivotV26: Boolean(r.pivotV26),
+            creditState: r.creditState || null,
+            krCreditSpread: r.krCreditSpread ?? r.parts?.krCreditSpread ?? null,
+            weightCoverage: r.parts?.weightCoverage ?? null,
+          },
+          maxDiffPp: diffs ? Math.round(Math.max(...diffs) * 10) / 10 : null,
+          seasonChanged: Boolean(L && L.season && r.season && L.season !== r.season),
+          missing: missingOf(r, market),
+        };
+      });
+    const withDiff = rows.filter((r) => r.maxDiffPp != null);
+    const changed = rows.filter((r) => r.seasonChanged);
+    const last = rows[rows.length - 1] || null;
+    return {
+      rows,
+      summary: {
+        monthsCompared: rows.length,
+        avgMaxDiffPp: withDiff.length ? Math.round((withDiff.reduce((s, r) => s + r.maxDiffPp, 0) / withDiff.length) * 10) / 10 : null,
+        maxDiffPp: withDiff.length ? Math.max(...withDiff.map((r) => r.maxDiffPp)) : null,
+        seasonChangedMonths: changed.length,
+        seasonChangedPct: rows.length ? Math.round((changed.length / rows.length) * 1000) / 10 : null,
+        lastSeason: last ? { legacy: last.legacy?.season || null, v26: last.v26.season || null } : null,
+      },
+    };
+  };
+
+  const usCmp = compare(usRows, usRowsV26, 'us');
+  const krCmp = krV26 ? compare(krRows, krV26.rows, 'kr') : null;
+  const lastUs = usRowsV26[usRowsV26.length - 1] || null;
+  const lastKr = krV26 ? krV26.rows[krV26.rows.length - 1] || null : null;
+
+  return {
+    mode: 'shadow-only',
+    appliedToTrading: false,
+    engine: 'unified-v26',
+    params: CYCLE_PARAMS_V26,
+    builtAt: new Date().toISOString(),
+    summary:
+      '29라운드 5자 만장일치 A~J에 따라 v26 통합 엔진을 **병렬 기록만** 합니다. 1번 탭 실전 비중·주문 엔진은 legacy-excel 그대로이고, 승격은 30라운드 심사입니다.',
+    us: {
+      current: usSummaryV26,
+      season: usSeasonV26,
+      rows: usRowsV26.slice(-60).map((r) => ({
+        m: r.m,
+        g: r.g,
+        i: r.i,
+        season: r.season,
+        status: r.status || null,
+        pivotV26: Boolean(r.pivotV26),
+        creditState: r.creditState || null,
+        missing: missingOf(r, 'us'),
+      })),
+      compare: usCmp,
+    },
+    kr: krV26
+      ? {
+          current: krV26.summary,
+          season: krV26.season,
+          rows: krV26.rows.slice(-60).map((r) => ({
+            m: r.m,
+            g: r.g,
+            i: r.i,
+            season: r.season,
+            status: r.status || null,
+            creditState: r.creditState || null,
+            krCreditSpread: r.krCreditSpread ?? null,
+            weightCoverage: r.parts?.weightCoverage ?? null,
+            parts: {
+              usG: r.parts?.usG ?? null,
+              leadMomZ: r.parts?.leadMomZ ?? null,
+              expZ: r.parts?.expZ ?? null,
+              fxZ: r.parts?.fxZ ?? null,
+            },
+            missing: missingOf(r),
+          })),
+          compare: krCmp,
+        }
+      : null,
+    inputs: {
+      usdkrw: lastOf(usdkrw),
+      krRates: krRatesMeta,
+      note: 'USD/KRW 는 FRED DEXKOUS(무키) 일별 → 월말 종가. 국고·회사채는 ECOS 817Y002 일별 → 월별.',
+    },
+    missing: {
+      us: lastUs ? missingOf(lastUs, 'us') : ['no-rows'],
+      kr: lastKr ? missingOf(lastKr, 'kr') : ['no-rows'],
+      note: '비어 있는 축은 0(중립)으로 대신 채우지 않습니다 — G_kr 은 가용 가중치 50% 이상일 때만 산출됩니다.',
+    },
+  };
 }
 
 function stripRow(r) {

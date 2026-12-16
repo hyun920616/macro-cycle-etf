@@ -22,8 +22,10 @@
      포화값·NFCI 역할 분리 · CFNAI 중복 가중·빈티지·3지표 대체 규칙 명시 — 캐시 v24.
    28R(P2 백테스트·연구 5자 만장일치 A~F): 계절 비중 상한 ±0.6 → ±1.0 · 수출 ±40% 제외 표기 보강(적용 가중치·연속 기간·
      판정 불변) · R > +1.5 게이트 폐기·NFCI 꼬리보험 플래그 설계만(기본 OFF) · 빈티지 종결·BIS P3 ·
-     백테스트 한계 6건(명목·세전·비용 민감도·표본 편중·미완결 12월·발표 시차) — 캐시 v25. */
-const CACHE = 'macro-cycle-v25';
+     백테스트 한계 6건(명목·세전·비용 민감도·표본 편중·미완결 12월·발표 시차) — 캐시 v25.
+   29R(29라운드 5자 만장일치 A~J): 실전 기본 엔진은 legacy-excel 그대로, v26 통합 엔진은 섀도우/토글(명시 설정)로만
+     — 물가 레벨 게이트·겨울 경계 6개월 창·한국 G_kr 4요소·회사채 스프레드 경보·헬스케어 제외 배분표(v26) 병렬 기록 — 캐시 v26. */
+const CACHE = 'macro-cycle-v26';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];

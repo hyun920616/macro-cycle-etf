@@ -1084,3 +1084,305 @@ export function rebalanceBand(targetPct) {
   const raw = p.bandRatio * Number(targetPct || 0);
   return Math.min(p.bandMaxPp, Math.max(p.bandMinPp, raw));
 }
+
+/* ============================================================================
+ * 29라운드 (v26) — CFA 기반 한·미 경기 사이클 고도화 및 엔진 단일화 확장
+ *
+ * 기존 v25 함수(buildUsRows, buildKrRows, classifySides)는 회귀 패리티를 위해
+ * 100% 보존하고, v26 단일 엔진용 함수(buildUsRowsV26, buildKrRowsV26,
+ * classifySidesV26, seasonWeightsToShare)를 별도 export 로 제공한다.
+ * ============================================================================ */
+
+export const CYCLE_PARAMS_V26 = {
+  ...CYCLE_PARAMS,
+  // 1) 물가 레벨 게이트 — 저물가 반등(리플레이션)과 고물가 재가속(스태그) 분리
+  inflationLevelFloor: 2.0,   // coreYoy < 2.0% 이면 단기 반등(I > +0.3)을 인플레 과열로 보지 않음
+  inflationLevelWarn: 2.2,    // I > +0.3%p 와 결합해 물가 상승(up) 확정
+  inflationLevelSticky: 3.0,  // coreYoy >= 3.0% & I > -0.3%p 이면 긴축 압력(up) 유지
+  // 2) T10Y3M 역전 해제 후 겨울 경계 유효 창 (1개월 → 6개월)
+  pivotActiveMonths: 6,
+  claimsSpikeRatio: 1.15,     // 신규 실업수당 52주(12개월) 저점 대비 +15% 이상 악화
+  // 3) 한국 소규모 개방경제 복합 경기 축 G_kr 가중치 (합 1.0)
+  krGrowthWeights: {
+    usGrowth: 0.35,           // 글로벌(미국) 실물 경기 G_us
+    leadMom3: 0.35,           // 한국 선행지수 3개월 모멘텀 Z (수준 착시 제거)
+    exportsWin: 0.15,         // 수출 YoY ±40% 윈저라이징 후 Z (±2.0 캡)
+    fxStability: 0.15,        // 원/달러 3개월 변화율 부호반전 Z (원화 안정/강세 = +)
+  },
+  krExportWinsorPct: 40,
+  krExportZCap: 2.0,
+  // 4) 한국 회사채 AA- 3년 − 국고채 3년 신용 스프레드 경보(%p)
+  krCreditAlert: { watch: 1.2, stress: 1.8 },
+};
+
+/**
+ * v26 국면 판정(물가 레벨 게이트 + 6개월 금리차 정상화 창 + 한국 신용 스프레드 경보 반영).
+ */
+export function classifySidesV26(rows, params = CYCLE_PARAMS_V26) {
+  let gSide = null;
+  let iSide = null;
+  let gSince = null;
+  let iSince = null;
+  return rows.map((row) => {
+    if (row.g != null) {
+      if (row.g >= params.growthThreshold) {
+        gSide = 'up';
+        gSince = row.m;
+      } else if (row.g <= -params.growthThreshold) {
+        gSide = 'down';
+        gSince = row.m;
+      } else if (!gSide) {
+        gSide = row.g >= 0 ? 'up' : 'down';
+        gSince = row.m;
+      }
+    }
+    const coreYoy = row.parts?.coreYoy ?? null;
+    if (row.i != null) {
+      if (coreYoy != null) {
+        const isUp =
+          (row.i > params.inflationThreshold && coreYoy >= params.inflationLevelWarn) ||
+          (coreYoy >= params.inflationLevelSticky && row.i > -params.inflationThreshold);
+        const isDown =
+          (row.i < -params.inflationThreshold && coreYoy < params.inflationLevelSticky) ||
+          coreYoy < params.inflationLevelFloor;
+        if (isUp) {
+          iSide = 'up';
+          iSince = row.m;
+        } else if (isDown) {
+          iSide = 'down';
+          iSince = row.m;
+        } else if (!iSide) {
+          iSide = row.i > 0 && coreYoy >= params.inflationLevelFloor ? 'up' : 'down';
+          iSince = row.m;
+        }
+      } else {
+        if (row.i > params.inflationThreshold) {
+          iSide = 'up';
+          iSince = row.m;
+        } else if (row.i < -params.inflationThreshold) {
+          iSide = 'down';
+          iSince = row.m;
+        } else if (!iSide) {
+          iSide = row.i > 0 ? 'up' : 'down';
+          iSince = row.m;
+        }
+      }
+    }
+
+    let season = row.g == null || row.i == null ? null : quadrantSeason(gSide, iSide);
+    if (season && gSide === 'down' && row.pivotV26) season = 'winter';
+
+    const strong =
+      row.g != null &&
+      row.i != null &&
+      Math.abs(row.g) >= params.growthThreshold &&
+      Math.abs(row.i) >= params.inflationThreshold &&
+      !row.inflationConflict;
+
+    const alerts = [];
+    if (row.nfci != null && row.nfci > params.alertRules.nfciStress) {
+      alerts.push({ code: 'NFCI_STRESS', level: 'warn', m: row.m, value: row.nfci });
+    }
+    if (row.r != null && row.r > params.alertRules.realRateTight) {
+      alerts.push({ code: 'REAL_RATE_TIGHT', level: 'warn', m: row.m, value: row.r });
+    }
+    if (row.krCreditSpread != null) {
+      if (row.krCreditSpread >= params.krCreditAlert.stress) {
+        alerts.push({ code: 'KR_CREDIT_STRESS', level: 'warn', m: row.m, value: row.krCreditSpread });
+      } else if (row.krCreditSpread >= params.krCreditAlert.watch) {
+        alerts.push({ code: 'KR_CREDIT_WATCH', level: 'info', m: row.m, value: row.krCreditSpread });
+      }
+    }
+
+    const creditState =
+      row.krCreditSpread != null
+        ? row.krCreditSpread >= params.krCreditAlert.stress
+          ? 'tight'
+          : row.krCreditSpread >= params.krCreditAlert.watch
+            ? 'neutral'
+            : 'easy'
+        : row.nfci == null
+          ? 'unknown'
+          : row.nfci > 0
+            ? 'tight'
+            : row.nfci === 0
+              ? 'neutral'
+              : 'easy';
+
+    return {
+      ...row,
+      alerts,
+      creditState,
+      gSide,
+      iSide,
+      sideSince: { g: gSince, i: iSince },
+      rawSeason: season,
+      strength: season ? (strong ? 'strong' : 'weak') : null,
+    };
+  });
+}
+
+/**
+ * 미국 v26 시계열 생성 — 물가 레벨 게이트 + 6개월 T10Y3M 정상화 창 적용.
+ */
+export function buildUsRowsV26(inputs, params = CYCLE_PARAMS_V26) {
+  const baseRows = buildUsRows(inputs);
+  const months = inputs.months;
+  const t10y3m = alignSeries(months, inputs.t10y3m);
+  const claims = alignSeries(months, inputs.claims);
+  const coreCpi = alignSeries(months, inputs.coreCpi);
+  const corePce = inputs.corePce ? alignSeries(months, inputs.corePce) : months.map(() => null);
+
+  let uninvertCountdown = 0;
+  const enriched = baseRows.map((row, i) => {
+    const prev1 = i > 0 ? t10y3m[i - 1] : null;
+    const cur = t10y3m[i];
+    if (cur != null && cur >= 0 && prev1 != null && prev1 < 0) {
+      uninvertCountdown = params.pivotActiveMonths;
+    } else if (cur != null && cur < 0) {
+      uninvertCountdown = 0;
+    } else if (uninvertCountdown > 0) {
+      uninvertCountdown -= 1;
+    }
+
+    // 실업수당 12개월 저점 대비 +15% 이상 악화 여부
+    const clWin = claims.slice(Math.max(0, i - 11), i + 1).filter((v) => v != null && v > 0);
+    const clLow = clWin.length >= 6 ? Math.min(...clWin) : null;
+    const claimsSpiked = claims[i] != null && clLow != null && claims[i] >= clLow * params.claimsSpikeRatio;
+    const pivotV26 = uninvertCountdown > 0 && claimsSpiked;
+
+    // 근원 CPI·PCE YoY 평균 (물가 레벨 게이트용)
+    const cpiBase = backValue(coreCpi, i, 12);
+    const cpiYoy = coreCpi[i] != null && cpiBase != null && cpiBase > 0 ? (coreCpi[i] / cpiBase - 1) * 100 : null;
+    const pceBase = backValue(corePce, i, 12);
+    const pceYoy = corePce[i] != null && pceBase != null && pceBase > 0 ? (corePce[i] / pceBase - 1) * 100 : null;
+    const yoyList = [cpiYoy, pceYoy].filter((v) => v != null);
+    const coreYoyAvg = yoyList.length ? round(yoyList.reduce((a, b) => a + b, 0) / yoyList.length, 2) : row.parts.coreYoy;
+
+    return {
+      ...row,
+      pivotV26,
+      parts: {
+        ...row.parts,
+        coreYoy: coreYoyAvg,
+        uninvertCountdown,
+        claimsSpiked,
+      },
+    };
+  });
+
+  return confirmSeasons(classifySidesV26(enriched, params));
+}
+
+/**
+ * 한국 v26 복합 시계열 생성 — 소규모 개방경제 4요소 복합 G_kr + 신용 스프레드 경보.
+ * inputs: buildKrRows 입력 + { usG?: Map, usdkrw?: Map, krCreditSpread?: Map }
+ */
+export function buildKrRowsV26(inputs, params = CYCLE_PARAMS_V26) {
+  const months = inputs.months;
+  const leading = alignSeries(months, inputs.leading);
+  const exportsV = alignSeries(months, inputs.exports);
+  const core = alignSeries(months, inputs.coreCpi);
+  const base = alignSeries(months, inputs.baseRate);
+  const longRate = inputs.longRate ? alignSeries(months, inputs.longRate) : months.map(() => null);
+  const usG = inputs.usG ? alignSeries(months, inputs.usG) : months.map(() => null);
+  const usdkrw = inputs.usdkrw ? alignSeries(months, inputs.usdkrw) : months.map(() => null);
+  const krSpread = inputs.krCreditSpread ? alignSeries(months, inputs.krCreditSpread) : months.map(() => null);
+
+  // 1) 선행지수 3개월 모멘텀 Z
+  const leadingMom3 = months.map((_, i) => {
+    const a = backValue(leading, i, 3);
+    return a == null || leading[i] == null ? null : leading[i] - a;
+  });
+  const leadMomZ = rollingZ(leadingMom3, { window: params.zWindow, min: params.zMin, clipTo: params.zClip });
+
+  // 2) 수출 3개월 평균 YoY → ±40% 윈저라이징 후 Z (±2.0 캡)
+  const expYoYWin = months.map((_, i) => {
+    const win3 = (end) => {
+      if (end < 2) return null;
+      const s = exportsV.slice(end - 2, end + 1);
+      return s.length === 3 && s.every((v) => v != null) ? s.reduce((a, b) => a + b, 0) / 3 : null;
+    };
+    const now = win3(i);
+    const prev = win3(i - 12);
+    if (now == null || prev == null || prev <= 0) return null;
+    const raw = (now / prev - 1) * 100;
+    return clip(raw, -params.krExportWinsorPct, params.krExportWinsorPct);
+  });
+  const expZ = rollingZ(expYoYWin, { window: params.zWindow, min: params.zMin, clipTo: params.krExportZCap });
+
+  // 3) 원/달러 3개월 변화율 부호반전 Z (원화 강세/안정 = +)
+  const fxImp = months.map((_, i) => {
+    const a = backValue(usdkrw, i, 3);
+    const b = usdkrw[i];
+    if (a == null || b == null || a <= 0 || b <= 0) return null;
+    return -(Math.log(b) - Math.log(a)) * 100;
+  });
+  const fxZ = rollingZ(fxImp, { window: params.zWindow, min: params.zMin, clipTo: params.zClip });
+
+  const w = params.krGrowthWeights;
+  const raw = months.map((m, i) => {
+    const partsList = [];
+    if (usG[i] != null) partsList.push([usG[i], w.usGrowth]);
+    if (leadMomZ[i] != null) partsList.push([leadMomZ[i], w.leadMom3]);
+    if (expZ[i] != null) partsList.push([expZ[i], w.exportsWin]);
+    if (fxZ[i] != null) partsList.push([fxZ[i], w.fxStability]);
+    const wSum = partsList.reduce((s, [, wt]) => s + wt, 0);
+    // 최소 50% 이상 가용 가중치가 확보될 때만 G_kr 산출
+    const g = wSum >= 0.5 ? round(partsList.reduce((s, [v, wt]) => s + v * wt, 0) / wSum, 3) : null;
+
+    const pi3 = piSaar(core, i, 3);
+    const pi6 = piSaar(core, i, 6);
+    const infl = pi3 == null || pi6 == null ? null : round(pi3 - pi6, 3);
+    const coreBase = backValue(core, i, 12);
+    const coreYoy = core[i] != null && coreBase != null && coreBase > 0 ? round((core[i] / coreBase - 1) * 100, 2) : null;
+    const realPolicy = base[i] != null && coreYoy != null ? round(base[i] - coreYoy, 2) : null;
+
+    return {
+      m,
+      g,
+      dG: null,
+      i: infl,
+      r: null,
+      nfci: null,
+      krCreditSpread: krSpread[i] == null ? null : round(krSpread[i], 2),
+      pivot: false,
+      pivotV26: false,
+      parts: {
+        leading: leading[i] == null ? null : round(leading[i], 2),
+        leadingMom3: leadingMom3[i] == null ? null : round(leadingMom3[i], 2),
+        leadMomZ: leadMomZ[i] == null ? null : round(leadMomZ[i], 3),
+        expYoYWin: expYoYWin[i] == null ? null : round(expYoYWin[i], 2),
+        expZ: expZ[i] == null ? null : round(expZ[i], 3),
+        usG: usG[i] == null ? null : round(usG[i], 3),
+        fxZ: fxZ[i] == null ? null : round(fxZ[i], 3),
+        coreYoy,
+        realPolicy,
+        baseRate: base[i] == null ? null : round(base[i], 2),
+        longRate: longRate[i] == null ? null : round(longRate[i], 2),
+        krCreditSpread: krSpread[i] == null ? null : round(krSpread[i], 2),
+        weightCoverage: round(wSum, 2),
+      },
+    };
+  });
+
+  const realZ = rollingZ(raw.map((r) => r.parts.realPolicy), { window: params.zWindow, min: params.zMin, clipTo: params.zClip });
+  for (let i = 0; i < raw.length; i += 1) {
+    raw[i].r = realZ[i] == null ? null : round(realZ[i], 3);
+    if (i > 0 && raw[i].g != null && raw[i - 1].g != null) {
+      raw[i].dG = round(raw[i].g - raw[i - 1].g, 3);
+    }
+  }
+  return confirmSeasons(classifySidesV26(raw, params));
+}
+
+/**
+ * seasonWeights({spring, summer, autumn, winter}, 합 100) → blendAllocation 용 0..1 비율 객체로 변환.
+ */
+export function seasonWeightsToShare(weights) {
+  if (!weights) return null;
+  const keys = ['winter', 'spring', 'summer', 'autumn'];
+  const total = keys.reduce((s, k) => s + (Number(weights[k]) || 0), 0);
+  if (total <= 0) return null;
+  return Object.fromEntries(keys.map((k) => [k, (Number(weights[k]) || 0) / total]));
+}

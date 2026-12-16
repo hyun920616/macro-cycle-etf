@@ -1,0 +1,1396 @@
+{
+ "generatedAt": "2026-12-16T04:27:52.532Z",
+ "conditions": {
+  "data": "data/backtest.json (앱이 쓰는 그 파일) · 월말 판정 → 다음 거래일 종가 체결 · 1%p 밴드",
+  "start": "계좌 데이터 시작연도 1월 1일",
+  "amounts": {
+   "dca": "us-direct $1,000/월 · us-isa 1,000,000원/월 · kospi-isa 1,000,000원/월",
+   "lump": "us-direct $10,000 일시불"
+  },
+  "cost": "10bp(직투) · 20bp(ISA) × costX, 매도 실현차익 22%(직투)",
+  "afterTax": "미국 직투 청산 상한 = 평가액 − 22% × (평가액 − 납입액). ISA 는 세후 = 세전(과세이연)",
+  "c6": "18라운드 시장 리스크 필터(C6)는 기본 OFF — 엔진 차이만 보기 위해서다. C6 ON 은 roles 맵을 넣은 별도 실행(pairs.repro.*_c6_on)으로 병기",
+  "metric": "CAGR = TWR 연율(irrFromMonthly 아님) · Sharpe = 월수익률×√12 − 무위험 0 가정(riskStats)",
+  "seasons": "계절 맵 = 각 엔진의 확정 국면(2개월 확인). 값이 없는 달은 직전 국면 유지(legacy 와 같은 carry)"
+ },
+ "pairs": {
+  "repro": {
+   "us-direct": {
+    "cycle_1x": {
+     "cagr": 8.46,
+     "irr": 9.28,
+     "mdd": -35.1,
+     "vol": 11.7,
+     "sharpe": 0.72,
+     "turnover": 220.8,
+     "trades": 6079,
+     "value": 830585,
+     "afterTax": 706377,
+     "contributed": 266000,
+     "years": 22.07
+    },
+    "cycle_2x": {
+     "cagr": 8.25,
+     "irr": 9.05,
+     "mdd": -35.1,
+     "vol": 11.7,
+     "sharpe": 0.7,
+     "turnover": 221,
+     "trades": 5627,
+     "value": 806220,
+     "afterTax": 687372,
+     "contributed": 266000,
+     "years": 22.07
+    },
+    "static_1x": {
+     "cagr": 9.58,
+     "irr": 10.77,
+     "mdd": -43.4,
+     "vol": 11.6,
+     "sharpe": 0.82,
+     "turnover": 8.8,
+     "value": 1014094,
+     "afterTax": 849513,
+     "contributed": 266000,
+     "years": 22.07
+    },
+    "static_2x": {
+     "cagr": 9.56,
+     "irr": 10.77,
+     "mdd": -43.5,
+     "vol": 11.6,
+     "sharpe": 0.82,
+     "turnover": 8.4,
+     "value": 1013763,
+     "afterTax": 849255,
+     "contributed": 266000,
+     "years": 22.07
+    },
+    "cycle_c6": {
+     "cagr": 8.2,
+     "irr": 8.9,
+     "mdd": -31.6,
+     "vol": 11.1,
+     "sharpe": 0.73,
+     "turnover": 233.2,
+     "trades": 6772,
+     "value": 790562,
+     "afterTax": 675158,
+     "contributed": 266000,
+     "years": 22.07
+    },
+    "static_c6": {
+     "cagr": 9.58,
+     "irr": 10.77,
+     "mdd": -43.4,
+     "vol": 11.6,
+     "sharpe": 0.82,
+     "turnover": 8.8,
+     "value": 1014094,
+     "afterTax": 849513,
+     "contributed": 266000,
+     "years": 22.07
+    }
+   },
+   "us-isa": {
+    "cycle_1x": {
+     "cagr": 10.89,
+     "irr": 12.25,
+     "mdd": -20.2,
+     "vol": 11,
+     "sharpe": 0.99,
+     "turnover": 228,
+     "trades": 6647,
+     "value": 1240377545,
+     "afterTax": 1240377545,
+     "contributed": 266000000,
+     "years": 22.07
+    },
+    "cycle_2x": {
+     "cagr": 10.48,
+     "irr": 11.82,
+     "mdd": -20.2,
+     "vol": 11,
+     "sharpe": 0.95,
+     "turnover": 226,
+     "trades": 6361,
+     "value": 1169288884,
+     "afterTax": 1169288884,
+     "contributed": 266000000,
+     "years": 22.07
+    },
+    "static_1x": {
+     "cagr": 10.8,
+     "irr": 12.27,
+     "mdd": -23,
+     "vol": 10.7,
+     "sharpe": 1.01,
+     "turnover": 8.1,
+     "value": 1242950931,
+     "afterTax": 1242950931,
+     "contributed": 266000000,
+     "years": 22.07
+    },
+    "static_2x": {
+     "cagr": 10.75,
+     "irr": 12.25,
+     "mdd": -23,
+     "vol": 10.7,
+     "sharpe": 1,
+     "turnover": 8.4,
+     "value": 1239734637,
+     "afterTax": 1239734637,
+     "contributed": 266000000,
+     "years": 22.07
+    },
+    "cycle_c6": {
+     "cagr": 10.52,
+     "irr": 11.83,
+     "mdd": -19.7,
+     "vol": 10.7,
+     "sharpe": 0.97,
+     "turnover": 239.3,
+     "trades": 7284,
+     "value": 1171397187,
+     "afterTax": 1171397187,
+     "contributed": 266000000,
+     "years": 22.07
+    },
+    "static_c6": {
+     "cagr": 10.8,
+     "irr": 12.27,
+     "mdd": -23,
+     "vol": 10.7,
+     "sharpe": 1.01,
+     "turnover": 8.1,
+     "value": 1242950931,
+     "afterTax": 1242950931,
+     "contributed": 266000000,
+     "years": 22.07
+    }
+   },
+   "kospi-isa": {
+    "cycle_1x": {
+     "cagr": 10.19,
+     "irr": 15.98,
+     "mdd": -42.1,
+     "vol": 22.9,
+     "sharpe": 0.44,
+     "turnover": 262.9,
+     "trades": 1756,
+     "value": 237671363,
+     "afterTax": 237671363,
+     "contributed": 111000000,
+     "years": 9.16
+    },
+    "cycle_2x": {
+     "cagr": 9.89,
+     "irr": 15.7,
+     "mdd": -42.1,
+     "vol": 22.9,
+     "sharpe": 0.43,
+     "turnover": 263.5,
+     "trades": 1719,
+     "value": 234418127,
+     "afterTax": 234418127,
+     "contributed": 111000000,
+     "years": 9.16
+    },
+    "static_1x": {
+     "cagr": 10.21,
+     "irr": 15.78,
+     "mdd": -37.1,
+     "vol": 22.5,
+     "sharpe": 0.45,
+     "turnover": 37.5,
+     "value": 235342742,
+     "afterTax": 235342742,
+     "contributed": 111000000,
+     "years": 9.16
+    },
+    "static_2x": {
+     "cagr": 10.14,
+     "irr": 15.74,
+     "mdd": -37.2,
+     "vol": 22.6,
+     "sharpe": 0.44,
+     "turnover": 37.5,
+     "value": 234955554,
+     "afterTax": 234955554,
+     "contributed": 111000000,
+     "years": 9.16
+    },
+    "cycle_c6": {
+     "cagr": 10.38,
+     "irr": 16.5,
+     "mdd": -36.7,
+     "vol": 21.6,
+     "sharpe": 0.47,
+     "turnover": 257.3,
+     "trades": 1790,
+     "value": 243806153,
+     "afterTax": 243806153,
+     "contributed": 111000000,
+     "years": 9.16
+    },
+    "static_c6": {
+     "cagr": 10.21,
+     "irr": 15.78,
+     "mdd": -37.1,
+     "vol": 22.5,
+     "sharpe": 0.45,
+     "turnover": 37.5,
+     "value": 235342742,
+     "afterTax": 235342742,
+     "contributed": 111000000,
+     "years": 9.16
+    }
+   }
+  },
+  "c6Real": {
+   "us-direct": {
+    "off": {
+     "cagr": 8.46,
+     "irr": 9.28,
+     "mdd": -35.1,
+     "vol": 11.7,
+     "sharpe": 0.72,
+     "turnover": 220.8,
+     "trades": 6079,
+     "value": 830585,
+     "afterTax": 706377,
+     "contributed": 266000,
+     "years": 22.07
+    },
+    "on": {
+     "cagr": 8.2,
+     "irr": 8.9,
+     "mdd": -31.6,
+     "vol": 11.1,
+     "sharpe": 0.73,
+     "turnover": 233.2,
+     "trades": 6772,
+     "value": 790562,
+     "afterTax": 675158,
+     "contributed": 266000,
+     "years": 22.07
+    }
+   },
+   "us-isa": {
+    "off": {
+     "cagr": 10.89,
+     "irr": 12.25,
+     "mdd": -20.2,
+     "vol": 11,
+     "sharpe": 0.99,
+     "turnover": 228,
+     "trades": 6647,
+     "value": 1240377545,
+     "afterTax": 1240377545,
+     "contributed": 266000000,
+     "years": 22.07
+    },
+    "on": {
+     "cagr": 10.52,
+     "irr": 11.83,
+     "mdd": -19.7,
+     "vol": 10.7,
+     "sharpe": 0.97,
+     "turnover": 239.3,
+     "trades": 7284,
+     "value": 1171397187,
+     "afterTax": 1171397187,
+     "contributed": 266000000,
+     "years": 22.07
+    }
+   },
+   "kospi-isa": {
+    "off": {
+     "cagr": 10.19,
+     "irr": 15.98,
+     "mdd": -42.1,
+     "vol": 22.9,
+     "sharpe": 0.44,
+     "turnover": 262.9,
+     "trades": 1756,
+     "value": 237671363,
+     "afterTax": 237671363,
+     "contributed": 111000000,
+     "years": 9.16
+    },
+    "on": {
+     "cagr": 10.38,
+     "irr": 16.5,
+     "mdd": -36.7,
+     "vol": 21.6,
+     "sharpe": 0.47,
+     "turnover": 257.3,
+     "trades": 1790,
+     "value": 243806153,
+     "afterTax": 243806153,
+     "contributed": 111000000,
+     "years": 9.16
+    }
+   }
+  }
+ },
+ "sensitivity": {
+  "levelGate_us": [
+   {
+    "name": "한·미 공통 2.0/2.2/3.0 (v26 안)",
+    "dist": {
+     "winter": 22.7,
+     "spring": 38.4,
+     "summer": 19.7,
+     "autumn": 19.3
+    },
+    "cagr": 8.64,
+    "irr": 9.44,
+    "mdd": -38.1,
+    "vol": 11.7,
+    "sharpe": 0.74,
+    "turnover": 71.6,
+    "trades": 4676,
+    "value": 849321,
+    "afterTax": 720990,
+    "contributed": 266000,
+    "years": 22.07,
+    "cost2": 8.55
+   },
+   {
+    "name": "-0.3%p 낮게 1.7/1.9/2.7",
+    "dist": {
+     "winter": 16.9,
+     "spring": 35.9,
+     "summer": 23.3,
+     "autumn": 23.9
+    },
+    "cagr": 8.85,
+    "irr": 9.7,
+    "mdd": -38.2,
+    "vol": 11.7,
+    "sharpe": 0.75,
+    "turnover": 58.2,
+    "trades": 4845,
+    "value": 878679,
+    "afterTax": 743889,
+    "contributed": 266000,
+    "years": 22.07,
+    "cost2": 8.72
+   },
+   {
+    "name": "+0.3%p 높게 2.3/2.5/3.3",
+    "dist": {
+     "winter": 26.5,
+     "spring": 43.4,
+     "summer": 14.9,
+     "autumn": 15.3
+    },
+    "cagr": 8.95,
+    "irr": 9.55,
+    "mdd": -33.1,
+    "vol": 11.5,
+    "sharpe": 0.78,
+    "turnover": 77.9,
+    "trades": 4619,
+    "value": 861393,
+    "afterTax": 730407,
+    "contributed": 266000,
+    "years": 22.07,
+    "cost2": 8.84
+   },
+   {
+    "name": "게이트 없음(v25 임계)",
+    "dist": {
+     "winter": 25.8,
+     "spring": 28.6,
+     "summer": 30.6,
+     "autumn": 15.1
+    },
+    "cagr": 8.67,
+    "irr": 9.44,
+    "mdd": -38.5,
+    "vol": 11.7,
+    "sharpe": 0.73,
+    "turnover": 82.3,
+    "trades": 5135,
+    "value": 848944,
+    "afterTax": 720697,
+    "contributed": 266000,
+    "years": 22.07,
+    "cost2": 8.59
+   }
+  ],
+  "pivot": [
+   {
+    "months": 3,
+    "ratio": 1.1,
+    "pivotTriggered": 13,
+    "cagr": 8.7,
+    "mdd": -38.1,
+    "sharpe": 0.74,
+    "turnover": 66.1
+   },
+   {
+    "months": 3,
+    "ratio": 1.15,
+    "pivotTriggered": 9,
+    "cagr": 8.64,
+    "mdd": -38.1,
+    "sharpe": 0.74,
+    "turnover": 71.6
+   },
+   {
+    "months": 3,
+    "ratio": 1.2,
+    "pivotTriggered": 8,
+    "cagr": 8.64,
+    "mdd": -38.1,
+    "sharpe": 0.74,
+    "turnover": 71.6
+   },
+   {
+    "months": 6,
+    "ratio": 1.1,
+    "pivotTriggered": 20,
+    "cagr": 8.7,
+    "mdd": -38.1,
+    "sharpe": 0.74,
+    "turnover": 66.1
+   },
+   {
+    "months": 6,
+    "ratio": 1.15,
+    "pivotTriggered": 15,
+    "cagr": 8.64,
+    "mdd": -38.1,
+    "sharpe": 0.74,
+    "turnover": 71.6
+   },
+   {
+    "months": 6,
+    "ratio": 1.2,
+    "pivotTriggered": 14,
+    "cagr": 8.64,
+    "mdd": -38.1,
+    "sharpe": 0.74,
+    "turnover": 71.6
+   },
+   {
+    "months": 9,
+    "ratio": 1.1,
+    "pivotTriggered": 31,
+    "cagr": 8.78,
+    "mdd": -37,
+    "sharpe": 0.75,
+    "turnover": 65.8
+   },
+   {
+    "months": 9,
+    "ratio": 1.15,
+    "pivotTriggered": 22,
+    "cagr": 8.64,
+    "mdd": -38.1,
+    "sharpe": 0.74,
+    "turnover": 71.6
+   },
+   {
+    "months": 9,
+    "ratio": 1.2,
+    "pivotTriggered": 20,
+    "cagr": 8.64,
+    "mdd": -38.1,
+    "sharpe": 0.74,
+    "turnover": 71.6
+   },
+   {
+    "months": 12,
+    "ratio": 1.1,
+    "pivotTriggered": 42,
+    "cagr": 8.78,
+    "mdd": -37,
+    "sharpe": 0.75,
+    "turnover": 65.8
+   },
+   {
+    "months": 12,
+    "ratio": 1.15,
+    "pivotTriggered": 32,
+    "cagr": 8.64,
+    "mdd": -38.1,
+    "sharpe": 0.74,
+    "turnover": 71.6
+   },
+   {
+    "months": 12,
+    "ratio": 1.2,
+    "pivotTriggered": 27,
+    "cagr": 8.64,
+    "mdd": -38.1,
+    "sharpe": 0.74,
+    "turnover": 71.6
+   }
+  ],
+  "pivotV25": {
+   "label": "v25 규칙(역전 해제 1개월)",
+   "hit": 9,
+   "cagr": 8.71,
+   "irr": 9.5,
+   "mdd": -38.5,
+   "vol": 11.8,
+   "sharpe": 0.74,
+   "turnover": 76.5,
+   "trades": 5125,
+   "value": 855600,
+   "afterTax": 725888,
+   "contributed": 266000,
+   "years": 22.07
+  },
+  "krGrowth": [
+   {
+    "fx": 0,
+    "exportsMode": "winsor",
+    "weights": {
+     "usGrowth": 0.412,
+     "leadMom3": 0.412,
+     "exportsWin": 0.176,
+     "fxStability": 0
+    },
+    "gLast": 0.023,
+    "seasonLast": "spring",
+    "seasonDist": {
+     "winter": 21.6,
+     "spring": 43.1,
+     "summer": 15.3,
+     "autumn": 20
+    },
+    "bt": {
+     "cagr": 11.06,
+     "irr": 17.2,
+     "mdd": -41.1,
+     "vol": 24.8,
+     "sharpe": 0.44,
+     "turnover": 85.3,
+     "trades": 1609,
+     "value": 252281373,
+     "afterTax": 252281373,
+     "contributed": 111000000,
+     "years": 9.16
+    }
+   },
+   {
+    "fx": 0,
+    "exportsMode": "exclude40",
+    "weights": {
+     "usGrowth": 0.412,
+     "leadMom3": 0.412,
+     "exportsWin": 0.176,
+     "fxStability": 0
+    },
+    "gLast": -0.401,
+    "seasonLast": "spring",
+    "seasonDist": {
+     "winter": 21.6,
+     "spring": 43.1,
+     "summer": 15.3,
+     "autumn": 20
+    },
+    "bt": {
+     "cagr": 11.06,
+     "irr": 17.2,
+     "mdd": -41.1,
+     "vol": 24.8,
+     "sharpe": 0.44,
+     "turnover": 85.3,
+     "trades": 1609,
+     "value": 252281373,
+     "afterTax": 252281373,
+     "contributed": 111000000,
+     "years": 9.16
+    }
+   },
+   {
+    "fx": 0.05,
+    "exportsMode": "winsor",
+    "weights": {
+     "usGrowth": 0.391,
+     "leadMom3": 0.391,
+     "exportsWin": 0.168,
+     "fxStability": 0.05
+    },
+    "gLast": 0.112,
+    "seasonLast": "spring",
+    "seasonDist": {
+     "winter": 23.9,
+     "spring": 41.2,
+     "summer": 13.7,
+     "autumn": 21.2
+    },
+    "bt": {
+     "cagr": 11.41,
+     "irr": 17.48,
+     "mdd": -41.1,
+     "vol": 24.5,
+     "sharpe": 0.46,
+     "turnover": 85.8,
+     "trades": 1547,
+     "value": 255685145,
+     "afterTax": 255685145,
+     "contributed": 111000000,
+     "years": 9.16
+    }
+   },
+   {
+    "fx": 0.05,
+    "exportsMode": "exclude40",
+    "weights": {
+     "usGrowth": 0.391,
+     "leadMom3": 0.391,
+     "exportsWin": 0.168,
+     "fxStability": 0.05
+    },
+    "gLast": -0.269,
+    "seasonLast": "spring",
+    "seasonDist": {
+     "winter": 23.9,
+     "spring": 41.2,
+     "summer": 13.7,
+     "autumn": 21.2
+    },
+    "bt": {
+     "cagr": 11.41,
+     "irr": 17.48,
+     "mdd": -41.1,
+     "vol": 24.5,
+     "sharpe": 0.46,
+     "turnover": 85.8,
+     "trades": 1547,
+     "value": 255685145,
+     "afterTax": 255685145,
+     "contributed": 111000000,
+     "years": 9.16
+    }
+   },
+   {
+    "fx": 0.1,
+    "exportsMode": "winsor",
+    "weights": {
+     "usGrowth": 0.371,
+     "leadMom3": 0.371,
+     "exportsWin": 0.159,
+     "fxStability": 0.1
+    },
+    "gLast": 0.2,
+    "seasonLast": "spring",
+    "seasonDist": {
+     "winter": 24.7,
+     "spring": 40.4,
+     "summer": 12.5,
+     "autumn": 22.4
+    },
+    "bt": {
+     "cagr": 11.42,
+     "irr": 17.49,
+     "mdd": -41.1,
+     "vol": 24.5,
+     "sharpe": 0.46,
+     "turnover": 77,
+     "trades": 1512,
+     "value": 255823789,
+     "afterTax": 255823789,
+     "contributed": 111000000,
+     "years": 9.16
+    }
+   },
+   {
+    "fx": 0.1,
+    "exportsMode": "exclude40",
+    "weights": {
+     "usGrowth": 0.371,
+     "leadMom3": 0.371,
+     "exportsWin": 0.159,
+     "fxStability": 0.1
+    },
+    "gLast": -0.139,
+    "seasonLast": "spring",
+    "seasonDist": {
+     "winter": 24.7,
+     "spring": 40.4,
+     "summer": 12.5,
+     "autumn": 22.4
+    },
+    "bt": {
+     "cagr": 11.42,
+     "irr": 17.49,
+     "mdd": -41.1,
+     "vol": 24.5,
+     "sharpe": 0.46,
+     "turnover": 77,
+     "trades": 1512,
+     "value": 255823789,
+     "afterTax": 255823789,
+     "contributed": 111000000,
+     "years": 9.16
+    }
+   },
+   {
+    "fx": 0.15,
+    "exportsMode": "winsor",
+    "weights": {
+     "usGrowth": 0.35,
+     "leadMom3": 0.35,
+     "exportsWin": 0.15,
+     "fxStability": 0.15
+    },
+    "gLast": 0.289,
+    "seasonLast": "spring",
+    "seasonDist": {
+     "winter": 24.7,
+     "spring": 41.2,
+     "summer": 12.9,
+     "autumn": 21.2
+    },
+    "bt": {
+     "cagr": 11.34,
+     "irr": 17.35,
+     "mdd": -41.2,
+     "vol": 24.4,
+     "sharpe": 0.46,
+     "turnover": 76.2,
+     "trades": 1681,
+     "value": 254135823,
+     "afterTax": 254135823,
+     "contributed": 111000000,
+     "years": 9.16
+    }
+   },
+   {
+    "fx": 0.15,
+    "exportsMode": "exclude40",
+    "weights": {
+     "usGrowth": 0.35,
+     "leadMom3": 0.35,
+     "exportsWin": 0.15,
+     "fxStability": 0.15
+    },
+    "gLast": -0.013,
+    "seasonLast": "spring",
+    "seasonDist": {
+     "winter": 24.7,
+     "spring": 41.2,
+     "summer": 12.9,
+     "autumn": 21.2
+    },
+    "bt": {
+     "cagr": 11.34,
+     "irr": 17.35,
+     "mdd": -41.2,
+     "vol": 24.4,
+     "sharpe": 0.46,
+     "turnover": 76.2,
+     "trades": 1681,
+     "value": 254135823,
+     "afterTax": 254135823,
+     "contributed": 111000000,
+     "years": 9.16
+    }
+   }
+  ],
+  "krTables": [
+   {
+    "table": "v25",
+    "cycleCap": 35,
+    "cagr": 11.34,
+    "irr": 17.35,
+    "mdd": -41.2,
+    "vol": 24.4,
+    "sharpe": 0.46,
+    "turnover": 76.2,
+    "trades": 1681,
+    "value": 254135823,
+    "afterTax": 254135823,
+    "contributed": 111000000,
+    "years": 9.16
+   },
+   {
+    "table": "health0-kofr",
+    "cycleCap": 35,
+    "cagr": 11.32,
+    "irr": 17.28,
+    "mdd": -41,
+    "vol": 23.9,
+    "sharpe": 0.47,
+    "turnover": 77.5,
+    "trades": 1569,
+    "value": 253262081,
+    "afterTax": 253262081,
+    "contributed": 111000000,
+    "years": 9.16
+   },
+   {
+    "table": "defense-only",
+    "cycleCap": 35,
+    "cagr": 11.17,
+    "irr": 16.88,
+    "mdd": -38.3,
+    "vol": 22.4,
+    "sharpe": 0.49,
+    "turnover": 92.5,
+    "trades": 1734,
+    "value": 248299142,
+    "afterTax": 248299142,
+    "contributed": 111000000,
+    "years": 9.16
+   },
+   {
+    "table": "v26",
+    "cycleCap": 30,
+    "cagr": 11.55,
+    "irr": 17.4,
+    "mdd": -39.4,
+    "vol": 22.9,
+    "sharpe": 0.5,
+    "turnover": 78.1,
+    "trades": 1620,
+    "value": 254705354,
+    "afterTax": 254705354,
+    "contributed": 111000000,
+    "years": 9.16
+   },
+   {
+    "table": "spring-health-0.03",
+    "cycleCap": 30,
+    "cagr": 11.46,
+    "irr": 17.23,
+    "mdd": -39.5,
+    "vol": 22.8,
+    "sharpe": 0.5,
+    "turnover": 78.9,
+    "trades": 1549,
+    "value": 252659093,
+    "afterTax": 252659093,
+    "contributed": 111000000,
+    "years": 9.16
+   },
+   {
+    "table": "spring-health-0.05",
+    "cycleCap": 30,
+    "cagr": 11.41,
+    "irr": 17.18,
+    "mdd": -39.3,
+    "vol": 22.7,
+    "sharpe": 0.5,
+    "turnover": 80.3,
+    "trades": 1608,
+    "value": 251925244,
+    "afterTax": 251925244,
+    "contributed": 111000000,
+    "years": 9.16
+   },
+   {
+    "table": "spring-health-0.10",
+    "cycleCap": 30,
+    "cagr": 11.23,
+    "irr": 16.88,
+    "mdd": -39.2,
+    "vol": 22.5,
+    "sharpe": 0.49,
+    "turnover": 82.3,
+    "trades": 1578,
+    "value": 248298437,
+    "afterTax": 248298437,
+    "contributed": 111000000,
+    "years": 9.16
+   }
+  ],
+  "healthcare": {
+   "key": "266420",
+   "months": 110,
+   "cagr": 1.8,
+   "volatilityAnnualPct": 29.84,
+   "mddPct": -53.79,
+   "downsideCapture": 0.598,
+   "downMonths": 50,
+   "note": "포착률(하락) = Σ 헬스케어 월수익률(지수 하락월) ÷ Σ 지수 월수익률(하락월). 문서의 0.73 과 같은 정의로 계산. CAGR·변동성·MDD 는 2017-10~2026-12 월수익률(원화 종가, 배당 재투자 아님)."
+  },
+  "krSelfSignal": {
+   "v25": {
+    "cagr": 7.8,
+    "irr": 13.44,
+    "mdd": -41.2,
+    "vol": 23.6,
+    "sharpe": 0.33,
+    "turnover": 117,
+    "trades": 1986,
+    "value": 210129754,
+    "afterTax": 210129754,
+    "contributed": 111000000,
+    "years": 9.16
+   },
+   "v26": {
+    "cagr": 11.34,
+    "irr": 17.35,
+    "mdd": -41.2,
+    "vol": 24.4,
+    "sharpe": 0.46,
+    "turnover": 76.2,
+    "trades": 1681,
+    "value": 254135823,
+    "afterTax": 254135823,
+    "contributed": 111000000,
+    "years": 9.16
+   },
+   "v25_5y": {
+    "cagr": 11.22,
+    "irr": 21.07,
+    "mdd": -41.2,
+    "vol": 28.6,
+    "sharpe": 0.38,
+    "turnover": 122,
+    "trades": 1025,
+    "value": 102939065,
+    "afterTax": 102939065,
+    "contributed": 61000000,
+    "years": 5.04
+   },
+   "v26_5y": {
+    "cagr": 15.99,
+    "irr": 26.64,
+    "mdd": -41.2,
+    "vol": 30.2,
+    "sharpe": 0.52,
+    "turnover": 89.5,
+    "trades": 1077,
+    "value": 117745006,
+    "afterTax": 117745006,
+    "contributed": 61000000,
+    "years": 5.04
+   }
+  }
+ },
+ "tables": {
+  "V_us": {
+   "conditions": "us-direct · DCA $1,000/월 · 2004-11~2026-12 · 비용 10bp · 매도 실현차익 22% · C6 OFF",
+   "rows": [
+    {
+     "name": "V0 현행(3지표 축약 규칙)",
+     "cagr": 8.46,
+     "irr": 9.28,
+     "mdd": -35.1,
+     "vol": 11.7,
+     "sharpe": 0.72,
+     "turnover": 220.8,
+     "trades": 6079,
+     "value": 830585,
+     "afterTax": 706377,
+     "contributed": 266000,
+     "years": 22.07,
+     "cost2": 8.25
+    },
+    {
+     "name": "V1 통합 엔진만(v26 신호: 물가 레벨+6개월 피벗)",
+     "cagr": 8.64,
+     "irr": 9.44,
+     "mdd": -38.1,
+     "vol": 11.7,
+     "sharpe": 0.74,
+     "turnover": 71.6,
+     "trades": 4676,
+     "value": 849321,
+     "afterTax": 720990,
+     "contributed": 266000,
+     "years": 22.07,
+     "cost2": 8.55
+    },
+    {
+     "name": "V2 물가 레벨 게이트만(피벗 v25)",
+     "cagr": 8.7,
+     "irr": 9.53,
+     "mdd": -38.1,
+     "vol": 11.7,
+     "sharpe": 0.74,
+     "turnover": 66.1,
+     "trades": 4563,
+     "value": 859139,
+     "afterTax": 728648,
+     "contributed": 266000,
+     "years": 22.07,
+     "cost2": 8.61
+    },
+    {
+     "name": "V3 pivotV26만(레벨 게이트 없음)",
+     "cagr": 8.67,
+     "irr": 9.44,
+     "mdd": -38.5,
+     "vol": 11.7,
+     "sharpe": 0.73,
+     "turnover": 82.3,
+     "trades": 5135,
+     "value": 848944,
+     "afterTax": 720697,
+     "contributed": 266000,
+     "years": 22.07,
+     "cost2": 8.59
+    },
+    {
+     "name": "V8 전체(v26 신호 + v26 배분표 = V1과 동일)",
+     "cagr": 8.64,
+     "irr": 9.44,
+     "mdd": -38.1,
+     "vol": 11.7,
+     "sharpe": 0.74,
+     "turnover": 71.6,
+     "trades": 4676,
+     "value": 849321,
+     "afterTax": 720990,
+     "contributed": 266000,
+     "years": 22.07,
+     "cost2": 8.55
+    }
+   ],
+   "static": {
+    "name": "Static Mix(4계절 평균 고정)",
+    "cagr": 9.58,
+    "irr": 10.77,
+    "mdd": -43.4,
+    "vol": 11.6,
+    "sharpe": 0.82,
+    "turnover": 8.8,
+    "value": 1014094,
+    "afterTax": 849513,
+    "contributed": 266000,
+    "years": 22.07,
+    "cost2": 9.56
+   },
+   "isa": [
+    {
+     "name": "V0 현행(3지표)",
+     "cagr": 10.89,
+     "irr": 12.25,
+     "mdd": -20.2,
+     "vol": 11,
+     "sharpe": 0.99,
+     "turnover": 228,
+     "trades": 6647,
+     "value": 1240377545,
+     "afterTax": 1240377545,
+     "contributed": 266000000,
+     "years": 22.07,
+     "cost2": 10.48
+    },
+    {
+     "name": "V1 통합 엔진만",
+     "cagr": 10.88,
+     "irr": 12.17,
+     "mdd": -18,
+     "vol": 10.9,
+     "sharpe": 1,
+     "turnover": 74.3,
+     "trades": 4643,
+     "value": 1227336469,
+     "afterTax": 1227336469,
+     "contributed": 266000000,
+     "years": 22.07,
+     "cost2": 10.68
+    },
+    {
+     "name": "V2 물가 레벨만",
+     "cagr": 10.89,
+     "irr": 12.19,
+     "mdd": -18,
+     "vol": 10.9,
+     "sharpe": 1,
+     "turnover": 67.1,
+     "trades": 4749,
+     "value": 1229988364,
+     "afterTax": 1229988364,
+     "contributed": 266000000,
+     "years": 22.07,
+     "cost2": 10.69
+    },
+    {
+     "name": "V3 피벗만",
+     "cagr": 10.92,
+     "irr": 12.25,
+     "mdd": -18.1,
+     "vol": 11,
+     "sharpe": 0.99,
+     "turnover": 86.7,
+     "trades": 5494,
+     "value": 1239913256,
+     "afterTax": 1239913256,
+     "contributed": 266000000,
+     "years": 22.07,
+     "cost2": 10.73
+    }
+   ],
+   "isaStatic": {
+    "name": "Static Mix",
+    "cagr": 10.8,
+    "irr": 12.27,
+    "mdd": -23,
+    "vol": 10.7,
+    "sharpe": 1.01,
+    "turnover": 8.1,
+    "value": 1242950931,
+    "afterTax": 1242950931,
+    "contributed": 266000000,
+    "years": 22.07,
+    "cost2": 10.75
+   },
+   "lump": {
+    "name": "일시불 $10,000 · 현행 3지표",
+    "cagr": 8.22,
+    "irr": 8.16,
+    "mdd": -35.9,
+    "vol": 11.6,
+    "sharpe": 0.7,
+    "turnover": 206.5,
+    "trades": 7221,
+    "value": 56495,
+    "afterTax": 46266,
+    "contributed": 10000,
+    "years": 22.07
+   },
+   "lumpV26": {
+    "name": "일시불 $10,000 · v26 통합",
+    "cagr": 8.35,
+    "irr": 8.29,
+    "mdd": -38.6,
+    "vol": 11.7,
+    "sharpe": 0.71,
+    "turnover": 75.2,
+    "trades": 7496,
+    "value": 58022,
+    "afterTax": 47457,
+    "contributed": 10000,
+    "years": 22.07
+   },
+   "lumpStatic": {
+    "name": "일시불 $10,000 · Static Mix",
+    "cagr": 9.39,
+    "irr": 9.34,
+    "mdd": -43.2,
+    "vol": 11.5,
+    "sharpe": 0.81,
+    "turnover": 8.4,
+    "value": 71719,
+    "afterTax": 58141,
+    "contributed": 10000,
+    "years": 22.07
+   }
+  },
+  "V_kr": {
+   "conditions": "kospi-isa · DCA 100,000원/월(×1만) · 2017-10~2026-12 · 비용 10bp · 세후=세전(ISA) · C6 OFF",
+   "rows": [
+    {
+     "name": "V0 현행(미국 3지표 신호 + v25 배분표)",
+     "cagr": 10.19,
+     "irr": 15.98,
+     "mdd": -42.1,
+     "vol": 22.9,
+     "sharpe": 0.44,
+     "turnover": 262.9,
+     "trades": 1756,
+     "value": 237671363,
+     "afterTax": 237671363,
+     "contributed": 111000000,
+     "years": 9.16
+    },
+    {
+     "name": "V0′ 현행 신호 자리에 한국 자체신호 v25",
+     "cagr": 7.8,
+     "irr": 13.44,
+     "mdd": -41.2,
+     "vol": 23.6,
+     "sharpe": 0.33,
+     "turnover": 117,
+     "trades": 1986,
+     "value": 210129754,
+     "afterTax": 210129754,
+     "contributed": 111000000,
+     "years": 9.16
+    },
+    {
+     "name": "V1 통합 엔진만(v26 신호) + v25 배분표",
+     "cagr": 11.34,
+     "irr": 17.35,
+     "mdd": -41.2,
+     "vol": 24.4,
+     "sharpe": 0.46,
+     "turnover": 76.2,
+     "trades": 1681,
+     "value": 254135823,
+     "afterTax": 254135823,
+     "contributed": 111000000,
+     "years": 9.16
+    },
+    {
+     "name": "V2 물가 레벨 게이트만(v25 신호 위에) + v25 배분표",
+     "cagr": 7.85,
+     "irr": 13.75,
+     "mdd": -41.2,
+     "vol": 23.3,
+     "sharpe": 0.33,
+     "turnover": 94.8,
+     "trades": 1784,
+     "value": 213296410,
+     "afterTax": 213296410,
+     "contributed": 111000000,
+     "years": 9.16
+    },
+    {
+     "name": "V3 pivotV26만 → 한국 자체신호에는 T10Y3M 이 없어 변화 없음",
+     "cagr": 7.8,
+     "irr": 13.44,
+     "mdd": -41.2,
+     "vol": 23.6,
+     "sharpe": 0.33,
+     "turnover": 117,
+     "trades": 1986,
+     "value": 210129754,
+     "afterTax": 210129754,
+     "contributed": 111000000,
+     "years": 9.16
+    },
+    {
+     "name": "V4 한국 G_kr 4요소만(레벨 게이트 OFF) + v25 배분표",
+     "cagr": 11.04,
+     "irr": 17.25,
+     "mdd": -41.3,
+     "vol": 24.7,
+     "sharpe": 0.44,
+     "turnover": 92,
+     "trades": 1618,
+     "value": 252866874,
+     "afterTax": 252866874,
+     "contributed": 111000000,
+     "years": 9.16
+    },
+    {
+     "name": "V5 헬스케어 0%만(그 비중 KOFR) + v25 신호",
+     "cagr": 9.61,
+     "irr": 15.38,
+     "mdd": -41.8,
+     "vol": 22.3,
+     "sharpe": 0.42,
+     "turnover": 269.7,
+     "trades": 1659,
+     "value": 230838133,
+     "afterTax": 230838133,
+     "contributed": 111000000,
+     "years": 9.16
+    },
+    {
+     "name": "V6 방어자산 재배치만(헬스케어 유지, CORE 잔차) + v25 신호",
+     "cagr": 9.64,
+     "irr": 15.08,
+     "mdd": -38.5,
+     "vol": 20.3,
+     "sharpe": 0.47,
+     "turnover": 327.8,
+     "trades": 1830,
+     "value": 227544330,
+     "afterTax": 227544330,
+     "contributed": 111000000,
+     "years": 9.16
+    },
+    {
+     "name": "V7 v26 배분표 전체(cap 30 · CYCLE 트림) + v25 신호",
+     "cagr": 9.76,
+     "irr": 15.33,
+     "mdd": -39.7,
+     "vol": 21.2,
+     "sharpe": 0.45,
+     "turnover": 257.5,
+     "trades": 1505,
+     "value": 230256719,
+     "afterTax": 230256719,
+     "contributed": 111000000,
+     "years": 9.16
+    },
+    {
+     "name": "V8 전체(v26 신호 + v26 배분표)",
+     "cagr": 11.55,
+     "irr": 17.4,
+     "mdd": -39.4,
+     "vol": 22.9,
+     "sharpe": 0.5,
+     "turnover": 78.1,
+     "trades": 1620,
+     "value": 254705354,
+     "afterTax": 254705354,
+     "contributed": 111000000,
+     "years": 9.16
+    }
+   ],
+   "static": {
+    "name": "Static Mix(v25 표 4계절 평균)",
+    "cagr": 10.21,
+    "irr": 15.78,
+    "mdd": -37.1,
+    "vol": 22.5,
+    "sharpe": 0.45,
+    "turnover": 37.5,
+    "value": 235342742,
+    "afterTax": 235342742,
+    "contributed": 111000000,
+    "years": 9.16
+   },
+   "selfSignal5y": {
+    "name": "한국 자체신호 v25 · 2021-12 시작(5년)",
+    "cagr": 7.8,
+    "irr": 13.44,
+    "mdd": -41.2,
+    "vol": 23.6,
+    "sharpe": 0.33,
+    "turnover": 117,
+    "trades": 1986,
+    "value": 210129754,
+    "afterTax": 210129754,
+    "contributed": 111000000,
+    "years": 9.16
+   }
+  },
+  "V_us_us_direct_extra": {
+   "lump_1x": {
+    "cagr": 8.22,
+    "irr": 8.16,
+    "mdd": -35.9,
+    "vol": 11.6,
+    "sharpe": 0.7,
+    "turnover": 206.5,
+    "trades": 7221,
+    "value": 56495,
+    "afterTax": 46266,
+    "contributed": 10000,
+    "years": 22.07
+   },
+   "lump_v26": {
+    "cagr": 8.35,
+    "irr": 8.29,
+    "mdd": -38.6,
+    "vol": 11.7,
+    "sharpe": 0.71,
+    "turnover": 75.2,
+    "trades": 7496,
+    "value": 58022,
+    "afterTax": 47457,
+    "contributed": 10000,
+    "years": 22.07
+   },
+   "static_lump": {
+    "cagr": 9.39,
+    "irr": 9.34,
+    "mdd": -43.2,
+    "vol": 11.5,
+    "sharpe": 0.81,
+    "turnover": 8.4,
+    "value": 71719,
+    "afterTax": 58141,
+    "contributed": 10000,
+    "years": 22.07
+   }
+  }
+ }
+}
