@@ -33,6 +33,9 @@ import {
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const BT = JSON.parse(read('data/backtest.json'));
+/* 36R 원장·관측 검증은 라이브 data/backtest.json 이 아니라 사전 등록 시점 동결 스냅숏(2026-12-15)을 입력으로 쓴다.
+   update-data 워크플로가 라이브 데이터를 갱신해도(예: 2026-12-16 종가 추가) 기대값이 흔들리지 않게 한다. */
+const SNAP = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data/r36-snapshot-backtest-2026-12-15.json.gz'))).toString('utf8'));
 const O = JSON.parse(read('data/r36-l0-band.json'));
 const LOG = JSON.parse(read('data/r36-shadow-log.json'));
 const PREREG = read('docs/r36-preregistration.md');
@@ -278,7 +281,7 @@ test('36R-보완⑤ 월별 원장·변경 이력 구조(0개월 유지)', () => 
   assert.equal(t.observationCount, 0);
 
   /* 원장 1행 — 신호·체결·현금흐름·거래비용·세금·회전율·게이트 */
-  const row = buildObservation(null, BT, '2022-12-30', 1, '2016-01-04', false);
+  const row = buildObservation(null, SNAP, '2022-12-30', 1, '2016-01-04', false);
   const entry = buildLedgerEntry({ row, obsDate: '2022-12-30', observationNo: 1, k: 1, isEvaluation: false });
   assert.equal(entry.ledgerId, 'O1');
   assert.equal(entry.month, '2022-12');
@@ -299,8 +302,8 @@ test('36R-보완⑤ 월별 원장·변경 이력 구조(0개월 유지)', () => 
   assert.equal(entry.revisions.length, 1);
   assert.equal(entry.partialMonth.unfilledSignal, false);
 
-  /* 부분월 미체결 표시 — 마지막 관측 2026-12-15(부분월) */
-  const rowPartial = buildObservation(null, BT, '2026-12-15', 1, '2016-01-04', false);
+  /* 부분월 미체결 표시 — 동결 스냅숏의 마지막 관측 2026-12-15(부분월) */
+  const rowPartial = buildObservation(null, SNAP, '2026-12-15', 1, '2016-01-04', false);
   const entryPartial = buildLedgerEntry({ row: rowPartial, obsDate: '2026-12-15', observationNo: 1, k: 1, isEvaluation: false });
   assert.equal(entryPartial.partialMonth.isPartialMonth, true);
   assert.equal(entryPartial.partialMonth.unfilledSignal, true);
@@ -383,11 +386,14 @@ test('36R-보완⑦ 실전 전략·비중·앱 UI·서비스워커·엔진 불�
   assert.ok(APP.includes('legacy-excel') || read('engine/model.js').includes('legacy-excel'));
   /* 실전 1%p 기본값·L0 전략 그대로 (engine/model.js EXEC_RULES.bandPp) */
   assert.ok(read('engine/model.js').includes('bandPp'));
-  /* 바뀌지 않아야 할 경로: git 기준 6eb053b와 비교(가능한 경우에만) */
+  /* 바뀌지 않아야 할 경로: git 기준 6eb053b와 비교(가능한 경우에만)
+     app/backtest-data.js·app/cycle-data.js 는 update-data 워크플로가 라이브 데이터로 재생성하는 데이터 번들이라
+     자동 수집 때 정당하게 바뀌므로 불변 검사에서 제외한다(전략·UI·서비스워커·엔진 코드는 그대로 검사). */
+  const LIVE_DATA_BUNDLES = ['app/backtest-data.js', 'app/cycle-data.js'];
   let changed = null;
   try {
     changed = execSync('git diff --name-only 6eb053b -- app sw.js engine', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })
-      .toString().split('\n').filter(Boolean);
+      .toString().split('\n').filter(Boolean).filter((f) => !LIVE_DATA_BUNDLES.includes(f));
   } catch { changed = null; }
   if (changed) assert.deepEqual(changed, [], `실전 경로가 바뀌었다: ${changed.join(', ')}`);
   /* 이번 보완에서도 관측 0개월·승격 판정 없음 유지 */
