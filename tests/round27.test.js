@@ -382,8 +382,8 @@ test('27-⑥ CFNAI 중복 가중 · ALFRED 빈티지 미재현 · 22년 백테�
 
 /* ================= 배포 ================= */
 
-test('27-배포 — 캐시 v27 · 27R 이력이 sw.js 에 남는다', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v27';"));
+test('27-배포 — 캐시 v28 · 27R 이력이 sw.js 에 남는다', () => {
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v28';"));
   assert.ok(sw.includes('27R'), 'sw.js 27R 이력');
   assert.ok(sw.includes('전월 말'), 'sw.js 캐시 사유');
 });

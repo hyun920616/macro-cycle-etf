@@ -26,8 +26,11 @@
    29R(29라운드 5자 만장일치 A~J): 실전 기본 엔진은 legacy-excel 그대로, v26 통합 엔진은 섀도우/토글(명시 설정)로만
      — 물가 레벨 게이트·겨울 경계 6개월 창·한국 G_kr 4요소·회사채 스프레드 경보·헬스케어 제외 배분표(v26) 병렬 기록 — 캐시 v26.
    31R(30라운드 H항 P0): 실전 엔진·비중 불변. 시뮬레이터에 cycleCap(계좌별 상한) 강제를 넣고,
-     백테스트 계좌에 roles/limits 를 넘긴다(현재 데이터는 선언이 없어 화면 수치 그대로) — 캐시 v27. */
-const CACHE = 'macro-cycle-v27';
+     백테스트 계좌에 roles/limits 를 넘긴다(현재 데이터는 선언이 없어 화면 수치 그대로) — 캐시 v27.
+   33R(G항 엔지니어링 P0): C6 역할 해석을 resolveRoles(roles 객체 → 배열 → etfs[].role → 없음 표시)로 정합화하고,
+     역할이 없어 상한이 안 걸린 실행을 화면에 경고한다 · 백테스트-실전 패리티 테스트 9건 · O1·O0 사전 등록 1회 평가
+     (실전 전략·추천 비중 불변) — 캐시 v28. */
+const CACHE = 'macro-cycle-v28';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];

@@ -369,8 +369,8 @@ test('25-⑨ WATCH 배너 — CPATAX 보완으로 해제하지 않는다', () =>
 
 /* ================= 배포 ================= */
 
-test('25-배포 — 캐시 v27 · 엔진 번들에 경보·경계 코드가 실린다', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v27';"));
+test('25-배포 — 캐시 v28 · 엔진 번들에 경보·경계 코드가 실린다', () => {
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v28';"));
   assert.equal(sw.includes('macro-cycle-v22'), false);
   const bundle = read('app/engine.bundle.js');
   assert.match(bundle, /alertRules/);
