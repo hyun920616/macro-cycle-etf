@@ -1342,3 +1342,322 @@ details.opt summary { font-size: 12.5px; }
   .cy-v26-row { grid-template-columns: minmax(58px, 0.8fr) minmax(0, 1.5fr) minmax(0, 1.2fr); }
   .cy-v26-sub { display: none; }
 }
+
+/* ==========================================================================
+   29R UI 리디자인 — Stone & Forest (피클 1 etf-cycle-app 디자인 톤·위계 이식)
+   계산 로직·엔진·데이터·실전 비중은 그대로 두고, 색 토큰·표면·타이포·위계만 입힌다.
+   - 스톤 배경(#f3f4f0)·카드 표면(#fbfbf8)·포레스트 그린(#2f6d4f) 악센트
+   - 봄·여름·가을·겨울 4계절 배지/악센트 색 (app.js SEASON_HEX 와 같은 계열)
+   - 숫자 tabular-nums 고정폭
+   - 상단: 브랜드 → 계좌 세그먼트(포레스트) → 화면 탭(포레스트 밑줄) 위계
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  --bg: #f3f4f0;
+  --bg-2: #eaede6;
+  --surface: #fbfbf8;
+  --surface-2: #f5f6f2;
+  --card: #fbfbf8;
+  --card-2: #f5f6f2;
+  --line: #dbdfd6;
+  --line-soft: #e8eae3;
+  --ink: #1b2a22;
+  --ink-2: #3c4d43;
+  --ink-3: #64746a;
+  --faint: #87958b;
+  --accent: #2f6d4f;
+  --accent-soft: #e1ede5;
+  --forest: #2f6d4f;
+  --forest-deep: #1f4d37;
+  --forest-soft: #e1ede5;
+  --forest-wash: rgba(47, 109, 79, 0.07);
+  --ring-track: #e6e9e2;
+  --radius-lg: 22px;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 1px 2px rgba(27, 42, 34, 0.04), 0 18px 34px -28px rgba(27, 42, 34, 0.3);
+
+  /* 4계절 토큰 — 엔진·앱 SEASON_HEX(fill/ink)와 같은 색 계열 */
+  --s-spring: #4a9d6b; --s-spring-ink: #2f6f4a; --s-spring-soft: #e3f1e7; --s-spring-on: #ffffff;
+  --s-summer: #d99b1e; --s-summer-ink: #8a5a00; --s-summer-soft: #faedc9; --s-summer-on: #3d2b00;
+  --s-autumn: #c8552e; --s-autumn-ink: #9c3a1c; --s-autumn-soft: #f8e2da; --s-autumn-on: #ffffff;
+  --s-winter: #3b6e9c; --s-winter-ink: #2c5a84; --s-winter-soft: #dfeaf4; --s-winter-on: #ffffff;
+  --season: var(--forest);
+  --season-ink: var(--forest-deep);
+  --season-soft: var(--forest-soft);
+  --season-on: #ffffff;
+}
+
+[data-season="spring"] { --season: var(--s-spring); --season-ink: var(--s-spring-ink); --season-soft: var(--s-spring-soft); --season-on: var(--s-spring-on); }
+[data-season="summer"] { --season: var(--s-summer); --season-ink: var(--s-summer-ink); --season-soft: var(--s-summer-soft); --season-on: var(--s-summer-on); }
+[data-season="autumn"] { --season: var(--s-autumn); --season-ink: var(--s-autumn-ink); --season-soft: var(--s-autumn-soft); --season-on: var(--s-autumn-on); }
+[data-season="winter"] { --season: var(--s-winter); --season-ink: var(--s-winter-ink); --season-soft: var(--s-winter-soft); --season-on: var(--s-winter-on); }
+
+html, body { background: var(--bg); color: var(--ink); }
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 브랜드 헤더 ---------- */
+.app-head { align-items: center; padding: 4px 2px 14px; }
+.app-head h1 {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink);
+}
+.app-head h1::before {
+  content: ''; width: 26px; height: 26px; border-radius: 50%; flex: none;
+  background:
+    radial-gradient(circle at 50% 50%, var(--forest) 0 19%, transparent 21%),
+    conic-gradient(var(--s-winter) 0 25%, var(--s-spring) 25% 50%, var(--s-summer) 50% 75%, var(--s-autumn) 75% 100%);
+  box-shadow: inset 0 0 0 5.5px var(--bg);
+  border: 1px solid var(--line);
+}
+.app-head .meta { font-size: 11.5px; color: var(--ink-3); line-height: 1.45; }
+
+/* ---------- 계좌 세그먼트(포레스트 그린) — 브랜드 바로 아래 ---------- */
+.tabs {
+  display: flex; gap: 2px; padding: 3px;
+  background: var(--bg-2); border: 1px solid var(--line-soft); border-radius: 999px;
+  margin: 0 0 10px; max-width: none;
+}
+.tabs button {
+  flex: 1; padding: 8px 10px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; color: var(--ink-2);
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+}
+.tabs button:hover:not([aria-selected="true"]) { color: var(--forest-deep); background: rgba(47, 109, 79, 0.08); }
+.tabs button:active { transform: scale(0.98); }
+.tabs button[aria-selected="true"] {
+  background: var(--forest); color: #fff; font-weight: 700;
+  box-shadow: 0 2px 6px -1px rgba(31, 77, 55, 0.35);
+}
+.tabs button .as { color: #8a452d; background: var(--warn-soft); }
+.tabs button[aria-selected="true"] .as { color: #fff; background: rgba(255, 255, 255, 0.24); }
+
+/* ---------- 화면 선택 — 텍스트 + 포레스트 밑줄 ---------- */
+.views {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px;
+  width: auto; padding: 0; margin: 0 0 12px;
+  background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+  max-width: 100%;
+}
+.views button {
+  position: relative; flex: 0 1 auto;
+  border: 0; background: none; color: var(--ink-3);
+  font-size: 13.5px; font-weight: 600; padding: 8px 12px 11px; border-radius: 0;
+  white-space: nowrap; box-shadow: none;
+  transition: color 0.16s ease, transform 0.12s ease;
+}
+.views button:hover { color: var(--ink); }
+.views button:active { transform: translateY(1px); }
+.views button[aria-selected="true"] { background: transparent; color: var(--forest-deep); font-weight: 800; box-shadow: none; }
+.views button[aria-selected="true"]::after {
+  content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 3px;
+  border-radius: 3px 3px 0 0; background: var(--forest);
+}
+
+/* ---------- 탭 역할 안내 — 얇은 스트립 ---------- */
+.role-banner { gap: 6px; margin: -6px 0 14px; }
+.role-banner .role {
+  border: 1px solid var(--line-soft); border-radius: 10px;
+  background: var(--surface-2); color: var(--ink-3);
+  padding: 6px 9px; font-size: 11px; line-height: 1.35;
+}
+.role-banner .role b { font-size: 11.5px; color: var(--ink-2); }
+.role-banner .role.on {
+  border-color: color-mix(in srgb, var(--forest) 42%, var(--line));
+  background: var(--forest-soft); color: var(--ink-2);
+}
+.role-banner .role.on b { color: var(--forest-deep); }
+
+/* ---------- 히어로 — 계절 색 윗선 + 은은한 빛 ---------- */
+.hero {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.hero::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; z-index: 0;
+  background: linear-gradient(90deg, var(--season) 0%, color-mix(in srgb, var(--season) 58%, #fff) 68%, color-mix(in srgb, var(--season) 26%, #fff) 100%);
+}
+.hero::after {
+  right: -140px; top: -170px; width: 460px; height: 460px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--season) 22%, transparent) 0%, color-mix(in srgb, var(--season) 8%, transparent) 44%, transparent 68%);
+}
+.hero > * { position: relative; z-index: 1; }
+.hero .verdict .eyebrow { color: var(--faint); letter-spacing: 0.1em; font-weight: 700; }
+.hero .verdict-line { font-weight: 800; letter-spacing: -0.028em; }
+.hero .verdict-sub { color: var(--ink-2); }
+.hero .summary-line { color: var(--ink-2); }
+.hero .regime-row .season { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; }
+.hero .regime-row .regime-mid { font-size: 15px; font-weight: 700; color: var(--ink-2); }
+.hero .regime-row .fit {
+  background: var(--season-soft); color: var(--season-ink);
+  border: 1px solid color-mix(in srgb, var(--season) 45%, transparent);
+  font-weight: 700;
+}
+.hero .basis { color: var(--ink-2); }
+.hero .next-check { background: var(--forest-soft); color: var(--forest-deep); border: 1px solid color-mix(in srgb, var(--forest) 22%, transparent); }
+.hero .row-link { color: var(--forest); font-weight: 700; }
+.hero .row-link:hover { color: var(--forest-deep); }
+
+/* ---------- 배지·알약 — 소프트 톤 필 ---------- */
+.pill { background: var(--bg-2); border-color: transparent; color: var(--ink-2); font-weight: 600; padding: 4px 10px; }
+.pill.good { background: var(--accent-soft); color: #1f5a3f; }
+.pill.warn { background: var(--warn-soft); color: #8a452d; }
+.pill.info { background: var(--info-soft); color: #2f4a66; }
+.tag { background: var(--bg-2); color: var(--ink-2); }
+.tag.ok { background: var(--accent-soft); color: #1f5a3f; }
+.tag.warn { background: var(--warn-soft); color: #8a452d; }
+.state-pill { border-color: transparent; background: var(--bg-2); }
+.tip { background: var(--bg-2); color: var(--faint); }
+.tip:hover { background: var(--forest-soft); color: var(--forest-deep); }
+
+/* ---------- 카드 — 얇은 선 + 스톤 표면 + 부드러운 그림자 ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.card > h2, .cy-card > h2, .cy-basis h2 { color: var(--ink); letter-spacing: -0.015em; }
+.card > .hint, .cy-card > .hint { color: var(--ink-3); }
+.card .row-link { color: var(--forest); font-weight: 700; }
+.card .row-link:hover { color: var(--forest-deep); }
+
+/* ---------- 숫자·표 ---------- */
+.tbl th { color: var(--faint); font-weight: 700; letter-spacing: 0.02em; border-bottom-color: var(--line); }
+.tbl td { border-bottom-color: var(--line-soft); color: var(--ink-2); }
+.tbl tbody tr:hover { background: var(--forest-wash); }
+.list li { border-top-color: var(--line-soft); }
+.list .amount.plus { color: var(--forest); }
+.list .amount.minus { color: var(--warn); }
+.note { background: var(--surface-2); border: 1px solid var(--line-soft); color: var(--ink-2); }
+.note.warn { background: var(--warn-soft); border-color: transparent; color: #7d3f2a; }
+.axis .track, .cy-track { background: var(--ring-track); }
+.axis .val .interp.good { color: var(--forest); }
+
+/* ---------- 버튼·입력 — 포레스트 포커스 ---------- */
+.btn { border-radius: 12px; background: var(--surface-2); border-color: var(--line); }
+.btn.primary { background: var(--forest); border-color: var(--forest); }
+.btn.primary:hover { background: var(--forest-deep); border-color: var(--forest-deep); }
+.seg { background: var(--bg-2); border: 1px solid var(--line-soft); }
+.seg button.on { background: var(--forest); color: #fff; box-shadow: 0 2px 6px -1px rgba(31, 77, 55, 0.35); }
+.field input:focus, .field select:focus, .field textarea:focus,
+.contrib-input input:focus, .bt-input-row input:focus, .bt-input-row select:focus,
+.bt-c7-row select:focus, .core-row select:focus {
+  outline: none; border-color: var(--forest);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--forest) 16%, transparent);
+}
+.field input, .field select, .field textarea { background: #fff; border-color: var(--line); }
+.sheet { background: var(--surface); border-radius: 24px 24px 0 0; }
+.footer { color: var(--faint); }
+
+/* ---------- 한·미 경기 사이클: 히어로 계절 윗선 ---------- */
+.cy-hero { position: relative; overflow: hidden; }
+.cy-hero::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; z-index: 0;
+  background: linear-gradient(90deg, var(--season) 0%, color-mix(in srgb, var(--season) 58%, #fff) 68%, color-mix(in srgb, var(--season) 26%, #fff) 100%);
+}
+.cy-hero::after {
+  content: ''; position: absolute; right: -140px; top: -170px; width: 440px; height: 440px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--season) 18%, transparent) 0%, color-mix(in srgb, var(--season) 7%, transparent) 44%, transparent 68%);
+  pointer-events: none; z-index: 0;
+}
+.cy-hero > * { position: relative; z-index: 1; }
+.cy-hero-kr { border-top: 1px solid var(--line); }
+.cy-hero-kr::before { height: 4px; opacity: 0.8; }
+.cy-hero-kr .cy-eyebrow { color: var(--ink-2); }
+.cy-eyebrow { color: var(--faint); }
+.cy-title { font-weight: 800; letter-spacing: -0.02em; }
+.cy-title span { color: var(--ink-3); }
+.cy-notice { background: var(--info-soft); border: 1px solid color-mix(in srgb, var(--info) 16%, transparent); }
+.cy-card { border-radius: var(--radius); }
+
+/* 4계절 비중 타일 — 계절 색 윗선·현재 계절 타일 강조 */
+.cy-seasons { gap: 10px; }
+.cy-season {
+  background: var(--surface-2); border: 1px solid var(--line-soft);
+  border-top: 3px solid var(--season); border-radius: 14px;
+  padding: 11px 12px 10px;
+  transition: box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.cy-season.top {
+  background: color-mix(in srgb, var(--season-soft) 80%, #fff);
+  border-color: color-mix(in srgb, var(--season) 55%, var(--line));
+  border-top-color: var(--season);
+  box-shadow: 0 12px 24px -20px color-mix(in srgb, var(--season) 70%, #000);
+}
+.cy-season-name { color: var(--season-ink); font-weight: 700; font-size: 12.5px; }
+.cy-season-pct { font-weight: 800; letter-spacing: -0.02em; }
+.cy-season-track { background: color-mix(in srgb, var(--season) 16%, var(--bg-2)); }
+.cy-season-top {
+  top: 8px; right: 8px; padding: 1px 7px; border-radius: 999px;
+  background: var(--season); color: var(--season-on, #fff);
+  font-size: 9.5px; font-weight: 800; letter-spacing: 0.02em;
+}
+.cy-verdict-tag { color: var(--faint); letter-spacing: 0.08em; }
+.cy-verdict b { letter-spacing: -0.02em; }
+.cy-badge { background: var(--bg-2); color: var(--ink-2); }
+.cy-badge.good { background: var(--accent-soft); color: #1f5a3f; }
+.cy-badge.warn { background: var(--warn-soft); color: #8a452d; }
+.cy-badge.info { background: var(--info-soft); color: #2f4a66; }
+.cy-trigger, .cy-boundary { background: var(--surface-2); border-color: var(--line-soft); }
+
+/* ---------- 시뮬레이션 탭 정돈 ---------- */
+.bt-tile { background: var(--surface-2); border-color: var(--line-soft); border-radius: 14px; }
+.bt-view-title { font-weight: 800; letter-spacing: -0.02em; }
+.bt-basis { border-color: var(--line); background: var(--surface-2); }
+.bt-defense { background: var(--surface-2); border-color: var(--line-soft); }
+.bt-rules { background: var(--surface-2); border-color: var(--line-soft); }
+
+/* ---------- 반응형 보정 ---------- */
+@media (min-width: 768px) {
+  .app-head { padding: 6px 2px 16px; }
+  .app-head h1 { font-size: 19px; }
+  .tabs { max-width: 440px; margin-bottom: 11px; }
+  .hero .regime-row .season { font-size: 40px; }
+  .cy-season-pct { font-size: 23px; }
+}
+
+@media (min-width: 1180px) {
+  .app-head { padding: 0 4px 18px; }
+  .app-head h1 { font-size: 20px; }
+  .tabs { max-width: 440px; margin-bottom: 12px; }
+  .views button { font-size: 14px; padding: 9px 14px 13px; }
+  .views button[aria-selected="true"]::after { left: 12px; right: 12px; }
+  .hero .regime-row .season { font-size: 44px; }
+  .hero::after { right: -140px; top: -170px; width: 460px; height: 460px; }
+}
+
+@media (max-width: 767px) {
+  .tabs { margin-bottom: 8px; }
+  .views { gap: 0; }
+  .views button { flex: 0 1 auto; font-size: 12.5px; padding: 8px 9px 10px; }
+  .views button[aria-selected="true"]::after { left: 7px; right: 7px; }
+  .role-banner { margin: -4px 0 12px; }
+  .role-banner .role { padding: 5px 7px; }
+  .hero .regime-row .season { font-size: 32px; }
+}
+
+@media (max-width: 430px) {
+  .views button { font-size: 12px; padding: 7px 7px 10px; }
+}
+
+/* 가로 회전(높이가 낮은 화면)에서는 위계를 그대로 두고 여백만 줄인다 */
+@media (orientation: landscape) and (max-height: 540px) {
+  .app-head { padding: 0 2px 6px; }
+  .tabs { margin-bottom: 6px; padding: 2px; }
+  .tabs button { padding: 5px 8px; font-size: 12px; }
+  .views { margin-bottom: 8px; }
+  .views button { padding: 5px 9px 7px; font-size: 12px; }
+  .role-banner { margin: 0 0 8px; }
+  .role-banner .role { padding: 4px 6px; font-size: 10.5px; }
+  .hero .regime-row .season { font-size: 30px; }
+}

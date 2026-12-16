@@ -639,7 +639,10 @@
         ? '<p class="hero-note"><b>판정 입력</b> — 이 판정은 <b>한국 10지표</b>(수동 입력)로 계산합니다. 미국 지표는 이 계좌 판정에 쓰지 않습니다 — 시뮬레이션의 한국 ISA 는 미국 신호를 쓴 <b>가정</b>이고, 2번 탭의 한국 3축(ECOS·KOSIS)은 <b>참고 표시(비중 미연결)</b>입니다.</p>'
         : '') +
       '<button class="row-link" data-act="holdings">' + (hasHoldings(accountDef()) ? '보유수량·현금 수정 →' : '보유수량·현금 입력하기 (선택) →') + '</button>';
-    document.getElementById('hero').innerHTML = html;
+    var heroBox = document.getElementById('hero');
+    heroBox.innerHTML = html;
+    /* 29R UI — 히어로 윗선·배경 빛을 지금 국면 계절 색으로 칠한다(판정·계산 불변). */
+    if (m.regime.key) heroBox.setAttribute('data-season', String(m.regime.key));
   }
 
   /* ---------------- 렌더: 섹션 ---------------- */
@@ -1248,7 +1251,7 @@
         if (!isFinite(v)) v = 0;
         var pctTxt = v.toFixed(1) + '%';
         return (
-          '<div class="cy-season' + (k === maxK ? ' top' : '') + '" role="listitem" aria-label="' + esc(SEASON_HEX[k].ko + ' ' + pctTxt) + '">' +
+          '<div class="cy-season' + (k === maxK ? ' top' : '') + '" data-season="' + k + '" role="listitem" aria-label="' + esc(SEASON_HEX[k].ko + ' ' + pctTxt) + '">' +
           '<span class="cy-season-name">' + esc(SEASON_HEX[k].ko) + '</span>' +
           '<span class="cy-season-pct" style="color:' + seasonInk(k) + '">' + pctTxt + '</span>' +
           '<span class="cy-season-track"><i style="width:' + Math.max(3, Math.min(100, v)).toFixed(1) + '%;background:' + seasonFill(k) + '"></i></span>' +
@@ -2045,6 +2048,15 @@
       cyRefCard(kr && kr.reference) +
       cyGuideCard(MCC.guide || {}) +
       cyFoot(MCC.meta, us, kr);
+    /* 29R UI — 두 히어로 카드의 윗선·배경 빛을 각자의 1등 계절 색으로 칠한다(값·판정 불변). */
+    var usHeroEl = el.querySelector('.cy-hero:not(.cy-hero-kr)');
+    if (usHeroEl && dUs && dUs.season) usHeroEl.setAttribute('data-season', String(dUs.season));
+    var krHeroEl = el.querySelector('.cy-hero-kr');
+    if (krHeroEl && kr && kr.current) {
+      var wKrHero = cySeasonWeights(kr.current);
+      var dKrHero = wKrHero ? cyDisplay(kr.current, wKrHero) : null;
+      if (dKrHero && dKrHero.season) krHeroEl.setAttribute('data-season', String(dKrHero.season));
+    }
   }
 
   /* 768px 이상에서는 좌·우 열을 각각 독립 세로 스택으로 흘린다.
