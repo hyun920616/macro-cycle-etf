@@ -424,6 +424,14 @@ const baseConfig = (start, end, bandPp) => ({
   mode: 'dca', amount: 1000000, start, end, bandPp,
   pause: { enabled: false, triggerDrawdownPct: 15, durationMonths: 12 }, withStarts: false,
 });
+/** 게이트 판정 전에 쓰는 경량 절대위험 판정(사전 등록 A1·A3·A4 문턱 그대로). */
+function absGatesLite(s) {
+  return {
+    A1: Math.abs(s.mdd) <= LIMITS.A1,
+    A3: (s.worst3y?.pct ?? -999) >= LIMITS.A3,
+    A4: (s.underwater?.months ?? 999) <= LIMITS.A4,
+  };
+}
 
 /** 전략 실행기: L0 · S0 · SR(α) · AXIS(비중) */
 function run({ regime = 'A', strategy, start, end, costBps = 10, bandPp = BAND_MAIN, alpha = null, mix = null, prices = null }) {
@@ -755,7 +763,13 @@ const matchBench = { axisForC2: null, srForC1: null };
 /* =================================================================== *
  * 11-b. 보조 — 2축 비중 민감도(선택 불가) · KOSPI 100% 참고
  * =================================================================== */
-const extras = { axisSensitivity: [], index: null };
+const extras = { axisSensitivity: [], alphaT: [], index: null };
+/* α 0.30~0.40 은 37R 합의 E항이 지목한 구간이다 — 선택 불가 민감도로 T 결과를 병기한다(판정은 α*=0.67). */
+for (const a of [0.3, 0.4, 0.5, 0.6, 0.67, 0.8, 1.0]) {
+  const m = summarize(run({ strategy: 'SR', alpha: a, start: T_START, end: T_END, costBps: 10 }));
+  const g = absGatesLite(m);
+  extras.alphaT.push({ alpha: a, cagr: m.cagr, mdd: m.mdd, calmar: m.calmar, worst3y: m.worst3y?.pct ?? null, underwaterMonths: m.underwater?.months ?? null, turnover: m.turnover, A1: g.A1, A3: g.A3, A4: g.A4, lossVsContrib: m.lossVsContrib?.pct ?? null, note: a === ALPHA ? 'C2 채택값' : '선택 불가 민감도' });
+}
 for (const s of AXIS_SENS) {
   const m = summarize(run({ strategy: 'AXIS', mix: s.mix, start: T_START, end: T_END, costBps: 10 }));
   const learn = summarize(run({ strategy: 'AXIS', mix: s.mix, start: LEARN.start, end: LEARN.end }));
