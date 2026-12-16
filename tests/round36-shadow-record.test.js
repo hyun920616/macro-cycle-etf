@@ -282,7 +282,7 @@ test('36R-보완⑤ 월별 원장·변경 이력 구조(0개월 유지)', () => 
 
   /* 원장 1행 — 신호·체결·현금흐름·거래비용·세금·회전율·게이트 */
   const row = buildObservation(null, SNAP, '2022-12-30', 1, '2016-01-04', false);
-  const entry = buildLedgerEntry({ row, obsDate: '2022-12-30', observationNo: 1, k: 1, isEvaluation: false });
+  const entry = buildLedgerEntry({ row, obsDate: '2022-12-30', observationNo: 1, k: 1, isEvaluation: false, data: SNAP });
   assert.equal(entry.ledgerId, 'O1');
   assert.equal(entry.month, '2022-12');
   assert.ok(entry.signal.season);
@@ -304,7 +304,7 @@ test('36R-보완⑤ 월별 원장·변경 이력 구조(0개월 유지)', () => 
 
   /* 부분월 미체결 표시 — 동결 스냅숏의 마지막 관측 2026-12-15(부분월) */
   const rowPartial = buildObservation(null, SNAP, '2026-12-15', 1, '2016-01-04', false);
-  const entryPartial = buildLedgerEntry({ row: rowPartial, obsDate: '2026-12-15', observationNo: 1, k: 1, isEvaluation: false });
+  const entryPartial = buildLedgerEntry({ row: rowPartial, obsDate: '2026-12-15', observationNo: 1, k: 1, isEvaluation: false, data: SNAP });
   assert.equal(entryPartial.partialMonth.isPartialMonth, true);
   assert.equal(entryPartial.partialMonth.unfilledSignal, true);
   assert.equal(entryPartial.partialMonth.nextTradingDay, null);

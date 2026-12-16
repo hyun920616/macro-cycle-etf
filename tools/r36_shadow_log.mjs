@@ -935,8 +935,7 @@ function isCalendarMonthEnd(dateStr) {
  * 월별 원장 1행 — 신호·체결(부분월 미체결 포함)·현금흐름·거래비용·세금·회전율·게이트 충족 여부.
  * 원장 행은 revisions 배열로 변경 이력을 남긴다(변경 시에만 새 revision 추가).
  */
-function buildLedgerEntry({ row, obsDate, observationNo, k, isEvaluation }) {
-  const data = getBT();
+function buildLedgerEntry({ row, obsDate, observationNo, k, isEvaluation, data = getBT() }) {
   const month = obsDate.slice(0, 7);
   const dates = data.accounts['us-direct'].dates;
   const idx = dates.indexOf(obsDate);
