@@ -1,7 +1,7 @@
 {
  "round": "38R",
  "title": "한국 ISA — 계좌별 절대위험 기준 · TR 데이터 정비 · CORE+방어 2축 · 저위험 코어 α 트랙",
- "builtAt": "2026-12-16T14:14:48.820Z",
+ "builtAt": "2026-12-16T14:15:26.310Z",
  "preregistration": {
   "path": "docs/r38-kr-preregistration.md",
   "commit": "31e6c4e"
@@ -40449,6 +40449,106 @@
     "turnover": 18.2,
     "learnMdd": -37.2,
     "note": "선택 불가 민감도 — 판정은 60/30/10만 쓴다"
+   }
+  ],
+  "alphaT": [
+   {
+    "alpha": 0.3,
+    "cagr": 6.02,
+    "mdd": -33.3,
+    "calmar": 0.181,
+    "worst3y": -5.5,
+    "underwaterMonths": 45,
+    "turnover": 11.3,
+    "A1": true,
+    "A3": true,
+    "A4": true,
+    "lossVsContrib": -20.8,
+    "note": "선택 불가 민감도"
+   },
+   {
+    "alpha": 0.4,
+    "cagr": 6.6,
+    "mdd": -35.1,
+    "calmar": 0.188,
+    "worst3y": -7,
+    "underwaterMonths": 46,
+    "turnover": 12.8,
+    "A1": true,
+    "A3": true,
+    "A4": true,
+    "lossVsContrib": -22.4,
+    "note": "선택 불가 민감도"
+   },
+   {
+    "alpha": 0.5,
+    "cagr": 6.89,
+    "mdd": -37,
+    "calmar": 0.186,
+    "worst3y": -8.5,
+    "underwaterMonths": 47,
+    "turnover": 14.6,
+    "A1": true,
+    "A3": true,
+    "A4": true,
+    "lossVsContrib": -24.1,
+    "note": "선택 불가 민감도"
+   },
+   {
+    "alpha": 0.6,
+    "cagr": 7.22,
+    "mdd": -38.7,
+    "calmar": 0.187,
+    "worst3y": -10,
+    "underwaterMonths": 67.1,
+    "turnover": 15.2,
+    "A1": true,
+    "A3": true,
+    "A4": false,
+    "lossVsContrib": -25.7,
+    "note": "선택 불가 민감도"
+   },
+   {
+    "alpha": 0.67,
+    "cagr": 7.45,
+    "mdd": -39.9,
+    "calmar": 0.187,
+    "worst3y": -11.2,
+    "underwaterMonths": 68,
+    "turnover": 15.5,
+    "A1": true,
+    "A3": true,
+    "A4": false,
+    "lossVsContrib": -26.8,
+    "note": "C2 채택값"
+   },
+   {
+    "alpha": 0.8,
+    "cagr": 7.74,
+    "mdd": -42.2,
+    "calmar": 0.183,
+    "worst3y": -13.1,
+    "underwaterMonths": 68,
+    "turnover": 15,
+    "A1": false,
+    "A3": true,
+    "A4": false,
+    "lossVsContrib": -28.9,
+    "note": "선택 불가 민감도"
+   },
+   {
+    "alpha": 1,
+    "cagr": 8.35,
+    "mdd": -45.8,
+    "calmar": 0.182,
+    "worst3y": -16.4,
+    "underwaterMonths": 70,
+    "turnover": 15,
+    "A1": false,
+    "A3": true,
+    "A4": false,
+    "lossVsContrib": -32.3,
+    "note": "선택 불가 민감도"
    }
   ],
   "index": {
