@@ -192,9 +192,59 @@ export function buildMonthlySignals({ dates, index, fred }) {
 
 /* ---------------- 상한 적용 ---------------- */
 
+/**
+ * 33라운드 G항 — 계좌의 역할(roles)을 실제로 찾아낸다.
+ *
+ * 왜 필요한가: 상한 필터(C6·C7)는 '위험자산(CORE·CYCLE)'과 '방어자산(DEFENSE)'을 구분해서
+ * 위험자산만 자른다. 역할을 못 찾으면 전부 DEFENSE 로 보여 아무것도 자르지 않는다 —
+ * 즉 조용한 no-op 이 된다. 이전 라운드(29R·31R)에서 '앱 경로에서 C6 가 no-op'이었던 원인이
+ * 정확히 이 침묵이었고, 데이터에 roles 가 들어온 뒤에도 (a) 배열 형태 roles,
+ * (b) 계좌 픽스처의 etfs[].role, (c) 필드 자체가 없는 계좌 는 같은 방식으로 조용히 꺼진다.
+ *
+ * 해석 순서: ① roles 객체 → ② roles 배열(keys 와 같은 순서) → ③ etfs[].role(픽스처 계좌)
+ *           → ④ 아무것도 없으면 missing(침묵하지 않고 호출부가 표시한다).
+ *
+ * @returns {{roles: object, source: string, missing: boolean, missingKeys: string[]}}
+ */
+export function resolveRoles(account = {}) {
+  const keys = Array.isArray(account.keys) && account.keys.length
+    ? account.keys
+    : Array.isArray(account.etfs)
+      ? account.etfs.map((e) => e && e.key).filter(Boolean)
+      : [];
+  const finish = (roles, source) => {
+    const missingKeys = keys.filter((k) => !roles[k]);
+    return { roles, source, missing: keys.length > 0 && Object.keys(roles).length === 0, missingKeys };
+  };
+
+  const r = account.roles;
+  if (r && typeof r === 'object' && !Array.isArray(r)) {
+    const out = {};
+    for (const k of keys) if (r[k]) out[k] = r[k];
+    if (Object.keys(out).length) return finish(out, 'roles');
+  }
+  if (Array.isArray(r) && r.length) {
+    const out = {};
+    keys.forEach((k, i) => {
+      if (r[i]) out[k] = r[i];
+    });
+    if (Object.keys(out).length) return finish(out, 'roles-array');
+  }
+  if (Array.isArray(account.etfs) && account.etfs.length) {
+    const out = {};
+    for (const e of account.etfs) if (e && e.key && e.role) out[e.key] = e.role;
+    if (Object.keys(out).length) return finish(out, 'etfs');
+  }
+  return finish({}, 'missing');
+}
+
 function roleMap(account) {
+  const resolved = resolveRoles(account);
   const out = {};
-  for (const k of account.keys) out[k] = (account.roles && account.roles[k]) || DEFENSIVE_ROLE;
+  const keys = Array.isArray(account.keys) && account.keys.length
+    ? account.keys
+    : Object.keys(resolved.roles);
+  for (const k of keys) out[k] = resolved.roles[k] || DEFENSIVE_ROLE;
   return out;
 }
 
@@ -297,6 +347,16 @@ export function makeFilterTransform({ account, signals, seasons = {}, c6 = false
   const map = new Map((signals || []).map((s) => [s.m, s]));
   const c7state = c7 ? createC7State(c7 === 'A' ? 'A' : 'B') : null;
   const decisions = [];
+  /* 33라운드 G항 — 역할을 못 찾으면 상한을 걸 수 없다. 조용히 넘기지 않고 호출부에 알린다. */
+  const roleInfo = resolveRoles(account);
+  const diagnostics = {
+    rolesSource: roleInfo.source,
+    rolesMissing: roleInfo.missing,
+    missingKeys: roleInfo.missingKeys,
+    /* 위험자산을 하나도 식별하지 못한 달(=상한을 걸었지만 아무것도 안 잘린 달) 수 */
+    inactiveMonths: 0,
+    requestedMonths: 0,
+  };
 
   const transform = (ctx) => {
     /* 월중 납입 배분은 '직전 월말'까지 공개된 신호만 쓴다(그 달 신호는 월말에야 나온다). */
@@ -320,7 +380,14 @@ export function makeFilterTransform({ account, signals, seasons = {}, c6 = false
       cap7 = c7state.at({ month: ctx.month, date: ctx.date, unitValue: ctx.unitValue, peakUnit: ctx.peakUnit, normalized: !!(s && s.n) });
       cap = Math.min(cap, cap7);
     }
-    if (cap < 100) t = applyRiskyCap(account, t, cap);
+    if (cap < 100) {
+      t = applyRiskyCap(account, t, cap);
+      if (roleInfo.missing) {
+        /* 역할이 없어 위험자산을 찾지 못했다 — 목표비중은 그대로다. 이 사실을 남긴다. */
+        diagnostics.requestedMonths += 1;
+        if (ctx.monthEnd) diagnostics.inactiveMonths += 1;
+      }
+    }
 
     if (ctx.monthEnd) {
       decisions.push({
@@ -332,16 +399,17 @@ export function makeFilterTransform({ account, signals, seasons = {}, c6 = false
         cap: round(cap, 1),
         bondTrigger: s ? s.b : null,
         season: season || null,
+        rolesMissing: roleInfo.missing || undefined,
       });
     }
     return t;
   };
 
-  return { transform, decisions, c7State: c7state ? c7state.state : null };
+  return { transform, decisions, c7State: c7state ? c7state.state : null, roles: roleInfo, diagnostics };
 }
 
 /** 화면에 쓸 요약 — 발동 개월 수·최저 상한·최근 신호. */
-export function summarizeFilterRun(decisions) {
+export function summarizeFilterRun(decisions, diagnostics = null) {
   if (!decisions || !decisions.length) return null;
   const active = decisions.filter((d) => d.cap < 100);
   const min = decisions.reduce((m, d) => (d.cap < m.cap ? d : m), decisions[0]);
@@ -351,5 +419,9 @@ export function summarizeFilterRun(decisions) {
     minCap: min.cap,
     minCapMonth: min.month,
     last: decisions[decisions.length - 1],
+    /* 33라운드 G항 — 역할을 못 찾아 상한이 실제로는 걸리지 않은 실행을 화면에서 구분한다. */
+    rolesSource: diagnostics ? diagnostics.rolesSource : undefined,
+    rolesMissing: diagnostics ? Boolean(diagnostics.rolesMissing) : undefined,
+    inactiveMonths: diagnostics ? diagnostics.inactiveMonths : undefined,
   };
 }

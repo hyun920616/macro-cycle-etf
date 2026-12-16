@@ -1,0 +1,115 @@
+{
+ "generatedAt": "2026-12-16T06:38:53.631Z",
+ "dataBuiltAt": "2026-12-15T23:13:30.045Z",
+ "sources": {
+  "dgs10": {
+   "file": "tools/.cache/backtest/fred_DGS10.csv",
+   "rows": 16220,
+   "first": "1962-01-02",
+   "last": "2026-12-10",
+   "modifiedAt": "2026-12-14T11:22:46.047Z"
+  },
+  "ic4wsa": {
+   "file": "tools/.cache/backtest/fred_IC4WSA.csv",
+   "rows": 3124,
+   "first": "1967-01-28",
+   "last": "2026-12-05",
+   "modifiedAt": "2026-12-14T11:22:35.707Z"
+  },
+  "nfci": {
+   "file": "tools/.cache/backtest/fred_NFCI.csv",
+   "rows": 2918,
+   "first": "1971-01-08",
+   "last": "2026-12-04",
+   "modifiedAt": "2026-12-14T06:38:32.817Z"
+  },
+  "cfnai": {
+   "file": "tools/.cache/backtest/fred_CFNAIMA3.csv",
+   "rows": 714,
+   "first": "1967-05-01",
+   "last": "2026-10-01",
+   "modifiedAt": "2026-12-14T11:22:54.379Z"
+  }
+ },
+ "note": "사전 계산값은 data/backtest.json 의 filters(18R build_backtest 시점), 동적 산출은 지금 캐시된 FRED 원자료 + 같은 buildMonthlySignals 규칙. 실전 비중·엔진은 건드리지 않는다.",
+ "accounts": {
+  "us-direct": {
+   "monthsShipped": 266,
+   "monthsFresh": 266,
+   "compared": 266,
+   "identicalMonths": 265,
+   "diffCount": 1,
+   "diffPct": 0.4,
+   "c6ActiveShipped": 83,
+   "c6ActiveFresh": 83,
+   "onlyShipped": [],
+   "onlyFresh": [],
+   "diffs": [
+    {
+     "month": "2026-12",
+     "changed": {
+      "t": {
+       "shipped": 4.86,
+       "fresh": 4.93
+      }
+     }
+    }
+   ],
+   "diffFields": {
+    "t": 1
+   }
+  },
+  "us-isa": {
+   "monthsShipped": 266,
+   "monthsFresh": 266,
+   "compared": 266,
+   "identicalMonths": 265,
+   "diffCount": 1,
+   "diffPct": 0.4,
+   "c6ActiveShipped": 92,
+   "c6ActiveFresh": 92,
+   "onlyShipped": [],
+   "onlyFresh": [],
+   "diffs": [
+    {
+     "month": "2026-12",
+     "changed": {
+      "t": {
+       "shipped": 4.86,
+       "fresh": 4.93
+      }
+     }
+    }
+   ],
+   "diffFields": {
+    "t": 1
+   }
+  },
+  "kospi-isa": {
+   "monthsShipped": 111,
+   "monthsFresh": 111,
+   "compared": 111,
+   "identicalMonths": 110,
+   "diffCount": 1,
+   "diffPct": 0.9,
+   "c6ActiveShipped": 74,
+   "c6ActiveFresh": 74,
+   "onlyShipped": [],
+   "onlyFresh": [],
+   "diffs": [
+    {
+     "month": "2026-12",
+     "changed": {
+      "t": {
+       "shipped": 4.86,
+       "fresh": 4.93
+      }
+     }
+    }
+   ],
+   "diffFields": {
+    "t": 1
+   }
+  }
+ }
+}

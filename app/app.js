@@ -2107,6 +2107,23 @@
     return a && a.months && a.months.length ? a.months : null;
   }
 
+  /** 33라운드 G항 — 백테스트에 넘길 계좌. 역할(roles)을 실제로 확정해서 넘긴다.
+   *  예전에는 데이터 계좌를 그대로 넘겨서 roles 가 배열이거나 없는 빌드에서 C6 가 조용히 꺼졌다.
+   *  지금은 resolveRoles 로 (roles → roles 배열 → etfs[].role) 순서로 풀고, 그래도 없으면 화면에 경고를 띄운다. */
+  function btFilterAccount(a) {
+    var resolved = MCE.filters.resolveRoles(a);
+    return {
+      keys: a.keys,
+      roles: resolved.roles,
+      targetsBySeason: a.targetsBySeason,
+      costBps: a.costBps,
+      taxRate: a.taxRate,
+      lotSize: a.lotSize,
+      annualCap: a.annualCap,
+      currency: a.currency,
+    };
+  }
+
   function runBt(id, opts) {
     opts = opts || {};
     var a = MCB.accounts[id];
@@ -2147,7 +2164,7 @@
     var useC7 = Boolean(cfg.c7);
     var ft = signals && (useC6 || useC7)
       ? MCE.filters.makeFilterTransform({
-          account: a,
+          account: btFilterAccount(a),
           signals: signals,
           seasons: MB_SEASONS(),
           c6: useC6,
@@ -2162,7 +2179,10 @@
       res.filters = {
         c6: useC6,
         c7: useC7 ? cfg.c7v : null,
-        summary: MCE.filters.summarizeFilterRun(ft.decisions),
+        summary: MCE.filters.summarizeFilterRun(ft.decisions, ft.diagnostics),
+        rolesSource: ft.diagnostics.rolesSource,
+        rolesMissing: ft.diagnostics.rolesMissing,
+        inactiveMonths: ft.diagnostics.inactiveMonths,
         c7Months: c7hits.length,
         c7MinCap: c7hits.reduce(function (m, d) { return Math.min(m, d.cap7); }, 100),
         recent: ft.decisions.slice(-13),
@@ -2304,6 +2324,7 @@
     return (
       '<div class="bt-rules-on">' +
       '<p class="bt-rules-on-h">적용한 규칙</p>' +
+      (f.rolesMissing ? '<p class="note warn">이 계좌에는 자산 역할(CORE·CYCLE·DEFENSE) 정보가 없어 <b>C6 상한이 실제로는 걸리지 않았습니다</b>. 계산 결과는 상한 없는 기본 전략과 같습니다 — 역할 표를 확인해 주세요.</p>' : '') +
       parts.map(function (p) { return '<p>' + p + '</p>'; }).join('') +
       '<p class="dim">C6·C7 은 시뮬레이션 안에서만 적용됩니다. ‘오늘의 판단’의 실제 추천 비중은 바꾸지 않았습니다.' +
       (f.c6 || f.c7 ? ' 시작연도별 범위 표는 상한 없이 기본 전략으로 계산했습니다.' : '') +
