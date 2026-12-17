@@ -7,7 +7,7 @@
     "kind": "manual",
     "collectedAt": "2026-11-30",
     "label": "수동 스냅숏 — 자동 수집 대상 아님",
-    "note": "엑셀 2-kospi_isa.xlsx Macro_Input 스냅숏을 2026-11-30에 받았습니다. 자동 수집은 가격과 한·미 경기 사이클만 갱신하며, 이 10지표는 직접 수정해야 반영됩니다. 2026-12-15에 11월 수출(산업통상부) · 3분기 GDP 잠정(한국은행) · 11월 CPI(국가데이터처)를 공식 발표로 갱신했습니다."
+    "note": "엑셀 2-kospi_isa.xlsx Macro_Input 스냅숏을 2026-11-30에 받았습니다. 자동 수집은 가격과 한·미 경기 사이클만 갱신하며, 이 10지표는 직접 수정해야 반영됩니다. 2026-12-15에 3분기 GDP 잠정(한국은행) · 11월 CPI(국가데이터처) · 11월 수출 확정치(관세청)를, 2026-12-17에 11월 고용동향(국가데이터처)을 공식 발표로 갱신했습니다."
   },
   "indicators": [
     {
@@ -148,15 +148,15 @@
       "category": "대외",
       "weight": 14.0,
       "unit": "%",
-      "current": 100.2,
-      "prior": 93.7,
+      "current": 100.3,
+      "prior": 93.9,
       "prior2": 83.5,
-      "change": 6.5,
-      "source": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172476/view",
-      "note": "2026-11 잠정 / 10 / 09. 12/1 발표 수출 YoY 100.2%(1,216.4억달러) — 월 기준 역대 최대.",
+      "change": 6.4,
+      "source": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793762",
+      "note": "2026-11 확정 / 10 확정 / 09. 12/15 관세청 확정치 수출 YoY 100.3%(1,217억달러) — 월 기준 역대 최대.",
       "obsDate": "2026-11-30",
-      "releaseDate": "2026-12-01",
-      "nextRelease": null,
+      "releaseDate": "2026-12-15",
+      "nextRelease": "2027-01-01",
       "allowDays": 45.0,
       "stale": "FRESH",
       "excelScoreRows": {
@@ -284,11 +284,11 @@
       "prior": 2.0,
       "prior2": 2.0,
       "change": 0,
-      "source": "https://mods.go.kr/board.es?act=view&bid=210&list_no=447893&mid=a10301010000",
-      "note": "2026-10 / 09 / 08. 11/11 발표 실업률 2.0%(원계열); 계절조정 2.5%.",
-      "obsDate": "2026-10-31",
-      "releaseDate": "2026-11-11",
-      "nextRelease": "2026-12-16",
+      "source": "https://mods.go.kr/board.es?act=view&bid=210&list_no=448328&mid=a10301010000",
+      "note": "2026-11 / 10 / 09. 12/16 발표 실업률 2.0%(원계열, 전년비 -0.2%p); 계절조정 2.6%.",
+      "obsDate": "2026-11-30",
+      "releaseDate": "2026-12-16",
+      "nextRelease": null,
       "allowDays": 45.0,
       "stale": "FRESH",
       "excelScoreRows": {
@@ -324,41 +324,41 @@
       "category": "고용",
       "weight": 8.0,
       "unit": "천명",
-      "current": 139.0,
-      "prior": 113.0,
-      "prior2": 184.0,
-      "change": 26,
-      "source": "https://mods.go.kr/board.es?act=view&bid=210&list_no=447893&mid=a10301010000",
-      "note": "2026-10 / 09 / 08. 취업자 전년동월비 +139천명.",
-      "obsDate": "2026-10-31",
-      "releaseDate": null,
-      "nextRelease": "2026-12-16",
+      "current": 94.0,
+      "prior": 139.0,
+      "prior2": 113.0,
+      "change": -45,
+      "source": "https://mods.go.kr/board.es?act=view&bid=210&list_no=448328&mid=a10301010000",
+      "note": "2026-11 / 10 / 09. 12/16 발표 취업자 전년동월비 +94천명(-45천명 둔화).",
+      "obsDate": "2026-11-30",
+      "releaseDate": "2026-12-16",
+      "nextRelease": null,
       "allowDays": 45.0,
       "stale": "FRESH",
       "excelScoreRows": {
         "winter": [
-          0
+          1
         ],
         "spring": [
-          3
+          0
         ],
         "summer": [
-          2
+          1
         ],
         "autumn": [
-          0
+          2
         ],
         "priorWinter": [
           0
         ],
         "priorSpring": [
-          0
+          3
         ],
         "priorSummer": [
           2
         ],
         "priorAutumn": [
-          3
+          0
         ]
       }
     },

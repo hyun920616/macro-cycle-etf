@@ -3,8 +3,9 @@
  *
  *  - 미국 ISM 3종: 2026년 11월 발표분(제조업 55.4 · 신규주문 56.9 · 서비스 55.8)으로 3개월치를 밀고,
  *    기준월 2026-11 · 발표일 · 다음 발표일을 채운다.
- *  - 한국 수동 10종: 2026-12-15 시점에 공식 발표가 나온 11월 수출(100.2%) · 3분기 GDP 잠정(1.1%) ·
- *    11월 CPI(2.7%)만 갱신하고, 나머지는 다음 발표일을 채운다.
+ *  - 한국 수동 10종: 2026-12-15 시점에 공식 발표가 나온 11월 수출 · 3분기 GDP 잠정(1.1%) ·
+ *    11월 CPI(2.7%)를 갱신하고, 2026-12-17에는 11월 수출 확정치(100.3%)와 11월 고용동향
+ *    (실업률 2.0% · 취업자 +94천명)을 반영했다. 나머지는 다음 발표일을 채운다.
  *  - 갱신 뒤 2026-12-15 기준으로 ISM 3종의 D+45 경계가 사라지고(FRESH),
  *    엑셀 점수 행(excelScoreRows)이 엔진 계산과 어긋나지 않는지 잠근다.
  *
@@ -74,14 +75,16 @@ test('26-② ISM 3종 D+45 경계 — 2026-12-15 에는 사라지고 D+15 로 �
   assert.equal(old.boundary.filter((b) => b.id === 'us-1' || b.id === 'us-2' || b.id === 'us-3').length, 3);
 });
 
-test('26-③ 한국 수동 10종 — 11월 공식 발표분만 갱신하고 나머지는 다음 발표일을 채웠다', () => {
+test('26-③ 한국 수동 10종 — 11월 공식 발표분을 갱신하고 확정치·고용동향까지 반영했다', () => {
   const kr4 = by(macroKR, 'kr-4');
-  assert.equal(kr4.current, 100.2, '11월 수출 YoY');
-  assert.equal(kr4.prior, 93.7);
+  assert.equal(kr4.current, 100.3, '11월 수출 YoY 확정치');
+  assert.equal(kr4.prior, 93.9);
   assert.equal(kr4.prior2, 83.5);
+  assert.equal(kr4.change, 6.4);
   assert.equal(kr4.obsDate, '2026-11-30');
-  assert.equal(kr4.releaseDate, '2026-12-01');
-  assert.match(kr4.source, /motir\.go\.kr/);
+  assert.equal(kr4.releaseDate, '2026-12-15');
+  assert.equal(kr4.nextRelease, '2027-01-01');
+  assert.match(kr4.source, /korea\.kr/);
 
   const kr5 = by(macroKR, 'kr-5');
   assert.equal(kr5.current, 1.1, '3분기 GDP 잠정 QoQ');
@@ -97,17 +100,32 @@ test('26-③ 한국 수동 10종 — 11월 공식 발표분만 갱신하고 나�
   assert.equal(kr9.nextRelease, '2026-12-31');
   assert.match(kr9.source, /mods\.go\.kr/);
 
+  const kr7 = by(macroKR, 'kr-7');
+  assert.equal(kr7.current, 2.0, '11월 실업률(원계열)');
+  assert.equal(kr7.prior, 2.0);
+  assert.equal(kr7.prior2, 2.0);
+  assert.equal(kr7.change, 0);
+  assert.equal(kr7.obsDate, '2026-11-30');
+  assert.equal(kr7.releaseDate, '2026-12-16');
+  assert.equal(kr7.nextRelease, null);
+  assert.match(kr7.source, /mods\.go\.kr/);
+
+  const kr8 = by(macroKR, 'kr-8');
+  assert.equal(kr8.current, 94.0, '11월 취업자 증감(천명)');
+  assert.equal(kr8.prior, 139.0);
+  assert.equal(kr8.prior2, 113.0);
+  assert.equal(kr8.change, -45);
+  assert.equal(kr8.obsDate, '2026-11-30');
+  assert.equal(kr8.releaseDate, '2026-12-16');
+  assert.equal(kr8.nextRelease, null);
+  assert.match(kr8.source, /mods\.go\.kr/);
+
   // 아직 발표 전인 항목의 다음 발표일(국가데이터처·한은 공표일정)
   assert.equal(by(macroKR, 'kr-1').nextRelease, '2026-12-30', '11월 산업활동동향');
   assert.equal(by(macroKR, 'kr-2').nextRelease, '2026-12-30');
   assert.equal(by(macroKR, 'kr-6').nextRelease, '2026-12-30');
   assert.equal(by(macroKR, 'kr-3').nextRelease, '2026-12-29', '12월 기업경기조사');
-  assert.equal(by(macroKR, 'kr-7').nextRelease, '2026-12-16', '11월 고용동향');
-  assert.equal(by(macroKR, 'kr-8').nextRelease, '2026-12-16');
   assert.equal(by(macroKR, 'kr-10').nextRelease, '2027-01-14', '2027년 1월 금통위');
-  // 발표 전 항목은 값을 만들지 않았다(10월 값 그대로)
-  assert.equal(by(macroKR, 'kr-7').obsDate, '2026-10-31');
-  assert.equal(by(macroKR, 'kr-8').obsDate, '2026-10-31');
 });
 
 test('26-④ excelScoreRows — 손으로 고친 값이 엑셀 점수 행과 어긋나지 않는다', () => {

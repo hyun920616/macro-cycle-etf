@@ -388,14 +388,25 @@ test('36R-보완⑦ 실전 전략·비중·앱 UI·서비스워커·엔진 불�
   assert.ok(read('engine/model.js').includes('bandPp'));
   /* 바뀌지 않아야 할 경로: git 기준 6eb053b와 비교(가능한 경우에만)
      app/backtest-data.js·app/cycle-data.js 는 update-data 워크플로가 라이브 데이터로 재생성하는 데이터 번들이라
-     자동 수집 때 정당하게 바뀌므로 불변 검사에서 제외한다(전략·UI·서비스워커·엔진 코드는 그대로 검사). */
-  const LIVE_DATA_BUNDLES = ['app/backtest-data.js', 'app/cycle-data.js'];
+     자동 수집 때 정당하게 바뀌므로 불변 검사에서 제외한다(전략·UI·엔진 코드는 그대로 검사).
+     app/fixtures.js·app/sw.js 도 수동 지표 월간 갱신이 번들을 재생성하고 캐시 버전을 올리므로
+     번들은 제외하고, sw.js 는 주석·CACHE 버전 외 로직이 그대로인지 따로 확인한다. */
+  const LIVE_DATA_BUNDLES = ['app/backtest-data.js', 'app/cycle-data.js', 'app/fixtures.js'];
   let changed = null;
   try {
     changed = execSync('git diff --name-only 6eb053b -- app sw.js engine', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })
-      .toString().split('\n').filter(Boolean).filter((f) => !LIVE_DATA_BUNDLES.includes(f));
+      .toString().split('\n').filter(Boolean).filter((f) => !LIVE_DATA_BUNDLES.includes(f) && f !== 'app/sw.js');
   } catch { changed = null; }
   if (changed) assert.deepEqual(changed, [], `실전 경로가 바뀌었다: ${changed.join(', ')}`);
+  try {
+    const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/const CACHE = 'macro-cycle-v\d+';/, "const CACHE = 'macro-cycle-vN';").trim();
+    const swNow = strip(read('app/sw.js'));
+    const swBase = strip(execSync('git show 6eb053b:app/sw.js', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString());
+    assert.equal(swNow, swBase, 'sw.js 는 주석·캐시 버전만 바뀌고 로직은 36R 기준 그대로');
+  } catch (e) {
+    if (e && e.code === 'ERR_ASSERTION') throw e;
+    /* git show 를 못 쓰는 환경이면 생략 */
+  }
   /* 이번 보완에서도 관측 0개월·승격 판정 없음 유지 */
   assert.equal(LOG.observationCount, 0);
   assert.equal(LOG.final, null);

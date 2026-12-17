@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { legacyRegimeTable, axisScores, interp, indicatorSignal, axisDirections } from '../engine/scoring.js';
 import { MACRO_KEYS, AXIS_CLUSTERS } from '../engine/model.js';
-import { macroUS, macroKR, macroUSExcel, golden, near } from './helpers.mjs';
+import { macroUS, macroKR, macroUSExcel, macroKRExcel, golden, near } from './helpers.mjs';
 
 test('미국 Scoring_Model: 가중점수·적합도·국면 비중이 엑셀과 같다', () => {
   /* 엑셀을 받은 2026-11 스냅숏(동결 사본)으로 대조한다 — live 픽스처는 매달 발표분으로 움직인다(26R). */
@@ -40,7 +40,8 @@ test('미국 전월 점수(G:J열)도 엑셀과 같다', () => {
 });
 
 test('한국 Scoring_Model: 가중점수·적합도가 엑셀과 같다', () => {
-  const t = legacyRegimeTable('kr', macroKR.indicators);
+  /* 미국과 같이 엑셀 2026-11 스냅숏(동결 사본)으로 대조한다 — live KR 픽스처는 매달 발표분으로 움직인다. */
+  const t = legacyRegimeTable('kr', macroKRExcel.indicators);
   const g = golden['kospi-isa'].scoring;
   assert.equal(t.weighted.current.winter, g.weighted.C);
   assert.equal(t.weighted.current.spring, g.weighted.D);

@@ -31,8 +31,9 @@
      역할이 없어 상한이 안 걸린 실행을 화면에 경고한다 · 백테스트-실전 패리티 테스트 9건 · O1·O0 사전 등록 1회 평가
      (실전 전략·추천 비중 불변) — 캐시 v28.
    29R(UI 리디자인): 피클 1 etf-cycle-app 의 Stone & Forest 디자인 톤·위계 이식
-     (색 토큰·4계절 배지·tabular-nums·계좌/화면 탭 위계·히어로 계절 윗선) — 계산·데이터·비중 불변 — 캐시 v29. */
-const CACHE = 'macro-cycle-v29';
+     (색 토큰·4계절 배지·tabular-nums·계좌/화면 탭 위계·히어로 계절 윗선) — 계산·데이터·비중 불변 — 캐시 v29.
+   12/17 수동지표 갱신: 한국 11월 수출 확정치(100.3%) · 11월 고용동향(실업률 2.0% · 취업자 +94천명) — 캐시 v30. */
+const CACHE = 'macro-cycle-v30';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];
