@@ -398,8 +398,8 @@ def main():
                 "",
             )
             check(
-                f"{name}: 23R ④ 확정 국면·현재 사분면 분리",
-                "확정 국면" in body and "현재 사분면" in body and "확인 남은 개월" in body,
+                f"{name}: 23R ④ / 40R ⑥ 확정 국면·이번 달 후보·기준월 분리",
+                "확정 국면" in body and "이번 달 후보" in body and "확인 남은 개월" in body and "기준월" in body,
                 "",
             )
             check(f"{name}: D13 두 화면 괴리 브릿지", ("두 화면의 판정이 왜 다른가" in notice) or ("두 화면은 같은 판정" in notice), notice.replace("\n", " ")[:200])

@@ -48,7 +48,8 @@ function copyRepoForRecorder() {
   for (const f of ['r36_shadow_log.mjs', 'r39_kr_c1_shadow_log.mjs', 'record_shadow_month.mjs']) {
     fs.copyFileSync(path.join(REPO, 'tools', f), path.join(tmp, 'tools', f));
   }
-  fs.copyFileSync(path.join(REPO, 'tools', 'lib', 'live-update-guard.mjs'), path.join(tmp, 'tools', 'lib', 'live-update-guard.mjs'));
+  /* tools/lib 전체를 복사한다 — 40R에서 월말 판정(month-end.mjs)이 lib 로 들어왔다. */
+  fs.cpSync(path.join(REPO, 'tools', 'lib'), path.join(tmp, 'tools', 'lib'), { recursive: true });
   for (const f of [
     'r38-kr-locked-fixture.json', 'live-update-log.json', 'r36-shadow-log.json',
     'r39-kr-c1-shadow-log.json', 'r39-kr-c1-shadow-baseline.json',
@@ -547,7 +548,9 @@ test('39R 후속 ⑫ 기록기 통합 — 이상치 차단(원장 원복·exit 2
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-  /* 결측 보류 — 2027-01 중 069500 하루 null → 그 달은 held, O0만 기록 */
+  /* 결측 보류 — 2027-01 중 069500 하루 null → 그 달은 held 이력(확정 아님), O0만 기록
+     40R B-1 ④: 보류는 확정(observations)과 분리한 heldAttempts 에 남기고,
+     같은 값이 복구되면 그 달을 **한 번** 확정하며 다시 돌려도 추가 확정이 없다. */
   const tmp2 = copyRepoForRecorder();
   try {
     const future = makeFutureBT(2, (bt) => {
@@ -559,9 +562,9 @@ test('39R 후속 ⑫ 기록기 통합 — 이상치 차단(원장 원복·exit 2
     writeAndAuthorize(tmp2, future);
     const r = runRecorder(tmp2, ['--now=2027-02-18T08:00:00Z', '--due=2027-01', '--only=39r'], { GITHUB_WORKFLOW: 'update-data', GITHUB_EVENT_NAME: 'schedule', GITHUB_SHA: 'abcdef1234567' });
     assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
-    const log39 = JSON.parse(fs.readFileSync(path.join(tmp2, 'data', 'r39-kr-c1-shadow-log.json'), 'utf8'));
-    const jan = log39.observations.find((o) => o.month === '2027-01');
-    assert.ok(jan && jan.held === true, '결측 월은 held 로만 남는다');
+    let log39 = JSON.parse(fs.readFileSync(path.join(tmp2, 'data', 'r39-kr-c1-shadow-log.json'), 'utf8'));
+    assert.ok(!log39.observations.some((o) => o.month === '2027-01'), '결측 월은 확정 관측으로 세지 않는다');
+    assert.ok((log39.heldAttempts || []).some((h) => h.month === '2027-01' && h.observation === 1), '보류는 별도 이력(heldAttempts)에 남는다');
     assert.ok(!log39.ledger.some((e) => e.month === '2027-01'), '결측 월은 원장 관측으로 기록하지 않는다(보간·대체 없음)');
     assert.ok(log39.observations.some((o) => o.month === '2026-12' && !o.held), '완료된 2026-12 는 기록');
     const st = JSON.parse(fs.readFileSync(path.join(tmp2, 'data', 'shadow-month-status-39r.json'), 'utf8'));
@@ -569,6 +572,27 @@ test('39R 후속 ⑫ 기록기 통합 — 이상치 차단(원장 원복·exit 2
     assert.ok(!st.records.some((rec) => rec.key === '38R-kr-c1-shadow/2027-01'), 'held 월은 관측 기록 키를 만들지 않는다');
     const runLog = JSON.parse(fs.readFileSync(path.join(tmp2, 'data', 'shadow-month-runs-39r.json'), 'utf8'));
     assert.equal(runLog.runs.at(-1).scheduleStatus, 'source_missing_held');
+
+    /* 복구 — 같은 날짜 값을 채워 다시 돌리면 그 달이 한 번 확정된다 */
+    const fixed = makeFutureBT(2, null, '2027-03-02T22:30:00.000Z');
+    const beforeRaw = fs.readFileSync(path.join(tmp2, 'data', 'backtest.json'));
+    fs.writeFileSync(path.join(tmp2, 'data', 'backtest.json'), JSON.stringify(fixed));
+    const rec = recordLiveUpdate({ root: tmp2, env: AUTH_ENV, beforeFiles: { 'data/backtest.json': beforeRaw } });
+    assert.ok(rec, '복구 데이터 라이브 갱신 기록');
+    const r2 = runRecorder(tmp2, ['--now=2027-02-19T08:00:00Z', '--due=2027-01', '--only=39r'], { GITHUB_WORKFLOW: 'update-data', GITHUB_EVENT_NAME: 'schedule', GITHUB_SHA: 'abcdef1234567' });
+    assert.equal(r2.status, 0, `${r2.stdout}\n${r2.stderr}`);
+    log39 = JSON.parse(fs.readFileSync(path.join(tmp2, 'data', 'r39-kr-c1-shadow-log.json'), 'utf8'));
+    const janRows = log39.observations.filter((o) => o.month === '2027-01');
+    assert.equal(janRows.length, 1, '복구 후 그 달 확정 1건');
+    assert.ok(!janRows[0].held);
+    assert.equal(log39.ledger.filter((e) => e.month === '2027-01').length, 1);
+    assert.ok(log39.changeLog.some((c) => c.action === 'observation_held'), '보류 이력은 지우지 않는다(변경 이력 보존)');
+    /* 세 번째 실행 — 추가 확정 0건 */
+    const r3 = runRecorder(tmp2, ['--now=2027-02-20T08:00:00Z', '--due=2027-01', '--only=39r'], { GITHUB_WORKFLOW: 'update-data', GITHUB_EVENT_NAME: 'schedule', GITHUB_SHA: 'abcdef1234567' });
+    assert.equal(r3.status, 0, `${r3.stdout}\n${r3.stderr}`);
+    const log39b = JSON.parse(fs.readFileSync(path.join(tmp2, 'data', 'r39-kr-c1-shadow-log.json'), 'utf8'));
+    assert.equal(log39b.observations.filter((o) => o.month === '2027-01').length, 1, '추가 확정 0건(멱등)');
+    assert.equal(log39b.ledger.filter((e) => e.month === '2027-01').length, 1);
   } finally {
     fs.rmSync(tmp2, { recursive: true, force: true });
   }

@@ -11,7 +11,9 @@
  *      ③ 동시 실행 잠금 — data/.shadow-month.lock (이미 있으면 exit 4, 아무것도 쓰지 않는다)
  *      ④ 앵커 불변 — 앵커가 바뀌면 차단·원복. 새 앵커는 2026-12 월말만 허용.
  *      ⑤ 결측 시 기록 보류 — 갱신 함수가 held 행으로 남긴 달은 관측으로 세지 않는다(보간·대체 없음).
+ *         (40R B-1 ④: 보류는 원장 `heldAttempts` 에 확정과 별도로 남고, 값이 복구되면 그 달이 1회 확정된다.)
  *      ⑥ 이상치·중복·앵커 변경 차단 — 커밋 전에 원장을 백업해 두고, 검증 실패 시 원장을 원복한다.
+ *         (40R B-1 ①: 원장 키는 `원장ID/YYYY-MM` — 이미 기록된 월과 확인된 마지막 거래일이 다르면 새 행 없이 차단.)
  *      ⑦ 스케줄 장애와 원천 결측 구분 — 데이터 수집이 아직 완료 월을 못 채운 경우 source_not_refreshed(exit 3)
  *         로 기록하고 '운용 불가능'(i)으로 판정하지 않는다.
  *      ⑧ 실패 알림 — 오류 시 `::error::` 출력 + 비정상 종료코드.
@@ -194,8 +196,7 @@ export function validateLedgerTransition({ ledgerId, before, after, dueMonth = n
     if (o.held) {
       info.held.push({ date: o.date, month: mk, reason: o.reason ?? '결측 — 관측 보류' });
       continue;
-    }
-    if (dueMonth && mk > dueMonth) errors.push(`미래 월 관측 차단: ${mk} > 당월 대상 ${dueMonth}`);
+    }    if (dueMonth && mk > dueMonth) errors.push(`미래 월 관측 차단: ${mk} > 당월 대상 ${dueMonth}`);
     info.newRecords.push({ date: o.date, month: mk, observation: o.observation ?? null, ledgerId });
     if (ledgerId === '38R-kr-c1-shadow') {
       const uv = o.c1?.unitValueLast;
@@ -223,7 +224,15 @@ export function validateLedgerTransition({ ledgerId, before, after, dueMonth = n
         }
       }
     }
+  }  /* 40R B-1 ④ — 보류는 확정 관측과 별도 이력(`heldAttempts`)에 남는다. 새 보류 시도도 'held'로 보고한다.
+     (예전 원장은 held 행을 observations 안에 두었으므로 그것도 계속 인식한다.) */
+  const beforeHeld = Array.isArray(before?.heldAttempts) ? before.heldAttempts : [];
+  const afterHeld = Array.isArray(after.heldAttempts) ? after.heldAttempts : [];
+  for (const h of afterHeld) {
+    const isNew = !beforeHeld.some((x) => x.month === h.month && x.attempt === h.attempt);
+    if (isNew) info.held.push({ date: h.date, month: h.month, reason: h.reason ?? '결측 — 관측 보류' });
   }
+
   return { ok: errors.length === 0, errors, info };
 }
 

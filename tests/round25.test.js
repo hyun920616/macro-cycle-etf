@@ -283,12 +283,13 @@ test('25-③ 1번 히어로 — 기존 agreement 와 "이익축 보완 시" 를 
   assert.match(app, /이익축: 거시 기업이익\(CPATAX\) 보완 — 표시 전용 · 단계 판정 미반영/);
 });
 
-/* ================= ④ 확정 국면 vs 현재 사분면 ================= */
+/* ================= ④ 확정 국면 vs 이번 달 후보(40R에서 이름 정정) ================= */
 
-test('25-④ 2번 탭 — 확정 국면·현재 사분면·확인 남은 개월을 분리 표기(미국·한국)', () => {
+test('25-④ 2번 탭 — 확정 국면·이번 달 후보·확인 남은 개월을 분리 표기(미국·한국)', () => {
   assert.match(app, /function cySplitLine\(c\)/);
   assert.match(app, /<b>확정 국면<\/b>/);
-  assert.match(app, /<b>현재 사분면<\/b>/);
+  /* 40R B-1 ⑥: '현재 사분면'이라는 이름이 확정 국면과 섞여 보여 '이번 달 후보'로 바꿨다. */
+  assert.match(app, /<b>이번 달 후보<\/b>/);
   assert.match(app, /<b>확인 남은 개월<\/b>/);
   const hero = /function cyKrHero\(kr\) \{([\s\S]*?)\n  \}\n/.exec(app);
   assert.ok(hero && hero[1].includes('cySplitLine(kc)'), '한국 히어로에도 병기');
@@ -369,8 +370,8 @@ test('25-⑨ WATCH 배너 — CPATAX 보완으로 해제하지 않는다', () =>
 
 /* ================= 배포 ================= */
 
-test('25-배포 — 캐시 v30 · 엔진 번들에 경보·경계 코드가 실린다', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v30';"));
+test('25-배포 — 캐시 v31 · 엔진 번들에 경보·경계 코드가 실린다', () => {
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v31';"));
   assert.equal(sw.includes('macro-cycle-v22'), false);
   const bundle = read('app/engine.bundle.js');
   assert.match(bundle, /alertRules/);

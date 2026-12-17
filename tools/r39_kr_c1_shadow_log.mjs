@@ -10,6 +10,10 @@
  *  - 관측: 앵커 이후 완료된 월말마다 O1, O2, … (O0 = 0개월).
  *  - 판정: 36개월 중간 심사 · 60개월 최종. 게이트 = Calmar(C1) ≥ Calmar(L0) · A1 · A3 · A4 · W1,
  *          R1~R4 병기. 36개월에 위기(단위가치 MDD ≤ −15.0%)가 없으면 A1·A4 미검증으로 기록하고 조기 승격 금지.
+ *  - **40R 합의 B-1 ①~④(2026-12-17)**: 월말 마지막 거래일 검증 전 pending(12/30 오기·중복 방지),
+ *    원장ID+YYYY-MM 중복 차단 · MDD 결측은 A1 미검증 · 진행 중 수중은 A4 미검증(우측 검열) ·
+ *    **36개월 = 중간 안전성 점검(승격 판정 아님·원장 계속)**, 60개월 최종에서만 승격 후보·종결 ·
+ *    결측 보류는 `heldAttempts` 로 확정과 분리(복구 시 그 달 확정 1건·추가 0건).
  *  - 조기 중단 이원화: (i) 운용 불가능 = 중단·재설계 / (ii) A1 −40.0% 돌파 = 승격 자격 상실·관측 계속.
  *          단순 성과 부진·기준점 리셋으로 중단하지 않는다.
  *  - 기록 전용: 1번 탭 실전 엔진·비중·주문·앱 UI·서비스워커, 36R 전진 섀도우, 37R·38R 원본을 바꾸지 않는다.
@@ -28,6 +32,7 @@ import { execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { simulate } from '../engine/backtest.js';
 import { staticMix } from '../engine/portfolio.js';
+import { resolveMonthEnds, diagnoseRecordedMonths, monthKeyOf } from './lib/month-end.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DATA_PATH = path.join(ROOT, 'data', 'backtest.json');
@@ -226,7 +231,13 @@ function r39MonthReturns(monthly) {
   return out;
 }
 
-/** 최장 수중 — 월말 단위가치 기준 고점 미회복 최장 개월(30.44일 = 1개월). */
+/**
+ * 최장 수중 — 월말 단위가치 기준 고점 미회복 최장 개월(30.44일 = 1개월).
+ *
+ * 40R 합의 B-1 ②: 마지막 달이 아직 고점 미회복이면 그 구간은 **진행 중(우측 검열)** 이다.
+ *  예전에는 진행 중 구간을 완료 구간처럼 세어 40개월 ≤ 60개월 → A4 통과로 읽었다.
+ *  이제 `ongoing: true` 로 표시하고, A4 는 그 상태를 '미검증'으로 적는다(기간 연장 우회 금지).
+ */
 function r39LongestUnderwater(monthly) {
   let peak = -Infinity;
   let peakI = 0;
@@ -238,10 +249,24 @@ function r39LongestUnderwater(monthly) {
       peakI = i;
     } else {
       const months = daysBetween(monthly[peakI].date, monthly[i].date) / 30.44;
-      if (months > best.months) best = { months: round(months, 1), from: monthly[peakI].date, to: monthly[i].date };
+      if (months > best.months) best = { months: round(months, 1), from: monthly[peakI].date, to: monthly[i].date, peakDate: monthly[peakI].date };
     }
   }
-  return best;
+  const lastI = monthly.length - 1;
+  const ongoing = lastI >= 0 && monthly[lastI].unitValue < peak;
+  const ongoingMonths = ongoing ? round(daysBetween(monthly[peakI].date, monthly[lastI].date) / 30.44, 1) : 0;
+  const completeMonths = ongoing ? round(best.months, 1) : round(best.months, 1);
+  return {
+    months: Math.max(completeMonths, ongoingMonths),
+    from: best.from ?? (ongoing ? monthly[peakI].date : null),
+    to: ongoing ? monthly[lastI].date : best.to,
+    completeMonths,
+    ongoingMonths,
+    ongoing,
+    peakDate: ongoing ? monthly[peakI].date : best.peakDate ?? null,
+    lastDate: monthly[lastI]?.date ?? null,
+    rule: '진행 중(마지막 달 고점 미회복)이면 우측 검열 — A4 는 미검증으로 적고 승격 불가(40R B-1 ②).',
+  };
 }
 
 /** 최악 롤링 n개월 누적 — 월말 단위가치. */
@@ -395,9 +420,18 @@ function r39GateSummary(row) {
   const pass = (x) => x === true;
   const gates = [
     { id: 'Calmar-L0', pass: c1.calmar != null && l0.calmar != null ? c1.calmar >= l0.calmar - eps : null, c1: c1.calmar, l0: l0.calmar, rule: 'Calmar(C1) ≥ Calmar(L0) — 섀도우 구간·10bp·표시 3자리' },
-    { id: 'A1', pass: Math.abs(c1.mdd ?? 0) <= LIMITS.A1 + eps, value: c1.mdd, limit: LIMITS.A1, rule: '|MDD| ≤ 40.0% (납입 제거 일별 단위가치, 고점 리셋 없음)' },
+    /* 40R B-1 ② — MDD 결측(null)을 0% 로 바꿔 통과시키지 않는다. 값이 없으면 미검증(null). */
+    { id: 'A1', pass: c1.mdd == null ? null : Math.abs(c1.mdd) <= LIMITS.A1 + eps, value: c1.mdd, limit: LIMITS.A1, unverified: c1.mdd == null ? 'mdd_missing' : undefined, rule: '|MDD| ≤ 40.0% (납입 제거 일별 단위가치, 고점 리셋 없음) — 결측은 미검증' },
     { id: 'A3', pass: c1.worst36?.pct != null ? c1.worst36.pct >= LIMITS.A3 - eps : null, value: c1.worst36?.pct ?? null, limit: LIMITS.A3, rule: '최악 롤링 3년 ≥ −20.0%' },
-    { id: 'A4', pass: c1.underwater?.months != null ? c1.underwater.months <= LIMITS.A4 + eps : null, value: c1.underwater?.months ?? null, limit: LIMITS.A4, rule: '최장 수중 ≤ 60.0개월' },
+    /* 40R B-1 ② — 진행 중 수중(우측 검열)은 완료 구간이 아니므로 A4 판정을 하지 않는다(미검증). */
+    {
+      id: 'A4',
+      pass: c1.underwater?.months == null ? null : c1.underwater.ongoing === true ? null : c1.underwater.months <= LIMITS.A4 + eps,
+      value: c1.underwater?.months ?? null,
+      limit: LIMITS.A4,
+      unverified: c1.underwater?.months == null ? 'underwater_missing' : c1.underwater.ongoing === true ? 'right_censored' : undefined,
+      rule: '최장 수중 ≤ 60.0개월 — 60개월 판정 시점 수중 미회복은 미검증(우측 검열)·승격 불가',
+    },
     { id: 'W1', pass: c1.calmar != null && w1.calmar != null ? c1.calmar >= w1.calmar - eps : null, c1: c1.calmar, w1: w1.calmar, rule: 'Calmar(C1) ≥ Calmar(W1 동일위험 정적 벤치마크)' },
   ];
   const relative = [
@@ -436,7 +470,8 @@ function r39CheckEarlyStop(row, k, heldMonths = 0) {
     unusableReasons.push({ code: 'data_error_held_months', reason: `${heldMonths}개월 연속 관측 보류(≥${DATA_RULES.maxConsecutiveHeldMonths})`, detail: null });
   }
   const hardDataError = unusableReasons.some((r) => r.code !== 'data_error_any');
-  const riskBreach = Math.abs(row.c1.mdd ?? 0) > LIMITS.A1 + 1e-9;
+  /* MDD 결측을 0% 로 읽어 '돌파 아님'을 확정하지 않는다 — 값이 있을 때만 판정한다(40R B-1 ②). */
+  const riskBreach = row.c1.mdd == null ? false : Math.abs(row.c1.mdd) > LIMITS.A1 + 1e-9;
   return {
     observation: k,
     date: row.date,
@@ -451,17 +486,47 @@ function r39CheckEarlyStop(row, k, heldMonths = 0) {
   };
 }
 
-/** 승격 판정 — §6-3·§6-4. */
+/**
+ * 승격 판정 — §6-3·§6-4.
+ *
+ * 40R 합의 B-1 ③(판정 계약 확정): **k=36 은 '중간 안전성 점검'이며 승격 판정이 아니다.**
+ *  예전에는 36개월에 위기+게이트 통과면 `promotion_candidate`·`promotionJudgment=true` 를 돌려주고
+ *  호출부가 `log.final` 을 만들어 원장을 36개월에 종결했다(37개월 기록 불가) — 문서 §6-3 불릿과 상충했다.
+ *  이제 36개월은 점검 결과만 남기고(`interim_safety_only`), 승격 후보·종결은 60개월 최종에서만 낸다.
+ */
 function r39DecidePromotion(k, row) {
   const gates = row.gates;
   const crisisExists = row.crisis?.exists === true;
   const eligible = row.earlyStop?.promotionEligible !== false;
   const base = { observation: k, checkpoint: k === CHECKPOINTS.interim ? 'interim' : k === CHECKPOINTS.final ? 'final' : 'none', crisis: row.crisis ?? null, gates: { decidingPass: gates.decidingPass, failed: gates.failed, notEvaluated: gates.notEvaluated }, promotionEligible: eligible };
   if (!eligible) {
-    return { ...base, decision: 'blocked_disqualified', verdict: '승격 자격 상실(A1 돌파) — 관측 계속', promotionJudgment: k >= CHECKPOINTS.interim, note: 'A1 |MDD| > 40.0% 는 영구 자격 상실. 원장 기록은 60개월까지 계속한다(사전 등록 §7-2).' };
+    return {
+      ...base,
+      decision: 'blocked_disqualified',
+      verdict: '승격 자격 상실(A1 돌파) — 관측 계속',
+      promotionJudgment: false,
+      note: 'A1 |MDD| > 40.0% 는 영구 자격 상실. 36개월은 안전성 점검일 뿐 승격 판정이 아니며, 원장 기록은 60개월까지 계속한다(사전 등록 §6-3·§7-2).',
+    };
   }
   if (k !== CHECKPOINTS.interim && k !== CHECKPOINTS.final) {
     return { ...base, decision: 'none', verdict: '판정 시점 아님(36·60개월에만 판정)', promotionJudgment: false, note: '매월 조기 중단 점검·원장 기록만 한다.' };
+  }
+  if (k === CHECKPOINTS.interim) {
+    const unverified = gates.notEvaluated.length ? `A1·A4 미검증(${gates.notEvaluated.join('·')})` : 'A1·A4 검증됨';
+    return {
+      ...base,
+      decision: 'interim_safety_only',
+      verdict: crisisExists ? '36개월 중간 안전성 점검 — 승격 판정 아님' : '36개월 중간 안전성 점검 — 위기 없음(A1·A4 미검증), 승격 판정 아님',
+      promotionJudgment: false,
+      safetyCheck: {
+        crisisExists,
+        decidingPass: gates.decidingPass,
+        failed: gates.failed,
+        notEvaluated: gates.notEvaluated,
+        unverified,
+      },
+      note: '36개월은 위기 존재·안전성만 확인하는 중간 점검이며 승격 판정 아님(승격 심사 아님) — 사전 등록 §6-3, 40R 합의 B-1 ③). 승격 후보·종결은 60개월 최종에서만 낸다 — 원장은 37개월부터 계속 기록한다. 기준 완화·기간 연장 없음.',
+    };
   }
   if (!crisisExists) {
     return {
@@ -476,9 +541,20 @@ function r39DecidePromotion(k, row) {
     return {
       ...base,
       decision: 'promotion_candidate',
-      verdict: k === CHECKPOINTS.interim ? '승격 후보(전진 검증 통과)' : '승격 후보(전진 검증 통과) — 섀도우 판정 종료',
+      verdict: '승격 후보(전진 검증 통과) — 섀도우 판정 종료',
       promotionJudgment: true,
-      note: '실전 교체 승인이 아니다. 운용 상태: 실전 교체 미승인 · A4는 60개월 별도 관측 · R1~R4 병기. 실전 변경은 별도 라운드 + 사용자 확인(사전 등록 §6-2).',
+      note: '60개월 최종 판정이다. 실전 교체 승인이 아니다 — 운용 상태: 실전 교체 미승인 · R1~R4 병기 · 실전 변경은 별도 라운드 + 사용자 확인(사전 등록 §6-2).',
+    };
+  }
+  /* 최종 판정에서 게이트가 하나도 '실패'하지 않았는데 미검증(null)이 있으면 실패가 아니라 미검증이다. */
+  const failedDeciding = gates.gates.filter((g) => (gates.decidingIds || []).includes(g.id) && g.pass === false);
+  if (k === CHECKPOINTS.final && failedDeciding.length === 0 && gates.notEvaluated.length > 0) {
+    return {
+      ...base,
+      decision: 'closed_unverified',
+      verdict: `종결 — 미검증(${gates.notEvaluated.join('·')}) → 승격 요건 미충족(승격 불가)`,
+      promotionJudgment: true,
+      note: '판정 게이트가 미검증이다(예: 60개월 시점 수중 미회복 = A4 우측 검열). 실질 미달로 소급 표기하지 않고, 관측 기간 연장으로 문턱을 우회하지 않는다(사전 등록 §6-3).',
     };
   }
   return {
@@ -488,6 +564,30 @@ function r39DecidePromotion(k, row) {
     promotionJudgment: true,
     note: k === CHECKPOINTS.final ? '60개월 미달 — 기준 완화·기간 연장 없음(사전 등록 §6-3).' : '종료가 아니다. 60개월 판정까지 계속한다.',
   };
+}
+/**
+ * 판정 → 원장 종결 종류(없으면 null). 36개월 안전성 점검은 절대 종결이 되지 않는다.
+ *  호출부는 이 값이 null 이 아니면 그때만 `log.final` 을 만든다(40R 합의 B-1 ③).
+ */
+function r39TerminalOutcome(decision) {
+  if (!decision || typeof decision !== 'object') return null;
+  const d = decision.decision;
+  if (d === 'promotion_candidate' || d === 'closed_failed' || d === 'closed_no_crisis' || d === 'closed_unverified') {
+    /* 최종(60개월) 판정에서만 종결한다 — 36개월 점검은 종결이 아니다. */
+    return decision.checkpoint === 'final' ? d : null;
+  }
+  if (d === 'unusable_suspend') return 'unusable_suspend';
+  return null;
+}
+
+/**
+ * 지금 기록해야 할 월 — 확정된 월말 중 아직 확정 관측이 없는 달만.
+ *  · 보류(heldAttempts)는 확정이 아니므로 복구되면 그 달을 한 번 기록한다.
+ *  · 이미 확정된 달은 몇 번을 다시 돌려도 추가 확정하지 않는다(보간·대체 없음).
+ */
+function r39MonthsToRecord(resolved, log) {
+  const confirmed = new Set((log?.observations || []).filter((o) => !o.held && o?.month).map((o) => o.month));
+  return (resolved?.observations || []).filter((o) => !confirmed.has(o.month));
 }
 
 /* ------------------------------------------------------------------ *
@@ -746,23 +846,39 @@ function r39EnsureSchema(log, data) {
   if (!Array.isArray(log.ledger)) log.ledger = [];
   if (!Array.isArray(log.evaluations)) log.evaluations = [];
   if (!Array.isArray(log.changeLog)) log.changeLog = [];
+  if (!Array.isArray(log.heldAttempts)) log.heldAttempts = [];
   if (log.promotionEligible === undefined) log.promotionEligible = true;
   if (!log.operationalStatus) log.operationalStatus = { ...OPERATIONAL_STATUS };
   return log;
 }
 
-/** 38R 마지막 관측일 이후의 날짜(섀도우 시작 후보)를 데이터 달력에서 찾는다. */
+/**
+ * 38R 마지막 관측일 이후의 날짜(섀도우 시작 후보)를 데이터 달력에서 찾는다.
+ *
+ * 40R 합의 B-1 ①: '다음 달 데이터가 있다'만으로 그 달 마지막 거래일을 확정하지 않는다.
+ *  원천 마지막 거래일이 확인된 월말만 관측 후보로 돌려주고, 확인 전이면 `pendingMonths` 에 남긴다.
+ */
 function r39ShadowDates(dates) {
   const after = dates.filter((d) => d > LAST_OBSERVED_BY_38R);
   const shadowStart = after.length ? after[0] : null;
+  const resolved = resolveMonthEnds({ dates, after, anchorMonth: ANCHOR_MONTH });
   const monthLastIdx = new Map();
-  after.forEach((d) => monthLastIdx.set(d.slice(0, 7), d)); // 오름차순 → 마지막 값이 그 달 마지막 거래일
-  const months = [...monthLastIdx.keys()].sort();
-  const completed = months.filter((mk) => months.some((m) => m > mk));
+  after.forEach((d) => monthLastIdx.set(monthKeyOf(d), d));
+  const months = resolved.months;
   const anchorMonthKey = months.includes(ANCHOR_MONTH) ? ANCHOR_MONTH : null;
-  const observationDates = completed.map((mk) => monthLastIdx.get(mk));
-  const anchorCandidates = observationDates.filter((d) => d.slice(0, 7) === ANCHOR_MONTH);
-  return { after, shadowStart, observationDates, anchorDate: anchorCandidates.length ? anchorCandidates[0] : null, anchorMonthKey, months };
+  const observationDates = resolved.observations.map((o) => o.date);
+  const anchorCandidates = resolved.observations.filter((o) => o.month === ANCHOR_MONTH);
+  return {
+    after,
+    shadowStart,
+    observationDates,
+    anchorDate: anchorCandidates.length ? anchorCandidates[0].date : null,
+    anchorMonthKey,
+    months,
+    observations: resolved.observations,
+    pending: resolved.pending,
+    pendingMonths: resolved.pending ? [resolved.pending] : [],
+  };
 }
 
 function r39Update() {
@@ -772,13 +888,22 @@ function r39Update() {
   r39EnsureSchema(log, data);
   if (log.final) return { log, changed: false, newObs: 0, note: '이미 종결된 섀도우 — 갱신하지 않음' };
 
-  const { after, shadowStart, observationDates, anchorDate } = r39ShadowDates(data.accounts[ACCOUNT_ID].dates);
+  const resolved = r39ShadowDates(data.accounts[ACCOUNT_ID].dates);
+  const { after, shadowStart, observationDates, anchorDate } = resolved;
+  if (!Array.isArray(log.heldAttempts)) log.heldAttempts = [];
+  /* ① 중복·불일치 차단 — 이미 기록된 월과 확인된 마지막 거래일이 다르면 새 행을 만들지 않고 멈춘다. */
+  const conflicts = diagnoseRecordedMonths({ ledgerId: LEDGER_ID, observations: log.observations.filter((o) => !o.held), resolved });
+  if (conflicts.length > 0) {
+    throw new Error(`원장ID+YYYY-MM 중복·불일치 차단: ${conflicts.map((c) => c.message).join(' / ')}`);
+  }
   const prevDataSha = log.baseline.dataSha256;
   log.baseline.dataBuiltAt = data.meta?.builtAt ?? log.baseline.dataBuiltAt;
   log.baseline.dataSha256 = sha256File(DATA_PATH);
 
   if (!shadowStart || observationDates.length === 0) {
-    log.status = r39WithOperationalStatus(`관측 대기(앵커 ${ANCHOR_REFERENCE_DATE} 이전 · 관측 0개월 · 앵커 없음)`, 0);
+    const waiting = resolved.pending ? ` · 원천 마지막 거래일 확인 대기(${resolved.pending.month}: ${resolved.pending.observedLastDate} → ${resolved.pending.expectedLastWeekday})` : '';
+    log.status = r39WithOperationalStatus(`관측 대기(앵커 ${ANCHOR_REFERENCE_DATE} 이전 · 관측 0개월 · 앵커 없음)${waiting}`, 0);
+    log.pendingMonth = resolved.pending ? { month: resolved.pending.month, observedLastDate: resolved.pending.observedLastDate, expectedLastWeekday: resolved.pending.expectedLastWeekday, reason: resolved.pending.reason } : null;
     log.observationCount = 0;
     let changed = false;
     if (existed && prevDataSha && prevDataSha !== log.baseline.dataSha256) {
@@ -799,16 +924,37 @@ function r39Update() {
 
   let newObs = 0;
   let heldMonths = 0;
-  for (let oi = 0; oi < observationDates.length; oi += 1) {
-    const obsDate = observationDates[oi];
-    if (log.observations.some((o) => o.date === obsDate)) continue;
-    const observationNo = oi; // O0 = 앵커(2026-12-31)
+  log.pendingMonth = resolved.pending ? { month: resolved.pending.month, observedLastDate: resolved.pending.observedLastDate, expectedLastWeekday: resolved.pending.expectedLastWeekday, reason: resolved.pending.reason } : null;
+  /* 확정된 월말 중 아직 확정 관측이 없는 달만 기록한다(보류는 확정이 아니므로 복구되면 기록). */
+  const toRecord = r39MonthsToRecord(resolved, log);
+  for (const target of toRecord) {
+    const observationNo = resolved.observations.findIndex((x) => x.month === target.month);
+    const obsDate = target.date;
+    if (observationNo < 0) continue;
     const row = r39BuildObservation({ data, log, shadowStart: log.baseline.shadowStart, obsDate, observationNo });
 
-    /* 결측이 있으면 그 달은 관측으로 기록하지 않는다(§3). */
+    /* 결측이 있으면 그 달은 관측으로 기록하지 않는다(§3) — 보류는 확정과 별도 이력에 남긴다. */
     if (!row.dataIntegrity.clean) {
       heldMonths += 1;
-      log.observations.push({ observation: observationNo, date: obsDate, month: obsDate.slice(0, 7), held: true, reason: '결측 — 관측 보류', dataIntegrity: row.dataIntegrity });
+      const attempt = {
+        observation: observationNo,
+        month: target.month,
+        date: obsDate,
+        verification: target.verification,
+        reason: '결측 — 관측 보류(확정 아님·보간 없음)',
+        attemptedAt: new Date().toISOString(),
+        dataIntegrity: row.dataIntegrity,
+      };
+      const prevAttempt = log.heldAttempts.filter((h) => h.month === target.month).length;
+      const lastAttempt = log.heldAttempts.filter((h) => h.month === target.month).at(-1);
+      const sameGap = lastAttempt && lastAttempt.date === obsDate && JSON.stringify(lastAttempt.dataIntegrity?.byKey ?? null) === JSON.stringify(row.dataIntegrity.byKey ?? null);
+      if (sameGap) {
+        /* 같은 결측이 반복되면 이력을 늘리지 않고 "몇 번째 시도"만 센다(원장 비대 방지). */
+        lastAttempt.lastSeenAt = attempt.attemptedAt;
+        lastAttempt.attempts = (lastAttempt.attempts ?? 1) + 1;
+      } else {
+        log.heldAttempts.push({ ...attempt, attempt: prevAttempt + 1 });
+      }
       row.earlyStop = r39CheckEarlyStop(row, observationNo, heldMonths);
       if (row.earlyStop.classified.unusable.triggered) {
         log.earlyStop = { ...row.earlyStop, mode: 'unusable', status: '중단(운용 불가) — 재설계' };
@@ -817,7 +963,7 @@ function r39Update() {
         r39AppendChangeLog(log, data, 'unusable_suspend', { observation: observationNo, date: obsDate, reasons: row.earlyStop.classified.unusable.reasons });
         break;
       }
-      r39AppendChangeLog(log, data, 'observation_held', { observation: observationNo, date: obsDate, dataIntegrity: row.dataIntegrity });
+      r39AppendChangeLog(log, data, 'observation_held', { observation: observationNo, date: obsDate, dataIntegrity: row.dataIntegrity, note: '보류를 확정과 별도 이력(heldAttempts)에 남긴다 — 복구되면 그 달을 한 번 확정한다' });
       continue;
     }
     heldMonths = 0;
@@ -831,7 +977,7 @@ function r39Update() {
     log.ledger.push(ledgerEntry);
     newObs += 1;
     if (observationNo === 0) {
-      log.anchor = { date: obsDate, month: obsDate.slice(0, 7), note: '앵커 O0 — 사전 등록 이후 첫 월말. 관측 개월 수는 이 앵커 이후 월간 구간 수.' };
+      log.anchor = { date: obsDate, month: obsDate.slice(0, 7), verification: target.verification, note: '앵커 O0 — 원천 마지막 거래일이 확인된 첫 월말. 관측 개월 수는 이 앵커 이후 월간 구간 수.' };
     }
     r39AppendChangeLog(log, data, 'observation_added', { observation: observationNo, date: obsDate, ledgerId: `${LEDGER_ID}/O${observationNo}`, note: `월별 원장 추가(신호·체결·현금흐름·비용·회전율·단위가치·추적오차)` });
 
@@ -845,16 +991,18 @@ function r39Update() {
     if (row.isEvaluation) {
       log.evaluations.push({ observation: observationNo, date: obsDate, ...row.promotion });
       log.scheduleState = row.promotion;
-      if (row.promotion.decision === 'promotion_candidate') {
+      const terminal = r39TerminalOutcome(row.promotion);
+      if (terminal === 'promotion_candidate') {
         log.status = '승격 후보(전진 검증 통과) — 실전 교체 미승인';
-        log.final = { type: 'promotion_candidate', observation: observationNo, date: obsDate, note: '실전 교체 승인이 아니다. 별도 라운드 + 사용자 확인 전까지 1번 탭 실전·비중 불변.' };
+        log.final = { type: 'promotion_candidate', observation: observationNo, date: obsDate, note: '60개월 최종 판정이다. 실전 교체 승인이 아니다 — 별도 라운드 + 사용자 확인 전까지 1번 탭 실전·비중 불변.' };
         break;
       }
-      if (row.promotion.decision === 'closed_failed' || row.promotion.decision === 'closed_no_crisis') {
+      if (terminal === 'closed_failed' || terminal === 'closed_no_crisis' || terminal === 'closed_unverified') {
         log.status = row.promotion.verdict;
-        log.final = { type: row.promotion.decision, observation: observationNo, date: obsDate, note: row.promotion.note };
+        log.final = { type: terminal, observation: observationNo, date: obsDate, note: row.promotion.note };
         break;
       }
+      /* 36개월 안전성 점검(interim_safety_only)은 종결도 승격도 아니다 — 계속 기록한다. */
     }
   }
 
@@ -907,6 +1055,8 @@ function r39PrintStatus() {
   console.log('상태:', log.status);
   console.log('관측 개월 수:', log.observationCount, `/ 중간 심사 ${CHECKPOINTS.interim} · 최종 ${CHECKPOINTS.final}`);
   console.log('관측 행:', log.observations.length, '· 앵커:', log.anchor?.date ?? '없음', '· 판정 기록:', log.evaluations.length, '· 원장:', log.ledger.length, '· 변경 이력:', log.changeLog.length);
+  console.log('결측 보류 이력(확정 아님):', (log.heldAttempts || []).length, '건');
+  if (log.pendingMonth) console.log('원천 마지막 거래일 확인 대기:', JSON.stringify(log.pendingMonth));
   console.log('승격 자격:', log.promotionEligible === false ? '상실(A1 돌파)' : '유지');
   if (log.riskLimitBreach) console.log('A1 돌파:', JSON.stringify(log.riskLimitBreach));
   if (log.earlyStop) console.log('조기 중단:', JSON.stringify(log.earlyStop));
@@ -937,6 +1087,9 @@ export {
   r39Summarize,
   r39CheckEarlyStop,
   r39DecidePromotion,
+  r39TerminalOutcome,
+  r39MonthsToRecord,
+  r39LongestUnderwater,
   r39GateSummary,
   r39BenchmarkWeights,
   r39DataIntegrity,

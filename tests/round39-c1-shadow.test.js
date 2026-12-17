@@ -262,14 +262,17 @@ test('39R ④ D-1 — 38R Calmar 는 과거 기준선, 승격 판정은 미관�
   const below = makeRow({ c1: { calmar: 0.2, cagr: 8.0 }, l0: { calmar: 0.21, cagr: 7.0 } });
   assert.equal(below.gates.gates.find((g) => g.id === 'Calmar-L0').pass, false);
   const d36 = r39DecidePromotion(36, below);
-  assert.equal(d36.decision, 'continue_below');
-  assert.equal(d36.verdict, '미달(계속 관측)');
-  /* 반대로 섀도우에서 이기면 승격 후보 */
+  assert.equal(d36.decision, 'interim_safety_only');
+  assert.match(d36.verdict, /안전성 점검/);
+  /* 섀도우에서 이겨도 36개월은 '중간 안전성 점검'일 뿐 — 승격 후보·종결은 60개월 최종에서만 (40R B-1 ③) */
   const above = makeRow({ c1: { calmar: 0.33 }, l0: { calmar: 0.3 } });
-  assert.equal(r39DecidePromotion(36, above).decision, 'promotion_candidate');
+  assert.equal(r39DecidePromotion(36, above).decision, 'interim_safety_only');
+  assert.equal(r39DecidePromotion(36, above).promotionJudgment, false);
+  assert.equal(r39DecidePromotion(60, above).decision, 'promotion_candidate');
   /* 과거 T 값(0.231)을 승격 근거로 쓰지 않는다 — 판정 함수는 행의 값만 본다 */
   const stale = makeRow({ c1: { calmar: 0.19 }, l0: { calmar: 0.25 } });
-  assert.equal(r39DecidePromotion(36, stale).decision, 'continue_below');
+  assert.equal(r39DecidePromotion(36, stale).decision, 'interim_safety_only');
+  assert.equal(r39DecidePromotion(60, stale).decision, 'closed_failed');
 });
 
 test('39R ⑤ 조기 중단 이원화 — (i) 운용 불가능=중단 · (ii) A1 돌파=자격 상실·관측 계속 · 성과 부진=중단 아님', () => {
@@ -319,20 +322,20 @@ test('39R ⑥ 판정 시점 — 36개월 중간 심사(위기 없으면 A1·A4 �
   assert.equal(CHECKPOINTS.interim, 36);
   assert.equal(CHECKPOINTS.final, 60);
   assert.equal(CHECKPOINTS.maxObservationMonths, 60);
-  /* 36개월에 위기가 없으면 통과 수치여도 승격 보류 */
+  /* 36개월은 위기가 없어도 '중간 안전성 점검' — 승격 판정 아님, A1·A4 미검증 (40R B-1 ③) */
   const noCrisis = makeRow({ crisis: false, c1: { calmar: 0.4, mdd: -8.0, worst36: { pct: -2.0 } } });
   const d36 = r39DecidePromotion(36, noCrisis);
-  assert.equal(d36.decision, 'deferred_no_crisis');
+  assert.equal(d36.decision, 'interim_safety_only');
   assert.match(d36.verdict, /A1·A4 미검증/);
   assert.equal(d36.promotionJudgment, false);
   /* 같은 상태에서 60개월이면 통과로 읽지 않고 종결 */
   assert.equal(r39DecidePromotion(60, noCrisis).decision, 'closed_no_crisis');
   /* 36개월 판정 사이(예: 24개월)에는 판정하지 않는다 */
   assert.equal(r39DecidePromotion(24, makeRow()).decision, 'none');
-  /* 36개월 미달은 종료가 아니다 */
+  /* 36개월 미달도 종료가 아니다 — 60개월까지 계속 기록 */
   const below = makeRow({ c1: { calmar: 0.2 }, l0: { calmar: 0.25 } });
-  assert.equal(r39DecidePromotion(36, below).decision, 'continue_below');
-  assert.match(r39DecidePromotion(36, below).note, /종료가 아니다/);
+  assert.equal(r39DecidePromotion(36, below).decision, 'interim_safety_only');
+  assert.match(r39DecidePromotion(36, below).note, /60개월/);
   /* 60개월 미달은 종결(실패) */
   const closed = r39DecidePromotion(60, below);
   assert.equal(closed.decision, 'closed_failed');

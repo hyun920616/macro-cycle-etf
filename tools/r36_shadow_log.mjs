@@ -24,6 +24,7 @@ import { pathToFileURL } from 'node:url';
 import { simulate } from '../engine/backtest.js';
 import { resolveRoles } from '../engine/filters.js';
 import { planContribution, enforceCycleCap } from '../engine/portfolio.js';
+import { resolveMonthEnds, diagnoseRecordedMonths, monthKeyOf } from './lib/month-end.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const BT_PATH = path.join(ROOT, 'data', 'backtest.json');
@@ -1081,26 +1082,22 @@ function updateLog() {
   const startDate = dates[startIdx];
   if (!log.baseline.shadowStart) log.baseline.shadowStart = startDate;
 
-  /* 완료된 월말만 관측으로 센다: 다음 달 데이터가 존재하는 달의 마지막 거래일.
-     사전 등록 이후 첫 완료 월말(2026-12-31)이 O0(앵커), 그 뒤부터 O1, O2, … */
-  const monthLastIdx = new Map();
-  dates.forEach((d, i) => {
-    if (d <= BASELINE) return;
-    const mk = d.slice(0, 7);
-    monthLastIdx.set(mk, i); // 오름차순이므로 마지막 인덱스가 그 달 마지막 거래일
-  });
-  const monthsAll = [...monthLastIdx.keys()].sort();
-  const completedMonths = monthsAll.filter((mk) => monthsAll.some((m) => m > mk));
-  const obsDates = [];
-  for (const mk of completedMonths) {
-    const idx = monthLastIdx.get(mk);
-    const d = dates[idx];
-    // 그 달의 마지막 거래일 직후에 다음 달 데이터가 있는지(=월이 완료됐는지) 확인
-    if (idx + 1 < dates.length && dates[idx + 1].slice(0, 7) > mk) obsDates.push(d);
+  /* 완료된 월말만 관측으로 센다 — 40R 합의 B-1 ①: '다음 달 데이터가 있다'만으로 그 달 마지막 거래일을
+     확정하지 않는다(12/30 먼저 오고 12/31 늦게 오면 O0 가 틀어진다). 원천 마지막 거래일이 확인된 월말만
+     관측 후보로 삼고, 확인 전이면 pending 으로 남긴다. 원장 키는 원장ID+YYYY-MM 이다. */
+  const after = dates.filter((d) => d > BASELINE);
+  const resolved = resolveMonthEnds({ dates, after, anchorMonth: '2026-12' });
+  const conflicts = diagnoseRecordedMonths({ ledgerId: 'r36-shadow-log', observations: (log.observations || []).filter((o) => !o.held), resolved });
+  if (conflicts.length > 0) {
+    throw new Error(`원장ID+YYYY-MM 중복·불일치 차단: ${conflicts.map((c) => c.message).join(' / ')}`);
   }
+  log.pendingMonth = resolved.pending ? { month: resolved.pending.month, observedLastDate: resolved.pending.observedLastDate, expectedLastWeekday: resolved.pending.expectedLastWeekday, reason: resolved.pending.reason } : null;
+  const obsDates = resolved.observations.filter((o) => !(log.observations || []).some((x) => !x.held && (x.month ?? monthKeyOf(x.date)) === o.month)).map((o) => o.date);
+  const verificationByDate = new Map(resolved.observations.map((o) => [o.date, o.verification]));
   if (obsDates.length === 0) {
     const prevBuilt = log.baseline.dataBuiltAt;
-    log.status = '관측 대기(기준점 2026-12-15, 사전 등록 이후 미관측 기간 데이터 없음)';
+    const waiting = resolved.pending ? ` · 원천 마지막 거래일 확인 대기(${resolved.pending.month}: ${resolved.pending.observedLastDate} → ${resolved.pending.expectedLastWeekday})` : '';
+    log.status = `관측 대기(기준점 2026-12-15, 사전 등록 이후 미관측 기간 데이터 없음)${waiting}`;
     log.baseline.dataBuiltAt = data.meta?.builtAt || log.baseline.dataBuiltAt;
     let dataChanged = false;
     if (existed && prevBuilt !== log.baseline.dataBuiltAt) {
@@ -1114,9 +1111,10 @@ function updateLog() {
 
   /* 기존 관측 유지, 새 관측만 추가 */
   let newObs = 0;
-  for (let oi = 0; oi < obsDates.length; oi += 1) {
-    const obsDate = obsDates[oi];
-    const observationNo = oi; // O0 = 앵커
+  for (const target of resolved.observations) {
+    if ((log.observations || []).some((o) => !o.held && (o.month ?? monthKeyOf(o.date)) === target.month)) continue;
+    const obsDate = target.date;
+    const observationNo = resolved.observations.findIndex((x) => x.month === target.month); // O0 = 앵커
     const k = observationNo; // 앵커 이후 월간 수익률 구간 수
     const isEvaluation = SHADOW.evaluationMonths.includes(k);
     if (log.observations.some((o) => o.date === obsDate)) continue;
@@ -1130,7 +1128,7 @@ function updateLog() {
     const ledgerEntry = buildLedgerEntry({ row, obsDate, observationNo, k, isEvaluation });
     log.ledger.push(ledgerEntry);
     newObs += 1;
-    if (observationNo === 0) log.anchor = { date: obsDate, month: obsDate.slice(0, 7), note: '사전 등록 이후 첫 월말 앵커(O0). 관측 개월 수는 이 앵커 이후 월간 수익률 구간 수.' };
+    if (observationNo === 0) log.anchor = { date: obsDate, month: obsDate.slice(0, 7), verification: verificationByDate.get(obsDate) ?? null, note: '사전 등록 이후 첫 월말 앵커(O0) — 원천 마지막 거래일 확인된 날짜. 관측 개월 수는 이 앵커 이후 월간 수익률 구간 수.' };
     appendChangeLog(log, data, 'observation_added', { observation: k, date: obsDate, ledgerId: ledgerEntry.ledgerId, note: `월별 원장 ${ledgerEntry.ledgerId} 추가(신호·체결·현금흐름·거래비용·세금·회전율·보조 진단)` });
 
     if (early.triggered) {

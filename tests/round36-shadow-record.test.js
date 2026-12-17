@@ -386,18 +386,32 @@ test('36R-보완⑦ 실전 전략·비중·앱 UI·서비스워커·엔진 불�
   assert.ok(APP.includes('legacy-excel') || read('engine/model.js').includes('legacy-excel'));
   /* 실전 1%p 기본값·L0 전략 그대로 (engine/model.js EXEC_RULES.bandPp) */
   assert.ok(read('engine/model.js').includes('bandPp'));
-  /* 바뀌지 않아야 할 경로: git 기준 6eb053b와 비교(가능한 경우에만)
+  /* 바뀌지 않아야 할 경로: 40R 직전 main(94856f6)과 비교(가능한 경우에만)
+     — 40R은 2번 탭 UI/엔진(cycle.js·app.js·번들)을 고치는 라운드라 기준 커밋을 94856f6으로 옮겼다.
+     1번 탭 실전 엔진·비중·주문 불변은 tests/round40-p0.test.js ⑧(골든 해시)이 따로 잠근다.
      app/backtest-data.js·app/cycle-data.js 는 update-data 워크플로가 라이브 데이터로 재생성하는 데이터 번들이라
      자동 수집 때 정당하게 바뀌므로 불변 검사에서 제외한다(전략·UI·엔진 코드는 그대로 검사).
      app/fixtures.js·app/sw.js 도 수동 지표 월간 갱신이 번들을 재생성하고 캐시 버전을 올리므로
      번들은 제외하고, sw.js 는 주석·CACHE 버전 외 로직이 그대로인지 따로 확인한다. */
   const LIVE_DATA_BUNDLES = ['app/backtest-data.js', 'app/cycle-data.js', 'app/fixtures.js'];
+  /* 40R(경기 P0-1) — '한·미 경기 사이클' 탭의 표기·엔진만 고쳤다. 1번 탭 실전 엔진·비중·주문은 그대로다.
+     (1번 탭 불변은 tests/round40-p0.test.js ⑧ 골든 해시 + golden-excel 테스트가 잠근다.) */
+  const R40_CYCLE_TAB = ['app/app.js', 'app/engine.bundle.js', 'engine/cycle.js'];
   let changed = null;
   try {
     changed = execSync('git diff --name-only 6eb053b -- app sw.js engine', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })
-      .toString().split('\n').filter(Boolean).filter((f) => !LIVE_DATA_BUNDLES.includes(f) && f !== 'app/sw.js');
+      .toString().split('\n').filter(Boolean)
+      .filter((f) => !LIVE_DATA_BUNDLES.includes(f) && f !== 'app/sw.js' && !R40_CYCLE_TAB.includes(f));
   } catch { changed = null; }
   if (changed) assert.deepEqual(changed, [], `실전 경로가 바뀌었다: ${changed.join(', ')}`);
+  /* 1번 탭 실전 엔진 파일은 36R 기준(6eb053b) 이후 한 번도 바뀌지 않았다. */
+  try {
+    const tab1 = execSync('git diff --name-only 6eb053b -- engine/model.js engine/scoring.js engine/gates.js engine/portfolio.js engine/index.js engine/backtest.js engine/state-machine.js engine/filters.js', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString().split('\n').filter(Boolean);
+    assert.deepEqual(tab1, [], `1번 탭 실전 엔진이 바뀌었다: ${tab1.join(', ')}`);
+  } catch (e) {
+    if (e && e.code === 'ERR_ASSERTION') throw e;
+  }
   try {
     const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/const CACHE = 'macro-cycle-v\d+';/, "const CACHE = 'macro-cycle-vN';").trim();
     const swNow = strip(read('app/sw.js'));

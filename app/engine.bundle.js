@@ -2244,8 +2244,15 @@ const SEASONS = {
   spring: { ko: '봄', en: 'Early', grade: '회복', icon: '🌱', color: '#4a9d6b', phase: 'Early (회복)' },
   summer: { ko: '여름', en: 'Mid', grade: '확장', icon: '☀️', color: '#d99b1e', phase: 'Mid (확장)' },
   autumn: { ko: '가을', en: 'Late', grade: '둔화', icon: '🍂', color: '#c8552e', phase: 'Late (둔화)' },
-  winter: { ko: '겨울', en: 'Recession', grade: '침체', icon: '❄️', color: '#3b6e9c', phase: 'Recession (침체)' },
+  /* 40R 합의 B-1 ⑥ — '겨울 = 침체 = Recession' 표기를 끊었다.
+   *  이 4계절은 경기·물가 위치의 이름일 뿐 공식 경기침체(NBER) 판정이 아니다.
+   *  비경계일 화면에 'Recession·침체'를 노출하면 실제 침체 판정으로 오해된다. */
+  winter: { ko: '겨울', en: 'Winter', grade: '둔화·수축', icon: '❄️', color: '#3b6e9c', phase: 'Winter (경기 둔화 · 물가 안정)' },
 };
+
+/** 4계절 이름이 공식 경기침체 판정이 아니라는 고정 문구(화면·데이터 공통). */
+const SEASON_SCOPE_NOTE =
+  '이 4계절은 경기(G)와 물가(I) 위치에 붙인 이름이며 공식 경기침체(NBER) 판정이 아닙니다. 겨울은 경기 둔화 + 물가 안정 구간이고, 확정 국면과 이번 달 후보를 따로 표시합니다.';
 
 /* ---------------- 작은 도구 ---------------- */
 
@@ -2391,13 +2398,17 @@ function classifySides(rows) {
     let season = row.g == null || row.i == null ? null : quadrantSeason(gSide, iSide);
     /* 금리 역전 후 재상승은 '겨울 경계' 게이트 — 경기가 꺾여 있으면 겨울로 못 박는다(15라운드). */
     if (season && gSide === 'down' && row.pivot) season = 'winter';
-    /* 22라운드 D — 근원 CPI·PCE 방향이 갈리면 판정은 하되 '확정 유보'(신호 약함)로 내린다. */
+    /* 22라운드 D — 근원 CPI·PCE 방향이 갈리면 판정은 하되 '확정 유보'(신호 약함)로 내린다.
+     * 40R 합의 B-1 ⑤(P0-3) — 한국 수출 축이 제외돼 선행지수 단독(g = leadZ)이면
+     *  '제한적 참고'로 강등한다: 표시는 하되 확정 강도로 쓰지 않고 신규 확정을 막는다. */
+    const limitedReference = Boolean(row.exportAxisExcluded);
     const strong =
       row.g != null &&
       row.i != null &&
       Math.abs(row.g) >= p.growthThreshold &&
       Math.abs(row.i) >= p.inflationThreshold &&
-      !row.inflationConflict;
+      !row.inflationConflict &&
+      !limitedReference;
     let note = '지표 결측 — 기존 국면 유지';
     if (season) {
       if (season === 'summer') {
@@ -2426,6 +2437,9 @@ function classifySides(rows) {
       }
       if (row.inflationConflict) note += ' · 근원 CPI와 근원 PCE의 3M−6M 방향이 달라 확정을 유보합니다';
     }
+    if (season && limitedReference) {
+      note += ' · 수출 축 제외로 선행지수 단독 — 제한적 참고(신규 확정 보류)';
+    }
     /* 23라운드 ① — 경보를 코드가 실제로 만든다(판정·비중에는 쓰지 않는다).
      * 값이 없으면(null) 경보도 만들지 않는다 — 결측을 '중립 0'으로 바꿔 판단하지 않는다(23라운드 ⑧). */
     const alerts = [];
@@ -2446,6 +2460,9 @@ function classifySides(rows) {
       sideSince: { g: gSince, i: iSince },
       rawSeason: season,
       strength: season ? (strong ? 'strong' : 'weak') : null,
+      /* 40R B-1 ⑤(P0-3) — 선행 단독이면 '제한적 참고'(확정 근거로 쓰지 않는다). */
+      limitedReference,
+      confirmable: Boolean(season) && strong,
       why: note,
       cond: {
         gUp: row.g != null ? row.g > 0 : null,
@@ -2480,37 +2497,48 @@ function nextTrigger({ g, i, r }) {
 /**
  * 월별 원신호 배열 → 확정 국면(2개월 연속).
  * rows[i] = { m, g, i, r, nfci, pivot, rawSeason, ... }
+ *
+ * 40R 합의 B-1 ⑤(경기 P0-2) — 확정 계약을 바꿨다.
+ *  예전: 후보 2개월 연속이면 `confirmed = raw` 로 국면을 **먼저 바꾸고** 뒤에 status='weak' 만 달았다.
+ *        (미국 60개월 내부 전환 13회 중 11회가 약한 신호, 3회는 CPI/PCE 충돌 중이었다.)
+ *  이제: **유효하고 강한 신호가 같은 후보에서 2개월 연속**일 때만 새로 확정한다.
+ *        약함·CPI/PCE 충돌·결측은 후보만 보여 주고 마지막 확정값을 유지하며,
+ *        그 달에 필요한 연속 기록을 **끊는다(초기화)**. 기존 확정값이 없으면 미확정이다.
+ *
+ *  `initialSeason` — 창 시작 시점의 확정 국면을 넘겨 이어받는다(예: data/cycle.json 은 60개월만
+ *  남기므로 그 이전 이력을 다시 계산할 수 없다. 재계산 도구가 저장된 시작값을 넘긴다).
  */
-function confirmSeasons(rows) {
+function confirmSeasons(rows, { initialSeason = null } = {}) {
   const p = CYCLE_PARAMS;
-  let confirmed = null;
+  let confirmed = initialSeason ?? null;
+  let confirmedSince = null;
   let candidate = null;
   let streak = 0;
   const out = [];
   for (const row of rows) {
     const raw = row.rawSeason;
-    if (raw && raw === candidate) streak += 1;
-    else if (raw) {
-      candidate = raw;
-      streak = 1;
-    } else {
+    /* '유효+강한' = 지표 결측 없음 ∧ strength==='strong' ∧ 확정 가능(제한적 참고 제외). */
+    const qualified = raw != null && row.strength === 'strong' && row.confirmable !== false;
+    if (raw == null) {
       candidate = null;
       streak = 0;
+    } else {
+      if (raw !== candidate) {
+        candidate = raw;
+        streak = 0;
+      }
+      streak = qualified ? streak + 1 : 0;
+    }
+    if (qualified && streak >= p.confirmMonths && confirmed !== raw) {
+      confirmed = raw;
+      confirmedSince = row.m;
     }
     let status;
-    if (raw == null) {
-      status = confirmed ? 'hold' : 'none';
-    } else if (raw !== candidate) {
-      status = 'hold';
-    } else if (streak >= p.confirmMonths) {
-      confirmed = raw;
-      status = row.strength === 'weak' || row.inflationConflict ? 'weak' : 'confirmed';
-    } else if (raw === confirmed) {
-      status = row.strength === 'weak' || row.inflationConflict ? 'weak' : 'confirmed';
-    } else {
-      status = 'pending';
-    }
-    out.push({ ...row, candidate: candidate, streak, season: confirmed, status });
+    if (raw == null) status = confirmed ? 'hold' : 'none';
+    else if (!qualified) status = 'weak';
+    else if (confirmed === raw) status = 'confirmed';
+    else status = 'pending';
+    out.push({ ...row, candidate: raw == null ? null : candidate, streak, season: confirmed, confirmedSince, status });
   }
   return out;
 }
@@ -2840,8 +2868,7 @@ function summarize(rows, { label = '미국' } = {}) {
   return {
     asOf: last.m,
     season,
-    quadrant,
-    label: meta ? meta.ko : '중립',
+    quadrant,    label: meta ? meta.ko : '중립',
     en: meta ? meta.en : '—',
     grade: meta ? meta.grade : '중립',
     icon: meta ? meta.icon : '·',
@@ -2912,6 +2939,39 @@ function summarize(rows, { label = '미국' } = {}) {
     exportAppliedWeights: last.exportAppliedWeights || null,
     /* 27라운드 A — 신용축 상태(unknown = 데이터 미연동, 결측≠중립≠완화). */
     creditState: last.creditState || null,
+    /* 40R 합의 B-1 ⑥(경기 P0-1) — 확정 / 후보 / 기준월 / 유사도를 **별도 필드**로 강제한다.
+     * 화면이 하나의 '현재 국면'으로 합쳐 부르지 못하게 여기서 이름을 나눠 준다. */
+    display: (() => {
+      const sim = g != null && i != null ? seasonWeights({ g, i }) : null;
+      const confirmedMeta = season ? SEASONS[season] : null;
+      const candidateMeta = quadrant ? SEASONS[quadrant] : null;
+      return {
+        baseMonth: last.m,
+        confirmedSeason: season,
+        confirmedLabel: confirmedMeta ? confirmedMeta.ko : null,
+        confirmedTag: '확정 국면',
+        confirmedRule: '유효·강한 신호 2개월 연속',
+        confirmedSince: last.confirmedSince ?? null,
+        monthsSinceConfirmed:
+          last.confirmedSince && last.m ? (Number(last.m.slice(0, 4)) - Number(last.confirmedSince.slice(0, 4))) * 12 + (Number(last.m.slice(5, 7)) - Number(last.confirmedSince.slice(5, 7))) : null,
+        candidateSeason: quadrant,
+        candidateLabel: candidateMeta ? candidateMeta.ko : null,
+        candidateTag: '이번 달 후보',
+        candidateIsConfirmed: Boolean(season && quadrant && season === quadrant),
+        confirmMonthsRemaining: last.status === 'pending' ? Math.max(0, CYCLE_PARAMS.confirmMonths - (Number(last.streak) || 0)) : 0,
+        confirmedIsOfficialRecession: false,
+        similarity: sim,
+        similarityLabel: '유사도',
+        similarityIsProbability: false,
+        similarityNote: '유사도 = 4계절 중심까지의 거리를 정규화한 2축 상대 가중치(발생 확률 아님, 합 100%).',
+        officialRecessionJudgment: false,
+        scopeNote: SEASON_SCOPE_NOTE,
+        limitedReference: Boolean(last.limitedReference),
+      };
+    })(),
+    /* 40R B-1 ⑤(P0-3) — 선행 단독(수출 축 제외)이면 '제한적 참고'. */
+    limitedReference: Boolean(last.limitedReference),
+    confirmable: last.confirmable !== false,
     market: label,
   };
 }
@@ -3208,7 +3268,7 @@ const DEFENSIVE_GUIDE = {
   },
   winter: {
     key: 'winter',
-    title: '겨울(침체) 방어자산',
+    title: '겨울(둔화·수축) 방어자산',
     note: '금리 인하가 시작되면 듀레이션이 수익이 됩니다. 단, 완화(인하)가 확인된 뒤에만 편입합니다.',
     rows: [
       { key: '현금·초단기채 (SGOV·KOFR·CD)', pct: 30 },
@@ -3528,7 +3588,7 @@ function seasonWeightsToShare(weights) {
   return Object.fromEntries(keys.map((k) => [k, (Number(weights[k]) || 0) / total]));
 }
 
-return { CYCLE_PARAMS, SEASONS, clip, mean, std, rollingZ, monthAdd, alignSeries, backValue, annualized, piSaar, quadrantSeason, classifySides, nextTrigger, confirmSeasons, inflationGap, buildUsRows, buildKrRows, summarize, phasePoint, SEASON_CENTERS, seasonWeights, SEASON_CYCLE, nearestSeason, displayVerdict, realSideCheck, softHardDivergence, DEFENSIVE_GUIDE, rebalanceBand, CYCLE_PARAMS_V26, classifySidesV26, buildUsRowsV26, buildKrRowsV26, seasonWeightsToShare };
+return { CYCLE_PARAMS, SEASONS, SEASON_SCOPE_NOTE, clip, mean, std, rollingZ, monthAdd, alignSeries, backValue, annualized, piSaar, quadrantSeason, classifySides, nextTrigger, confirmSeasons, inflationGap, buildUsRows, buildKrRows, summarize, phasePoint, SEASON_CENTERS, seasonWeights, SEASON_CYCLE, nearestSeason, displayVerdict, realSideCheck, softHardDivergence, DEFENSIVE_GUIDE, rebalanceBand, CYCLE_PARAMS_V26, classifySidesV26, buildUsRowsV26, buildKrRowsV26, seasonWeightsToShare };
 })();
 
 /* ---- filters.js ---- */

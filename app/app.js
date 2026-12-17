@@ -307,7 +307,7 @@
     spring: { fill: '#4a9d6b', ink: '#3f7a55', ko: '봄', en: 'Early' },
     summer: { fill: '#d99b1e', ink: '#b87f12', ko: '여름', en: 'Mid' },
     autumn: { fill: '#c8552e', ink: '#b54a26', ko: '가을', en: 'Late' },
-    winter: { fill: '#3b6e9c', ink: '#3b6e9c', ko: '겨울', en: 'Recession' },
+    winter: { fill: '#3b6e9c', ink: '#3b6e9c', ko: '겨울', en: 'Winter' },
   };
   var SEASON_BY_KO = { '봄': 'spring', '여름': 'summer', '가을': 'autumn', '겨울': 'winter' };
   function seasonKey(word) {
@@ -1069,7 +1069,7 @@
 
   function sectionGlossary() {
     var items = [
-      ['국면(계절)', '겨울=침체, 봄=회복, 여름=확장, 가을=둔화. "여름 88점"은 확률이 아니라 모델 안에서 얼마나 잘 맞는지 나타내는 상대 점수입니다.'],
+      ['국면(계절)', '겨울=경기 둔화·물가 안정, 봄=회복, 여름=확장, 가을=둔화. 이 4계절은 공식 경기침체(NBER) 판정이 아니며, "여름 88점"은 확률이 아니라 모델 안에서 얼마나 잘 맞는지 나타내는 상대 점수입니다.'],
       ['그대로 두기 / 관찰 / 일부 실행 / 실행', 'HOLD / WATCH / CONFIRM / IMPLEMENT. 관찰은 매매를 멈추고, 일부 실행은 목표 차이의 40%만 옮깁니다.'],
       ['CORE / CYCLE / DEFENSE', '중심축(시장 전체) / 경기에 따라 기우는 위성 / 둔화 때 충격을 줄이는 방어 자산.'],
       ['매수 전 안전점검', '"지금 더 사도 되나?"를 이익·추세·가격으로 한 번 더 검사하는 문입니다.'],
@@ -1135,7 +1135,7 @@
       { a1: 94, a2: 176, ko: '봄', en: 'Early', key: 'spring' },
       { a1: 4, a2: 86, ko: '여름', en: 'Mid', key: 'summer' },
       { a1: -86, a2: -4, ko: '가을', en: 'Late', key: 'autumn' },
-      { a1: 184, a2: 266, ko: '겨울', en: 'Recession', key: 'winter' },
+      { a1: 184, a2: 266, ko: '겨울', en: 'Winter', key: 'winter' },
     ];
     var nowKey = (us.current && us.current.quadrant) || null;
     var phaseOf = function (side) {
@@ -1143,7 +1143,7 @@
       return (MCE.cycle && MCE.cycle.phasePoint ? MCE.cycle.phasePoint(side.current) : null) || side.phase || null;
     };
     var svg = '<svg class="cy-svg" viewBox="0 0 320 320" role="img" aria-label="피델리티 4단계 사이클 위의 미국·한국 현재 위치">';
-    svg += '<title>피델리티 4단계 사이클 — 봄(회복)·여름(확장)·가을(둔화)·겨울(침체) 위의 현재 위치</title>';
+    svg += '<title>피델리티 4단계 사이클 — 봄(회복)·여름(확장)·가을(둔화)·겨울(경기 둔화·물가 안정) 위의 현재 위치</title>';
     // 축 십자
     svg += '<line x1="' + (C - R) + '" y1="' + C + '" x2="' + (C + R) + '" y2="' + C + '" stroke="#e6e7e1" stroke-width="1" />';
     svg += '<line x1="' + C + '" y1="' + (C - R) + '" x2="' + C + '" y2="' + (C + R) + '" stroke="#e6e7e1" stroke-width="1" />';
@@ -1210,19 +1210,29 @@
     }
   }
   /* 23라운드 ④ — 확정 국면(season) vs 현재 사분면(quadrant) 을 분리해 병기하고,
-     유예(pending)면 몇 개월 더 확인해야 하는지 숫자로 적는다(미국·한국 동일). */
+     유예(pending)면 몇 개월 더 확인해야 하는지 숫자로 적는다(미국·한국 동일).
+     40R 합의 B-1 ⑥(경기 P0-1) — 엔진이 넘기는 `display`(기준월·확정·이번 달 후보·유사도)를
+     그대로 써서 '하나의 현재 국면'처럼 읽히지 않게 네 가지를 따로 부른다. */
   function cySplitLine(c) {
     if (!c) return '';
     var KO = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
-    var seasonKo = c.season ? KO[c.season] : '없음';
-    var quadKo = c.quadrant ? KO[c.quadrant] : '없음';
+    var d = c.display || null;
+    var seasonKo = d ? d.confirmedLabel || '없음(미확정)' : c.season ? KO[c.season] : '없음(미확정)';
+    var sinceTxt = d && d.confirmedSince ? ' <span class="cy-mini">(' + d.confirmedSince + ' 확정' + (d.monthsSinceConfirmed >= 3 ? ' · ' + d.monthsSinceConfirmed + '개월 경과' : '') + ')</span>' : '';
+    var quadKo = d ? d.candidateLabel || '없음' : c.quadrant ? KO[c.quadrant] : '없음';
+    var baseMonth = (d && d.baseMonth) || c.asOf || '—';
     var pending = c.status === 'pending';
     var remain = pending ? Math.max(0, 2 - (Number(c.streak) || 0)) : 0;
     var same = Boolean(c.season && c.quadrant && c.season === c.quadrant);
+    var w = cySeasonWeights(c);
+    var top = w ? topSeason(w) : null;
+    var simTxt = top && w ? (d && d.similarityLabel ? d.similarityLabel : '유사도') + ' 1위 ' + KO[top] + ' ' + Number(w[top]).toFixed(1) + '%' : '';
     return (
-      '<p class="cy-split"><b>확정 국면</b> ' + esc(seasonKo) + ' <span class="cy-mini">(2개월 연속 규칙)</span>' +
-      ' · <b>현재 사분면</b> ' + esc(quadKo) + (same ? ' <span class="cy-mini">(확정과 같음)</span>' : '') +
-      ' · <b>확인 남은 개월</b> ' + (pending ? remain + '개월' : '0개월(확정)') +
+      '<p class="cy-split"><b>기준월</b> ' + esc(baseMonth) +
+      ' · <b>확정 국면</b> ' + esc(seasonKo) + sinceTxt + ' <span class="cy-mini">(2개월 연속 규칙)</span>' +
+      ' · <b>이번 달 후보</b> ' + esc(quadKo) + (same ? ' <span class="cy-mini">(확정과 같음)</span>' : '') +
+      ' · <b>확인 남은 개월</b> ' + (pending ? remain + '개월' : same ? '0개월(확정)' : c.status === 'weak' ? '확정 보류(신호 약함)' : '—') +
+      (simTxt ? ' · <b>유사도</b> ' + esc(simTxt.replace(/^유사도 /, '')) : '') +
       '</p>'
     );
   }
@@ -1288,9 +1298,16 @@
       }
     }
     return (
-      '<p class="cy-note-mini">위 % 는 <b>보정된 확률이 아니라</b> 경기·물가 <b>2축 상대 가중치</b> — 지금 (경기, 물가) 위치에서 4계절 중심까지의 거리를 정규화한 지표입니다(합 100%).' + extra +
+      '<p class="cy-note-mini">위 % 는 <b>보정된 확률이 아니라</b> <b>유사도(발생 확률 아님)</b> — 경기·물가 <b>2축 상대 가중치</b>로, 지금 (경기, 물가) 위치에서 4계절 중심까지의 거리를 정규화한 지표입니다(합 100%).' + extra +
       ' 이 계산에는 <b>NFCI·금리·신용이 들어 있지 않습니다</b> — 신용은 1번 탭의 HY OAS 가 맡고, 이 탭 NFCI 는 경보(권한 0)입니다.</p>'
     );
+  }
+
+  /* 40R 합의 B-1 ⑥(경기 P0-1) — 4계절 이름이 공식 경기침체 판정이 아니라는 문구(엔진 고정 문구). */
+  function cyScopeNote(c) {
+    var note = c && c.display && c.display.scopeNote;
+    if (!note) return '';
+    return '<p class="cy-note-mini cy-scope">' + esc(note) + '</p>';
   }
 
   /* 22라운드 ④ — 소프트-하드 괴리 배지·근거 줄. 조건에 맞을 때만 그린다(판정·비중 불변). */
@@ -1549,6 +1566,7 @@
       '<div class="cy-hero-left">' +
       cyVerdict(kc, dKr) +
       cySplitLine(kc) +
+      cyScopeNote(kc) +
       '<p class="cy-statusline"><span class="tag ' + tone + '">' + esc(kc.statusLabel) + '</span>' +
         ' <span class="cy-badge ' + (kr.live ? 'good' : 'warn') + '">참고 · ECOS·KOSIS ' + (kr.live ? '실시간' : '이전 값') + '</span>' +
         (kc.exportStreakWarn
@@ -1809,7 +1827,7 @@
       '<div class="card cy-card cy-guide-card">' +
       '<h2>가을·겨울 방어자산 &amp; 리밸런싱 밴드 <span class="cy-badge">참고 가이드</span></h2>' +
       '<p class="hint">15라운드에서 만장일치로 정한 표입니다. 가을과 겨울은 방어자산이 다릅니다.</p>' +
-      '<table class="tbl cy-guide-tbl"><thead><tr><th>방어자산</th><th>가을 (스태그)</th><th>겨울 (침체)</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<table class="tbl cy-guide-tbl"><thead><tr><th>방어자산</th><th>가을 (스태그)</th><th>겨울 (둔화·수축)</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<p class="cy-guide-note"><b>가을</b> — ' + esc(guide.autumn.note) + '<br /><b>겨울</b> — ' + esc(guide.winter.note) + '</p>' +
       '<p class="cy-guide-note"><b>리밸런싱 밴드</b> — 목표비중의 25%를 쓰되 2%p보다 좁히지 않고 5%p보다 넓히지 않습니다: <code>clamp(0.25 × w, 2%p, 5%p)</code></p>' +
       '<ul class="cy-band">' + examples + '</ul>' +
@@ -2013,6 +2031,7 @@
       '<div class="cy-hero-left">' +
       cyVerdict(c, dUs) +
       cySplitLine(c) +
+      cyScopeNote(c) +
       '<p class="cy-statusline"><span class="tag ' + tagTone + '">' + esc(statusLine) + '</span>' +
         (c.boundary && !(dUs && dUs.badge) ? ' <span class="cy-boundary">' + esc(c.boundary) + '</span>' : '') +
         (sh && sh.state === 'active' ? ' <span class="cy-badge warn">심리-실물 괴리' + (sh.slow ? ' · 감속' : '') + '</span>' : '') +
@@ -2035,7 +2054,7 @@
       '<div class="card cy-card cy-wheel-card">' +
       '<div class="cy-wheel-side">' +
       '<h2>피델리티 4단계 사이클</h2>' +
-      '<p class="hint">세로 = 경기(위 강함·아래 약함), 가로 = 물가(오른쪽 높음·왼쪽 낮음). 시계방향으로 봄(회복) → 여름(확장) → 가을(둔화) → 겨울(침체).</p>' +
+      '<p class="hint">세로 = 경기(위 강함·아래 약함), 가로 = 물가(오른쪽 높음·왼쪽 낮음). 시계방향으로 봄(회복) → 여름(확장) → 가을(둔화) → 겨울(경기 둔화·물가 안정). 4계절 이름은 공식 경기침체 판정이 아닙니다.</p>' +
       '<div class="cy-legend">' +
       '<span><i class="pin-solid"></i>US · 미국 (판정 기준)</span>' +
       '<span><i class="pin-dash"></i>KR · 한국 (참고)</span>' +

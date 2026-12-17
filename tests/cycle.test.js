@@ -175,14 +175,18 @@ test('cycle: 같은 국면이 2개월 이어져야 확정, 1개월째는 유예'
   assert.equal(out[3].season, 'autumn');
 });
 
-test('cycle: 확정됐어도 신호가 약하면 상태는 weak(확정 유보 표시)', () => {
+test('cycle: 약한 신호는 국면을 확정하지 않는다 — 후보만 보여 주고 미확정 (40R B-1 ⑤)', () => {
+  /* 39R까지는 후보 2개월이면 국면을 먼저 바꾸고 status 만 weak 로 달았다.
+   * 40R 합의(P0-2)는 '유효·강한 신호 2개월 연속'만 확정으로 바꿨다 — 약함·충돌·결측은 확정을 못 바꾼다. */
   const rows = [
     { m: '2025-01', rawSeason: 'summer', strength: 'weak' },
     { m: '2025-02', rawSeason: 'summer', strength: 'weak' },
   ];
   const out = confirmSeasons(rows);
-  assert.equal(out[1].season, 'summer');
+  assert.equal(out[1].season, null, '약한 신호 2개월로 확정하지 않는다');
   assert.equal(out[1].status, 'weak');
+  assert.equal(out[1].candidate, 'summer', '후보는 표시한다');
+  assert.equal(out[1].streak, 0, '약함은 연속 기록을 끊는다');
 });
 
 /* ---------------- 조립: 미국 3축 ---------------- */
