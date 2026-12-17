@@ -1231,7 +1231,7 @@
       '<p class="cy-split"><b>기준월</b> ' + esc(baseMonth) +
       ' · <b>확정 국면</b> ' + esc(seasonKo) + sinceTxt + ' <span class="cy-mini">(2개월 연속 규칙)</span>' +
       ' · <b>이번 달 후보</b> ' + esc(quadKo) + (same ? ' <span class="cy-mini">(확정과 같음)</span>' : '') +
-      ' · <b>확인 남은 개월</b> ' + (pending ? remain + '개월' : same ? '0개월(확정)' : c.status === 'weak' ? '확정 보류(신호 약함)' : '—') +
+      ' · <b>확인 남은 개월</b> ' + (pending ? remain + '개월' : same ? '0개월(확정)' : c.status === 'weak' ? '— (신호 약함)' : '—') +
       (simTxt ? ' · <b>유사도</b> ' + esc(simTxt.replace(/^유사도 /, '')) : '') +
       '</p>'
     );
