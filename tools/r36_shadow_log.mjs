@@ -21,10 +21,12 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { simulate } from '../engine/backtest.js';
+import { shadowSimulate as simulate } from './lib/shadow-simulate.mjs';
 import { resolveRoles } from '../engine/filters.js';
 import { planContribution, enforceCycleCap } from '../engine/portfolio.js';
 import { resolveAccountsMonthEnds, diagnoseRecordedMonths, monthKeyOf, loadCalendar, calendarStamp } from './lib/month-end.mjs';
+import { applyInputFreeze, buildInputFreeze, extendInputFreeze, verifyFreezeUnchanged } from './lib/ledger-input-freeze.mjs';
+import { writeLedgerFile, assertLedgerWrite, LedgerWriteBlocked } from './lib/ledger-gate.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const BT_PATH = path.join(ROOT, 'data', 'backtest.json');
@@ -729,6 +731,8 @@ function shadowMetrics(id, bandPp, costBps, obsDate, startDate) {
 
   const cumulativeTwrPct = intervals >= 1 && m0.unitValue > 0 ? (m1.unitValue / m0.unitValue - 1) * 100 : 0;
   return {
+    /* v34 P0-2 — 직전 확정 월 상태(보유·현금·세무 원가·누적 성과·현금흐름)를 관측에 남긴다. */
+    state: sim.finalState ?? null,
     bandPp,
     costBps,
     observationDate: obsDate,
@@ -758,8 +762,54 @@ function shadowMetrics(id, bandPp, costBps, obsDate, startDate) {
 }
 
 /** 관측 행 하나 계산: 두 계좌 × 두 규칙(10bp) + 25/50bp 는 평가 시점에만. */
+/**
+ * v34 P0-2 — 직전 확정 상태에서 다음 구간만 진행한다(엔진 상태 스텝).
+ *  - 지표(성과 시계열)는 동결 입력 재생으로 계산하지만, 보유·현금·세무 원가·단위가치는
+ *    **직전 확정 상태에서 새 구간만** 진행해 얻는다. 두 경로의 상태가 어긋나면 기록을 막는다(패리티 가드).
+ */
+function stepStateFromPrev({ id, bandPp, costBps, obsDate, prevState }) {
+  const data = getBT();
+  const A = data.accounts[id];
+  const acc = accountFor(id, costBps, data);
+  const start = A.dates.find((d) => d > prevState.asOf);
+  if (!start) return { ok: false, reason: `직전 확정(${prevState.asOf}) 이후 거래일이 없다` };
+  const sim = simulate({
+    dates: A.dates,
+    prices: A.prices,
+    account: acc,
+    seasons: data.macro.seasons,
+    config: {
+      mode: 'dca',
+      amount: DCA_AMOUNT[id],
+      start,
+      end: obsDate,
+      bandPp,
+      pause: { enabled: false, triggerDrawdownPct: 15, durationMonths: 12 },
+      withStarts: false,
+      cycleCapPct: CAP[id],
+      initialState: prevState,
+    },
+  });
+  return { ok: true, state: sim.finalState, start };
+}
+
+function stateParity(a, b) {
+  if (!a || !b) return { ok: false, reason: '상태 없음' };
+  const diffs = [];
+  if (a.asOf !== b.asOf) diffs.push(`asOf ${a.asOf} ≠ ${b.asOf}`);
+  if (Math.abs(Number(a.unitValue) - Number(b.unitValue)) > 1e-6) diffs.push(`unitValue ${a.unitValue} ≠ ${b.unitValue}`);
+  if (Math.abs(Number(a.cash) - Number(b.cash)) > 1e-4) diffs.push(`cash ${a.cash} ≠ ${b.cash}`);
+  if (Math.abs(Number(a.units) - Number(b.units)) > 1e-9) diffs.push(`units ${a.units} ≠ ${b.units}`);
+  for (const k of Object.keys(a.shares ?? {})) {
+    if (Math.abs(Number(a.shares[k]) - Number(b.shares?.[k])) > 1e-6) diffs.push(`shares.${k} ${a.shares[k]} ≠ ${b.shares?.[k]}`);
+    if (Math.abs(Number(a.avgCost[k]) - Number(b.avgCost?.[k])) > 1e-6) diffs.push(`avgCost.${k} ${a.avgCost[k]} ≠ ${b.avgCost?.[k]}`);
+  }
+  return { ok: diffs.length === 0, diffs: diffs.slice(0, 8) };
+}
+
 function buildObservation(log, data, obsDate, observationNo, startDate, isEvaluation) {
   const row = { observation: observationNo, date: obsDate, month: obsDate.slice(0, 7), isAnchor: observationNo === 0, accounts: {} };
+  const prevObs = (log?.observations || []).filter((o) => !o.held).at(-1) ?? null;
   for (const id of ACCOUNTS) {
     const metrics = {};
     for (const cost of isEvaluation ? COSTS : [BASE_COST]) {
@@ -807,6 +857,30 @@ function buildObservation(log, data, obsDate, observationNo, startDate, isEvalua
       band5: auxPack(m5),
       band1: auxPack(m1),
     };
+    /* 상태는 지표 객체에서 분리해 관측 행의 state 에만 남긴다(원장 비대화 방지). */
+    const state1 = m1.state ?? null;
+    const state5 = m5.state ?? null;
+    for (const m of Object.values(metrics)) {
+      if (!m || typeof m !== 'object') continue;
+      if ('state' in m) delete m.state;
+    }
+    const prevState = prevObs?.accounts?.[id]?.state?.band1 ?? null;
+    let incremental = { mode: prevState ? 'state_step' : 'anchor_full_run', ok: true };
+    if (prevState && state1) {
+      const step = stepStateFromPrev({ id, bandPp: BAND_CURRENT, costBps: BASE_COST, obsDate, prevState });
+      const parity = step.ok ? stateParity(state1, step.state) : { ok: false, diffs: [step.reason] };
+      incremental = {
+        mode: 'state_step',
+        from: prevState.asOf,
+        start: step.start ?? null,
+        parity: parity.ok ? 'identical' : 'mismatch',
+        diffs: parity.diffs ?? [],
+      };
+      if (!parity.ok) {
+        throw new Error(`상태 패리티 실패(${id} ${obsDate}): 직전 확정 상태에서 한 구간 진행한 결과와 동결 입력 재생 결과가 다르다 — ${JSON.stringify(parity.diffs)}`);
+      }
+    }
+    row.accounts[id].state = { band1: state1, band5: state5, incremental };
   }
   return row;
 }
@@ -1062,13 +1136,21 @@ function ensureLogSchema(log, data) {
 }
 
 function updateLog({ upToMonth = null } = {}) {
-  const data = loadData();
-  BT_CACHE = data;
+  /* v34 P0-1 — 실제 원장 쓰기는 단일 게이트를 통과해야 한다(쓰기 전에 먼저 확인해 헛계산도 막는다). */
+  assertLedgerWrite(LOG_PATH, { what: '36R 원장' });
+  const liveData = loadData();
   let log;
   const existed = fs.existsSync(LOG_PATH);
   if (existed) log = JSON.parse(fs.readFileSync(LOG_PATH, 'utf8'));
-  else log = newTemplate(data.meta?.builtAt || null);
-  ensureLogSchema(log, data);
+  else log = newTemplate(liveData.meta?.builtAt || null);
+  ensureLogSchema(log, liveData);
+  /* v34 P0-2 — 확정 월 입력 동결. 과거는 동결본, 동결 이후만 라이브 값으로 계산한다. */
+  const applied = applyInputFreeze(liveData, log.inputFreeze);
+  const data = applied.data;
+  BT_CACHE = data;
+  if (applied.conflicts?.length) {
+    log.freezeConflicts = [...(Array.isArray(log.freezeConflicts) ? log.freezeConflicts : []), ...applied.conflicts].slice(-200);
+  }
 
   if (log.final || log.status?.startsWith('조기 중단') || log.status === '종결(실패)') return { log, changed: false, note: '이미 종결된 섀도우 기록 — 갱신하지 않음' };
 
@@ -1084,7 +1166,7 @@ function updateLog({ upToMonth = null } = {}) {
       appendChangeLog(log, data, 'data_refreshed_no_new_observation', { previousBuiltAt: prevBuilt, dataBuiltAt: log.baseline.dataBuiltAt, note: '기준점 이후 데이터 없음 — 관측 변동 없음' });
     }
     if (dataChanged) log.updatedAt = new Date().toISOString();
-    fs.writeFileSync(LOG_PATH, JSON.stringify(log, null, 1));
+    writeLedgerFile(LOG_PATH, JSON.stringify(log, null, 1));
     return { log, changed: dataChanged, newObs: 0, note: '기준점 이후 데이터 없음(관측 0개월)' };
   }
   const startDate = dates[startIdx];
@@ -1124,7 +1206,7 @@ function updateLog({ upToMonth = null } = {}) {
       appendChangeLog(log, data, 'data_refreshed_no_new_observation', { previousBuiltAt: prevBuilt, dataBuiltAt: log.baseline.dataBuiltAt, note: '완료된 월말 관측 없음 — 관측 변동 없음' });
     }
     if (dataChanged) log.updatedAt = new Date().toISOString();
-    fs.writeFileSync(LOG_PATH, JSON.stringify(log, null, 1));
+    writeLedgerFile(LOG_PATH, JSON.stringify(log, null, 1));
     return { log, changed: dataChanged, newObs: 0, note: '완료된 월말 관측 없음(관측 0개월)' };
   }
 
@@ -1190,6 +1272,19 @@ function updateLog({ upToMonth = null } = {}) {
     }
   }
 
+  /* v34 P0-2 — 확정된 마지막 관측일까지 입력을 동결하고, 기존 동결 구간이 바뀌지 않았는지 검증한다. */
+  const lastObs = (log.observations || []).filter((o) => !o.held).at(-1) ?? null;
+  if (lastObs?.date) {
+    const beforeFreeze = log.inputFreeze ?? null;
+    const nextFreeze = beforeFreeze
+      ? extendInputFreeze({ freeze: beforeFreeze, data: liveData, asOfDate: lastObs.date })
+      : buildInputFreeze({ ledgerId: 'r36-shadow-log', data: liveData, asOfDate: lastObs.date, accounts: ACCOUNTS });
+    const check = verifyFreezeUnchanged({ before: beforeFreeze, after: nextFreeze });
+    if (!check.ok) throw new Error(`입력 동결 변조 차단: ${check.note}`);
+    log.inputFreeze = nextFreeze;
+    log.inputFreezeRule = '확정 월 입력(날짜·가격·환율·국면)은 동결(inputFreeze)되어 이후 라이브 파일 수정이 과거 성과를 바꾸지 않는다. 다음 달은 동결 구간 + 새 달 라이브 값만 쓴다.';
+  }
+
   log.observationCount = Math.max(0, log.observations.length - (log.observations.some((o) => o.observation === 0) ? 1 : 0));
   if (!log.final) {
     const lastObs = log.observationCount;
@@ -1203,7 +1298,7 @@ function updateLog({ upToMonth = null } = {}) {
     log.baseline.dataBuiltAt = data.meta?.builtAt || log.baseline.dataBuiltAt;
     log.updatedAt = new Date().toISOString();
   }
-  fs.writeFileSync(LOG_PATH, JSON.stringify(log, null, 1));
+  writeLedgerFile(LOG_PATH, JSON.stringify(log, null, 1));
   return { log, changed: newObs > 0, newObs };
 }
 
@@ -1237,19 +1332,35 @@ const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(pro
 
 if (invokedDirectly) {
   const args = process.argv.slice(2);
+  const guarded = (fn, label) => {
+    try {
+      fn();
+    } catch (err) {
+      if (err instanceof LedgerWriteBlocked) {
+        console.error(`[차단] ${label}: ${err.message}`);
+        console.error(' → 실제 원장 기록은 상위 실행기 한 곳으로 통합됐다: node tools/p0_preflight.mjs && node tools/record_shadow_month.mjs --real --p0-evidence=data/roadmap-90-p0-evidence.json [--approve-o0]');
+        process.exit(2);
+      }
+      throw err;
+    }
+  };
   if (args.includes('--status')) {
     printStatus();
   } else if (args.includes('--init')) {
-    if (fs.existsSync(LOG_PATH)) {
-      console.log('이미 존재:', path.relative(ROOT, LOG_PATH));
-    } else {
-      const data = loadData();
-      fs.writeFileSync(LOG_PATH, JSON.stringify(newTemplate(data.meta?.builtAt || null), null, 1));
-      console.log('생성:', path.relative(ROOT, LOG_PATH));
-    }
+    guarded(() => {
+      if (fs.existsSync(LOG_PATH)) {
+        console.log('이미 존재:', path.relative(ROOT, LOG_PATH));
+      } else {
+        const data = loadData();
+        writeLedgerFile(LOG_PATH, JSON.stringify(newTemplate(data.meta?.builtAt || null), null, 1));
+        console.log('생성:', path.relative(ROOT, LOG_PATH));
+      }
+    }, '36R 원장 --init');
   } else {
-    const res = updateLog();
-    console.log('갱신:', path.relative(ROOT, LOG_PATH), '· 새 관측:', res.newObs ?? 0, res.note ? `· ${res.note}` : '');
-    printStatus();
+    guarded(() => {
+      const res = updateLog();
+      console.log('갱신:', path.relative(ROOT, LOG_PATH), '· 새 관측:', res.newObs ?? 0, res.note ? `· ${res.note}` : '');
+      printStatus();
+    }, '36R 원장 갱신');
   }
 }

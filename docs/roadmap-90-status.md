@@ -153,6 +153,23 @@
 - **탭 역할 분리 확인:** 등급 카드는 2번 탭에만 있다(1번·3번 탭에서 없음 — 브라우저 검사).
 - **남은 것:** 4단계의 나머지(운영 알림·롤백 절차 문서·재현 명령 하나로 재생·최종 채점)와 라이브 배포는 **게이트 d(사용자 승인)** 전이라 하지 않았다. 배포 전 검증은 이 로컬 브라우저 검사로 대신했다.
 
+
+## 2-G. v34 재검수 5대 항목 (2026-12-17)
+
+전문은 **`docs/roadmap-90-v34-recheck-report.md`**. 로컬 커밋 **`f14b81c`**(부모 `d8743e2`). 사용자 «v34 재검수 반영 지시»(P0 2건 → 경기 검증 3건)를 로컬 커밋까지만 반영했다(푸시·배포 없음). 보호 파일(`data/backtest.json`·`data/cycle.json`·36R/39R 원장·`data/market-calendars.json`·`app/*`) 무변경.
+
+| # | 요구 | 구현 | 확인 |
+|---|---|---|---|
+| P0-1 | 기록 경로를 하나로 — 하위 스크립트 직접 실행·함수 호출도 승인·사전검증 없이 실제 원장에 못 쓰게 | `tools/lib/ledger-gate.mjs`(증빙·O0 승인·경로 검사) · `record_shadow_month` 가 유일한 게이트 · `r36`/`r39` 모든 원장 쓰기 `writeLedgerFile` | `tests/roadmap90-v34-p0.test.js` ①~③ · 수정 전 5실패 → 수정 후 6/6 |
+| P0-2 | 직전 월 상태 고정·다음 달만 계산 (O0→O1 불변) | `tools/lib/ledger-input-freeze.mjs`(확정 입력 동결·확장·변조 차단) · 관측별 `state` · `tools/lib/shadow-simulate.mjs`(초기 상태/최종 상태, 실전 엔진 무변경) · 상태 스텝 + 패리티 가드 | ⑤⑥⑦ — O0 가격·환율·국면을 바꿔도 O1 100% 동일 · 수정 전에는 O1이 달라져 실패 |
+| 3 | A2 둘째 달 결측·탐지일 소급 수정 | `tools/lib/step3-score.mjs` `eventsFromDirection` — 자기 달 값이 있는 2개월만 인정, 사건월=둘째 달(`signalMonth` 별도) | step3 30/30 · 수정 전 3실패 · 재채점 digest `93432858→ea59d85b` |
+| 4 | 미국 '당시 값' 재생·비율 분리 | `tools/roadmap90_vintage_replay.mjs` — ALFRED Initial Release Only 6계열(원본 `data/macro-initial-release/`) | 빈티지 날짜 96.7~99.2% vs 당시 값 99.2~100% 분리 · 개정치로 채운 칸 0 · `data/roadmap-90-vintage-replay.json` |
+| 5 | 한국 국내 생산·내수·고용 3블록 실실행 | `tools/fetch_ecos_kr3.mjs`(ECOS 901Y033·901Y100·901Y027) · `tools/roadmap90_kr3.mjs` — KR-C2 실행 + 신규 KR-D1 | K-Rev 참고 등급 · 최초 발표값 검증 가능 0% · `data/roadmap-90-kr3-comparison.json` |
+
+- **전체 테스트 616/616**(작업 전 592/592, +24: v34 P0 6 + step3 2 + v34 자료 6 + 기존 집계 차이).
+- 90점 미표시 유지: 독립 성능 증거 없음(미국 §7.5 최선 2/6, 한국 참고 등급, 전진 스냅숏 0/12). 실제 O0 기록 없음.
+- 남은 결정: 실제 O0 승인 · 예약 실행에 P0 증빙/`--approve-o0` 반영 · 1B 계약 v1c(한국 생산·고용) 승인 · ALFRED API 키 확보 시 빈티지 전체 재생.
+
 ## 3. 필수 테스트 (a)~(h) 결과
 
 | 케이스 | 수정 전(v31 `14b5498`) | 수정 후(`feat/roadmap-90-step0`) | 근거 |

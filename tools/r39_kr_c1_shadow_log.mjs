@@ -30,9 +30,11 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { simulate } from '../engine/backtest.js';
+import { shadowSimulate as simulate } from './lib/shadow-simulate.mjs';
 import { staticMix } from '../engine/portfolio.js';
 import { resolveMonthEnds, diagnoseRecordedMonths, monthKeyOf, loadCalendar, calendarStamp } from './lib/month-end.mjs';
+import { applyInputFreeze, buildInputFreeze, extendInputFreeze, verifyFreezeUnchanged } from './lib/ledger-input-freeze.mjs';
+import { writeLedgerFile, assertLedgerWrite, LedgerWriteBlocked } from './lib/ledger-gate.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DATA_PATH = path.join(ROOT, 'data', 'backtest.json');
@@ -366,7 +368,7 @@ function r39Summarize(sim, { startDate, obsDate, priceMaps, weights, keys }) {
  * 3. 전략 실행 — C1 · L0 · W1 (모두 같은 계좌·납입·밴드·비용)
  * ------------------------------------------------------------------ */
 
-function r39Run({ data, strategy, startDate, obsDate, costBps, benchmarkWeights }) {
+function r39Run({ data, strategy, startDate, obsDate, costBps, benchmarkWeights, initialState = null }) {
   const account = data.accounts[ACCOUNT_ID];
   const config = {
     mode: 'dca',
@@ -376,6 +378,7 @@ function r39Run({ data, strategy, startDate, obsDate, costBps, benchmarkWeights 
     bandPp: BAND_PP,
     pause: { enabled: false, triggerDrawdownPct: 15, durationMonths: 12 },
     withStarts: false,
+    ...(initialState ? { initialState } : {}),
   };
   if (strategy === 'C1') {
     return simulate({
@@ -766,9 +769,11 @@ function r39BuildObservation({ data, log, shadowStart, obsDate, observationNo })
   const priceMaps = priceMapsFor(data);
   const benchmarkWeights = log.comparison.benchmark.weightsPct;
   const runs = {};
+  const sims = {};
   for (const cost of costs) {
     for (const strategy of ['C1', 'L0']) {
       const sim = r39Run({ data, strategy, startDate: shadowStart, obsDate, costBps: cost, benchmarkWeights });
+      sims[`${strategy}_${cost}`] = sim;
       const weights = strategy === 'C1' ? C1_TARGETS : null;
       runs[`${strategy}_${cost}`] = r39Summarize(sim, { startDate: shadowStart, obsDate, priceMaps: strategy === 'C1' ? priceMaps : null, weights, keys: C1_KEYS });
     }
@@ -779,7 +784,32 @@ function r39BuildObservation({ data, log, shadowStart, obsDate, observationNo })
   const l0 = runs[`L0_${BASE_COST_BPS}`];
   const w1 = runs[`W1_${BASE_COST_BPS}`];
   const dataIntegrity = r39DataIntegrity(data.accounts[ACCOUNT_ID], shadowStart, obsDate);
-  const row = { observation: k, date: obsDate, month: obsDate.slice(0, 7), isEvaluation, c1, l0, w1, costStress: isEvaluation ? { '20bp': { c1: runs[`C1_20`], l0: runs[`L0_20`], w1: runs[`W1_20`] }, '50bp': { c1: runs[`C1_50`], l0: runs[`L0_50`], w1: runs[`W1_50`] } } : null, dataIntegrity };
+  /* v34 P0-2 — 직전 확정 상태에서 한 구간만 진행(엔진 상태 스텝) → 기록된 상태와 패리티 확인. */
+  const prevObs = (log.observations || []).filter((o) => !o.held).at(-1) ?? null;
+  const stateC1 = sims[`C1_${BASE_COST_BPS}`]?.finalState ?? null;
+  const stateL0 = sims[`L0_${BASE_COST_BPS}`]?.finalState ?? null;
+  const prevState = prevObs?.state?.c1 ?? null;
+  let incremental = { mode: prevState ? 'state_step' : 'anchor_full_run', ok: true };
+  if (prevState && stateC1) {
+    const acc = data.accounts[ACCOUNT_ID];
+    const start = acc.dates.find((d) => d > prevState.asOf);
+    if (!start) {
+      incremental = { mode: 'state_step', parity: 'mismatch', diffs: ['직전 확정 이후 거래일 없음'] };
+      throw new Error(`상태 패리티 실패(C1 ${obsDate}): 직전 확정(${prevState.asOf}) 이후 거래일이 없다`);
+    }
+    const stepSim = r39Run({ data, strategy: 'C1', startDate: start, obsDate, costBps: BASE_COST_BPS, benchmarkWeights, initialState: prevState });
+    const a = stateC1;
+    const b = stepSim.finalState;
+    const diffs = [];
+    if (Math.abs(Number(a.unitValue) - Number(b.unitValue)) > 1e-6) diffs.push(`unitValue ${a.unitValue} ≠ ${b.unitValue}`);
+    if (Math.abs(Number(a.cash) - Number(b.cash)) > 1e-4) diffs.push(`cash ${a.cash} ≠ ${b.cash}`);
+    for (const key of Object.keys(a.shares ?? {})) {
+      if (Math.abs(Number(a.shares[key]) - Number(b.shares?.[key])) > 1e-6) diffs.push(`shares.${key}`);
+    }
+    incremental = { mode: 'state_step', from: prevState.asOf, start, parity: diffs.length === 0 ? 'identical' : 'mismatch', diffs: diffs.slice(0, 8) };
+    if (diffs.length) throw new Error(`상태 패리티 실패(C1 ${obsDate}): 직전 확정 상태 진행 ≠ 동결 입력 재생 — ${JSON.stringify(diffs.slice(0, 8))}`);
+  }
+  const row = { observation: k, date: obsDate, month: obsDate.slice(0, 7), isEvaluation, c1, l0, w1, costStress: isEvaluation ? { '20bp': { c1: runs[`C1_20`], l0: runs[`L0_20`], w1: runs[`W1_20`] }, '50bp': { c1: runs[`C1_50`], l0: runs[`L0_50`], w1: runs[`W1_50`] } } : null, dataIntegrity, state: { c1: stateC1, l0: stateL0, incremental } };
   row.crisis = { exists: c1.mdd != null && c1.mdd <= CRISIS_MDD_PCT, mdd: c1.mdd, thresholdPct: CRISIS_MDD_PCT, rule: '단위가치 MDD ≤ −15.0% 이면 위기 존재(사전 등록 §6-4)' };
   row.gates = r39GateSummary(row);
   if (isEvaluation && row.costStress) {
@@ -892,10 +922,18 @@ function r39ShadowDates(dates, { calendar = undefined, calendarVersion = null } 
 }
 
 function r39Update({ upToMonth = null } = {}) {
-  const data = loadData();
+  /* v34 P0-1 — 실제 원장 쓰기는 단일 게이트를 통과해야 한다(쓰기 전에 먼저 확인). */
+  assertLedgerWrite(LOG_PATH, { what: '39R C1 원장' });
+  const liveData = loadData();
   const existed = fs.existsSync(LOG_PATH);
-  let log = existed ? JSON.parse(fs.readFileSync(LOG_PATH, 'utf8')) : r39NewLog(data);
-  r39EnsureSchema(log, data);
+  let log = existed ? JSON.parse(fs.readFileSync(LOG_PATH, 'utf8')) : r39NewLog(liveData);
+  r39EnsureSchema(log, liveData);
+  /* v34 P0-2 — 확정 월 입력 동결(과거는 동결본, 동결 이후만 라이브). */
+  const applied = applyInputFreeze(liveData, log.inputFreeze);
+  const data = applied.data;
+  if (applied.conflicts?.length) {
+    log.freezeConflicts = [...(Array.isArray(log.freezeConflicts) ? log.freezeConflicts : []), ...applied.conflicts].slice(-200);
+  }
   if (log.final) return { log, changed: false, newObs: 0, note: '이미 종결된 섀도우 — 갱신하지 않음' };
 
   const cal = loadCalendar({ root: ROOT });
@@ -924,7 +962,7 @@ function r39Update({ upToMonth = null } = {}) {
     }
     if (changed) {
       log.updatedAt = new Date().toISOString();
-      fs.writeFileSync(LOG_PATH, `${JSON.stringify(log, null, 1)}\n`);
+      writeLedgerFile(LOG_PATH, `${JSON.stringify(log, null, 1)}\n`);
     }
     return { log, changed, newObs: 0, note: `기준일(${LAST_OBSERVED_BY_38R}) 이후 완료된 월말 관측 없음(관측 0개월)` };
   }
@@ -1031,8 +1069,20 @@ function r39Update({ upToMonth = null } = {}) {
   } else {
     log.status = r39WithOperationalStatus(log.status, log.observationCount);
   }
+  /* v34 P0-2 — 확정된 마지막 관측일까지 입력 동결 + 기존 동결 구간 불변 검증. */
+  const lastObs = (log.observations || []).filter((o) => !o.held).at(-1) ?? null;
+  if (lastObs?.date) {
+    const beforeFreeze = log.inputFreeze ?? null;
+    const nextFreeze = beforeFreeze
+      ? extendInputFreeze({ freeze: beforeFreeze, data: liveData, asOfDate: lastObs.date })
+      : buildInputFreeze({ ledgerId: LEDGER_ID, data: liveData, asOfDate: lastObs.date, accounts: [ACCOUNT_ID] });
+    const check = verifyFreezeUnchanged({ before: beforeFreeze, after: nextFreeze });
+    if (!check.ok) throw new Error(`입력 동결 변조 차단: ${check.note}`);
+    log.inputFreeze = nextFreeze;
+    log.inputFreezeRule = '확정 월 입력(날짜·가격·환율·국면)은 동결(inputFreeze)되어 이후 라이브 파일 수정이 과거 성과를 바꾸지 않는다. 다음 달은 동결 구간 + 새 달 라이브 값만 쓴다.';
+  }
   if (newObs > 0) log.updatedAt = new Date().toISOString();
-  if (newObs > 0 || existed) fs.writeFileSync(LOG_PATH, `${JSON.stringify(log, null, 1)}\n`);
+  if (newObs > 0 || existed) writeLedgerFile(LOG_PATH, `${JSON.stringify(log, null, 1)}\n`);
   return { log, changed: newObs > 0, newObs };
 }
 
@@ -1049,7 +1099,7 @@ function r39Suspend(reason) {
   log.updatedAt = at;
   log.changeLog.push({ seq: log.changeLog.length, action: 'unusable_suspend_manual', ...r39RunContext(data), detail: { reason } });
   log.status = r39WithOperationalStatus(log.status, log.observationCount);
-  fs.writeFileSync(LOG_PATH, `${JSON.stringify(log, null, 1)}\n`);
+  writeLedgerFile(LOG_PATH, `${JSON.stringify(log, null, 1)}\n`);
   return { log, note: `중단 기록: ${reason}` };
 }
 
@@ -1118,27 +1168,45 @@ const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(pro
 
 if (invokedDirectly) {
   const args = process.argv.slice(2);
+  const guarded = (fn, label) => {
+    try {
+      fn();
+    } catch (err) {
+      if (err instanceof LedgerWriteBlocked) {
+        console.error(`[차단] ${label}: ${err.message}`);
+        console.error(' → 실제 원장 기록은 상위 실행기 한 곳으로 통합됐다: node tools/p0_preflight.mjs && node tools/record_shadow_month.mjs --real --p0-evidence=data/roadmap-90-p0-evidence.json [--approve-o0]');
+        process.exit(2);
+      }
+      throw err;
+    }
+  };
   if (args.includes('--status')) {
     r39PrintStatus();
   } else if (args.includes('--init')) {
-    if (fs.existsSync(LOG_PATH)) {
-      console.log('이미 존재:', path.relative(ROOT, LOG_PATH));
-    } else {
-      fs.writeFileSync(LOG_PATH, `${JSON.stringify(r39NewLog(loadData()), null, 1)}\n`);
-      console.log('생성:', path.relative(ROOT, LOG_PATH));
-    }
+    guarded(() => {
+      if (fs.existsSync(LOG_PATH)) {
+        console.log('이미 존재:', path.relative(ROOT, LOG_PATH));
+      } else {
+        writeLedgerFile(LOG_PATH, `${JSON.stringify(r39NewLog(loadData()), null, 1)}\n`);
+        console.log('생성:', path.relative(ROOT, LOG_PATH));
+      }
+    }, '39R C1 원장 --init');
   } else if (args.some((a) => a.startsWith('--suspend='))) {
     const reason = args.find((a) => a.startsWith('--suspend=')).slice('--suspend='.length).replace(/^"|"$/g, '');
     if (!reason) {
       console.error('사유가 필요합니다: --suspend="사유"');
       process.exit(2);
     }
-    const res = r39Suspend(reason);
-    console.log(res.note);
-    r39PrintStatus();
+    guarded(() => {
+      const res = r39Suspend(reason);
+      console.log(res.note);
+      r39PrintStatus();
+    }, '39R C1 원장 --suspend');
   } else {
-    const res = r39Update();
-    console.log('갱신:', path.relative(ROOT, LOG_PATH), '· 새 관측:', res.newObs ?? 0, res.note ? `· ${res.note}` : '');
-    r39PrintStatus();
+    guarded(() => {
+      const res = r39Update();
+      console.log('갱신:', path.relative(ROOT, LOG_PATH), '· 새 관측:', res.newObs ?? 0, res.note ? `· ${res.note}` : '');
+      r39PrintStatus();
+    }, '39R C1 원장 갱신');
   }
 }

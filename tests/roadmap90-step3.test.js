@@ -165,12 +165,46 @@ test('eventsFromDirection: 방향이 바뀐 달만 세고, 결측월에는 방�
   assert.equal(ev[0].prevDir, 'up');
 });
 
-test('eventsFromDirection minRunMonths=2 는 한 달짜리 뒤집힘을 버린다', () => {
+test('eventsFromDirection minRunMonths=2 는 한 달짜리 뒤집힘을 버리고, 탐지일을 둘째 달로 기록한다', () => {
   const rows = mkRows([0.4, -0.2, 0.3, -0.2, -0.3, -0.4]);
   const all = eventsFromDirection(rows);
   const kept = eventsFromDirection(rows, { minRunMonths: 2 });
   assert.deepEqual(all.map((e) => `${e.month}:${e.dir}`), ['2017-01:down', '2017-02:up', '2017-03:down']);
-  assert.deepEqual(kept.map((e) => `${e.month}:${e.dir}`), ['2017-03:down'], '1개월짜리 하강·상승은 버리고 3개월 지속된 하강만 남긴다');
+  /* 2017-03 하강은 2017-04(-0.3)까지 이어져 확인됐다 → 사건월은 판단 가능 시점인 2017-04.
+   * 첫 달(2017-03)로 소급하지 않는다(v34 재검수 3-②). */
+  assert.deepEqual(kept.map((e) => `${e.month}:${e.dir}`), ['2017-04:down'], '1개월짜리 하강·상승은 버리고, 2개월 지속된 하강은 둘째 달에 기록');
+  assert.equal(kept[0].signalMonth, '2017-03', '신호가 처음 나타난 달은 별도로 남긴다(탐지일 아님)');
+  assert.equal(kept[0].runMonths, 2);
+});
+
+/* ------------------------------------------------------------------ *
+ * v34 재검수 3 — A2 채점 시차 오류 회귀 테스트
+ *  ① 둘째 달이 결측이면 연속 확인으로 세지 않는다.
+ *  ② 두 달이 유효해도 탐지일은 첫 달로 소급하지 않고 둘째 달(판단 가능 시점)로 기록한다.
+ * 수정 전 코드(eventsFromDirection 이 히스테리시스로 결측월을 이어 세고 첫 달을 사건월로 쓰던 구현)에서는
+ * 이 두 테스트가 실패한다 — docs/roadmap-90-testlogs/before-v34-a2.txt 참고.
+ * ------------------------------------------------------------------ */
+test('A2 회귀① 둘째 달이 결측이면 2개월 연속 확인으로 세지 않는다', () => {
+  /* 2017-01 상승 → 2017-02 하강 신호, 2017-03 은 g 결측(직전 방향 유지) → 확인 불가 */
+  const rows = mkRows([0.4, -0.2, null, -0.1]);
+  const a2 = eventsFromDirection(rows, { minRunMonths: 2 });
+  assert.deepEqual(a2.map((e) => e.month), [], '둘째 달(2017-03) 자료가 없으므로 2017-02 하강은 확인된 전환 아님');
+  /* 결측월이 없는 같은 입력은 확인된다 — 결측만 원인임을 보인다 */
+  const rows2 = mkRows([0.4, -0.2, -0.1, -0.1]);
+  assert.deepEqual(eventsFromDirection(rows2, { minRunMonths: 2 }).map((e) => e.month), ['2017-02']);
+});
+
+test('A2 회귀② 두 달 유효 시 탐지일은 둘째 달(판단 가능 시점)이고 첫 달로 소급하지 않는다', () => {
+  const rows = mkRows([0.4, 0.3, -0.25, -0.35, -0.4]);
+  const a2 = eventsFromDirection(rows, { minRunMonths: 2 });
+  assert.equal(a2.length, 1);
+  assert.equal(a2[0].signalMonth, '2017-02', '하강 신호가 처음 나온 달');
+  assert.equal(a2[0].month, '2017-03', '2개월째 값까지 본 뒤에야 판단 가능');
+  assert.equal(a2[0].index, 3, '매칭·시차는 둘째 달 위치로 계산');
+  /* 매칭도 둘째 달 기준 — 2017-02 라벨과 ±3 안에서 2017-03 사건이 잡히고 시차는 +1개월 */
+  const matched = matchOneToOne(a2, [{ month: '2017-02', dir: 'down', type: 'peak' }], { windowMonths: 3, startIndex: monthIndexOf(rows[0].m) });
+  assert.equal(matched.matches.length, 1);
+  assert.equal(matched.matches[0].diffMonths, 1);
 });
 
 test('eventsFromSeason 은 확장↔비확장 전환만 센다(여름→봄 같은 같은 편 전환은 제외)', () => {

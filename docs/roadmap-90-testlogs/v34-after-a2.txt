@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: 라벨 등록부: 스키마·출처·무결성 오류 0
+ok 1 - 라벨 등록부: 스키마·출처·무결성 오류 0
+  ---
+  duration_ms: 1.526842
+  type: 'test'
+  ...
+# Subtest: 미국 라벨: NBER 표의 정점·저점 쌍과 발표일이 그대로 있다
+ok 2 - 미국 라벨: NBER 표의 정점·저점 쌍과 발표일이 그대로 있다
+  ---
+  duration_ms: 0.23999
+  type: 'test'
+  ...
+# Subtest: 한국 라벨: 잠정·확정·미설정을 구분하고 순환기 사슬이 이어진다
+ok 3 - 한국 라벨: 잠정·확정·미설정을 구분하고 순환기 사슬이 이어진다
+  ---
+  duration_ms: 0.16215
+  type: 'test'
+  ...
+# Subtest: 한국 제12순환기 정점은 미설정 — 날짜를 지어내지 않고 발표 예고만 남긴다
+ok 4 - 한국 제12순환기 정점은 미설정 — 날짜를 지어내지 않고 발표 예고만 남긴다
+  ---
+  duration_ms: 0.14879
+  type: 'test'
+  ...
+# Subtest: labelEvents: 미국 12건 · 한국 22건, 겹치는 월은 한 건으로 센다
+ok 5 - labelEvents: 미국 12건 · 한국 22건, 겹치는 월은 한 건으로 센다
+  ---
+  duration_ms: 0.249771
+  type: 'test'
+  ...
+# Subtest: labelsInWindow: 창 경계에서 ±매칭창이 잘리는 라벨은 검증 대상에서 뺀다
+ok 6 - labelsInWindow: 창 경계에서 ±매칭창이 잘리는 라벨은 검증 대상에서 뺀다
+  ---
+  duration_ms: 0.263
+  type: 'test'
+  ...
+# Subtest: directionSeries 는 엔진 classifySides 의 gSide 와 같다
+ok 7 - directionSeries 는 엔진 classifySides 의 gSide 와 같다
+  ---
+  duration_ms: 0.32092
+  type: 'test'
+  ...
+# Subtest: eventsFromDirection: 방향이 바뀐 달만 세고, 결측월에는 방향을 바꾸지 않는다
+ok 8 - eventsFromDirection: 방향이 바뀐 달만 세고, 결측월에는 방향을 바꾸지 않는다
+  ---
+  duration_ms: 0.31919
+  type: 'test'
+  ...
+# Subtest: eventsFromDirection minRunMonths=2 는 한 달짜리 뒤집힘을 버리고, 탐지일을 둘째 달로 기록한다
+ok 9 - eventsFromDirection minRunMonths=2 는 한 달짜리 뒤집힘을 버리고, 탐지일을 둘째 달로 기록한다
+  ---
+  duration_ms: 0.373521
+  type: 'test'
+  ...
+# Subtest: A2 회귀① 둘째 달이 결측이면 2개월 연속 확인으로 세지 않는다
+ok 10 - A2 회귀① 둘째 달이 결측이면 2개월 연속 확인으로 세지 않는다
+  ---
+  duration_ms: 0.41372
+  type: 'test'
+  ...
+# Subtest: A2 회귀② 두 달 유효 시 탐지일은 둘째 달(판단 가능 시점)이고 첫 달로 소급하지 않는다
+ok 11 - A2 회귀② 두 달 유효 시 탐지일은 둘째 달(판단 가능 시점)이고 첫 달로 소급하지 않는다
+  ---
+  duration_ms: 1.822391
+  type: 'test'
+  ...
+# Subtest: eventsFromSeason 은 확장↔비확장 전환만 센다(여름→봄 같은 같은 편 전환은 제외)
+ok 12 - eventsFromSeason 은 확장↔비확장 전환만 센다(여름→봄 같은 같은 편 전환은 제외)
+  ---
+  duration_ms: 0.13842
+  type: 'test'
+  ...
+# Subtest: eventsFromWinter: 겨울 진입은 하강, 겨울에서 확장으로 나온 달은 상승(가을 복귀는 상승 아님)
+ok 13 - eventsFromWinter: 겨울 진입은 하강, 겨울에서 확장으로 나온 달은 상승(가을 복귀는 상승 아님)
+  ---
+  duration_ms: 0.09011
+  type: 'test'
+  ...
+# Subtest: matchOneToOne: 같은 방향·최근접·일대일(한 사건이 두 라벨에 쓰이지 않는다)
+ok 14 - matchOneToOne: 같은 방향·최근접·일대일(한 사건이 두 라벨에 쓰이지 않는다)
+  ---
+  duration_ms: 0.169681
+  type: 'test'
+  ...
+# Subtest: matchOneToOne: 방향이 다르거나 창을 벗어난 사건은 매칭하지 않는다(오경보로 남는다)
+ok 15 - matchOneToOne: 방향이 다르거나 창을 벗어난 사건은 매칭하지 않는다(오경보로 남는다)
+  ---
+  duration_ms: 0.11543
+  type: 'test'
+  ...
+# Subtest: scoreModel: 탐지율·정밀도·F1·오경보/연·시차를 정의대로 계산한다
+ok 16 - scoreModel: 탐지율·정밀도·F1·오경보/연·시차를 정의대로 계산한다
+  ---
+  duration_ms: 0.25654
+  type: 'test'
+  ...
+# Subtest: 시차 — 주(공표일 기준)는 음수(조기)로도 나오고, 보조(기준월)와 함께 남는다
+ok 17 - 시차 — 주(공표일 기준)는 음수(조기)로도 나오고, 보조(기준월)와 함께 남는다
+  ---
+  duration_ms: 0.19808
+  type: 'test'
+  ...
+# Subtest: 미확정 — 판정 자체가 없는 달과 이번 달 판정이 확정되지 않은 달을 나눠 센다
+ok 18 - 미확정 — 판정 자체가 없는 달과 이번 달 판정이 확정되지 않은 달을 나눠 센다
+  ---
+  duration_ms: 0.11072
+  type: 'test'
+  ...
+# Subtest: minVerificationCheck: 정점·저점이 각 2회 미만이면 부족으로 남긴다
+ok 19 - minVerificationCheck: 정점·저점이 각 2회 미만이면 부족으로 남긴다
+  ---
+  duration_ms: 0.17867
+  type: 'test'
+  ...
+# Subtest: minVerificationCheck: 전환점 하나를 뺴면 판정이 뒤집히는 경우를 잡는다
+ok 20 - minVerificationCheck: 전환점 하나를 뺴면 판정이 뒤집히는 경우를 잡는다
+  ---
+  duration_ms: 0.1878
+  type: 'test'
+  ...
+# Subtest: cyclesInWindow 은 창에 걸친 서로 다른 순환기를 센다
+ok 21 - cyclesInWindow 은 창에 걸친 서로 다른 순환기를 센다
+  ---
+  duration_ms: 0.08788
+  type: 'test'
+  ...
+# Subtest: 실행기: 보호 대상·app 파일이 바이트 단위로 그대로다
+ok 22 - 실행기: 보호 대상·app 파일이 바이트 단위로 그대로다
+  ---
+  duration_ms: 0.07002
+  type: 'test'
+  ...
+# Subtest: 실행기: 미국·한국 후보를 모두 채점하고, 미국 4모형·한국 4모형(확장 포함)이다
+ok 23 - 실행기: 미국·한국 후보를 모두 채점하고, 미국 4모형·한국 4모형(확장 포함)이다
+  ---
+  duration_ms: 0.21569
+  type: 'test'
+  ...
+# Subtest: 실행기: 미실행 후보를 조용히 빼지 않고 사유와 함께 남긴다(KR-C2)
+ok 24 - 실행기: 미실행 후보를 조용히 빼지 않고 사유와 함께 남긴다(KR-C2)
+  ---
+  duration_ms: 0.12927
+  type: 'test'
+  ...
+# Subtest: 실행기: 점수를 내지 않고, 미국은 G1 인증 근거 아님·한국은 K-Rev 참고 등급으로 표기한다
+ok 25 - 실행기: 점수를 내지 않고, 미국은 G1 인증 근거 아님·한국은 K-Rev 참고 등급으로 표기한다
+  ---
+  duration_ms: 0.93976
+  type: 'test'
+  ...
+# Subtest: 실행기: 기본 창은 §7.7 최소 검증량 미충족, 한국 확장 창은 충족 — 두 사실을 모두 남긴다
+ok 26 - 실행기: 기본 창은 §7.7 최소 검증량 미충족, 한국 확장 창은 충족 — 두 사실을 모두 남긴다
+  ---
+  duration_ms: 0.123301
+  type: 'test'
+  ...
+# Subtest: 실행기: 같은 입력이면 digest 가 같다(비트 단위 재현)
+ok 27 - 실행기: 같은 입력이면 digest 가 같다(비트 단위 재현)
+  ---
+  duration_ms: 131.910934
+  type: 'test'
+  ...
+# Subtest: 실행기: 커밋된 산출물과 같은 구조·같은 라벨 등록부를 쓴다
+ok 28 - 실행기: 커밋된 산출물과 같은 구조·같은 라벨 등록부를 쓴다
+  ---
+  duration_ms: 2.052291
+  type: 'test'
+  ...
+# Subtest: 실행기: 라벨은 판정 입력으로 쓰이지 않는다(후보 파일·2단계 산출물의 창·모형 정의가 그대로)
+ok 29 - 실행기: 라벨은 판정 입력으로 쓰이지 않는다(후보 파일·2단계 산출물의 창·모형 정의가 그대로)
+  ---
+  duration_ms: 0.289481
+  type: 'test'
+  ...
+# Subtest: 실행기: 한국 미확정 라벨(잠정)이 결과에 그대로 드러난다
+ok 30 - 실행기: 한국 미확정 라벨(잠정)이 결과에 그대로 드러난다
+  ---
+  duration_ms: 0.12466
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 403.335739

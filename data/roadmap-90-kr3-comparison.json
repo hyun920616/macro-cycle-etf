@@ -1,0 +1,6453 @@
+{
+ "schema": "macro-kr3-comparison/v1",
+ "generatedAt": "2026-12-17T13:22:55.204Z",
+ "window": {
+  "start": "2016-12",
+  "end": "2026-11",
+  "months": 120
+ },
+ "warmupStart": "2013-01",
+ "track": "K-REV",
+ "grade": "참고 등급 — 개정치 재생, 점수·인증·승격 판정 없음",
+ "rules": {
+  "engine": "2단계와 같은 engine/cycle.js classifySides + confirmSeasons, 결측 재가중(가중치 합 0.5 이상), 단일 블록 실효 50% 초과 시 신규 확정 보류",
+  "publicationLagMonths": 1,
+  "scores": "없음(§7 잠정 문턱·게이트 c 미승인)",
+  "candidateFile": "data/roadmap-90-step2-candidates.json 2a.1.0 은 변경하지 않았다. KR-D1 은 이 실행 파일 안의 신규 후보로만 정의했다."
+ },
+ "initialReleaseVerification": {
+  "availablePct": 0,
+  "note": "ECOS·KOSIS 는 빈티지(발표 당시 값)를 제공하지 않는다 → 이 창에서 최초 발표값으로 검증 가능한 구간은 0%. K-Live(2027-01~) 전진 스냅숏 축적 전에는 당시 값 검증 불가."
+ },
+ "coverage": {
+  "KR-B1p": {
+   "months": 166,
+   "inWindow": 119,
+   "pct": 99.2
+  },
+  "KR-B1b": {
+   "months": 166,
+   "inWindow": 119,
+   "pct": 99.2
+  },
+  "KR-B2": {
+   "months": 167,
+   "inWindow": 120,
+   "pct": 100
+  },
+  "ECOS-LI": {
+   "months": 442,
+   "inWindow": 119,
+   "pct": 99.2
+  },
+  "ECOS-EXP": {
+   "months": 322,
+   "inWindow": 119,
+   "pct": 99.2
+  }
+ },
+ "eligibility": {
+  "KR-BASE": {
+   "model": "KR-BASE",
+   "growthBlocks": [
+    "KR-B1"
+   ],
+   "blockCount": 1,
+   "minBlocks": 3,
+   "designWeights": {
+    "KR-B1": 1
+   },
+   "maxDesignWeight": 1,
+   "maxEffectiveWeight": 1,
+   "maxEffectiveMonth": "2018-02",
+   "monthsOverLimit": 106,
+   "monthsOverLimitList": [
+    "2018-02",
+    "2018-03",
+    "2018-04",
+    "2018-05",
+    "2018-06",
+    "2018-07",
+    "2018-08",
+    "2018-09",
+    "2018-10",
+    "2018-11",
+    "2018-12",
+    "2019-01",
+    "2019-02",
+    "2019-03",
+    "2019-04",
+    "2019-05",
+    "2019-06",
+    "2019-07",
+    "2019-08",
+    "2019-09",
+    "2019-10",
+    "2019-11",
+    "2019-12",
+    "2020-01",
+    "2020-02",
+    "2020-03",
+    "2020-04",
+    "2020-05",
+    "2020-06",
+    "2020-07",
+    "2020-08",
+    "2020-09",
+    "2020-10",
+    "2020-11",
+    "2020-12",
+    "2021-01",
+    "2021-02",
+    "2021-03",
+    "2021-04",
+    "2021-05",
+    "2021-06",
+    "2021-07",
+    "2021-08",
+    "2021-09",
+    "2021-10",
+    "2021-11",
+    "2021-12",
+    "2022-01",
+    "2022-02",
+    "2022-03",
+    "2022-04",
+    "2022-05",
+    "2022-06",
+    "2022-07",
+    "2022-08",
+    "2022-09",
+    "2022-10",
+    "2022-11",
+    "2022-12",
+    "2023-01",
+    "2023-02",
+    "2023-03",
+    "2023-04",
+    "2023-05",
+    "2023-06",
+    "2023-07",
+    "2023-08",
+    "2023-09",
+    "2023-10",
+    "2023-11",
+    "2023-12",
+    "2024-01",
+    "2024-02",
+    "2024-03",
+    "2024-04",
+    "2024-05",
+    "2024-06",
+    "2024-07",
+    "2024-08",
+    "2024-09",
+    "2024-10",
+    "2024-11",
+    "2024-12",
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06",
+    "2025-07",
+    "2025-08",
+    "2025-09",
+    "2025-10",
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09",
+    "2026-10",
+    "2026-11"
+   ],
+   "requiredInflation": true,
+   "inflationModule": [
+    "KOSIS-CORE-CPI"
+   ],
+   "pass": {
+    "blocks": false,
+    "weightDesign": false,
+    "inflation": true,
+    "eligible": false
+   },
+   "concentrationAction": {
+    "rule": "신규 확정 보류",
+    "months": [
+     "2018-02",
+     "2018-03",
+     "2018-04",
+     "2018-05",
+     "2018-06",
+     "2018-07",
+     "2018-08",
+     "2018-09",
+     "2018-10",
+     "2018-11",
+     "2018-12",
+     "2019-01",
+     "2019-02",
+     "2019-03",
+     "2019-04",
+     "2019-05",
+     "2019-06",
+     "2019-07",
+     "2019-08",
+     "2019-09",
+     "2019-10",
+     "2019-11",
+     "2019-12",
+     "2020-01",
+     "2020-02",
+     "2020-03",
+     "2020-04",
+     "2020-05",
+     "2020-06",
+     "2020-07",
+     "2020-08",
+     "2020-09",
+     "2020-10",
+     "2020-11",
+     "2020-12",
+     "2021-01",
+     "2021-02",
+     "2021-03",
+     "2021-04",
+     "2021-05",
+     "2021-06",
+     "2021-07",
+     "2021-08",
+     "2021-09",
+     "2021-10",
+     "2021-11",
+     "2021-12",
+     "2022-01",
+     "2022-02",
+     "2022-03",
+     "2022-04",
+     "2022-05",
+     "2022-06",
+     "2022-07",
+     "2022-08",
+     "2022-09",
+     "2022-10",
+     "2022-11",
+     "2022-12",
+     "2023-01",
+     "2023-02",
+     "2023-03",
+     "2023-04",
+     "2023-05",
+     "2023-06",
+     "2023-07",
+     "2023-08",
+     "2023-09",
+     "2023-10",
+     "2023-11",
+     "2023-12",
+     "2024-01",
+     "2024-02",
+     "2024-03",
+     "2024-04",
+     "2024-05",
+     "2024-06",
+     "2024-07",
+     "2024-08",
+     "2024-09",
+     "2024-10",
+     "2024-11",
+     "2024-12",
+     "2025-01",
+     "2025-02",
+     "2025-03",
+     "2025-04",
+     "2025-05",
+     "2025-06",
+     "2025-07",
+     "2025-08",
+     "2025-09",
+     "2025-10",
+     "2025-11",
+     "2025-12",
+     "2026-01",
+     "2026-02",
+     "2026-03",
+     "2026-04",
+     "2026-05",
+     "2026-06",
+     "2026-07",
+     "2026-08",
+     "2026-09",
+     "2026-10",
+     "2026-11"
+    ],
+    "note": "월별 조치 — 후보 자격 박탈이 아니다"
+   },
+   "months": [
+    {
+     "m": "2016-12",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-01",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-02",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-03",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-04",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-05",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-06",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-07",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-08",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-09",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-10",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-11",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-12",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2018-01",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2018-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2019-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2019-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2019-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2019-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2019-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2019-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2019-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2019-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2019-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2019-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2019-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2019-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2020-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2020-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2020-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2020-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2020-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2020-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2020-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2020-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2020-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2020-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2020-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2020-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2021-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2021-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2021-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2021-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2021-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2021-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2021-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2021-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2021-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2021-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2021-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2021-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2022-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2022-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2022-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2022-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2022-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2022-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2022-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2022-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2022-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2022-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2022-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2022-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2023-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2023-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2023-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2023-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2023-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2023-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2023-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2023-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2023-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2023-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2023-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2023-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2024-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2024-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2024-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2024-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2024-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2024-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2024-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2024-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2024-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2024-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2024-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2024-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2025-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2025-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2025-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2025-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2025-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2025-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2025-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2025-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2025-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2025-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2025-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2025-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    }
+   ],
+   "judged": false,
+   "concentrationRuleApplied": false
+  },
+  "KR-C1": {
+   "model": "KR-C1",
+   "growthBlocks": [
+    "KR-B1",
+    "KR-B1e"
+   ],
+   "blockCount": 2,
+   "minBlocks": 3,
+   "designWeights": {
+    "KR-B1": 0.6,
+    "KR-B1e": 0.4
+   },
+   "maxDesignWeight": 0.6,
+   "maxEffectiveWeight": 1,
+   "maxEffectiveMonth": "2018-02",
+   "monthsOverLimit": 106,
+   "monthsOverLimitList": [
+    "2018-02",
+    "2018-03",
+    "2018-04",
+    "2018-05",
+    "2018-06",
+    "2018-07",
+    "2018-08",
+    "2018-09",
+    "2018-10",
+    "2018-11",
+    "2018-12",
+    "2019-01",
+    "2019-02",
+    "2019-03",
+    "2019-04",
+    "2019-05",
+    "2019-06",
+    "2019-07",
+    "2019-08",
+    "2019-09",
+    "2019-10",
+    "2019-11",
+    "2019-12",
+    "2020-01",
+    "2020-02",
+    "2020-03",
+    "2020-04",
+    "2020-05",
+    "2020-06",
+    "2020-07",
+    "2020-08",
+    "2020-09",
+    "2020-10",
+    "2020-11",
+    "2020-12",
+    "2021-01",
+    "2021-02",
+    "2021-03",
+    "2021-04",
+    "2021-05",
+    "2021-06",
+    "2021-07",
+    "2021-08",
+    "2021-09",
+    "2021-10",
+    "2021-11",
+    "2021-12",
+    "2022-01",
+    "2022-02",
+    "2022-03",
+    "2022-04",
+    "2022-05",
+    "2022-06",
+    "2022-07",
+    "2022-08",
+    "2022-09",
+    "2022-10",
+    "2022-11",
+    "2022-12",
+    "2023-01",
+    "2023-02",
+    "2023-03",
+    "2023-04",
+    "2023-05",
+    "2023-06",
+    "2023-07",
+    "2023-08",
+    "2023-09",
+    "2023-10",
+    "2023-11",
+    "2023-12",
+    "2024-01",
+    "2024-02",
+    "2024-03",
+    "2024-04",
+    "2024-05",
+    "2024-06",
+    "2024-07",
+    "2024-08",
+    "2024-09",
+    "2024-10",
+    "2024-11",
+    "2024-12",
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06",
+    "2025-07",
+    "2025-08",
+    "2025-09",
+    "2025-10",
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09",
+    "2026-10",
+    "2026-11"
+   ],
+   "requiredInflation": true,
+   "inflationModule": [
+    "KOSIS-CORE-CPI"
+   ],
+   "pass": {
+    "blocks": false,
+    "weightDesign": false,
+    "inflation": true,
+    "eligible": false
+   },
+   "concentrationAction": {
+    "rule": "신규 확정 보류",
+    "months": [
+     "2018-02",
+     "2018-03",
+     "2018-04",
+     "2018-05",
+     "2018-06",
+     "2018-07",
+     "2018-08",
+     "2018-09",
+     "2018-10",
+     "2018-11",
+     "2018-12",
+     "2019-01",
+     "2019-02",
+     "2019-03",
+     "2019-04",
+     "2019-05",
+     "2019-06",
+     "2019-07",
+     "2019-08",
+     "2019-09",
+     "2019-10",
+     "2019-11",
+     "2019-12",
+     "2020-01",
+     "2020-02",
+     "2020-03",
+     "2020-04",
+     "2020-05",
+     "2020-06",
+     "2020-07",
+     "2020-08",
+     "2020-09",
+     "2020-10",
+     "2020-11",
+     "2020-12",
+     "2021-01",
+     "2021-02",
+     "2021-03",
+     "2021-04",
+     "2021-05",
+     "2021-06",
+     "2021-07",
+     "2021-08",
+     "2021-09",
+     "2021-10",
+     "2021-11",
+     "2021-12",
+     "2022-01",
+     "2022-02",
+     "2022-03",
+     "2022-04",
+     "2022-05",
+     "2022-06",
+     "2022-07",
+     "2022-08",
+     "2022-09",
+     "2022-10",
+     "2022-11",
+     "2022-12",
+     "2023-01",
+     "2023-02",
+     "2023-03",
+     "2023-04",
+     "2023-05",
+     "2023-06",
+     "2023-07",
+     "2023-08",
+     "2023-09",
+     "2023-10",
+     "2023-11",
+     "2023-12",
+     "2024-01",
+     "2024-02",
+     "2024-03",
+     "2024-04",
+     "2024-05",
+     "2024-06",
+     "2024-07",
+     "2024-08",
+     "2024-09",
+     "2024-10",
+     "2024-11",
+     "2024-12",
+     "2025-01",
+     "2025-02",
+     "2025-03",
+     "2025-04",
+     "2025-05",
+     "2025-06",
+     "2025-07",
+     "2025-08",
+     "2025-09",
+     "2025-10",
+     "2025-11",
+     "2025-12",
+     "2026-01",
+     "2026-02",
+     "2026-03",
+     "2026-04",
+     "2026-05",
+     "2026-06",
+     "2026-07",
+     "2026-08",
+     "2026-09",
+     "2026-10",
+     "2026-11"
+    ],
+    "note": "월별 조치 — 후보 자격 박탈이 아니다"
+   },
+   "months": [
+    {
+     "m": "2016-12",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-01",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-02",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-03",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-04",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-05",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-06",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-07",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-08",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-09",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-10",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-11",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-12",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2018-01",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2018-02",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-03",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-04",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-05",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-06",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-07",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-08",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-09",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-10",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-11",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-12",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2019-01",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2019-02",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2019-03",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2019-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2019-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2019-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2019-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2019-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2019-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2019-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2019-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2019-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2020-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2020-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2020-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2020-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2020-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2020-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2020-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2020-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2020-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2020-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2020-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2020-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2021-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2021-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2021-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2021-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2021-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2021-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2021-07",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2021-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2021-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2021-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2021-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2021-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2022-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2022-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2022-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2022-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2022-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2022-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2022-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2022-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2022-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2022-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2022-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2022-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2023-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2023-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2023-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2023-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2023-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2023-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2023-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2023-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2023-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2023-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2023-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2023-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2024-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2024-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2024-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2024-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2024-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2024-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2024-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2024-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2024-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2024-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2024-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2024-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2025-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2025-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2025-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2025-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2025-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2025-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2025-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2025-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2025-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2025-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2025-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2025-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2026-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2026-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2026-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2026-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.6,
+      "KR-B1e": 0.4
+     },
+     "maxEffectiveWeight": 0.6,
+     "overLimit": true,
+     "blocksAvailable": 2
+    },
+    {
+     "m": "2026-05",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-06",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-07",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-08",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-09",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-10",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2026-11",
+     "coverage": 0.6,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    }
+   ],
+   "judged": true,
+   "concentrationRuleApplied": false
+  },
+  "KR-C2": {
+   "model": "KR-C2",
+   "growthBlocks": [
+    "KR-B1",
+    "KR-B1p",
+    "KR-B2"
+   ],
+   "blockCount": 3,
+   "minBlocks": 3,
+   "designWeights": {
+    "KR-B1": 0.34,
+    "KR-B1p": 0.33,
+    "KR-B2": 0.33
+   },
+   "maxDesignWeight": 0.34,
+   "maxEffectiveWeight": 1,
+   "maxEffectiveMonth": "2018-02",
+   "monthsOverLimit": 3,
+   "monthsOverLimitList": [
+    "2018-02",
+    "2018-03",
+    "2018-04"
+   ],
+   "requiredInflation": true,
+   "inflationModule": [
+    "KOSIS-CORE-CPI"
+   ],
+   "pass": {
+    "blocks": true,
+    "weightDesign": true,
+    "inflation": true,
+    "eligible": true
+   },
+   "concentrationAction": {
+    "rule": "신규 확정 보류",
+    "months": [
+     "2018-02",
+     "2018-03",
+     "2018-04"
+    ],
+    "note": "월별 조치 — 후보 자격 박탈이 아니다"
+   },
+   "months": [
+    {
+     "m": "2016-12",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-01",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-02",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-03",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-04",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-05",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-06",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-07",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-08",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-09",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-10",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-11",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-12",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2018-01",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2018-02",
+     "coverage": 0.34,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-03",
+     "coverage": 0.34,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-04",
+     "coverage": 0.34,
+     "weights": {
+      "KR-B1": 1
+     },
+     "maxEffectiveWeight": 1,
+     "overLimit": true,
+     "blocksAvailable": 1
+    },
+    {
+     "m": "2018-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2018-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2018-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2018-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2018-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2018-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2018-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2018-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1": 0.34,
+      "KR-B1p": 0.33,
+      "KR-B2": 0.33
+     },
+     "maxEffectiveWeight": 0.34,
+     "overLimit": false,
+     "blocksAvailable": 3
+    }
+   ],
+   "judged": true,
+   "concentrationRuleApplied": true
+  },
+  "KR-D1": {
+   "model": "KR-D1",
+   "growthBlocks": [
+    "KR-B1p",
+    "KR-B1b",
+    "KR-B2"
+   ],
+   "blockCount": 3,
+   "minBlocks": 3,
+   "designWeights": {
+    "KR-B1p": 0.4,
+    "KR-B1b": 0.3,
+    "KR-B2": 0.3
+   },
+   "maxDesignWeight": 0.4,
+   "maxEffectiveWeight": 0.4,
+   "maxEffectiveMonth": "2018-05",
+   "monthsOverLimit": 0,
+   "monthsOverLimitList": [],
+   "requiredInflation": true,
+   "inflationModule": [
+    "KOSIS-CORE-CPI"
+   ],
+   "pass": {
+    "blocks": true,
+    "weightDesign": true,
+    "inflation": true,
+    "eligible": true
+   },
+   "concentrationAction": {
+    "rule": "신규 확정 보류",
+    "months": [],
+    "note": "월별 조치 — 후보 자격 박탈이 아니다"
+   },
+   "months": [
+    {
+     "m": "2016-12",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-01",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-02",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-03",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-04",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-05",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-06",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-07",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-08",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-09",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-10",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-11",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2017-12",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2018-01",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2018-02",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2018-03",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2018-04",
+     "coverage": 0,
+     "weights": {},
+     "maxEffectiveWeight": null,
+     "overLimit": false,
+     "blocksAvailable": 0
+    },
+    {
+     "m": "2018-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2018-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2018-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2018-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2018-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2018-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2018-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2018-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2019-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2020-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2021-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2022-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2023-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2024-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2025-12",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-01",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-02",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-03",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-04",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-05",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-06",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-07",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-08",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-09",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-10",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    },
+    {
+     "m": "2026-11",
+     "coverage": 1,
+     "weights": {
+      "KR-B1p": 0.4,
+      "KR-B1b": 0.3,
+      "KR-B2": 0.3
+     },
+     "maxEffectiveWeight": 0.4,
+     "overLimit": false,
+     "blocksAvailable": 3
+    }
+   ],
+   "judged": true,
+   "concentrationRuleApplied": true
+  }
+ },
+ "models": {
+  "KR-BASE": {
+   "id": "KR-BASE",
+   "label": "단순 기준 — 선행지수 순환변동치 Z 단독 / 근원 CPI 3M−6M",
+   "kind": "단순 기준모형",
+   "months": 120,
+   "signalMonths": 106,
+   "seasonCounts": {
+    "summer": 17,
+    "spring": 25,
+    "winter": 29,
+    "autumn": 33
+   },
+   "transitions": [
+    {
+     "m": "2018-07",
+     "from": "summer",
+     "to": "spring"
+    },
+    {
+     "m": "2019-01",
+     "from": "spring",
+     "to": "winter"
+    },
+    {
+     "m": "2019-05",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2019-09",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2019-11",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2020-02",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2020-04",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2020-06",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2020-09",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2021-02",
+     "from": "autumn",
+     "to": "spring"
+    },
+    {
+     "m": "2021-04",
+     "from": "spring",
+     "to": "summer"
+    },
+    {
+     "m": "2021-07",
+     "from": "summer",
+     "to": "spring"
+    },
+    {
+     "m": "2021-10",
+     "from": "spring",
+     "to": "summer"
+    },
+    {
+     "m": "2022-02",
+     "from": "summer",
+     "to": "spring"
+    },
+    {
+     "m": "2022-05",
+     "from": "spring",
+     "to": "summer"
+    },
+    {
+     "m": "2022-08",
+     "from": "summer",
+     "to": "spring"
+    },
+    {
+     "m": "2023-01",
+     "from": "spring",
+     "to": "winter"
+    },
+    {
+     "m": "2023-03",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2023-07",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2023-10",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2024-01",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2024-04",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2024-07",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2024-10",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2025-01",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2025-03",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2025-06",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2025-11",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2026-02",
+     "from": "autumn",
+     "to": "spring"
+    },
+    {
+     "m": "2026-04",
+     "from": "spring",
+     "to": "summer"
+    },
+    {
+     "m": "2026-08",
+     "from": "summer",
+     "to": "spring"
+    }
+   ],
+   "confirmedSeasonLast": "spring",
+   "concentrationBlockedMonths": 0,
+   "concentrationRuleApplied": false,
+   "leaveOneOut": {
+    "KR-B1": {
+     "flips": 0,
+     "tested": 0,
+     "flipPct": null
+    }
+   }
+  },
+  "KR-C1": {
+   "id": "KR-C1",
+   "label": "선행 0.60 + 수출 0.40 (2단계 고정 후보)",
+   "kind": "개선 후보 1",
+   "months": 120,
+   "signalMonths": 106,
+   "seasonCounts": {
+    "summer": 14,
+    "spring": 29,
+    "winter": 38,
+    "autumn": 23
+   },
+   "transitions": [
+    {
+     "m": "2018-07",
+     "from": "summer",
+     "to": "spring"
+    },
+    {
+     "m": "2019-01",
+     "from": "spring",
+     "to": "winter"
+    },
+    {
+     "m": "2019-05",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2019-09",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2019-11",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2020-02",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2020-04",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2020-06",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2020-09",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2021-01",
+     "from": "autumn",
+     "to": "spring"
+    },
+    {
+     "m": "2021-04",
+     "from": "spring",
+     "to": "summer"
+    },
+    {
+     "m": "2021-08",
+     "from": "summer",
+     "to": "spring"
+    },
+    {
+     "m": "2021-10",
+     "from": "spring",
+     "to": "summer"
+    },
+    {
+     "m": "2022-02",
+     "from": "summer",
+     "to": "spring"
+    },
+    {
+     "m": "2022-05",
+     "from": "spring",
+     "to": "summer"
+    },
+    {
+     "m": "2022-08",
+     "from": "summer",
+     "to": "spring"
+    },
+    {
+     "m": "2023-01",
+     "from": "spring",
+     "to": "winter"
+    },
+    {
+     "m": "2023-03",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2023-07",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2023-10",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2024-01",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2025-03",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2025-06",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2026-02",
+     "from": "winter",
+     "to": "spring"
+    }
+   ],
+   "confirmedSeasonLast": "spring",
+   "concentrationBlockedMonths": 0,
+   "concentrationRuleApplied": false,
+   "leaveOneOut": {
+    "KR-B1": {
+     "flips": 0,
+     "tested": 0,
+     "flipPct": null
+    },
+    "KR-B1e": {
+     "flips": 4,
+     "tested": 106,
+     "flipPct": 3.8
+    }
+   }
+  },
+  "KR-C2": {
+   "id": "KR-C2",
+   "label": "선행 0.34 + 광공업생산 0.33 + 취업자 0.33 (2단계 고정 후보 · 이번 실행)",
+   "kind": "개선 후보 2",
+   "months": 120,
+   "signalMonths": 103,
+   "seasonCounts": {
+    "spring": 21,
+    "autumn": 34,
+    "winter": 32,
+    "summer": 14
+   },
+   "transitions": [
+    {
+     "m": "2018-10",
+     "from": "spring",
+     "to": "autumn"
+    },
+    {
+     "m": "2019-02",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2019-05",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2019-09",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2020-04",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2020-06",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2020-10",
+     "from": "winter",
+     "to": "summer"
+    },
+    {
+     "m": "2021-01",
+     "from": "summer",
+     "to": "spring"
+    },
+    {
+     "m": "2021-04",
+     "from": "spring",
+     "to": "summer"
+    },
+    {
+     "m": "2021-07",
+     "from": "summer",
+     "to": "spring"
+    },
+    {
+     "m": "2021-10",
+     "from": "spring",
+     "to": "summer"
+    },
+    {
+     "m": "2022-02",
+     "from": "summer",
+     "to": "spring"
+    },
+    {
+     "m": "2022-10",
+     "from": "spring",
+     "to": "winter"
+    },
+    {
+     "m": "2023-03",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2024-02",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2024-04",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2025-01",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2025-03",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2025-07",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2026-04",
+     "from": "winter",
+     "to": "summer"
+    },
+    {
+     "m": "2026-08",
+     "from": "summer",
+     "to": "spring"
+    }
+   ],
+   "confirmedSeasonLast": "spring",
+   "concentrationBlockedMonths": 3,
+   "concentrationRuleApplied": true,
+   "leaveOneOut": {
+    "KR-B1": {
+     "flips": 30,
+     "tested": 103,
+     "flipPct": 29.1
+    },
+    "KR-B1p": {
+     "flips": 17,
+     "tested": 103,
+     "flipPct": 16.5
+    },
+    "KR-B2": {
+     "flips": 8,
+     "tested": 103,
+     "flipPct": 7.8
+    }
+   }
+  },
+  "KR-D1": {
+   "id": "KR-D1",
+   "label": "광공업생산 0.40 + 소매판매 0.30 + 취업자 0.30 (v34 신규 — 국내 생산·내수·고용 3블록)",
+   "kind": "v34 신규 후보",
+   "months": 120,
+   "signalMonths": 103,
+   "seasonCounts": {
+    "autumn": 15,
+    "winter": 30,
+    "summer": 44,
+    "spring": 9
+   },
+   "transitions": [
+    {
+     "m": "2019-02",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2019-11",
+     "from": "winter",
+     "to": "summer"
+    },
+    {
+     "m": "2020-02",
+     "from": "summer",
+     "to": "spring"
+    },
+    {
+     "m": "2020-04",
+     "from": "spring",
+     "to": "autumn"
+    },
+    {
+     "m": "2020-06",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2020-09",
+     "from": "winter",
+     "to": "summer"
+    },
+    {
+     "m": "2022-02",
+     "from": "summer",
+     "to": "spring"
+    },
+    {
+     "m": "2022-06",
+     "from": "spring",
+     "to": "autumn"
+    },
+    {
+     "m": "2022-08",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2023-05",
+     "from": "winter",
+     "to": "summer"
+    },
+    {
+     "m": "2024-04",
+     "from": "summer",
+     "to": "autumn"
+    },
+    {
+     "m": "2024-11",
+     "from": "autumn",
+     "to": "summer"
+    },
+    {
+     "m": "2025-01",
+     "from": "summer",
+     "to": "winter"
+    },
+    {
+     "m": "2025-04",
+     "from": "winter",
+     "to": "summer"
+    },
+    {
+     "m": "2025-07",
+     "from": "summer",
+     "to": "winter"
+    },
+    {
+     "m": "2025-10",
+     "from": "winter",
+     "to": "summer"
+    },
+    {
+     "m": "2026-01",
+     "from": "summer",
+     "to": "winter"
+    },
+    {
+     "m": "2026-04",
+     "from": "winter",
+     "to": "summer"
+    },
+    {
+     "m": "2026-09",
+     "from": "summer",
+     "to": "spring"
+    }
+   ],
+   "confirmedSeasonLast": "spring",
+   "concentrationBlockedMonths": 0,
+   "concentrationRuleApplied": true,
+   "leaveOneOut": {
+    "KR-B1p": {
+     "flips": 27,
+     "tested": 103,
+     "flipPct": 26.2
+    },
+    "KR-B1b": {
+     "flips": 11,
+     "tested": 103,
+     "flipPct": 10.7
+    },
+    "KR-B2": {
+     "flips": 12,
+     "tested": 103,
+     "flipPct": 11.7
+    }
+   }
+  }
+ },
+ "comparisons": {
+  "KR-BASE": null,
+  "KR-C1": {
+   "a": "KR-BASE",
+   "b": "KR-C1",
+   "seasonSame": 89,
+   "seasonBoth": 104,
+   "seasonAgreePct": 85.6,
+   "directionSame": 102,
+   "directionBoth": 106,
+   "directionAgreePct": 96.2
+  },
+  "KR-C2": {
+   "a": "KR-BASE",
+   "b": "KR-C2",
+   "seasonSame": 70,
+   "seasonBoth": 101,
+   "seasonAgreePct": 69.3,
+   "directionSame": 80,
+   "directionBoth": 103,
+   "directionAgreePct": 77.7
+  },
+  "KR-D1": {
+   "a": "KR-BASE",
+   "b": "KR-D1",
+   "seasonSame": 38,
+   "seasonBoth": 98,
+   "seasonAgreePct": 38.8,
+   "directionSame": 56,
+   "directionBoth": 103,
+   "directionAgreePct": 54.4
+  }
+ },
+ "interpretation": {
+  "note": "기준모형(KR-BASE)과의 국면·방향 일치도이며 우열 점수가 아니다. 어느 후보가 낫다고 말하려면 최초 발표값·전진 관측이 필요하다(로드맵 §7.5·§7.7)."
+ }
+}

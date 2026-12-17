@@ -51,6 +51,7 @@ import { pathToFileURL } from 'node:url';
 import { updateLog as r36UpdateLog, setLogPath as setR36LogPath } from './r36_shadow_log.mjs';
 import { r39Update as r39UpdateFn, setLogPath as setR39LogPath } from './r39_kr_c1_shadow_log.mjs';
 import { checkLiveSnapshot, readJsonFile, sha256File } from './lib/live-update-guard.mjs';
+import { openLedgerGate, closeLedgerGate, verifyP0Evidence as verifyP0EvidenceGate, LedgerWriteBlocked } from './lib/ledger-gate.mjs';
 import {
   resolveAccountsMonthEnds,
   expectedLastSession,
@@ -461,50 +462,12 @@ export function releaseLock(lockPath) {
   try { fs.unlinkSync(lockPath); } catch { /* ignore */ }
 }
 
-/** P0 증빙 검증 — 자동 실행 전 조건(로드맵 90 0단계). */
-export function verifyP0Evidence({ file, dataSha256, currentCommit = null, requireO0 = false, approveO0 = false, root = ROOT }) {
-  const errors = [];
-  const warnings = [];
-  let ev = null;
-  const p = file ?? P0_EVIDENCE_PATH;
-  if (!fs.existsSync(p)) {
-    return { ok: false, evidence: null, errors: [`P0 검증 증빙이 없다(${path.relative(ROOT, p)}) — node tools/p0_preflight.mjs 로 먼저 만든다`], warnings };
-  }
-  try {
-    ev = JSON.parse(fs.readFileSync(p, 'utf8'));
-  } catch (e) {
-    return { ok: false, evidence: null, errors: [`P0 증빙 파일 형식 오류: ${e.message}`], warnings };
-  }
-  if (ev.kind !== 'roadmap-90-p0-evidence') errors.push(`P0 증빙 종류 불일치: ${ev.kind}`);
-  if (ev.passed !== true) errors.push('P0 증빙: 회귀·변경 금지 검증이 통과 표시가 아니다');
-  const failed = (ev.tests || []).filter((t) => Number(t.fail) > 0);
-  if (failed.length) errors.push(`P0 증빙: 실패한 테스트 파일 ${failed.map((t) => `${t.file}(${t.fail})`).join(', ')}`);
-  if (!Array.isArray(ev.tests) || !ev.tests.length) errors.push('P0 증빙: 테스트 결과가 없다');
-  else if (!ev.tests.some((t) => /roadmap-?90/.test(String(t.file)) && Number(t.total) > 0)) {
-    errors.push('P0 증빙: 0단계 필수 테스트(tests/roadmap90-step0.test.js) 결과가 계약에 없다 — 승인 증빙으로 쓸 수 없다');
-  }
-  const evDataSha = ev.data?.sha256 ?? null;
-  if (!evDataSha) errors.push('P0 증빙: 데이터 스냅숏 SHA-256 이 없다');
-  else if (dataSha256 && evDataSha !== dataSha256) errors.push(`데이터 스냅숏 불일치: 증빙 ${evDataSha.slice(0, 12)}… ≠ 현재 ${String(dataSha256).slice(0, 12)}… — 증빙을 다시 만들어야 한다`);
-  /* 코드 결속 — P0 규칙을 구현한 파일 해시가 그대로여야 한다(커밋 번호보다 강한 결속). */
-  const evFiles = ev.code?.files ?? null;
-  if (evFiles && Object.keys(evFiles).length) {
-    const stale = [];
-    for (const [rel, want] of Object.entries(evFiles)) {
-      const p2 = path.join(root, rel);
-      if (!fs.existsSync(p2)) stale.push(`${rel}(없음)`);
-      else if (sha256File(p2) !== want) stale.push(rel);
-    }
-    if (stale.length) errors.push(`P0 코드가 증빙 이후 바뀌었다: ${stale.join(', ')} — node tools/p0_preflight.mjs 로 다시 검증한다`);
-  } else if (currentCommit && ev.codeCommit && ev.codeCommit !== currentCommit) {
-    errors.push(`코드 커밋 불일치: 증빙 ${ev.codeCommit.slice(0, 10)} ≠ 현재 HEAD ${currentCommit.slice(0, 10)} — P0 검증을 이 커밋에서 다시 돌린다`);
-  }
-  if (!ev.codeCommit) warnings.push('P0 증빙에 코드 커밋이 없다 — 데이터 스냅숏으로만 묶였다');
-  if (requireO0 && !approveO0 && ev.o0Approved !== true) {
-    errors.push('실제 O0(첫 앵커) 기록은 별도 승인이 필요하다 — --approve-o0(또는 증빙 o0Approved:true) 없이는 기록하지 않는다');
-  }
-  return { ok: errors.length === 0, evidence: ev, errors, warnings };
-}
+/**
+ * P0 증빙 검증 — 자동 실행 전 조건(로드맵 90 0단계).
+ *  v34 P0-1: 구현을 `tools/lib/ledger-gate.mjs` 로 옮겼다. 하위 기록기도 같은 함수로 막기 위해
+ *  여기서는 재수출만 한다(기존 호출·테스트 이름 유지).
+ */
+export const verifyP0Evidence = verifyP0EvidenceGate;
 
 function gitHead() {
   try {
@@ -537,8 +500,33 @@ export function processLedger({
   mode = 'real',
   setPath = null,
   anchorMarket = null,
+  evidenceFile = null,
 }) {
   const at = toIso(now);
+  /* v34 P0-1 — 기록 경로 단일 게이트. 실제 원장이면 증빙·O0 승인을 여기서 다시 확인하고,
+   *  모의·드라이런이면 실제 원장 경로가 아닐 때만 연다. 실패하면 아무것도 쓰지 않고 끝낸다. */
+  const beforeRawForGate = fs.existsSync(ledgerPath) ? fs.readFileSync(ledgerPath, 'utf8') : null;
+  const beforeForGate = beforeRawForGate ? JSON.parse(beforeRawForGate) : null;
+  try {
+    openLedgerGate({
+      ledgerPath,
+      mode,
+      root,
+      evidenceFile,
+      dataPath: path.join(root, 'data', 'backtest.json'),
+      approveO0,
+      requireO0: !beforeForGate?.anchor,
+      purpose: `record_shadow_month:${ledgerId}:${dueMonth}`,
+    });
+  } catch (err) {
+    if (err instanceof LedgerWriteBlocked) {
+      const errors = err.details?.errors?.length ? err.details.errors : [err.message];
+      appendRunLog(runLogPath, { at, ledgerId, dueMonth, mode, ...runMeta, status: 'blocked', scheduleStatus: 'blocked', newObservations: [], held: [], errors }, at);
+      return { ledgerId, status: 'blocked', changed: false, errors, exitCode: 2, newObservations: [], held: [] };
+    }
+    throw err;
+  }
+  try {
   const status = loadStatus(statusPath, ledgerId);
   status.mode = mode;
   const beforeRaw = fs.existsSync(ledgerPath) ? fs.readFileSync(ledgerPath, 'utf8') : null;
@@ -707,6 +695,9 @@ export function processLedger({
     firstRun,
     scheduleStatus,
   };
+  } finally {
+    closeLedgerGate();
+  }
 }
 
 /** 최초 1회 사람 확인 로그 기록(강제 승인 아님). */
@@ -877,6 +868,7 @@ function main() {
           updater: () => c.updater({ upToMonth: dueMonth }), dueMonth, now, runMeta, calendar: cal.calendar, calendarVersion: cal.version,
           calendarMeta: calMeta, anchorMonth: LEDGERS[k].anchorMonth, approveO0: o0Approved, mode,
           setPath: LEDGERS[k].setLogPath, anchorMarket: LEDGERS[k].anchorMarket,
+          evidenceFile: getArg('p0-evidence') ?? P0_EVIDENCE_PATH,
         });
         console.log(`[${c.ledgerId}] ${res.status} · 새 관측 ${res.newObservations.length}건${res.held.length ? ` · 결측 보류 ${res.held.length}건` : ''}${res.errors.length ? ` · 오류: ${res.errors.join(' / ')}` : ''}`);
         if (res.status === 'blocked') exitCode = 2;

@@ -57,7 +57,19 @@ export function directionSeries(rows) {
   });
 }
 
-/** 방향 전환 사건. minRunMonths>1 이면 그 방향이 그만큼 유지된 전환만 남긴다. */
+/**
+ * 방향 전환 사건.
+ *  - minRunMonths=1  : 방향이 바뀐 그 달이 사건(신호월 = 판단월).
+ *  - minRunMonths>1  : 그 방향이 minRunMonths개월 **자기 달 자료로** 이어져야 사건으로 인정한다.
+ *    (로드맵 90 v34 재검수 3 — 채점 시차 오류 수정)
+ *     ① 둘째 달이 결측이면 연속 확인으로 세지 않는다. 과거 구현은 `directionSeries` 가 결측월에
+ *        직전 방향을 그대로 이어(히스테리시스) 결측월도 '지속'으로 셌다 → 데이터가 없는데 확인한 것으로 기록됐다.
+ *        여기서는 각 달이 **자기 g 값을 가진 달**일 때만 연속으로 센다.
+ *     ② 두 달이 유효해도 탐지일을 첫 달로 소급하지 않는다. 그 방향이 minRunMonths개월 채워진 달
+ *        (= 실제로 판단할 수 있었던 시점)을 사건월(`month`)로 쓰고, 첫 달은 `signalMonth` 로 남긴다.
+ *        매칭·시차 계산은 `month`(판단 가능 시점)로 한다 — 첫 달로 소급하면 실제보다 먼저 맞힌 것처럼 보인다.
+ *     ③ 월 키가 1개월 간격이 아니면(빠진 달) 연속 확인을 끊는다(engine confirmSeasons 와 같은 규칙).
+ */
 export function eventsFromDirection(rows, { minRunMonths = 1 } = {}) {
   const sides = directionSeries(rows);
   const raw = [];
@@ -66,11 +78,37 @@ export function eventsFromDirection(rows, { minRunMonths = 1 } = {}) {
     raw.push({ month: rows[i].m, dir: sides[i], prevDir: sides[i - 1], index: i });
   }
   if (minRunMonths <= 1) return raw;
-  return raw.filter((ev) => {
-    let j = ev.index + 1;
-    while (j < rows.length && sides[j] === ev.dir) j += 1;
-    return j - ev.index >= minRunMonths;
-  });
+  const eligible = (k) => rows[k] != null && rows[k].g != null && Number.isFinite(rows[k].g);
+  const consecutive = (a, b) => {
+    const ia = monthIndexOf(rows[a].m);
+    const ib = monthIndexOf(rows[b].m);
+    return ia != null && ib != null && ib === ia + 1;
+  };
+  const out = [];
+  for (const ev of raw) {
+    const first = ev.index;
+    const last = first + minRunMonths - 1;
+    if (last >= rows.length) continue;
+    let ok = true;
+    for (let k = first; k < last; k += 1) {
+      if (!consecutive(k, k + 1)) { ok = false; break; }
+    }
+    for (let k = first; k <= last && ok; k += 1) {
+      if (!eligible(k) || sides[k] !== ev.dir) ok = false;
+    }
+    if (!ok) continue;
+    out.push({
+      ...ev,
+      month: rows[last].m,
+      index: last,
+      signalMonth: rows[first].m,
+      signalIndex: first,
+      confirmedMonth: rows[last].m,
+      runMonths: last - first + 1,
+      confirmation: `방향이 ${minRunMonths}개월(자기 달 값) 이어져 ${rows[last].m} 에 판단 가능`,
+    });
+  }
+  return out;
 }
 
 const isExpansion = (s) => s === 'spring' || s === 'summer';
@@ -109,7 +147,7 @@ export function eventsFromWinter(rows) {
 export const VARIANTS = [
   { id: 'A', label: '경기 방향 전환(주)', extract: (rows) => eventsFromDirection(rows), note: 'G 문턱 ±0.15·히스테리시스로 정해진 방향이 바뀐 달(엔진 규칙 그대로)' },
   { id: 'B', label: '확정 국면 전환(확장↔비확장)', extract: (rows) => eventsFromSeason(rows), note: '화면에 표시되는 확정 국면이 확장(봄·여름)↔비확장(가을·겨울)으로 바뀐 달(2개월 확인 후)' },
-  { id: 'A2', label: '경기 방향 + 2개월 지속', extract: (rows) => eventsFromDirection(rows, { minRunMonths: CYCLE_PARAMS.confirmMonths }), note: '방향이 2개월 이상 유지된 전환만 인정' },
+  { id: 'A2', label: '경기 방향 + 2개월 지속', extract: (rows) => eventsFromDirection(rows, { minRunMonths: CYCLE_PARAMS.confirmMonths }), note: '방향이 2개월 이상 유지된 전환만 인정 — 둘째 달 자료가 없으면(결측) 확인으로 세지 않고, 탐지일은 실제로 판단할 수 있었던 둘째 달(신호월은 첫 달로 별도 기록)' },
   { id: 'C', label: '겨울 진입/이탈', extract: (rows) => eventsFromWinter(rows), note: '겨울(경기 둔화·수축)로 들어간 달 = 하강, 겨울에서 확장으로 나온 달 = 상승' },
 ];
 

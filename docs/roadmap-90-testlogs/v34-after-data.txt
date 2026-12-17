@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: v34-4① 빈티지 날짜 발견률과 당시 값 재생률을 분리해 보고한다
+ok 1 - v34-4① 빈티지 날짜 발견률과 당시 값 재생률을 분리해 보고한다
+  ---
+  duration_ms: 1.876922
+  type: 'test'
+  ...
+# Subtest: v34-4② 발표 전 값은 결측 — 최신 개정치로 채우지 않는다
+ok 2 - v34-4② 발표 전 값은 결측 — 최신 개정치로 채우지 않는다
+  ---
+  duration_ms: 1.812391
+  type: 'test'
+  ...
+# Subtest: v34-4③ 미국 비교는 최초 발표값만 쓰고 채운 값 0건을 남긴다
+ok 3 - v34-4③ 미국 비교는 최초 발표값만 쓰고 채운 값 0건을 남긴다
+  ---
+  duration_ms: 0.885911
+  type: 'test'
+  ...
+# Subtest: v34-5① 한국 3블록이 실제 ECOS 데이터로 실행된다(KR-C2·KR-D1)
+ok 4 - v34-5① 한국 3블록이 실제 ECOS 데이터로 실행된다(KR-C2·KR-D1)
+  ---
+  duration_ms: 34.980545
+  type: 'test'
+  ...
+# Subtest: v34-5② 비교가 나빠도 매칭창·합격선을 바꾸지 않았다
+ok 5 - v34-5② 비교가 나빠도 매칭창·합격선을 바꾸지 않았다
+  ---
+  duration_ms: 3.361042
+  type: 'test'
+  ...
+# Subtest: v34-5③ 보호 파일(data/backtest.json·cycle.json·원장·달력·app/*) 해시 불변
+ok 6 - v34-5③ 보호 파일(data/backtest.json·cycle.json·원장·달력·app/*) 해시 불변
+  ---
+  duration_ms: 1.757441
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 103.008004
