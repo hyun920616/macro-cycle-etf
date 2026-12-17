@@ -1,0 +1,1918 @@
+{
+  "schema": "macro-data-contract/v1",
+  "version": "1b.1.0",
+  "lockedAt": "2026-12-17",
+  "status": "locked",
+  "lockRule": "이 파일은 1B 산출물이며 잠근다. 미국·한국 시리즈 추가/삭제, 필수 여부, 트랙 배정, 금지 규칙 코드를 바꾸려면 사전등록 §9 게이트(c) 승인을 받고 새 판(1b.2.0)으로 남긴다. 값·문구 수정만으로 판을 올리지 않는다.",
+  "scope": "2번 탭(한·미 경기 진단) 판정 입력과 1번 탭 수동 10지표의 참고 등급. 1번 탭 운용 규칙·36R/39R 원장 문턱은 이 계약으로 정하지 않는다.",
+  "owner": "피클 2 (@nyamnyamno26 님의 개인 비서)",
+  "basis": {
+    "roadmap": "attachments/2026-12-17/macro-cycle-etf-roadmap-90.md-*.txt §1",
+    "prereg": "docs/cycle-validation-prereg.md §3·§4·§6.3·§7.4·§8",
+    "vintageReport": "docs/r41-1a-vintage-report.md"
+  },
+  "evidenceRefs": {
+    "vintageCoverage": {
+      "path": "data/macro-vintage-coverage.json",
+      "schema": "macro-vintage-coverage/v1",
+      "measuredAt": "2026-12-17T05:44:36.320Z",
+      "sha256": "a6210a896b91ef3922461810fc384a867663e9a9b01bc6f40391c4c5f925b762"
+    },
+    "customsRevisionProbe": {
+      "path": "data/data-contract-1b-evidence.json",
+      "schema": "macro-customs-revision-probe/v1",
+      "sha256": "25a2762f97edccfe71c894090a0b3a990e39653aa4e7fe7337e4c7762726296b"
+    },
+    "snapshotSample": {
+      "path": "data/macro-snapshots/2026-12.json",
+      "schema": "macro-snapshot/v1",
+      "sha256": "6e6b5507294f66adb520ab937543ef4b715291090f142165aa2112e99710f26c",
+      "optional": true,
+      "note": "표본 1회. 이후 달 스냅숏이 추가되거나 표본이 --supersede 되면 해시가 달라질 수 있어 경고로만 다룬다."
+    },
+    "calendar": {
+      "path": "data/market-calendars.json",
+      "schema": "market-calendars"
+    }
+  },
+  "decisionCutoffs": {
+    "US": {
+      "timezone": "America/New_York",
+      "rule": "미국 월말 신호는 그 달 XNYS 마지막 세션 마감(16:00 ET)에 이미 공개된 최신 빈티지만 쓴다. 그 뒤 공개된 값은 그 달 판정에 넣지 않는다.",
+      "calendarRef": "data/market-calendars.json#XNYS"
+    },
+    "KR": {
+      "timezone": "Asia/Seoul",
+      "rule": "한국 월말 신호는 그 달 XKRX 마지막 세션 마감(15:30 KST)에 이미 공개된 최신 값만 쓴다. 발표 전 값은 쓰지 않는다.",
+      "calendarRef": "data/market-calendars.json#XKRX"
+    }
+  },
+  "requiredRecordFields": [
+    {
+      "name": "country",
+      "type": "enum",
+      "values": [
+        "US",
+        "KR"
+      ],
+      "note": "시리즈가 재는 경제의 나라. 원천 제공기관 국가가 아니다(예: DEXKOUS 는 FRED 제공이지만 country=KR)."
+    },
+    {
+      "name": "series_id",
+      "type": "string",
+      "note": "이 계약 series[].id 와 정확히 같아야 한다."
+    },
+    {
+      "name": "source",
+      "type": "object",
+      "required": [
+        "provider",
+        "seriesId",
+        "url"
+      ]
+    },
+    {
+      "name": "observation_period",
+      "type": "string",
+      "format": "YYYY-MM 또는 YYYY-MM-DD"
+    },
+    {
+      "name": "first_available_at",
+      "type": "date|null",
+      "note": "그 값이 처음 공개된 날. US-ALFRED 는 필수, K-REV 는 null 이어야 한다(없는 값을 지어내지 않는다). K-LIVE 는 스냅숏 캡처 날짜."
+    },
+    {
+      "name": "vintage_at",
+      "type": "date|null",
+      "note": "이 값이 들어 있는 빈티지(판)의 날짜. US-ALFRED 는 ALFRED 빈티지 날짜, K-LIVE 는 캡처 날짜, K-REV 는 마지막 변경일(KOSIS LST_CHN_DE) 또는 null."
+    },
+    {
+      "name": "fetched_at",
+      "type": "datetime",
+      "format": "ISO 8601"
+    },
+    {
+      "name": "timezone",
+      "type": "string"
+    },
+    {
+      "name": "value",
+      "type": "number|null",
+      "note": "결측은 null. 0·이웃 달·평균·다른 나라 값으로 채우지 않는다."
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "note": "이 계약 시리즈의 unit 과 같아야 한다."
+    },
+    {
+      "name": "adjustment",
+      "type": "enum",
+      "values": [
+        "sa",
+        "nsa",
+        "원계열",
+        "원계열(명목, 통관기준)",
+        "원계열(순환변동치)"
+      ]
+    },
+    {
+      "name": "quality",
+      "type": "enum",
+      "values": [
+        "final",
+        "preliminary",
+        "revised",
+        "annual_final",
+        "missing"
+      ]
+    },
+    {
+      "name": "snapshot_hash",
+      "type": "string|null",
+      "note": "K-LIVE 필수: 그 달 스냅숏 integrity.digest."
+    },
+    {
+      "name": "track",
+      "type": "enum",
+      "values": [
+        "US-ALFRED",
+        "K-REV",
+        "K-LIVE",
+        "MANUAL-REF"
+      ]
+    },
+    {
+      "name": "publish_stage",
+      "type": "enum",
+      "values": [
+        "initial",
+        "preliminary",
+        "final",
+        "revised",
+        "annual_final",
+        "not_applicable"
+      ]
+    }
+  ],
+  "tracks": {
+    "US-ALFRED": {
+      "country": "US",
+      "vintageSource": "ALFRED(FRED)",
+      "firstAvailableRequired": true,
+      "scoringEligible": "coverage120 ≥ 95% 인 시리즈만",
+      "valueAccess": "FRED API 키 필요(1A: 키 없이 날짜 목록만, 값은 ALFRED 공개 폼 1건 실증)",
+      "display": "미국 역사 검증 가능"
+    },
+    "K-REV": {
+      "country": "KR",
+      "vintageSource": "none",
+      "firstAvailableRequired": false,
+      "firstAvailableMustBeNull": true,
+      "scoringEligible": false,
+      "display": "K-Rev 참고 등급 (90점 부여 금지)",
+      "note": "한국 공개 API 에 발표 시점 값이 없다(1A §5). 개정치 기준 구조 강건성 검토에만 쓴다."
+    },
+    "K-LIVE": {
+      "country": "KR",
+      "vintageSource": "monthly-snapshot",
+      "firstAvailableIsCaptureTime": true,
+      "scoringEligible": "12회 스냅숏 + 검증 통과 후",
+      "appliesToSeries": "vintageTrack=K-REV 인 한국 시리즈를 2027-01 발표분부터 같은 series_id 로 K-LIVE 레코드로 기록한다",
+      "display": "K-Live 스냅숏 N/12",
+      "note": "2027-01 발표분부터 매월 불변 스냅숏. 소급 생성 금지."
+    },
+    "MANUAL-REF": {
+      "country": "US|KR",
+      "vintageSource": "none",
+      "firstAvailableRequired": false,
+      "scoringEligible": false,
+      "display": "수동 입력 참고",
+      "note": "1번 탭 10지표. 단일 스냅숏이라 발표 시점 재생 불가(1A §1.2·§1.4)."
+    }
+  },
+  "series": {
+    "us": [
+      {
+        "id": "CFNAIMA3",
+        "country": "US",
+        "name": "시카고연은 전미활동지수 3개월 평균",
+        "provider": "FRED",
+        "seriesId": "CFNAIMA3",
+        "url": "https://fred.stlouisfed.org/series/CFNAIMA3",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=CFNAIMA3",
+        "freq": "M",
+        "unit": "index",
+        "adjustment": "sa",
+        "block": "B2+COMPOSITE",
+        "judgmentRole": "input",
+        "used": "경기 G(0.60)",
+        "requiredForG1": true,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": true,
+        "publishLagSlaDays": 33,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 1,
+        "coreInputAllowed": true,
+        "note": "85개 지표를 합성한 지수라 고용·노동(B2) 구성요소를 포함한다 → §3.3 에 따라 IC4WSA 와 같은 블록으로 센다",
+        "observed": {
+          "vintageCount": 184,
+          "firstVintage": "2011-05-23",
+          "lastVintage": "2026-11-23",
+          "coverage120": {
+            "pct": 96.7,
+            "qualified95": true,
+            "missingMonths": [
+              "2022-11",
+              "2025-09",
+              "2025-10",
+              "2026-11"
+            ]
+          },
+          "sensitivity120": {
+            "30": 96.7,
+            "45": 96.7,
+            "60": 98.3,
+            "75": 98.3
+          }
+        }
+      },
+      {
+        "id": "IC4WSA",
+        "country": "US",
+        "name": "신규 실업수당 청구 4주 평균",
+        "provider": "FRED",
+        "seriesId": "IC4WSA",
+        "url": "https://fred.stlouisfed.org/series/IC4WSA",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=IC4WSA",
+        "freq": "W",
+        "unit": "건",
+        "adjustment": "sa",
+        "block": "B2",
+        "judgmentRole": "input",
+        "used": "경기 G(0.40)",
+        "requiredForG1": true,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": true,
+        "publishLagSlaDays": 14,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 0,
+        "coreInputAllowed": true,
+        "note": "주간 → 월평균",
+        "observed": {
+          "vintageCount": 910,
+          "firstVintage": "2009-05-28",
+          "lastVintage": "2026-12-10",
+          "coverage120": {
+            "pct": 98.3,
+            "qualified95": true,
+            "missingMonths": [
+              "2025-09",
+              "2025-10"
+            ]
+          },
+          "sensitivity120": {
+            "30": 99.2,
+            "45": 99.2,
+            "60": 100,
+            "75": 100
+          }
+        }
+      },
+      {
+        "id": "CPILFESL",
+        "country": "US",
+        "name": "근원 소비자물가지수(식품·에너지 제외)",
+        "provider": "FRED",
+        "seriesId": "CPILFESL",
+        "url": "https://fred.stlouisfed.org/series/CPILFESL",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=CPILFESL",
+        "freq": "M",
+        "unit": "index",
+        "adjustment": "sa",
+        "block": "B4",
+        "judgmentRole": "input",
+        "used": "물가 I(0.50)",
+        "requiredForG1": true,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": true,
+        "publishLagSlaDays": 22,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 1,
+        "coreInputAllowed": true,
+        "note": null,
+        "observed": {
+          "vintageCount": 379,
+          "firstVintage": "1996-12-12",
+          "lastVintage": "2026-12-10",
+          "coverage120": {
+            "pct": 98.3,
+            "qualified95": true,
+            "missingMonths": [
+              "2025-09",
+              "2025-10"
+            ]
+          },
+          "sensitivity120": {
+            "30": 99.2,
+            "45": 99.2,
+            "60": 100,
+            "75": 100
+          }
+        }
+      },
+      {
+        "id": "PCEPILFE",
+        "country": "US",
+        "name": "근원 개인소비지출 물가지수",
+        "provider": "FRED",
+        "seriesId": "PCEPILFE",
+        "url": "https://fred.stlouisfed.org/series/PCEPILFE",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=PCEPILFE",
+        "freq": "M",
+        "unit": "index",
+        "adjustment": "sa",
+        "block": "B4",
+        "judgmentRole": "input",
+        "used": "물가 I(0.50)",
+        "requiredForG1": true,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": true,
+        "publishLagSlaDays": 38,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 1,
+        "coreInputAllowed": true,
+        "note": null,
+        "observed": {
+          "vintageCount": 318,
+          "firstVintage": "2000-08-01",
+          "lastVintage": "2026-11-25",
+          "coverage120": {
+            "pct": 97.5,
+            "qualified95": true,
+            "missingMonths": [
+              "2018-12",
+              "2025-09",
+              "2026-11"
+            ]
+          },
+          "sensitivity120": {
+            "30": 81.7,
+            "45": 97.5,
+            "60": 98.3,
+            "75": 99.2
+          }
+        }
+      },
+      {
+        "id": "DFII5",
+        "country": "US",
+        "name": "5년 물가연동국채(TIPS) 실질금리",
+        "provider": "FRED",
+        "seriesId": "DFII5",
+        "url": "https://fred.stlouisfed.org/series/DFII5",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=DFII5",
+        "freq": "D",
+        "unit": "%",
+        "adjustment": "nsa",
+        "block": "B3",
+        "judgmentRole": "gate",
+        "used": "게이트 R",
+        "requiredForG1": true,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": true,
+        "publishLagSlaDays": 11,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 0,
+        "coreInputAllowed": true,
+        "note": "일별 → 월평균",
+        "observed": {
+          "vintageCount": 5153,
+          "firstVintage": "2005-10-12",
+          "lastVintage": "2026-12-16",
+          "coverage120": {
+            "pct": 100,
+            "qualified95": true,
+            "missingMonths": []
+          },
+          "sensitivity120": {
+            "30": 100,
+            "45": 100,
+            "60": 100,
+            "75": 100
+          }
+        }
+      },
+      {
+        "id": "DFF",
+        "country": "US",
+        "name": "연방기금 실효금리",
+        "provider": "FRED",
+        "seriesId": "DFF",
+        "url": "https://fred.stlouisfed.org/series/DFF",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=DFF",
+        "freq": "D",
+        "unit": "%",
+        "adjustment": "nsa",
+        "block": "B3",
+        "judgmentRole": "gate",
+        "used": "게이트 R",
+        "requiredForG1": true,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": true,
+        "publishLagSlaDays": 11,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 0,
+        "coreInputAllowed": true,
+        "note": "일별 → 월평균",
+        "observed": {
+          "vintageCount": 5187,
+          "firstVintage": "2005-06-28",
+          "lastVintage": "2026-12-16",
+          "coverage120": {
+            "pct": 100,
+            "qualified95": true,
+            "missingMonths": []
+          },
+          "sensitivity120": {
+            "30": 100,
+            "45": 100,
+            "60": 100,
+            "75": 100
+          }
+        }
+      },
+      {
+        "id": "NFCI",
+        "country": "US",
+        "name": "시카고연은 전미금융여건지수",
+        "provider": "FRED",
+        "seriesId": "NFCI",
+        "url": "https://fred.stlouisfed.org/series/NFCI",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=NFCI",
+        "freq": "W",
+        "unit": "index",
+        "adjustment": "nsa",
+        "block": "B3",
+        "judgmentRole": "gate",
+        "used": "게이트 R·경보",
+        "requiredForG1": true,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": true,
+        "publishLagSlaDays": 14,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 0,
+        "coreInputAllowed": true,
+        "note": "주간 → 월평균",
+        "observed": {
+          "vintageCount": 809,
+          "firstVintage": "2011-05-25",
+          "lastVintage": "2026-12-16",
+          "coverage120": {
+            "pct": 100,
+            "qualified95": true,
+            "missingMonths": []
+          },
+          "sensitivity120": {
+            "30": 100,
+            "45": 100,
+            "60": 100,
+            "75": 100
+          }
+        }
+      },
+      {
+        "id": "T10Y3M",
+        "country": "US",
+        "name": "10년-3개월 금리차",
+        "provider": "FRED",
+        "seriesId": "T10Y3M",
+        "url": "https://fred.stlouisfed.org/series/T10Y3M",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=T10Y3M",
+        "freq": "D",
+        "unit": "%p",
+        "adjustment": "nsa",
+        "block": "B3",
+        "judgmentRole": "gate",
+        "used": "게이트 R(역전 후 재상승)",
+        "requiredForG1": true,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": true,
+        "publishLagSlaDays": 11,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 0,
+        "coreInputAllowed": true,
+        "note": "일별 → 월평균",
+        "observed": {
+          "vintageCount": 3182,
+          "firstVintage": "2014-01-27",
+          "lastVintage": "2026-12-16",
+          "coverage120": {
+            "pct": 100,
+            "qualified95": true,
+            "missingMonths": []
+          },
+          "sensitivity120": {
+            "30": 100,
+            "45": 100,
+            "60": 100,
+            "75": 100
+          }
+        }
+      },
+      {
+        "id": "T5YIFR",
+        "country": "US",
+        "name": "5년 후 5년 기대인플레이션",
+        "provider": "FRED",
+        "seriesId": "T5YIFR",
+        "url": "https://fred.stlouisfed.org/series/T5YIFR",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=T5YIFR",
+        "freq": "D",
+        "unit": "%",
+        "adjustment": "nsa",
+        "block": "B3",
+        "judgmentRole": "reference",
+        "used": "참고(2.5% 이탈 경보)",
+        "requiredForG1": true,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": true,
+        "publishLagSlaDays": 11,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 0,
+        "coreInputAllowed": true,
+        "note": null,
+        "observed": {
+          "vintageCount": 3186,
+          "firstVintage": "2014-01-27",
+          "lastVintage": "2026-12-16",
+          "coverage120": {
+            "pct": 100,
+            "qualified95": true,
+            "missingMonths": []
+          },
+          "sensitivity120": {
+            "30": 100,
+            "45": 100,
+            "60": 100,
+            "75": 100
+          }
+        }
+      },
+      {
+        "id": "DGS2",
+        "country": "US",
+        "name": "미 국채 2년물 금리",
+        "provider": "FRED",
+        "seriesId": "DGS2",
+        "url": "https://fred.stlouisfed.org/series/DGS2",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=DGS2",
+        "freq": "D",
+        "unit": "%",
+        "adjustment": "nsa",
+        "block": "B3",
+        "judgmentRole": "reference",
+        "used": "참고(금리 기대경로)",
+        "requiredForG1": true,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": true,
+        "publishLagSlaDays": 11,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 0,
+        "coreInputAllowed": true,
+        "note": null,
+        "observed": {
+          "vintageCount": 5173,
+          "firstVintage": "2005-06-28",
+          "lastVintage": "2026-12-16",
+          "coverage120": {
+            "pct": 100,
+            "qualified95": true,
+            "missingMonths": []
+          },
+          "sensitivity120": {
+            "30": 100,
+            "45": 100,
+            "60": 100,
+            "75": 100
+          }
+        }
+      },
+      {
+        "id": "INDPRO",
+        "country": "US",
+        "name": "산업생산 지수",
+        "provider": "FRED",
+        "seriesId": "INDPRO",
+        "url": "https://fred.stlouisfed.org/series/INDPRO",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=INDPRO",
+        "freq": "M",
+        "unit": "index",
+        "adjustment": "sa",
+        "block": "B1",
+        "judgmentRole": "card",
+        "used": "확인 카드(판정 미반영)",
+        "requiredForG1": true,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": true,
+        "publishLagSlaDays": 26,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 1,
+        "coreInputAllowed": true,
+        "note": null,
+        "observed": {
+          "vintageCount": 1227,
+          "firstVintage": "1927-01-26",
+          "lastVintage": "2026-12-16",
+          "coverage120": {
+            "pct": 99.2,
+            "qualified95": true,
+            "missingMonths": [
+              "2025-09"
+            ]
+          },
+          "sensitivity120": {
+            "30": 99.2,
+            "45": 99.2,
+            "60": 100,
+            "75": 100
+          }
+        }
+      },
+      {
+        "id": "RRSFS",
+        "country": "US",
+        "name": "실질 소매판매",
+        "provider": "FRED",
+        "seriesId": "RRSFS",
+        "url": "https://fred.stlouisfed.org/series/RRSFS",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=RRSFS",
+        "freq": "M",
+        "unit": "index",
+        "adjustment": "sa",
+        "block": "B1",
+        "judgmentRole": "card",
+        "used": "확인 카드(판정 미반영)",
+        "requiredForG1": true,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": true,
+        "publishLagSlaDays": 25,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 1,
+        "coreInputAllowed": true,
+        "note": null,
+        "observed": {
+          "vintageCount": 498,
+          "firstVintage": "2001-06-15",
+          "lastVintage": "2026-12-16",
+          "coverage120": {
+            "pct": 98.3,
+            "qualified95": true,
+            "missingMonths": [
+              "2018-12",
+              "2025-09"
+            ]
+          },
+          "sensitivity120": {
+            "30": 98.3,
+            "45": 99.2,
+            "60": 100,
+            "75": 100
+          }
+        }
+      },
+      {
+        "id": "DEXKOUS",
+        "country": "KR",
+        "name": "원/달러 환율",
+        "provider": "FRED",
+        "seriesId": "DEXKOUS",
+        "url": "https://fred.stlouisfed.org/series/DEXKOUS",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=DEXKOUS",
+        "freq": "D",
+        "unit": "KRW/USD",
+        "adjustment": "nsa",
+        "block": "B3",
+        "judgmentRole": "input",
+        "used": "v26 한국 G_kr 환율 축",
+        "requiredForG1": true,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": true,
+        "publishLagSlaDays": 14,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 0,
+        "coreInputAllowed": true,
+        "note": "일별 → 월평균. 값의 대상은 한국 원/달러이므로 country=KR 이다",
+        "observed": {
+          "vintageCount": 665,
+          "firstVintage": "2014-03-18",
+          "lastVintage": "2026-12-14",
+          "coverage120": {
+            "pct": 100,
+            "qualified95": true,
+            "missingMonths": []
+          },
+          "sensitivity120": {
+            "30": 100,
+            "45": 100,
+            "60": 100,
+            "75": 100
+          }
+        }
+      },
+      {
+        "id": "IRLTLT01KRM156N",
+        "country": "KR",
+        "name": "한국 장기금리(국고채 10년, OECD 경유)",
+        "provider": "FRED",
+        "seriesId": "IRLTLT01KRM156N",
+        "url": "https://fred.stlouisfed.org/series/IRLTLT01KRM156N",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=IRLTLT01KRM156N",
+        "freq": "M",
+        "unit": "%",
+        "adjustment": "nsa",
+        "block": "B3",
+        "judgmentRole": "input",
+        "used": "한국 G 장기금리(보조)",
+        "requiredForG1": false,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": false,
+        "publishLagSlaDays": 23,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 0,
+        "coreInputAllowed": true,
+        "note": "OECD 갱신 지연으로 120개월 빈티지 복원 89.2% — G-2(±3개월 100% 확인)에 쓰지 않는다",
+        "observed": {
+          "vintageCount": 139,
+          "firstVintage": "2013-06-03",
+          "lastVintage": "2026-12-15",
+          "coverage120": {
+            "pct": 89.2,
+            "qualified95": false,
+            "missingMonths": [
+              "2017-05",
+              "2017-07",
+              "2017-09",
+              "2018-01",
+              "2019-10",
+              "2020-11",
+              "2021-08",
+              "2022-01",
+              "2022-09",
+              "2024-01",
+              "2024-02",
+              "2024-07",
+              "2026-07"
+            ]
+          },
+          "sensitivity120": {
+            "30": 89.2,
+            "45": 96.7,
+            "60": 99.2,
+            "75": 100
+          }
+        }
+      },
+      {
+        "id": "T10Y2Y",
+        "country": "US",
+        "name": "10년-2년 금리차",
+        "provider": "FRED",
+        "seriesId": "T10Y2Y",
+        "url": "https://fred.stlouisfed.org/series/T10Y2Y",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=T10Y2Y",
+        "freq": "D",
+        "unit": "%p",
+        "adjustment": "nsa",
+        "block": "B3",
+        "judgmentRole": "reference",
+        "used": "10지표 us-9(참고)",
+        "requiredForG1": false,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": true,
+        "publishLagSlaDays": 11,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 0,
+        "coreInputAllowed": true,
+        "note": "수동 10지표의 원천. 2번 탭 판정에는 쓰지 않는다",
+        "observed": {
+          "vintageCount": 3183,
+          "firstVintage": "2014-01-27",
+          "lastVintage": "2026-12-16",
+          "coverage120": {
+            "pct": 100,
+            "qualified95": true,
+            "missingMonths": []
+          },
+          "sensitivity120": {
+            "30": 100,
+            "45": 100,
+            "60": 100,
+            "75": 100
+          }
+        }
+      },
+      {
+        "id": "BAMLH0A0HYM2",
+        "country": "US",
+        "name": "미국 하이일드 OAS",
+        "provider": "FRED",
+        "seriesId": "BAMLH0A0HYM2",
+        "url": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=BAMLH0A0HYM2",
+        "freq": "D",
+        "unit": "%p",
+        "adjustment": "nsa",
+        "block": "B3",
+        "judgmentRole": "reference",
+        "used": "10지표 us-10(참고)",
+        "requiredForG1": false,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": false,
+        "publishLagSlaDays": 45,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 0,
+        "coreInputAllowed": true,
+        "note": "빈티지가 2023-12-18 부터만 있다(120개월 복원 30.8%) — 빈티지 기준 검증 불가",
+        "observed": {
+          "vintageCount": 785,
+          "firstVintage": "2023-12-18",
+          "lastVintage": "2026-12-15",
+          "coverage120": {
+            "pct": 30.8,
+            "qualified95": false,
+            "missingMonths": [
+              "2016-12",
+              "2017-01",
+              "2017-02",
+              "2017-03",
+              "2017-04",
+              "2017-05",
+              "2017-06",
+              "2017-07",
+              "2017-08",
+              "2017-09",
+              "2017-10",
+              "2017-11",
+              "2017-12",
+              "2018-01",
+              "2018-02",
+              "2018-03",
+              "2018-04",
+              "2018-05",
+              "2018-06",
+              "2018-07",
+              "2018-08",
+              "2018-09",
+              "2018-10",
+              "2018-11",
+              "2018-12",
+              "2019-01",
+              "2019-02",
+              "2019-03",
+              "2019-04",
+              "2019-05",
+              "2019-06",
+              "2019-07",
+              "2019-08",
+              "2019-09",
+              "2019-10",
+              "2019-11",
+              "2019-12",
+              "2020-01",
+              "2020-02",
+              "2020-03",
+              "2020-04",
+              "2020-05",
+              "2020-06",
+              "2020-07",
+              "2020-08",
+              "2020-09",
+              "2020-10",
+              "2020-11",
+              "2020-12",
+              "2021-01",
+              "2021-02",
+              "2021-03",
+              "2021-04",
+              "2021-05",
+              "2021-06",
+              "2021-07",
+              "2021-08",
+              "2021-09",
+              "2021-10",
+              "2021-11",
+              "2021-12",
+              "2022-01",
+              "2022-02",
+              "2022-03",
+              "2022-04",
+              "2022-05",
+              "2022-06",
+              "2022-07",
+              "2022-08",
+              "2022-09",
+              "2022-10",
+              "2022-11",
+              "2022-12",
+              "2023-01",
+              "2023-02",
+              "2023-03",
+              "2023-04",
+              "2023-05",
+              "2023-06",
+              "2023-07",
+              "2023-08",
+              "2023-09",
+              "2023-10"
+            ]
+          },
+          "sensitivity120": {
+            "30": 30.8,
+            "45": 30.8,
+            "60": 31.7,
+            "75": 31.7
+          }
+        }
+      },
+      {
+        "id": "CPIAUCSL",
+        "country": "US",
+        "name": "소비자물가지수 총지수(헤드라인)",
+        "provider": "FRED",
+        "seriesId": "CPIAUCSL",
+        "url": "https://fred.stlouisfed.org/series/CPIAUCSL",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=CPIAUCSL",
+        "freq": "M",
+        "unit": "index",
+        "adjustment": "sa",
+        "block": "B4",
+        "judgmentRole": "reference",
+        "used": "현재 미사용(대조군)",
+        "requiredForG1": false,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": true,
+        "publishLagSlaDays": 22,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 1,
+        "coreInputAllowed": false,
+        "note": "헤드라인 — 근원 자리에 넣지 않는다. 판정 입력이 아니므로 G-1 필수 시리즈로 세지 않는다",
+        "observed": {
+          "vintageCount": 672,
+          "firstVintage": "1972-07-21",
+          "lastVintage": "2026-12-10",
+          "coverage120": {
+            "pct": 98.3,
+            "qualified95": true,
+            "missingMonths": [
+              "2025-09",
+              "2025-10"
+            ]
+          },
+          "sensitivity120": {
+            "30": 99.2,
+            "45": 99.2,
+            "60": 100,
+            "75": 100
+          }
+        }
+      },
+      {
+        "id": "PCEPI",
+        "country": "US",
+        "name": "개인소비지출 물가지수 총지수(헤드라인)",
+        "provider": "FRED",
+        "seriesId": "PCEPI",
+        "url": "https://fred.stlouisfed.org/series/PCEPI",
+        "vintageUrl": "https://alfred.stlouisfed.org/series/downloaddata?seid=PCEPI",
+        "freq": "M",
+        "unit": "index",
+        "adjustment": "sa",
+        "block": "B4",
+        "judgmentRole": "reference",
+        "used": "현재 미사용(대조군)",
+        "requiredForG1": false,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": true,
+        "publishLagSlaDays": 38,
+        "slaBasis": "1A 실측 유도 지연상한(series 별 중앙값+10일, 최대 45일)",
+        "carryMaxMonths": 1,
+        "coreInputAllowed": false,
+        "note": "헤드라인 — 근원 자리에 넣지 않는다. 판정 입력이 아니므로 G-1 필수 시리즈로 세지 않는다",
+        "observed": {
+          "vintageCount": 318,
+          "firstVintage": "2000-08-01",
+          "lastVintage": "2026-11-25",
+          "coverage120": {
+            "pct": 97.5,
+            "qualified95": true,
+            "missingMonths": [
+              "2018-12",
+              "2025-09",
+              "2026-11"
+            ]
+          },
+          "sensitivity120": {
+            "30": 81.7,
+            "45": 97.5,
+            "60": 98.3,
+            "75": 99.2
+          }
+        }
+      }
+    ],
+    "kr": [
+      {
+        "id": "ECOS 901Y067/I16E",
+        "country": "KR",
+        "name": "선행종합지수 순환변동치",
+        "provider": "ECOS(한국은행)",
+        "seriesId": "901Y067",
+        "itemCode": "I16E",
+        "url": "https://ecos.bok.or.kr/#/SearchStat/detail?statCode=901Y067",
+        "freq": "M",
+        "unit": "지수",
+        "adjustment": "원계열(순환변동치)",
+        "block": "B1",
+        "judgmentRole": "input",
+        "used": "한국 G(0.60)",
+        "requiredInput": true,
+        "vintageTrack": "K-REV",
+        "vintageEligible": false,
+        "vintageAvailable": false,
+        "publishLagSlaDays": 31,
+        "publishLagSlaMaxMonths": 2,
+        "slaBasis": "공표 일정(관세청: 잠정 익월 1일·확정 익월 15일경, 국가데이터처 CPI 익월 초, 선행지수 익월 말, 한은 기준금리 금통위 당일) + 1A 실측",
+        "carryMaxMonths": 1,
+        "coreInputAllowed": true,
+        "snapshotPrefix": "ecos:901Y067_I16E",
+        "revisionPolicy": {
+          "historyAvailable": false,
+          "overwrite": true,
+          "stages": [
+            "final",
+            "revised"
+          ],
+          "publishStageRequired": false,
+          "evidenceRef": "data/macro-vintage-coverage.json#krEvidence"
+        },
+        "note": null,
+        "observed": {
+          "lastMonth": "2026-10",
+          "monthCount": 442,
+          "coverage120": {
+            "pct": 99.2,
+            "have": 119
+          },
+          "coverage144": {
+            "pct": 99.3,
+            "have": 143
+          }
+        }
+      },
+      {
+        "id": "ECOS 901Y118/T002",
+        "country": "KR",
+        "name": "수출금액(통관기준)",
+        "provider": "ECOS(한국은행)",
+        "seriesId": "901Y118",
+        "itemCode": "T002",
+        "url": "https://ecos.bok.or.kr/#/SearchStat/detail?statCode=901Y118",
+        "freq": "M",
+        "unit": "천불",
+        "adjustment": "원계열(명목, 통관기준)",
+        "block": "EXT",
+        "judgmentRole": "input",
+        "used": "한국 G(0.40)",
+        "requiredInput": true,
+        "vintageTrack": "K-REV",
+        "vintageEligible": false,
+        "vintageAvailable": false,
+        "publishLagSlaDays": 45,
+        "publishLagSlaMaxMonths": 2,
+        "slaBasis": "공표 일정(관세청: 잠정 익월 1일·확정 익월 15일경, 국가데이터처 CPI 익월 초, 선행지수 익월 말, 한은 기준금리 금통위 당일) + 1A 실측",
+        "carryMaxMonths": 1,
+        "coreInputAllowed": true,
+        "snapshotPrefix": "ecos:901Y118_T002",
+        "revisionPolicy": {
+          "historyAvailable": false,
+          "overwrite": true,
+          "stages": [
+            "preliminary",
+            "final",
+            "revised",
+            "annual_final"
+          ],
+          "stageCalendar": {
+            "preliminary": "익월 1일",
+            "final": "익월 15일경",
+            "annual_final": "다음 해 2월"
+          },
+          "publishStageRequired": true,
+          "measuredRevisionPctRange": [
+            0.029,
+            0.117
+          ],
+          "evidenceRef": "data/data-contract-1b-evidence.json"
+        },
+        "note": "관세청 원자료를 ECOS 가 받아 제공한다. 잠정/확정 판 구분이 없고 과거 값은 현행화로 덮인다(data/data-contract-1b-evidence.json). 값마다 publish_stage 를 남긴다",
+        "observed": {
+          "lastMonth": "2026-10",
+          "monthCount": 322,
+          "coverage120": {
+            "pct": 99.2,
+            "have": 119
+          },
+          "coverage144": {
+            "pct": 99.3,
+            "have": 143
+          }
+        }
+      },
+      {
+        "id": "KOSIS DT_1J22007/QA",
+        "country": "KR",
+        "name": "농산물·석유류제외 소비자물가지수(근원)",
+        "provider": "KOSIS(국가데이터처)",
+        "seriesId": "DT_1J22007",
+        "itemCode": "QA",
+        "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1J22007",
+        "freq": "M",
+        "unit": "지수",
+        "adjustment": "원계열",
+        "block": "B4",
+        "judgmentRole": "input",
+        "used": "한국 I",
+        "requiredInput": true,
+        "vintageTrack": "K-REV",
+        "vintageEligible": false,
+        "vintageAvailable": false,
+        "publishLagSlaDays": 5,
+        "publishLagSlaMaxMonths": 1,
+        "slaBasis": "공표 일정(관세청: 잠정 익월 1일·확정 익월 15일경, 국가데이터처 CPI 익월 초, 선행지수 익월 말, 한은 기준금리 금통위 당일) + 1A 실측",
+        "carryMaxMonths": 1,
+        "coreInputAllowed": true,
+        "snapshotPrefix": "kosis:core_cpi",
+        "revisionPolicy": {
+          "historyAvailable": false,
+          "overwrite": true,
+          "stages": [
+            "final",
+            "revised"
+          ],
+          "publishStageRequired": false,
+          "evidenceRef": "data/macro-vintage-coverage.json#krEvidence"
+        },
+        "note": "행마다 LST_CHN_DE(마지막 변경일)만 있고 최초 공표일·개정 전 값은 없다",
+        "observed": {
+          "lastMonth": "2026-11",
+          "monthCount": 263,
+          "coverage120": {
+            "pct": 100,
+            "have": 120
+          },
+          "coverage144": {
+            "pct": 100,
+            "have": 144
+          }
+        }
+      },
+      {
+        "id": "ECOS 722Y001/0101000",
+        "country": "KR",
+        "name": "한국은행 기준금리",
+        "provider": "ECOS(한국은행)",
+        "seriesId": "722Y001",
+        "itemCode": "0101000",
+        "url": "https://ecos.bok.or.kr/#/SearchStat/detail?statCode=722Y001",
+        "freq": "M",
+        "unit": "연%",
+        "adjustment": "원계열",
+        "block": "FIN",
+        "judgmentRole": "input",
+        "used": "한국 금리",
+        "requiredInput": true,
+        "vintageTrack": "K-REV",
+        "vintageEligible": false,
+        "vintageAvailable": false,
+        "publishLagSlaDays": 31,
+        "publishLagSlaMaxMonths": 1,
+        "slaBasis": "공표 일정(관세청: 잠정 익월 1일·확정 익월 15일경, 국가데이터처 CPI 익월 초, 선행지수 익월 말, 한은 기준금리 금통위 당일) + 1A 실측",
+        "carryMaxMonths": 1,
+        "coreInputAllowed": true,
+        "snapshotPrefix": "ecos:722Y001_0101000",
+        "revisionPolicy": {
+          "historyAvailable": false,
+          "overwrite": true,
+          "stages": [
+            "final",
+            "revised"
+          ],
+          "publishStageRequired": false,
+          "evidenceRef": "data/macro-vintage-coverage.json#krEvidence"
+        },
+        "note": null,
+        "observed": {
+          "lastMonth": "2026-11",
+          "monthCount": 331,
+          "coverage120": {
+            "pct": 100,
+            "have": 120
+          },
+          "coverage144": {
+            "pct": 100,
+            "have": 144
+          }
+        }
+      },
+      {
+        "id": "FRED IRLTLT01KRM156N",
+        "country": "KR",
+        "name": "한국 장기금리(국고채 10년, OECD)",
+        "provider": "FRED(OECD)",
+        "seriesId": "IRLTLT01KRM156N",
+        "itemCode": null,
+        "url": "https://fred.stlouisfed.org/series/IRLTLT01KRM156N",
+        "freq": "M",
+        "unit": "%",
+        "adjustment": "nsa",
+        "block": "FIN",
+        "judgmentRole": "input",
+        "used": "한국 G 장기금리(보조)",
+        "requiredInput": true,
+        "vintageTrack": "US-ALFRED",
+        "vintageEligible": false,
+        "vintageAvailable": true,
+        "vintageAvailableNote": "ALFRED 에 이 시리즈 빈티지가 있다(1A 실측 139개, 120개월 복원 89.2%). 다만 95% 관문 미달이라 G-2(±3개월 100% 확인)에 쓰지 않는다. 1A 한국 표는 이 계열을 vintageAvailable=false 로 적었는데, 같은 계열을 1A 미국 표에서는 89.2% 로 측정했다 — 계약은 후자(측정값)를 따른다.",
+        "publishLagSlaDays": 23,
+        "publishLagSlaMaxMonths": 2,
+        "slaBasis": "공표 일정(관세청: 잠정 익월 1일·확정 익월 15일경, 국가데이터처 CPI 익월 초, 선행지수 익월 말, 한은 기준금리 금통위 당일) + 1A 실측",
+        "carryMaxMonths": 1,
+        "coreInputAllowed": true,
+        "snapshotPrefix": "fred:IRLTLT01KRM156N",
+        "revisionPolicy": {
+          "historyAvailable": false,
+          "overwrite": true,
+          "stages": [
+            "final",
+            "revised"
+          ],
+          "publishStageRequired": false,
+          "evidenceRef": "data/macro-vintage-coverage.json#krEvidence"
+        },
+        "note": "빈티지는 ALFRED 에 있으나 120개월 복원 89.2% 로 G-2 관문 미달 — 보조 입력으로만 쓴다",
+        "observed": {
+          "lastMonth": "2026-10",
+          "monthCount": 313,
+          "coverage120": {
+            "pct": 99.2,
+            "have": 119
+          },
+          "coverage144": {
+            "pct": 99.3,
+            "have": 143
+          }
+        }
+      },
+      {
+        "id": "ECOS 817Y002/010200000",
+        "country": "KR",
+        "name": "국고채 3년(일별→월별)",
+        "provider": "ECOS(한국은행)",
+        "seriesId": "817Y002",
+        "itemCode": "010200000",
+        "url": "https://ecos.bok.or.kr/#/SearchStat/detail?statCode=817Y002",
+        "freq": "D",
+        "unit": "%",
+        "adjustment": "원계열",
+        "block": "FIN",
+        "judgmentRole": "input",
+        "used": "v26 신용 스프레드·참고",
+        "requiredInput": false,
+        "vintageTrack": "K-REV",
+        "vintageEligible": false,
+        "vintageAvailable": false,
+        "publishLagSlaDays": 31,
+        "publishLagSlaMaxMonths": 1,
+        "slaBasis": "공표 일정(관세청: 잠정 익월 1일·확정 익월 15일경, 국가데이터처 CPI 익월 초, 선행지수 익월 말, 한은 기준금리 금통위 당일) + 1A 실측",
+        "carryMaxMonths": 0,
+        "coreInputAllowed": true,
+        "snapshotPrefix": "ecos:817Y002_010200000",
+        "revisionPolicy": {
+          "historyAvailable": false,
+          "overwrite": true,
+          "stages": [
+            "final",
+            "revised"
+          ],
+          "publishStageRequired": false,
+          "evidenceRef": "data/macro-vintage-coverage.json#krEvidence"
+        },
+        "note": null,
+        "observed": {
+          "lastMonth": "2026-12",
+          "monthCount": 252,
+          "coverage120": {
+            "pct": 100,
+            "have": 120
+          },
+          "coverage144": {
+            "pct": 100,
+            "have": 144
+          }
+        }
+      },
+      {
+        "id": "ECOS 817Y002/010300000",
+        "country": "KR",
+        "name": "회사채 3년 AA-(일별→월별)",
+        "provider": "ECOS(한국은행)",
+        "seriesId": "817Y002",
+        "itemCode": "010300000",
+        "url": "https://ecos.bok.or.kr/#/SearchStat/detail?statCode=817Y002",
+        "freq": "D",
+        "unit": "%",
+        "adjustment": "원계열",
+        "block": "FIN",
+        "judgmentRole": "input",
+        "used": "v26 krCreditSpread",
+        "requiredInput": false,
+        "vintageTrack": "K-REV",
+        "vintageEligible": false,
+        "vintageAvailable": false,
+        "publishLagSlaDays": 31,
+        "publishLagSlaMaxMonths": 1,
+        "slaBasis": "공표 일정(관세청: 잠정 익월 1일·확정 익월 15일경, 국가데이터처 CPI 익월 초, 선행지수 익월 말, 한은 기준금리 금통위 당일) + 1A 실측",
+        "carryMaxMonths": 0,
+        "coreInputAllowed": true,
+        "snapshotPrefix": "ecos:817Y002_010300000",
+        "revisionPolicy": {
+          "historyAvailable": false,
+          "overwrite": true,
+          "stages": [
+            "final",
+            "revised"
+          ],
+          "publishStageRequired": false,
+          "evidenceRef": "data/macro-vintage-coverage.json#krEvidence"
+        },
+        "note": null,
+        "observed": {
+          "lastMonth": "2026-12",
+          "monthCount": 252,
+          "coverage120": {
+            "pct": 100,
+            "have": 120
+          },
+          "coverage144": {
+            "pct": 100,
+            "have": 144
+          }
+        }
+      },
+      {
+        "id": "ECOS 901Y009/0",
+        "country": "KR",
+        "name": "소비자물가지수 총지수(헤드라인)",
+        "provider": "ECOS(한국은행)",
+        "seriesId": "901Y009",
+        "itemCode": "0",
+        "url": "https://ecos.bok.or.kr/#/SearchStat/detail?statCode=901Y009",
+        "freq": "M",
+        "unit": "지수(2020=100)",
+        "adjustment": "원계열",
+        "block": "B4",
+        "judgmentRole": "input",
+        "used": "참고 표시 전용",
+        "requiredInput": false,
+        "vintageTrack": "K-REV",
+        "vintageEligible": false,
+        "vintageAvailable": false,
+        "publishLagSlaDays": 5,
+        "publishLagSlaMaxMonths": 1,
+        "slaBasis": "공표 일정(관세청: 잠정 익월 1일·확정 익월 15일경, 국가데이터처 CPI 익월 초, 선행지수 익월 말, 한은 기준금리 금통위 당일) + 1A 실측",
+        "carryMaxMonths": 1,
+        "coreInputAllowed": false,
+        "snapshotPrefix": "ecos:901Y009_0",
+        "revisionPolicy": {
+          "historyAvailable": false,
+          "overwrite": true,
+          "stages": [
+            "final",
+            "revised"
+          ],
+          "publishStageRequired": false,
+          "evidenceRef": "data/macro-vintage-coverage.json#krEvidence"
+        },
+        "note": "헤드라인 — 근원 CPI 자리에 넣지 않는다(0단계 P0 에서 폴백 제거)",
+        "observed": {
+          "lastMonth": "2026-11",
+          "monthCount": 443,
+          "coverage120": {
+            "pct": 100,
+            "have": 120
+          },
+          "coverage144": {
+            "pct": 100,
+            "have": 144
+          }
+        }
+      }
+    ],
+    "manual": {
+      "us": [
+        {
+          "id": "us-1",
+          "country": "US",
+          "label": "ISM 제조업 PMI",
+          "weight": 12,
+          "unit": "Index",
+          "source": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/pmi/november/",
+          "allowDays": 45,
+          "obsDate": "2026-11-30",
+          "releaseDate": "2026-12-01",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "us-2",
+          "country": "US",
+          "label": "ISM 제조업 신규주문",
+          "weight": 10,
+          "unit": "Index",
+          "source": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/pmi/november/",
+          "allowDays": 45,
+          "obsDate": "2026-11-30",
+          "releaseDate": "2026-12-01",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "us-3",
+          "country": "US",
+          "label": "ISM 서비스 PMI",
+          "weight": 10,
+          "unit": "Index",
+          "source": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/november/",
+          "allowDays": 45,
+          "obsDate": "2026-11-30",
+          "releaseDate": "2026-12-03",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "us-4",
+          "country": "US",
+          "label": "미국 실질 GDP (SAAR)",
+          "weight": 12,
+          "unit": "%",
+          "source": "https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026",
+          "allowDays": 120,
+          "obsDate": "2026-09-30",
+          "releaseDate": "2026-11-25",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "us-5",
+          "country": "US",
+          "label": "실업률",
+          "weight": 12,
+          "unit": "%",
+          "source": "https://www.bls.gov/news.release/empsit.nr0.htm",
+          "allowDays": 45,
+          "obsDate": "2026-10-31",
+          "releaseDate": "2026-11-06",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "us-6",
+          "country": "US",
+          "label": "비농업고용 증감",
+          "weight": 10,
+          "unit": "천명",
+          "source": "https://www.bls.gov/news.release/empsit.nr0.htm",
+          "allowDays": 45,
+          "obsDate": "2026-10-31",
+          "releaseDate": "2026-11-06",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "us-7",
+          "country": "US",
+          "label": "근원 CPI YoY",
+          "weight": 8,
+          "unit": "%",
+          "source": "https://www.bls.gov/news.release/cpi.nr0.htm",
+          "allowDays": 45,
+          "obsDate": "2026-10-31",
+          "releaseDate": null,
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "us-8",
+          "country": "US",
+          "label": "Fed 목표금리 중간값",
+          "weight": 8,
+          "unit": "%",
+          "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm",
+          "allowDays": 75,
+          "obsDate": "2026-10-28",
+          "releaseDate": "2026-10-28",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "us-9",
+          "country": "US",
+          "label": "미 국채 10Y-2Y 스프레드",
+          "weight": 8,
+          "unit": "%p",
+          "source": "https://fred.stlouisfed.org/series/T10Y2Y",
+          "allowDays": 21,
+          "obsDate": "2026-11-27",
+          "releaseDate": "2026-11-27",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "us-10",
+          "country": "US",
+          "label": "미국 HY OAS",
+          "weight": 10,
+          "unit": "%p",
+          "source": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
+          "allowDays": 21,
+          "obsDate": "2026-11-26",
+          "releaseDate": "2026-11-26",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        }
+      ],
+      "kr": [
+        {
+          "id": "kr-1",
+          "country": "KR",
+          "label": "선행종합지수 순환변동치",
+          "weight": 15,
+          "unit": "지수",
+          "source": "https://mods.go.kr/board.es?act=view&bid=216&list_no=448159&mid=a10301010000",
+          "allowDays": 60,
+          "obsDate": "2026-10-31",
+          "releaseDate": "2026-11-30",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "kr-2",
+          "country": "KR",
+          "label": "동행종합지수 순환변동치",
+          "weight": 10,
+          "unit": "지수",
+          "source": "https://mods.go.kr/board.es?act=view&bid=216&list_no=448159&mid=a10301010000",
+          "allowDays": 60,
+          "obsDate": "2026-10-31",
+          "releaseDate": "2026-11-30",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "kr-3",
+          "country": "KR",
+          "label": "제조업 기업심리지수(CBSI)",
+          "weight": 10,
+          "unit": "지수",
+          "source": "https://www.bok.or.kr/portal/bbs/B0000501/view.do?menuNo=200690&nttId=11066975",
+          "allowDays": 45,
+          "obsDate": "2026-11-30",
+          "releaseDate": "2026-11-25",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "kr-4",
+          "country": "KR",
+          "label": "수출 증감률 YoY",
+          "weight": 14,
+          "unit": "%",
+          "source": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793762",
+          "allowDays": 45,
+          "obsDate": "2026-11-30",
+          "releaseDate": "2026-12-15",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "kr-5",
+          "country": "KR",
+          "label": "실질 GDP QoQ",
+          "weight": 12,
+          "unit": "%",
+          "source": "https://www.bok.or.kr/portal/bbs/B0000501/view.do?menuNo=200690&nttId=11067596",
+          "allowDays": 120,
+          "obsDate": "2026-09-30",
+          "releaseDate": "2026-12-09",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "kr-6",
+          "country": "KR",
+          "label": "소매판매 MoM",
+          "weight": 8,
+          "unit": "%",
+          "source": "https://mods.go.kr/board.es?act=view&bid=216&list_no=447747&mid=a10301010000",
+          "allowDays": 60,
+          "obsDate": "2026-10-31",
+          "releaseDate": null,
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "kr-7",
+          "country": "KR",
+          "label": "실업률",
+          "weight": 8,
+          "unit": "%",
+          "source": "https://mods.go.kr/board.es?act=view&bid=210&list_no=448328&mid=a10301010000",
+          "allowDays": 45,
+          "obsDate": "2026-11-30",
+          "releaseDate": "2026-12-16",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "kr-8",
+          "country": "KR",
+          "label": "취업자 증감 YoY",
+          "weight": 8,
+          "unit": "천명",
+          "source": "https://mods.go.kr/board.es?act=view&bid=210&list_no=448328&mid=a10301010000",
+          "allowDays": 45,
+          "obsDate": "2026-11-30",
+          "releaseDate": "2026-12-16",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "kr-9",
+          "country": "KR",
+          "label": "소비자물가 CPI YoY",
+          "weight": 8,
+          "unit": "%",
+          "source": "https://www.mods.go.kr/board.es?act=view&bid=213&list_no=448189&mid=a10301040100",
+          "allowDays": 45,
+          "obsDate": "2026-11-30",
+          "releaseDate": "2026-12-02",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        },
+        {
+          "id": "kr-10",
+          "country": "KR",
+          "label": "한국은행 기준금리",
+          "weight": 7,
+          "unit": "%",
+          "source": "https://www.bok.or.kr/portal/bbs/P0000559/view.do?menuNo=200690&nttId=11067084",
+          "allowDays": 75,
+          "obsDate": "2026-11-26",
+          "releaseDate": "2026-11-26",
+          "track": "MANUAL-REF",
+          "vintageTrack": "MANUAL-REF",
+          "scorable": false,
+          "reason": "단일 수동 스냅숏(빈티지 0개월) — 발표 시점 재생 불가. 1번 탭 표시용이며 2번 탭 채점에 쓰지 않는다"
+        }
+      ]
+    }
+  },
+  "coreInflationRule": {
+    "coreSeriesIds": [
+      "CPILFESL",
+      "PCEPILFE",
+      "KOSIS DT_1J22007/QA"
+    ],
+    "headlineSeriesIds": [
+      "CPIAUCSL",
+      "PCEPI",
+      "ECOS 901Y009/0"
+    ],
+    "statement": "물가축 I 의 근원 입력은 coreSeriesIds 에서만 온다. headlineSeriesIds 를 근원 자리에 대입하면 계약 위반(오류)이다. 근원 입력이 아예 없으면 새 국면을 확정하지 않는다."
+  },
+  "rules": [
+    {
+      "id": "R23",
+      "code": "CONTRACT_RECORD_FIELD_MISSING",
+      "severity": "error",
+      "title": "필수 필드 없음",
+      "statement": "requiredRecordFields 의 필수 항목이 없으면 레코드로 받지 않는다(value 는 quality=missing 일 때만 null 허용)."
+    },
+    {
+      "id": "R24",
+      "code": "CONTRACT_SLA_INCONSISTENT",
+      "severity": "warn",
+      "title": "SLA 가 실측 지연보다 짧음",
+      "statement": "계약 publishLagSlaDays 가 1A 실측 지연상한(maxLagDays)보다 짧으면 계약이 실제 공표보다 빡빡하다는 경고다."
+    },
+    {
+      "id": "R1",
+      "code": "CONTRACT_UNKNOWN_SERIES",
+      "severity": "error",
+      "title": "계약에 없는 시리즈",
+      "statement": "series_id 가 계약 series 목록에 없으면 판정 입력으로 받지 않는다."
+    },
+    {
+      "id": "R2",
+      "code": "CONTRACT_COUNTRY_MISMATCH",
+      "severity": "error",
+      "title": "나라 불일치",
+      "statement": "record.country 가 계약의 country 와 다르면 거부한다."
+    },
+    {
+      "id": "R3",
+      "code": "CONTRACT_TRACK_MISMATCH",
+      "severity": "error",
+      "title": "트랙 불일치",
+      "statement": "record.track 이 계약의 vintageTrack 과 다르면 거부한다(임의로 트랙을 올려 채점하지 못하게 한다)."
+    },
+    {
+      "id": "R4",
+      "code": "CONTRACT_FILL_FORBIDDEN",
+      "severity": "error",
+      "title": "결측 대체 금지",
+      "statement": "value 가 null 인데 0·이웃 달·평균·다른 나라·다른 시리즈로 채운 흔적(fill/filled/proxy)이 있으면 거부한다. 결측은 quality=missing 으로 남긴다."
+    },
+    {
+      "id": "R5",
+      "code": "CONTRACT_HEADLINE_AS_CORE",
+      "severity": "error",
+      "title": "헤드라인을 근원 자리에 넣기",
+      "statement": "coreInflationRule.headlineSeriesIds 를 role=core_inflation 으로 쓰면 거부한다."
+    },
+    {
+      "id": "R6",
+      "code": "CONTRACT_PRE_RELEASE_USE",
+      "severity": "error",
+      "title": "발표 전 값 사용",
+      "statement": "first_available_at(또는 vintage_at)이 그 달 의사결정 컷오프보다 늦으면 그 달 판정에 쓰지 않는다(누설 1건)."
+    },
+    {
+      "id": "R7",
+      "code": "CONTRACT_FIRST_AVAILABLE_MISSING",
+      "severity": "error",
+      "title": "최초 공표일 없음(미국)",
+      "statement": "US-ALFRED 레코드는 first_available_at 과 vintage_at 이 ISO 날짜여야 한다."
+    },
+    {
+      "id": "R8",
+      "code": "CONTRACT_FIRST_AVAILABLE_FABRICATED",
+      "severity": "error",
+      "title": "없는 최초 공표일 지어내기(한국)",
+      "statement": "K-REV 레코드의 first_available_at 은 null 이어야 한다. 공개 자료에 없는 날짜를 넣으면 거부한다."
+    },
+    {
+      "id": "R9",
+      "code": "CONTRACT_KREV_SCORED",
+      "severity": "error",
+      "title": "K-Rev 로 점수 내기",
+      "statement": "K-REV 레코드를 채점 입력(scored=true)으로 쓰거나 한국 점수를 내면 거부한다. 한국은 K-LIVE 12회 전까지 점수 산정 불가."
+    },
+    {
+      "id": "R10",
+      "code": "CONTRACT_CROSS_COUNTRY_SUBSTITUTE",
+      "severity": "error",
+      "title": "한국 값을 미국 지표로 대체",
+      "statement": "한국 입력 자리에 미국 시리즈를 넣으면 거부한다(로드맵 §1: 미국 지표 대입·일정 추정으로 빈티지 부족을 메우지 않는다)."
+    },
+    {
+      "id": "R11",
+      "code": "CONTRACT_VINTAGE_CLAIM_UNSUPPORTED",
+      "severity": "error",
+      "title": "지원하지 않는 빈티지 이력 주장",
+      "statement": "revisionPolicy.historyAvailable=false 인 시리즈에 vintageHistory=true 를 붙이면 거부한다(관세청 수출 등)."
+    },
+    {
+      "id": "R12",
+      "code": "CONTRACT_PUBLISH_STAGE_MISSING",
+      "severity": "error",
+      "title": "공표 판 미기록",
+      "statement": "publishStageRequired=true 인 시리즈(한국 수출)는 publish_stage 가 not_applicable 이면 안 된다. 잠정/확정/재개정 중 무엇인지 남긴다."
+    },
+    {
+      "id": "R13",
+      "code": "CONTRACT_SNAPSHOT_HASH_MISSING",
+      "severity": "error",
+      "title": "스냅숏 해시 없음(K-Live)",
+      "statement": "K-LIVE 레코드는 snapshot_hash 가 있어야 한다."
+    },
+    {
+      "id": "R14",
+      "code": "CONTRACT_UNIT_MISMATCH",
+      "severity": "error",
+      "title": "단위 불일치",
+      "statement": "record.unit 이 계약 unit 과 다르면 거부한다(예: 천불 ↔ 백만 달러)."
+    },
+    {
+      "id": "R15",
+      "code": "CONTRACT_ADJUSTMENT_MISMATCH",
+      "severity": "warn",
+      "title": "조정 방식 불일치",
+      "statement": "record.adjustment 가 계약과 다르면 경고한다(계절조정 여부는 지표 성격상 바뀔 수 있어 경고로 둔다)."
+    },
+    {
+      "id": "R16",
+      "code": "CONTRACT_CARRY_EXCEEDED",
+      "severity": "error",
+      "title": "직전 값 사용 한도 초과",
+      "statement": "carriedMonths > 계약 carryMaxMonths 이면 거부한다. 직전 값 사용은 시차·만료 규칙이 고정된 경우만 허용하고 화면에 표시한다."
+    },
+    {
+      "id": "R17",
+      "code": "CONTRACT_SLA_BREACH",
+      "severity": "warn",
+      "title": "공표 시차 SLA 초과",
+      "statement": "관측 월 말일 + publishLagSlaDays 가 지났는데 값이 없으면 경고한다(결측 사유 표시 대상)."
+    },
+    {
+      "id": "R18",
+      "code": "CONTRACT_COVERAGE_BELOW_FLOOR",
+      "severity": "error",
+      "title": "필수 시리즈 가용률 미달",
+      "statement": "requiredForG1 시리즈의 120개월 빈티지 복원률이 95% 미만이면 계약 위반이다(G-1)."
+    },
+    {
+      "id": "R19",
+      "code": "CONTRACT_COVERAGE_MISMATCH",
+      "severity": "error",
+      "title": "계약↔실측 불일치",
+      "statement": "계약의 미국 시리즈가 실측 커버리지에 없거나, 실측에만 있는 시리즈가 있으면 계약을 다시 맞춘다."
+    },
+    {
+      "id": "R20",
+      "code": "CONTRACT_SNAPSHOT_MISSING_SERIES",
+      "severity": "error",
+      "title": "스냅숏에 필수 원천 없음",
+      "statement": "K-LIVE 검증에서 계약의 필수 한국 시리즈 원천이 그 달 스냅숏에 없으면 실패한다."
+    },
+    {
+      "id": "R21",
+      "code": "CONTRACT_SNAPSHOT_LAG_BREACH",
+      "severity": "warn",
+      "title": "스냅숏 관측 지연 초과",
+      "statement": "스냅숏 원천의 lagMonths 가 계약 publishLagSlaMaxMonths 를 넘으면 경고한다."
+    },
+    {
+      "id": "R22",
+      "code": "CONTRACT_EVIDENCE_HASH_MISMATCH",
+      "severity": "error",
+      "title": "증거 파일 해시 불일치",
+      "statement": "evidenceRefs 의 sha256 과 실제 파일 해시가 다르면 계약이 낡은 것이므로 검증을 중단한다."
+    }
+  ],
+  "scoringPolicy": {
+    "usScoringAllowed": "requiredForG1 시리즈가 전부 95% 이상이고 G-2(±3개월 100% 확인)를 채운 뒤",
+    "krScoringAllowed": false,
+    "krScoringReason": "K-LIVE 스냅숏 12회 전에는 점수 산정 불가. K-REV 결과를 한국 점수로 표기하거나 미국과 평균 내지 않는다."
+  },
+  "generatedAt": "2026-12-17T07:20:33.019Z"
+}

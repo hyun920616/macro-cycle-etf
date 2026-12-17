@@ -7,13 +7,14 @@
 - 2026-12-17 **`main` 병합(`5433be8`)·푸시·라이브 반영 완료** — 다만 병합 후 `app/engine.bundle.js` 가 구버전이라 원본 엔진과 어긋나 있어 번들을 다시 만들어 `6c6bd92` 로 올렸다(테스트 468/468·라이브 200·콘솔 오류 0).
 - **실제 O0 기록은 하지 않았다** — `--approve-o0`(또는 증빙 `o0Approved:true`) 전에는 기록기가 원장을 원복하고 exit 2 로 멈춘다.
 - 41라운드 5자 토론(v2 합의, `handoffs/💬-41라운드-v31-90점-로드맵-원문-5자-토론/r41-consensus.md`)의 0단계 보강 5건을 반영했다(아래 §2-B).
+- **2026-12-17 추가:** 1단계(한·미 데이터 계약)의 1A·1B 가 끝났다 — 1A `docs/r41-1a-vintage-report.md`, 1B `docs/data-contract-1b.md`(계약 잠금 `data/data-contract-1b.json`). 이 문서의 §1 상태표만 갱신하고 0단계 기록은 그대로 둔다(§2-C).
 
 ## 1. 단계 상태
 
 | 단계 | 완료 조건 | 상태 | 담당 모듈 | 의존성 | 테스트 / 증거 |
 |---|---|---|---|---|---|
 | **0. 안전장치·기준선** | 알려진 재현 사례 차단 + 기존 운용 출력·원장 동일 | **구현·검증 완료(브랜치)** | `tools/lib/market-calendar.mjs`(신규) · `tools/lib/month-end.mjs` · `tools/record_shadow_month.mjs` · `tools/r36_shadow_log.mjs` · `tools/r39_kr_c1_shadow_log.mjs` · `tools/build_cycle.mjs` · `engine/cycle.js` · `tools/p0_preflight.mjs`(신규) · `data/market-calendars.json`(신규) | 거래소 공식 달력(2026 XNYS·XKRX, 2027–28 XNYS) | `tests/roadmap90-step0.test.js` (a)~(h)+보강 4건+드라이런 13건 · 전체 468/468 · `docs/roadmap-90-testlogs/*.txt` |
-| 1. 한·미 데이터 계약 | 발표 시점·개정·결측 입력·감사 로그·당시 재생 | **1A 실측 완료(2026-12-17)** — 1B(계약 정의) 대기 | `tools/vintage_coverage.mjs`(신규) · `tools/capture_macro_snapshot.mjs`(신규) · `docs/r41-1a-vintage-report.md` · `docs/cycle-validation-prereg.md`(초안) | 0단계 통과, ALFRED 공개 페이지 | `tests/vintage-coverage.test.js` 13 + `tests/macro-snapshot.test.js` 16 · 전체 497/497 · 원자료 `data/macro-vintage-coverage.json` · 첫 스냅숏 `data/macro-snapshots/2026-12.json` |
+| 1. 한·미 데이터 계약 | 발표 시점·개정·결측 입력·감사 로그·당시 재생 | **1A·1B 완료(2026-12-17)** — 2단계(비교군·모형 설계) 대기 | `tools/vintage_coverage.mjs`(1A) · `tools/capture_macro_snapshot.mjs`(1A) · `data/data-contract-1b.json` · `tools/lib/data-contract-1b.mjs` · `tools/check_data_contract_1b.mjs` · `docs/r41-1a-vintage-report.md` · `docs/data-contract-1b.md` · `docs/cycle-validation-prereg.md`(초안) | 0단계 통과, ALFRED 공개 페이지, 관세청 오픈API 문서 | `tests/vintage-coverage.test.js` 13 + `tests/macro-snapshot.test.js` 16 + `tests/data-contract-1b.test.js` 35 · 전체 532/532 · 원자료 `data/macro-vintage-coverage.json`·`data/data-contract-1b-evidence.json` · 첫 스냅숏 `data/macro-snapshots/2026-12.json` |
 | 2. 비교군·모형 설계 | 기준모형·개선안·사전등록·비교 실행기 | 대기 | `docs/cycle-validation-prereg.md`(신규 예정) | 1단계 | — |
 | 3. 정확도·강건성 | 미사용 기간 비교·전환점 성적·실패 원인 | 대기(1·2 통과 후에만 판정) | 백테스트 실행기 | 1·2단계 | — |
 | 4. 화면·운영·최종 채점 | 위험 표시·장애 대응·배포 전 검증·양국 점수 | **부분 선행** — 0단계에서 화면 문구용 데이터 필드(`inflation.availableAxes`·`blockedReason`)만 추가 | `engine/cycle.js` `summarize()`, `app/app.js`(미수정) | 2·3단계 | — |
@@ -54,6 +55,24 @@
 | B-5 | `diff 0` 에 **v26 섀도우 무간섭** 포함 | v26 도 `coreCpi: coreMap`(KOSIS 근원)만 사용. `data/cycle.json`(v26 산출물) 해시 불변 확인 + v26 `G_kr` 이 근원 CPI 와이어링과 무관함을 산출로 확인 | `(h-2)` — cycle.json 해시·배선 정적 검사·`buildKrRowsV26` G_kr 동일 |
 
 > 부수 수정: 기록기가 일찍 종료할 때(`process.exit`) 잠금 해제가 건너뛰어져 `.shadow-month.lock` 이 남던 문제를 `runOnce()` 반환 구조로 고쳤다(가드 실패·라이브 미승인 경로 모두 정리).
+
+## 2-C. 1단계 1B — 한·미 데이터 계약(2026-12-17)
+
+1A(`docs/r41-1a-vintage-report.md`) 뒤에 붙는 1B. 전문은 **`docs/data-contract-1b.md`**, 기계 계약은 `data/data-contract-1b.json`. 0단계·1A 파일은 바꾸지 않았다.
+
+| # | 1B 요구 | 구현 | 확인 |
+|---|---|---|---|
+| ① | 미국·한국 각각의 데이터 계약(필수 지표·출처·공표 시차 SLA·결측/대체 금지·빈티지 트랙) | `data/data-contract-1b.json` — 시리즈 46(미국 18·한국 8·수동 20), 트랙 4(`US-ALFRED`·`K-REV`·`K-LIVE`·`MANUAL-REF`), 규칙 24, 컷오프(XNYS 16:00 ET·XKRX 15:30 KST), 증거 해시 | `data-contract-1b` 1·2·3·4 |
+| ② | 1A 실측·`macro-vintage-coverage.json` 기준 계약 위반 시 명확한 오류/경고 | `tools/lib/data-contract-1b.mjs`(순수 함수) + `tools/check_data_contract_1b.mjs`(읽기 전용 CLI). 목록 불일치·95% 미달·SLA 모순·증거 해시 불일치를 코드로 낸다 | 6·7·8·11·12 |
+| ③ | 미국 13필수 / 95% 미달 2건 처리 명시 | `requiredForG1` 13개(CFNAI~DEXKOUS) 전부 `US-ALFRED`·≥95%. `IRLTLT01KRM156N`(89.2%)·`BAMLH0A0HYM2`(30.8%)는 필수 제외 + 이유 기록 | 4 |
+| ④ | 한국 트랙 분리(기준 하향 금지) | `K-REV` 7계열은 `vintageAvailable=false`·채점 금지, 같은 `series_id` 로 `K-LIVE`(2027-01~) 기록. K-Rev 로 점수 내면 `CONTRACT_KREV_SCORED` | 5·14·15·25 |
+| ⑤ | 관세청 수출 잠정→확정 개정 이력 실측 | `data/data-contract-1b-evidence.json` — 오픈API 38건 감사, 요청변수에 판 구분 없음, 전월 현행화 규칙, 2026-10·11 잠정→확정→재개정 실측(115,276→115,410→115,375 / 121,639→121,674), ECOS 대조 | 7·9·13 |
+| ⑥ | 계약 위반 레코드 차단(누설·결측 대체·헤드라인/근원 혼입·나라 대체·직전값 한도) | R1~R24. 각 위반마다 전용 코드·심각도(error/warn) | 16~28 |
+| ⑦ | 보호 대상 diff 0 | 검사기가 `data/cycle.json`·원장·달력·`app/*` 를 읽지도 쓰지 않는다 | 33 |
+
+- 계약 정의는 **잠금**(`status: locked`, `1b.1.0`). 시리즈·필수 여부·트랙·금지 규칙을 바꾸려면 사전등록 §9 게이트(c) 승인 후 새 판으로 남긴다.
+- 1A 한국 표의 `FRED IRLTLT01KRM156N vintageAvailable=false` 는 미국 표(89.2%)와 어긋난다. 계약은 측정값을 따랐고 이 사실을 `docs/data-contract-1b.md` §4.1·§9 에 남겼다(1A 문서 수정은 별건).
+- 관세청은 **개정 이력 API 를 제공하지 않고 값이 현행화로 덮인다.** “확정치”도 최종이 아니고 연간 확정(다음 해 2월)까지 정정된다 — 수출 값에는 `publish_stage` 를 남긴다.
 
 ## 3. 필수 테스트 (a)~(h) 결과
 
@@ -112,15 +131,18 @@
    - 넣을 자리: `테스트 (실패하면 커밋하지 않는다)` 단계 **바로 뒤**, `변경이 있으면 자동 커밋·푸시` **앞** — `- name: P0 증빙 생성 (로드맵 90 0단계)` / `run: node tools/p0_preflight.mjs`.
    - 같은 커밋에 남도록 `git add` 목록 끝에 `data/roadmap-90-p0-evidence.json` 을 더한다(앞의 경로 순서는 그대로 — `tests/round12-guards.test.js` C 검사가 그 접두어를 본다).
    - 이 단계가 없으면 `data/backtest.json` 이 갱신될 때마다(자동 수집은 `builtAt` 때문에 사실상 매 실행) 증빙의 데이터 SHA-256 이 낡아 월간 기록기가 exit 2 로 막힌다.
-4. **1단계 착수**: 빈티지(`first_available_at`·`vintage_at`) 계약 — 0단계에서 만든 달력·판정 계층 위에 얹는다.
+4. **1단계 1B 완료 → 2단계(비교군·모형 설계)**: 계약(`docs/data-contract-1b.md`)이 잠겼으므로, 다음은 미국 3블록 후보·단순 기준모형 1개·개선 후보 1~2개의 사전등록(`docs/cycle-validation-prereg.md` §5 잠금)과 비교 실행기다. 한국은 K-Rev 참고 등급으로만 돌린다.
 
 ## 7. 재현 명령
 
 ```
 # 전체 테스트
-node --test tests/*.test.js                     # 468/468
+node --test tests/*.test.js                     # 532/532 (0단계 468 + 1A 29 + 1B 35)
 # 0단계 필수 테스트만
 node --test tests/roadmap90-step0.test.js       # 13/13
+# 1B 계약 검사
+node tools/check_data_contract_1b.mjs           # 읽기 전용 · 오류 0이면 exit 0
+node --test tests/data-contract-1b.test.js      # 35/35
 # 수정 전/후 대조표
 node tools/roadmap90_repro.mjs
 # P0 증빙 생성(기록기 게이트 통과용)

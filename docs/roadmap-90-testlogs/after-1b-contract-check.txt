@@ -1,0 +1,5 @@
+계약 data/data-contract-1b.json (1b.1.0, 잠금 2026-12-17)
+시리즈: 미국 18 · 한국 8 · 수동 20
+스냅숏: data/macro-snapshots/2026-12.json
+
+결과: 오류 0건 · 경고 0건 — 통과
