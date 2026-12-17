@@ -58,22 +58,22 @@
 
 | 케이스 | 수정 전(v31 `14b5498`) | 수정 후(`feat/roadmap-90-step0`) | 근거 |
 |---|---|---|---|
-| (a) 12/31 정상 거래일인데 1월 먼저 | **실패** — 12/30 을 `holiday_grace` 로 앵커(0행이어야) | 통과 — 관측 0행·`session_missing`·원장 무변경(exit 3) | `repro-*.log` a |
+| (a) 12/31 정상 거래일인데 1월 먼저 | **실패** — 12/30 을 `holiday_grace` 로 앵커(0행이어야) | 통과 — 관측 0행·`session_missing`·원장 무변경(exit 3) | `repro-*.txt` a |
 | (b) 시장별 마감 시차 | **실패** — 39R 이 12/31 을 앵커로 기대(당시 규칙) | 통과 — 36R `2026-12-31`(XNYS)·C1 `2026-12-30`(XKRX), 각 1행·경과 0개월·평가 0건 | b |
 | (c) 1월 누락·부분 누락 → 복구 | **실패** | 통과 — 누락 시 원장 무변경(exit 3), 복구 1행, 재시도 0행 | c |
 | (d) 충돌·동시 접근·중단 복구 | **실패** — 기록된 12/30 vs 12/31 충돌 미검출, O2 건너뛰기 허용 | 통과 — `month_last_day_changed`·`duplicate_month`·`월 연속성 위반`, 잠금 exit 4, `recovered` | c/d |
 | (e) MDD 결측·미회복·위기 없음 | 통과(40R 기구현) | 통과(불변) | — |
 | (f) 36개월 점검·37개월 기록·60개월 최종 | 통과(40R 기구현) | 통과(불변) | — |
-| (g) KOSIS 장애/복구 | **실패** — `krCore \|\| cpiTotal` 폴백 존재, 월 키 중복·누락에서 확정 | 통과 — I 결측·`core_input_missing`·복구 시 계산, 중복/누락 초기화 | `repro-*.log` g |
+| (g) KOSIS 장애/복구 | **실패** — `krCore \|\| cpiTotal` 폴백 존재, 월 키 중복·누락에서 확정 | 통과 — I 결측·`core_input_missing`·복구 시 계산, 중복/누락 초기화 | `repro-*.txt` g |
 | (h) 1번 탭 diff 0 · 동결 원장 해시 | 통과 | 통과(불변) | `fce4dadf…` · `9e5537…` · `190c2a…` |
 | (b-0) 연도별 공식 휴장일 정적 테이블 | **실패** — 달력·버전 해시 없음 | 통과 — 출처·버전·`versionHash` 고정 | b-0 |
 | (d-2) 직전 월말 포트폴리오 상태 불변 | **실패** — API 없음 | 통과 — 관측·설정 변조 차단, 지문 불변 | d-2 |
 | (d-3) 공통 승인 가드 | **실패** — 게이트 없음 | 통과 — 증빙 없음/실패/데이터 불일치 모두 exit 2·무기록 | d-3 |
 | (h-2) v26 섀도우 무간섭 | **실패** — `krCore \|\| cpiTotal` 배선 | 통과 — G_kr 동일·cycle.json 해시 불변 | h-2 |
 
-- 수정 전 로그: `docs/roadmap-90-testlogs/before-v31-roadmap90-tests.log` (**13건 중 3건 통과 / 10건 실패** — 통과 3건은 (e)(f)(h) 불변 항목)
-- 수정 후 로그: `docs/roadmap-90-testlogs/after-feat-roadmap90-tests.log` (**13/13**) · 전체 `after-feat-full-suite.log` (**468/468**)
-- 재현·대조표: `node tools/roadmap90_repro.mjs` → `repro-before-v31.log` ↔ `repro-after-feat.log`
+- 수정 전 로그: `docs/roadmap-90-testlogs/before-v31-roadmap90-tests.txt` (**13건 중 3건 통과 / 10건 실패** — 통과 3건은 (e)(f)(h) 불변 항목)
+- 수정 후 로그: `docs/roadmap-90-testlogs/after-feat-roadmap90-tests.txt` (**13/13**) · 전체 `after-feat-full-suite.txt` (**468/468**)
+- 재현·대조표: `node tools/roadmap90_repro.mjs` → `repro-before-v31.txt` ↔ `repro-after-feat.txt`
 - 수정 전 코드 = `projects/macro-cycle-pwa-before` (14b5498, 새 테스트·달력만 복사해 실행)
 
 ## 4. 이번에 바꾼 파일
@@ -96,7 +96,7 @@
 
 ## 5. 발견한 사실 (팩트)
 
-1. **한국 물가 폴백이 실제로 있었다.** `tools/build_cycle.mjs` 는 KOSIS 근원 CPI 수집이 실패하면 `krCore || cpiTotal` 로 **헤드라인 CPI(ECOS 901Y009 총지수)** 를 `coreCpi` 자리에 넣어 물가축 I 를 계산했다(5곳). 화면에는 "대체"라고만 적혀 근원이 아닌 값으로 국면이 확정될 수 있었다. 엔진(`engine/cycle.js`) 자체는 근원 입력이 없으면 I 를 만들지 않았으므로, 결함은 **빌드 계층의 대체**였다(수정 전 재현: `repro-before-v31.log` g5).
+1. **한국 물가 폴백이 실제로 있었다.** `tools/build_cycle.mjs` 는 KOSIS 근원 CPI 수집이 실패하면 `krCore || cpiTotal` 로 **헤드라인 CPI(ECOS 901Y009 총지수)** 를 `coreCpi` 자리에 넣어 물가축 I 를 계산했다(5곳). 화면에는 "대체"라고만 적혀 근원이 아닌 값으로 국면이 확정될 수 있었다. 엔진(`engine/cycle.js`) 자체는 근원 입력이 없으면 I 를 만들지 않았으므로, 결함은 **빌드 계층의 대체**였다(수정 전 재현: `repro-before-v31.txt` g5).
 2. **40R 의 '3거래일 휴장 추정' 규칙이 남아 있었다.** `resolveMonthEnds` 는 마지막 관측일 이후 평일 3일 이내 + 다음 달 3거래일이면 `holiday_grace` 로 확정했다. 12/30+1월 4일이면 12/31 이 늦게 와도 12/30 이 앵커가 된다(수정 전 재현 a).
 3. **12/31 은 시장마다 다르다.** XNYS 2026-12-31 은 정상 거래일이지만 **XKRX 2026-12-31 은 연말 휴장**(거래소 2026-12-17 발표, 최종 매매거래일 12/30). 39R C1 의 O0 는 12/30, 36R 은 12/31 이어야 한다 — 이전 코드·테스트는 둘 다 12/31 로 가정했다.
 4. **원천 데이터에는 휴장일 봉이 없다.** 실제 `data/backtest.json` 의 `kospi-isa.dates` 에 2026년 KRX 휴장 17일이 하나도 없고, `us-direct.dates` 에도 NYSE 휴장일이 없다 → 달력 대조(`calendar_conflict`)가 실데이터에서 오탐을 내지 않는다(확인: 2026-01~12 월말이 모두 달력의 마지막 세션과 일치).

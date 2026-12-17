@@ -1,0 +1,19 @@
+{
+ "passed": true,
+ "codeCommit": "14c8d1b3fd8bf7f6babb153909976e2a8ae8b3c6",
+ "data": {
+  "file": "data/backtest.json",
+  "sha256": "2d1d461f601cc9d25846fb56d1cff7c678b798d2f845bce4606a3f9e6359c747",
+  "builtAt": "2026-12-16T23:20:43.558Z"
+ },
+ "tests": [
+  {
+   "file": "tests/roadmap90-step0.test.js",
+   "total": 13,
+   "pass": 13,
+   "fail": 0,
+   "failedSubtests": []
+  }
+ ]
+}
+wrote data/roadmap-90-p0-evidence.json

@@ -48,13 +48,13 @@
  },
  "testBaselineBefore": {
   "fullSuite": {
-   "file": "docs/roadmap-90-testlogs/after-feat-full-suite.log",
+   "file": "docs/roadmap-90-testlogs/after-feat-full-suite.txt",
    "tests": 468,
    "pass": 468,
    "note": "0단계 수정 후 전체(수정 전 455/455 → 신규 테스트 13건 포함 468)"
   },
   "roadmap90TestsBefore": {
-   "file": "docs/roadmap-90-testlogs/before-v31-roadmap90-tests.log",
+   "file": "docs/roadmap-90-testlogs/before-v31-roadmap90-tests.txt",
    "tests": 13,
    "pass": 3,
    "fail": 10
