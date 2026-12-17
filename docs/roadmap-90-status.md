@@ -13,7 +13,7 @@
 | 단계 | 완료 조건 | 상태 | 담당 모듈 | 의존성 | 테스트 / 증거 |
 |---|---|---|---|---|---|
 | **0. 안전장치·기준선** | 알려진 재현 사례 차단 + 기존 운용 출력·원장 동일 | **구현·검증 완료(브랜치)** | `tools/lib/market-calendar.mjs`(신규) · `tools/lib/month-end.mjs` · `tools/record_shadow_month.mjs` · `tools/r36_shadow_log.mjs` · `tools/r39_kr_c1_shadow_log.mjs` · `tools/build_cycle.mjs` · `engine/cycle.js` · `tools/p0_preflight.mjs`(신규) · `data/market-calendars.json`(신규) | 거래소 공식 달력(2026 XNYS·XKRX, 2027–28 XNYS) | `tests/roadmap90-step0.test.js` (a)~(h)+보강 4건+드라이런 13건 · 전체 468/468 · `docs/roadmap-90-testlogs/*.txt` |
-| 1. 한·미 데이터 계약 | 발표 시점·개정·결측 입력·감사 로그·당시 재생 | 대기(0단계 아님) | `tools/build_cycle.mjs` 수집부, 신규 빈티지 계층 | 0단계 통과, ECOS·KOSIS·ALFRED 접근 | — |
+| 1. 한·미 데이터 계약 | 발표 시점·개정·결측 입력·감사 로그·당시 재생 | **1A 실측 완료(2026-12-17)** — 1B(계약 정의) 대기 | `tools/vintage_coverage.mjs`(신규) · `tools/capture_macro_snapshot.mjs`(신규) · `docs/r41-1a-vintage-report.md` · `docs/cycle-validation-prereg.md`(초안) | 0단계 통과, ALFRED 공개 페이지 | `tests/vintage-coverage.test.js` 13 + `tests/macro-snapshot.test.js` 16 · 전체 497/497 · 원자료 `data/macro-vintage-coverage.json` · 첫 스냅숏 `data/macro-snapshots/2026-12.json` |
 | 2. 비교군·모형 설계 | 기준모형·개선안·사전등록·비교 실행기 | 대기 | `docs/cycle-validation-prereg.md`(신규 예정) | 1단계 | — |
 | 3. 정확도·강건성 | 미사용 기간 비교·전환점 성적·실패 원인 | 대기(1·2 통과 후에만 판정) | 백테스트 실행기 | 1·2단계 | — |
 | 4. 화면·운영·최종 채점 | 위험 표시·장애 대응·배포 전 검증·양국 점수 | **부분 선행** — 0단계에서 화면 문구용 데이터 필드(`inflation.availableAxes`·`blockedReason`)만 추가 | `engine/cycle.js` `summarize()`, `app/app.js`(미수정) | 2·3단계 | — |

@@ -1,0 +1,62 @@
+{
+  "series": "CPILFESL",
+  "vintageDate": "2025-06-11",
+  "source": "ALFRED 공개 다운로드 폼(키 없이)",
+  "observations": 113,
+  "range": [
+    "2016-01-01",
+    "2025-05-01"
+  ],
+  "comparedWithCurrent": 113,
+  "changedObservations": 53,
+  "maxAbsIndexRevision": 0.103,
+  "meanAbsIndexRevision": 0.0161,
+  "yoyCompareMonths": 101,
+  "maxAbsYoyRevisionPp": 0.0162,
+  "meanAbsYoyRevisionPp": 0.0025,
+  "worstIndex": [
+    {
+      "m": "2024-09-01",
+      "diff": 0.103
+    },
+    {
+      "m": "2025-01-01",
+      "diff": 0.101
+    },
+    {
+      "m": "2024-08-01",
+      "diff": 0.089
+    },
+    {
+      "m": "2023-09-01",
+      "diff": 0.077
+    },
+    {
+      "m": "2024-01-01",
+      "diff": 0.07
+    }
+  ],
+  "worstYoy": [
+    {
+      "m": "2021-06-01",
+      "diffPp": -0.0162
+    },
+    {
+      "m": "2021-12-01",
+      "diffPp": 0.0152
+    },
+    {
+      "m": "2021-04-01",
+      "diffPp": -0.0128
+    },
+    {
+      "m": "2021-01-01",
+      "diffPp": 0.0109
+    },
+    {
+      "m": "2021-09-01",
+      "diffPp": 0.0108
+    }
+  ],
+  "note": "2025-06-11 빈티지 값(당시 알 수 있던 값) vs 현재(2026-12 개정치). 지수 포인트 차이는 개정 폭, YoY 차이는 물가축 I 판정에 미치는 영향."
+}
