@@ -1,0 +1,69 @@
+{
+ "kind": "roadmap-90-baseline",
+ "version": 1,
+ "recordedAt": "2026-12-17T13:40:00+09:00",
+ "purpose": "로드맵 90 0단계 작업 **전** 상태(v31 커밋 14b5498)를 읽기 전용으로 보존한 기록. 브랜치 feat/roadmap-90-step0 의 기준점.",
+ "base": {
+  "repo": "projects/macro-cycle-pwa (hyun920616/macro-cycle-etf)",
+  "commit": "14b5498bf5a93715d5a5fa8fc61cdcf5edc31f85",
+  "commitSubject": "docs(40R): 배포 결과 기록(커밋 ee9e1f8·ca2a159·c978106 · 라이브 200·콘솔 오류 0·캐시 v31)",
+  "branch": "main",
+  "headline": "경기 탭 재평가 미국 72 · 한국 53 (동일가중 평균 62.5, 표시 63)"
+ },
+ "worktree": {
+  "path": "projects/macro-cycle-pwa-roadmap90",
+  "branch": "feat/roadmap-90-step0",
+  "createdFrom": "14b5498",
+  "rule": "원본 projects/macro-cycle-pwa 의 워킹트리·브랜치·동결 원장·실제 O0 는 건드리지 않는다. main 직접 푸시·라이브 배포 없음."
+ },
+ "fileSha256AtBase": {
+  "engine/cycle.js": "ddb06618a7e54a2617e34848f0cc1d4fe263664c6d8f0f39bedda472dc73aad3",
+  "engine/index.js": "b21432818a45f5733567ddbc12cc605e71c14524bfd2a1e68d8515408499043a",
+  "tools/build_cycle.mjs": "edb2dab22c4ffac19946df76d0f41981c32d4a0c5902628611ecb614bd1cdf7f",
+  "tools/lib/month-end.mjs": "5b9196dee3dfcb499389e7989b7d324a2da8db6e7bc7157394b909d749411406",
+  "tools/record_shadow_month.mjs": "3bfa2aaed860e60d639aa34c03a74dee5cebf591d6d6705ab1693f0998947e1e",
+  "tools/r36_shadow_log.mjs": "ec2ef2b6c95659a6decd4999b9ce5476832704f36bc5f08e45ce391c276fe551",
+  "tools/r39_kr_c1_shadow_log.mjs": "d361877fe74fe43457bab2d88623a1b7a9b2b2a7ead4a480c385f09c4095cc30",
+  "data/backtest.json": "2d1d461f601cc9d25846fb56d1cff7c678b798d2f845bce4606a3f9e6359c747",
+  "data/cycle.json": "29881354781df87a8f3658f4f9ed5f2097b7cd64422f5a5b4135d31643108891",
+  "data/r36-shadow-log.json": "9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11",
+  "data/r39-kr-c1-shadow-log.json": "190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21",
+  "data/r38-kr-locked-fixture.json": "2ba3aa97b6a1c930b2e3d73d2fabe8aea8278632f4a39231251b6e8265582093",
+  "data/live-update-log.json": "00b270a709449804bca577c3e021884d980208cbe8b123ed815a301be8653dec"
+ },
+ "toolVersions": {
+  "node": "v22.14.0",
+  "platform": "linux x64 (작업 샌드박스 — 저장소 CI 는 ubuntu-latest · actions/setup-node node-version 22)",
+  "note": "샌드박스에는 node 가 기본 설치돼 있지 않아 v22.14.0 공식 tarball 을 받아 실행했다. 저장소 CI 와 같은 주 버전(22)이다."
+ },
+ "unchangedInvariants": {
+  "tab1": "1번 탭 실전 전략 legacy-excel · 비중 · 주문 · UI · 서비스워커 — 무변경",
+  "frozenLedgers": [
+   "data/r36-shadow-log.json",
+   "data/r39-kr-c1-shadow-log.json",
+   "data/r39-kr-c1-shadow-baseline.json",
+   "data/r38-kr-locked-fixture.json"
+  ],
+  "realO0": "실제 O0(앵커)는 이 작업에서 기록하지 않았다 — 원장 관측 0건 유지"
+ },
+ "testBaselineBefore": {
+  "fullSuite": {
+   "file": "docs/roadmap-90-testlogs/after-feat-full-suite.txt",
+   "tests": 468,
+   "pass": 468,
+   "note": "0단계 수정 후 전체(수정 전 455/455 → 신규 테스트 13건 포함 468)"
+  },
+  "roadmap90TestsBefore": {
+   "file": "docs/roadmap-90-testlogs/before-v31-roadmap90-tests.txt",
+   "tests": 13,
+   "pass": 3,
+   "fail": 10
+  }
+ },
+ "calendarAtBase": {
+  "file": "data/market-calendars.json",
+  "version": "2026.1",
+  "versionHash": "fbf3d69b9a7adbabcd91ae90b2c6f81a7d68d70fcff62734f4754cceae9713cf",
+  "note": "신규 파일(기준 커밋에는 없음). 연도별 공식 휴장일 정적 테이블 — XNYS 2026~2028, XKRX 2026(17일). XKRX 2027 은 complete:false(미확인 → pending)."
+ }
+}

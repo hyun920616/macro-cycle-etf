@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import { buildUsRows, buildKrRows, summarize, phasePoint, DEFENSIVE_GUIDE, CYCLE_PARAMS, rollingZ, realSideCheck } from '../engine/cycle.js';
 import { CYCLE_PARAMS_V26, buildUsRowsV26, buildKrRowsV26, seasonWeights } from '../engine/cycle.js';
 import { krRateMonthly, spreadMap } from './lib/kr-rates.mjs';
@@ -306,6 +307,7 @@ async function main() {
   let krReference = null;
   let krV26 = null;
   let krRatesMeta = null;
+  let krInflation = null;
   let prev = null;
   try {
     prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
@@ -320,7 +322,9 @@ async function main() {
       await ecos('901Y118', 'T002'),
     ];
     const krCore = await kosisCoreCpi('200501', null).catch((e) => {
-      console.warn(`  KOSIS 근원 CPI 실패(${e.message}) — ECOS 총지수 CPI 로 대체`);
+      /* 로드맵 90 0단계 — 근원 CPI 가 없을 때 헤드라인 CPI 로 대체하지 않는다.
+       *  대체하면 물가축(I)이 '근원'이 아니게 되어 판정 근거가 바뀐다(기준 완화). I 결측 → 새 국면 확정 금지. */
+      console.warn(`  KOSIS 근원 CPI 실패(${e.message}) — 헤드라인 CPI 로 대체하지 않는다(근원 입력 없음 → I 결측·새 확정 금지)`);
       return null;
     });
     let longRateRows = [];
@@ -330,8 +334,12 @@ async function main() {
       console.warn(`  FRED 한국 장기금리 실패: ${e.message}`);
     }
     const norm = (rows) => new Map(rows.map((r) => [String(r.m || r.d).slice(0, 7), r.v]));
-    const krMonthsAll = [norm(leading), norm(baseRate), norm(krCore || cpiTotal), norm(exportsV)].flatMap((m) => [...m.keys()]).sort();
-    const lastKrMonth = [norm(leading), norm(baseRate), norm(krCore || cpiTotal), norm(exportsV)]
+    /* 로드맵 90 0단계 — 근원 CPI(코어) 입력은 KOSIS 근원 CPI 에서만 온다. 헤드라인 총지수는
+     *  **월 범위와 참고 표시에만** 쓰고 근원 변수(coreCpi)에는 절대 넣지 않는다. */
+    const coreMap = krCore ? norm(krCore) : new Map();
+    const cpiTotalMap = norm(cpiTotal);
+    const krMonthsAll = [norm(leading), norm(baseRate), cpiTotalMap, norm(exportsV)].flatMap((m) => [...m.keys()]).sort();
+    const lastKrMonth = [norm(leading), norm(baseRate), cpiTotalMap, norm(exportsV)]
       .map((m) => [...m.keys()].sort().pop())
       .sort()[0];
     const krMonths = monthsRange(krMonthsAll[0], lastKrMonth);
@@ -339,7 +347,7 @@ async function main() {
       months: krMonths,
       leading: norm(leading),
       exports: norm(exportsV),
-      coreCpi: norm(krCore || cpiTotal),
+      coreCpi: coreMap,
       baseRate: norm(baseRate),
       longRate: norm(longRateRows),
     });
@@ -348,18 +356,38 @@ async function main() {
     krLatest = {
       leading: lastOf(norm(leading)),
       exports: lastOf(norm(exportsV)),
-      coreCpi: inflationAt(norm(krCore || cpiTotal), krSummary?.asOf || lastKrMonth),
+      coreCpi: inflationAt(coreMap, krSummary?.asOf || lastKrMonth),
+      /* 참고 전용 — 근원 변수에 넣지 않는다. */
+      headlineCpi: inflationAt(cpiTotalMap, krSummary?.asOf || lastKrMonth),
       baseRate: lastOf(norm(baseRate)),
       longRate: lastOf(norm(longRateRows)),
+    };
+    krInflation = {
+      computedThisBuild: true,
+      core: krCore
+        ? { available: true, source: '통계청 KOSIS DT_1J22007 (농산물·석유류제외 소비자물가지수)', series: 'DT_1J22007/QA', last: lastOf(coreMap) }
+        : { available: false, source: null, series: 'DT_1J22007/QA', last: null, reason: 'KOSIS 근원 CPI 수집 실패 — 헤드라인 CPI 로 대체하지 않는다' },
+      headlineReference: {
+        source: '한국은행 ECOS 901Y009/0 (소비자물가지수 총지수)',
+        last: lastOf(cpiTotalMap),
+        role: '참고 표시 전용 — 근원 CPI 변수에 넣지 않는다',
+      },
+      usableForConfirm: Boolean(krCore && krSummary?.i != null),
+      blockedReason: krCore ? null : 'core_input_missing',
+      fallbackBlocked: !krCore,
+      rule: '한국 헤드라인 CPI 를 근원 CPI 변수에 넣지 않는다. 근원 입력이 없으면 I 를 계산하지 않고 새 국면을 확정하지 않는다(로드맵 90 0단계 P0).',
     };
     krSource = {
       stats: [
         { name: '한국은행 ECOS 901Y067/I16E', desc: '경기선행지수 순환변동치(2020=100)' },
         { name: '한국은행 ECOS 901Y118/T002', desc: '수출금액(천불) — 3개월 평균 전년동월비' },
         {
-          name: krCore ? '통계청 KOSIS DT_1J22007' : '한국은행 ECOS 901Y009/0 (대체)',
-          desc: krCore ? '농산물·석유류 제외 소비자물가지수(근원, 2020=100)' : '소비자물가지수 총지수(근원 아님)',
+          name: krCore ? '통계청 KOSIS DT_1J22007' : '근원 CPI 없음(대체 없음)',
+          desc: krCore
+            ? '농산물·석유류 제외 소비자물가지수(근원, 2020=100)'
+            : 'KOSIS 근원 CPI 수집 실패 — 헤드라인 CPI(ECOS 901Y009)로 대체하지 않는다. 물가축 I 는 결측이다',
         },
+        { name: '한국은행 ECOS 901Y009/0', desc: '소비자물가지수 총지수(헤드라인) — 참고 표시 전용, 근원 CPI 변수에 넣지 않는다' },
         { name: '한국은행 ECOS 722Y001/0101000', desc: '기준금리(연%)' },
         { name: '한국은행 ECOS 817Y002/010200000', desc: '국고채 3년(일별) — 29R D11 참고 스프레드 · v26 krCreditSpread 기준금리' },
         { name: '한국은행 ECOS 817Y002/010300000', desc: '회사채 3년 AA-(일별) — 29R v26 krCreditSpread(2006~ 백필)' },
@@ -389,7 +417,7 @@ async function main() {
         months: v26Months,
         leading: norm(leading),
         exports: norm(exportsV),
-        coreCpi: norm(krCore || cpiTotal),
+        coreCpi: coreMap,
         baseRate: norm(baseRate),
         longRate: norm(longRateRows),
         usG: usGMap,
@@ -468,6 +496,17 @@ async function main() {
       krSummary = prev.kr.current;
       krReference = prev.kr.reference || null;
       krSource = { ...(prev.meta?.krSource || {}), live: false, note: '이번 빌드에서 수집 실패 — 이전 값 유지' };
+      /* 로드맵 90 0단계 — 이번 빌드에서 계산하지 않았으므로 '이전 값 유지' 사실과 가용성을 그대로 남긴다. */
+      krInflation = prev.kr.inflation ?? {
+        core: { available: false, source: null, series: 'DT_1J22007/QA', last: null, reason: '이번 빌드에서 한국 수집 실패 — 이전 값 유지(폴백 아님)' },
+        headlineReference: { source: '한국은행 ECOS 901Y009/0', last: null, role: '참고 표시 전용' },
+        usableForConfirm: false,
+        blockedReason: 'kr_collection_failed',
+        fallbackBlocked: false,
+        computedThisBuild: false,
+        rule: '한국 헤드라인 CPI 를 근원 CPI 변수에 넣지 않는다(로드맵 90 0단계 P0).',
+      };
+      if (krInflation) krInflation = { ...krInflation, computedThisBuild: false };
       console.warn('  → 이전 data/cycle.json 의 한국 값을 그대로 쓴다');
     } else {
       krSource = { live: false, note: `한국 축 수집 실패: ${e.message}. ECOS_API_KEY·KOSIS_API_KEY 등록 필요` };
@@ -546,6 +585,15 @@ async function main() {
         rrsfs: { ...realSideCheck(usRrsfs, { asOf: usSummary.asOf }), name: '실질 소매판매', unit: '백만 달러(연율)', source: 'FRED RRSFS' },
         scope: '22라운드 합의 E — 국면 점수·투표에는 넣지 않고 실물 폭만 보여 주는 확인용입니다.',
       },
+      /* 로드맵 90 0단계 — 미국 CPI/PCE 한쪽 결측도 가용 축·출처·확정 가능 여부를 값으로 남긴다. */
+      inflationCoverage: {
+        axes: usSummary?.inflation?.availableAxes ?? [],
+        source: usSummary?.inflation?.source ?? null,
+        singleSource: Boolean(usSummary?.inflation?.singleSource),
+        confirmable: Boolean(usSummary?.inflation?.confirmable),
+        blockedReason: usSummary?.inflation?.blockedReason ?? null,
+        note: '22R D — 근원 CPI·근원 PCE 동일 비중. 한쪽이 결측이면 그 지표만 쓰고(기준 완화 없음·단일 축 표시), 둘 다 없으면 I 결측으로 새 국면 확정 불가.',
+      },
       recent: usRows.slice(-13).map((r) => ({ m: r.m, season: r.season, raw: r.rawSeason, status: r.status })),
     },
     kr: krSummary
@@ -554,6 +602,7 @@ async function main() {
           phase: phasePoint(krSummary),
           rows: krRows === null ? [] : trim(krRows),
           latest: krLatest,
+          inflation: krInflation,
           reference: krReference,
           live: Boolean(krSource?.live),
         }
@@ -581,6 +630,11 @@ async function main() {
   for (const r of data.us.rows || []) {
     for (const k of ['g', 'i']) if (r[k] != null && !Number.isFinite(r[k])) problems.push(`미국 ${r.m} ${k} 비정상`);
   }
+  /* 로드맵 90 0단계 안전장치 — 근원 CPI 없이 한국 물가축이 계산됐다면 폴백 위반이다(빌드 중단). */
+  if (data.kr && data.kr.inflation && data.kr.inflation.fallbackBlocked && data.kr.inflation.computedThisBuild !== false && data.kr.current?.i != null) {
+    problems.push('한국: 근원 CPI 입력이 없는데 물가축 I 가 계산됐다(헤드라인 CPI 폴백 차단 위반)');
+  }
+  if (data.kr && !data.kr.inflation) problems.push('한국: inflation 가용성 블록이 없다(가용 축·확정 가능 여부 명시 필요)');
   if (problems.length) {
     console.error('\n검증 실패 — 기존 data/cycle.json 을 그대로 둔다:');
     for (const p of problems) console.error(`  · ${p}`);
@@ -763,7 +817,13 @@ function stripRow(r) {
   };
 }
 
-main().catch((e) => {
-  console.error('FAILED:', e);
-  process.exit(1);
-});
+const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (invokedDirectly) {
+  main().catch((e) => {
+    console.error('FAILED:', e);
+    process.exit(1);
+  });
+}
+
+export { main as buildCycleMain };

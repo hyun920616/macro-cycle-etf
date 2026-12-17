@@ -24,11 +24,19 @@ import { pathToFileURL } from 'node:url';
 import { simulate } from '../engine/backtest.js';
 import { resolveRoles } from '../engine/filters.js';
 import { planContribution, enforceCycleCap } from '../engine/portfolio.js';
-import { resolveMonthEnds, diagnoseRecordedMonths, monthKeyOf } from './lib/month-end.mjs';
+import { resolveAccountsMonthEnds, diagnoseRecordedMonths, monthKeyOf, loadCalendar, calendarStamp } from './lib/month-end.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const BT_PATH = path.join(ROOT, 'data', 'backtest.json');
-const LOG_PATH = path.join(ROOT, 'data', 'r36-shadow-log.json');
+const DEFAULT_LOG_PATH = path.join(ROOT, 'data', 'r36-shadow-log.json');
+/* 로드맵 90 0단계 — 모의 원장·드라이런을 위해 경로를 바꿔 끼울 수 있다(실제 원장 경로가 기본). */
+let LOG_PATH = process.env.MCS_R36_LOG_PATH ? path.resolve(process.env.MCS_R36_LOG_PATH) : DEFAULT_LOG_PATH;
+export function setLogPath(p) {
+  LOG_PATH = p ? path.resolve(p) : DEFAULT_LOG_PATH;
+}
+export function getLogPath() {
+  return LOG_PATH;
+}
 const SNAPSHOT_PATH = path.join(ROOT, 'data', 'r36-snapshot-backtest-2026-12-15.json.gz');
 
 const PREREG = { doc: 'docs/r36-preregistration.md', commit: '8e5842b', errataCommit: 'a9f67b9', registeredAt: '2026-12-16' };
@@ -1053,7 +1061,7 @@ function ensureLogSchema(log, data) {
   return log;
 }
 
-function updateLog() {
+function updateLog({ upToMonth = null } = {}) {
   const data = loadData();
   BT_CACHE = data;
   let log;
@@ -1082,21 +1090,32 @@ function updateLog() {
   const startDate = dates[startIdx];
   if (!log.baseline.shadowStart) log.baseline.shadowStart = startDate;
 
-  /* 완료된 월말만 관측으로 센다 — 40R 합의 B-1 ①: '다음 달 데이터가 있다'만으로 그 달 마지막 거래일을
-     확정하지 않는다(12/30 먼저 오고 12/31 늦게 오면 O0 가 틀어진다). 원천 마지막 거래일이 확인된 월말만
-     관측 후보로 삼고, 확인 전이면 pending 으로 남긴다. 원장 키는 원장ID+YYYY-MM 이다. */
+  /* 완료된 월말만 관측으로 센다 — 로드맵 90 0단계 P0: **거래소 공식 달력(버전)** 의 예상 마지막 세션과
+     36R 두 계좌(us-direct·us-isa) 각자의 원천 마지막 관측일이 같을 때만 확정한다. 다음 달 자료 유입으로
+     휴장을 추정하지 않고(그 규칙 삭제), 달력이 없거나 모호하면 pending(기록 금지). 원장 키는 원장ID+YYYY-MM. */
   const after = dates.filter((d) => d > BASELINE);
-  const resolved = resolveMonthEnds({ dates, after, anchorMonth: '2026-12' });
-  const conflicts = diagnoseRecordedMonths({ ledgerId: 'r36-shadow-log', observations: (log.observations || []).filter((o) => !o.held), resolved });
+  const cal = loadCalendar({ root: ROOT });
+  const resolved = resolveAccountsMonthEnds({
+    accountDates: { 'us-direct': data.accounts['us-direct'].dates, 'us-isa': data.accounts['us-isa'].dates },
+    after: { 'us-direct': after, 'us-isa': (data.accounts['us-isa'].dates || []).filter((d) => d > BASELINE) },
+    accounts: ['us-direct', 'us-isa'],
+    calendar: cal.calendar,
+    calendarVersion: cal.version,
+    anchorMonth: '2026-12',
+  });
+  log.calendar = { ...calendarStamp(cal.calendar, { file: cal.file, sha256: cal.sha256, tableHash: cal.tableHash, integrity: cal.integrity }), error: cal.error, checkedAt: new Date().toISOString() };
+  /* 실행기가 대상 월(--due)을 정했으면 그 달까지만 기록한다(다음 달까지 앞질러 기록하지 않는다). */
+  if (upToMonth) resolved.observations = resolved.observations.filter((o) => o.month <= upToMonth);
+  const conflicts = diagnoseRecordedMonths({ ledgerId: 'r36-shadow-log', observations: (log.observations || []).filter((o) => !o.held), resolved, anchorMonth: log.anchor?.month ?? '2026-12' });
   if (conflicts.length > 0) {
     throw new Error(`원장ID+YYYY-MM 중복·불일치 차단: ${conflicts.map((c) => c.message).join(' / ')}`);
   }
-  log.pendingMonth = resolved.pending ? { month: resolved.pending.month, observedLastDate: resolved.pending.observedLastDate, expectedLastWeekday: resolved.pending.expectedLastWeekday, reason: resolved.pending.reason } : null;
+  log.pendingMonth = resolved.pending ? { month: resolved.pending.month, market: resolved.pending.market ?? null, observedLastDate: resolved.pending.observedLastDate, expectedLastSession: resolved.pending.expectedLastSession ?? null, expectedLastWeekday: resolved.pending.expectedLastWeekday, calendarVersion: resolved.calendarVersion ?? null, verification: resolved.pending.verification ?? null, blocked: Boolean(resolved.pending.blocked), reason: resolved.pending.reason } : null;
   const obsDates = resolved.observations.filter((o) => !(log.observations || []).some((x) => !x.held && (x.month ?? monthKeyOf(x.date)) === o.month)).map((o) => o.date);
   const verificationByDate = new Map(resolved.observations.map((o) => [o.date, o.verification]));
   if (obsDates.length === 0) {
     const prevBuilt = log.baseline.dataBuiltAt;
-    const waiting = resolved.pending ? ` · 원천 마지막 거래일 확인 대기(${resolved.pending.month}: ${resolved.pending.observedLastDate} → ${resolved.pending.expectedLastWeekday})` : '';
+    const waiting = resolved.pending ? ` · 달력상 마지막 세션 대기(${resolved.pending.month}: 원천 ${resolved.pending.observedLastDate} → 달력 ${resolved.pending.expectedLastSession ?? resolved.pending.expectedLastWeekday})` : '';
     log.status = `관측 대기(기준점 2026-12-15, 사전 등록 이후 미관측 기간 데이터 없음)${waiting}`;
     log.baseline.dataBuiltAt = data.meta?.builtAt || log.baseline.dataBuiltAt;
     let dataChanged = false;
@@ -1114,7 +1133,11 @@ function updateLog() {
   for (const target of resolved.observations) {
     if ((log.observations || []).some((o) => !o.held && (o.month ?? monthKeyOf(o.date)) === target.month)) continue;
     const obsDate = target.date;
-    const observationNo = resolved.observations.findIndex((x) => x.month === target.month); // O0 = 앵커
+    /* O번호 = 앵커 월로부터 **달력 월 차이**(로드맵 90 0단계). 목록 인덱스(findIndex)를 쓰지 않는다. */
+    const observationNo = target.observation;
+    if (observationNo == null || !Number.isInteger(observationNo) || observationNo < 0) {
+      throw new Error(`O번호 계산 실패: ${target.month} (달력 월 차이 필요 — 빠진 달 건너뛰기 금지)`);
+    }
     const k = observationNo; // 앵커 이후 월간 수익률 구간 수
     const isEvaluation = SHADOW.evaluationMonths.includes(k);
     if (log.observations.some((o) => o.date === obsDate)) continue;

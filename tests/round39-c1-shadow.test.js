@@ -41,6 +41,7 @@ import {
   r39ShadowDates,
   r39BenchmarkWeights,
 } from '../tools/r39_kr_c1_shadow_log.mjs';
+import { accountIsSession, testCalendar } from './market-calendar-fixture.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const LOG_PATH = path.join(ROOT, 'data', 'r39-kr-c1-shadow-log.json');
@@ -69,6 +70,8 @@ function futureData(months = 3) {
     const dow = d.getUTCDay();
     if (dow === 0 || dow === 6) continue;
     const iso = d.toISOString().slice(0, 10);
+    /* 로드맵 90 0단계 — 달력상 휴장일(예: 12/25·12/31 XKRX)은 실제 원천에 없는 것처럼 만들지 않는다. */
+    if (!accountIsSession('kospi-isa', iso)) continue;
     dates.push(iso);
     n += 1;
     for (const k of acc.keys) {
@@ -392,7 +395,7 @@ test('39R ⑧ --status 는 읽기 전용이다', () => {
 test('39R ⑨ 관측 경로 — 월별 원장·게이트·추적오차·앵커 규칙이 실제 데이터로 계산된다', () => {
   const data = futureData(3);
   const log = r39NewLog(BT);
-  const { after, shadowStart, observationDates, anchorDate } = r39ShadowDates(data.accounts['kospi-isa'].dates);
+  const { after, shadowStart, observationDates, anchorDate } = r39ShadowDates(data.accounts['kospi-isa'].dates, { calendar: testCalendar() });
   assert.ok(shadowStart, '섀도우 시작일');
   assert.equal(shadowStart, after[0]);
   assert.ok(shadowStart > '2026-12-16');
@@ -472,24 +475,24 @@ test('39R ⑩ 37R·38R 원본과 36R 원장이 바뀌지 않았다', () => {
 });
 
 test('39R ⑪ 시작일부터 MDD 고점을 잡는다 — 앵커에서 리셋하지 않는다 (합의 C항)', () => {
-  /* 12/17(섀도우 시작일)~앵커(12/31) 사이에 낙폭을 만들고 앵커 이후에 회복시키면,
+  /* 12/17(섀도우 시작일)~앵커(12/30, XKRX 12/31 연말 휴장) 사이에 낙폭을 만들고 앵커 이후에 회복시키면,
    * 그 낙폭이 앵커 뒤 첫 관측(O1)의 MDD에 그대로 남아야 한다.
    * 만약 앵커에서 고점을 리셋한다면 O1 MDD는 0(또는 앵커 이후 낙폭만)으로 작아진다. */
   const data = futureData(3);
   const account = data.accounts['kospi-isa'];
   const dates = account.dates;
-  const { shadowStart, observationDates, anchorDate } = r39ShadowDates(dates);
+  const { shadowStart, observationDates, anchorDate } = r39ShadowDates(dates, { calendar: testCalendar() });
   assert.equal(shadowStart, '2026-12-17');
-  assert.equal(anchorDate, '2026-12-31');
+  assert.equal(anchorDate, '2026-12-30', 'XKRX 2026-12 마지막 세션은 12/30(12/31 연말 휴장)');
   const startIdx = dates.indexOf(shadowStart);
   const anchorIdx = dates.indexOf(anchorDate);
   assert.ok(startIdx > 0 && anchorIdx > startIdx);
   for (const k of [...C1_KEYS]) {
     const arr = account.prices[k];
     let p = arr[startIdx - 1];
-    /* 시작일부터 앵커까지 매 거래일 −2.5% → 약 −21% 낙폭(고점 = 시작일) */
+    /* 시작일부터 앵커까지(9거래일) 매 거래일 −3.3% → 약 −26% 낙폭(고점 = 시작일) */
     for (let i = startIdx; i <= anchorIdx; i += 1) {
-      p *= 0.975;
+      p *= 0.967;
       arr[i] = Math.round(p * 100) / 100;
     }
     /* 앵커 이후 회복 − 시작일 수준을 넘어 새 고점 */

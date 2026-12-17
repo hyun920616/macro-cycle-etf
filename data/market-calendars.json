@@ -1,0 +1,295 @@
+{
+  "kind": "market-calendar",
+  "version": "2026.1",
+  "createdAt": "2026-12-17",
+  "updatedAt": "2026-12-17",
+  "rule": "거래일 = 평일 − 그 해 거래소 공식 휴장일. 달마다 '예상 마지막 세션'을 이 목록에서 계산해 쓴다. 그 해 목록이 없거나(미공표) 불완전하면 그 달은 모호 → pending(기록하지 않는다). '다음 달 자료가 N일 들어왔다'는 이유로 휴장을 추정하지 않는다.",
+  "sources": [
+    {
+      "market": "XNYS",
+      "name": "New York Stock Exchange — Holidays & Trading Hours",
+      "url": "https://www.nyse.com/markets/hours-calendars",
+      "retrievedAt": "2026-12-17",
+      "scope": "2026·2027·2028 휴장일·조기 마감 표",
+      "note": "12/31 은 휴장이 아니다(2026-12-31 목요일 정상 거래일). 2026-12-24 은 조기 마감(13:00 ET)이지만 거래일이다."
+    },
+    {
+      "market": "XKRX",
+      "name": "한국거래소 2026년 휴장일 (증권시장)",
+      "url": "https://corp.tossinvest.com/ko/post?category=52&id=21740&type=notice",
+      "retrievedAt": "2026-12-17",
+      "scope": "2026년 유가증권·코스닥 휴장일 17일",
+      "crossChecked": [
+        "https://www.kospi24.com/guide/krx-holidays-2026",
+        "https://kwatch.kr/blog/korea-stock-market-holidays-2026",
+        "https://www.newsis.com/view/NISX20261217_0003912891 (2026-12-17 거래소 발표 — 2026년 최종 매매거래일 12/30, 12/31 연말 휴장)"
+      ],
+      "note": "2026-12-31 은 연말 휴장일이다 → 2026년 12월의 마지막 세션은 2026-12-30(수). 2027년 휴장일은 거래소 공고 후 이 파일에 추가해야 한다(그 전까지 2027년 달은 pending)."
+    }
+  ],
+  "exchanges": {
+    "XNYS": {
+      "name": "New York Stock Exchange",
+      "timezone": "America/New_York",
+      "sessionCloseLocal": "16:00",
+      "years": {
+        "2026": {
+          "complete": true,
+          "holidays": [
+            {
+              "date": "2026-01-01",
+              "name": "New Year's Day"
+            },
+            {
+              "date": "2026-01-19",
+              "name": "Martin Luther King, Jr. Day"
+            },
+            {
+              "date": "2026-02-16",
+              "name": "Washington's Birthday"
+            },
+            {
+              "date": "2026-04-03",
+              "name": "Good Friday"
+            },
+            {
+              "date": "2026-05-25",
+              "name": "Memorial Day"
+            },
+            {
+              "date": "2026-06-19",
+              "name": "Juneteenth National Independence Day"
+            },
+            {
+              "date": "2026-07-03",
+              "name": "Independence Day (observed)"
+            },
+            {
+              "date": "2026-09-07",
+              "name": "Labor Day"
+            },
+            {
+              "date": "2026-11-26",
+              "name": "Thanksgiving Day"
+            },
+            {
+              "date": "2026-12-25",
+              "name": "Christmas Day"
+            }
+          ],
+          "earlyClose": [
+            {
+              "date": "2026-11-27",
+              "closeLocal": "13:00",
+              "name": "Thanksgiving 다음 날"
+            },
+            {
+              "date": "2026-12-24",
+              "closeLocal": "13:00",
+              "name": "Christmas Eve"
+            }
+          ]
+        },
+        "2027": {
+          "complete": true,
+          "holidays": [
+            {
+              "date": "2027-01-01",
+              "name": "New Year's Day"
+            },
+            {
+              "date": "2027-01-18",
+              "name": "Martin Luther King, Jr. Day"
+            },
+            {
+              "date": "2027-02-15",
+              "name": "Washington's Birthday"
+            },
+            {
+              "date": "2027-03-26",
+              "name": "Good Friday"
+            },
+            {
+              "date": "2027-05-31",
+              "name": "Memorial Day"
+            },
+            {
+              "date": "2027-06-18",
+              "name": "Juneteenth National Independence Day (observed)"
+            },
+            {
+              "date": "2027-07-05",
+              "name": "Independence Day (observed)"
+            },
+            {
+              "date": "2027-09-06",
+              "name": "Labor Day"
+            },
+            {
+              "date": "2027-11-25",
+              "name": "Thanksgiving Day"
+            },
+            {
+              "date": "2027-12-24",
+              "name": "Christmas Day (observed)"
+            }
+          ],
+          "earlyClose": [
+            {
+              "date": "2027-11-26",
+              "closeLocal": "13:00",
+              "name": "Thanksgiving 다음 날"
+            }
+          ]
+        },
+        "2028": {
+          "complete": true,
+          "holidays": [
+            {
+              "date": "2028-01-17",
+              "name": "Martin Luther King, Jr. Day"
+            },
+            {
+              "date": "2028-02-21",
+              "name": "Washington's Birthday"
+            },
+            {
+              "date": "2028-04-14",
+              "name": "Good Friday"
+            },
+            {
+              "date": "2028-05-29",
+              "name": "Memorial Day"
+            },
+            {
+              "date": "2028-06-19",
+              "name": "Juneteenth National Independence Day"
+            },
+            {
+              "date": "2028-07-04",
+              "name": "Independence Day"
+            },
+            {
+              "date": "2028-09-04",
+              "name": "Labor Day"
+            },
+            {
+              "date": "2028-11-23",
+              "name": "Thanksgiving Day"
+            },
+            {
+              "date": "2028-12-25",
+              "name": "Christmas Day"
+            }
+          ],
+          "earlyClose": [
+            {
+              "date": "2028-07-03",
+              "closeLocal": "13:00",
+              "name": "Independence Day 전날"
+            },
+            {
+              "date": "2028-11-24",
+              "closeLocal": "13:00",
+              "name": "Thanksgiving 다음 날"
+            }
+          ],
+          "note": "2028-01-01 은 토요일이라 신정 휴장을 관측하지 않는다(NYSE 표 그대로)."
+        }
+      }
+    },
+    "XKRX": {
+      "name": "한국거래소 유가증권·코스닥시장",
+      "timezone": "Asia/Seoul",
+      "sessionCloseLocal": "15:30",
+      "years": {
+        "2026": {
+          "complete": true,
+          "holidays": [
+            {
+              "date": "2026-01-01",
+              "name": "신정"
+            },
+            {
+              "date": "2026-02-16",
+              "name": "설날 연휴"
+            },
+            {
+              "date": "2026-02-17",
+              "name": "설날"
+            },
+            {
+              "date": "2026-02-18",
+              "name": "설날 연휴"
+            },
+            {
+              "date": "2026-03-02",
+              "name": "삼일절 대체공휴일"
+            },
+            {
+              "date": "2026-05-01",
+              "name": "근로자의 날"
+            },
+            {
+              "date": "2026-05-05",
+              "name": "어린이날"
+            },
+            {
+              "date": "2026-05-25",
+              "name": "부처님오신날 대체공휴일"
+            },
+            {
+              "date": "2026-06-03",
+              "name": "전국동시지방선거일"
+            },
+            {
+              "date": "2026-07-17",
+              "name": "제헌절"
+            },
+            {
+              "date": "2026-08-17",
+              "name": "광복절 대체공휴일"
+            },
+            {
+              "date": "2026-09-24",
+              "name": "추석 연휴"
+            },
+            {
+              "date": "2026-09-25",
+              "name": "추석"
+            },
+            {
+              "date": "2026-10-05",
+              "name": "개천절 대체공휴일"
+            },
+            {
+              "date": "2026-10-09",
+              "name": "한글날"
+            },
+            {
+              "date": "2026-12-25",
+              "name": "성탄절"
+            },
+            {
+              "date": "2026-12-31",
+              "name": "연말 휴장일"
+            }
+          ],
+          "earlyClose": [],
+          "note": "2026-11-19(대학수학능력시험일)은 개장만 10:00으로 늦춘 거래일이다 — 휴장 아님."
+        },
+        "2027": {
+          "complete": false,
+          "holidays": [],
+          "note": "2027년 휴장일은 아직 이 저장소에서 확인하지 않았다. 거래소 공고로 확인해 이 파일에 추가하기 전까지 2027년 달은 pending(기록 금지)이다."
+        }
+      }
+    }
+  },
+  "maintenance": {
+    "owner": "냠냠2 (사용자 위임 작업)",
+    "rule": "매년 12월 안에 다음 해 휴장일을 거래소 공식 발표로 확인해 years 에 추가하고 version 을 올린다. 추가하지 않으면 그 해 1월부터 월간 기록이 pending 으로 멈춘다(임의 추정 금지).",
+    "nextRequired": "2027년 XKRX 휴장일 — 2027-01-31 이전에 추가 필요"
+  },
+  "versionHash": "fbf3d69b9a7adbabcd91ae90b2c6f81a7d68d70fcff62734f4754cceae9713cf"
+}
