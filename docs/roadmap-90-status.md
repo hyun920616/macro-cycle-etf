@@ -1,10 +1,11 @@
 # 로드맵 90 — 0단계(P0) 상태표
 
-- 작성 2026-12-17 · 브랜치 **`feat/roadmap-90-step0`** · 기준 커밋 **`14b5498`**(v31, `main`)
-- 작업 폴더: `projects/macro-cycle-pwa-roadmap90` (git worktree) — 원본 `projects/macro-cycle-pwa` 워킹트리·브랜치는 건드리지 않았다.
+- 작성 2026-12-17 · 브랜치 **`feat/roadmap-90-step0`**(작업 당시 기준 커밋 **`14b5498`** = v31, `main`)
+- 작업 폴더였던 `projects/macro-cycle-pwa-roadmap90`(git worktree)은 병합 후 정리했다(브랜치도 삭제, 이력은 병합 커밋 `5433be8` 의 두 번째 부모 `e185513`).
 - 지시서: `attachments/2026-12-17/macro-cycle-etf-roadmap-90.md-*.txt` — '시작하자마자 할 일' + '0. P0'
 - 보존 기록(커밋·파일 SHA-256·도구 버전): `docs/roadmap-90-baseline.json`
-- **실제 O0 기록·main 푸시·라이브 배포는 하지 않았다.**
+- 2026-12-17 **`main` 병합(`5433be8`)·푸시·라이브 반영 완료** — 다만 병합 후 `app/engine.bundle.js` 가 구버전이라 원본 엔진과 어긋나 있어 번들을 다시 만들어 `6c6bd92` 로 올렸다(테스트 468/468·라이브 200·콘솔 오류 0).
+- **실제 O0 기록은 하지 않았다** — `--approve-o0`(또는 증빙 `o0Approved:true`) 전에는 기록기가 원장을 원복하고 exit 2 로 멈춘다.
 - 41라운드 5자 토론(v2 합의, `handoffs/💬-41라운드-v31-90점-로드맵-원문-5자-토론/r41-consensus.md`)의 0단계 보강 5건을 반영했다(아래 §2-B).
 
 ## 1. 단계 상태
@@ -108,6 +109,9 @@
 1. **실제 O0 기록 승인**(사용자): 2027-01-01 예약 실행 전에 ① `node tools/p0_preflight.mjs` 로 증빙 생성 ② `--approve-o0` 추가(1회) 를 예약 실행 절차에 반영할지. 반영하지 않으면 그 실행은 exit 2 로 멈추고 사용자에게 알린다(원장 무변경).
 2. **2027 XKRX 달력 추가**(운영): 거래소 공고 확인 후 `data/market-calendars.json` 에 `years.2027` 채우고 `version` 올리기. 그 전까지 2027년 달은 pending.
 3. **워크플로 반영**(권한): `update-data.yml` 에 P0 증빙 생성 단계를 넣는 변경은 GitHub App `workflows` 권한 제한으로 푸시가 거부된다(39R 문서와 같은 제약) — 사용자가 직접 반영하거나 월간 기록 직전에 수동 실행.
+   - 넣을 자리: `테스트 (실패하면 커밋하지 않는다)` 단계 **바로 뒤**, `변경이 있으면 자동 커밋·푸시` **앞** — `- name: P0 증빙 생성 (로드맵 90 0단계)` / `run: node tools/p0_preflight.mjs`.
+   - 같은 커밋에 남도록 `git add` 목록 끝에 `data/roadmap-90-p0-evidence.json` 을 더한다(앞의 경로 순서는 그대로 — `tests/round12-guards.test.js` C 검사가 그 접두어를 본다).
+   - 이 단계가 없으면 `data/backtest.json` 이 갱신될 때마다(자동 수집은 `builtAt` 때문에 사실상 매 실행) 증빙의 데이터 SHA-256 이 낡아 월간 기록기가 exit 2 로 막힌다.
 4. **1단계 착수**: 빈티지(`first_available_at`·`vintage_at`) 계약 — 0단계에서 만든 달력·판정 계층 위에 얹는다.
 
 ## 7. 재현 명령
