@@ -156,7 +156,7 @@
 
 ## 2-G. v34 재검수 5대 항목 (2026-12-17)
 
-전문은 **`docs/roadmap-90-v34-recheck-report.md`**. 로컬 커밋 **`f14b81c`**(부모 `d8743e2`). 사용자 «v34 재검수 반영 지시»(P0 2건 → 경기 검증 3건)를 로컬 커밋까지만 반영했다(푸시·배포 없음). 보호 파일(`data/backtest.json`·`data/cycle.json`·36R/39R 원장·`data/market-calendars.json`·`app/*`) 무변경.
+전문은 **`docs/roadmap-90-v34-recheck-report.md`**. 로컬 커밋 **`4f6df24`**(부모 `d8743e2`). 사용자 «v34 재검수 반영 지시»(P0 2건 → 경기 검증 3건)를 로컬 커밋까지만 반영했다(푸시·배포 없음). 보호 파일(`data/backtest.json`·`data/cycle.json`·36R/39R 원장·`data/market-calendars.json`·`app/*`) 무변경.
 
 | # | 요구 | 구현 | 확인 |
 |---|---|---|---|
