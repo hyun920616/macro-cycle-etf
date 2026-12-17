@@ -179,7 +179,7 @@
    "29라운드 — 회사채 3년 AA-·국고채 3년 백필은 ECOS 817Y002 일별입니다. 수집 방식(월평균/월말)은 v26.inputs.krRates 에 적습니다(sample 키는 호출당 10건 제한으로 월말값)."
   ],
   "seasonRule": "40R B-1 ⑤⑥ — 확정은 유효·강한 신호 2개월 연속만(약함·CPI/PCE 충돌·결측은 확정 유지·연속 초기화), 한국 선행 단독(수출 축 제외)은 제한적 참고로 강등해 신규 확정 보류. 원천 재수집 없이 저장된 입력에 같은 규칙을 다시 적용했다.",
-  "reconfirmedAt": "2026-12-17T03:49:23.305Z"
+  "reconfirmedAt": "2026-12-17T03:57:08.948Z"
  },
  "us": {
   "months": [
@@ -7256,7 +7256,7 @@
    "phase": "Mid (확장)",
    "color": "#d99b1e",
    "status": "weak",
-   "statusLabel": "확정 유보 — 신호 약함",
+   "statusLabel": "신호 약함 — 확정 국면 유지",
    "strength": "weak",
    "streak": 0,
    "boundary": null,

@@ -2829,7 +2829,9 @@ function summarize(rows, { label = '미국' } = {}) {
     last.status === 'confirmed'
       ? '확정'
       : last.status === 'weak'
-        ? '확정 유보 — 신호 약함'
+        ? last.rawSeason && last.season && last.rawSeason === last.season
+          ? '신호 약함 — 확정 국면 유지'
+          : '확정 유보 — 신호 약함'
         : last.status === 'pending'
           ? `유예 — ${CYCLE_PARAMS.confirmMonths - last.streak}개월 더 확인 필요`
           : last.status === 'hold'
