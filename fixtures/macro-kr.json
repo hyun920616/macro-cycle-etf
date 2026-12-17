@@ -4,10 +4,10 @@
   "sheet": "Macro_Input",
   "weightTotal": 100.0,
   "snapshot": {
-    "kind": "manual",
-    "collectedAt": "2026-11-30",
-    "label": "수동 스냅숏 — 자동 수집 대상 아님",
-    "note": "엑셀 2-kospi_isa.xlsx Macro_Input 스냅숏을 2026-11-30에 받았습니다. 자동 수집은 가격과 한·미 경기 사이클만 갱신하며, 이 10지표는 직접 수정해야 반영됩니다. 2026-12-15에 3분기 GDP 잠정(한국은행) · 11월 CPI(국가데이터처) · 11월 수출 확정치(관세청)를, 2026-12-17에 11월 고용동향(국가데이터처)을 공식 발표로 갱신했습니다."
+    "kind": "auto-9-manual-1",
+    "collectedAt": "2026-12-17",
+    "label": "자동 9 + 수동 1 — 수출 증감률(kr-4)만 직접 입력",
+    "note": "한국은행 ECOS OpenAPI 에서 9개 지표를 매일 자동 수집합니다(선행·동행 순환변동치, 제조업 CBSI, 실질 GDP, 소매판매·실업률·취업자·CPI·기준금리). 수출 증감률(kr-4)은 ECOS 가 한 달 늦고 개정치 때문에 관세청 확정 발표일에 직접 넣습니다. 발표일(releaseDate)은 확인된 값이면 그대로, 새 발표분을 이번 실행에서 처음 본 경우 실행일로 적습니다. 다음 발표일(nextRelease)은 공표 규칙으로 계산한 추정값일 수 있고 지표별 nextReleaseEstimated 로 표시합니다."
   },
   "indicators": [
     {
@@ -20,34 +20,46 @@
       "prior": 104.1,
       "prior2": 104.2,
       "change": -0.4,
-      "source": "https://mods.go.kr/board.es?act=view&bid=216&list_no=448159&mid=a10301010000",
-      "note": "2026-10 / 09 / 08. 11/30 산업활동동향, 선행 순환변동치 103.7(-0.4p).",
+      "source": "https://ecos.bok.or.kr/#/searchStat/detail/?statCode=901Y067",
+      "pressUrl": "https://mods.go.kr/board.es?act=view&bid=216&list_no=448159&mid=a10301010000",
+      "note": "2026-10 / 2026-09 / 2026-08 · 한국은행 ECOS 901Y067/I16E (선행지수 순환변동치, 2020=100) 자동 수집 — 선행지수 순환변동치 103.7(-0.4).",
       "obsDate": "2026-10-31",
       "releaseDate": "2026-11-30",
       "nextRelease": "2026-12-30",
+      "releaseDateBasis": "verified",
+      "nextReleaseEstimated": false,
       "allowDays": 60.0,
       "stale": "FRESH",
+      "auto": true,
+      "autoSource": "한국은행 ECOS 901Y067/I16E (선행지수 순환변동치, 2020=100)",
+      "autoItem": {
+        "stat": "901Y067",
+        "freq": "M",
+        "item1": "I16E",
+        "item2": null,
+        "series": "선행종합지수 순환변동치"
+      },
       "excelScoreRows": {
         "winter": [
+          1
+        ],
+        "priorWinter": [
           1
         ],
         "spring": [
           0
         ],
+        "priorSpring": [
+          0
+        ],
         "summer": [
+          2
+        ],
+        "priorSummer": [
           2
         ],
         "autumn": [
           3
-        ],
-        "priorWinter": [
-          1
-        ],
-        "priorSpring": [
-          0
-        ],
-        "priorSummer": [
-          2
         ],
         "priorAutumn": [
           3
@@ -64,33 +76,45 @@
       "prior": 102.2,
       "prior2": 101.7,
       "change": -0.4,
-      "source": "https://mods.go.kr/board.es?act=view&bid=216&list_no=448159&mid=a10301010000",
-      "note": "2026-10 / 09 / 08. 동행 순환변동치 101.8(-0.4p). 선행·동행 동반 하락은 2025-10 이후 처음.",
+      "source": "https://ecos.bok.or.kr/#/searchStat/detail/?statCode=901Y067",
+      "pressUrl": "https://mods.go.kr/board.es?act=view&bid=216&list_no=448159&mid=a10301010000",
+      "note": "2026-10 / 2026-09 / 2026-08 · 한국은행 ECOS 901Y067/I16D (동행지수 순환변동치, 2020=100) 자동 수집 — 동행지수 순환변동치 101.8(-0.4).",
       "obsDate": "2026-10-31",
       "releaseDate": "2026-11-30",
       "nextRelease": "2026-12-30",
+      "releaseDateBasis": "verified",
+      "nextReleaseEstimated": false,
       "allowDays": 60.0,
       "stale": "FRESH",
+      "auto": true,
+      "autoSource": "한국은행 ECOS 901Y067/I16D (동행지수 순환변동치, 2020=100)",
+      "autoItem": {
+        "stat": "901Y067",
+        "freq": "M",
+        "item1": "I16D",
+        "item2": null,
+        "series": "동행종합지수 순환변동치"
+      },
       "excelScoreRows": {
         "winter": [
           1
         ],
-        "spring": [
+        "priorWinter": [
           0
         ],
-        "summer": [
-          2
-        ],
-        "autumn": [
-          3
-        ],
-        "priorWinter": [
+        "spring": [
           0
         ],
         "priorSpring": [
           1
         ],
+        "summer": [
+          2
+        ],
         "priorSummer": [
+          3
+        ],
+        "autumn": [
           3
         ],
         "priorAutumn": [
@@ -108,33 +132,45 @@
       "prior": 105.6,
       "prior2": 99.5,
       "change": -0.8,
-      "source": "https://www.bok.or.kr/portal/bbs/B0000501/view.do?menuNo=200690&nttId=11066975",
-      "note": "2026-11 / 10 / 09. 11/25 발표 제조업 CBSI 104.8(-0.8p); 수출기업 103.4·내수기업 105.3.",
+      "source": "https://ecos.bok.or.kr/#/searchStat/detail/?statCode=512Y013",
+      "pressUrl": "https://www.bok.or.kr/portal/bbs/B0000501/view.do?menuNo=200690&nttId=11066975",
+      "note": "2026-11 / 2026-10 / 2026-09 · 한국은행 ECOS 512Y013/C0000·AX (제조업 기업심리지수실적 — 원계열) 자동 수집 — 제조업 CBSI 104.8(-0.8).",
       "obsDate": "2026-11-30",
       "releaseDate": "2026-11-25",
       "nextRelease": "2026-12-29",
+      "releaseDateBasis": "verified",
+      "nextReleaseEstimated": false,
       "allowDays": 45.0,
       "stale": "FRESH",
+      "auto": true,
+      "autoSource": "한국은행 ECOS 512Y013/C0000·AX (제조업 기업심리지수실적 — 원계열)",
+      "autoItem": {
+        "stat": "512Y013",
+        "freq": "M",
+        "item1": "C0000",
+        "item2": "AX",
+        "series": "제조업 기업심리지수실적"
+      },
       "excelScoreRows": {
         "winter": [
+          0
+        ],
+        "priorWinter": [
           0
         ],
         "spring": [
           0
         ],
-        "summer": [
-          2
-        ],
-        "autumn": [
-          3
-        ],
-        "priorWinter": [
-          0
-        ],
         "priorSpring": [
           1
         ],
+        "summer": [
+          2
+        ],
         "priorSummer": [
+          3
+        ],
+        "autumn": [
           3
         ],
         "priorAutumn": [
@@ -163,28 +199,29 @@
         "winter": [
           0
         ],
+        "priorWinter": [
+          0
+        ],
         "spring": [
+          2
+        ],
+        "priorSpring": [
           2
         ],
         "summer": [
           3
         ],
-        "autumn": [
-          0
-        ],
-        "priorWinter": [
-          0
-        ],
-        "priorSpring": [
-          2
-        ],
         "priorSummer": [
           3
+        ],
+        "autumn": [
+          0
         ],
         "priorAutumn": [
           0
         ]
-      }
+      },
+      "auto": false
     },
     {
       "id": "kr-5",
@@ -196,34 +233,46 @@
       "prior": 0.6,
       "prior2": 1.8,
       "change": 0.5,
-      "source": "https://www.bok.or.kr/portal/bbs/B0000501/view.do?menuNo=200690&nttId=11067596",
-      "note": "2026Q3 잠정 1.1(속보 1.0에서 0.1p 상향) / Q2 0.6 / Q1 1.8; QoQ %. 12/9 발표.",
+      "source": "https://ecos.bok.or.kr/#/searchStat/detail/?statCode=200Y102",
+      "pressUrl": "https://www.bok.or.kr/portal/bbs/B0000501/view.do?menuNo=200690&nttId=11067596",
+      "note": "2026Q3 / 2026Q2 / 2026Q1 · 한국은행 ECOS 200Y102/10111 (실질 GDP 계절조정 전기비, %) 자동 수집 — 실질 GDP QoQ 1.1%(+0.5).",
       "obsDate": "2026-09-30",
       "releaseDate": "2026-12-09",
       "nextRelease": null,
+      "releaseDateBasis": "verified",
+      "nextReleaseEstimated": false,
       "allowDays": 120.0,
       "stale": "FRESH",
+      "auto": true,
+      "autoSource": "한국은행 ECOS 200Y102/10111 (실질 GDP 계절조정 전기비, %)",
+      "autoItem": {
+        "stat": "200Y102",
+        "freq": "Q",
+        "item1": "10111",
+        "item2": null,
+        "series": "실질 국내총생산 전기비"
+      },
       "excelScoreRows": {
         "winter": [
-          0
-        ],
-        "spring": [
-          2
-        ],
-        "summer": [
-          3
-        ],
-        "autumn": [
           0
         ],
         "priorWinter": [
           0
         ],
+        "spring": [
+          2
+        ],
         "priorSpring": [
           0
         ],
+        "summer": [
+          3
+        ],
         "priorSummer": [
           2
+        ],
+        "autumn": [
+          0
         ],
         "priorAutumn": [
           3
@@ -240,33 +289,45 @@
       "prior": 3.5,
       "prior2": -1.8,
       "change": -7.7,
-      "source": "https://mods.go.kr/board.es?act=view&bid=216&list_no=447747&mid=a10301010000",
-      "note": "2026-10 / 09 / 08 소매판매 MoM -4.2%; 2020-07 이후 최대 감소. 9월은 3.5%로 개정 반영.",
+      "source": "https://ecos.bok.or.kr/#/searchStat/detail/?statCode=901Y100",
+      "pressUrl": "https://mods.go.kr/board.es?act=view&bid=216&list_no=447747&mid=a10301010000",
+      "note": "2026-10 / 2026-09 / 2026-08 · 한국은행 ECOS 901Y100/G0·T3 (소매판매액지수 총지수 계절조정, 2020=100) 전월비 계산 자동 수집 — 소매판매 MoM -4.2%(-7.7).",
       "obsDate": "2026-10-31",
-      "releaseDate": null,
+      "releaseDate": "2026-11-30",
       "nextRelease": "2026-12-30",
+      "releaseDateBasis": "estimated",
+      "nextReleaseEstimated": false,
       "allowDays": 60.0,
       "stale": "FRESH",
+      "auto": true,
+      "autoSource": "한국은행 ECOS 901Y100/G0·T3 (소매판매액지수 총지수 계절조정, 2020=100) 전월비 계산",
+      "autoItem": {
+        "stat": "901Y100",
+        "freq": "M",
+        "item1": "G0",
+        "item2": "T3",
+        "series": "소매판매액지수 총지수(계절조정)"
+      },
       "excelScoreRows": {
         "winter": [
-          3
-        ],
-        "spring": [
-          0
-        ],
-        "summer": [
-          0
-        ],
-        "autumn": [
           3
         ],
         "priorWinter": [
           0
         ],
+        "spring": [
+          0
+        ],
         "priorSpring": [
           2
         ],
+        "summer": [
+          0
+        ],
         "priorSummer": [
+          3
+        ],
+        "autumn": [
           3
         ],
         "priorAutumn": [
@@ -284,34 +345,46 @@
       "prior": 2.0,
       "prior2": 2.0,
       "change": 0,
-      "source": "https://mods.go.kr/board.es?act=view&bid=210&list_no=448328&mid=a10301010000",
-      "note": "2026-11 / 10 / 09. 12/16 발표 실업률 2.0%(원계열, 전년비 -0.2%p); 계절조정 2.6%.",
+      "source": "https://ecos.bok.or.kr/#/searchStat/detail/?statCode=901Y027",
+      "pressUrl": "https://mods.go.kr/board.es?act=view&bid=210&list_no=448328&mid=a10301010000",
+      "note": "2026-11 / 2026-10 / 2026-09 · 한국은행 ECOS 901Y027/I61BC·I28A (실업률 — 원계열, %) 자동 수집 — 실업률(원계열) 2%(0.0).",
       "obsDate": "2026-11-30",
       "releaseDate": "2026-12-16",
-      "nextRelease": null,
+      "nextRelease": "2027-01-15",
+      "releaseDateBasis": "verified",
+      "nextReleaseEstimated": true,
       "allowDays": 45.0,
       "stale": "FRESH",
+      "auto": true,
+      "autoSource": "한국은행 ECOS 901Y027/I61BC·I28A (실업률 — 원계열, %)",
+      "autoItem": {
+        "stat": "901Y027",
+        "freq": "M",
+        "item1": "I61BC",
+        "item2": "I28A",
+        "series": "실업률(원계열)"
+      },
       "excelScoreRows": {
         "winter": [
-          0
-        ],
-        "spring": [
-          0
-        ],
-        "summer": [
-          3
-        ],
-        "autumn": [
           0
         ],
         "priorWinter": [
           0
         ],
+        "spring": [
+          0
+        ],
         "priorSpring": [
           0
         ],
+        "summer": [
+          3
+        ],
         "priorSummer": [
           3
+        ],
+        "autumn": [
+          0
         ],
         "priorAutumn": [
           0
@@ -324,37 +397,49 @@
       "category": "고용",
       "weight": 8.0,
       "unit": "천명",
-      "current": 94.0,
+      "current": 93.0,
       "prior": 139.0,
-      "prior2": 113.0,
-      "change": -45,
-      "source": "https://mods.go.kr/board.es?act=view&bid=210&list_no=448328&mid=a10301010000",
-      "note": "2026-11 / 10 / 09. 12/16 발표 취업자 전년동월비 +94천명(-45천명 둔화).",
+      "prior2": 112.0,
+      "change": -46,
+      "source": "https://ecos.bok.or.kr/#/searchStat/detail/?statCode=901Y027",
+      "pressUrl": "https://mods.go.kr/board.es?act=view&bid=210&list_no=448328&mid=a10301010000",
+      "note": "2026-11 / 2026-10 / 2026-09 · 한국은행 ECOS 901Y027/I61BA·I28A (취업자 — 원계열, 천명)의 전년동월 차이 자동 수집 — 취업자 증감(전년동월) 93천명(-46천명).",
       "obsDate": "2026-11-30",
       "releaseDate": "2026-12-16",
-      "nextRelease": null,
+      "nextRelease": "2027-01-15",
+      "releaseDateBasis": "verified",
+      "nextReleaseEstimated": true,
       "allowDays": 45.0,
       "stale": "FRESH",
+      "auto": true,
+      "autoSource": "한국은행 ECOS 901Y027/I61BA·I28A (취업자 — 원계열, 천명)의 전년동월 차이",
+      "autoItem": {
+        "stat": "901Y027",
+        "freq": "M",
+        "item1": "I61BA",
+        "item2": "I28A",
+        "series": "취업자(원계열, 천명)"
+      },
       "excelScoreRows": {
         "winter": [
           1
         ],
-        "spring": [
+        "priorWinter": [
           0
         ],
-        "summer": [
-          1
-        ],
-        "autumn": [
-          2
-        ],
-        "priorWinter": [
+        "spring": [
           0
         ],
         "priorSpring": [
           3
         ],
+        "summer": [
+          1
+        ],
         "priorSummer": [
+          2
+        ],
+        "autumn": [
           2
         ],
         "priorAutumn": [
@@ -372,34 +457,46 @@
       "prior": 2.8,
       "prior2": 2.9,
       "change": -0.1,
-      "source": "https://www.mods.go.kr/board.es?act=view&bid=213&list_no=448189&mid=a10301040100",
-      "note": "2026-11 / 10 / 09 CPI YoY 2.7%(12/2 발표, 지수 120.40; 전월비 -0.3%).",
+      "source": "https://ecos.bok.or.kr/#/searchStat/detail/?statCode=901Y009",
+      "pressUrl": "https://www.mods.go.kr/board.es?act=view&bid=213&list_no=448189&mid=a10301040100",
+      "note": "2026-11 / 2026-10 / 2026-09 · 한국은행 ECOS 901Y009/0 (소비자물가지수 총지수, 2020=100) 전년동월비 계산 자동 수집 — CPI YoY 2.7%(-0.1).",
       "obsDate": "2026-11-30",
       "releaseDate": "2026-12-02",
       "nextRelease": "2026-12-31",
+      "releaseDateBasis": "verified",
+      "nextReleaseEstimated": false,
       "allowDays": 45.0,
       "stale": "FRESH",
+      "auto": true,
+      "autoSource": "한국은행 ECOS 901Y009/0 (소비자물가지수 총지수, 2020=100) 전년동월비 계산",
+      "autoItem": {
+        "stat": "901Y009",
+        "freq": "M",
+        "item1": "0",
+        "item2": null,
+        "series": "소비자물가지수 총지수"
+      },
       "excelScoreRows": {
         "winter": [
-          0
-        ],
-        "spring": [
-          0
-        ],
-        "summer": [
-          2
-        ],
-        "autumn": [
           0
         ],
         "priorWinter": [
           0
         ],
+        "spring": [
+          0
+        ],
         "priorSpring": [
           0
         ],
+        "summer": [
+          2
+        ],
         "priorSummer": [
           2
+        ],
+        "autumn": [
+          0
         ],
         "priorAutumn": [
           0
@@ -416,33 +513,45 @@
       "prior": 3.0,
       "prior2": 3.0,
       "change": 0.25,
-      "source": "https://www.bok.or.kr/portal/bbs/P0000559/view.do?menuNo=200690&nttId=11067084",
-      "note": "11/26 기준금리 3.00→3.25% 인상(5:2); 8/27 3.00, 7/16 2.75. 추가 인상 시기 논의.",
+      "source": "https://ecos.bok.or.kr/#/searchStat/detail/?statCode=722Y001",
+      "pressUrl": "https://www.bok.or.kr/portal/bbs/P0000559/view.do?menuNo=200690&nttId=11067084",
+      "note": "2026-11 / 2026-10 / 2026-09 · 한국은행 ECOS 722Y001/0101000 (한국은행 기준금리, 월말값) 자동 수집 — 기준금리 3.25%(+0.25).",
       "obsDate": "2026-11-26",
       "releaseDate": "2026-11-26",
       "nextRelease": "2027-01-14",
+      "releaseDateBasis": "verified",
+      "nextReleaseEstimated": false,
       "allowDays": 75.0,
       "stale": "FRESH",
+      "auto": true,
+      "autoSource": "한국은행 ECOS 722Y001/0101000 (한국은행 기준금리, 월말값)",
+      "autoItem": {
+        "stat": "722Y001",
+        "freq": "M",
+        "item1": "0101000",
+        "item2": null,
+        "series": "한국은행 기준금리"
+      },
       "excelScoreRows": {
         "winter": [
+          0
+        ],
+        "priorWinter": [
           0
         ],
         "spring": [
           0
         ],
-        "summer": [
-          2
-        ],
-        "autumn": [
-          3
-        ],
-        "priorWinter": [
-          0
-        ],
         "priorSpring": [
           0
         ],
+        "summer": [
+          2
+        ],
         "priorSummer": [
+          3
+        ],
+        "autumn": [
           3
         ],
         "priorAutumn": [
@@ -450,5 +559,28 @@
         ]
       }
     }
-  ]
+  ],
+  "autoCollection": {
+    "enabled": true,
+    "script": "tools/build_manual_kr.mjs",
+    "api": "한국은행 ECOS OpenAPI (StatisticSearch)",
+    "autoIds": [
+      "kr-1",
+      "kr-2",
+      "kr-3",
+      "kr-5",
+      "kr-6",
+      "kr-7",
+      "kr-8",
+      "kr-9",
+      "kr-10"
+    ],
+    "manualIds": [
+      "kr-4"
+    ],
+    "lastRun": "2026-12-17",
+    "blocked": [],
+    "guardRule": "레벨·지수 계열(kr-1·2·3·7·10)은 이전 값 대비 ±40% 이상이면, 증감률 계열(kr-5·6·8·9)은 절대 폭(3.0%p·15%p·500천명·3.0%p)을 넘으면 그 지표만 반영을 멈추고 이전 값을 유지한다(다른 지표는 정상 반영).",
+    "seriesSelection": "CBSI=AX(원계열, AY 아님) · 실업률=I28A(원계열, I28B 계절조정 아님) · 소매판매=T3(계절조정지수) · CPI=901Y009/0 총지수 · 기준금리=722Y001/0101000 월말값."
+  }
 }

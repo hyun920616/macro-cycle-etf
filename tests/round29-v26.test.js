@@ -252,9 +252,9 @@ test('29R-10: 한국 신용 스프레드가 있으면 creditState 가 미확인(
 
 /* ---------------- 화면·배포 잠금 ---------------- */
 
-test('29R-11: sw.js 캐시 이름이 최신(macro-cycle-v32)이고 29R 설명이 들어간다', () => {
+test('29R-11: sw.js 캐시 이름이 최신(macro-cycle-v33)이고 29R 설명이 들어간다', () => {
   const sw = read('app/sw.js');
-  assert.match(sw, /const CACHE = 'macro-cycle-v32'/);
+  assert.match(sw, /const CACHE = 'macro-cycle-v33'/);
   assert.match(sw, /29R/);
 });
 

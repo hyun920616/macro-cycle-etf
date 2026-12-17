@@ -38,8 +38,11 @@
      결측 보류를 확정과 분리(복구 시 확정 1건·추가 0건) / 경기 P0 — 약함·물가충돌·결측은 확정 유지 ·
      선행 단독=제한적 참고 · 확정/이번 달 후보/기준월/유사도 분리 표기(Recession·침체 노출 제거) — 캐시 v31.
    로드맵90 4단계: 2번 탭에 검증 등급 카드(G0·관문 미달·미인증 · 미국 개정치 참고·12회 전진 스냅숏 0/12 ·
-     한국 Track K-Rev 참고 등급·과거 시점 복원 0%·K-Live 스냅숏 0/12·배지 제거 조건) — 판정·비중 불변 — 캐시 v32. */
-const CACHE = 'macro-cycle-v32';
+     한국 Track K-Rev 참고 등급·과거 시점 복원 0%·K-Live 스냅숏 0/12·배지 제거 조건) — 판정·비중 불변 — 캐시 v32.
+   41R(한국 9지표 ECOS 자동 수집): 한국 지표 10개 중 9개를 매일 ECOS 에서 자동 갱신(수출 kr-4 만 수동) ·
+     1번 탭 지표 표에 지표별 '자동/수동' 배지와 '자동 9 + 수동 1' 라벨 · 급변 가드로 멈춘 지표는 '자동 갱신 중단' 표시
+     — 1번 탭 실전 점수행·국면 적합도·비중은 그대로(겨울 19.0 · 봄 17.33 · 여름 70.0 · 가을 55.33) — 캐시 v33. */
+const CACHE = 'macro-cycle-v33';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];

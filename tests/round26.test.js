@@ -75,8 +75,11 @@ test('26-② ISM 3종 D+45 경계 — 2026-12-15 에는 사라지고 D+15 로 �
   assert.equal(old.boundary.filter((b) => b.id === 'us-1' || b.id === 'us-2' || b.id === 'us-3').length, 3);
 });
 
-test('26-③ 한국 수동 10종 — 11월 공식 발표분을 갱신하고 확정치·고용동향까지 반영했다', () => {
+test('26-③ 한국 10지표 — 11월 공식 발표분이 들어 있고, 수출(kr-4)만 수동으로 남는다', () => {
+  /* 41라운드 — kr-1·2·3·5~10 은 ECOS 자동 수집으로 바뀌었다. 값은 ECOS 실측(2026-12-17)과 같고,
+   *  kr-8 만 ECOS 수준값이 천명 정수 반올림이라 ±1천명 차이(94 → 93, 113 → 112)가 난다(보고서 §3). */
   const kr4 = by(macroKR, 'kr-4');
+  assert.equal(kr4.auto, false, '수출은 수동 유지');
   assert.equal(kr4.current, 100.3, '11월 수출 YoY 확정치');
   assert.equal(kr4.prior, 93.9);
   assert.equal(kr4.prior2, 83.5);
@@ -87,10 +90,11 @@ test('26-③ 한국 수동 10종 — 11월 공식 발표분을 갱신하고 확�
   assert.match(kr4.source, /korea\.kr/);
 
   const kr5 = by(macroKR, 'kr-5');
+  assert.equal(kr5.auto, true);
   assert.equal(kr5.current, 1.1, '3분기 GDP 잠정 QoQ');
   assert.equal(kr5.releaseDate, '2026-12-09');
-  assert.match(kr5.note, /잠정/);
-  assert.match(kr5.source, /bok\.or\.kr/);
+  assert.equal(kr5.obsDate, '2026-09-30');
+  assert.match(kr5.autoSource, /ECOS 200Y102\/10111/);
 
   const kr9 = by(macroKR, 'kr-9');
   assert.equal(kr9.current, 2.7, '11월 CPI YoY');
@@ -98,7 +102,7 @@ test('26-③ 한국 수동 10종 — 11월 공식 발표분을 갱신하고 확�
   assert.equal(kr9.prior2, 2.9);
   assert.equal(kr9.releaseDate, '2026-12-02');
   assert.equal(kr9.nextRelease, '2026-12-31');
-  assert.match(kr9.source, /mods\.go\.kr/);
+  assert.match(kr9.autoSource, /ECOS 901Y009\/0/);
 
   const kr7 = by(macroKR, 'kr-7');
   assert.equal(kr7.current, 2.0, '11월 실업률(원계열)');
@@ -107,18 +111,15 @@ test('26-③ 한국 수동 10종 — 11월 공식 발표분을 갱신하고 확�
   assert.equal(kr7.change, 0);
   assert.equal(kr7.obsDate, '2026-11-30');
   assert.equal(kr7.releaseDate, '2026-12-16');
-  assert.equal(kr7.nextRelease, null);
-  assert.match(kr7.source, /mods\.go\.kr/);
+  assert.match(kr7.autoSource, /I28A/, '원계열(I28A)을 쓴다 — 계절조정(I28B) 아님');
 
   const kr8 = by(macroKR, 'kr-8');
-  assert.equal(kr8.current, 94.0, '11월 취업자 증감(천명)');
+  assert.equal(kr8.current, 93.0, '11월 취업자 증감(천명) — ECOS 수준값 차이(발표치 94, ±1천명)');
   assert.equal(kr8.prior, 139.0);
-  assert.equal(kr8.prior2, 113.0);
-  assert.equal(kr8.change, -45);
+  assert.equal(kr8.prior2, 112.0);
+  assert.equal(kr8.change, -46);
   assert.equal(kr8.obsDate, '2026-11-30');
   assert.equal(kr8.releaseDate, '2026-12-16');
-  assert.equal(kr8.nextRelease, null);
-  assert.match(kr8.source, /mods\.go\.kr/);
 
   // 아직 발표 전인 항목의 다음 발표일(국가데이터처·한은 공표일정)
   assert.equal(by(macroKR, 'kr-1').nextRelease, '2026-12-30', '11월 산업활동동향');

@@ -108,7 +108,8 @@
       accountId: account.id,
       asOf: state.asOf || todayISO(),
       macroUS: macroWithAuto(F.macroUS),
-      /* macroKR 은 자동 수집 대상이 아니라 픽스처(수동 10지표)를 그대로 쓴다. */
+      /* macroKR — 41라운드부터 9개는 tools/build_manual_kr.mjs 가 ECOS 로 매일 받아 픽스처에 써 두고,
+       *  앱은 그 값을 그대로 읽는다(지표별 auto 플래그가 픽스처에 실려 있다). 수출(kr-4)만 수동. */
       macroKR: F.macroKR,
       momentum: F.momentum,
       fundamental: F.fundamental,
@@ -1035,9 +1036,13 @@
         var bits = ['as_of ' + (fr.obsMonth || '—')];
         if (fr.collectedAt) bits.push('수집 ' + md(fr.collectedAt));
         if (fr.releaseDate) bits.push('발표 ' + md(fr.releaseDate));
-        var badge = auto
+        /* 41라운드 — 자동 수집이 급변 가드로 멈춘 지표는 '자동' 배지 대신 이유를 붙인다. */
+        var blocked = ind.autoBlocked
+          ? '<span class="tag warn">자동 갱신 중단</span> '
+          : '';
+        var badge = blocked + (auto
           ? '<span class="tag ok">자동</span>'
-          : '<span class="tag warn">수동</span> <span class="tag">최종 업데이트 D+' + (fr.elapsed == null ? '—' : fr.elapsed) + '일 경과</span>';
+          : '<span class="tag warn">수동</span> <span class="tag">최종 업데이트 D+' + (fr.elapsed == null ? '—' : fr.elapsed) + '일 경과</span>');
         return (
           '<tr><td>' + badge + '<br />' + esc(ind.label) + '<br /><span class="dim" style="font-size:11px">' + esc(bits.join(' · ')) + '</span></td>' +
           '<td><b>' + esc(String(ind.current)) + (ind.unit ? ' ' + esc(String(ind.unit)) : '') + '</b></td>' +

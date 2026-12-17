@@ -125,13 +125,32 @@ test('C3: VOO/VTI 주문 기준가 옵션 — 같은 날 종가, 두 티커 가�
   assert.ok(vti.price < voo.price * 0.6, 'VTI 가 VOO 의 60% 미만');
 });
 
-test('C1: macro-us·macro-kr 은 수동 스냅숏(자동 수집 대상 아님)을 명시한다', () => {
+test('C1: macro-us 은 수동 스냅숏(자동 수집 대상 아님)을, macro-kr 은 자동 9 + 수동 1 을 명시한다', () => {
+  /* 41라운드(한국 9지표 ECOS 자동 수집) — macro-kr 은 더 이상 '전부 수동' 스냅숏이 아니다.
+   *  수출 증감률(kr-4)만 수동이고 나머지 9개는 매일 ECOS 로 갱신된다. */
+  assert.equal(macroUS.snapshot.kind, 'manual');
+  assert.match(macroUS.snapshot.collectedAt, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(macroUS.snapshot.label.includes('자동 수집 대상 아님'), 'us');
+
+  assert.equal(macroKR.snapshot.kind, 'auto-9-manual-1');
+  assert.match(macroKR.snapshot.collectedAt, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(macroKR.snapshot.label.includes('자동 9 + 수동 1'), 'kr');
+  assert.ok(!macroKR.snapshot.label.includes('자동 수집 대상 아님'), 'kr 은 자동 수집 대상이다');
+
   for (const [name, f] of [['us', macroUS], ['kr', macroKR]]) {
-    assert.equal(f.snapshot.kind, 'manual', name);
-    assert.match(f.snapshot.collectedAt, /^\d{4}-\d{2}-\d{2}$/);
-    assert.ok(f.snapshot.label.includes('자동 수집 대상 아님'), name);
     for (const ind of f.indicators) {
       assert.ok('releaseDate' in ind && 'nextRelease' in ind, `${name} ${ind.id}`);
     }
+  }
+  /* 지표별 자동 여부 — 9개 자동 · kr-4 1개 수동 */
+  const autoIds = macroKR.indicators.filter((i) => i.auto).map((i) => i.id);
+  assert.deepEqual(autoIds, ['kr-1', 'kr-2', 'kr-3', 'kr-5', 'kr-6', 'kr-7', 'kr-8', 'kr-9', 'kr-10']);
+  assert.equal(macroKR.indicators.filter((i) => !i.auto).length, 1);
+  assert.equal(macroKR.indicators.find((i) => i.id === 'kr-4').auto, false);
+  for (const id of autoIds) {
+    const ind = macroKR.indicators.find((i) => i.id === id);
+    assert.match(ind.source, /ecos\.bok\.or\.kr/, `${id} 출처는 ECOS`);
+    assert.match(ind.autoSource, /ECOS/, `${id} autoSource`);
+    assert.ok(ind.autoItem && ind.autoItem.stat, `${id} 통계표·항목 코드`);
   }
 });
