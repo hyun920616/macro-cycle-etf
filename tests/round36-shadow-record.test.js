@@ -395,8 +395,9 @@ test('36R-보완⑦ 실전 전략·비중·앱 UI·서비스워커·엔진 불�
      번들은 제외하고, sw.js 는 주석·CACHE 버전 외 로직이 그대로인지 따로 확인한다. */
   const LIVE_DATA_BUNDLES = ['app/backtest-data.js', 'app/cycle-data.js', 'app/fixtures.js'];
   /* 40R(경기 P0-1) — '한·미 경기 사이클' 탭의 표기·엔진만 고쳤다. 1번 탭 실전 엔진·비중·주문은 그대로다.
-     (1번 탭 불변은 tests/round40-p0.test.js ⑧ 골든 해시 + golden-excel 테스트가 잠근다.) */
-  const R40_CYCLE_TAB = ['app/app.js', 'app/engine.bundle.js', 'engine/cycle.js'];
+     (1번 탭 불변은 tests/round40-p0.test.js ⑧ 골든 해시 + golden-excel 테스트가 잠근다.)
+     로드맵90 4단계 — 2번 탭 맨 위 '검증 등급' 카드(.cy-grade) 스타일만 styles.css 에 더했다(1번 탭 규칙 무변경). */
+  const R40_CYCLE_TAB = ['app/app.js', 'app/engine.bundle.js', 'engine/cycle.js', 'app/styles.css'];
   let changed = null;
   try {
     changed = execSync('git diff --name-only 6eb053b -- app sw.js engine', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })

@@ -1414,6 +1414,79 @@
     );
   }
 
+  /* ── 로드맵 90 · 4단계 — 검증 등급 표시 ───────────────────────────────────
+     이 블록은 '표시'만 한다. 판정·비중·주문 계산(engine/*, 1번 탭)에는 어떤 값도 넘기지 않는다.
+     숫자는 화면용 상수이고, tests/roadmap90-step4.test.js 가 원자료와 대조한다(어긋나면 테스트가 깨진다).
+       · 전진 스냅숏 0/12 — data/macro-snapshots/ 에 2027-01 이후 스냅숏이 없다(K-Live 시작 전, 실제 캡처 수)
+       · 과거 시점 복원 0% — data/macro-vintage-coverage.json 의 한국 계열 8개 모두 vintageAvailable=false
+       · §7 관문 최선 2/6 — data/roadmap-90-step3-scoring.json 변형 C 의 US-C1·US-C2 (문턱은 아직 잠정)
+     등급이 바뀌거나 스냅숏이 쌓이면 이 상수와 테스트를 함께 고친다. */
+  var GRADE = {
+    current: 'G0',
+    stageLabel: '개발 완료 · 점수 미산정',
+    gateLabel: '관문 미달 · 미인증',
+    thresholdsProvisional: true,
+    forward: { snapshots: 0, required: 12 },
+    us: { revisedOnly: true, floorsPassed: 2, floorsJudged: 6 },
+    kr: {
+      track: 'K-Rev',
+      tier: '참고 등급',
+      vintageSeriesAvailable: 0,
+      vintageSeriesTotal: 8,
+      vintageRecoveredPct: 0,
+      liveStart: '2027-01',
+    },
+  };
+
+  /* 사전등록 v0.11 §4.4 고정 경고 문구 — 문구 고정·임의 변경 금지. 고치지 말 것. */
+  var GRADE_KR_FIXED =
+    '한국: 참고 등급 — 발표 시점 값(빈티지)을 복원할 공개 자료가 없어 과거 검증은 개정치 기준입니다. ' +
+    '90점 인증은 2027-01 발표분부터의 전진 스냅숏으로만 합니다.';
+
+  function gradeNum(a, b) {
+    return String(a) + '/' + String(b);
+  }
+
+  /* 2번 탭 맨 위 — 두 나라의 검증 등급을 한 카드에 적는다.
+     '미검증 상태를 확정처럼 표시'하지 않기 위한 카드다(§7.4 감점 항목). */
+  function cyGradeCard() {
+    var g = GRADE;
+    var snap = gradeNum(g.forward.snapshots, g.forward.required);
+    return (
+      '<div class="card cy-grade" role="note" aria-label="검증 등급">' +
+      '<p class="cy-grade-h">검증 등급 <b>' + esc(g.current) + '</b> · ' + esc(g.stageLabel) +
+        ' <span class="cy-badge warn">' + esc(g.gateLabel) + '</span></p>' +
+      '<p class="cy-grade-line"><b>미국</b> — 개정치 참고(발표 시점 값 아님) · 12회 전진 스냅숏 <b>' + snap + '</b>' +
+        ' · §7 필수 관문 최선 <b>' + gradeNum(g.us.floorsPassed, g.us.floorsJudged) + '</b> 통과' +
+        (g.thresholdsProvisional ? '(잠정 문턱)' : '') +
+        ' → <b>' + esc(g.gateLabel) + '</b></p>' +
+      '<p class="cy-grade-line"><b>한국</b> Track <b>' + esc(g.kr.track) + '</b> <span class="cy-badge warn">' + esc(g.kr.tier) + '</span>' +
+        ' — 과거 시점 복원 <b>' + g.kr.vintageRecoveredPct + '%</b>(복원 가능 계열 ' +
+          gradeNum(g.kr.vintageSeriesAvailable, g.kr.vintageSeriesTotal) + ')' +
+        ' · 전진 12회 <b>K-Live 축적 대기</b>(' + esc(g.kr.liveStart) + ' 발표분부터) · K-Live 스냅숏 <b>' + snap + '</b></p>' +
+      '<p class="cy-grade-fixed">' + esc(GRADE_KR_FIXED) + '</p>' +
+      '<p class="cy-grade-rm"><b>배지 제거 조건</b> — G3 최종 인증(국가별 문턱 + §7 필수 관문 전부 + 12회 전진 스냅숏)을 마치고 ' +
+        '사용자가 승인할 때만 지웁니다. 그 전에는 화면에서 지우지 않습니다.</p>' +
+      '<p class="cy-grade-note">점수는 사전등록 §7 문턱이 잠정값이라 내지 않습니다(게이트 c 승인 전). ' +
+        '이 카드는 표시 전용이며 1번 탭 판정·비중 계산과 무관합니다.</p>' +
+      '</div>'
+    );
+  }
+
+  /* 히어로 상태줄에 붙는 짧은 등급 배지 — 자세한 숫자는 위 카드에 있다. */
+  function cyGradeMakeUs() {
+    return ' <span class="cy-badge warn" title="로드맵 90 검증 등급">G0 · ' + esc(GRADE.gateLabel) + '</span>';
+  }
+
+  function cyGradeMakeKr() {
+    return (
+      '<p class="cy-grade-warn" role="note"><b>Track ' + esc(GRADE.kr.track) + '</b> (' + esc(GRADE.kr.tier) +
+      ' · 과거 시점 복원 ' + GRADE.kr.vintageRecoveredPct + '% · 전진 12회 K-Live 축적 대기)' +
+      ' — K-Live 스냅숏 ' + gradeNum(GRADE.forward.snapshots, GRADE.forward.required) +
+      '. 이 배지는 G3 최종 인증과 사용자 승인 전에는 지우지 않습니다(제거 조건은 위 ‘검증 등급’ 카드).</p>'
+    );
+  }
+
   /* D13 — 기존 '오늘의 판단'과 이 탭의 판정이 갈리는 이유를 1줄로 잇는다. */
   function cyBridge(us) {
     if (!model || !model.regime || !us || !us.current) return '';
@@ -1574,6 +1647,7 @@
           : kc.exportAxisExcluded
             ? '<span class="cy-badge warn">수출 축 제외(이상치)</span>'
             : '') + '</p>' +
+      cyGradeMakeKr() +
       '<p class="cy-cause">' + esc((dKr && dKr.why) || kc.why) + '</p>' +
       cyKrExportLine(kc) +
       '<div class="cy-chips">' +
@@ -2019,6 +2093,7 @@
     var statusLine = c.statusLabel;
     el.innerHTML =
       '<h2 class="cy-title">한·미 경기 사이클 <span>(15라운드 3축 모델)</span></h2>' +
+      cyGradeCard() +
       '<div class="cy-notice" role="note">' +
       '<p class="cy-notice-t">기존 \'오늘의 판단\'과는 별개로 돌아가는 모델입니다</p>' +
       '<p class="cy-notice-s">15라운드에서 합의한 <b>[경기흐름] × [물가] × [금리] 3축</b>을 조건부로 조합합니다(단순 합산 금지). 피델리티 4단계 사이클은 화면 뼈대로만 쓰고, 판정식은 우리 데이터로 만든 규칙입니다. 기존 화면의 판정·포트폴리오 계산에는 이 모델을 섞지 않았습니다.</p>' +
@@ -2033,6 +2108,7 @@
       cySplitLine(c) +
       cyScopeNote(c) +
       '<p class="cy-statusline"><span class="tag ' + tagTone + '">' + esc(statusLine) + '</span>' +
+        cyGradeMakeUs() +
         (c.boundary && !(dUs && dUs.badge) ? ' <span class="cy-boundary">' + esc(c.boundary) + '</span>' : '') +
         (sh && sh.state === 'active' ? ' <span class="cy-badge warn">심리-실물 괴리' + (sh.slow ? ' · 감속' : '') + '</span>' : '') +
         (sh && sh.state === 'forming' ? ' <span class="cy-badge info">심리-실물 괴리 형성 1개월째</span>' : '') +

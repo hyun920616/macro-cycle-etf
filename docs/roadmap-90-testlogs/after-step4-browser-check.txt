@@ -1,0 +1,48 @@
+[PASS] mobile-390: 1번 탭에 등급 카드 없음
+[PASS] mobile-390: 등급 카드 필수 문구 14개
+[PASS] mobile-390: 미달성·인증 완료 표현 없음
+[PASS] mobile-390: 미국 히어로 배지(G0 · 관문 미달 · 미인증)
+[PASS] mobile-390: 한국 히어로 고정 경고(Track K-Rev · 참고 등급 · 과거 시점 복원 0% · K-Live 스냅숏 0/12)
+[PASS] mobile-390: 한국 히어로 상태줄은 배지 3개 이하
+[PASS] mobile-390: 3번 탭에 등급 카드 없음
+[PASS] mobile-390: 가로 스크롤 0
+[PASS] mobile-390: 카드 텍스트 잘림 0
+[PASS] mobile-390: 카드가 화면 안
+[PASS] mobile-390: 본문 글자 12px 이상
+[PASS] mobile-390: 줄간격 1.4 이상
+[PASS] mobile-390: 고정 경고문 11.5px 이상
+[PASS] mobile-390: 고정 경고문 대비 4.5:1 이상
+[PASS] mobile-390: 콘솔 오류 0
+       스크린샷 screenshots/step4-mobile-390-cycle.png · screenshots/step4-mobile-390-grade.png (+ 히어로 배지 2장)
+[PASS] tablet-768: 1번 탭에 등급 카드 없음
+[PASS] tablet-768: 등급 카드 필수 문구 14개
+[PASS] tablet-768: 미달성·인증 완료 표현 없음
+[PASS] tablet-768: 미국 히어로 배지(G0 · 관문 미달 · 미인증)
+[PASS] tablet-768: 한국 히어로 고정 경고(Track K-Rev · 참고 등급 · 과거 시점 복원 0% · K-Live 스냅숏 0/12)
+[PASS] tablet-768: 한국 히어로 상태줄은 배지 3개 이하
+[PASS] tablet-768: 3번 탭에 등급 카드 없음
+[PASS] tablet-768: 가로 스크롤 0
+[PASS] tablet-768: 카드 텍스트 잘림 0
+[PASS] tablet-768: 카드가 화면 안
+[PASS] tablet-768: 본문 글자 12px 이상
+[PASS] tablet-768: 줄간격 1.4 이상
+[PASS] tablet-768: 고정 경고문 11.5px 이상
+[PASS] tablet-768: 고정 경고문 대비 4.5:1 이상
+[PASS] tablet-768: 콘솔 오류 0
+       스크린샷 screenshots/step4-tablet-768-cycle.png · screenshots/step4-tablet-768-grade.png (+ 히어로 배지 2장)
+[PASS] pc-1280: 1번 탭에 등급 카드 없음
+[PASS] pc-1280: 등급 카드 필수 문구 14개
+[PASS] pc-1280: 미달성·인증 완료 표현 없음
+[PASS] pc-1280: 미국 히어로 배지(G0 · 관문 미달 · 미인증)
+[PASS] pc-1280: 한국 히어로 고정 경고(Track K-Rev · 참고 등급 · 과거 시점 복원 0% · K-Live 스냅숏 0/12)
+[PASS] pc-1280: 한국 히어로 상태줄은 배지 3개 이하
+[PASS] pc-1280: 3번 탭에 등급 카드 없음
+[PASS] pc-1280: 가로 스크롤 0
+[PASS] pc-1280: 카드 텍스트 잘림 0
+[PASS] pc-1280: 카드가 화면 안
+[PASS] pc-1280: 본문 글자 12px 이상
+[PASS] pc-1280: 줄간격 1.4 이상
+[PASS] pc-1280: 고정 경고문 11.5px 이상
+[PASS] pc-1280: 고정 경고문 대비 4.5:1 이상
+[PASS] pc-1280: 콘솔 오류 0
+       스크린샷 screenshots/step4-pc-1280-cycle.png · screenshots/step4-pc-1280-grade.png (+ 히어로 배지 2장)

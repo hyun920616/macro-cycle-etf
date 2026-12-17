@@ -9,6 +9,7 @@
 - 41라운드 5자 토론(v2 합의, `handoffs/💬-41라운드-v31-90점-로드맵-원문-5자-토론/r41-consensus.md`)의 0단계 보강 5건을 반영했다(아래 §2-B).
 - **2026-12-17 2단계 커밋:** 로컬 커밋(`git log --oneline` 의 `feat(로드맵90 2단계)` · 부모 `d5cf134`) — 미국 3블록 후보 고정·비교 실행기·1B 계약(U-7) 연결, 테스트 556/556. **푸시·배포는 하지 않았다.**
 - **2026-12-17 3단계 커밋:** 로컬 커밋(`feat(로드맵90 3단계)`) — 공식 사후 라벨 등록부(NBER·국가데이터처 기준순환일) + 정량 채점 실행기, 테스트 **584/584**(556 + 3단계 28). **푸시·배포는 하지 않았다.**
+- **2026-12-17 4단계 커밋:** 로컬 커밋(`feat(로드맵90 4단계)`) — 2번 탭에 **검증 등급 카드**(미국 G0·관문 미달·미인증 / 한국 Track K-Rev 참고 등급·고정 경고)와 히어로 배지. 실전 계산 로직 무수정, 테스트 **592/592**(584 + 4단계 8). **푸시·배포는 하지 않았다**(배포는 게이트 d).
 - **2026-12-17 추가:** 1단계(한·미 데이터 계약)의 1A·1B 가 끝났다 — 1A `docs/r41-1a-vintage-report.md`, 1B `docs/data-contract-1b.md`(계약 잠금 `data/data-contract-1b.json`). 이 문서의 §1 상태표만 갱신하고 0단계 기록은 그대로 둔다(§2-C).
 
 ## 1. 단계 상태
@@ -19,7 +20,7 @@
 | 1. 한·미 데이터 계약 | 발표 시점·개정·결측 입력·감사 로그·당시 재생 | **1A·1B 완료(2026-12-17)** — 2단계(비교군·모형 설계) 대기 | `tools/vintage_coverage.mjs`(1A) · `tools/capture_macro_snapshot.mjs`(1A) · `data/data-contract-1b.json` · `tools/lib/data-contract-1b.mjs` · `tools/check_data_contract_1b.mjs` · `docs/r41-1a-vintage-report.md` · `docs/data-contract-1b.md` · `docs/cycle-validation-prereg.md`(초안) | 0단계 통과, ALFRED 공개 페이지, 관세청 오픈API 문서 | `tests/vintage-coverage.test.js` 13 + `tests/macro-snapshot.test.js` 16 + `tests/data-contract-1b.test.js` 35 · 전체 532/532 · 원자료 `data/macro-vintage-coverage.json`·`data/data-contract-1b-evidence.json` · 첫 스냅숏 `data/macro-snapshots/2026-12.json` |
 | 2. 비교군·모형 설계 | 기준모형·개선안·사전등록·비교 실행기 | **완료(2026-12-17)** — 미국 3블록 적격 2개·한국 참고 2개 고정, 비교 실행기·1B 계약 연결 | `data/roadmap-90-step2-candidates.json` · `tools/lib/step2-blocks.mjs` · `tools/lib/step2-harness.mjs` · `tools/roadmap90_step2.mjs` · `docs/cycle-validation-prereg.md` §3.4·§5·§11.5 | 1단계(계약 1b.1.0) | `tests/roadmap90-step2.test.js` 24 · 전체 **556/556** · `data/roadmap-90-step2-blocks.json`·`-comparison.json`(digest `84a55780…`) |
 | 3. 정확도·강건성 | 미사용 기간 비교·전환점 성적·실패 원인 | **완료(2026-12-17)** — 공식 라벨 등록부·정량 채점 실행기. **점수 없음**(잠정 문턱·개정치) | `data/cycle-labels.json`(신규) · `tools/lib/step3-labels.mjs` · `tools/lib/step3-score.mjs` · `tools/roadmap90_step3.mjs` · `docs/roadmap-90-step3-report.md` · prereg §11.6 | 1·2단계 | `tests/roadmap90-step3.test.js` 28 · 전체 **584/584** · `data/roadmap-90-step3-scoring.json`(digest `93432858…`) |
-| 4. 화면·운영·최종 채점 | 위험 표시·장애 대응·배포 전 검증·양국 점수 | **부분 선행** — 0단계에서 화면 문구용 데이터 필드(`inflation.availableAxes`·`blockedReason`)만 추가 | `engine/cycle.js` `summarize()`, `app/app.js`(미수정) | 2·3단계 | — |
+| 4. 화면·운영·최종 채점 | 위험 표시·장애 대응·배포 전 검증·양국 점수 | **화면 문구·배지 정비 완료(2026-12-17)** — 미검증·참고 등급 표시. **점수·인증 아님**(G0). 운영·배포 전 검증과 최종 채점은 대기 | `app/app.js`(`cyGradeCard`·`GRADE`) · `app/styles.css`(`.cy-grade`) · `tests/roadmap90-step4.test.js` · `tools/check_roadmap90_step4.py` | 4단계(문구) ← 2·3단계 · 배포는 게이트 d | 테스트 **592/592** · `docs/roadmap-90-testlogs/after-step4-full-suite.txt`·`after-step4-browser-check.txt` · `screenshots/step4-*.png` |
 | 별도. ETF 섀도우 | 기존 사전등록 관측 | **기록기 개발만**(0단계 병행) — O0 미기록 | `tools/record_shadow_month.mjs` | 사용자 승인(O0) | — |
 
 ## 2. 0단계 요구 → 구현 → 증거
@@ -124,6 +125,34 @@
 - **정의 의존성(중요):** 같은 모델이 '전환'을 무엇으로 세는지에 따라 F1 0 ↔ 0.40, 미확정률 0~1.2% ↔ 78~82% 로 바뀐다. ±3개월을 ±6개월로 넓히면 **미국 네 모형 모두 탐지율 100%** 가 된다 → 실패는 '못 봤다'가 아니라 '±3개월 안에 못 봤다'다. **정의·매칭창·미확정률 정의를 게이트(c)에서 확정해야 점수를 인증에 쓸 수 있다.**
 - **다음 손잡이:** 2026-12-30 국가데이터처 발표(제12순환기 정점) → 라벨 갱신·재채점. `FRED_API_KEY` → 빈티지 값으로 확장 창·G-3/G-4 재현.
 
+## 2-F. 4단계 — 미검증·참고 등급 화면 문구·배지(2026-12-17)
+
+지시서 4단계 중 **화면 표시·문구** 부분이다. 판정·비중·주문 계산(`engine/*`, 1번 탭)은 손대지 않았다 — 바뀐 파일은 `app/app.js`(표시 함수·상수만) · `app/styles.css`(카드 스타일) · `app/sw.js`(캐시 이름) · 테스트뿐이다(§4-B).
+
+| # | 4단계 요구 | 구현 | 확인 |
+|---|---|---|---|
+| ① | 미국 화면에 G0·미인증 상태를 과장 없이 | 2번 탭 맨 위 `검증 등급` 카드 + 미국 히어로 배지 `G0 · 관문 미달 · 미인증` — 개정치 참고(발표 시점 값 아님) · 12회 전진 스냅숏 **0/12** · §7 필수 관문 최선 **2/6** 통과(잠정 문턱) | step4 ②⑤ · 브라우저 3뷰포트 |
+| ② | 한국 고정 경고 배지 + 제거 조건 | 한국 히어로 안 `Track K-Rev (참고 등급 · 과거 시점 복원 0% · 전진 12회 K-Live 축적 대기) — K-Live 스냅숏 0/12` + 사전등록 §4.4 고정 문구(한 글자도 안 바꿈) + `배지 제거 조건 — G3 최종 인증 + 사용자 승인` | step4 ③④ · 브라우저 3뷰포트 |
+| ③ | '90점 인증' 같은 미달성 표현 금지 | 금지 패턴 회귀 검사(`90/100 인증`·`인증 완료`·`90점 인증 완료`·`G1~G3 완료`) — 소스와 렌더된 화면 텍스트 모두 | step4 ② · 브라우저(미달성 표현 없음) |
+| ④ | 실전 계산 로직 무수정 | `engine/*`·`data/*` 변경 0(P0 증빙 해시 대조) · `GRADE` 가 1번 탭 계산에 닿지 않음 | step4 ⑧ · `git diff`(엔진·데이터 0) |
+| ⑤ | 캐시 버전 | `macro-cycle-v31 → v32` + 주석. 이미 설치된 폰에도 새 화면이 뜨게 한다 | step4 ⑦ · 브라우저(로컬 HTTP) |
+| ⑥ | 문구·가독성 직접 확인 | 로컬 정적 서버 + Chromium 390·768·1280. 콘솔 오류 0 · 가로 스크롤 0 · 잘림 0 · 본문 12px↑ · 고정 경고문 대비 4.5:1↑ | `tools/check_roadmap90_step4.py` 45/45 · 기존 `tools/check_cycle.py` 240/240 |
+
+**화면에 적힌 숫자의 근거(고정값을 손으로 적지 않는다)**
+
+| 숫자 | 원자료 | 산출 |
+|---|---|---|
+| 전진 스냅숏 **0/12** | `data/macro-snapshots/` (2026-12 1개, K-Live 시작 2027-01 이전) | 2027-01 이후 캡처 수 / 사전등록 §8.3 12회 |
+| 과거 시점 복원 **0%**(계열 0/8) | `data/macro-vintage-coverage.json` `kr[]` | `vintageAvailable=true` 계열 수 / 전체 8계열 |
+| §7 최선 **2/6** | `data/roadmap-90-step3-scoring.json` `primary.us[].variants` | 변형 C 의 US-C1·US-C2 통과 수(6 항목) |
+| 등급 **G0**·점수 미산정 | 같은 파일 `policy` (`provisional:true`, `scoreNotComputed`) | 문턱이 잠정이라 100점 환산을 내지 않는다 |
+
+`tests/roadmap90-step4.test.js` ⑤가 **화면 상수와 원자료를 매번 대조**한다 — 스냅숏이 쌓이거나 등급이 바뀌면 테스트가 깨져 숫자를 고치게 된다(낡은 숫자가 화면에 남지 않는다).
+
+- **미달성 상태를 확정처럼 보이지 않게** 한 장치: 등급 카드는 경고색 왼쪽 선 + `관문 미달 · 미인증` 배지로 시작하고, "이 카드는 표시 전용이며 1번 탭 판정·비중 계산과 무관합니다"를 카드 안에 적었다.
+- **탭 역할 분리 확인:** 등급 카드는 2번 탭에만 있다(1번·3번 탭에서 없음 — 브라우저 검사).
+- **남은 것:** 4단계의 나머지(운영 알림·롤백 절차 문서·재현 명령 하나로 재생·최종 채점)와 라이브 배포는 **게이트 d(사용자 승인)** 전이라 하지 않았다. 배포 전 검증은 이 로컬 브라우저 검사로 대신했다.
+
 ## 3. 필수 테스트 (a)~(h) 결과
 
 | 케이스 | 수정 전(v31 `14b5498`) | 수정 후(`feat/roadmap-90-step0`) | 근거 |
@@ -164,6 +193,19 @@
 | `tests/market-calendar-fixture.mjs` **(신규)** | 합성 데이터가 달력 휴장일을 만들지 않게 하는 헬퍼 + 테스트 전용 달력 |
 | `tests/round39-c1-shadow.test.js` · `tests/round39-followup.test.js` · `tests/round40-p0.test.js` | 계약 변경 반영: C1 앵커 12/30, 계좌별 합성 달력, 3거래일 휴장 추정 → 달력 판정, P0 증빙 주입 |
 
+## 4-B. 4단계에서 바꾼 파일(문구·배지만)
+
+| 파일 | 변경 |
+|---|---|
+| `app/app.js` | `GRADE` 상수·`GRADE_KR_FIXED`(§4.4 고정 문구)·`cyGradeCard()`(2번 탭 맨 위) · `cyGradeMakeUs()`(미국 히어로 배지) · `cyGradeMakeKr()`(한국 히어로 고정 경고줄) · `renderCycle()` 에서 한 번 호출. **판정·비중·주문 계산 경로는 무수정** |
+| `app/styles.css` | `.cy-grade`·`.cy-grade-h`·`.cy-grade-line`·`.cy-grade-fixed`·`.cy-grade-rm`·`.cy-grade-note`·`.cy-grade-warn`(모바일 보정 포함). 1번 탭 규칙 무변경 |
+| `app/sw.js` | `CACHE` `macro-cycle-v31 → v32` + 이력 주석. 로직 무변경 |
+| `tests/roadmap90-step4.test.js` **(신규)** | 8건 — 배치·미국/한국 문구·금지 표현·§4.4 문구 일치·화면 숫자=원자료·스타일·캐시·보호 대상 |
+| `tools/check_roadmap90_step4.py` **(신규)** | 로컬 정적 서버 + Chromium 3뷰포트(390·768·1280) 렌더 검사·스크린샷 15장(콘솔 오류·가로 스크롤·잘림·글자 크기·대비) |
+| `tests/round18·20·21·22·23·24·25·27·28·29-v26.test.js` | 캐시 이름 고정값 `v31 → v32`(각 라운드의 臒은 배포 검사) |
+| `tests/round36-shadow-record.test.js` | 2번 탭 UI 파일 목록 `R40_CYCLE_TAB` 에 `app/styles.css` 추가(40R이 `app.js`를 넣은 것과 같은 이유 — 1번 탭 불변은 40P ⑧ 골든 해시가 잠근다) |
+| `docs/roadmap-90-testlogs/after-step4-full-suite.txt`·`after-step4-browser-check.txt` **(신규)** | 전체 592/592 · 브라우저 45/45 · 기존 cycle 검사 240/240 |
+
 ## 5. 발견한 사실 (팩트)
 
 1. **한국 물가 폴백이 실제로 있었다.** `tools/build_cycle.mjs` 는 KOSIS 근원 CPI 수집이 실패하면 `krCore || cpiTotal` 로 **헤드라인 CPI(ECOS 901Y009 총지수)** 를 `coreCpi` 자리에 넣어 물가축 I 를 계산했다(5곳). 화면에는 "대체"라고만 적혀 근원이 아닌 값으로 국면이 확정될 수 있었다. 엔진(`engine/cycle.js`) 자체는 근원 입력이 없으면 I 를 만들지 않았으므로, 결함은 **빌드 계층의 대체**였다(수정 전 재현: `repro-before-v31.txt` g5).
@@ -181,7 +223,7 @@
    - 넣을 자리: `테스트 (실패하면 커밋하지 않는다)` 단계 **바로 뒤**, `변경이 있으면 자동 커밋·푸시` **앞** — `- name: P0 증빙 생성 (로드맵 90 0단계)` / `run: node tools/p0_preflight.mjs`.
    - 같은 커밋에 남도록 `git add` 목록 끝에 `data/roadmap-90-p0-evidence.json` 을 더한다(앞의 경로 순서는 그대로 — `tests/round12-guards.test.js` C 검사가 그 접두어를 본다).
    - 이 단계가 없으면 `data/backtest.json` 이 갱신될 때마다(자동 수집은 `builtAt` 때문에 사실상 매 실행) 증빙의 데이터 SHA-256 이 낡아 월간 기록기가 exit 2 로 막힌다.
-4. **3단계 완료 → 4단계(화면·운영·최종 채점)**: 공식 라벨 대조 채점은 끝냈고 `어느 후보가 낫다`는 말은 하지 않는다(§2-E·`docs/roadmap-90-step3-report.md`). 다음은 (a) **정의·문턱 확정**(게이트 c: '전환'·'미확정 월'·매칭창 ±3), (b) 2026-12-30 한국 정점 라벨 반영·재채점, (c) 4단계 화면 문구(미검증·참고 등급 표시), (d) 12회 스냅숏·K-Live 시작.
+4. **3단계 완료 → 4단계(화면·운영·최종 채점)**: 공식 라벨 대조 채점은 끝냈고 `어느 후보가 낫다`는 말은 하지 않는다(§2-E·`docs/roadmap-90-step3-report.md`). 다음은 (a) **정의·문턱 확정**(게이트 c: '전환'·'미확정 월'·매칭창 ±3), (b) 2026-12-30 한국 정점 라벨 반영·재채점, (c) ~~4단계 화면 문구(미검증·참고 등급 표시)~~ **완료(2026-12-17, §2-F)**, (d) 12회 스냅숏·K-Live 시작, (e) 라이브 배포(게이트 d).
 5. **한국 3블록은 계약 새 판이 필요**(사용자 승인): KR-C2(광공업생산·취업자)를 실행하려면 ECOS·KOSIS 수집 + `data-contract-1b.json` 재잠금(v1c)이 있어야 한다. 코드·시리즈를 지어내지 않았다.
 6. **빈티지 값 확보**(1A O-1): `FRED_API_KEY` 가 있으면 ALFRED 값 수집으로 개정치 혼입을 없앨 수 있다. 그때까지 2단계 결과는 개정치 재생이며 G1 인증 근거가 아니다.
 
@@ -201,7 +243,11 @@ node tools/roadmap90_step2.mjs --json           # 기계 판독
 node tools/roadmap90_step2.mjs --strict-carry   # 직전 값 한도 초과 시 중단(기본: 결측 처리·기록)
 node --test tests/roadmap90-step2.test.js       # 24/24
 # 전체 테스트
-node --test tests/*.test.js                     # 584/584 (0단계 468 + 1A 29 + 1B 35 + 2단계 24 + 3단계 28)
+node --test tests/*.test.js                     # 592/592 (0단계 468 + 1A 29 + 1B 35 + 2단계 24 + 3단계 28 + 4단계 8)
+# 4단계(검증 등급 표시) — 소스 계약 테스트 + 로컬 브라우저 렌더 검사
+node --test tests/roadmap90-step4.test.js       # 8/8
+python3 tools/check_roadmap90_step4.py          # 로컬 HTTP + Chromium 390/768/1280 · 45/45 · screenshots/step4-*.png
+python3 tools/check_cycle.py                    # 2번 탭 기존 검사 240/240
 # 0단계 필수 테스트만
 node --test tests/roadmap90-step0.test.js       # 13/13
 # 1B 계약 검사
