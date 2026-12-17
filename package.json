@@ -10,6 +10,8 @@
     "build:backtest": "node tools/build_backtest.mjs",
     "check:vintage": "node tools/vintage_coverage.mjs",
     "check:contract": "node tools/check_data_contract_1b.mjs",
+    "step2": "node tools/roadmap90_step2.mjs",
+    "check:step2": "node tools/roadmap90_step2.mjs --print",
     "capture:snapshot": "node tools/capture_macro_snapshot.mjs",
     "verify:snapshot": "node tools/capture_macro_snapshot.mjs --verify",
     "check:step2": "python3 tools/check_step2.py",

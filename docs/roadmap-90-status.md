@@ -7,6 +7,7 @@
 - 2026-12-17 **`main` 병합(`5433be8`)·푸시·라이브 반영 완료** — 다만 병합 후 `app/engine.bundle.js` 가 구버전이라 원본 엔진과 어긋나 있어 번들을 다시 만들어 `6c6bd92` 로 올렸다(테스트 468/468·라이브 200·콘솔 오류 0).
 - **실제 O0 기록은 하지 않았다** — `--approve-o0`(또는 증빙 `o0Approved:true`) 전에는 기록기가 원장을 원복하고 exit 2 로 멈춘다.
 - 41라운드 5자 토론(v2 합의, `handoffs/💬-41라운드-v31-90점-로드맵-원문-5자-토론/r41-consensus.md`)의 0단계 보강 5건을 반영했다(아래 §2-B).
+- **2026-12-17 2단계 커밋:** 로컬 커밋(`git log --oneline` 의 `feat(로드맵90 2단계)` · 부모 `d5cf134`) — 미국 3블록 후보 고정·비교 실행기·1B 계약(U-7) 연결, 테스트 556/556. **푸시·배포는 하지 않았다.**
 - **2026-12-17 추가:** 1단계(한·미 데이터 계약)의 1A·1B 가 끝났다 — 1A `docs/r41-1a-vintage-report.md`, 1B `docs/data-contract-1b.md`(계약 잠금 `data/data-contract-1b.json`). 이 문서의 §1 상태표만 갱신하고 0단계 기록은 그대로 둔다(§2-C).
 
 ## 1. 단계 상태
@@ -15,8 +16,8 @@
 |---|---|---|---|---|---|
 | **0. 안전장치·기준선** | 알려진 재현 사례 차단 + 기존 운용 출력·원장 동일 | **구현·검증 완료(브랜치)** | `tools/lib/market-calendar.mjs`(신규) · `tools/lib/month-end.mjs` · `tools/record_shadow_month.mjs` · `tools/r36_shadow_log.mjs` · `tools/r39_kr_c1_shadow_log.mjs` · `tools/build_cycle.mjs` · `engine/cycle.js` · `tools/p0_preflight.mjs`(신규) · `data/market-calendars.json`(신규) | 거래소 공식 달력(2026 XNYS·XKRX, 2027–28 XNYS) | `tests/roadmap90-step0.test.js` (a)~(h)+보강 4건+드라이런 13건 · 전체 468/468 · `docs/roadmap-90-testlogs/*.txt` |
 | 1. 한·미 데이터 계약 | 발표 시점·개정·결측 입력·감사 로그·당시 재생 | **1A·1B 완료(2026-12-17)** — 2단계(비교군·모형 설계) 대기 | `tools/vintage_coverage.mjs`(1A) · `tools/capture_macro_snapshot.mjs`(1A) · `data/data-contract-1b.json` · `tools/lib/data-contract-1b.mjs` · `tools/check_data_contract_1b.mjs` · `docs/r41-1a-vintage-report.md` · `docs/data-contract-1b.md` · `docs/cycle-validation-prereg.md`(초안) | 0단계 통과, ALFRED 공개 페이지, 관세청 오픈API 문서 | `tests/vintage-coverage.test.js` 13 + `tests/macro-snapshot.test.js` 16 + `tests/data-contract-1b.test.js` 35 · 전체 532/532 · 원자료 `data/macro-vintage-coverage.json`·`data/data-contract-1b-evidence.json` · 첫 스냅숏 `data/macro-snapshots/2026-12.json` |
-| 2. 비교군·모형 설계 | 기준모형·개선안·사전등록·비교 실행기 | 대기 | `docs/cycle-validation-prereg.md`(신규 예정) | 1단계 | — |
-| 3. 정확도·강건성 | 미사용 기간 비교·전환점 성적·실패 원인 | 대기(1·2 통과 후에만 판정) | 백테스트 실행기 | 1·2단계 | — |
+| 2. 비교군·모형 설계 | 기준모형·개선안·사전등록·비교 실행기 | **완료(2026-12-17)** — 미국 3블록 적격 2개·한국 참고 2개 고정, 비교 실행기·1B 계약 연결 | `data/roadmap-90-step2-candidates.json` · `tools/lib/step2-blocks.mjs` · `tools/lib/step2-harness.mjs` · `tools/roadmap90_step2.mjs` · `docs/cycle-validation-prereg.md` §3.4·§5·§11.5 | 1단계(계약 1b.1.0) | `tests/roadmap90-step2.test.js` 24 · 전체 **556/556** · `data/roadmap-90-step2-blocks.json`·`-comparison.json`(digest `84a55780…`) |
+| 3. 정확도·강건성 | 미사용 기간 비교·전환점 성적·실패 원인 | 2단계까지 통과 — **착수 가능**(라벨 대조 필요) | 백테스트 실행기 + 기준순환일 라벨 | 1·2단계 | — |
 | 4. 화면·운영·최종 채점 | 위험 표시·장애 대응·배포 전 검증·양국 점수 | **부분 선행** — 0단계에서 화면 문구용 데이터 필드(`inflation.availableAxes`·`blockedReason`)만 추가 | `engine/cycle.js` `summarize()`, `app/app.js`(미수정) | 2·3단계 | — |
 | 별도. ETF 섀도우 | 기존 사전등록 관측 | **기록기 개발만**(0단계 병행) — O0 미기록 | `tools/record_shadow_month.mjs` | 사용자 승인(O0) | — |
 
@@ -73,6 +74,26 @@
 - 계약 정의는 **잠금**(`status: locked`, `1b.1.0`). 시리즈·필수 여부·트랙·금지 규칙을 바꾸려면 사전등록 §9 게이트(c) 승인 후 새 판으로 남긴다.
 - 1A 한국 표의 `FRED IRLTLT01KRM156N vintageAvailable=false` 는 미국 표(89.2%)와 어긋난다. 계약은 측정값을 따랐고 이 사실을 `docs/data-contract-1b.md` §4.1·§9 에 남겼다(1A 문서 수정은 별건).
 - 관세청은 **개정 이력 API 를 제공하지 않고 값이 현행화로 덮인다.** “확정치”도 최종이 아니고 연간 확정(다음 해 2월)까지 정정된다 — 수출 값에는 `publish_stage` 를 남긴다.
+
+## 2-D. 2단계 — 미국 3블록·후보 고정·비교 실행기(2026-12-17)
+
+전문은 **`docs/cycle-validation-prereg.md`** §3.4(측정 정의·실측)·§5.1~5.3(후보 고정)·§11.5(실행 결과).
+
+| # | 2단계 요구 | 구현 | 확인 |
+|---|---|---|---|
+| ① | CFNAI 구성 포함·상관 중복 정리 | `data/roadmap-90-step2-candidates.json` `compositionOverlaps` — CFNAI↔청구는 **구성 포함으로 같은 블록**(실측 \|ρ\|=0.58 < 0.85, 상관만으로는 못 잡음) | step2 8·9 |
+| ② | 블록 정의(B1 실물·B2 고용·B3 금융·B4 물가)에 맞는 3블록 구조 | B1 을 **B1a 생산(INDPRO)·B1b 내수(RRSFS)** 로 나눠 국내 실물 3블록을 채움. B3 금융은 **게이트 전용(방향 가중 0)** — §7.6(금리·신용은 방향 채점 대상 아님) | step2 5·7, blocks.json `definitions` |
+| ③ | 적격성(3블록 이상·단일 블록 ≤50%)을 실제 데이터로 검증 | 설계 가중·결측 재가중 실효 가중(월별)·빼보기 기여도 계산. US-C1·C2 **적격**, KR-C1 **부적격**(블록 2·0.60), v31 사실상 1블록(소급 없음) | step2 6·7·22, blocks.json `eligibility`·`contributions` |
+| ④ | 미국 기준모형 1 + 개선 후보 1~2 고정 | US-BASE(생산 단독) · **US-C1**(0.40/0.30/0.30 가중합) · **US-C2**(같은 3블록 중앙값) · US-V31 비교군 | step2 1·2·4 |
+| ⑤ | 한국 K-Rev 참고 기준모형 1 + 후보 1~2 (90점 금지 유지) | KR-BASE · KR-C1(선행 0.60+수출 0.40, **부적격 기록**) · KR-C2(생산·취업자 3블록안, **데이터 없음 → 미실행**) | step2 21, comparison.json `notExecuted` |
+| ⑥ | §7 채점표·잠정 문턱은 잠정 표기 유지 | 문서에 그대로 `잠정 제안값` 표기. 후보 파일은 "후보·모형 정의만 고정"을 명시 | step2 4(문서 일치) |
+| ⑦ | 1B 계약 호출·U-7 연결 | `contractGate()` 가 레코드 15필드를 만들어 `validateRecord` 로 검사. 누설 0(컷오프 이후 값 배제), **직전 값 한도 초과 → 결측 처리·기록**(`--strict-carry` 면 중단) | step2 12~17 |
+| ⑧ | 신규 단위·적격성·재현성 테스트 + 기존 532 유지 | `tests/roadmap90-step2.test.js` 24건 · 전체 **556/556** | 556/556 |
+| ⑨ | 보호 대상 diff 0 · 로컬 커밋만 | 실행기가 보호 대상을 읽지도 쓰지 않는다(테스트). 푸시·배포 없음 | step2 23 |
+
+- **실행 결과(점수 아님):** US-C1 ↔ US-V31 국면 84.2%·방향 84.7% 일치, US-C2(중앙값) ↔ US-C1 국면 48.3% — 결합 방식 하나로 확정 국면이 크게 달라진다. **어느 쪽이 나은지는 라벨 없이 말하지 않는다**(§11.5 읽는 법 1~5).
+- **U-7 연쇄:** 2025-10~11 공표 지연 → 청구·근원CPI·실질소매가 한도 초과로 결측 → US-C1 실효 가중 0.5714~1.00 → **신규 확정 보류 3개월**(2025-10·11·2026-02). 2026-02 는 원천 결측(RRSFS 2025-10 값 없음)이 3개월 변환을 null 로 만든 경우로, 같은 안전장치에 걸렸다. 계약이 판정까지 내려온 첫 사례다.
+- **한계(숨기지 않음):** 값은 **개정치**(빈티지 값 없음, 1A O-1) → G1 인증 근거 아님. 과거 109개월 컷오프는 '마지막 평일' 근사(±3일 민감도 4.47%/15.38%). 한국 국내 생산·고용 시리즈가 계약에 없어 KR-C2 는 미실행.
 
 ## 3. 필수 테스트 (a)~(h) 결과
 
@@ -131,13 +152,21 @@
    - 넣을 자리: `테스트 (실패하면 커밋하지 않는다)` 단계 **바로 뒤**, `변경이 있으면 자동 커밋·푸시` **앞** — `- name: P0 증빙 생성 (로드맵 90 0단계)` / `run: node tools/p0_preflight.mjs`.
    - 같은 커밋에 남도록 `git add` 목록 끝에 `data/roadmap-90-p0-evidence.json` 을 더한다(앞의 경로 순서는 그대로 — `tests/round12-guards.test.js` C 검사가 그 접두어를 본다).
    - 이 단계가 없으면 `data/backtest.json` 이 갱신될 때마다(자동 수집은 `builtAt` 때문에 사실상 매 실행) 증빙의 데이터 SHA-256 이 낡아 월간 기록기가 exit 2 로 막힌다.
-4. **1단계 1B 완료 → 2단계(비교군·모형 설계)**: 계약(`docs/data-contract-1b.md`)이 잠겼으므로, 다음은 미국 3블록 후보·단순 기준모형 1개·개선 후보 1~2개의 사전등록(`docs/cycle-validation-prereg.md` §5 잠금)과 비교 실행기다. 한국은 K-Rev 참고 등급으로만 돌린다.
+4. **2단계 완료 → 3단계(정확도·강건성)**: 후보·기준모형이 고정됐고 비교 실행기가 있으므로, 다음은 ① NBER·한국 기준순환일 **사후 라벨**을 붙여 탐지율·F1·시차·오경보·미확정률을 내고 ② 미국·한국 방향을 따로 채점하며 ③ §7.7 최소 검증량(정점·저점 각 2회) 충족 여부를 판정하는 일이다. 그 전에는 "어느 후보가 낫다"고 말하지 않는다.
+5. **한국 3블록은 계약 새 판이 필요**(사용자 승인): KR-C2(광공업생산·취업자)를 실행하려면 ECOS·KOSIS 수집 + `data-contract-1b.json` 재잠금(v1c)이 있어야 한다. 코드·시리즈를 지어내지 않았다.
+6. **빈티지 값 확보**(1A O-1): `FRED_API_KEY` 가 있으면 ALFRED 값 수집으로 개정치 혼입을 없앨 수 있다. 그때까지 2단계 결과는 개정치 재생이며 G1 인증 근거가 아니다.
 
 ## 7. 재현 명령
 
 ```
+# 2단계(3블록 적격성 + 후보 비교) — 읽기 전용 실행, 결과 파일 기록
+node tools/roadmap90_step2.mjs                  # 표 출력 + data/roadmap-90-step2-*.json
+node tools/roadmap90_step2.mjs --print          # 파일 쓰지 않고 표만
+node tools/roadmap90_step2.mjs --json           # 기계 판독
+node tools/roadmap90_step2.mjs --strict-carry   # 직전 값 한도 초과 시 중단(기본: 결측 처리·기록)
+node --test tests/roadmap90-step2.test.js       # 24/24
 # 전체 테스트
-node --test tests/*.test.js                     # 532/532 (0단계 468 + 1A 29 + 1B 35)
+node --test tests/*.test.js                     # 556/556 (0단계 468 + 1A 29 + 1B 35 + 2단계 24)
 # 0단계 필수 테스트만
 node --test tests/roadmap90-step0.test.js       # 13/13
 # 1B 계약 검사

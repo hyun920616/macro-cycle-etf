@@ -1,0 +1,257 @@
+{
+  "schema": "macro-step2-candidates/v1",
+  "version": "2a.1.0",
+  "status": "fixed",
+  "fixedAt": "2026-12-17",
+  "owner": "피클 2 (@nyamnamno26 님의 개인 비서) — 로드맵 90 2단계",
+  "lockRule": "이 파일은 '후보군·모형 정의'만 고정한다. 채점표(§7 배점·잠정 문턱)는 docs/cycle-validation-prereg.md 에서 **잠정(provisional)** 상태로 남으며 이 파일이 그것을 확정하지 않는다. 후보를 바꾸려면 새 판(2a.2.0)으로 남기고 이전 판을 지우지 않는다.",
+  "basis": {
+    "prereg": "docs/cycle-validation-prereg.md (§3 블록·§4 트랙·§5 후보 상한·§7.6 방향 채점)",
+    "contract": "data/data-contract-1b.json (1b.1.0, 잠금 2026-12-17)",
+    "roadmap": "attachments/2026-12-17/macro-cycle-etf-roadmap-90.md — '독립성·집중 제한: 적격 후보는 각 나라 국내 실물 최소 3개 독립 블록(생산·고용·내수 등)… 결측 재가중 뒤 단일 블록 실효 가중이 50%를 넘거나 필수 물가가 없으면 신규 확정 보류'",
+    "frozenData": "data/macro-snapshots/2026-12.json + data/macro-snapshots/raw/2026-12/*.gz (불변 스냅숏)",
+    "releaseDates": "data/macro-vintage-coverage.json us[].windows[0].firstReleaseByMonth (1A 실측, ALFRED 최초 공표일)",
+    "cutoffs": "data/market-calendars.json XNYS 마지막 세션(2026~2028 공식). 그 밖의 해는 '그 달 마지막 평일' 근사 — 검증 결과에 근사 표기를 남긴다"
+  },
+  "window": {
+    "start": "2016-12",
+    "end": "2026-11",
+    "months": 120,
+    "note": "1A G-1 측정 창과 같은 120개월. 공표일 실측(firstReleaseByMonth)이 있는 구간이라 누설 없는 재생이 가능하다."
+  },
+  "blockDefinitions": {
+    "B1a": { "name": "생산", "group": "실물(B1)", "axis": "G", "role": "direction", "series": ["INDPRO"], "why": "산업생산 — 생산 블록" },
+    "B1b": { "name": "내수", "group": "실물(B1)", "axis": "G", "role": "direction", "series": ["RRSFS"], "why": "실질 소매판매 — 내수(지출) 블록. 로드맵 문구의 '내수'에 해당하며 B1a 와 별개 실물 블록으로 센다" },
+    "B2": { "name": "고용", "group": "고용(B2)", "axis": "G", "role": "direction", "series": ["IC4WSA"], "why": "신규 실업수당 청구 4주 평균 — 고용·노동 블록" },
+    "B3": { "name": "금융", "group": "금융(B3)", "axis": null, "role": "gate", "series": ["T10Y3M", "NFCI"], "why": "금리·신용은 금융여건이라 **방향 채점 대상이 아니다**(§6.1·§7.6). 게이트·경보로만 쓴다" },
+    "B4": { "name": "물가", "group": "물가(B4)", "axis": "I", "role": "direction", "series": ["CPILFESL", "PCEPILFE"], "why": "근원 CPI·근원 PCE. 같은 블록의 두 계열이며 물가축이 없으면 신규 확정 보류(로드맵)" }
+  },
+  "compositionOverlaps": [
+    {
+      "a": "CFNAIMA3",
+      "b": "IC4WSA",
+      "kind": "composition",
+      "sameBlock": true,
+      "reason": "CFNAI 는 85개 지표를 합성한 지수이고 그 안에 고용·노동 구성요소가 들어 있다 → 상관과 무관하게 같은 블록(B2)으로 센다(§3.3 1항, 41R 확인)",
+      "measuredCorrAbs": 0.58,
+      "measuredCorrNote": "실측 |ρ| 0.58 은 문턱 0.85 미만이라 **상관만으로는** 중복이 드러나지 않는다. 구성 포함 관계가 먼저다"
+    },
+    {
+      "a": "CPILFESL",
+      "b": "PCEPILFE",
+      "kind": "same-block-series",
+      "sameBlock": true,
+      "reason": "둘 다 B4 물가 블록의 계열이다. 중복 판정 대상이 아니라 물가축의 두 입력이며, 방향이 갈리면 확정 유보(v31 규칙 유지)",
+      "measuredCorrAbs": 0.85,
+      "measuredCorrNote": "실측 |ρ| 0.85 — 문턱에 닿는다. 그래서 두 계열을 '독립 2축'으로 세지 않고 한 블록의 두 계열로 센다"
+    },
+    {
+      "a": "INDPRO",
+      "b": "IC4WSA",
+      "kind": "measured-only",
+      "sameBlock": false,
+      "reason": "실측 |ρ| 0.79 로 문턱 0.85 미만 → 제도상 다른 블록(B1a·B2). 다만 독립이라 부르기엔 높은 상관이므로 기여도·빼보기 결과를 함께 보고한다",
+      "measuredCorrAbs": 0.79,
+      "measuredCorrNote": "생산과 고용은 실제로 같이 움직인다(정의상 당연). 규칙은 0.85 만 본다는 한계를 숨기지 않는다"
+    }
+  ],
+  "rules": {
+    "corrThreshold": 0.85,
+    "corrWindowMonths": 120,
+    "corrTransform": "월평균 → 1차 차분(모든 값이 양수인 계열은 로그 변화율, 금리·지수처럼 부호가 바뀌는 계열은 단순 차분) → 창 내 z 표준화 → 피어슨. |ρ| 로만 본다",
+    "minBlocks": 3,
+    "maxBlockWeight": 0.5,
+    "reweightOnMissing": true,
+    "minWeightCoverage": 0.5,
+    "concentrationAction": "신규 확정 보류",
+    "requiredInflation": true,
+    "retroactive": false,
+    "retroactiveNote": "이 규칙은 **신규·개선 후보 적격성에만** 적용한다. v31·단순 기준모형·비교군에는 소급하지 않는다(§3.3 4항). 비교표에는 'v31 = 1블록(중복 포함)'이라고 사실만 적는다"
+  },
+  "models": {
+    "US-V31": {
+      "id": "US-V31",
+      "country": "US",
+      "kind": "비교군",
+      "label": "v31 현행(경기 G = 0.60 CFNAI + 0.40 실업수당)",
+      "countedAsCandidate": false,
+      "eligibility": { "evaluate": false, "expected": "부적격 — 구성 포함으로 사실상 1블록(B2), 블록 2개" },
+      "growth": {
+        "combine": "weighted-sum",
+        "minWeightCoverage": 0.5,
+        "blocks": [
+          { "block": "B2", "series": "CFNAIMA3", "weight": 0.6, "transform": "z-level" },
+          { "block": "B2", "series": "IC4WSA", "weight": 0.4, "transform": "claims3m" }
+        ]
+      },
+      "inflation": {
+        "combine": "weighted-sum",
+        "blocks": [
+          { "block": "B4", "series": "CPILFESL", "weight": 0.5, "transform": "pi3m6m" },
+          { "block": "B4", "series": "PCEPILFE", "weight": 0.5, "transform": "pi3m6m" }
+        ]
+      },
+      "gate": { "block": "B3", "series": ["T10Y3M", "NFCI"], "rules": ["pivot", "nfciStress"], "note": "v31 그대로 — 판정 투표권 없음" },
+      "seasonRule": "engine"
+    },
+    "US-BASE": {
+      "id": "US-BASE",
+      "country": "US",
+      "kind": "단순 기준모형",
+      "label": "단순 기준 — 경기 = 산업생산 3개월 연율 Z 단독 / 물가 = 근원 CPI 3M−6M 단독",
+      "countedAsCandidate": false,
+      "eligibility": { "evaluate": false, "expected": "기준모형 — 적격성 규칙을 소급하지 않는다(1블록)" },
+      "growth": {
+        "combine": "weighted-sum",
+        "minWeightCoverage": 0.5,
+        "blocks": [{ "block": "B1a", "series": "INDPRO", "weight": 1.0, "transform": "level3m" }]
+      },
+      "inflation": {
+        "combine": "weighted-sum",
+        "blocks": [{ "block": "B4", "series": "CPILFESL", "weight": 1.0, "transform": "pi3m6m" }]
+      },
+      "gate": { "block": "B3", "series": ["T10Y3M"], "rules": ["pivot"], "note": "겨울 경계 게이트만 — 후보와 같은 국면 규칙을 쓴다(입력만 단순화)" },
+      "seasonRule": "engine",
+      "whySimple": "국면 규칙(중립 밴드·2개월 확인·히스테리시스)은 후보와 **똑같이** 두고 입력만 계열 1개로 줄인다. 그래야 차이가 '입력 차이'에서 온다고 말할 수 있다"
+    },
+    "US-C1": {
+      "id": "US-C1",
+      "country": "US",
+      "kind": "개선 후보 1",
+      "label": "3블록 가중합 — 생산 0.40 · 내수 0.30 · 고용 0.30 (B3 금융은 게이트)",
+      "countedAsCandidate": true,
+      "eligibility": { "evaluate": true, "expected": "적격 — 국내 실물 3블록, 단일 블록 설계 가중 0.40 ≤ 0.50" },
+      "growth": {
+        "combine": "weighted-sum",
+        "minWeightCoverage": 0.5,
+        "blocks": [
+          { "block": "B1a", "series": "INDPRO", "weight": 0.4, "transform": "level3m" },
+          { "block": "B1b", "series": "RRSFS", "weight": 0.3, "transform": "level3m" },
+          { "block": "B2", "series": "IC4WSA", "weight": 0.3, "transform": "claims3m" }
+        ]
+      },
+      "inflation": {
+        "combine": "weighted-sum",
+        "blocks": [
+          { "block": "B4", "series": "CPILFESL", "weight": 0.5, "transform": "pi3m6m" },
+          { "block": "B4", "series": "PCEPILFE", "weight": 0.5, "transform": "pi3m6m" }
+        ]
+      },
+      "gate": { "block": "B3", "series": ["T10Y3M", "NFCI"], "rules": ["pivot", "nfciStress"], "note": "금융 블록은 방향 가중 0 — 게이트·경보로만(§7.6)" },
+      "seasonRule": "engine",
+      "concentrationRule": { "block": "B1a", "maxEffectiveWeight": 0.5, "action": "신규 확정 보류" }
+    },
+    "US-C2": {
+      "id": "US-C2",
+      "country": "US",
+      "kind": "개선 후보 2",
+      "label": "3블록 중앙값 — 같은 3블록을 동일 비중으로 두고 중앙값(이상치 1개 방어)",
+      "countedAsCandidate": true,
+      "eligibility": { "evaluate": true, "expected": "적격 — 국내 실물 3블록, 동일 비중 0.333 ≤ 0.50" },
+      "growth": {
+        "combine": "median",
+        "minBlocksAvailable": 2,
+        "minWeightCoverage": 0.5,
+        "blocks": [
+          { "block": "B1a", "series": "INDPRO", "weight": 1, "transform": "level3m" },
+          { "block": "B1b", "series": "RRSFS", "weight": 1, "transform": "level3m" },
+          { "block": "B2", "series": "IC4WSA", "weight": 1, "transform": "claims3m" }
+        ]
+      },
+      "inflation": {
+        "combine": "weighted-sum",
+        "blocks": [
+          { "block": "B4", "series": "CPILFESL", "weight": 0.5, "transform": "pi3m6m" },
+          { "block": "B4", "series": "PCEPILFE", "weight": 0.5, "transform": "pi3m6m" }
+        ]
+      },
+      "gate": { "block": "B3", "series": ["T10Y3M", "NFCI"], "rules": ["pivot", "nfciStress"], "note": "금융 블록은 방향 가중 0 — 게이트·경보로만(§7.6)" },
+      "seasonRule": "engine",
+      "whyMedian": "C1 과 **블록·가중은 같고 결합 방식만 다르다**(한 요소씩 비교). 2020-04 같은 한 블록 폭주가 경기 판정을 통째로 끌고 가지 않게 한다"
+    },
+    "KR-BASE": {
+      "id": "KR-BASE",
+      "country": "KR",
+      "kind": "단순 기준모형",
+      "label": "단순 기준 — 경기 = 선행지수 순환변동치 Z 단독 / 물가 = 근원 CPI 3M−6M 단독",
+      "countedAsCandidate": false,
+      "track": "K-REV",
+      "scorable": false,
+      "eligibility": { "evaluate": false, "expected": "기준모형 — 소급 적용 없음(국내 실물 1블록)" },
+      "growth": {
+        "combine": "weighted-sum",
+        "minWeightCoverage": 0.5,
+        "blocks": [{ "block": "KR-B1", "series": "ECOS 901Y067/I16E", "weight": 1.0, "transform": "z-level" }]
+      },
+      "inflation": {
+        "combine": "weighted-sum",
+        "blocks": [{ "block": "KR-B4", "series": "KOSIS DT_1J22007/QA", "weight": 1.0, "transform": "pi3m6m" }]
+      },
+      "gate": { "block": null, "series": [], "rules": [], "note": "한국은 NFCI·T10Y3M 연동이 없다(v31 사실). 금리 R 은 실질 기준금리 Z 로만 참고" },
+      "seasonRule": "engine"
+    },
+    "KR-C1": {
+      "id": "KR-C1",
+      "country": "KR",
+      "kind": "개선 후보 1",
+      "label": "선행 0.60 + 수출 0.40 (v31 구조 유지, 수출 이상치 제외·쏠림 방지 포함)",
+      "countedAsCandidate": true,
+      "track": "K-REV",
+      "scorable": false,
+      "eligibility": { "evaluate": true, "expected": "**부적격** — 국내 실물 독립 블록 1개(선행). 수출은 대외, 장기금리는 금융. 결측·이상치로 수출이 빠지면 선행 단독 100% > 50%" },
+      "growth": {
+        "combine": "weighted-sum",
+        "minWeightCoverage": 0.5,
+        "blocks": [
+          { "block": "KR-B1", "series": "ECOS 901Y067/I16E", "weight": 0.6, "transform": "z-level" },
+          { "block": "KR-B1e", "series": "ECOS 901Y118/T002", "weight": 0.4, "transform": "exports3m" }
+        ]
+      },
+      "inflation": {
+        "combine": "weighted-sum",
+        "blocks": [{ "block": "KR-B4", "series": "KOSIS DT_1J22007/QA", "weight": 1.0, "transform": "pi3m6m" }]
+      },
+      "gate": { "block": null, "series": [], "rules": [], "note": "수출 YoY ±40% 이상치는 수출 축 0 → 선행 단독이 되며 그 달은 '제한적 참고'(v31 · 40R B-1 ⑤ 규칙)" },
+      "seasonRule": "engine",
+      "note": "K-Rev 참고 등급 — 90점 부여 금지. 3블록 미충족이므로 **채점 대상 제외**(조용히 빼지 않고 결과표에 적는다)"
+    },
+    "KR-C2": {
+      "id": "KR-C2",
+      "country": "KR",
+      "kind": "개선 후보 2",
+      "label": "국내 실물 3블록안 — 선행 + 광공업생산 + 취업자 (명세만 고정, 데이터 미확보)",
+      "countedAsCandidate": true,
+      "track": "K-REV",
+      "scorable": false,
+      "eligibleForScoring": false,
+      "executed": false,
+      "notExecutedReason": "계약(1b.1.0)에 한국 생산·고용 시리즈가 없다. 추가하려면 ECOS 수집 + 계약 새 판(v1c) 재잠금이 필요하다(사용자 승인 게이트 c). 코드를 지어내지 않는다",
+      "growth": {
+        "combine": "weighted-sum",
+        "minWeightCoverage": 0.5,
+        "blocks": [
+          { "block": "KR-B1", "series": "ECOS 901Y067/I16E", "weight": 0.34, "transform": "z-level", "available": true },
+          { "block": "KR-B1p", "series": null, "seriesName": "광공업생산지수(계절조정)", "provider": "ECOS", "weight": 0.33, "transform": "level3m", "available": false },
+          { "block": "KR-B2", "series": null, "seriesName": "취업자 수(계절조정)", "provider": "KOSIS", "weight": 0.33, "transform": "level3m", "available": false }
+        ]
+      },
+      "inflation": {
+        "combine": "weighted-sum",
+        "blocks": [{ "block": "KR-B4", "series": "KOSIS DT_1J22007/QA", "weight": 1.0, "transform": "pi3m6m" }]
+      },
+      "gate": { "block": null, "series": [], "rules": [], "note": null },
+      "seasonRule": "engine",
+      "eligibility": { "evaluate": true, "expected": "적격(설계) — 국내 실물 3블록 동일 비중. 단 **실행 불가**(데이터 없음) → 이번 라운드 결과표에서 '미실행'으로 남긴다" }
+    }
+  },
+  "candidateCounts": {
+    "US": { "baseline": 1, "improvement": 2, "comparison": 1 },
+    "KR": { "baseline": 1, "improvement": 2, "comparison": 0 },
+    "limit": { "baseline": 1, "improvement": 2, "note": "§5 상한 — 미국·한국 각각 따로 적용" }
+  },
+  "notDoing": {
+    "scoring": "이 단계에서 100점 채점·인증을 하지 않는다(§7 잠정, 3단계). 실행기는 방향·국면·일치도만 낸다",
+    "vintageValues": "빈티지 '값'은 확보하지 못했다(1A O-1, FRED_API_KEY 없음). 재생은 개정치 값 + 실측 최초 공표일이며 결과에 그 표기를 붙인다",
+    "labels": "NBER·한국 기준순환일 라벨을 붙이지 않는다(§6.1 사후 라벨, 3단계)"
+  }
+}
