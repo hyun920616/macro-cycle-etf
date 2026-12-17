@@ -156,5 +156,5 @@ test('21-⑤ 768px 이상 히어로는 좌·우 독립 세로 컬럼(grid-row �
 });
 
 test('21-⑤ 배포 캐시는 v31(40R에서 올림)', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v33';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v34';"));
 });

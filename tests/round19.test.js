@@ -168,13 +168,14 @@ test('19-P0-1: 자동 수집 안내(각주·모달·지표 툴팁·다음 발표
   assert.ok(!app.includes("'<p class=\"hint\">자동 7 — FRED"), '각주에 고정 숫자');
   // ② 지표 수정 모달
   assert.ok(app.includes("market === 'us'\n        ? '<p class=\"sub\">자동 '"), '모달 안내가 미국 분기 안');
-  assert.ok(app.includes('한국 \' + model.macro.indicators.length + \'지표는 자동 수집 대상이 아니며'), '한국 모달 안내');
+  /* 41라운드 — 한국도 9개가 자동 수집된다. 모달 안내는 '몇 개만 직접, 나머지는 자동'으로 바뀌었다. */
+  assert.ok(app.includes("한국 ' + model.macro.indicators.length + '지표 중 ' + manualCount + '개(수출 증감률 kr-4)만"), '한국 모달 안내');
   // ③ 지표 툴팁(데이터 신선도) — 계좌 시장별
   assert.ok(app.includes('function dataTip()'), 'dataTip 함수');
   assert.ok(app.includes("? '지표 10개의 관측일을 오늘과 비교해 경과일만 봅니다"), '한국 툴팁 분기');
   assert.ok(!app.includes('tip(TIPS.data)'), '툴팁이 시장 분기를 건너뛰지 않는다');
   // ④ 다음 발표 안내
-  assert.ok(app.includes("m.macro.market === 'kr'\n            ? ' 발표분은 아직 반영 전입니다 — 한국 지표는"), '다음 발표 안내 분기');
+  assert.ok(app.includes("m.macro.market === 'kr'\n            ? ' 발표분은 아직 반영 전입니다 — 한국 9개 지표는 다음 자동 수집"), '다음 발표 안내 분기');
   // ⑤ 자동 블록이 하나도 안 붙는 계좌는 원래 스냅숏 문구를 유지
   assert.ok(app.includes('if (autoCount === 0) return base;'), '한국 계좌 스냅숏 문구 덮어쓰기 금지');
 });

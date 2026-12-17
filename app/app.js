@@ -329,7 +329,7 @@
   function dataTip() {
     var market = (model && model.macro && model.macro.market) || 'us';
     return market === 'kr'
-      ? '지표 10개의 관측일을 오늘과 비교해 경과일만 봅니다(새 발표가 나왔는지는 보지 않아요). 한국 10지표는 자동 수집 대상이 아니어서, 통계청·한국은행·산업통상자원부 발표를 보고 ‘지표 값 직접 수정’에서 직접 넣습니다.'
+      ? '지표 10개의 관측일을 오늘과 비교해 경과일만 봅니다(새 발표가 나왔는지는 보지 않아요). 한국 9개 지표는 매일 한국은행 ECOS 에서 자동으로 받고, 수출 증감률(kr-4)만 관세청 확정 발표 뒤 ‘지표 값 직접 수정’에서 넣습니다.'
       : TIPS.data;
   }
 
@@ -628,7 +628,7 @@
         ? '<p class="next-check">' +
           esc(next) +
           (m.macro.market === 'kr'
-            ? ' 발표분은 아직 반영 전입니다 — 한국 지표는 자동 수집 대상이 아니라 발표 후 ‘지표 값 직접 수정’에서 직접 넣습니다</p>'
+            ? ' 발표분은 아직 반영 전입니다 — 한국 9개 지표는 다음 자동 수집(매일 2회)에서 들어오고, 수출(kr-4)만 ‘지표 값 직접 수정’에서 넣습니다</p>'
             : ' 발표분은 아직 반영 전입니다 — 자동 ' +
               autoCount +
               '개는 다음 수집에서 자동으로 들어오고, ISM ' +
@@ -637,7 +637,7 @@
         : '') +
       /* 23라운드 ⑥ — 한국 계좌 판정의 입력이 무엇인지 숨기지 않고 적는다. */
       (m.macro.market === 'kr'
-        ? '<p class="hero-note"><b>판정 입력</b> — 이 판정은 <b>한국 10지표</b>(수동 입력)로 계산합니다. 미국 지표는 이 계좌 판정에 쓰지 않습니다 — 시뮬레이션의 한국 ISA 는 미국 신호를 쓴 <b>가정</b>이고, 2번 탭의 한국 3축(ECOS·KOSIS)은 <b>참고 표시(비중 미연결)</b>입니다.</p>'
+        ? '<p class="hero-note"><b>판정 입력</b> — 이 판정은 <b>한국 10지표</b>(ECOS 자동 9 + 수출 수동 1)로 계산합니다. 미국 지표는 이 계좌 판정에 쓰지 않습니다 — 시뮬레이션의 한국 ISA 는 미국 신호를 쓴 <b>가정</b>이고, 2번 탭의 한국 3축(ECOS·KOSIS)은 <b>참고 표시(비중 미연결)</b>입니다.</p>'
         : '') +
       '<button class="row-link" data-act="holdings">' + (hasHoldings(accountDef()) ? '보유수량·현금 수정 →' : '보유수량·현금 입력하기 (선택) →') + '</button>';
     var heroBox = document.getElementById('hero');
@@ -1065,7 +1065,7 @@
       (m.macro.market === 'us'
         ? '<p class="hint">자동 ' + autoCount + ' — FRED 무료·무키(GDPC1 · UNRATE · PAYEMS · CPILFESL · DFEDTARU/L · T10Y2Y · BAMLH0A0HYM2). ISM ' + manualCount + '종은 ISM 보도자료에만 있어 직접 입력합니다.</p>' +
           '<p class="hint"><b>신용 지표 역할 분리(27라운드 E)</b> — 이 탭의 <b>신용 축은 HY OAS</b>(10지표)가 맡고, 2번 탭의 <b>NFCI 는 경보 전용(권한 0)</b>입니다. NFCI 가 나빠져도 이 탭의 국면·목표비중은 바뀌지 않습니다.</p>'
-        : '<p class="hint">자동 0 — 한국 10지표는 자동 수집 대상이 아니라 모두 직접 입력합니다(수동 ' + manualCount + '). 통계청(산업활동동향·고용·소비자물가) · 한국은행(기준금리·GDP·CBSI) · 산업통상자원부(수출) 발표를 보고 ‘지표 값 직접 수정’에 넣습니다.</p>' +
+        : '<p class="hint">자동 ' + autoCount + ' — 한국 9개 지표(선행·동행·CBSI·GDP·소매판매·실업률·취업자·CPI·기준금리)는 한국은행 ECOS OpenAPI 에서 매일 자동 수집합니다. 수출 증감률(kr-4)만 ECOS 가 한 달 늦고 개정치가 달라 관세청 확정 발표 뒤 직접 넣습니다(수동 ' + manualCount + ').</p>' +
           '<p class="hint"><b>신용 축(27라운드 A)</b> — 한국 계좌는 신용 스프레드를 직접 넣기 전까지 <b>신용 축이 미연동</b>입니다. 이때 신용을 ‘완화’나 0(중립)으로 채우지 않고 <b>데이터 충족 2/3축</b>으로 적습니다.</p>') +
       '<button class="row-link" data-act="macro">지표 값 직접 수정 →</button>' +
       '</section>'
@@ -3107,7 +3107,7 @@
       '<p class="sub"><b>현재·전월·2개월 전</b> 세 칸을 채우세요 — 스프레드시트와 같이 ‘현재 vs 전월’·‘전월 vs 2개월 전’ 두 비교로 방향을 봅니다.</p>' +
       (market === 'us'
         ? '<p class="sub">자동 ' + autoCount + '개는 FRED 에서 매일 다시 받아옵니다 — 여기서 고친 값은 이 기기에만 남고 다음 자동 수집 값과 다를 수 있습니다. ISM ' + manualCount + '종(수동)은 이 화면에서 직접 넣는 것이 정상 경로입니다.</p>'
-        : '<p class="sub">한국 ' + model.macro.indicators.length + '지표는 자동 수집 대상이 아니며, 모두 이 화면에서 직접 넣는 것이 정상 경로입니다. 통계청·한국은행·산업통상자원부 발표의 현재·전월·2개월 전 값과 관측일을 적어 주세요.</p>') +
+        : '<p class="sub">한국 ' + model.macro.indicators.length + '지표 중 ' + manualCount + '개(수출 증감률 kr-4)만 이 화면에서 직접 넣고, 나머지 ' + autoCount + '개는 한국은행 ECOS 에서 매일 자동으로 들어옵니다. 여기서 값을 넣으면 그 지표만 직접 입력값으로 덮어씁니다 — 비우면 다시 자동 수집값을 씁니다.</p>') +
       rows +
       '<div class="actions"><button class="btn ghost" data-x="close">취소</button><button class="btn primary" data-x="macro-save">저장하고 다시 계산</button></div>'
     );
