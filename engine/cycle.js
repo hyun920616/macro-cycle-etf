@@ -115,6 +115,15 @@ export const SEASON_SCOPE_NOTE =
 
 /* ---------------- 작은 도구 ---------------- */
 
+/** 'YYYY-MM' → 달력 월 수(연*12+월). 형식이 틀리면 null — 연속월 판정의 월 키 검증용. */
+export function monthIndexOf(monthKey) {
+  const m = /^(\d{4})-(\d{2})$/.exec(String(monthKey ?? ''));
+  if (!m) return null;
+  const mo = Number(m[2]);
+  if (mo < 1 || mo > 12) return null;
+  return Number(m[1]) * 12 + (mo - 1);
+}
+
 export function clip(v, lo, hi) {
   if (v == null || !Number.isFinite(v)) return null;
   return Math.min(hi, Math.max(lo, v));
@@ -373,11 +382,21 @@ export function confirmSeasons(rows, { initialSeason = null } = {}) {
   let confirmedSince = null;
   let candidate = null;
   let streak = 0;
+  let prevIndex = null;
   const out = [];
   for (const row of rows) {
     const raw = row.rawSeason;
-    /* '유효+강한' = 지표 결측 없음 ∧ strength==='strong' ∧ 확정 가능(제한적 참고 제외). */
-    const qualified = raw != null && row.strength === 'strong' && row.confirmable !== false;
+    /* 로드맵 90 0단계 — 연속월 판정은 **월 키를 검증**한다. 월 표기가 틀렸거나 앞 달과 1개월 간격이
+     * 아니면(누락·중복) 그 달에 필요한 연속 기록을 초기화한다. 빠진 달을 건너뛰어 2개월 연속을
+     * 채우지 못하게 하는 것이 목적이다(결측 월을 이웃 값으로 메우지 않는다는 D6 규칙과 같은 취지). */
+    const mi = monthIndexOf(row.m);
+    if (mi == null || (prevIndex != null && mi !== prevIndex + 1)) {
+      candidate = null;
+      streak = 0;
+    }
+    prevIndex = mi;
+    /* '유효+강한' = 월 키 유효 ∧ 지표 결측 없음 ∧ strength==='strong' ∧ 확정 가능(제한적 참고 제외). */
+    const qualified = mi != null && raw != null && row.strength === 'strong' && row.confirmable !== false;
     if (raw == null) {
       candidate = null;
       streak = 0;
@@ -397,7 +416,7 @@ export function confirmSeasons(rows, { initialSeason = null } = {}) {
     else if (!qualified) status = 'weak';
     else if (confirmed === raw) status = 'confirmed';
     else status = 'pending';
-    out.push({ ...row, candidate: raw == null ? null : candidate, streak, season: confirmed, confirmedSince, status });
+    out.push({ ...row, candidate: raw == null ? null : candidate, streak, season: confirmed, confirmedSince, status, monthKeyValid: mi != null });
   }
   return out;
 }
@@ -425,7 +444,24 @@ export function inflationGap(cpi3, cpi6, pce3, pce6, weights = CYCLE_PARAMS.infl
   const dCpi = dir(iCpi);
   const dPce = dir(iPce);
   const conflict = dCpi !== 0 && dPce !== 0 && dCpi !== dPce;
-  return { i, iCpi, iPce, conflict, dCpi, dPce, source: parts.length === 2 ? 'cpi+pce' : iCpi != null ? 'cpi' : iPce != null ? 'pce' : 'none' };
+  /* 로드맵 90 0단계 — 가용 축·출처·확정 가능 여부를 값으로 남긴다(한쪽 결측을 숨기지 않는다).
+   *  기준은 완화하지 않는다: 한쪽만 있으면 그 지표만 쓰고(22R D 설계 그대로), 둘 다 없으면 I 는 null 이라
+   *  새 국면 확정이 불가능하다. */
+  const availableAxes = [iCpi != null ? 'cpi' : null, iPce != null ? 'pce' : null].filter(Boolean);
+  const source = availableAxes.length === 2 ? 'cpi+pce' : availableAxes[0] ?? 'none';
+  return {
+    i,
+    iCpi,
+    iPce,
+    conflict,
+    dCpi,
+    dPce,
+    source,
+    availableAxes,
+    singleSource: availableAxes.length === 1,
+    confirmable: i != null && !conflict,
+    blockedReason: i == null ? 'core_input_missing' : conflict ? 'cpi_pce_conflict' : null,
+  };
 }
 
 /**
@@ -522,6 +558,8 @@ export function buildUsRows(inputs) {
         iCpi: gap.iCpi,
         iPce: gap.iPce,
         inflationSource: gap.source,
+        inflationAvailableAxes: gap.availableAxes,
+        inflationSingleSource: gap.singleSource,
         corePce: corePce[i] == null ? null : round(corePce[i], 3),
         coreYoy: coreYoy == null ? null : round(coreYoy, 2),
         t5yifr: t5yifr[i] == null ? null : round(t5yifr[i], 2),
@@ -644,6 +682,11 @@ export function buildKrRows(inputs) {
         coreCpi: core[i] == null ? null : round(core[i], 3),
         pi3: pi3 == null ? null : round(pi3, 2),
         pi6: pi6 == null ? null : round(pi6, 2),
+        /* 로드맵 90 0단계 — 근원 CPI 입력이 없으면 I 를 만들지 않는다(헤드라인 CPI 로 대체 금지).
+         *  화면·검수가 '왜 계산이 안 됐는지'를 알 수 있게 출처와 결측 사유를 남긴다. */
+        inflationSource: pi3 == null || pi6 == null ? 'none' : 'kr-core-cpi',
+        coreInput: 'kosis-core-cpi(DT_1J22007)',
+        coreInputMissing: core[i] == null,
         coreYoy: coreYoy == null ? null : round(coreYoy, 2),
         baseRate: base[i] == null ? null : round(base[i], 2),
         baseChange3: base3 == null || base[i] == null ? null : round(base[i] - base3, 2),
@@ -767,7 +810,12 @@ export function summarize(rows, { label = '미국' } = {}) {
       iCpi: parts.iCpi == null ? null : parts.iCpi,
       iPce: parts.iPce == null ? null : parts.iPce,
       conflict: Boolean(last.inflationConflict),
-      source: parts.inflationSource || null,
+      source: parts.inflationSource || (parts.iCpi != null || parts.iPce != null ? null : 'none'),
+      /* 로드맵 90 0단계 — 가용 축·출처·확정 가능 여부를 화면·검수에 그대로 넘긴다. */
+      availableAxes: [parts.iCpi != null ? 'cpi' : null, parts.iPce != null ? 'pce' : null].filter(Boolean),
+      singleSource: [parts.iCpi, parts.iPce].filter((v) => v != null).length === 1,
+      confirmable: i != null && !last.inflationConflict,
+      blockedReason: i == null ? (parts.inflationSource === 'none' ? 'core_input_missing' : 'core_input_missing') : last.inflationConflict ? 'cpi_pce_conflict' : null,
       weights: CYCLE_PARAMS.inflationWeights,
     },
     expectation,

@@ -1,145 +1,294 @@
 /**
- * tools/lib/month-end.mjs — '완료된 월말' 판정(40R 합의 B-1 ①).
+ * tools/lib/month-end.mjs — '완료된 월말' 판정 (로드맵 90 0단계 P0 · 40R B-1 ① 계승).
  *
  * 왜 필요한가
- *  - 예전 규칙은 "그 달 다음 달 데이터가 있으면 그 달의 마지막 거래일"로 관측을 기록했다.
- *    12/30 자료와 1/4 자료가 먼저 들어오고 12/31 이 늦게 오면, 12/30 을 12월 마지막 거래일로
- *    확정해 O0(앵커)를 잘못 만들고, 12/31 이 도착하면 같은 달이 한 번 더 기록될 수 있었다.
- *  - 그래서 **원천의 마지막 거래일이 확인되기 전에는 pending** 으로 두고 아무것도 기록하지 않는다.
- *    원장 키는 날짜가 아니라 `원장ID/YYYY-MM` 이며, 이미 기록된 월과 확인된 마지막 거래일이
- *    다르면 새 행을 만들지 않고 충돌로 잡아 사람 검토로 넘긴다(중복·소급 수정 금지).
+ *  - 예전 규칙은 "그 달 다음 달 데이터가 있으면 그 달의 마지막 거래일" 또는 "다음 달 데이터가 3거래일
+ *    쌓였으면 휴장"으로 관측을 기록했다. 12/30 자료와 1/4 자료가 먼저 들어오고 12/31 이 늦게 오면
+ *    12/30 을 12월 마지막 거래일로 확정해 O0(앵커)를 잘못 만들 수 있었다.
+ *  - 로드맵 90 0단계는 **거래소 공식 달력(버전)** 을 유일한 근거로 정한다.
+ *    ① 달력의 그 달 '예상 마지막 세션'과 원천(계좌별 자기 자료)의 마지막 관측일이 같으면 확정.
+ *    ② 원천이 그보다 이르면 pending — 실제 종가가 아직 오지 않은 것이다(기록하지 않는다).
+ *    ③ 원천에 달력이 휴장이라고 하는 날짜가 있으면 충돌 — 달력이 틀렸거나 원천이 오염됐다.
+ *       새 행을 만들지 않고 사람 검토로 넘긴다(추정·보정 금지).
+ *    ④ 그 해 달력이 없거나(미공표) 불완전하면 모호 → pending.
+ *  - '다음 달 자료가 3일 들어왔다'는 이유로 휴장을 추정하지 않는다(그 규칙은 삭제했다).
  *
- * 판정 규칙(사전 고정)
- *  ① 그 달의 마지막 관측일이 달력상 마지막 평일(월~금)과 같으면 `exact` 로 확정.
- *  ② 아니면(휴장) 그 달 마지막 관측일 이후 남은 평일이 3거래일 이하이고,
- *     다음 달 데이터가 3거래일 이상 쌓였을 때만 `holiday_grace` 로 확정(관측일은 실제 마지막 거래일).
- *  ③ 그 밖에는 pending — 관측을 기록하지 않는다(원천 지연·부분월·결측).
- *  거래소 휴장표를 코드에 넣지 않고 '원천이 스스로 보여 준 거래일'만 근거로 삼는다.
+ * 불변성
+ *  - 확정행 키는 `원장ID/YYYY-MM`.
+ *  - O번호는 O0부터 **달력 월 차이**로 계산한다. 빠진 달을 건너뛰어 뒷달을 확정·심사하지 않는다.
+ *  - 이미 기록된 월과 지금 확인된 마지막 거래일이 다르면 새 행 없이 충돌로 보고한다(덮어쓰기 금지).
+ *  - 보류(held)·오류·확정은 서로 다른 목록에 남긴다(원장이 관리).
  */
+import {
+  ACCOUNT_MARKETS,
+  accountMarket,
+  businessDaysBetween,
+  calendarStamp,
+  expectedLastSession,
+  isValidMonthKey,
+  lastWeekdayOfMonth,
+  loadCalendar,
+  monthDiff,
+  monthIndex,
+  nextMonthKey,
+  requiredMarkets,
+  sessionsOfMonth,
+  tableHash,
+} from './market-calendar.mjs';
+
+export {
+  lastWeekdayOfMonth,
+  businessDaysBetween,
+  monthDiff,
+  isValidMonthKey,
+  nextMonthKey,
+  requiredMarkets,
+  accountMarket,
+  ACCOUNT_MARKETS,
+  expectedLastSession,
+  sessionsOfMonth,
+  loadCalendar,
+  calendarStamp,
+  tableHash,
+};
 
 export const MONTH_KEY_SEP = '/';
 
 export const MONTH_END_RULES = {
-  /* 다음 달 데이터가 이만큼(거래일) 쌓여야 '그 달이 끝났다'는 근거로 인정한다. */
-  nextMonthConfirmTradingDays: 3,
-  /* 달력상 마지막 평일 대비 이만큼(평일)까지만 이른 거래일을 휴장으로 인정한다. */
-  maxBusinessDaysShort: 3,
-  note: '거래소 휴장표를 쓰지 않는다 — 원천(backtest.json)이 보여 준 거래일만으로 판정한다. 부분월·지연은 pending.',
+  calendarRequired: true,
+  /** 원천에 달력 휴장일이 있으면 허용할까 — 아니오(충돌로 차단). */
+  allowExtraSessions: false,
+  note:
+    '거래소 공식 달력(버전)의 예상 마지막 세션과 계좌별 원천 마지막 관측일이 같을 때만 확정한다. ' +
+    '다음 달 자료 유입으로 휴장을 추정하지 않고, 달력이 없거나 모호하면 pending(기록 금지).',
 };
 
 export function monthKeyOf(dateStr) {
   return String(dateStr ?? '').slice(0, 7);
 }
 
-const isWeekend = (d) => d.getUTCDay() === 0 || d.getUTCDay() === 6;
-
-/** 달력상 그 달의 마지막 평일(월~금) — 상한선으로만 쓴다. */
-export function lastWeekdayOfMonth(monthKey) {
-  const [y, m] = String(monthKey).split('-').map(Number);
-  let d = new Date(Date.UTC(y, m, 0)); // 그 달 마지막 날
-  while (isWeekend(d)) d = new Date(d.getTime() - 86400000);
-  return d.toISOString().slice(0, 10);
-}
-
-/** a 다음날부터 b 까지의 평일 수(둘 다 포함 경계: a < day <= b). */
-export function businessDaysBetween(a, b) {
-  if (!a || !b) return 0;
-  let n = 0;
-  for (let d = new Date(`${a}T00:00:00Z`); d <= new Date(`${b}T00:00:00Z`); d = new Date(d.getTime() + 86400000)) {
-    if (d.toISOString().slice(0, 10) > a && !isWeekend(d)) n += 1;
-  }
-  return n;
-}
-
-function nextMonthKey(monthKey) {
-  const [y, m] = String(monthKey).split('-').map(Number);
-  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
-}
+/** 달력 평일 여부(휴장일 고려 전). */
+const isWeekendIso = (iso) => {
+  const d = new Date(`${iso}T00:00:00Z`).getUTCDay();
+  return d === 0 || d === 6;
+};
 
 /**
- * 한 달의 완료 판정.
- * @param {{monthKey:string, lastDate:string, dates:string[], rules?:object}} input
- * @returns {{month:string, date:string|null, verification:'exact'|'holiday_grace'|null, verified:boolean,
- *            expectedLastWeekday:string, observedLastDate:string, businessDaysShort:number,
- *            nextMonthTradingDays:number, reason:string}}
+ * 한 달의 완료 판정 — 거래소 달력 기준.
+ * @param {{monthKey:string, lastDate:string|null, market?:string, calendar?:object,
+ *          calendarVersion?:string|null, rules?:object}} input
  */
-export function verifyMonthEnd({ monthKey, lastDate, dates, rules = MONTH_END_RULES }) {
-  const expectedLastWeekday = lastWeekdayOfMonth(monthKey);
+export function verifyMonthEnd({ monthKey, lastDate, dates = null, market = 'XNYS', calendar = null, calendarVersion = null, rules = MONTH_END_RULES }) {
+  const expected = expectedLastSession({ market, monthKey, calendar, calendarVersion });
   const nextKey = nextMonthKey(monthKey);
-  const nextMonthTradingDays = (dates || []).filter((d) => monthKeyOf(d) === nextKey).length;
   const base = {
     month: monthKey,
+    market,
     date: lastDate ?? null,
-    expectedLastWeekday,
     observedLastDate: lastDate ?? null,
+    expectedLastSession: expected.date,
+    expectedLastWeekday: expected.lastWeekday,
+    calendarVersion: calendarVersion ?? calendar?.version ?? null,
+    calendarStatus: expected.status,
+    extraSessions: [],
     businessDaysShort: 0,
-    nextMonthTradingDays,
+    nextMonthTradingDays: 0,
+    blocked: false,
   };
+
+  if (expected.status !== 'ok') {
+    return { ...base, verified: false, verification: null, reason: expected.reason };
+  }
+  /* 다음 달 거래일 수는 '정보'로만 남긴다 — 판정 근거로 쓰지 않는다. */
+  const nextSessions = sessionsOfMonth({ market, monthKey: nextKey, calendar });
+  const nextMonthTradingDays = nextSessions ? nextSessions.length : 0;
+
   if (!lastDate) {
-    return { ...base, verified: false, verification: null, reason: `${monthKey} 관측일 없음` };
+    return { ...base, nextMonthTradingDays, verified: false, verification: 'no_observation', reason: `${monthKey} 원천 관측일 없음 — 실제 종가 도착 전` };
   }
-  if (lastDate === expectedLastWeekday) {
-    return { ...base, verified: true, verification: 'exact', reason: `${lastDate} = 달력상 마지막 평일` };
-  }
-  const short = businessDaysBetween(lastDate, expectedLastWeekday);
-  if (short > 0 && short <= rules.maxBusinessDaysShort && nextMonthTradingDays >= rules.nextMonthConfirmTradingDays) {
+  if (!isValidMonthKey(monthKeyOf(lastDate)) || monthKeyOf(lastDate) !== monthKey) {
     return {
       ...base,
-      businessDaysShort: short,
-      verified: true,
-      verification: 'holiday_grace',
-      reason: `${lastDate} 는 마지막 평일(${expectedLastWeekday})보다 ${short}거래일 이르지만 다음 달 ${nextMonthTradingDays}거래일이 확인돼 휴장으로 본다`,
+      nextMonthTradingDays,
+      verified: false,
+      verification: 'out_of_month',
+      blocked: true,
+      reason: `${monthKey} 원천 관측일이 그 달이 아니다: ${lastDate}`,
     };
   }
+
+  /* 원천에 달력 휴장일이 섞여 있는지 — 있으면 달력·원천이 서로 다르다(차단). */
+  const holidays = new Set(
+    (calendar?.exchanges?.[market]?.years?.[monthKey.slice(0, 4)]?.holidays || []).map((h) => (typeof h === 'string' ? h : h.date)),
+  );
+  const monthDates = Array.isArray(dates) ? dates.filter((d) => monthKeyOf(d) === monthKey) : [];
+  const extraSessions = monthDates.filter((d) => holidays.has(d));
+
+  if (extraSessions.length && rules.allowExtraSessions !== true) {
+    return {
+      ...base,
+      nextMonthTradingDays,
+      extraSessions,
+      verified: false,
+      verification: 'calendar_conflict',
+      blocked: true,
+      reason: `${monthKey} 원천에 달력상 휴장일이 있다(${extraSessions.join(', ')}) — 달력 또는 원천 중 하나가 틀렸다. 추정으로 확정하지 않고 사람 검토로 넘긴다`,
+    };
+  }
+
+  if (lastDate === expected.date) {
+    return { ...base, nextMonthTradingDays, observedLastDate: lastDate, verified: true, verification: 'calendar_exact', reason: `${lastDate} = ${market} 달력의 ${monthKey} 마지막 세션` };
+  }
+  if (lastDate > expected.date) {
+    return {
+      ...base,
+      nextMonthTradingDays,
+      verified: false,
+      verification: 'calendar_conflict',
+      blocked: true,
+      reason: `${monthKey} 원천 마지막 관측 ${lastDate} 가 달력의 마지막 세션 ${expected.date} 보다 뒤다 — 달력·원천 불일치, 사람 검토 필요`,
+    };
+  }
+  /* 원천이 달력의 마지막 세션보다 이르다 — 그 세션의 종가가 아직 오지 않았다. */
   return {
     ...base,
-    businessDaysShort: short,
+    nextMonthTradingDays,
+    businessDaysShort: businessDaysBetween(lastDate, expected.date),
     verified: false,
-    verification: null,
-    reason: `${monthKey} 마지막 거래일 미확인 — 마지막 관측 ${lastDate}, 달력상 마지막 평일 ${expectedLastWeekday}, 다음 달 ${nextMonthTradingDays}거래일(원천 지연·부분월 가능)`,
+    verification: 'session_missing',
+    reason: `${monthKey} 달력상 마지막 세션 ${expected.date} 인데 원천 마지막 관측은 ${lastDate} — 실제 종가 미도착(대기)`,
   };
 }
 
 /**
- * 데이터 달력 → 확정된 월말 관측 목록 + 대기 중인 달.
- *  - 관측 번호(O0, O1, …)는 확정된 월말의 순서다. 확정되지 않은 달이 나오면 거기서 멈춘다
- *    (뒤 달을 앞질러 기록해 번호가 비는 일을 막는다).
- * @param {{dates:string[], after?:string[], anchorMonth?:string, rules?:object}} input
+ * 한 계좌의 데이터 달력 → 확정된 월말 관측 목록 + 대기 중인 달.
+ *  - 관측 번호(O0, O1, …)는 앵커 월로부터의 **달력 월 차이**다(빠진 달 건너뛰기 금지).
+ * @param {{dates:string[], after?:string[]|null, anchorMonth?:string|null, market?:string,
+ *          calendar?:object, calendarVersion?:string|null, rules?:object, maxMonths?:number}} input
  */
-export function resolveMonthEnds({ dates = [], after = null, anchorMonth = null, rules = MONTH_END_RULES }) {
+export function resolveMonthEnds({ dates = [], after = null, anchorMonth = null, market = 'XNYS', calendar = null, calendarVersion = null, rules = MONTH_END_RULES, stopAtFirstGap = true } = {}) {
   const list = (after ?? dates).slice().sort();
   const lastByMonth = new Map();
   for (const d of list) lastByMonth.set(monthKeyOf(d), d);
   const months = [...lastByMonth.keys()].sort();
   const observations = [];
   let pending = null;
+  let gaps = [];
   for (let i = 0; i < months.length; i += 1) {
     const mk = months[i];
-    const isLastMonth = i === months.length - 1;
-    /* 마지막 달은 아직 진행 중일 수 있으므로 판정 대상이 아니다(다음 달이 없으면 완료 근거 없음). */
-    if (isLastMonth) break;
-    const v = verifyMonthEnd({ monthKey: mk, lastDate: lastByMonth.get(mk), dates: list, rules });
+    const v = verifyMonthEnd({ monthKey: mk, lastDate: lastByMonth.get(mk), dates: list, market, calendar, calendarVersion, rules });
     if (!v.verified) {
-      pending = { ...v, reason: v.reason };
-      break;
+      pending = v;
+      if (stopAtFirstGap) break;
+      continue;
     }
     observations.push({
       month: mk,
       date: v.date,
+      market: v.market,
       verification: v.verification,
       isAnchor: anchorMonth ? mk === anchorMonth : false,
+      observation: anchorMonth ? monthDiff(anchorMonth, mk) : observations.length,
+      expectedLastSession: v.expectedLastSession,
       expectedLastWeekday: v.expectedLastWeekday,
+      calendarVersion: v.calendarVersion,
       nextMonthTradingDays: v.nextMonthTradingDays,
     });
   }
-  return { observations, pending, months, lastByMonth };
+  if (anchorMonth) {
+    const nums = observations.map((o) => monthDiff(anchorMonth, o.month));
+    gaps = nums.map((n, i) => (n !== i ? { index: i, month: observations[i].month, observation: n } : null)).filter(Boolean);
+  }
+  return { observations, pending, months, lastByMonth, market, calendarVersion, gaps };
+}
+
+/**
+ * 여러 계좌를 함께 검증 — 36R 은 두 계좌가 **각자의 필수 시장 자료**로, 39R C1 은 국내 시장으로.
+ *  · 한 계좌라도 그 달을 확정하지 못하면 그 달부터 기록하지 않는다(다른 계좌가 대신 검증하지 않는다).
+ *  · 계좌별 달력 판정 결과를 그대로 남긴다(감사용).
+ * @param {{accountDates: Record<string,string[]>, accounts:string[], calendar:object,
+ *          calendarVersion?:string|null, anchorMonth?:string|null, after?:Record<string,string[]>,
+ *          rules?:object}} input
+ */
+export function resolveAccountsMonthEnds({ accountDates = {}, accounts = [], calendar = null, calendarVersion = null, anchorMonth = null, after = {}, rules = MONTH_END_RULES }) {
+  const perAccount = {};
+  for (const acct of accounts) {
+    const map = accountMarket(acct);
+    const dates = accountDates[acct] || [];
+    perAccount[acct] = {
+      market: map.markets[0],
+      markets: map.markets,
+      label: map.label,
+      timezone: map.timezone,
+      priceSource: map.priceSource,
+      ...resolveMonthEnds({
+        dates,
+        after: after[acct] ?? dates,
+        anchorMonth,
+        market: map.markets[0],
+        calendar,
+        calendarVersion,
+        rules,
+      }),
+    };
+  }
+  const first = accounts[0];
+  const base = perAccount[first];
+  const observations = [];
+  let pending = base?.pending ?? null;
+  const blockedBy = [];
+  for (const o of base?.observations ?? []) {
+    let ok = true;
+    for (const acct of accounts.slice(1)) {
+      const other = perAccount[acct];
+      const hit = (other?.observations ?? []).find((x) => x.month === o.month);
+      if (!hit) {
+        ok = false;
+        const p = other?.pending && other.pending.month === o.month ? other.pending : null;
+        blockedBy.push({
+          month: o.month,
+          account: acct,
+          market: other?.market ?? null,
+          reason: p?.reason ?? `${acct} 에서 ${o.month} 월말이 확정되지 않았다`,
+          verification: p?.verification ?? null,
+        });
+        break;
+      }
+    }
+    if (!ok) {
+      pending = {
+        month: o.month,
+        market: base?.market ?? null,
+        verified: false,
+        verification: 'account_mismatch',
+        blocked: false,
+        reason: `${o.month} 계좌별 검증 불일치 — ${blockedBy.map((b) => `${b.account}(${b.market})`).join(', ')} 가 확정하지 못했다`,
+        perAccount: Object.fromEntries(accounts.map((a) => [a, perAccount[a]?.pending ?? null])),
+      };
+      break;
+    }
+    observations.push(o);
+  }
+  const allPending = accounts.map((a) => perAccount[a]?.pending ?? null).filter(Boolean);
+  return {
+    observations,
+    pending: pending ?? allPending[0] ?? null,
+    perAccount,
+    accounts,
+    blockedBy,
+    gaps: base?.gaps ?? [],
+    calendarVersion,
+    markets: [...new Set(accounts.flatMap((a) => perAccount[a]?.markets ?? []))],
+    blocked: Boolean(allPending.some((p) => p.blocked)),
+  };
 }
 
 /**
  * 이미 기록된 월과 지금 확인된 마지막 거래일이 어긋나는지 — 새 행을 만들지 않고 충돌로 보고한다.
  *  - 같은 원장에 같은 YYYY-MM 이 두 번 있으면 그것도 충돌이다.
+ *  - 관측 번호가 달력 월 차이와 다르면(빠진 달 건너뛰기) 그것도 충돌이다.
  */
-export function diagnoseRecordedMonths({ ledgerId, observations = [], resolved }) {
+export function diagnoseRecordedMonths({ ledgerId, observations = [], resolved, anchorMonth = null }) {
   const conflicts = [];
   const verifiedByMonth = new Map((resolved?.observations || []).map((o) => [o.month, o]));
   const seen = new Map();
@@ -174,5 +323,48 @@ export function diagnoseRecordedMonths({ ledgerId, observations = [], resolved }
       });
     }
   }
+  /* O번호 = 앵커 월로부터 달력 월 차이 — 기록된 번호가 다르면 차단(건너뛰기·뒷달 확정 금지). */
+  if (anchorMonth) {
+    for (const [mk, date] of seen) {
+      const rec = observations.find((o) => !o.held && (o.month ?? monthKeyOf(o.date)) === mk);
+      const want = monthDiff(anchorMonth, mk);
+      if (want == null) continue;
+      if (rec && rec.observation != null && Number(rec.observation) !== want) {
+        conflicts.push({
+          key: `${ledgerId}${MONTH_KEY_SEP}${mk}`,
+          month: mk,
+          recordedDate: date,
+          verifiedDate: verifiedByMonth.get(mk)?.date ?? null,
+          code: 'observation_number_mismatch',
+          message: `O번호 불일치: ${ledgerId}/${mk} 은 O${rec.observation} 로 기록됐는데 앵커(${anchorMonth}) 기준 달력 월 차이는 O${want} — 빠진 달을 건너뛴 기록은 인정하지 않는다`,
+        });
+      }
+    }
+  }
   return conflicts;
 }
+
+/**
+ * 관측 목록에 O번호를 **달력 월 차이**로 부여한다(원장이 직접 번호를 계산할 때).
+ *  · 번호가 0부터 1씩 이어지지 않으면 gaps 로 보고한다(확정 금지).
+ */
+export function assignObservationNumbers(observations = [], { anchorMonth = null } = {}) {
+  if (!anchorMonth) return { observations, gaps: [] };
+  const out = observations.map((o) => {
+    const mk = o.month ?? monthKeyOf(o.date);
+    return { ...o, month: mk, observation: monthDiff(anchorMonth, mk) };
+  });
+  const sorted = out.filter((o) => !o.held).slice().sort((a, b) => (a.month < b.month ? -1 : 1));
+  const gaps = [];
+  sorted.forEach((o, i) => {
+    if (o.observation !== i) gaps.push({ index: i, month: o.month, observation: o.observation });
+  });
+  return { observations: out, gaps };
+}
+
+/** 'YYYY-MM' 목록이 앵커부터 1개월 간격으로 이어지는지. */
+export function isContiguousFrom(anchorMonth, months = []) {
+  return months.every((m, i) => monthDiff(anchorMonth, m) === i);
+}
+
+export { monthIndex };

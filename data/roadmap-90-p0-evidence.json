@@ -1,0 +1,47 @@
+{
+ "kind": "roadmap-90-p0-evidence",
+ "version": 1,
+ "generatedAt": "2026-12-17T04:49:33.566Z",
+ "passed": true,
+ "codeCommit": "14b5498bf5a93715d5a5fa8fc61cdcf5edc31f85",
+ "tools": {
+  "node": "v22.14.0",
+  "platform": "linux"
+ },
+ "data": {
+  "file": "data/backtest.json",
+  "sha256": "2d1d461f601cc9d25846fb56d1cff7c678b798d2f845bce4606a3f9e6359c747",
+  "builtAt": "2026-12-16T23:20:43.558Z"
+ },
+ "code": {
+  "files": {
+   "tests/roadmap90-step0.test.js": "66042dba56546813c9977dd19d424db1f0cc53aacce2617d77c4131261666a37",
+   "tools/lib/month-end.mjs": "323eac7a8e4834087327efb96699afc4e4ffa8bcfa46d2d47af65bafacee4096",
+   "tools/lib/market-calendar.mjs": "4e89177f7362b6d468ea3f88479f7afbc7c95dec82cbc7eafe60a7fa82b41535",
+   "tools/record_shadow_month.mjs": "c1e0fe79cb794c90289c30a229907962a60b92a75a7606101f71886da51ece67",
+   "tools/r36_shadow_log.mjs": "a6c06edba7b8d112b139ebb6699bbfeebb1918e89ff9f2ac4f516e2589630251",
+   "tools/r39_kr_c1_shadow_log.mjs": "56b6dead686513f1f1201986c9ad9058ae2a1278eb48463643983eb70c81370f",
+   "tools/build_cycle.mjs": "a0bf655030d919a41aaa58e7c0f22a45dbb47292f668d390f1b6fd873270c74e",
+   "engine/cycle.js": "1324fd797f28510a7b8fabbb20500fb1240a4e1b5101ea4070c91128fc02322d",
+   "data/market-calendars.json": "5b11ac2644dc0135d8b24aa4a73de0c52e6fcecf9b02130316162f206f06a437"
+  },
+  "note": "P0 규칙을 구현한 파일 해시 — 하나라도 바뀌면 이 증빙은 낡은 것이므로 기록기가 거부한다."
+ },
+ "calendar": {
+  "file": "data/market-calendars.json",
+  "sha256": "5b11ac2644dc0135d8b24aa4a73de0c52e6fcecf9b02130316162f206f06a437",
+  "version": "2026.1"
+ },
+ "tests": [
+  {
+   "file": "tests/roadmap90-step0.test.js",
+   "total": 13,
+   "pass": 13,
+   "fail": 0,
+   "failedSubtests": []
+  }
+ ],
+ "o0Approved": false,
+ "o0ApprovedBy": null,
+ "rule": "이 증빙은 P0 회귀·변경 금지 테스트 통과와 데이터 스냅숏을 묶는다. 기록기는 이 파일의 passed·data.sha256·codeCommit 을 현재 값과 대조하고, 실제 O0 기록은 별도 승인(o0Approved 또는 --approve-o0)이 있어야 한다."
+}

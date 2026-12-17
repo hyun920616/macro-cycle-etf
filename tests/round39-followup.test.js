@@ -25,12 +25,15 @@ import {
 import {
   validateLedgerTransition,
   dueMonthFromNow,
-  dataFreshnessForDue,
+  ledgerMonthStatus,
+  LEDGERS,
   recordKey,
   newStatus,
   confirmFirstRun,
   OUTLIER_MONTHLY_PCT,
 } from '../tools/record_shadow_month.mjs';
+import { loadCalendar } from '../tools/lib/month-end.mjs';
+import { accountIsSession, testCalendar } from './market-calendar-fixture.mjs';
 
 const REPO = path.resolve(import.meta.dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(REPO, rel), 'utf8');
@@ -57,7 +60,30 @@ function copyRepoForRecorder() {
   ]) {
     fs.copyFileSync(path.join(REPO, 'data', f), path.join(tmp, 'data', f));
   }
+  /* 로드맵 90 0단계 — 거래소 달력. 실제 파일을 그대로 쓰고, 테스트가 2027년까지 진행하므로
+   * **테스트 전용**으로 XKRX 2027 달력 커버리지만 켜 둔다(휴장일 목록은 비어 있음 — 합성 데이터가
+   * 주말만 빼고 만들기 때문에 서로 맞춘다. 실제 달력이 아니다). */
+  const cal = testCalendar();
+  fs.writeFileSync(path.join(tmp, 'data', 'market-calendars.json'), JSON.stringify(cal, null, 1));
   return tmp;
+}
+
+/** P0 증빙 — 임시 저장소의 데이터 해시에 맞춰 만든다(기록기 게이트 통과용, O0 승인 포함). */
+function writeP0Evidence(tmp, { o0Approved = true, passed = true } = {}) {
+  const dataPath = path.join(tmp, 'data', 'backtest.json');
+  const ev = {
+    kind: 'roadmap-90-p0-evidence',
+    version: 1,
+    generatedAt: '2026-12-17T00:00:00.000Z',
+    passed,
+    codeCommit: null,
+    data: { file: 'data/backtest.json', sha256: sha256File(dataPath), builtAt: null },
+    tests: [{ file: 'tests/roadmap90-step0.test.js', total: 1, pass: passed ? 1 : 0, fail: passed ? 0 : 1 }],
+    o0Approved,
+    o0ApprovedBy: 'test',
+  };
+  fs.writeFileSync(path.join(tmp, 'data', 'roadmap-90-p0-evidence.json'), JSON.stringify(ev, null, 1));
+  return ev;
 }
 
 const AUTH_ENV = {
@@ -81,6 +107,8 @@ function makeFutureBT(months = 1, mutate = null, builtAt = '2027-03-01T22:30:00.
       const dow = d.getUTCDay();
       if (dow === 0 || dow === 6) continue;
       const iso = d.toISOString().slice(0, 10);
+      /* 로드맵 90 0단계 — 계좌별 필수 시장의 달력상 휴장일은 만들지 않는다. */
+      if (!accountIsSession(id, iso)) continue;
       acc.dates.push(iso);
       n += 1;
       for (const k of acc.keys) {
@@ -337,7 +365,7 @@ test('39R 후속 ⑦ 기록기 순수 검증 — 앵커 불변·중복 월·기�
   assert.equal(anchorDeleted.ok, false);
   const badAnchor = validateLedgerTransition({ ledgerId: '38R-kr-c1-shadow', before: baseLog(), after: { observations: [obs39('2027-01-29', 1.01, 0)], anchor: { date: '2027-01-29' } } });
   assert.equal(badAnchor.ok, false);
-  assert.ok(badAnchor.errors.some((e) => e.includes('2026년 12월')));
+  assert.ok(badAnchor.errors.some((e) => e.includes('2026-12')), badAnchor.errors.join(' / '));
 
   /* 중복 월 */
   const dup = validateLedgerTransition({
@@ -407,14 +435,32 @@ test('39R 후속 ⑧ 기록기 — 기준월(KST)·데이터 신선도 구분(�
   assert.equal(dueMonthFromNow(new Date('2026-12-31T16:00:00Z')), '2026-12'); // KST 2027-01-01 01:00
   assert.equal(dueMonthFromNow(new Date('2027-03-02T03:00:00Z')), '2027-02');
   const data = JSON.parse(read('data/backtest.json'));
-  /* 원 데이터(2026-12-16까지)로 due 2027-01 → 아직 데이터 미갱신(스케줄 장애/지연) */
-  const stale = dataFreshnessForDue(data, '2027-01');
-  assert.equal(stale.fresh, false);
-  assert.ok(stale.reason.includes('갱신 지연/스케줄 장애'));
+  /* 로드맵 90 0단계 — 공통 신선도 함수(`dataFreshnessForDue`, kospi-isa ?? us-direct)를 없앴다.
+   *  원장별·계좌별 필수 시장으로만 판정한다. */
+  const cal = testCalendar();
+  const stale = ledgerMonthStatus({ data, ledger: LEDGERS['36r'], dueMonth: '2027-01', calendar: cal });
+  assert.equal(stale.fresh, false, '데이터가 2026-12-16 까지면 2027-01 은 완료가 아니다');
+  assert.match(stale.reason, /달력|대기|관측/);
+  /* 계좌별 분리 — 36R 최신성 판단에 국내 계좌 날짜가 쓰이지 않는다(F5 회귀). */
+  const mixed = makeFutureBT(1);
+  /* 미국 두 계좌만 12/30 에서 끊는다(12/31 종가 미도착). 국내는 12/30 이 달력의 마지막 세션. */
+  for (const a of ['us-direct', 'us-isa']) {
+    const acc = mixed.accounts[a];
+    const keep = acc.dates.filter((d) => d <= '2026-12-30');
+    const cut = acc.dates.length - keep.length;
+    acc.dates = keep;
+    if (cut > 0) for (const k of acc.keys) acc.prices[k] = acc.prices[k].slice(0, keep.length);
+    acc.end = keep.at(-1);
+  }
+  const usStale = ledgerMonthStatus({ data: mixed, ledger: LEDGERS['36r'], dueMonth: '2026-12', calendar: cal });
+  assert.equal(usStale.fresh, false, '국내 계좌가 1월까지 있어도 36R(미국) 12월은 12/31 종가가 필요하다');
+  const krReady = ledgerMonthStatus({ data: mixed, ledger: LEDGERS['39r'], dueMonth: '2026-12', calendar: cal });
+  assert.equal(krReady.fresh, true, '국내 C1 은 국내 달력(12/30)으로 따로 판정한다');
+  assert.deepEqual(krReady.observation.date, '2026-12-30');
   /* 미래 데이터(2027-02까지)로 due 2027-01 → 신선(1월 완료 확인 가능) */
   const future = makeFutureBT(2);
-  assert.equal(dataFreshnessForDue(future, '2027-01').fresh, true);
-  assert.equal(dataFreshnessForDue(future, '2027-02').fresh, false); // 2월은 3월 데이터가 있어야 완료
+  assert.equal(ledgerMonthStatus({ data: future, ledger: LEDGERS['36r'], dueMonth: '2027-01', calendar: cal }).fresh, true);
+  assert.equal(ledgerMonthStatus({ data: future, ledger: LEDGERS['36r'], dueMonth: '2027-03', calendar: cal }).fresh, false);
   assert.equal(recordKey('r36-shadow-log', '2027-01'), 'r36-shadow-log/2027-01');
   /* 새 상태 기본값 — 최초 1회 사람 확인 전 */
   const s = newStatus('r36-shadow-log');
@@ -430,6 +476,7 @@ test('39R 후속 ⑨ 기록기 통합 — 36R·39R 분리 원장에 관측 기�
   try {
     const future = makeFutureBT(1); // 2027-01 데이터까지 → 2026-12 완료
     writeAndAuthorize(tmp, future);
+    writeP0Evidence(tmp);
     const env = { GITHUB_WORKFLOW: 'update-data', GITHUB_EVENT_NAME: 'schedule', GITHUB_ACTOR: 'github-actions[bot]', GITHUB_SHA: 'abcdef1234567', GITHUB_RUN_ID: '100' };
     const r = runRecorder(tmp, ['--now=2027-01-29T08:00:00Z', '--due=2026-12', '--only=all'], env);
     assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
@@ -437,7 +484,8 @@ test('39R 후속 ⑨ 기록기 통합 — 36R·39R 분리 원장에 관측 기�
       const st = JSON.parse(fs.readFileSync(path.join(tmp, 'data', f), 'utf8'));
       assert.equal(st.ledgerId, ledgerId);
       assert.equal(st.status, 'final');
-      assert.equal(st.anchor, '2026-12-31');
+      /* 로드맵 90 0단계 — 계좌별 필수 시장 달력 기준: 36R(XNYS) 12/31, 39R C1(XKRX) 12/30. */
+      assert.equal(st.anchor, ledgerId === 'r36-shadow-log' ? '2026-12-31' : '2026-12-30');
       assert.ok(st.records.some((rec) => rec.key === `${ledgerId}/2026-12` && rec.status === 'final'));
       const states = st.stateHistory.map((h) => h.state);
       assert.ok(states.includes('pending'), 'pending 상태 기록');
@@ -449,9 +497,11 @@ test('39R 후속 ⑨ 기록기 통합 — 36R·39R 분리 원장에 관측 기�
     const log36 = JSON.parse(fs.readFileSync(path.join(tmp, 'data', 'r36-shadow-log.json'), 'utf8'));
     const log39 = JSON.parse(fs.readFileSync(path.join(tmp, 'data', 'r39-kr-c1-shadow-log.json'), 'utf8'));
     assert.deepEqual(log36.observations.map((o) => o.date), ['2026-12-31']);
-    assert.deepEqual(log39.observations.map((o) => o.date), ['2026-12-31']);
+    assert.deepEqual(log39.observations.map((o) => o.date), ['2026-12-30']);
     assert.equal(log36.anchor.date, '2026-12-31');
-    assert.equal(log39.anchor.date, '2026-12-31');
+    assert.equal(log39.anchor.date, '2026-12-30');
+    assert.match(log36.calendar.version, /^2026\.1/, '원장에 달력 버전을 남긴다');
+    assert.match(log39.calendar.version, /^2026\.1/);
     assert.ok(log39.status.includes('전진 검증 대상 · 실전 적용 미승인 · 실전 교체 미승인'));
     /* 원장별 실행 로그 — 첫 실행(firstRun)은 사람 확인 대기로 남는다 */
     const runs36 = JSON.parse(fs.readFileSync(path.join(tmp, 'data', 'shadow-month-runs-36r.json'), 'utf8'));
@@ -476,6 +526,7 @@ test('39R 후속 ⑩ 기록기 통합 — 멱등 재실행(원장 해시 불변�
   const tmp = copyRepoForRecorder();
   try {
     writeAndAuthorize(tmp, makeFutureBT(1));
+    writeP0Evidence(tmp);
     const env = { GITHUB_WORKFLOW: 'update-data', GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_ACTOR: 'hyun920616', GITHUB_SHA: 'abcdef1234567', GITHUB_RUN_ID: '101' };
     const args = ['--now=2027-01-29T08:00:00Z', '--due=2026-12', '--only=39r'];
     const r1 = runRecorder(tmp, args, env);
@@ -507,6 +558,7 @@ test('39R 후속 ⑪ 기록기 통합 — 스케줄 장애(데이터 미갱신)�
     /* 데이터를 갱신하지 않은 원본(2026-12-16까지)으로 due 2027-01 → 데이터 미갱신 */
     const before36 = sha256File(path.join(tmp, 'data', 'r36-shadow-log.json'));
     const before39 = sha256File(path.join(tmp, 'data', 'r39-kr-c1-shadow-log.json'));
+    writeP0Evidence(tmp);
     const r = runRecorder(tmp, ['--now=2027-02-01T00:00:00Z', '--due=2027-01', '--only=all'], { GITHUB_WORKFLOW: 'update-data', GITHUB_EVENT_NAME: 'schedule', GITHUB_SHA: 'abcdef1234567' });
     assert.equal(r.status, 3, `${r.stdout}\n${r.stderr}`);
     assert.equal(sha256File(path.join(tmp, 'data', 'r36-shadow-log.json')), before36);
@@ -536,6 +588,7 @@ test('39R 후속 ⑫ 기록기 통합 — 이상치 차단(원장 원복·exit 2
       for (let i = idx; i < acc.dates.length; i += 1) acc.prices['069500'][i] = Math.round(acc.prices['069500'][i] * 2.8 * 100) / 100;
     });
     writeAndAuthorize(tmp, future);
+    writeP0Evidence(tmp);
     const before = sha256File(path.join(tmp, 'data', 'r39-kr-c1-shadow-log.json'));
     const r = runRecorder(tmp, ['--now=2027-01-29T08:00:00Z', '--due=2026-12', '--only=39r'], { GITHUB_WORKFLOW: 'update-data', GITHUB_EVENT_NAME: 'schedule', GITHUB_SHA: 'abcdef1234567' });
     assert.equal(r.status, 2, `${r.stdout}\n${r.stderr}`);
@@ -560,6 +613,7 @@ test('39R 후속 ⑫ 기록기 통합 — 이상치 차단(원장 원복·exit 2
       acc.prices['069500'][i] = null;
     });
     writeAndAuthorize(tmp2, future);
+    writeP0Evidence(tmp2);
     const r = runRecorder(tmp2, ['--now=2027-02-18T08:00:00Z', '--due=2027-01', '--only=39r'], { GITHUB_WORKFLOW: 'update-data', GITHUB_EVENT_NAME: 'schedule', GITHUB_SHA: 'abcdef1234567' });
     assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
     let log39 = JSON.parse(fs.readFileSync(path.join(tmp2, 'data', 'r39-kr-c1-shadow-log.json'), 'utf8'));
@@ -579,6 +633,7 @@ test('39R 후속 ⑫ 기록기 통합 — 이상치 차단(원장 원복·exit 2
     fs.writeFileSync(path.join(tmp2, 'data', 'backtest.json'), JSON.stringify(fixed));
     const rec = recordLiveUpdate({ root: tmp2, env: AUTH_ENV, beforeFiles: { 'data/backtest.json': beforeRaw } });
     assert.ok(rec, '복구 데이터 라이브 갱신 기록');
+    writeP0Evidence(tmp2);
     const r2 = runRecorder(tmp2, ['--now=2027-02-19T08:00:00Z', '--due=2027-01', '--only=39r'], { GITHUB_WORKFLOW: 'update-data', GITHUB_EVENT_NAME: 'schedule', GITHUB_SHA: 'abcdef1234567' });
     assert.equal(r2.status, 0, `${r2.stdout}\n${r2.stderr}`);
     log39 = JSON.parse(fs.readFileSync(path.join(tmp2, 'data', 'r39-kr-c1-shadow-log.json'), 'utf8'));

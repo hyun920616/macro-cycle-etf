@@ -1,45 +1,73 @@
 #!/usr/bin/env node
 /**
- * tools/record_shadow_month.mjs — 36R·39R 전진 섀도우 월간 자동 기록 실행기 (39R 합의 F항, 2026-12-17).
+ * tools/record_shadow_month.mjs — 36R·39R 전진 섀도우 월간 자동 기록 실행기
+ *   (39R 합의 F항 2026-12-17 → 로드맵 90 0단계 P0 2026-12-17)
  *
  * 매월 1일(휴장 시 다음 거래일)에 두 원장을 수집·검증·분리 커밋하기 위한 도구다.
  *  - 36R 원장(`r36-shadow-log`, data/r36-shadow-log.json)과 39R C1 원장(`38R-kr-c1-shadow`,
  *    data/r39-kr-c1-shadow-log.json)을 각각의 갱신 함수로만 갱신한다(상호 참조·공유 없음).
- *  - F항 안전장치:
+ *
+ * 로드맵 90 0단계에서 더한 P0 규칙
+ *  ⓐ **월말 = 거래소 공식 달력** — 달력 버전(`data/market-calendars.json`)의 그 달 예상 마지막 세션과
+ *     **계좌별 자기 원천**의 마지막 관측일이 같을 때만 기록한다. 36R 두 계좌는 각자의 시장 자료로,
+ *     39R C1 은 국내 시장(XKRX)으로 따로 검증한다. 달력이 없거나 모호하면 pending(기록 금지).
+ *     '다음 달 자료가 3일 왔다'는 이유로 휴장을 추정하지 않는다(그 규칙 삭제).
+ *  ⓑ **O번호 = 달력 월 차이**(O0 부터). 빠진 달을 건너뛰어 뒷달을 확정하지 않는다.
+ *  ⓒ **자동 실행 전 조건** — 실제 원장에 쓰기 전에 P0 회귀·변경 금지 검증 증빙
+ *     (`tools/p0_preflight.mjs` 가 만드는 evidence JSON)과 현재 데이터 스냅숏 SHA-256 을 대조한다.
+ *     증빙이 없거나 낡았거나 실패면 아무것도 쓰지 않고 멈춘다(exit 2).
+ *     **실제 O0(첫 앵커) 기록은 이 지시만으로 승인되지 않는다 — `--approve-o0` 또는 증빙의
+ *     `o0Approved` 가 있어야 한다.** 없으면 O0 이 필요한 실행은 exit 2 로 멈춘다.
+ *  ⓓ **초회는 쓰기 없는 드라이런** — `--dry-run` 은 임시 디렉터리에서만 계산하고 저장소에는 아무것도
+ *     쓰지 않는다(잠금 파일도 만들지 않는다). `--mock-dir=<경로>` 는 모의 원장에만 기록한다.
+ *
+ * 39R F항에서 이어지는 안전장치
  *      ① pending / validated / final 상태 구분(원장별 상태 파일 data/shadow-month-status-{36r,39r}.json)
  *      ② 멱등 — 원장 id + 관측월 고유키(`<ledgerId>/<YYYY-MM>`). 두 번째 실행은 원장을 바꾸지 않는다.
  *      ③ 동시 실행 잠금 — data/.shadow-month.lock (이미 있으면 exit 4, 아무것도 쓰지 않는다)
  *      ④ 앵커 불변 — 앵커가 바뀌면 차단·원복. 새 앵커는 2026-12 월말만 허용.
- *      ⑤ 결측 시 기록 보류 — 갱신 함수가 held 행으로 남긴 달은 관측으로 세지 않는다(보간·대체 없음).
- *         (40R B-1 ④: 보류는 원장 `heldAttempts` 에 확정과 별도로 남고, 값이 복구되면 그 달이 1회 확정된다.)
+ *      ⑤ 결측 시 기록 보류 — 갱신 함수가 held 로 남긴 달은 관측으로 세지 않는다(보간·대체 없음).
  *      ⑥ 이상치·중복·앵커 변경 차단 — 커밋 전에 원장을 백업해 두고, 검증 실패 시 원장을 원복한다.
- *         (40R B-1 ①: 원장 키는 `원장ID/YYYY-MM` — 이미 기록된 월과 확인된 마지막 거래일이 다르면 새 행 없이 차단.)
- *      ⑦ 스케줄 장애와 원천 결측 구분 — 데이터 수집이 아직 완료 월을 못 채운 경우 source_not_refreshed(exit 3)
- *         로 기록하고 '운용 불가능'(i)으로 판정하지 않는다.
+ *      ⑦ 스케줄 장애와 원천 결측 구분 — 데이터 수집이 아직 완료 월을 못 채운 경우 source_not_refreshed(exit 3).
  *      ⑧ 실패 알림 — 오류 시 `::error::` 출력 + 비정상 종료코드.
- *      ⑨ 최초 1회 실행은 사람이 결과를 확인(강제 승인 아님). 상태 파일 firstRunReview 에 확인 전/후를 남기고
- *         `--confirm-first-run` 으로 확인 로그만 기록한다.
+ *      ⑨ 최초 1회 실행은 사람이 결과를 확인(강제 승인 아님). `--confirm-first-run` 으로 확인 로그만 기록한다.
  *  - 라이브 데이터는 39R B항 가드(checkLiveSnapshot)를 통과해야 한다(기록 스냅숏 또는 지정 워크플로 기록).
  *
  * 사용:
  *   node tools/record_shadow_month.mjs [--only=36r|39r|all] [--now=<ISO>] [--due=YYYY-MM]
+ *   node tools/record_shadow_month.mjs --dry-run [...]                  # 쓰기 없는 드라이런(임시 디렉터리)
+ *   node tools/record_shadow_month.mjs --mock-dir=<경로> [...]          # 모의 원장에만 기록
+ *   node tools/record_shadow_month.mjs --real --p0-evidence=<경로> [--approve-o0] [...]   # 실제 원장(게이트)
  *   node tools/record_shadow_month.mjs --confirm-first-run [--only=...] [--by=<이름>]
- * 종료코드: 0 정상(final/idle/held) · 2 차단(이상치·중복·앵커·라이브 미승인) · 3 데이터 미갱신(source_not_refreshed)
- *           · 4 동시 실행 잠금 중 · 1 그 밖의 오류
+ * 종료코드: 0 정상(final/idle/held/noop/드라이런) · 2 차단(증빙·앵커·O0 승인·이상치·중복·라이브 미승인)
+ *           · 3 데이터 미갱신/달력 대기(source_not_refreshed) · 4 동시 실행 잠금 중 · 1 그 밖의 오류
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { updateLog as r36UpdateLog } from './r36_shadow_log.mjs';
-import { r39Update as r39UpdateFn } from './r39_kr_c1_shadow_log.mjs';
+import { updateLog as r36UpdateLog, setLogPath as setR36LogPath } from './r36_shadow_log.mjs';
+import { r39Update as r39UpdateFn, setLogPath as setR39LogPath } from './r39_kr_c1_shadow_log.mjs';
 import { checkLiveSnapshot, readJsonFile, sha256File } from './lib/live-update-guard.mjs';
+import {
+  resolveAccountsMonthEnds,
+  expectedLastSession,
+  loadCalendar,
+  calendarStamp,
+  monthDiff,
+  monthKeyOf,
+  requiredMarkets,
+  accountMarket,
+} from './lib/month-end.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DATA_DIR = path.join(ROOT, 'data');
 const DATA_PATH = path.join(DATA_DIR, 'backtest.json');
 const FIXTURE_PATH = path.join(DATA_DIR, 'r38-kr-locked-fixture.json');
 const LOCK_PATH = path.join(DATA_DIR, '.shadow-month.lock');
+const P0_EVIDENCE_PATH = path.join(DATA_DIR, 'roadmap-90-p0-evidence.json');
 
 export const LEDGERS = {
   '36r': {
@@ -48,8 +76,12 @@ export const LEDGERS = {
     ledgerPath: path.join(DATA_DIR, 'r36-shadow-log.json'),
     statusPath: path.join(DATA_DIR, 'shadow-month-status-36r.json'),
     runLogPath: path.join(DATA_DIR, 'shadow-month-runs-36r.json'),
-    accountForFreshness: 'us-direct',
-    updater: () => r36UpdateLog(),
+    /* 로드맵 90 0단계 — 36R 두 계좌는 각자의 필수 시장 자료로 검증한다. */
+    accounts: ['us-direct', 'us-isa'],
+    anchorMonth: '2026-12',
+    anchorMarket: 'XNYS',
+    setLogPath: (p) => setR36LogPath(p),
+    updater: (opts) => r36UpdateLog(opts),
   },
   '39r': {
     key: '39r',
@@ -57,16 +89,33 @@ export const LEDGERS = {
     ledgerPath: path.join(DATA_DIR, 'r39-kr-c1-shadow-log.json'),
     statusPath: path.join(DATA_DIR, 'shadow-month-status-39r.json'),
     runLogPath: path.join(DATA_DIR, 'shadow-month-runs-39r.json'),
-    accountForFreshness: 'kospi-isa',
-    updater: () => r39UpdateFn(),
+    /* 로드맵 90 0단계 — 국내 C1 은 국내 시장(XKRX)을 따로 검증한다. */
+    accounts: ['kospi-isa'],
+    anchorMonth: '2026-12',
+    anchorMarket: 'XKRX',
+    setLogPath: (p) => setR39LogPath(p),
+    updater: (opts) => r39UpdateFn(opts),
   },
 };
 
 export const MONTH_KEY_SEP = '/';
 export const OUTLIER_MONTHLY_PCT = 60; // 월 단위가치 변동 절대값 60% 초과 = 이상치
 
+/** 실행 파일이 쓰는 파일 경로(드라이런이면 임시, 모의면 모의 경로). */
+const CTX = { mode: 'real', dryRun: false, writes: [] };
+
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 const toIso = (d) => (d instanceof Date ? d.toISOString() : new Date(d).toISOString());
+
+function writeJson(file, obj, { pretty = 1, newline = false } = {}) {
+  if (CTX.dryRun) {
+    CTX.writes.push({ file, dryRun: true, bytes: Buffer.byteLength(JSON.stringify(obj)) });
+    return;
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, `${JSON.stringify(obj, null, pretty)}${newline ? '\n' : ''}`);
+  CTX.writes.push({ file, dryRun: false, bytes: Buffer.byteLength(JSON.stringify(obj)) });
+}
 
 /** KST 기준 '지난달' — 매월 1일 실행이면 직전 달이 관측 대상이다. */
 export function dueMonthFromNow(now = new Date()) {
@@ -96,7 +145,8 @@ export function recordKey(ledgerId, month) {
 export function newStatus(ledgerId) {
   return {
     kind: 'shadow-month-status',
-    version: 1,
+    version: 2,
+    mode: 'real',
     ledgerId,
     status: 'idle',
     observationMonth: null,
@@ -104,6 +154,7 @@ export function newStatus(ledgerId) {
     anchor: null,
     lastLedgerSha256: null,
     lastDataSha256: null,
+    calendar: null,
     records: [],
     stateHistory: [],
     firstRunReview: {
@@ -113,13 +164,19 @@ export function newStatus(ledgerId) {
       confirmedBy: null,
       note: '최초 1회 실행 결과는 사람이 확인한다(강제 승인 아님·확인 로그만 남김). `node tools/record_shadow_month.mjs --confirm-first-run` 으로 확인을 기록한다.',
     },
+    p0: null,
     updatedAt: null,
   };
 }
 
 function loadStatus(statusPath, ledgerId) {
-  if (!fs.existsSync(statusPath)) return newStatus(ledgerId);
-  const s = readJsonFile(statusPath);
+  let s = null;
+  if (fs.existsSync(statusPath)) s = readJsonFile(statusPath);
+  else if (CTX.dryRun && path.basename(statusPath) && fs.existsSync(path.join(DATA_DIR, path.basename(statusPath)))) {
+    /* 드라이런은 저장소의 상태 파일을 읽어 '지금 기록하면 어떻게 되는지'를 계산한다(쓰지는 않는다). */
+    s = readJsonFile(path.join(DATA_DIR, path.basename(statusPath)));
+  }
+  if (!s) return newStatus(ledgerId);
   const base = newStatus(ledgerId);
   return {
     ...base,
@@ -138,12 +195,54 @@ function pushState(status, state, at, extra = {}) {
 }
 
 /**
- * 원장 전이 검증(순수 함수) — before/after 원장 객체를 비교한다.
- * 앵커 불변, 기존 관측 불변, 중복 월, 월 순서, 이상치(월 단위가치 변동 ±60% 초과), 미래 월 관측을 막는다.
+ * 직전 월말 '포트폴리오 상태' 지문 — 마지막 확정 관측의 보유·단위가치·비중 상태 + 원장 설정.
+ *  로드맵 90 0단계(B‑⑥′): 과거 개정자료가 섞여도 **이전 관측·직전 월말 상태**가 변하지 않았음을
+ *  실행 로그에 남기고, 변하면 차단한다.
  */
-export function validateLedgerTransition({ ledgerId, before, after, dueMonth = null, outlierPct = OUTLIER_MONTHLY_PCT }) {
+export function portfolioStateDigest(ledger) {
+  if (!ledger) return null;
+  const obs = (ledger.observations || []).filter((o) => !o.held);
+  const last = obs.at(-1) ?? null;
+  const state = last
+    ? {
+      observation: last.observation ?? null,
+      date: last.date ?? null,
+      month: last.month ?? null,
+      c1: last.c1 ?? null,
+      l0: last.l0 ?? null,
+      w1: last.w1 ?? null,
+      accounts: last.accounts ?? null,
+      holdings: last.holdings ?? null,
+      weights: last.weights ?? null,
+      unitValueLast: last.unitValueLast ?? null,
+      cash: last.cash ?? null,
+    }
+    : null;
+  const config = {
+    c1: ledger.c1 ?? null,
+    comparison: ledger.comparison ?? null,
+    thresholds: ledger.thresholds ?? null,
+    separation: ledger.separation ?? null,
+    preregistration: ledger.preregistration ?? null,
+    dataSource: ledger.dataSource ?? null,
+    baseline: ledger.baseline
+      ? { ...ledger.baseline, dataBuiltAt: undefined, dataSha256: undefined }
+      : null,
+  };
+  return sha256(JSON.stringify({ state, config }));
+}
+
+/** 원장의 '불변이어야 하는' 설정 블록(실행마다 갱신되는 필드는 제외). */
+const IMMUTABLE_BLOCKS = ['c1', 'comparison', 'thresholds', 'separation', 'preregistration', 'dataSource'];
+
+/**
+ * 원장 전이 검증(순수 함수) — before/after 원장 객체를 비교한다.
+ * 앵커 불변, 기존 관측 불변, 중복 월, 월 순서, 이상치(월 단위가치 변동 ±60% 초과), 미래 월 관측,
+ * O번호(달력 월 차이) 일치를 막는다.
+ */
+export function validateLedgerTransition({ ledgerId, before, after, dueMonth = null, outlierPct = OUTLIER_MONTHLY_PCT, anchorMonth = '2026-12', anchorExpected = null, anchorMarket = null }) {
   const errors = [];
-  const info = { newRecords: [], held: [], anchorCreated: null };
+  const info = { newRecords: [], held: [], anchorCreated: null, observationNumber: [], stateDigestBefore: null, stateDigestAfter: null, baselineUnchanged: null };
   if (!after || typeof after !== 'object') return { ok: false, errors: ['after 원장 없음'], info };
   const beforeObs = Array.isArray(before?.observations) ? before.observations : [];
   const afterObs = Array.isArray(after.observations) ? after.observations : [];
@@ -155,7 +254,36 @@ export function validateLedgerTransition({ ledgerId, before, after, dueMonth = n
   if (beforeAnchor && !afterAnchor) errors.push(`앵커 삭제 감지: ${beforeAnchor}`);
   if (!beforeAnchor && afterAnchor) {
     info.anchorCreated = afterAnchor;
-    if (afterAnchor.slice(0, 7) !== '2026-12') errors.push(`새 앵커가 2026년 12월 마지막 거래일이 아니다: ${afterAnchor}`);
+    if (afterAnchor.slice(0, 7) !== anchorMonth) errors.push(`새 앵커가 ${anchorMonth} 의 마지막 거래일이 아니다: ${afterAnchor}`);
+    /* 로드맵 90 0단계 — 앵커는 **거래소 달력의 그 달 마지막 세션**이어야 한다(휴장·지연 보정 금지). */
+    if (anchorExpected && afterAnchor !== anchorExpected) {
+      errors.push(`새 앵커가 ${anchorMarket ?? ''} 달력의 ${anchorMonth} 마지막 세션(${anchorExpected})이 아니다: ${afterAnchor}`);
+    }
+  }
+
+  /* 직전 월말 포트폴리오 상태·사전등록 설정 불변(B‑⑥′) */
+  info.stateDigestBefore = portfolioStateDigest(before ?? null);
+  info.stateDigestAfter = portfolioStateDigest(after);
+  for (const key of IMMUTABLE_BLOCKS) {
+    if (before?.[key] === undefined) continue;
+    if (JSON.stringify(before[key]) !== JSON.stringify(after?.[key])) {
+      errors.push(`원장 설정 변조: ${key} — 직전 월말·사전등록 설정은 불변이다`);
+    }
+  }
+  if (before?.baseline) {
+    /* 기준선은 한 번 채워지면 불변이다 — null → 값(첫 확정에서 shadowStart 를 채우는 것)은 허용하고,
+     * 값이 다른 값으로 바뀌거나 지워지면 차단한다. 실행마다 갱신되는 dataBuiltAt·dataSha256 은 제외. */
+    const skip = new Set(['dataBuiltAt', 'dataSha256']);
+    let changed = [];
+    for (const key of new Set([...Object.keys(before.baseline), ...Object.keys(after?.baseline ?? {})])) {
+      if (skip.has(key)) continue;
+      const a = before.baseline[key] ?? null;
+      const b = after?.baseline?.[key] ?? null;
+      if (a == null && b != null) continue;
+      if (JSON.stringify(a) !== JSON.stringify(b)) changed.push(key);
+    }
+    info.baselineUnchanged = changed.length === 0;
+    if (changed.length) errors.push(`원장 기준선(baseline) 변조: ${changed.join(', ')} — 기준점·시작일은 불변이다`);
   }
 
   /* 기존 관측 불변(삭제·변조 금지) + 중복 월 금지 */
@@ -177,6 +305,24 @@ export function validateLedgerTransition({ ledgerId, before, after, dueMonth = n
     if (!(String(afterObs[i].date) > String(afterObs[i - 1].date))) errors.push(`관측 날짜 순서 위반: ${afterObs[i - 1].date} → ${afterObs[i].date}`);
   }
 
+  /* O번호 = 달력 월 차이(빠진 달 건너뛰기·뒷달 확정 금지) */
+  const nonHeld = afterObs.filter((o) => !o.held);
+  nonHeld.forEach((o, i) => {
+    const mk = o.month ?? monthKeyOf(o.date);
+    const want = monthDiff(anchorMonth, mk);
+    if (want == null) {
+      errors.push(`관측 월 키 형식 오류: ${mk}`);
+      return;
+    }
+    info.observationNumber.push({ month: mk, recorded: o.observation ?? null, expected: want });
+    if (o.observation != null && Number(o.observation) !== want) {
+      errors.push(`O번호 불일치: ${ledgerId}/${mk} O${o.observation} ≠ 달력 월 차이 O${want} — 빠진 달을 건너뛴 기록은 인정하지 않는다`);
+    }
+    if (want !== i) {
+      errors.push(`월 연속성 위반: ${ledgerId}/${mk} 은 앵커(${anchorMonth}) 기준 O${want} 인데 목록 ${i}번째다 — 빠진 달 건너뛰기 금지`);
+    }
+  });
+
   /* 새 관측 — 이상치·미래 월·필수 수치 유한성 */
   const newObs = afterObs.filter((o) => !beforeByDate.has(o.date));
   const prevNonHeld = beforeObs.filter((o) => !o.held);
@@ -196,7 +342,8 @@ export function validateLedgerTransition({ ledgerId, before, after, dueMonth = n
     if (o.held) {
       info.held.push({ date: o.date, month: mk, reason: o.reason ?? '결측 — 관측 보류' });
       continue;
-    }    if (dueMonth && mk > dueMonth) errors.push(`미래 월 관측 차단: ${mk} > 당월 대상 ${dueMonth}`);
+    }
+    if (dueMonth && mk > dueMonth) errors.push(`미래 월 관측 차단: ${mk} > 당월 대상 ${dueMonth}`);
     info.newRecords.push({ date: o.date, month: mk, observation: o.observation ?? null, ledgerId });
     if (ledgerId === '38R-kr-c1-shadow') {
       const uv = o.c1?.unitValueLast;
@@ -224,8 +371,8 @@ export function validateLedgerTransition({ ledgerId, before, after, dueMonth = n
         }
       }
     }
-  }  /* 40R B-1 ④ — 보류는 확정 관측과 별도 이력(`heldAttempts`)에 남는다. 새 보류 시도도 'held'로 보고한다.
-     (예전 원장은 held 행을 observations 안에 두었으므로 그것도 계속 인식한다.) */
+  }
+  /* 보류는 확정 관측과 별도 이력(`heldAttempts`)에 남는다. 새 보류 시도도 'held'로 보고한다. */
   const beforeHeld = Array.isArray(before?.heldAttempts) ? before.heldAttempts : [];
   const afterHeld = Array.isArray(after.heldAttempts) ? after.heldAttempts : [];
   for (const h of afterHeld) {
@@ -236,29 +383,67 @@ export function validateLedgerTransition({ ledgerId, before, after, dueMonth = n
   return { ok: errors.length === 0, errors, info };
 }
 
-/** 원장 마지막 관측 거래일이 대상 월 다음 달 이상인지(= 대상 월이 완료됐는지) 검사. */
-export function dataFreshnessForDue(data, dueMonth) {
-  const acct = data.accounts?.['kospi-isa'] ?? data.accounts?.['us-direct'];
-  const dates = Array.isArray(acct?.dates) ? acct.dates : [];
-  const lastDate = dates.at(-1) ?? null;
-  if (!lastDate) return { fresh: false, lastDate: null, reason: '데이터 날짜 없음' };
-  /* 완료된 월말 = 그 달 다음 달 데이터가 존재할 때(36R·39R 공통 규칙) */
-  if (lastDate.slice(0, 7) <= dueMonth) {
-    return { fresh: false, lastDate, reason: `데이터 마지막 날짜 ${lastDate} 가 대상 월 ${dueMonth} 다음 달에 이르지 않았다(데이터 갱신 지연/스케줄 장애 — 원천 결측과 구분)` };
+/**
+ * 계좌별·시장별 월말 판정 — 로드맵 90 0단계 핵심.
+ *  36R 두 계좌는 각자의 필수 시장 자료(us-direct·us-isa → XNYS)로, 39R C1 은 국내 시장(XKRX)으로
+ *  따로 검증한다. 한 계좌라도 그 달을 확정하지 못하면 그 달은 기록하지 않는다.
+ *
+ * @returns {{fresh:boolean, dueMonth, accounts, perAccount, observation, pending, reason, calendarVersion}}
+ */
+export function ledgerMonthStatus({ data, ledger, dueMonth, calendar, calendarVersion, accounts = null }) {
+  const list = accounts ?? ledger.accounts ?? null;
+  if (!list || !list.length) return { fresh: false, dueMonth, reason: '원장에 계좌 매핑 없음', perAccount: {}, observation: null, pending: null, calendarVersion };
+  const accountDates = {};
+  for (const a of list) {
+    const acc = data.accounts?.[a];
+    if (!acc) {
+      return { fresh: false, dueMonth, reason: `${a} 계좌 데이터가 data/backtest.json 에 없다`, perAccount: {}, observation: null, pending: null, calendarVersion };
+    }
+    /* 대상 월 이후만 본다 — 과거 연도를 달력으로 다시 검증할 필요가 없다(달력은 그 해 것만 있으면 된다). */
+    const all = Array.isArray(acc.dates) ? acc.dates : [];
+    accountDates[a] = all.filter((d) => d >= `${dueMonth}-01`);
   }
-  return { fresh: true, lastDate };
+  const resolved = resolveAccountsMonthEnds({ accountDates, accounts: list, calendar, calendarVersion, anchorMonth: ledger.anchorMonth ?? '2026-12' });
+  const observation = (resolved.observations || []).find((o) => o.month === dueMonth) ?? null;
+  const pending = resolved.pending && resolved.pending.month === dueMonth ? resolved.pending : null;
+  const markets = list.map((a) => ({ account: a, ...accountMarket(a) })).map((m) => ({ account: m.account, market: m.markets[0], timezone: m.timezone, priceSource: m.priceSource }));
+  if (observation) {
+    return { fresh: true, dueMonth, reason: null, observation, pending: null, perAccount: resolved.perAccount, accounts: list, markets, calendarVersion };
+  }
+  const lastOf = (a) => (data.accounts?.[a]?.dates ?? []).at(-1) ?? null;
+  const reason = pending?.reason
+    ?? (resolved.pending
+      ? `달력 대기: ${resolved.pending.month} ${resolved.pending.reason}`
+      : `대상 월 ${dueMonth} 의 달력 판정 불가`);
+  return {
+    fresh: false,
+    dueMonth,
+    reason,
+    observation: null,
+    pending: pending ?? resolved.pending ?? null,
+    perAccount: resolved.perAccount,
+    accounts: list,
+    markets,
+    calendarVersion,
+    lastDates: Object.fromEntries(list.map((a) => [a, lastOf(a)])),
+    blocked: Boolean(pending?.blocked),
+  };
 }
 
 function readRunLog(p) {
-  if (!fs.existsSync(p)) return { kind: 'shadow-month-run-log', version: 1, runs: [] };
-  return readJsonFile(p);
+  if (fs.existsSync(p)) return readJsonFile(p);
+  if (CTX.dryRun) {
+    const fallback = path.join(DATA_DIR, path.basename(p));
+    if (fs.existsSync(fallback)) return readJsonFile(fallback);
+  }
+  return { kind: 'shadow-month-run-log', version: 1, runs: [] };
 }
 function appendRunLog(p, run, at) {
   const log = readRunLog(p);
   log.runs.push(run);
   if (log.runs.length > 120) log.runs = log.runs.slice(-120);
   log.updatedAt = at;
-  fs.writeFileSync(p, `${JSON.stringify(log, null, 1)}\n`);
+  writeJson(p, log, { newline: true });
 }
 
 export function acquireLock(lockPath, meta) {
@@ -276,12 +461,86 @@ export function releaseLock(lockPath) {
   try { fs.unlinkSync(lockPath); } catch { /* ignore */ }
 }
 
+/** P0 증빙 검증 — 자동 실행 전 조건(로드맵 90 0단계). */
+export function verifyP0Evidence({ file, dataSha256, currentCommit = null, requireO0 = false, approveO0 = false, root = ROOT }) {
+  const errors = [];
+  const warnings = [];
+  let ev = null;
+  const p = file ?? P0_EVIDENCE_PATH;
+  if (!fs.existsSync(p)) {
+    return { ok: false, evidence: null, errors: [`P0 검증 증빙이 없다(${path.relative(ROOT, p)}) — node tools/p0_preflight.mjs 로 먼저 만든다`], warnings };
+  }
+  try {
+    ev = JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch (e) {
+    return { ok: false, evidence: null, errors: [`P0 증빙 파일 형식 오류: ${e.message}`], warnings };
+  }
+  if (ev.kind !== 'roadmap-90-p0-evidence') errors.push(`P0 증빙 종류 불일치: ${ev.kind}`);
+  if (ev.passed !== true) errors.push('P0 증빙: 회귀·변경 금지 검증이 통과 표시가 아니다');
+  const failed = (ev.tests || []).filter((t) => Number(t.fail) > 0);
+  if (failed.length) errors.push(`P0 증빙: 실패한 테스트 파일 ${failed.map((t) => `${t.file}(${t.fail})`).join(', ')}`);
+  if (!Array.isArray(ev.tests) || !ev.tests.length) errors.push('P0 증빙: 테스트 결과가 없다');
+  else if (!ev.tests.some((t) => /roadmap-?90/.test(String(t.file)) && Number(t.total) > 0)) {
+    errors.push('P0 증빙: 0단계 필수 테스트(tests/roadmap90-step0.test.js) 결과가 계약에 없다 — 승인 증빙으로 쓸 수 없다');
+  }
+  const evDataSha = ev.data?.sha256 ?? null;
+  if (!evDataSha) errors.push('P0 증빙: 데이터 스냅숏 SHA-256 이 없다');
+  else if (dataSha256 && evDataSha !== dataSha256) errors.push(`데이터 스냅숏 불일치: 증빙 ${evDataSha.slice(0, 12)}… ≠ 현재 ${String(dataSha256).slice(0, 12)}… — 증빙을 다시 만들어야 한다`);
+  /* 코드 결속 — P0 규칙을 구현한 파일 해시가 그대로여야 한다(커밋 번호보다 강한 결속). */
+  const evFiles = ev.code?.files ?? null;
+  if (evFiles && Object.keys(evFiles).length) {
+    const stale = [];
+    for (const [rel, want] of Object.entries(evFiles)) {
+      const p2 = path.join(root, rel);
+      if (!fs.existsSync(p2)) stale.push(`${rel}(없음)`);
+      else if (sha256File(p2) !== want) stale.push(rel);
+    }
+    if (stale.length) errors.push(`P0 코드가 증빙 이후 바뀌었다: ${stale.join(', ')} — node tools/p0_preflight.mjs 로 다시 검증한다`);
+  } else if (currentCommit && ev.codeCommit && ev.codeCommit !== currentCommit) {
+    errors.push(`코드 커밋 불일치: 증빙 ${ev.codeCommit.slice(0, 10)} ≠ 현재 HEAD ${currentCommit.slice(0, 10)} — P0 검증을 이 커밋에서 다시 돌린다`);
+  }
+  if (!ev.codeCommit) warnings.push('P0 증빙에 코드 커밋이 없다 — 데이터 스냅숏으로만 묶였다');
+  if (requireO0 && !approveO0 && ev.o0Approved !== true) {
+    errors.push('실제 O0(첫 앵커) 기록은 별도 승인이 필요하다 — --approve-o0(또는 증빙 o0Approved:true) 없이는 기록하지 않는다');
+  }
+  return { ok: errors.length === 0, evidence: ev, errors, warnings };
+}
+
+function gitHead() {
+  try {
+    return execFileSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  } catch {
+    return null;
+  }
+}
+
 /**
  * 한 원장 처리. 테스트에서 경로·updater·now 를 주입할 수 있도록 옵션을 받는다.
  */
-export function processLedger({ ledgerId, ledgerPath, statusPath, runLogPath, updater, dueMonth, now, runMeta, checkLive = true, root = ROOT, fixturePath = FIXTURE_PATH }) {
+export function processLedger({
+  ledgerId,
+  ledgerPath,
+  statusPath,
+  runLogPath,
+  updater,
+  dueMonth,
+  now,
+  runMeta,
+  checkLive = true,
+  root = ROOT,
+  fixturePath = FIXTURE_PATH,
+  calendar = null,
+  calendarVersion = null,
+  calendarMeta = null,
+  anchorMonth = '2026-12',
+  approveO0 = false,
+  mode = 'real',
+  setPath = null,
+  anchorMarket = null,
+}) {
   const at = toIso(now);
   const status = loadStatus(statusPath, ledgerId);
+  status.mode = mode;
   const beforeRaw = fs.existsSync(ledgerPath) ? fs.readFileSync(ledgerPath, 'utf8') : null;
   const before = beforeRaw ? JSON.parse(beforeRaw) : null;
   const beforeSha = beforeRaw ? sha256(beforeRaw) : null;
@@ -293,25 +552,37 @@ export function processLedger({ ledgerId, ledgerPath, statusPath, runLogPath, up
     at,
     ledgerId,
     dueMonth,
+    mode,
     ...runMeta,
     dataSha256: dataSha,
     dataBuiltAt,
     ledgerSha256Before: beforeSha,
+    calendar: calendarMeta ?? null,
   };
 
   /* ② 멱등 — 대상 월이 이미 final 기록이고 원장 해시도 그대로면 재기록 없이 noop */
   const dueKey = recordKey(ledgerId, dueMonth);
   if (status.records.some((r) => r.key === dueKey) && status.lastLedgerSha256 === beforeSha) {
     pushState(status, status.status === 'blocked' ? 'final' : status.status, at, { event: 'idempotent_noop', dueMonth });
-    fs.writeFileSync(statusPath, `${JSON.stringify(status, null, 1)}\n`);
+    writeJson(statusPath, status);
+    const res = { ledgerId, status: 'noop', changed: false, errors: [], exitCode: 0, newObservations: [], held: [] };
     appendRunLog(runLogPath, { ...baseRun, status: 'noop', scheduleStatus: 'ok', ledgerSha256After: beforeSha, newObservations: [], held: [], errors: [], note: '이미 기록된 관측월 — 멱등 재실행(변경 없음)' }, at);
-    return { ledgerId, status: 'noop', changed: false, errors: [], exitCode: 0, newObservations: [], held: [] };
+    return res;
   }
 
   /* ① pending */
   pushState(status, 'pending', at, { event: 'record_start', dueMonth, ledgerSha256Before: beforeSha });
   status.observationMonth = dueMonth;
-  fs.writeFileSync(statusPath, `${JSON.stringify(status, null, 1)}\n`);
+  status.calendar = calendarMeta ?? status.calendar ?? null;
+  writeJson(statusPath, status);
+
+  /* 원자성 — 원장 **사본**에 먼저 쓰고 검증을 통과한 뒤 rename 으로 확정한다.
+   *  검증 실패·갱신기 오류 때 원본 파일은 한 바이트도 바뀌지 않는다(원복 쓰기도 필요 없다). */
+  const workPath = `${ledgerPath}.next`;
+  fs.mkdirSync(path.dirname(ledgerPath), { recursive: true });
+  if (beforeRaw != null) fs.writeFileSync(workPath, beforeRaw);
+  else fs.rmSync(workPath, { force: true });
+  if (typeof setPath === 'function') setPath(workPath);
 
   let updaterError = null;
   let updaterRes = null;
@@ -320,31 +591,50 @@ export function processLedger({ ledgerId, ledgerPath, statusPath, runLogPath, up
   } catch (err) {
     updaterError = err;
   }
+  if (typeof setPath === 'function') setPath(ledgerPath);
   if (updaterError) {
-    if (beforeRaw != null) fs.writeFileSync(ledgerPath, beforeRaw);
+    fs.rmSync(workPath, { force: true });
     pushState(status, 'blocked', at, { event: 'updater_error', error: updaterError.message });
-    fs.writeFileSync(statusPath, `${JSON.stringify(status, null, 1)}\n`);
+    writeJson(statusPath, status);
     appendRunLog(runLogPath, { ...baseRun, status: 'blocked', scheduleStatus: 'blocked', ledgerSha256After: beforeSha, newObservations: [], held: [], errors: [`updater_error: ${updaterError.message}`] }, at);
     return { ledgerId, status: 'blocked', changed: false, errors: [updaterError.message], exitCode: 2, newObservations: [], held: [] };
   }
 
-  const afterRaw = fs.readFileSync(ledgerPath, 'utf8');
-  const afterSha = sha256(afterRaw);
-  const after = JSON.parse(afterRaw);
+  const afterRaw = fs.existsSync(workPath) ? fs.readFileSync(workPath, 'utf8') : beforeRaw;
+  const afterSha = afterRaw == null ? null : sha256(afterRaw);
+  const after = afterRaw == null ? {} : JSON.parse(afterRaw);
 
-  /* ⑤⑥ 커밋 전 검증 — 앵커·중복·이상치. 실패 시 원장 원복. */
-  const v = validateLedgerTransition({ ledgerId, before: before ?? { observations: [] }, after, dueMonth });
+  /* ⑤⑥ 커밋 전 검증 — 앵커·중복·이상치·O번호. 실패 시 원장 원복. */
+  const anchorExpected = calendar && anchorMarket
+    ? expectedLastSession({ market: anchorMarket, monthKey: anchorMonth, calendar, calendarVersion }).date
+    : null;
+  const v = validateLedgerTransition({ ledgerId, before: before ?? { observations: [] }, after, dueMonth, anchorMonth, anchorExpected, anchorMarket });
+  /* 실제 O0 기록은 별도 승인 필요(로드맵 90 0단계). 모의·드라이런은 승인 없이 계산만 한다. */
+  if (v.ok && v.info.anchorCreated && mode === 'real' && !approveO0) {
+    v.ok = false;
+    v.errors.push('실제 O0(첫 앵커) 기록은 별도 승인이 필요하다 — --approve-o0 없이는 원장에 쓰지 않는다(원장 원복)');
+  }
   if (!v.ok) {
-    if (beforeRaw != null) fs.writeFileSync(ledgerPath, beforeRaw);
+    fs.rmSync(workPath, { force: true });
     pushState(status, 'blocked', at, { event: 'validation_blocked', errors: v.errors });
-    fs.writeFileSync(statusPath, `${JSON.stringify(status, null, 1)}\n`);
+    writeJson(statusPath, status);
     appendRunLog(runLogPath, { ...baseRun, status: 'blocked', scheduleStatus: 'blocked', ledgerSha256After: beforeSha, newObservations: [], held: [], errors: v.errors }, at);
     return { ledgerId, status: 'blocked', changed: false, errors: v.errors, exitCode: 2, newObservations: [], held: [] };
   }
 
+  /* 원자적 확정 — 검증 통과분만 원장 자리로 옮긴다(같은 디렉터리 rename). */
+  let finalSha = beforeSha;
+  if (afterRaw != null && afterSha !== beforeSha) {
+    fs.renameSync(workPath, ledgerPath);
+    finalSha = sha256(fs.readFileSync(ledgerPath));
+  } else {
+    fs.rmSync(workPath, { force: true });
+    finalSha = beforeSha;
+  }
+
   /* validated */
   pushState(status, 'validated', at, { event: 'validated', newRecords: v.info.newRecords.length, held: v.info.held.length });
-  fs.writeFileSync(statusPath, `${JSON.stringify(status, null, 1)}\n`);
+  writeJson(statusPath, status);
 
   /* 관측월 고유키 기록 + 크래시 복구(원장에 이미 있던 관측을 상태에 반영) */
   const existingKeys = new Set(status.records.map((r) => r.key));
@@ -359,8 +649,8 @@ export function processLedger({ ledgerId, ledgerPath, statusPath, runLogPath, up
       key,
       ledgerId,
       observationMonth: mk,
+      observation: o.observation ?? monthDiff(anchorMonth, mk),
       date: o.date,
-      observation: o.observation ?? null,
       status: 'final',
       recordedAt: at,
       source: v.info.newRecords.some((r) => r.date === o.date) ? 'recorded' : 'recovered',
@@ -368,7 +658,7 @@ export function processLedger({ ledgerId, ledgerPath, statusPath, runLogPath, up
   }
   status.observationCount = after.observationCount ?? null;
   status.anchor = after.anchor?.date ?? null;
-  status.lastLedgerSha256 = afterSha;
+  status.lastLedgerSha256 = finalSha;
   status.lastDataSha256 = dataSha;
   status.observationMonth = dueMonth;
 
@@ -379,10 +669,10 @@ export function processLedger({ ledgerId, ledgerPath, statusPath, runLogPath, up
     event: 'finalized',
     newRecords: v.info.newRecords.length,
     held: v.info.held.length,
-    ledgerSha256After: afterSha,
+    ledgerSha256After: finalSha,
     ...(heldDue ? { note: '결측으로 대상 월 관측 보류(held) — 보간·대체 없음' } : {}),
   });
-  fs.writeFileSync(statusPath, `${JSON.stringify(status, null, 1)}\n`);
+  writeJson(statusPath, status);
 
   const firstRun = status.records.length > 0 && status.firstRunReview && !status.firstRunReview.confirmed;
   const scheduleStatus = v.info.held.length > 0 ? 'source_missing_held' : 'ok';
@@ -390,11 +680,15 @@ export function processLedger({ ledgerId, ledgerPath, statusPath, runLogPath, up
     ...baseRun,
     status: finalState,
     scheduleStatus,
-    ledgerSha256After: afterSha,
+    ledgerSha256After: finalSha,
     newObservations: v.info.newRecords,
     held: v.info.held,
     anchorCreated: v.info.anchorCreated,
+    stateDigestBefore: v.info.stateDigestBefore,
+    stateDigestAfter: v.info.stateDigestAfter,
+    stateDigestUnchanged: v.info.stateDigestBefore === v.info.stateDigestAfter,
     observationCount: status.observationCount,
+    observationNumbers: v.info.observationNumber,
     firstRun,
     firstRunReview: firstRun ? '사람 확인 대기(강제 승인 아님 — --confirm-first-run 으로 확인 로그)' : undefined,
     errors: [],
@@ -404,7 +698,7 @@ export function processLedger({ ledgerId, ledgerPath, statusPath, runLogPath, up
   return {
     ledgerId,
     status: finalState,
-    changed: beforeSha !== afterSha,
+    changed: beforeSha !== finalSha,
     errors: [],
     exitCode: 0,
     newObservations: v.info.newRecords,
@@ -421,8 +715,36 @@ export function confirmFirstRun({ ledgerId, statusPath, by, now }) {
   const at = toIso(now);
   status.firstRunReview = { ...status.firstRunReview, required: true, confirmed: true, confirmedAt: at, confirmedBy: by ?? 'unknown' };
   pushState(status, status.status, at, { event: 'first_run_confirmed', by: by ?? 'unknown' });
-  fs.writeFileSync(statusPath, `${JSON.stringify(status, null, 1)}\n`);
+  writeJson(statusPath, status);
   return status;
+}
+
+/** 실행 경로 만들기 — 실제 / 모의 / 드라이런(임시). */
+function prepareTargets({ mode, mockDir, root = ROOT }) {
+  const targets = {};
+  for (const [k, c] of Object.entries(LEDGERS)) {
+    const rel = (p) => path.join(root, path.relative(ROOT, p));
+    const base = mode === 'real' ? null : mockDir;
+    targets[k] = mode === 'real'
+      ? { ...c, ledgerPath: rel(c.ledgerPath), statusPath: rel(c.statusPath), runLogPath: rel(c.runLogPath) }
+      : {
+        ...c,
+        ledgerPath: path.join(base, path.basename(c.ledgerPath)),
+        statusPath: path.join(base, path.basename(c.statusPath)),
+        runLogPath: path.join(base, path.basename(c.runLogPath)),
+      };
+  }
+  return targets;
+}
+
+function seedMockLedger(target, sourcePath) {
+  if (fs.existsSync(target.ledgerPath)) return;
+  fs.mkdirSync(path.dirname(target.ledgerPath), { recursive: true });
+  if (fs.existsSync(sourcePath)) {
+    fs.copyFileSync(sourcePath, target.ledgerPath);
+    return;
+  }
+  fs.writeFileSync(target.ledgerPath, JSON.stringify({ observations: [] }, null, 1));
 }
 
 function main() {
@@ -448,18 +770,60 @@ function main() {
     process.exit(0);
   }
 
-  /* ③ 동시 실행 잠금 */
-  const meta = { pid: process.pid, at, only };
-  if (!acquireLock(LOCK_PATH, meta)) {
-    const msg = `이미 실행 중입니다(${path.relative(ROOT, LOCK_PATH)} 존재) — 아무것도 쓰지 않고 종료합니다.`;
+  /* 실행 모드 — 기본은 실제 원장(게이트 통과 필요). 드라이런은 임시 디렉터리에서만 계산한다. */
+  const dryRun = args.includes('--dry-run');
+  const mockArg = getArg('mock-dir');
+  const sandbox = dryRun ? fs.mkdtempSync(path.join(os.tmpdir(), 'shadow-month-dry-')) : mockArg ? path.resolve(mockArg) : null;
+  const mode = dryRun ? 'dry-run' : mockArg ? 'mock' : 'real';
+  CTX.mode = mode;
+  CTX.dryRun = dryRun;
+  const approveO0 = args.includes('--approve-o0');
+
+  if (mode !== 'dry-run' && sandbox) fs.mkdirSync(sandbox, { recursive: true });
+
+  const cleanup = () => {
+    if (dryRun && sandbox) {
+      try { fs.rmSync(sandbox, { recursive: true, force: true }); } catch { /* ignore */ }
+    }
+  };
+
+  /* ③ 동시 실행 잠금 — 드라이런은 잠금 파일도 만들지 않는다(쓰기 없음). */
+  const lockPath = mode === 'real' ? LOCK_PATH : sandbox ? path.join(sandbox, '.shadow-month.lock') : LOCK_PATH;
+  if (!dryRun && !acquireLock(lockPath, { pid: process.pid, at, only, mode })) {
+    const msg = `이미 실행 중입니다(${path.relative(ROOT, lockPath)} 존재) — 아무것도 쓰지 않고 종료합니다.`;
     console.error(msg);
     if (process.env.GITHUB_ACTIONS) console.log(`::error::${msg}`);
     process.exit(4);
   }
 
-  let exitCode = 0;
-  try {
+  let o0Approved = approveO0;
+  /* 실행 본체 — 잠금 해제·임시 정리가 반드시 실행되도록 process.exit 대신 반환값을 쓴다. */
+  const runOnce = () => {
+    let exitCode = 0;
     const dueMonth = dueArg ?? dueMonthFromNow(now);
+    const cal = loadCalendar({ root: ROOT });
+    const calMeta = { ...calendarStamp(cal.calendar, { file: cal.file, sha256: cal.sha256, tableHash: cal.tableHash, integrity: cal.integrity }), error: cal.error, checkedAt: at };
+    if (!cal.calendar) console.error(`거래소 달력 없음/오류: ${cal.error}`);
+    if (cal.calendar && cal.integrity === 'mismatch') {
+      console.error('[경고] 거래소 달력 테이블 해시가 versionHash 와 다르다 — 표를 고친 뒤 version/versionHash 를 함께 갱신한다');
+    }
+
+    /* 자동 실행 전 조건 — 실제 원장에 쓰기 전에 P0 증빙·데이터 스냅숏 대조(로드맵 90 0단계). */
+    if (mode === 'real') {
+      const dataSha = sha256File(DATA_PATH);
+      const ev = verifyP0Evidence({ file: getArg('p0-evidence') ?? P0_EVIDENCE_PATH, dataSha256: dataSha, currentCommit: gitHead(), approveO0, root: ROOT });
+      if (!ev.ok) {
+        const msg = `P0 검증 게이트 실패 — 실제 원장에 쓰지 않는다: ${ev.errors.join(' / ')}`;
+        console.error(msg);
+        if (process.env.GITHUB_ACTIONS) console.log(`::error::${msg}`);
+        console.log(' → 쓰기 없는 드라이런: node tools/record_shadow_month.mjs --dry-run');
+        return 2;
+      }
+      if (ev.warnings.length) for (const w of ev.warnings) console.error(`[경고] ${w}`);
+      /* 증빙에 O0 승인이 있으면 그 승인을 따른다(사람이 남긴 승인 기록). */
+      if (ev.evidence?.o0Approved === true) o0Approved = true;
+    }
+
     /* 라이브 데이터 승인 확인 — 기록 스냅숏 또는 지정 워크플로 기록만 */
     const fixture = readJsonFile(FIXTURE_PATH);
     const live = checkLiveSnapshot(ROOT, fixture.sourceSnapshot);
@@ -470,7 +834,6 @@ function main() {
       exitCode = 2;
     } else {
       const data = JSON.parse(fs.readFileSync(DATA_PATH, 'utf8'));
-      const fresh = dataFreshnessForDue(data, dueMonth);
       const runMeta = {
         workflow: process.env.GITHUB_WORKFLOW ?? null,
         event: process.env.GITHUB_EVENT_NAME ?? null,
@@ -478,35 +841,64 @@ function main() {
         commit: process.env.GITHUB_SHA ?? null,
         runId: process.env.GITHUB_RUN_ID ?? null,
       };
-      if (!fresh.fresh) {
-        /* ⑦ 스케줄 장애/데이터 갱신 지연 — 원장을 건드리지 않고 '운용 불가능'으로도 판정하지 않는다. */
-        for (const k of selected) {
-          const c = LEDGERS[k];
+      const targets = prepareTargets({ mode, mockDir: sandbox });
+      for (const k of selected) {
+        const c = targets[k];
+        /* 계좌별·시장별 월말 판정 — 한 계좌라도 확정하지 못하면 그 원장은 기록하지 않는다. */
+        const stamp = ledgerMonthStatus({ data, ledger: LEDGERS[k], dueMonth, calendar: cal.calendar, calendarVersion: cal.version });
+        const runBase = {
+          at, ledgerId: c.ledgerId, dueMonth, mode, ...runMeta,
+          calendar: { version: cal.version, sha256: cal.sha256, file: cal.file },
+          monthEnd: {
+            fresh: stamp.fresh,
+            markets: stamp.markets ?? null,
+            perAccount: stamp.accounts ? Object.fromEntries(stamp.accounts.map((a) => [a, { market: stamp.perAccount[a]?.market, lastDate: stamp.perAccount[a]?.lastByMonth?.get(dueMonth) ?? null, pending: stamp.perAccount[a]?.pending ?? null, observation: (stamp.perAccount[a]?.observations ?? []).find((o) => o.month === dueMonth) ?? null }])) : null,
+            observation: stamp.observation,
+            pending: stamp.pending ? { month: stamp.pending.month, market: stamp.pending.market ?? null, verification: stamp.pending.verification ?? null, expectedLastSession: stamp.pending.expectedLastSession ?? null, reason: stamp.pending.reason } : null,
+          },
+        };
+        if (!stamp.fresh) {
+          /* ⑦ 스케줄 장애/데이터 지연/달력 대기 — 원장을 건드리지 않고 '운용 불가능'으로도 판정하지 않는다. */
           const status = loadStatus(c.statusPath, c.ledgerId);
-          pushState(status, status.status, at, { event: 'source_not_refreshed', dueMonth, reason: fresh.reason });
-          fs.writeFileSync(c.statusPath, `${JSON.stringify(status, null, 1)}\n`);
-          appendRunLog(c.runLogPath, {
-            at, ledgerId: c.ledgerId, dueMonth, ...runMeta, status: 'source_not_refreshed', scheduleStatus: 'source_not_refreshed',
-            lastDataDate: fresh.lastDate, errors: [], note: fresh.reason,
-          }, at);
-          console.error(`[${c.ledgerId}] source_not_refreshed: ${fresh.reason}`);
+          status.mode = mode;
+          pushState(status, status.status, at, { event: 'source_not_refreshed', dueMonth, reason: stamp.reason, blocked: Boolean(stamp.blocked) });
+          status.calendar = calMeta;
+          writeJson(c.statusPath, status);
+          appendRunLog(c.runLogPath, { ...runBase, status: 'source_not_refreshed', scheduleStatus: 'source_not_refreshed', lastDataDate: stamp.lastDates ?? null, errors: [], note: stamp.reason }, at);
+          console.error(`[${c.ledgerId}] source_not_refreshed: ${stamp.reason}`);
+          if (stamp.blocked) exitCode = 2;
+          else if (exitCode === 0) exitCode = 3;
+          continue;
         }
-        if (process.env.GITHUB_ACTIONS) console.log(`::error::대상 월 ${dueMonth} 데이터가 아직 완료되지 않았습니다(수집 지연 — 원천 결측·운용 불가능 아님).`);
-        exitCode = 3;
-      } else {
-        for (const k of selected) {
-          const c = LEDGERS[k];
-          const res = processLedger({
-            ledgerId: c.ledgerId, ledgerPath: c.ledgerPath, statusPath: c.statusPath, runLogPath: c.runLogPath,
-            updater: c.updater, dueMonth, now, runMeta,
-          });
-          console.log(`[${c.ledgerId}] ${res.status} · 새 관측 ${res.newObservations.length}건${res.held.length ? ` · 결측 보류 ${res.held.length}건` : ''}${res.errors.length ? ` · 오류: ${res.errors.join(' / ')}` : ''}`);
-          if (res.status === 'blocked') exitCode = 2;
-        }
+        if (mode !== 'real') seedMockLedger({ ...c }, LEDGERS[k].ledgerPath);
+        c.setLogPath(c.ledgerPath);
+        const res = processLedger({
+          ledgerId: c.ledgerId, ledgerPath: c.ledgerPath, statusPath: c.statusPath, runLogPath: c.runLogPath,
+          updater: () => c.updater({ upToMonth: dueMonth }), dueMonth, now, runMeta, calendar: cal.calendar, calendarVersion: cal.version,
+          calendarMeta: calMeta, anchorMonth: LEDGERS[k].anchorMonth, approveO0: o0Approved, mode,
+          setPath: LEDGERS[k].setLogPath, anchorMarket: LEDGERS[k].anchorMarket,
+        });
+        console.log(`[${c.ledgerId}] ${res.status} · 새 관측 ${res.newObservations.length}건${res.held.length ? ` · 결측 보류 ${res.held.length}건` : ''}${res.errors.length ? ` · 오류: ${res.errors.join(' / ')}` : ''}`);
+        if (res.status === 'blocked') exitCode = 2;
+      }
+      if (process.env.GITHUB_ACTIONS) {
+        console.log(`::notice::원장 기록 모드=${mode} 대상월=${dueMonth} 달력=${cal.version ?? 'none'}`);
+      }
+      if (mode !== 'real') {
+        console.log(`\n[${mode}] 저장소 원장·상태 파일은 건드리지 않았습니다. 쓰기 위치: ${sandbox}`);
+        for (const w of CTX.writes.filter((x) => !x.dryRun)) console.log(` · ${path.relative(ROOT, w.file)}`);
+        if (dryRun) console.log(' · (드라이런 — 쓰기 0건, 임시 디렉터리는 지웠습니다)');
       }
     }
+    return exitCode;
+  };
+
+  let exitCode = 0;
+  try {
+    exitCode = runOnce();
   } finally {
-    releaseLock(LOCK_PATH);
+    if (!dryRun) releaseLock(lockPath);
+    cleanup();
   }
   process.exit(exitCode);
 }

@@ -31,6 +31,7 @@ import {
   resolveMonthEnds,
   diagnoseRecordedMonths,
   lastWeekdayOfMonth,
+  loadCalendar,
 } from '../tools/lib/month-end.mjs';
 import {
   LIMITS,
@@ -75,41 +76,61 @@ function makeRow({ c1 = {}, l0 = {}, w1 = {}, crisis = true } = {}) {
  * ① O0 중복·월말 지연 — 원천 마지막 거래일 검증 전 pending
  * ------------------------------------------------------------------ */
 
-test('40R ① O0 — 원천 마지막 거래일이 확인되기 전에는 관측을 기록하지 않는다(pending)', () => {
-  /* 12/30 까지 + 1/4·1/5 만 먼저 들어온 상황(12/31 지연) — 2026-12 의 마지막 거래일이 확정되지 않았다. */
+test('40R ① O0 — 거래소 달력의 마지막 세션이 확인되기 전에는 관측을 기록하지 않는다(pending)', () => {
+  /* 로드맵 90 0단계 — 판정 근거를 '원천이 보여 준 마지막 거래일'에서 **거래소 공식 달력(버전)** 으로 바꿨다.
+   *  XNYS 2026-12 의 마지막 세션은 12/31(목, 정상 거래일)이다. */
+  const cal = loadCalendar({}).calendar;
   const late = ['2026-12-17', '2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28', '2026-12-29', '2026-12-30', '2027-01-04', '2027-01-05'];
   assert.equal(lastWeekdayOfMonth('2026-12'), '2026-12-31', '달력상 마지막 평일');
-  const resolved = resolveMonthEnds({ dates: late, after: late, anchorMonth: '2026-12' });
-  assert.deepEqual(resolved.observations, [], '마지막 거래일 검증 전 관측 기록 금지');
+  const resolved = resolveMonthEnds({ dates: late, after: late, anchorMonth: '2026-12', market: 'XNYS', calendar: cal, calendarVersion: '2026.1' });
+  assert.deepEqual(resolved.observations, [], '달력의 마지막 세션 종가가 확인되기 전 관측 기록 금지');
   assert.ok(resolved.pending, 'pending 대기 상태를 남긴다');
   assert.equal(resolved.pending.month, '2026-12');
-  assert.match(resolved.pending.reason, /마지막 거래일|확인/);
+  assert.equal(resolved.pending.verification, 'session_missing');
+  assert.match(resolved.pending.reason, /달력상 마지막 세션|미도착/);
 
-  /* 섀도우 원장 쪽도 같은 규칙을 따른다 — 12/30 을 앵커로 먼저 잡지 않는다. */
-  const shadow = r39ShadowDates(late);
-  assert.deepEqual(shadow.observationDates, [], '12/30 을 2026-12 마지막 거래일로 확정하지 않는다');
+  /* 섀도우 원장(39R C1)은 국내 시장(XKRX)으로 따로 검증한다 — 그 달력의 마지막 세션은 12/30 이다.
+   *  12/29 까지만 있으면 아직 앵커가 아니다. */
+  const krLate = ['2026-12-17', '2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28', '2026-12-29', '2027-01-04', '2027-01-05'];
+  const shadow = r39ShadowDates(krLate);
+  assert.deepEqual(shadow.observationDates, [], '12/29 까지만으로 12월을 확정하지 않는다');
   assert.equal(shadow.anchorDate, null);
   assert.equal(shadow.pendingMonths[0].month, '2026-12');
+  assert.equal(r39ShadowDates(krLate.slice(0, 8).concat('2026-12-30')).anchorDate, '2026-12-30', '국내 달력의 마지막 세션 12/30 이 오면 확정');
 
   /* 12/31 이 늦게 도착하면 그때 앵커가 확정된다. */
   const fixed = [...late.slice(0, 9), '2026-12-31', '2027-01-04', '2027-01-05'];
-  const after = resolveMonthEnds({ dates: fixed, after: fixed, anchorMonth: '2026-12' });
+  const after = resolveMonthEnds({ dates: fixed, after: fixed, anchorMonth: '2026-12', market: 'XNYS', calendar: cal, calendarVersion: '2026.1' });
   assert.deepEqual(after.observations.map((o) => o.date), ['2026-12-31']);
-  assert.equal(after.observations[0].verification, 'exact');
-  assert.equal(after.pending, null);
+  assert.equal(after.observations[0].verification, 'calendar_exact');
+  /* 대기 목록은 '아직 끝나지 않은 다음 달'(2027-01)만 가리킨다 — 2026-12 는 확정됐다. */
+  assert.ok(!after.pending || after.pending.month !== '2026-12');
 
-  /* 12/31 이 휴장이면(거래일이 아님) 다음 달 데이터가 충분히 쌓인 뒤 휴장 보정으로 확정한다. */
-  const holiday = ['2026-12-17', '2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28', '2026-12-29', '2026-12-30',
-    '2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'];
-  const grace = resolveMonthEnds({ dates: holiday, after: holiday, anchorMonth: '2026-12' });
-  assert.equal(grace.observations.length, 1);
-  assert.equal(grace.observations[0].date, '2026-12-30');
-  assert.equal(grace.observations[0].verification, 'holiday_grace', '휴장 보정으로 확정하고 그 사실을 남긴다');
+  /* '다음 달 자료가 3거래일 쌓였다'는 이유로 휴장을 추정하지 않는다(삭제된 규칙).
+   *  XKRX 2026-12 의 마지막 세션은 달력상 12/30 이다 — 다음 달과 무관하게 12/30 이 오면 확정된다. */
+  const krDates = ['2026-12-17', '2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28', '2026-12-29', '2026-12-30'];
+  const kr = resolveMonthEnds({ dates: krDates, after: krDates, anchorMonth: '2026-12', market: 'XKRX', calendar: cal, calendarVersion: '2026.1' });
+  assert.equal(kr.observations.length, 1);
+  assert.equal(kr.observations[0].date, '2026-12-30');
+  assert.equal(kr.observations[0].verification, 'calendar_exact', '달력의 마지막 세션과 일치 = 확정');
+  /* 달력에 12/25(성탄절)가 있는데 원천에 그 날짜가 있으면 충돌 — 추정으로 확정하지 않는다. */
+  const conflict = resolveMonthEnds({
+    dates: [...krDates.slice(0, 6), '2026-12-25', ...krDates.slice(6)],
+    after: [...krDates.slice(0, 6), '2026-12-25', ...krDates.slice(6)],
+    anchorMonth: '2026-12', market: 'XKRX', calendar: cal, calendarVersion: '2026.1',
+  });
+  assert.deepEqual(conflict.observations, []);
+  assert.equal(conflict.pending.verification, 'calendar_conflict');
+  assert.equal(conflict.pending.blocked, true, '달력·원천 불일치는 사람 검토로 넘긴다');
+  /* 달력이 없는 연도(2027 XKRX)는 모호 → 대기. */
+  const uncovered = resolveMonthEnds({ dates: ['2027-01-28', '2027-01-29'], after: ['2027-01-28', '2027-01-29'], anchorMonth: '2027-01', market: 'XKRX', calendar: cal });
+  assert.deepEqual(uncovered.observations, []);
+  assert.match(uncovered.pending.reason, /휴장일이 달력에 없다|대기/);
 });
 
 test('40R ①-b 중복 — 같은 원장·같은 YYYY-MM 이 두 번 기록되지 않는다', () => {
   const dates = ['2026-12-17', '2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-04'];
-  const resolved = resolveMonthEnds({ dates, after: dates, anchorMonth: '2026-12' });
+  const resolved = resolveMonthEnds({ dates, after: dates, anchorMonth: '2026-12', market: 'XNYS', calendar: loadCalendar({}).calendar });
   assert.equal(resolved.observations[0].date, '2026-12-31');
   /* 이미 12/30 으로 기록된 원장에 12/31 이 확인되면 — 새 행을 만들지 않고 충돌로 잡는다. */
   const conflicts = diagnoseRecordedMonths({
