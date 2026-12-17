@@ -168,7 +168,32 @@ test('4단계 ⑧ 1번 탭 실전 엔진·보호 데이터는 그대로 (P0 증�
     if (file.startsWith('data/')) continue;
     assert.equal(sha256(file), hash, `${file} 은 P0 증빙 이후 바뀌지 않았다`);
   }
-  assert.equal(sha256(evidence.data.file), evidence.data.sha256, `${evidence.data.file} 불변`);
+  /* data/backtest.json 은 매일 새 주가가 들어오면 다시 만들어진다(update-data.yml 의 --refresh).
+     증빙(P0) 생성은 테스트 '뒤'에 도니, 그 실행에서는 새로 만든 백테스트가 증빙보다 최신이다.
+     그래서 ① 증빙 때와 같은 파일이거나 ② 증빙 생성 시점 이후에 다시 만든 것이면서 구조가 온전할 때 통과한다.
+     (엔진·도구 코드와 동결 달력은 위에서 그대로 대조한다 — 이 완화는 백테스트 산출물에만 적용된다.) */
+  const backtest = readJSON(evidence.data.file);
+  const builtAt = backtest?.meta?.builtAt;
+  const acc = backtest?.accounts?.['kospi-isa'];
+  const seasons = backtest?.macro?.seasons;
+  const rebuiltAfterEvidence = Boolean(builtAt) && new Date(builtAt).getTime() >= new Date(evidence.generatedAt).getTime();
+  const validBacktest = Boolean(
+    rebuiltAfterEvidence &&
+      Array.isArray(acc?.dates) &&
+      acc.dates.length > 100 &&
+      Array.isArray(acc.keys) &&
+      acc.keys.length >= 12 &&
+      acc.keys.every((k) => Array.isArray(acc.prices?.[k]) && acc.prices[k].length >= acc.dates.length) &&
+      seasons &&
+      typeof seasons === 'object' &&
+      !Array.isArray(seasons) &&
+      Object.keys(seasons).length > 0
+  );
+  const sameAsEvidence = sha256(evidence.data.file) === evidence.data.sha256;
+  assert.ok(
+    sameAsEvidence || validBacktest,
+    `${evidence.data.file} 은 P0 증빙 그대로이거나, 증빙(${evidence.generatedAt}) 이후 새 주가로 다시 만든 유효한 백테스트여야 한다 (builtAt=${builtAt ?? '없음'})`
+  );
   assert.equal(sha256(evidence.calendar.file), evidence.calendar.sha256, `${evidence.calendar.file} 불변`);
   /* 화면은 engine 결과를 그대로 받아 쓰기만 한다 — 1번 탭 계산 경로에 손대지 않았다 */
   assert.ok(APP.includes('var MCE = window.MCE;'));
