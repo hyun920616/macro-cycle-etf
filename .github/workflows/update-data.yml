@@ -1,6 +1,8 @@
 name: update-data
 
 # 매일 2번 — 한국 장 마감 후(UTC 07:30 = KST 16:30), 미국 장 마감 후(UTC 22:00 = KST 07:00).
+# 41R(2026-12-17): 한국 10지표 중 9개(선행·동행·CBSI·GDP·소매판매·실업률·취업자·CPI·기준금리)를 ECOS 에서 자동 수집한다.
+#   수출 증감률(kr-4)만 수동. 이 파일을 저장소에 반영하려면 GitHub 웹 편집으로 올려야 한다(GitHub App 권한 제한).
 # GitHub 의 schedule 은 몇 분~수십 분 늦게 시작할 수 있다(2026-12-04 시세 점검 저장소에서 확인).
 on:
   schedule:
@@ -46,6 +48,15 @@ jobs:
           KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
         run: node tools/build_cycle.mjs --refresh
 
+      # 41라운드 — 한국 10지표 중 9개를 한국은행 ECOS 에서 자동 수집해 fixtures/macro-kr.json 을 갱신한다.
+      # 수출 증감률(kr-4)만 수동 유지(ECOS 가 한 달 늦고 개정치가 달라 발표치와 어긋난다).
+      # 값·엑셀 점수행을 같은 실행에서 계산하고, 점수행이 엔진과 어긋나면 파일을 쓰지 않고 exit 1 로 멈춘다.
+      # ECOS 가 비었거나 급변 가드(±40% 등)에 걸린 지표는 이전 값을 유지하고 ::warning:: 만 남긴다(다른 지표는 정상 반영).
+      - name: 한국 9지표 ECOS 자동 수집 (fixtures/macro-kr.json)
+        env:
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
+        run: node tools/build_manual_kr.mjs --refresh
+
       - name: 엔진 번들·픽스처 번들 재생성
         run: node tools/build-bundle.mjs
 
@@ -67,7 +78,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # C) 디렉터리 전체가 아니라 '생성물 경로'만 명시적으로 스테이징한다(작업 중 파일이 딸려 들어가지 않게).
-          git add data/backtest.json app/backtest-data.js app/engine.bundle.js app/fixtures.js data/live-update-log.json data/roadmap-90-p0-evidence.json
+          git add data/backtest.json app/backtest-data.js app/engine.bundle.js app/fixtures.js data/live-update-log.json data/roadmap-90-p0-evidence.json fixtures/macro-kr.json
           if [ -f data/cycle.json ]; then git add data/cycle.json app/cycle-data.js; fi
           if git diff --cached --quiet; then
             echo "변경 없음 — 커밋하지 않습니다."
@@ -103,4 +114,5 @@ jobs:
         run: |
           node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('data/backtest.json','utf8'));const out=['### 데이터 갱신','- builtAt '+d.meta.builtAt,'- 규칙: '+(d.meta.freshness?.rule||'-'),'- 버린 미완성 봉 '+(d.meta.freshness?.droppedBars?.length||0)+'개'];for(const [k,a] of Object.entries(d.accounts))out.push('- '+k+' '+a.start+' ~ '+a.end+' '+a.dates.length+'일');fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,out.join('\n')+'\n')"
           node -e "const fs=require('fs');if(!fs.existsSync('data/cycle.json'))process.exit(0);const c=JSON.parse(fs.readFileSync('data/cycle.json','utf8'));const u=c.us.current,k=c.kr&&c.kr.current;const out=['### 한·미 경기 사이클','- 미국 '+u.asOf+' '+u.label+'('+u.statusLabel+') G '+u.g+' I '+u.i+' R '+u.r];if(k)out.push('- 한국 '+k.asOf+' '+k.label+'('+k.statusLabel+') G '+u.g+' I '+u.i);out.push('- 한국 소스: '+(c.meta.krSource?(c.meta.krSource.live?'ECOS·KOSIS 실시간':'이전 값 유지'):'-'));fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,out.join('\n')+'\n')"
+          node -e "const fs=require('fs');if(!fs.existsSync('fixtures/macro-kr.json'))process.exit(0);const f=JSON.parse(fs.readFileSync('fixtures/macro-kr.json','utf8'));const a=f.indicators.filter(i=>i.auto);const b=(f.autoCollection&&f.autoCollection.blocked)||[];const out=['### 한국 10지표','- '+f.snapshot.label+' · 자동 '+a.length+' / 수동 '+(f.indicators.length-a.length)];for(const i of f.indicators)out.push('- '+i.id+' '+i.label+' '+i.current+' ('+i.obsDate+')'+(i.auto?'':' [수동]')+(i.autoBlocked?' [갱신 중단: '+i.autoBlocked.reason+']':''));if(b.length)out.push('- 가드/수집 실패로 이전 값 유지: '+b.map(x=>x.id).join(', '));fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,out.join('\n')+'\\n')"
           echo "- 테스트·커밋: 위 단계 결과 참고" >> $GITHUB_STEP_SUMMARY
