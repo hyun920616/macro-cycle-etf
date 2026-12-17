@@ -1,0 +1,130 @@
+{
+  "schema": "macro-cycle-labels/v1",
+  "version": "1.0.0",
+  "measuredAt": "2026-12-17",
+  "accessedAt": "2026-12-17",
+  "purpose": "로드맵 90 3단계 — 공식 사후 라벨(경기 정점·저점) 레지스트리. 채점 정답으로만 쓴다.",
+  "usageRule": "사후 라벨이다. 판정 입력으로 쓰지 않는다(docs/cycle-validation-prereg.md §6.1). 이 파일에는 **실제 출처에서 확인한 값만** 담는다. 확인하지 못한 값은 null 로 두고 status 로 남긴다 — 추측으로 날짜를 채우지 않는다.",
+  "dateRule": "모든 날짜는 'YYYY-MM'(월 단위). 기준순환일·NBER 은 월 단위로만 발표하므로 일(day)을 만들지 않는다.",
+  "us": {
+    "authority": "NBER Business Cycle Dating Committee (미국 경기순환 기준일)",
+    "labelKind": "business cycle peak / trough (월)",
+    "provisionalPolicy": "NBER 은 잠정 발표 제도를 쓰지 않는다 — 발표된 정점·저점은 그대로 확정이다.",
+    "sources": [
+      {
+        "id": "N1",
+        "title": "US Business Cycle Expansions and Contractions",
+        "url": "https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions",
+        "kind": "공식 표(정점·저점 월)",
+        "accessed": "2026-12-17",
+        "pageNote": "Business cycle data last updated: 03/14/2023",
+        "quote": "| December 2007 (2007Q4) | June 2009 (2009Q2) | 18 | 73 | 91 | 81 | / | February 2020 (2019Q4) | April 2020 (2020Q2) | 2 | 128 | 130 | 146 |"
+      },
+      {
+        "id": "N2",
+        "title": "Business Cycle Dating Committee Announcements",
+        "url": "https://www.nber.org/research/business-cycle-dating/business-cycle-dating-committee-announcements",
+        "kind": "공식 발표일 목록(공표 지연 계산용)",
+        "accessed": "2026-12-17",
+        "quote": "July 19, 2021 Determination of the April 2020 Trough in US Economic Activity / June 8, 2020 Determination of the February 2020 Peak in US Economic Activity / September 20, 2010 Announcement of June 2009 business cycle trough"
+      }
+    ],
+    "coverage": {
+      "from": "1980-01",
+      "to": "2020-04",
+      "why": "이 저장소의 데이터·공표일 실측이 지원하는 구간(스냅숏 값은 1992-01 이후, ALFRED 빈티지 목록은 시리즈별 2009~2014년 이후)보다 넓게 잡아 1980년 이후 전환점을 모두 담았다. 그 이전(1854~1979)은 필요해지면 N1 표에서 추가한다 — 지금 창에 등장하지 않아 옮기지 않았다."
+    },
+    "turningPoints": [
+      { "peak": "1980-01", "trough": "1980-07", "peakAnnounced": "1980-06-03", "troughAnnounced": "1981-07-08" },
+      { "peak": "1981-07", "trough": "1982-11", "peakAnnounced": "1982-01-06", "troughAnnounced": "1983-07-08" },
+      { "peak": "1990-07", "trough": "1991-03", "peakAnnounced": "1991-04-25", "troughAnnounced": "1992-12-22" },
+      { "peak": "2001-03", "trough": "2001-11", "peakAnnounced": "2001-11-26", "troughAnnounced": "2003-07-17" },
+      { "peak": "2007-12", "trough": "2009-06", "peakAnnounced": "2008-12-01", "troughAnnounced": "2010-09-20" },
+      { "peak": "2020-02", "trough": "2020-04", "peakAnnounced": "2020-06-08", "troughAnnounced": "2021-07-19" }
+    ],
+    "latest": { "type": "trough", "month": "2020-04", "announced": "2021-07-19" },
+    "pending": null,
+    "status": {
+      "confirmed": ["1980-01", "1980-07", "1981-07", "1982-11", "1990-07", "1991-03", "2001-03", "2001-11", "2007-12", "2009-06", "2020-02", "2020-04"],
+      "provisional": [],
+      "notSet": []
+    },
+    "notes": [
+      "2026-12-17 조회 기준 N2 의 마지막 발표는 2021-07-19 의 '2020-04 저점' 판정이다. 그 뒤 새로운 정점·저점 발표가 없다 → 2026-12-17 현재 미국은 2020-04 이후 수축 국면이 없고, 새 침체 정점도 공식 설정되지 않았다.",
+      "N2 발표일은 '그 정점·저점이 공식 확정된 날'이다. 모델 인식일과 비교하면 '공식 발표보다 얼마나 먼저 알았나'를 잴 수 있다(참고 지표, 채점 아님).",
+      "N1 표의 2020-02 정점 괄호는 (2019Q4) 로 적혀 있는데, N1 각주대로 '전환점 분기가 전환점 월을 포함하지 않는 경우'를 빨간색으로 표시한 것이고 월 단위 정점은 2020-02 다. 월 단위 값을 쓴다."
+    ]
+  },
+  "kr": {
+    "authority": "국가데이터처(옛 통계청) 기준순환일 — 국가통계위원회 심의 후 공표",
+    "labelKind": "기준순환일 정점 / 저점 (월)",
+    "provisionalPolicy": "국가데이터처는 '잠정' 설정 후 추후 '확정'으로 바꾼다. 이 파일은 발표문에 적힌 잠정/확정 상태를 그대로 옮긴다.",
+    "sources": [
+      {
+        "id": "S1",
+        "title": "최근 경기순환기의 기준순환일 설정 (2023-03-02 보도자료)",
+        "url": "https://mods.go.kr/board.es?act=view&bid=216&list_no=423996&mid=a10301010000",
+        "kind": "공식 표(제1~12순환기) + 제12순환기 저점 잠정 설정",
+        "accessed": "2026-12-17",
+        "quote": "제12순환기의 경기저점으로 2020년 5월을 잠정 설정 / 제11순환기는 '13년 3월 경기저점 이후 54개월간 경기가 확장하면서 '17년 9월 정점(잠정)이 형성되었으며, 32개월간 경기가 수축"
+      },
+      {
+        "id": "S2",
+        "title": "제10차 경기종합지수 개편 결과 및 최근의 기준순환일 설정 (2019-09-20 보도자료)",
+        "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=377597&seq=7",
+        "kind": "제11순환기 정점 잠정 설정 + 제10순환기 정점·제11순환기 저점 확정",
+        "accessed": "2026-12-17",
+        "quote": "제11순환기의 경기정점으로 2017년 9월 을 잠정 설정 / 제10순환기 경기정점 2011년 8월 과 제11순환기 경기저점 2013년 3월 은 잠정에서 확정으로 설정함"
+      },
+      {
+        "id": "S3",
+        "title": "보도계획 — 2026년 12월",
+        "url": "https://mods.go.kr/newsPln.es?mid=a10305000000&month=12&year=2026",
+        "kind": "다음 기준순환일 발표 예고",
+        "accessed": "2026-12-17",
+        "quote": "12.30.( 수 ) | 08:00 | 최근 경기순환기의 기준순환일 설정 | 산업동향과"
+      }
+    ],
+    "coverage": { "from": "1972-03", "to": "2020-05", "why": "S1 표의 제1순환기부터 옮겼다(1972-03 시작). 2020-05 이후 정점은 아직 공식 설정되지 않았다(S3 예고)." },
+    "cycles": [
+      { "cycle": 1, "trough": "1972-03", "peak": "1974-02", "troughEnd": "1975-06", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
+      { "cycle": 2, "trough": "1975-06", "peak": "1979-02", "troughEnd": "1980-09", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
+      { "cycle": 3, "trough": "1980-09", "peak": "1984-02", "troughEnd": "1985-09", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
+      { "cycle": 4, "trough": "1985-09", "peak": "1988-01", "troughEnd": "1989-07", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
+      { "cycle": 5, "trough": "1989-07", "peak": "1992-01", "troughEnd": "1993-01", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
+      { "cycle": 6, "trough": "1993-01", "peak": "1996-03", "troughEnd": "1998-08", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
+      { "cycle": 7, "trough": "1998-08", "peak": "2000-08", "troughEnd": "2001-07", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
+      { "cycle": 8, "trough": "2001-07", "peak": "2002-12", "troughEnd": "2005-04", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
+      { "cycle": 9, "trough": "2005-04", "peak": "2008-01", "troughEnd": "2009-02", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
+      { "cycle": 10, "trough": "2009-02", "peak": "2011-08", "troughEnd": "2013-03", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed", "confirmNote": "2019-09-20 S2 로 2011-08 정점·2013-03 저점이 잠정에서 확정" } },
+      { "cycle": 11, "trough": "2013-03", "peak": "2017-09", "troughEnd": "2020-05", "status": { "trough": "confirmed", "peak": "provisional", "troughEnd": "provisional" } },
+      { "cycle": 12, "trough": "2020-05", "peak": null, "troughEnd": null, "status": { "trough": "provisional", "peak": "not_set", "troughEnd": "not_set" } }
+    ],
+    "openCycle": {
+      "cycle": 12,
+      "trough": "2020-05",
+      "peak": null,
+      "peakStatus": "not_set",
+      "scheduledAnnouncement": "2026-12-30",
+      "scheduledAnnouncementTime": "08:00 KST",
+      "scheduledAnnouncementTitle": "최근 경기순환기의 기준순환일 설정",
+      "scheduledAnnouncementSource": "S3",
+      "note": "2026-12-17 현재 제12순환기 경기정점은 **아직 공식 설정되지 않았다**. 보도계획(S3)에 2026-12-30 발표가 예고되어 있어, 그 발표로 정점이 설정되면 이 파일에 값을 채우고 3단계 채점을 다시 돌려야 한다. 지금 그 날짜를 추측해 넣지 않는다."
+    },
+    "status": {
+      "confirmed": ["1972-03", "1974-02", "1975-06", "1979-02", "1980-09", "1984-02", "1985-09", "1988-01", "1989-07", "1992-01", "1993-01", "1996-03", "1998-08", "2000-08", "2001-07", "2002-12", "2005-04", "2008-01", "2009-02", "2011-08", "2013-03"],
+      "provisional": ["2017-09", "2020-05"],
+      "notSet": ["제12순환기 정점(2020-05 이후)"]
+    },
+    "notes": [
+      "잠정인 두 값(2017-09 정점, 2020-05 저점)은 채점에 쓰되 '잠정' 표기를 함께 낸다 — 사후에 바뀔 수 있는 라벨로 점수를 확정하지 않는다.",
+      "한국은 발표 시점 값(빈티지)을 복원할 공개 경로가 없다(1A 실측). 그래서 이 라벨로 낸 성적은 **Track K-Rev 참고 등급**이며 90점 부여 대상이 아니다(§4.2).",
+      "기준순환일은 사후 판정이라 공표가 실제 전환보다 수년 늦다(예: 2020-05 저점 → 2023-03-02 발표, 33개월). '공식 발표일'을 모델 인식일과 비교하면 모델이 훨씬 먼저 말했다는 사실이 드러나지만, 그것은 라벨 공표 지연이지 모델 성능이 아니다 — 채점에 쓰지 않고 참고로만 적는다."
+    ]
+  },
+  "notDoing": {
+    "vintageValues": "빈티지 '값'은 여전히 없다(1A O-1). 라벨은 사후 확정치라 값의 개정과 무관하게 쓸 수 있으나, 모델 재생은 개정치이므로 미국 결과는 G1 인증 근거가 아니다.",
+    "koreaScore": "한국 결과를 90점으로 표기하지 않는다. 미국 점수와 평균 내지 않는다(§4.2).",
+    "estimatedDates": "공표일이 제공되지 않는 한국 지표의 공표일을 추정해 넣지 않는다(§6.3). 한국의 '의사결정 가능 시점' 시차는 계산 불가로 남긴다."
+  }
+}

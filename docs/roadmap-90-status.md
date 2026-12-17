@@ -8,6 +8,7 @@
 - **실제 O0 기록은 하지 않았다** — `--approve-o0`(또는 증빙 `o0Approved:true`) 전에는 기록기가 원장을 원복하고 exit 2 로 멈춘다.
 - 41라운드 5자 토론(v2 합의, `handoffs/💬-41라운드-v31-90점-로드맵-원문-5자-토론/r41-consensus.md`)의 0단계 보강 5건을 반영했다(아래 §2-B).
 - **2026-12-17 2단계 커밋:** 로컬 커밋(`git log --oneline` 의 `feat(로드맵90 2단계)` · 부모 `d5cf134`) — 미국 3블록 후보 고정·비교 실행기·1B 계약(U-7) 연결, 테스트 556/556. **푸시·배포는 하지 않았다.**
+- **2026-12-17 3단계 커밋:** 로컬 커밋(`feat(로드맵90 3단계)`) — 공식 사후 라벨 등록부(NBER·국가데이터처 기준순환일) + 정량 채점 실행기, 테스트 **584/584**(556 + 3단계 28). **푸시·배포는 하지 않았다.**
 - **2026-12-17 추가:** 1단계(한·미 데이터 계약)의 1A·1B 가 끝났다 — 1A `docs/r41-1a-vintage-report.md`, 1B `docs/data-contract-1b.md`(계약 잠금 `data/data-contract-1b.json`). 이 문서의 §1 상태표만 갱신하고 0단계 기록은 그대로 둔다(§2-C).
 
 ## 1. 단계 상태
@@ -17,7 +18,7 @@
 | **0. 안전장치·기준선** | 알려진 재현 사례 차단 + 기존 운용 출력·원장 동일 | **구현·검증 완료(브랜치)** | `tools/lib/market-calendar.mjs`(신규) · `tools/lib/month-end.mjs` · `tools/record_shadow_month.mjs` · `tools/r36_shadow_log.mjs` · `tools/r39_kr_c1_shadow_log.mjs` · `tools/build_cycle.mjs` · `engine/cycle.js` · `tools/p0_preflight.mjs`(신규) · `data/market-calendars.json`(신규) | 거래소 공식 달력(2026 XNYS·XKRX, 2027–28 XNYS) | `tests/roadmap90-step0.test.js` (a)~(h)+보강 4건+드라이런 13건 · 전체 468/468 · `docs/roadmap-90-testlogs/*.txt` |
 | 1. 한·미 데이터 계약 | 발표 시점·개정·결측 입력·감사 로그·당시 재생 | **1A·1B 완료(2026-12-17)** — 2단계(비교군·모형 설계) 대기 | `tools/vintage_coverage.mjs`(1A) · `tools/capture_macro_snapshot.mjs`(1A) · `data/data-contract-1b.json` · `tools/lib/data-contract-1b.mjs` · `tools/check_data_contract_1b.mjs` · `docs/r41-1a-vintage-report.md` · `docs/data-contract-1b.md` · `docs/cycle-validation-prereg.md`(초안) | 0단계 통과, ALFRED 공개 페이지, 관세청 오픈API 문서 | `tests/vintage-coverage.test.js` 13 + `tests/macro-snapshot.test.js` 16 + `tests/data-contract-1b.test.js` 35 · 전체 532/532 · 원자료 `data/macro-vintage-coverage.json`·`data/data-contract-1b-evidence.json` · 첫 스냅숏 `data/macro-snapshots/2026-12.json` |
 | 2. 비교군·모형 설계 | 기준모형·개선안·사전등록·비교 실행기 | **완료(2026-12-17)** — 미국 3블록 적격 2개·한국 참고 2개 고정, 비교 실행기·1B 계약 연결 | `data/roadmap-90-step2-candidates.json` · `tools/lib/step2-blocks.mjs` · `tools/lib/step2-harness.mjs` · `tools/roadmap90_step2.mjs` · `docs/cycle-validation-prereg.md` §3.4·§5·§11.5 | 1단계(계약 1b.1.0) | `tests/roadmap90-step2.test.js` 24 · 전체 **556/556** · `data/roadmap-90-step2-blocks.json`·`-comparison.json`(digest `84a55780…`) |
-| 3. 정확도·강건성 | 미사용 기간 비교·전환점 성적·실패 원인 | 2단계까지 통과 — **착수 가능**(라벨 대조 필요) | 백테스트 실행기 + 기준순환일 라벨 | 1·2단계 | — |
+| 3. 정확도·강건성 | 미사용 기간 비교·전환점 성적·실패 원인 | **완료(2026-12-17)** — 공식 라벨 등록부·정량 채점 실행기. **점수 없음**(잠정 문턱·개정치) | `data/cycle-labels.json`(신규) · `tools/lib/step3-labels.mjs` · `tools/lib/step3-score.mjs` · `tools/roadmap90_step3.mjs` · `docs/roadmap-90-step3-report.md` · prereg §11.6 | 1·2단계 | `tests/roadmap90-step3.test.js` 28 · 전체 **584/584** · `data/roadmap-90-step3-scoring.json`(digest `93432858…`) |
 | 4. 화면·운영·최종 채점 | 위험 표시·장애 대응·배포 전 검증·양국 점수 | **부분 선행** — 0단계에서 화면 문구용 데이터 필드(`inflation.availableAxes`·`blockedReason`)만 추가 | `engine/cycle.js` `summarize()`, `app/app.js`(미수정) | 2·3단계 | — |
 | 별도. ETF 섀도우 | 기존 사전등록 관측 | **기록기 개발만**(0단계 병행) — O0 미기록 | `tools/record_shadow_month.mjs` | 사용자 승인(O0) | — |
 
@@ -95,6 +96,34 @@
 - **U-7 연쇄:** 2025-10~11 공표 지연 → 청구·근원CPI·실질소매가 한도 초과로 결측 → US-C1 실효 가중 0.5714~1.00 → **신규 확정 보류 3개월**(2025-10·11·2026-02). 2026-02 는 원천 결측(RRSFS 2025-10 값 없음)이 3개월 변환을 null 로 만든 경우로, 같은 안전장치에 걸렸다. 계약이 판정까지 내려온 첫 사례다.
 - **한계(숨기지 않음):** 값은 **개정치**(빈티지 값 없음, 1A O-1) → G1 인증 근거 아님. 과거 109개월 컷오프는 '마지막 평일' 근사(±3일 민감도 4.47%/15.38%). 한국 국내 생산·고용 시리즈가 계약에 없어 KR-C2 는 미실행.
 
+## 2-E. 3단계 — 공식 사후 라벨(NBER·한국 기준순환일) 정량 채점(2026-12-17)
+
+전문은 **`docs/roadmap-90-step3-report.md`**, 채점 규칙 요약은 prereg §11.6. **점수 없음**(§7.1·§7.5 잠정, 게이트 c 미승인).
+
+| # | 3단계 요구 | 구현 | 확인 |
+|---|---|---|---|
+| ① | 미국 NBER 공식 정점·저점을 **실제 출처**에서 확인해 JSON 등록부로 | `data/cycle-labels.json` `us` — NBER 표(N1, `last updated 03/14/2023`)와 공지 목록(N2)에서 1980~2020 6쌍 + **발표일**. 2026-12-17 조회 시 마지막 발표는 2021-07-19(2020-04 저점) — 이후 새 전환 없음 | step3 2·5 |
+| ② | 한국 기준순환일(잠정/미확정 포함)을 실제 출처에서 | `kr` — 국가데이터처 보도자료 S1(2023-03-02)·S2(2019-09-20) 표 그대로, **2017-09·2020-05 잠정**, 2011-08·2013-03 확정. **제12순환기 정점은 미설정**(`peak: null`) + 2026-12-30 발표 예고(S3) | step3 3·4 |
+| ③ | 추측 날짜 금지 | 미설정 항목은 null + `scheduledAnnouncement`. 검증기가 `LABEL_INVENTED_PENDING` 으로 날짜 삽입을 막는다 | step3 1·4 |
+| ④ | 미국 4모형·한국 2모형 채점(탐지율·F1·시차·오경보/연·미확정률·최대 연속) | `tools/roadmap90_step3.mjs` — 변형 4종(경기 방향/확정 국면/방향+2개월/겨울) × 매칭 ±3(±6 민감도) | step3 7~16·21 |
+| ⑤ | **의사결정 가능 시점** 기준 시차 | 주 = 인식일(사건 월 컷포프) − 라벨 월 값 공표일(ALFRED 실측). 한국은 공표일 부재로 **계산하지 않음**(추정 금지) | step3 15 |
+| ⑥ | §7.7 최소 검증량 **실측** + 현재 창과 확장 창 구분 | `minVerification` + `labels.windowSurvey`(120·144·미국 2순환기·한국 3순환기 창) | step3 17·18·19·23 |
+| ⑦ | 원칙: 잠정 유지 · 미국 참고 채점 · 한국 K-Rev 참고(90점 금지) | `policy` 블록에 문장으로 고정, 테스트로 검사 | step3 22 |
+| ⑧ | 보호 대상 diff 0 · 로컬 커밋만 | 실행기가 보호 대상을 읽지도 쓰지 않는다(테스트 전후 SHA-256) | step3 20 |
+
+**결과 요지(점수 아님)**
+
+| 항목 | 미국 | 한국 |
+|---|---|---|
+| 검증 가능 라벨(±3) | 1쌍(2020-02/2020-04) | 10년 창 1쌍 · 확장 창 3쌍 |
+| 최선 탐지율 | 50%(정점만) — C1 하강 전환 −3개월, V31·C1·C2 겨울 진입 +2~+3개월 | 0%(10년) · 0%(확장 0/6) |
+| 저점 탐지 | 전 모형 미탐 | 전 모형 미탐 |
+| §7.5 하한 | 최선 2/6 → `관문 미달 · 미인증` | 최선 2/6 → 동일 |
+| §7.7 | 미충족(1/2·1/2). 2순환기 창은 ALFRED 빈티지 시작 때문에 **채점 불가** | 10년 창 미충족 · **확장 창 충족**(3/3·순환기 4)이나 참고 등급 |
+
+- **정의 의존성(중요):** 같은 모델이 '전환'을 무엇으로 세는지에 따라 F1 0 ↔ 0.40, 미확정률 0~1.2% ↔ 78~82% 로 바뀐다. ±3개월을 ±6개월로 넓히면 **미국 네 모형 모두 탐지율 100%** 가 된다 → 실패는 '못 봤다'가 아니라 '±3개월 안에 못 봤다'다. **정의·매칭창·미확정률 정의를 게이트(c)에서 확정해야 점수를 인증에 쓸 수 있다.**
+- **다음 손잡이:** 2026-12-30 국가데이터처 발표(제12순환기 정점) → 라벨 갱신·재채점. `FRED_API_KEY` → 빈티지 값으로 확장 창·G-3/G-4 재현.
+
 ## 3. 필수 테스트 (a)~(h) 결과
 
 | 케이스 | 수정 전(v31 `14b5498`) | 수정 후(`feat/roadmap-90-step0`) | 근거 |
@@ -152,13 +181,19 @@
    - 넣을 자리: `테스트 (실패하면 커밋하지 않는다)` 단계 **바로 뒤**, `변경이 있으면 자동 커밋·푸시` **앞** — `- name: P0 증빙 생성 (로드맵 90 0단계)` / `run: node tools/p0_preflight.mjs`.
    - 같은 커밋에 남도록 `git add` 목록 끝에 `data/roadmap-90-p0-evidence.json` 을 더한다(앞의 경로 순서는 그대로 — `tests/round12-guards.test.js` C 검사가 그 접두어를 본다).
    - 이 단계가 없으면 `data/backtest.json` 이 갱신될 때마다(자동 수집은 `builtAt` 때문에 사실상 매 실행) 증빙의 데이터 SHA-256 이 낡아 월간 기록기가 exit 2 로 막힌다.
-4. **2단계 완료 → 3단계(정확도·강건성)**: 후보·기준모형이 고정됐고 비교 실행기가 있으므로, 다음은 ① NBER·한국 기준순환일 **사후 라벨**을 붙여 탐지율·F1·시차·오경보·미확정률을 내고 ② 미국·한국 방향을 따로 채점하며 ③ §7.7 최소 검증량(정점·저점 각 2회) 충족 여부를 판정하는 일이다. 그 전에는 "어느 후보가 낫다"고 말하지 않는다.
+4. **3단계 완료 → 4단계(화면·운영·최종 채점)**: 공식 라벨 대조 채점은 끝냈고 `어느 후보가 낫다`는 말은 하지 않는다(§2-E·`docs/roadmap-90-step3-report.md`). 다음은 (a) **정의·문턱 확정**(게이트 c: '전환'·'미확정 월'·매칭창 ±3), (b) 2026-12-30 한국 정점 라벨 반영·재채점, (c) 4단계 화면 문구(미검증·참고 등급 표시), (d) 12회 스냅숏·K-Live 시작.
 5. **한국 3블록은 계약 새 판이 필요**(사용자 승인): KR-C2(광공업생산·취업자)를 실행하려면 ECOS·KOSIS 수집 + `data-contract-1b.json` 재잠금(v1c)이 있어야 한다. 코드·시리즈를 지어내지 않았다.
 6. **빈티지 값 확보**(1A O-1): `FRED_API_KEY` 가 있으면 ALFRED 값 수집으로 개정치 혼입을 없앨 수 있다. 그때까지 2단계 결과는 개정치 재생이며 G1 인증 근거가 아니다.
 
 ## 7. 재현 명령
 
 ```
+# 3단계(공식 라벨 대조 채점) — 읽기 전용 실행, 결과 파일 기록
+node tools/roadmap90_step3.mjs                  # 표 + data/roadmap-90-step3-scoring.json
+node tools/roadmap90_step3.mjs --print          # 파일 쓰지 않고 표만
+node tools/roadmap90_step3.mjs --json           # 기계 판독
+node tools/roadmap90_step3.mjs --no-expanded    # 확장 창(한국) 생략
+node --test tests/roadmap90-step3.test.js       # 28/28
 # 2단계(3블록 적격성 + 후보 비교) — 읽기 전용 실행, 결과 파일 기록
 node tools/roadmap90_step2.mjs                  # 표 출력 + data/roadmap-90-step2-*.json
 node tools/roadmap90_step2.mjs --print          # 파일 쓰지 않고 표만
@@ -166,7 +201,7 @@ node tools/roadmap90_step2.mjs --json           # 기계 판독
 node tools/roadmap90_step2.mjs --strict-carry   # 직전 값 한도 초과 시 중단(기본: 결측 처리·기록)
 node --test tests/roadmap90-step2.test.js       # 24/24
 # 전체 테스트
-node --test tests/*.test.js                     # 556/556 (0단계 468 + 1A 29 + 1B 35 + 2단계 24)
+node --test tests/*.test.js                     # 584/584 (0단계 468 + 1A 29 + 1B 35 + 2단계 24 + 3단계 28)
 # 0단계 필수 테스트만
 node --test tests/roadmap90-step0.test.js       # 13/13
 # 1B 계약 검사
