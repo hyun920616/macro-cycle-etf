@@ -1,9 +1,9 @@
 {
  "kind": "roadmap-90-p0-evidence",
  "version": 1,
- "generatedAt": "2026-12-17T04:50:03.012Z",
+ "generatedAt": "2026-12-17T04:51:07.655Z",
  "passed": true,
- "codeCommit": "7566c10e69e33d8299f2abc8e7510e55ca2337c1",
+ "codeCommit": "14c8d1b3fd8bf7f6babb153909976e2a8ae8b3c6",
  "tools": {
   "node": "v22.14.0",
   "platform": "linux"
@@ -15,7 +15,7 @@
  },
  "code": {
   "files": {
-   "tests/roadmap90-step0.test.js": "66042dba56546813c9977dd19d424db1f0cc53aacce2617d77c4131261666a37",
+   "tests/roadmap90-step0.test.js": "8874fa9a51fb01a936a5d1d66cb73cd60f3cf4e92ff2ba5e8a418c9e97d6290f",
    "tools/lib/month-end.mjs": "323eac7a8e4834087327efb96699afc4e4ffa8bcfa46d2d47af65bafacee4096",
    "tools/lib/market-calendar.mjs": "4e89177f7362b6d468ea3f88479f7afbc7c95dec82cbc7eafe60a7fa82b41535",
    "tools/record_shadow_month.mjs": "c1e0fe79cb794c90289c30a229907962a60b92a75a7606101f71886da51ece67",

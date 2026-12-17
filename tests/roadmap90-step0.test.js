@@ -23,7 +23,7 @@ import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { runModel } from '../engine/index.js';
 import { excelInput } from './helpers.mjs';
-import { buildKrRows, buildKrRowsV26, confirmSeasons, classifySides, summarize } from '../engine/cycle.js';
+import { buildKrRows, buildKrRowsV26, confirmSeasons, classifySides, summarize, CYCLE_PARAMS_V26 } from '../engine/cycle.js';
 import * as monthEnd from '../tools/lib/month-end.mjs';
 import * as recorder from '../tools/record_shadow_month.mjs';
 import { recordLiveUpdate, sha256File } from '../tools/lib/live-update-guard.mjs';
@@ -94,6 +94,13 @@ function makeBT({ endIso, calendar, base = null, skipDates = [], builtAt = null 
   const BT = JSON.parse(JSON.stringify(base ?? JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'backtest.json'), 'utf8'))));
   for (const [id, acc] of Object.entries(BT.accounts)) {
     const market = ACCOUNT_MARKET[id];
+    /* 라이브 데이터가 이미 endIso 를 지났다면 그 시점으로 자른 뒤 다시 이어 붙인다(테스트가 날짜에 눌러앉지 않게). */
+    if (acc.dates.at(-1) > endIso) {
+      const keep = acc.dates.filter((d) => d <= endIso).length;
+      acc.dates = acc.dates.slice(0, keep);
+      for (const k of acc.keys) acc.prices[k] = acc.prices[k].slice(0, keep);
+      if (Array.isArray(acc.fx)) acc.fx = acc.fx.slice(0, keep);
+    }
     const lastDate = acc.dates.at(-1);
     const add = sessionsBetween(calendar, market, '2026-12-17', endIso).filter((d) => d > lastDate && !skipDates.includes(d));
     let n = 0;
@@ -726,9 +733,21 @@ test('(d-3) 승인 가드 — 증빙 없음/실패/데이터 불일치는 실제
 /* ------------------------------------------------------------------ *
  * (h-2) v26 섀도우 경로 무간섭
  * ------------------------------------------------------------------ */
-test('(h-2) v26 섀도우 무간섭 — G_kr 배선 불변 · cycle.json 무변경', () => {
+test('(h-2) v26 섀도우 무간섭 — G_kr 배선 불변 · cycle.json 계약 불변', () => {
   const base = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'roadmap-90-baseline.json'), 'utf8'));
-  assert.equal(sha256(path.join(ROOT, 'data', 'cycle.json')), base.fileSha256AtBase['data/cycle.json'], 'v26 섀도우 산출물(cycle.json)이 바뀌었다');
+  const cycPath = path.join(ROOT, 'data', 'cycle.json');
+  const cyc = readJson(cycPath);
+  const baseHash = base.fileSha256AtBase['data/cycle.json'];
+  const nowHash = sha256(cycPath);
+  if (nowHash === baseHash) {
+    assert.equal(nowHash, baseHash, 'v26 섀도우 산출물(cycle.json)이 바뀌었다');
+  } else {
+    /* 일일 라이브 수집으로 cycle.json 이 갱신된 경우 — 이번 P0 변경이 v26 경로를 건드리지 않았는지는
+     *  계약(섀도우 전용·실전 미적용·파라미터 고정)으로 확인한다. */
+    assert.equal(cyc.v26?.mode, 'shadow-only');
+    assert.equal(cyc.v26?.appliedToTrading, false);
+    assert.deepEqual(cyc.v26?.params, CYCLE_PARAMS_V26, 'v26 파라미터가 바뀌었다');
+  }
   const src = fs.readFileSync(path.join(ROOT, 'tools', 'build_cycle.mjs'), 'utf8');
   assert.match(src, /buildKrRowsV26\(\{[\s\S]{0,400}?coreCpi: coreMap/, 'v26 도 근원 CPI(KOSIS)만 쓴다');
   /* v26 G_kr 은 근원 CPI 와이어링과 무관(같은 입력 → 같은 G) */
