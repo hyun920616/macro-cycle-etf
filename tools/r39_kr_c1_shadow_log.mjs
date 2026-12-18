@@ -368,6 +368,40 @@ function r39Summarize(sim, { startDate, obsDate, priceMaps, weights, keys }) {
  * 3. 전략 실행 — C1 · L0 · W1 (모두 같은 계좌·납입·밴드·비용)
  * ------------------------------------------------------------------ */
 
+function sortedJson39(v) {
+  if (Array.isArray(v)) return JSON.stringify(v.map((x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x)));
+  if (v && typeof v === 'object') return JSON.stringify(Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])));
+  return JSON.stringify(v ?? null);
+}
+
+/** C1·L0·W1 상태 패리티 — 보유량·현금·평단/세무 원가·미체결 주문·단위가치·비용(회전율)까지 모두 대조. */
+export function r39StateParity(a, b) {
+  if (!a || !b) return { ok: false, diffs: ['상태 없음'] };
+  const diffs = [];
+  const numDiff = (x, y, tol, name) => {
+    if (!Number.isFinite(Number(x)) || !Number.isFinite(Number(y)) || Math.abs(Number(x) - Number(y)) > tol) diffs.push(`${name} ${x} ≠ ${y}`);
+  };
+  if (a.asOf !== b.asOf) diffs.push(`asOf ${a.asOf} ≠ ${b.asOf}`);
+  numDiff(a.unitValue, b.unitValue, 1e-6, 'unitValue');
+  numDiff(a.unitValueRaw ?? a.unitValue, b.unitValueRaw ?? b.unitValue, 1e-9, 'unitValueRaw');
+  numDiff(a.peakUnit, b.peakUnit, 1e-9, 'peakUnit');
+  numDiff(a.cash, b.cash, 1e-4, 'cash');
+  numDiff(a.units, b.units, 1e-9, 'units');
+  numDiff(a.contributed, b.contributed, 1e-4, 'contributed');
+  numDiff(a.turnover, b.turnover, 1e-6, 'turnover');
+  numDiff(a.trades, b.trades, 1e-9, 'trades');
+  numDiff(a.realizedTax, b.realizedTax, 1e-6, 'realizedTax');
+  for (const k of new Set([...Object.keys(a.shares ?? {}), ...Object.keys(b.shares ?? {})])) {
+    numDiff(a.shares?.[k], b.shares?.[k], 1e-6, `shares.${k}`);
+    numDiff(a.avgCost?.[k], b.avgCost?.[k], 1e-6, `avgCost.${k}`);
+  }
+  if (sortedJson39(a.pendingTarget ?? null) !== sortedJson39(b.pendingTarget ?? null)) diffs.push('pendingTarget 다름(미체결 주문)');
+  if (sortedJson39(a.contributedByYear ?? {}) !== sortedJson39(b.contributedByYear ?? {})) diffs.push('contributedByYear 다름');
+  if (JSON.stringify(a.cashFlows ?? []) !== JSON.stringify(b.cashFlows ?? [])) diffs.push(`cashFlows 다름(${(a.cashFlows ?? []).length} vs ${(b.cashFlows ?? []).length})`);
+  /* firstMonth 는 구간 시작 월 메타데이터라 상태 스텝과 전체 재생에서 다르다 — 대조 제외. */
+  return { ok: diffs.length === 0, diffs: diffs.slice(0, 12) };
+}
+
 function r39Run({ data, strategy, startDate, obsDate, costBps, benchmarkWeights, initialState = null }) {
   const account = data.accounts[ACCOUNT_ID];
   const config = {
@@ -788,28 +822,35 @@ function r39BuildObservation({ data, log, shadowStart, obsDate, observationNo })
   const prevObs = (log.observations || []).filter((o) => !o.held).at(-1) ?? null;
   const stateC1 = sims[`C1_${BASE_COST_BPS}`]?.finalState ?? null;
   const stateL0 = sims[`L0_${BASE_COST_BPS}`]?.finalState ?? null;
-  const prevState = prevObs?.state?.c1 ?? null;
-  let incremental = { mode: prevState ? 'state_step' : 'anchor_full_run', ok: true };
-  if (prevState && stateC1) {
+  const stateW1 = sims[`W1_${BASE_COST_BPS}`]?.finalState ?? null;
+  const prevC1 = prevObs?.state?.c1 ?? null;
+  const stateByStrategy = { c1: [prevObs?.state?.c1 ?? null, stateC1, 'C1'], l0: [prevObs?.state?.l0 ?? null, stateL0, 'L0'], w1: [prevObs?.state?.w1 ?? null, stateW1, 'W1'] };
+  const perStrategy = {};
+  let incremental = { mode: prevObs?.state?.c1 ? 'state_step' : 'anchor_full_run', ok: true };
+  const allDiffs = [];
+  for (const [sid, [prevState, curState, strategy]] of Object.entries(stateByStrategy)) {
+    if (!(prevState && curState)) { perStrategy[sid] = { strategy, parity: prevState ? 'no_state' : 'anchor', diffs: [] }; continue; }
     const acc = data.accounts[ACCOUNT_ID];
     const start = acc.dates.find((d) => d > prevState.asOf);
     if (!start) {
-      incremental = { mode: 'state_step', parity: 'mismatch', diffs: ['직전 확정 이후 거래일 없음'] };
-      throw new Error(`상태 패리티 실패(C1 ${obsDate}): 직전 확정(${prevState.asOf}) 이후 거래일이 없다`);
+      perStrategy[sid] = { strategy, parity: 'mismatch', diffs: ['직전 확정 이후 거래일 없음'] };
+      allDiffs.push(`${strategy}: 직전 확정 이후 거래일 없음`);
+      continue;
     }
-    const stepSim = r39Run({ data, strategy: 'C1', startDate: start, obsDate, costBps: BASE_COST_BPS, benchmarkWeights, initialState: prevState });
-    const a = stateC1;
-    const b = stepSim.finalState;
-    const diffs = [];
-    if (Math.abs(Number(a.unitValue) - Number(b.unitValue)) > 1e-6) diffs.push(`unitValue ${a.unitValue} ≠ ${b.unitValue}`);
-    if (Math.abs(Number(a.cash) - Number(b.cash)) > 1e-4) diffs.push(`cash ${a.cash} ≠ ${b.cash}`);
-    for (const key of Object.keys(a.shares ?? {})) {
-      if (Math.abs(Number(a.shares[key]) - Number(b.shares?.[key])) > 1e-6) diffs.push(`shares.${key}`);
-    }
-    incremental = { mode: 'state_step', from: prevState.asOf, start, parity: diffs.length === 0 ? 'identical' : 'mismatch', diffs: diffs.slice(0, 8) };
-    if (diffs.length) throw new Error(`상태 패리티 실패(C1 ${obsDate}): 직전 확정 상태 진행 ≠ 동결 입력 재생 — ${JSON.stringify(diffs.slice(0, 8))}`);
+    const stepSim = r39Run({ data, strategy, startDate: start, obsDate, costBps: BASE_COST_BPS, benchmarkWeights, initialState: prevState });
+    const parity = r39StateParity(curState, stepSim.finalState);
+    perStrategy[sid] = { strategy, from: prevState.asOf, start, parity: parity.ok ? 'identical' : 'mismatch', diffs: parity.diffs };
+    if (!parity.ok) allDiffs.push(`${strategy}: ${parity.diffs.join(', ')}`);
   }
-  const row = { observation: k, date: obsDate, month: obsDate.slice(0, 7), isEvaluation, c1, l0, w1, costStress: isEvaluation ? { '20bp': { c1: runs[`C1_20`], l0: runs[`L0_20`], w1: runs[`W1_20`] }, '50bp': { c1: runs[`C1_50`], l0: runs[`L0_50`], w1: runs[`W1_50`] } } : null, dataIntegrity, state: { c1: stateC1, l0: stateL0, incremental } };
+  if (prevC1 && stateC1) {
+    const c1p = perStrategy.c1;
+    incremental = { mode: 'state_step', from: prevC1.asOf, start: c1p.start ?? null, parity: allDiffs.length === 0 ? 'identical' : 'mismatch', diffs: allDiffs.slice(0, 12), strategies: perStrategy };
+    if (allDiffs.length) throw new Error(`상태 패리티 실패(C1·L0·W1 ${obsDate}): 직전 확정 상태 진행 ≠ 동결 입력 재생 — ${JSON.stringify(allDiffs.slice(0, 12))}`);
+  } else if (prevObs?.state && (prevObs.state.l0 || prevObs.state.w1)) {
+    incremental = { mode: 'state_step', parity: allDiffs.length === 0 ? 'identical' : 'mismatch', diffs: allDiffs.slice(0, 12), strategies: perStrategy };
+    if (allDiffs.length) throw new Error(`상태 패리티 실패(L0·W1 ${obsDate}): 직전 확정 상태 진행 ≠ 동결 입력 재생 — ${JSON.stringify(allDiffs.slice(0, 12))}`);
+  }
+  const row = { observation: k, date: obsDate, month: obsDate.slice(0, 7), isEvaluation, c1, l0, w1, costStress: isEvaluation ? { '20bp': { c1: runs[`C1_20`], l0: runs[`L0_20`], w1: runs[`W1_20`] }, '50bp': { c1: runs[`C1_50`], l0: runs[`L0_50`], w1: runs[`W1_50`] } } : null, dataIntegrity, state: { c1: stateC1, l0: stateL0, w1: stateW1, incremental } };
   row.crisis = { exists: c1.mdd != null && c1.mdd <= CRISIS_MDD_PCT, mdd: c1.mdd, thresholdPct: CRISIS_MDD_PCT, rule: '단위가치 MDD ≤ −15.0% 이면 위기 존재(사전 등록 §6-4)' };
   row.gates = r39GateSummary(row);
   if (isEvaluation && row.costStress) {

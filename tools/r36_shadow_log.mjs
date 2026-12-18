@@ -793,18 +793,37 @@ function stepStateFromPrev({ id, bandPp, costBps, obsDate, prevState }) {
   return { ok: true, state: sim.finalState, start };
 }
 
-function stateParity(a, b) {
+function sortedJson(v) {
+  if (Array.isArray(v)) return JSON.stringify(v.map((x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x)));
+  if (v && typeof v === 'object') return JSON.stringify(Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])));
+  return JSON.stringify(v ?? null);
+}
+
+export function stateParity(a, b) {
   if (!a || !b) return { ok: false, reason: '상태 없음' };
   const diffs = [];
+  const numDiff = (x, y, tol, name) => {
+    if (!Number.isFinite(Number(x)) || !Number.isFinite(Number(y)) || Math.abs(Number(x) - Number(y)) > tol) diffs.push(`${name} ${x} ≠ ${y}`);
+  };
   if (a.asOf !== b.asOf) diffs.push(`asOf ${a.asOf} ≠ ${b.asOf}`);
-  if (Math.abs(Number(a.unitValue) - Number(b.unitValue)) > 1e-6) diffs.push(`unitValue ${a.unitValue} ≠ ${b.unitValue}`);
-  if (Math.abs(Number(a.cash) - Number(b.cash)) > 1e-4) diffs.push(`cash ${a.cash} ≠ ${b.cash}`);
-  if (Math.abs(Number(a.units) - Number(b.units)) > 1e-9) diffs.push(`units ${a.units} ≠ ${b.units}`);
-  for (const k of Object.keys(a.shares ?? {})) {
-    if (Math.abs(Number(a.shares[k]) - Number(b.shares?.[k])) > 1e-6) diffs.push(`shares.${k} ${a.shares[k]} ≠ ${b.shares?.[k]}`);
-    if (Math.abs(Number(a.avgCost[k]) - Number(b.avgCost?.[k])) > 1e-6) diffs.push(`avgCost.${k} ${a.avgCost[k]} ≠ ${b.avgCost?.[k]}`);
+  numDiff(a.unitValue, b.unitValue, 1e-6, 'unitValue');
+  numDiff(a.unitValueRaw ?? a.unitValue, b.unitValueRaw ?? b.unitValue, 1e-9, 'unitValueRaw');
+  numDiff(a.peakUnit, b.peakUnit, 1e-9, 'peakUnit');
+  numDiff(a.cash, b.cash, 1e-4, 'cash');
+  numDiff(a.units, b.units, 1e-9, 'units');
+  numDiff(a.contributed, b.contributed, 1e-4, 'contributed');
+  numDiff(a.turnover, b.turnover, 1e-6, 'turnover');
+  numDiff(a.trades, b.trades, 1e-9, 'trades');
+  numDiff(a.realizedTax, b.realizedTax, 1e-6, 'realizedTax');
+  for (const k of new Set([...Object.keys(a.shares ?? {}), ...Object.keys(b.shares ?? {})])) {
+    numDiff(a.shares?.[k], b.shares?.[k], 1e-6, `shares.${k}`);
+    numDiff(a.avgCost?.[k], b.avgCost?.[k], 1e-6, `avgCost.${k}`);
   }
-  return { ok: diffs.length === 0, diffs: diffs.slice(0, 8) };
+  if (sortedJson(a.pendingTarget ?? null) !== sortedJson(b.pendingTarget ?? null)) diffs.push('pendingTarget 다름(미체결 주문)');
+  if (sortedJson(a.contributedByYear ?? {}) !== sortedJson(b.contributedByYear ?? {})) diffs.push('contributedByYear 다름');
+  if (JSON.stringify(a.cashFlows ?? []) !== JSON.stringify(b.cashFlows ?? [])) diffs.push(`cashFlows 다름(${(a.cashFlows ?? []).length} vs ${(b.cashFlows ?? []).length})`);
+  /* firstMonth 는 구간 시작 월 메타데이터라 상태 스텝(새 구간)과 전체 재생(첫 달)에서 다르다 — 상태 값이 아니므로 대조 제외. */
+  return { ok: diffs.length === 0, diffs: diffs.slice(0, 12) };
 }
 
 function buildObservation(log, data, obsDate, observationNo, startDate, isEvaluation) {
@@ -865,19 +884,30 @@ function buildObservation(log, data, obsDate, observationNo, startDate, isEvalua
       if ('state' in m) delete m.state;
     }
     const prevState = prevObs?.accounts?.[id]?.state?.band1 ?? null;
+    const prevState5 = prevObs?.accounts?.[id]?.state?.band5 ?? null;
     let incremental = { mode: prevState ? 'state_step' : 'anchor_full_run', ok: true };
     if (prevState && state1) {
       const step = stepStateFromPrev({ id, bandPp: BAND_CURRENT, costBps: BASE_COST, obsDate, prevState });
       const parity = step.ok ? stateParity(state1, step.state) : { ok: false, diffs: [step.reason] };
+      /* 36R ±5%p 챌린저 밴드도 직전 확정 상태에서 한 구간 진행해 전체 재생과 대조한다. */
+      let parity5 = { ok: true, diffs: [], start: null };
+      if (prevState5 && state5) {
+        const step5 = stepStateFromPrev({ id, bandPp: BAND_CHALLENGER, costBps: BASE_COST, obsDate, prevState: prevState5 });
+        parity5 = step5.ok ? { ...stateParity(state5, step5.state), start: step5.start } : { ok: false, diffs: [step5.reason], start: null };
+      }
       incremental = {
         mode: 'state_step',
         from: prevState.asOf,
         start: step.start ?? null,
         parity: parity.ok ? 'identical' : 'mismatch',
         diffs: parity.diffs ?? [],
+        bands: {
+          band1Pp: { parity: parity.ok ? 'identical' : 'mismatch', diffs: parity.diffs ?? [] },
+          band5Pp: { parity: parity5.ok ? 'identical' : 'mismatch', diffs: parity5.diffs ?? [] },
+        },
       };
-      if (!parity.ok) {
-        throw new Error(`상태 패리티 실패(${id} ${obsDate}): 직전 확정 상태에서 한 구간 진행한 결과와 동결 입력 재생 결과가 다르다 — ${JSON.stringify(parity.diffs)}`);
+      if (!parity.ok || !parity5.ok) {
+        throw new Error(`상태 패리티 실패(${id} ${obsDate}): 직전 확정 상태에서 한 구간 진행한 결과와 동결 입력 재생 결과가 다르다 — ${JSON.stringify([...(parity.diffs ?? []), ...(parity5.diffs ?? [])].slice(0, 12))}`);
       }
     }
     row.accounts[id].state = { band1: state1, band5: state5, incremental };

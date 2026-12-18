@@ -1,11 +1,11 @@
 {
  "kind": "roadmap-90-p0-evidence",
  "version": 1,
- "generatedAt": "2026-12-18T01:24:08.393Z",
+ "generatedAt": "2026-12-18T03:02:32.922Z",
  "passed": true,
- "codeCommit": "b420d40d33546844ce34a4f623e6384d57187615",
+ "codeCommit": "f6a06ed792c624e6ffc855078cac1c074bd9215f",
  "tools": {
-  "node": "v22.24.0",
+  "node": "v22.14.0",
   "platform": "linux"
  },
  "data": {
@@ -19,11 +19,11 @@
    "tools/lib/month-end.mjs": "323eac7a8e4834087327efb96699afc4e4ffa8bcfa46d2d47af65bafacee4096",
    "tools/lib/market-calendar.mjs": "4e89177f7362b6d468ea3f88479f7afbc7c95dec82cbc7eafe60a7fa82b41535",
    "tools/lib/ledger-gate.mjs": "4af8edc7906b4eb16a439faa568826403798b388872ba8e308e9955848a1d451",
-   "tools/lib/ledger-input-freeze.mjs": "d8f9861515e977c545298c9bce2c18f32080d0c694d32cfc1ec07ef9a27eb006",
+   "tools/lib/ledger-input-freeze.mjs": "6c3d7d90a9da703745d10a47aae2fa2da9e3bf1648b769fbaea9168eb31e6f0d",
    "tools/lib/shadow-simulate.mjs": "3a21a2a1ea3b6bfce7b278a89c215cb508856ec77f6ac5bb2e152c95318ac001",
-   "tools/record_shadow_month.mjs": "c7eb3bd7afdbfdd4a924459a1782ebc5ab5db1cba6eeb7c0c7774c5f748c3548",
-   "tools/r36_shadow_log.mjs": "1b0ac3f8bcffb2f2738492e1f8782bf4d42d96ba17b0361b69e4708942a61940",
-   "tools/r39_kr_c1_shadow_log.mjs": "014f8392c2d748fed5bb4a936aac56b7f7e596959ac5a8f1d8fcb9fd1f52d5e1",
+   "tools/record_shadow_month.mjs": "f0e3c4b41248da8d5cb4e4d375902e129bab0ebf04966ee488c8be95d1c2bed1",
+   "tools/r36_shadow_log.mjs": "809fccc57bc70fcd40e0423a639076bf1c5ed810604e108ed33a73744b4e545c",
+   "tools/r39_kr_c1_shadow_log.mjs": "4dd2de68597fc227991fbb43eb81f7e58a9d81e368b1169d24f188adad927e8c",
    "tools/build_cycle.mjs": "863f267cd567d657275b4c19bd767c48c6208eda1b91bd9c841e2fbb872f6531",
    "engine/cycle.js": "1324fd797f28510a7b8fabbb20500fb1240a4e1b5101ea4070c91128fc02322d",
    "data/market-calendars.json": "5b11ac2644dc0135d8b24aa4a73de0c52e6fcecf9b02130316162f206f06a437"

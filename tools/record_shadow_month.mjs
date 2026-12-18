@@ -52,6 +52,7 @@ import { updateLog as r36UpdateLog, setLogPath as setR36LogPath } from './r36_sh
 import { r39Update as r39UpdateFn, setLogPath as setR39LogPath } from './r39_kr_c1_shadow_log.mjs';
 import { checkLiveSnapshot, readJsonFile, sha256File } from './lib/live-update-guard.mjs';
 import { openLedgerGate, closeLedgerGate, verifyP0Evidence as verifyP0EvidenceGate, LedgerWriteBlocked } from './lib/ledger-gate.mjs';
+import { verifyFreezeIntegrity } from './lib/ledger-input-freeze.mjs';
 import {
   resolveAccountsMonthEnds,
   expectedLastSession,
@@ -531,6 +532,14 @@ export function processLedger({
   status.mode = mode;
   const beforeRaw = fs.existsSync(ledgerPath) ? fs.readFileSync(ledgerPath, 'utf8') : null;
   const before = beforeRaw ? JSON.parse(beforeRaw) : null;
+  /* v35 4항목 — 저장된 동결본을 쓰기 전에 본문 해시를 재계산한다. 변조(과거 날짜·가격·환율·국면 신호)면
+   *  상태·원장 파일을 하나도 건드리지 않고 차단한다. */
+  if (before?.inputFreeze) {
+    const fz = verifyFreezeIntegrity(before.inputFreeze, '원장 inputFreeze');
+    if (!fz.ok) {
+      return { ledgerId, status: 'blocked', changed: false, errors: [`입력 동결 본문 변조 차단: ${fz.note}`], exitCode: 2, newObservations: [], held: [] };
+    }
+  }
   const beforeSha = beforeRaw ? sha256(beforeRaw) : null;
   const dataRaw = fs.readFileSync(path.join(root, 'data', 'backtest.json'));
   const dataSha = sha256(dataRaw);
