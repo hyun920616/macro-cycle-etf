@@ -323,8 +323,15 @@ test('V36P02-7 보호 파일 무변경(diff 0) · P0-2 coverage 행 · 결정성
       assert.notEqual(r.numerator, '', r.item_id);
       assert.notEqual(r.denominator, '', r.item_id);
     } else {
-      assert.equal(r.grade_label, '[확인불가]', r.item_id);
-      assert.notEqual(r.excluded_or_unverified_reason, '', r.item_id);
+      /* P0-3 비율이 아닌 관측값 행(CP 단측 상한 · 관측 최대 괴리 · 전환점 차이)은 note 에 값과 근거를 갖는다. */
+      const nonRateMetrics = new Set(['flip_rate_cp_upper95_one_sided', 'official_vs_coincident_local_extremum_diff_months']);
+      const isNonRate = nonRateMetrics.has(r.metric) || r.metric.startsWith('observed_max_abs_discrepancy');
+      if (isNonRate) {
+        assert.notEqual(r.note, '', r.item_id);
+      } else {
+        assert.equal(r.grade_label, '[확인불가]', r.item_id);
+        assert.notEqual(r.excluded_or_unverified_reason, '', r.item_id);
+      }
     }
   }
   const cfMissing = rows.find((r) => r.item_id === 'P02-WARMUP-CFNAIMA3-MISSING');

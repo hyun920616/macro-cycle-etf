@@ -1,0 +1,2465 @@
+{
+ "schema": "r36-p0-3-kr-employment-sources/v1",
+ "builtFor": "42R P0-3 한국 고용동향 15개월 최초공표값 복원",
+ "note": "국가데이터처(통계청) 고용동향 보도자료 PDF 원문에서 두 PDF 텍스트 엔진(PyMuPDF/pypdf)으로 이중 전사한 최초공표값 기록. 못 구한 달은 null·[확인불가]로 두고 개정치로 채우지 않는다. 요약 p.11 이 그림 도표인 6개 판은 도표의 원계열 취업자를 렌더링해 눈으로 대조(visualRawCheck)했다.",
+ "publisher": "국가데이터처(통계청)",
+ "board": {
+  "bid": 210,
+  "listBase": "https://mods.go.kr/board.es?bid=210&mid=a10301010000&act=list&nPage=",
+  "downloadBase": "https://mods.go.kr/boardDownload.es?bid=210"
+ },
+ "surveyMonths": [
+  "2017-03",
+  "2017-04",
+  "2017-05",
+  "2017-06",
+  "2017-07",
+  "2017-08",
+  "2017-09",
+  "2017-10",
+  "2017-11",
+  "2017-12",
+  "2019-11",
+  "2019-12",
+  "2020-01",
+  "2020-02",
+  "2020-03",
+  "2020-04",
+  "2020-05",
+  "2020-06",
+  "2020-07",
+  "2020-08"
+ ],
+ "survivalRule": "조사월 M -> M 을 조사월로 표기한 첫 보도자료(게시일 M+1월). 요약 p.11 서식은 판마다 다르므로 본문 통계표 「11. 전체 경제활동인구(계절조정) 총괄」 월별 행의 계절조정 취업자(천명)를 최초공표값으로 고정한다. 원계열은 「1. 전체 경제활동인구 총괄」에서 기록한다.",
+ "provenance": {
+  "v35": "data/roadmap-90-kr-vintage-sources.json (수정 없음 — 5개월 인용)",
+  "p0-3": "이번 P0-3 신규 복원 15개월"
+ },
+ "employment": {
+  "2017-03": {
+   "observationMonth": "2017-03",
+   "sourceId": "emp-2017-04-12-359948",
+   "published": "2017-04-12",
+   "saThousand": 26622,
+   "rawThousand": 26267,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26622,
+     "raw": 26267,
+     "saRow": [
+      43666.0,
+      27645.0,
+      26622.0,
+      1023.0,
+      16022.0,
+      63.3,
+      61.0,
+      3.7
+     ],
+     "rawRow": [
+      43666.0,
+      27409.0,
+      26267.0,
+      1143.0,
+      16257.0,
+      62.8,
+      60.2,
+      4.2
+     ]
+    },
+    "pypdf": {
+     "sa": 26622,
+     "raw": 26267,
+     "saRow": [
+      "43666",
+      "27645",
+      "26622",
+      "1023",
+      "16022",
+      "63.3",
+      "61.0",
+      "3.7"
+     ],
+     "rawRow": [
+      "43666",
+      "27409",
+      "26267",
+      "1143",
+      "16257",
+      "62.8",
+      "60.2",
+      "4.2"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26622,
+    "raw": 26267,
+    "pypdf": {
+     "raw": 26267,
+     "sa": 26622
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-04",
+    "sourceListNo": "360547",
+    "published": "2017-05-11",
+    "saThousand": 26622,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "p0-3"
+  },
+  "2017-04": {
+   "observationMonth": "2017-04",
+   "sourceId": "emp-2017-05-11-360547",
+   "published": "2017-05-11",
+   "saThousand": 26511,
+   "rawThousand": 26577,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26511,
+     "raw": 26577,
+     "saRow": [
+      43697.0,
+      27608.0,
+      26511.0,
+      1098.0,
+      16089.0,
+      63.2,
+      60.7,
+      4.0
+     ],
+     "rawRow": [
+      43697.0,
+      27751.0,
+      26577.0,
+      1174.0,
+      15947.0,
+      63.5,
+      60.8,
+      4.2
+     ]
+    },
+    "pypdf": {
+     "sa": 26511,
+     "raw": 26577,
+     "saRow": [
+      "43697",
+      "27608",
+      "26511",
+      "1098",
+      "16089",
+      "63.2",
+      "60.7",
+      "4.0"
+     ],
+     "rawRow": [
+      "43697",
+      "27751",
+      "26577",
+      "1174",
+      "15947",
+      "63.5",
+      "60.8",
+      "4.2"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26511,
+    "raw": 26577,
+    "pypdf": {
+     "raw": 26577,
+     "sa": 26511
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-05",
+    "sourceListNo": "361090",
+    "published": "2017-06-14",
+    "saThousand": 26511,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "p0-3"
+  },
+  "2017-05": {
+   "observationMonth": "2017-05",
+   "sourceId": "emp-2017-06-14-361090",
+   "published": "2017-06-14",
+   "saThousand": 26464,
+   "rawThousand": 26824,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26464,
+     "raw": 26824,
+     "saRow": [
+      43735.0,
+      27462.0,
+      26464.0,
+      999.0,
+      16273.0,
+      62.8,
+      60.5,
+      3.6
+     ],
+     "rawRow": [
+      43735.0,
+      27828.0,
+      26824.0,
+      1003.0,
+      15907.0,
+      63.6,
+      61.3,
+      3.6
+     ]
+    },
+    "pypdf": {
+     "sa": 26464,
+     "raw": 26824,
+     "saRow": [
+      "43735",
+      "27462",
+      "26464",
+      "999",
+      "16273",
+      "62.8",
+      "60.5",
+      "3.6"
+     ],
+     "rawRow": [
+      "43735",
+      "27828",
+      "26824",
+      "1003",
+      "15907",
+      "63.6",
+      "61.3",
+      "3.6"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26464,
+    "raw": 26824,
+    "pypdf": {
+     "raw": 26824,
+     "sa": 26464
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-06",
+    "sourceListNo": "361583",
+    "published": "2017-07-12",
+    "saThousand": 26464,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "p0-3"
+  },
+  "2017-06": {
+   "observationMonth": "2017-06",
+   "sourceId": "emp-2017-07-12-361583",
+   "published": "2017-07-12",
+   "saThousand": 26478,
+   "rawThousand": 26860,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 51,
+    "rawTable": 29,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26478,
+     "raw": 26860,
+     "saRow": [
+      43764.0,
+      27532.0,
+      26478.0,
+      1054.0,
+      16232.0,
+      62.9,
+      60.5,
+      3.8
+     ],
+     "rawRow": [
+      43764.0,
+      27929.0,
+      26860.0,
+      1069.0,
+      15834.0,
+      63.8,
+      61.4,
+      3.8
+     ]
+    },
+    "pypdf": {
+     "sa": 26478,
+     "raw": 26860,
+     "saRow": [
+      "43764",
+      "27532",
+      "26478",
+      "1054",
+      "16232",
+      "62.9",
+      "60.5",
+      "3.8"
+     ],
+     "rawRow": [
+      "43764",
+      "27929",
+      "26860",
+      "1069",
+      "15834",
+      "63.8",
+      "61.4",
+      "3.8"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26478,
+    "raw": 26860,
+    "pypdf": {
+     "raw": 26860,
+     "sa": 26478
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-07",
+    "sourceListNo": "362117",
+    "published": "2017-08-09",
+    "saThousand": 26478,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "p0-3"
+  },
+  "2017-07": {
+   "observationMonth": "2017-07",
+   "sourceId": "emp-2017-08-09-362117",
+   "published": "2017-08-09",
+   "saThousand": 26511,
+   "rawThousand": 26916,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26511,
+     "raw": 26916,
+     "saRow": [
+      43776.0,
+      27490.0,
+      26511.0,
+      978.0,
+      16287.0,
+      62.8,
+      60.6,
+      3.6
+     ],
+     "rawRow": [
+      43776.0,
+      27879.0,
+      26916.0,
+      963.0,
+      15897.0,
+      63.7,
+      61.5,
+      3.5
+     ]
+    },
+    "pypdf": {
+     "sa": 26511,
+     "raw": 26916,
+     "saRow": [
+      "43776",
+      "27490",
+      "26511",
+      "978",
+      "16287",
+      "62.8",
+      "60.6",
+      "3.6"
+     ],
+     "rawRow": [
+      "43776",
+      "27879",
+      "26916",
+      "963",
+      "15897",
+      "63.7",
+      "61.5",
+      "3.5"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26511,
+    "raw": 26916,
+    "pypdf": {
+     "raw": 26916,
+     "sa": 26511
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-08",
+    "sourceListNo": "363042",
+    "published": "2017-09-13",
+    "saThousand": 26511,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "p0-3"
+  },
+  "2017-08": {
+   "observationMonth": "2017-08",
+   "sourceId": "emp-2017-09-13-363042",
+   "published": "2017-09-13",
+   "saThousand": 26553,
+   "rawThousand": 26740,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26553,
+     "raw": 26740,
+     "saRow": [
+      43792.0,
+      27595.0,
+      26553.0,
+      1043.0,
+      16196.0,
+      63.0,
+      60.6,
+      3.8
+     ],
+     "rawRow": [
+      43792.0,
+      27740.0,
+      26740.0,
+      1001.0,
+      16052.0,
+      63.3,
+      61.1,
+      3.6
+     ]
+    },
+    "pypdf": {
+     "sa": 26553,
+     "raw": 26740,
+     "saRow": [
+      "43792",
+      "27595",
+      "26553",
+      "1043",
+      "16196",
+      "63.0",
+      "60.6",
+      "3.8"
+     ],
+     "rawRow": [
+      "43792",
+      "27740",
+      "26740",
+      "1001",
+      "16052",
+      "63.3",
+      "61.1",
+      "3.6"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26553,
+    "raw": 26740,
+    "pypdf": {
+     "raw": 26740,
+     "sa": 26553
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-09",
+    "sourceListNo": "363732",
+    "published": "2017-10-18",
+    "saThousand": 26553,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "v35",
+   "v35Consistency": {
+    "sourceId": "emp-2017-09-13-363042",
+    "sha256Match": true,
+    "saThousandMatch": true,
+    "rawThousandMatch": true,
+    "publishedMatch": true
+   }
+  },
+  "2017-09": {
+   "observationMonth": "2017-09",
+   "sourceId": "emp-2017-10-18-363732",
+   "published": "2017-10-18",
+   "saThousand": 26599,
+   "rawThousand": 26844,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26599,
+     "raw": 26844,
+     "saRow": [
+      43805.0,
+      27621.0,
+      26599.0,
+      1022.0,
+      16184.0,
+      63.1,
+      60.7,
+      3.7
+     ],
+     "rawRow": [
+      43805.0,
+      27779.0,
+      26844.0,
+      935.0,
+      16026.0,
+      63.4,
+      61.3,
+      3.4
+     ]
+    },
+    "pypdf": {
+     "sa": 26599,
+     "raw": 26844,
+     "saRow": [
+      "43805",
+      "27621",
+      "26599",
+      "1022",
+      "16184",
+      "63.1",
+      "60.7",
+      "3.7"
+     ],
+     "rawRow": [
+      "43805",
+      "27779",
+      "26844",
+      "935",
+      "16026",
+      "63.4",
+      "61.3",
+      "3.4"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26599,
+    "raw": 26844,
+    "pypdf": {
+     "raw": 26844,
+     "sa": 26599
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-10",
+    "sourceListNo": "364645",
+    "published": "2017-11-15",
+    "saThousand": 26599,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "v35",
+   "v35Consistency": {
+    "sourceId": "emp-2017-10-18-363732",
+    "sha256Match": true,
+    "saThousandMatch": true,
+    "rawThousandMatch": true,
+    "publishedMatch": true
+   }
+  },
+  "2017-10": {
+   "observationMonth": "2017-10",
+   "sourceId": "emp-2017-11-15-364645",
+   "published": "2017-11-15",
+   "saThousand": 26593,
+   "rawThousand": 26855,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26593,
+     "raw": 26855,
+     "saRow": [
+      43828.0,
+      27590.0,
+      26593.0,
+      997.0,
+      16237.0,
+      63.0,
+      60.7,
+      3.6
+     ],
+     "rawRow": [
+      43828.0,
+      27751.0,
+      26855.0,
+      896.0,
+      16076.0,
+      63.3,
+      61.3,
+      3.2
+     ]
+    },
+    "pypdf": {
+     "sa": 26593,
+     "raw": 26855,
+     "saRow": [
+      "43828",
+      "27590",
+      "26593",
+      "997",
+      "16237",
+      "63.0",
+      "60.7",
+      "3.6"
+     ],
+     "rawRow": [
+      "43828",
+      "27751",
+      "26855",
+      "896",
+      "16076",
+      "63.3",
+      "61.3",
+      "3.2"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26593,
+    "raw": 26855,
+    "pypdf": {
+     "raw": 26855,
+     "sa": 26593
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-11",
+    "sourceListNo": "365185",
+    "published": "2017-12-13",
+    "saThousand": 26593,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "v35",
+   "v35Consistency": {
+    "sourceId": "emp-2017-11-15-364645",
+    "sha256Match": true,
+    "saThousandMatch": true,
+    "rawThousandMatch": true,
+    "publishedMatch": true
+   }
+  },
+  "2017-11": {
+   "observationMonth": "2017-11",
+   "sourceId": "emp-2017-12-13-365185",
+   "published": "2017-12-13",
+   "saThousand": 26629,
+   "rawThousand": 26845,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26629,
+     "raw": 26845,
+     "saRow": [
+      43848.0,
+      27640.0,
+      26629.0,
+      1011.0,
+      16208.0,
+      63.0,
+      60.7,
+      3.7
+     ],
+     "rawRow": [
+      43848.0,
+      27719.0,
+      26845.0,
+      874.0,
+      16129.0,
+      63.2,
+      61.2,
+      3.2
+     ]
+    },
+    "pypdf": {
+     "sa": 26629,
+     "raw": 26845,
+     "saRow": [
+      "43848",
+      "27640",
+      "26629",
+      "1011",
+      "16208",
+      "63.0",
+      "60.7",
+      "3.7"
+     ],
+     "rawRow": [
+      "43848",
+      "27719",
+      "26845",
+      "874",
+      "16129",
+      "63.2",
+      "61.2",
+      "3.2"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26629,
+    "raw": 26845,
+    "pypdf": {
+     "raw": 26845,
+     "sa": 26629
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-12",
+    "sourceListNo": "365835",
+    "published": "2018-01-10",
+    "saThousand": 26629,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "v35",
+   "v35Consistency": {
+    "sourceId": "emp-2017-12-13-365185",
+    "sha256Match": true,
+    "saThousandMatch": true,
+    "rawThousandMatch": true,
+    "publishedMatch": true
+   }
+  },
+  "2017-12": {
+   "observationMonth": "2017-12",
+   "sourceId": "emp-2018-01-10-365835",
+   "published": "2018-01-10",
+   "saThousand": 26726,
+   "rawThousand": 26421,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 64,
+    "rawTable": 42,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26726,
+     "raw": 26421,
+     "saRow": [
+      43863.0,
+      27733.0,
+      26726.0,
+      1007.0,
+      16131.0,
+      63.2,
+      60.9,
+      3.6
+     ],
+     "rawRow": [
+      43863.0,
+      27336.0,
+      26421.0,
+      915.0,
+      16528.0,
+      62.3,
+      60.2,
+      3.3
+     ]
+    },
+    "pypdf": {
+     "sa": 26726,
+     "raw": 26421,
+     "saRow": [
+      "43863",
+      "27733",
+      "26726",
+      "1007",
+      "16131",
+      "63.2",
+      "60.9",
+      "3.6"
+     ],
+     "rawRow": [
+      "43863",
+      "27336",
+      "26421",
+      "915",
+      "16528",
+      "62.3",
+      "60.2",
+      "3.3"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26726,
+    "raw": 26421,
+    "pypdf": {
+     "raw": 26421,
+     "sa": 26726
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2018-01",
+    "sourceListNo": "366249",
+    "published": "2018-02-14",
+    "saThousand": 26864,
+    "enginesAgree": true,
+    "status": "CHANGED",
+    "delta": 138
+   },
+   "provenance": "p0-3"
+  },
+  "2019-11": {
+   "observationMonth": "2019-11",
+   "sourceId": "emp-2019-12-11-379212",
+   "published": "2019-12-11",
+   "saThousand": 27264,
+   "rawThousand": 27515,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 27264,
+     "raw": 27515,
+     "saRow": [
+      44625.0,
+      28290.0,
+      27264.0,
+      1026.0,
+      16335.0,
+      63.4,
+      61.1,
+      3.6
+     ],
+     "rawRow": [
+      44625.0,
+      28380.0,
+      27515.0,
+      866.0,
+      16245.0,
+      63.6,
+      61.7,
+      3.1
+     ]
+    },
+    "pypdf": {
+     "sa": 27264,
+     "raw": 27515,
+     "saRow": [
+      "44625",
+      "28290",
+      "27264",
+      "1026",
+      "16335",
+      "63.4",
+      "61.1",
+      "3.6"
+     ],
+     "rawRow": [
+      "44625",
+      "28380",
+      "27515",
+      "866",
+      "16245",
+      "63.6",
+      "61.7",
+      "3.1"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 27264,
+    "raw": 27515,
+    "pypdf": {
+     "sa": 27264
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2019-12",
+    "sourceListNo": "380153",
+    "published": "2020-01-15",
+    "saThousand": 27264,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "p0-3"
+  },
+  "2019-12": {
+   "observationMonth": "2019-12",
+   "sourceId": "emp-2020-01-15-380153",
+   "published": "2020-01-15",
+   "saThousand": 27381,
+   "rawThousand": 27154,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 64,
+    "rawTable": 42,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 27381,
+     "raw": 27154,
+     "saRow": [
+      44661.0,
+      28449.0,
+      27381.0,
+      1068.0,
+      16212.0,
+      63.7,
+      61.3,
+      3.8
+     ],
+     "rawRow": [
+      44661.0,
+      28095.0,
+      27154.0,
+      942.0,
+      16566.0,
+      62.9,
+      60.8,
+      3.4
+     ]
+    },
+    "pypdf": {
+     "sa": 27381,
+     "raw": 27154,
+     "saRow": [
+      "44661",
+      "28449",
+      "27381",
+      "1068",
+      "16212",
+      "63.7",
+      "61.3",
+      "3.8"
+     ],
+     "rawRow": [
+      "44661",
+      "28095",
+      "27154",
+      "942",
+      "16566",
+      "62.9",
+      "60.8",
+      "3.4"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 27381,
+    "raw": 27154,
+    "pypdf": {
+     "sa": 27381
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-01",
+    "sourceListNo": "380667",
+    "published": "2020-02-12",
+    "saThousand": 27395,
+    "enginesAgree": true,
+    "status": "CHANGED",
+    "delta": 14
+   },
+   "provenance": "p0-3"
+  },
+  "2020-01": {
+   "observationMonth": "2020-01",
+   "sourceId": "emp-2020-02-12-380667",
+   "published": "2020-02-12",
+   "saThousand": 27503,
+   "rawThousand": 26800,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 27503,
+     "raw": 26800,
+     "saRow": [
+      44665.0,
+      28646.0,
+      27503.0,
+      1143.0,
+      16020.0,
+      64.1,
+      61.6,
+      4.0
+     ],
+     "rawRow": [
+      44665.0,
+      27952.0,
+      26800.0,
+      1153.0,
+      16713.0,
+      62.6,
+      60.0,
+      4.1
+     ]
+    },
+    "pypdf": {
+     "sa": 27503,
+     "raw": 26800,
+     "saRow": [
+      "44665",
+      "28646",
+      "27503",
+      "1143",
+      "16020",
+      "64.1",
+      "61.6",
+      "4.0"
+     ],
+     "rawRow": [
+      "44665",
+      "27952",
+      "26800",
+      "1153",
+      "16713",
+      "62.6",
+      "60.0",
+      "4.1"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": false,
+    "sa": null,
+    "raw": null,
+    "agree": null,
+    "visualRawCheck": {
+     "sourcePage": 11,
+     "method": "p.11 그림 도표(<경제활동인구 구성>)를 렌더링해 작업자가 직접 읽음",
+     "diagramRawText": "2,680만명",
+     "diagramRawThousand": 26800,
+     "agreeWithRawThousand": true,
+     "note": "그림 도표는 원계열 취업자만 표시(계절조정 값은 본문 통계표에서 이중 전사)."
+    }
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-02",
+    "sourceListNo": "381090",
+    "published": "2020-03-11",
+    "saThousand": 27503,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "p0-3"
+  },
+  "2020-02": {
+   "observationMonth": "2020-02",
+   "sourceId": "emp-2020-03-11-381090",
+   "published": "2020-03-11",
+   "saThousand": 27522,
+   "rawThousand": 26838,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 27522,
+     "raw": 26838,
+     "saRow": [
+      44698.0,
+      28449.0,
+      27522.0,
+      927.0,
+      16249.0,
+      63.6,
+      61.6,
+      3.3
+     ],
+     "rawRow": [
+      44698.0,
+      27991.0,
+      26838.0,
+      1153.0,
+      16708.0,
+      62.6,
+      60.0,
+      4.1
+     ]
+    },
+    "pypdf": {
+     "sa": 27522,
+     "raw": 26838,
+     "saRow": [
+      "44698",
+      "28449",
+      "27522",
+      "927",
+      "16249",
+      "63.6",
+      "61.6",
+      "3.3"
+     ],
+     "rawRow": [
+      "44698",
+      "27991",
+      "26838",
+      "1153",
+      "16708",
+      "62.6",
+      "60.0",
+      "4.1"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": false,
+    "sa": null,
+    "raw": null,
+    "agree": null,
+    "visualRawCheck": {
+     "sourcePage": 11,
+     "method": "p.11 그림 도표(<경제활동인구 구성>)를 렌더링해 작업자가 직접 읽음",
+     "diagramRawText": "2,683만 8천명",
+     "diagramRawThousand": 26838,
+     "agreeWithRawThousand": true,
+     "note": "그림 도표는 원계열 취업자만 표시(계절조정 값은 본문 통계표에서 이중 전사)."
+    }
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-03",
+    "sourceListNo": "381698",
+    "published": "2020-04-17",
+    "saThousand": 27522,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "p0-3"
+  },
+  "2020-03": {
+   "observationMonth": "2020-03",
+   "sourceId": "emp-2020-04-17-381698",
+   "published": "2020-04-17",
+   "saThousand": 26842,
+   "rawThousand": 26609,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26842,
+     "raw": 26609,
+     "saRow": [
+      44712.0,
+      27896.0,
+      26842.0,
+      1054.0,
+      16817.0,
+      62.4,
+      60.0,
+      3.8
+     ],
+     "rawRow": [
+      44712.0,
+      27789.0,
+      26609.0,
+      1180.0,
+      16923.0,
+      62.2,
+      59.5,
+      4.2
+     ]
+    },
+    "pypdf": {
+     "sa": 26842,
+     "raw": 26609,
+     "saRow": [
+      "44712",
+      "27896",
+      "26842",
+      "1054",
+      "16817",
+      "62.4",
+      "60.0",
+      "3.8"
+     ],
+     "rawRow": [
+      "44712",
+      "27789",
+      "26609",
+      "1180",
+      "16923",
+      "62.2",
+      "59.5",
+      "4.2"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": false,
+    "sa": null,
+    "raw": null,
+    "agree": null,
+    "visualRawCheck": {
+     "sourcePage": 11,
+     "method": "p.11 그림 도표(<경제활동인구 구성>)를 렌더링해 작업자가 직접 읽음",
+     "diagramRawText": "2,660만 9천명",
+     "diagramRawThousand": 26609,
+     "agreeWithRawThousand": true,
+     "note": "그림 도표는 원계열 취업자만 표시(계절조정 값은 본문 통계표에서 이중 전사)."
+    }
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-04",
+    "sourceListNo": "382415",
+    "published": "2020-05-13",
+    "saThousand": 26842,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "p0-3"
+  },
+  "2020-04": {
+   "observationMonth": "2020-04",
+   "sourceId": "emp-2020-05-13-382415",
+   "published": "2020-05-13",
+   "saThousand": 26504,
+   "rawThousand": 26562,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26504,
+     "raw": 26562,
+     "saRow": [
+      44725.0,
+      27554.0,
+      26504.0,
+      1051.0,
+      17170.0,
+      61.6,
+      59.3,
+      3.8
+     ],
+     "rawRow": [
+      44725.0,
+      27734.0,
+      26562.0,
+      1172.0,
+      16991.0,
+      62.0,
+      59.4,
+      4.2
+     ]
+    },
+    "pypdf": {
+     "sa": 26504,
+     "raw": 26562,
+     "saRow": [
+      "44725",
+      "27554",
+      "26504",
+      "1051",
+      "17170",
+      "61.6",
+      "59.3",
+      "3.8"
+     ],
+     "rawRow": [
+      "44725",
+      "27734",
+      "26562",
+      "1172",
+      "16991",
+      "62.0",
+      "59.4",
+      "4.2"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26504,
+    "raw": 26562,
+    "pypdf": {
+     "sa": 26504
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-05",
+    "sourceListNo": "382910",
+    "published": "2020-06-10",
+    "saThousand": 26504,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "p0-3"
+  },
+  "2020-05": {
+   "observationMonth": "2020-05",
+   "sourceId": "emp-2020-06-10-382910",
+   "published": "2020-06-10",
+   "saThousand": 26657,
+   "rawThousand": 26930,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26657,
+     "raw": 26930,
+     "saRow": [
+      44756.0,
+      27899.0,
+      26657.0,
+      1242.0,
+      16858.0,
+      62.3,
+      59.6,
+      4.5
+     ],
+     "rawRow": [
+      44756.0,
+      28209.0,
+      26930.0,
+      1278.0,
+      16548.0,
+      63.0,
+      60.2,
+      4.5
+     ]
+    },
+    "pypdf": {
+     "sa": 26657,
+     "raw": 26930,
+     "saRow": [
+      "44756",
+      "27899",
+      "26657",
+      "1242",
+      "16858",
+      "62.3",
+      "59.6",
+      "4.5"
+     ],
+     "rawRow": [
+      "44756",
+      "28209",
+      "26930",
+      "1278",
+      "16548",
+      "63.0",
+      "60.2",
+      "4.5"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26657,
+    "raw": 26930,
+    "pypdf": {
+     "sa": 26657
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-06",
+    "sourceListNo": "383865",
+    "published": "2020-07-15",
+    "saThousand": 26657,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "v35",
+   "v35Consistency": {
+    "sourceId": "emp-2020-06-10-382910",
+    "sha256Match": true,
+    "saThousandMatch": true,
+    "rawThousandMatch": true,
+    "publishedMatch": true
+   }
+  },
+  "2020-06": {
+   "observationMonth": "2020-06",
+   "sourceId": "emp-2020-07-15-383865",
+   "published": "2020-07-15",
+   "saThousand": 26736,
+   "rawThousand": 27055,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26736,
+     "raw": 27055,
+     "saRow": [
+      44775.0,
+      27949.0,
+      26736.0,
+      1213.0,
+      16826.0,
+      62.4,
+      59.7,
+      4.3
+     ],
+     "rawRow": [
+      44775.0,
+      28283.0,
+      27055.0,
+      1228.0,
+      16492.0,
+      63.2,
+      60.4,
+      4.3
+     ]
+    },
+    "pypdf": {
+     "sa": 26736,
+     "raw": 27055,
+     "saRow": [
+      "44775",
+      "27949",
+      "26736",
+      "1213",
+      "16826",
+      "62.4",
+      "59.7",
+      "4.3"
+     ],
+     "rawRow": [
+      "44775",
+      "28283",
+      "27055",
+      "1228",
+      "16492",
+      "63.2",
+      "60.4",
+      "4.3"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": false,
+    "sa": null,
+    "raw": null,
+    "agree": null,
+    "visualRawCheck": {
+     "sourcePage": 11,
+     "method": "p.11 그림 도표(<경제활동인구 구성>)를 렌더링해 작업자가 직접 읽음",
+     "diagramRawText": "2,705만 5천명",
+     "diagramRawThousand": 27055,
+     "agreeWithRawThousand": true,
+     "note": "그림 도표는 원계열 취업자만 표시(계절조정 값은 본문 통계표에서 이중 전사)."
+    }
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-07",
+    "sourceListNo": "384416",
+    "published": "2020-08-12",
+    "saThousand": 26736,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "p0-3"
+  },
+  "2020-07": {
+   "observationMonth": "2020-07",
+   "sourceId": "emp-2020-08-12-384416",
+   "published": "2020-08-12",
+   "saThousand": 26808,
+   "rawThousand": 27106,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26808,
+     "raw": 27106,
+     "saRow": [
+      44795.0,
+      27987.0,
+      26808.0,
+      1179.0,
+      16808.0,
+      62.5,
+      59.8,
+      4.2
+     ],
+     "rawRow": [
+      44795.0,
+      28244.0,
+      27106.0,
+      1138.0,
+      16551.0,
+      63.1,
+      60.5,
+      4.0
+     ]
+    },
+    "pypdf": {
+     "sa": 26808,
+     "raw": 27106,
+     "saRow": [
+      "44795",
+      "27987",
+      "26808",
+      "1179",
+      "16808",
+      "62.5",
+      "59.8",
+      "4.2"
+     ],
+     "rawRow": [
+      "44795",
+      "28244",
+      "27106",
+      "1138",
+      "16551",
+      "63.1",
+      "60.5",
+      "4.0"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": false,
+    "sa": null,
+    "raw": null,
+    "agree": null,
+    "visualRawCheck": {
+     "sourcePage": 11,
+     "method": "p.11 그림 도표(<경제활동인구 구성>)를 렌더링해 작업자가 직접 읽음",
+     "diagramRawText": "2,710만 6천명",
+     "diagramRawThousand": 27106,
+     "agreeWithRawThousand": true,
+     "note": "그림 도표는 원계열 취업자만 표시(계절조정 값은 본문 통계표에서 이중 전사)."
+    }
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-08",
+    "sourceListNo": "385035",
+    "published": "2020-09-09",
+    "saThousand": 26808,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "p0-3"
+  },
+  "2020-08": {
+   "observationMonth": "2020-08",
+   "sourceId": "emp-2020-09-09-385035",
+   "published": "2020-09-09",
+   "saThousand": 26922,
+   "rawThousand": 27085,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "page": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26922,
+     "raw": 27085,
+     "saRow": [
+      44813.0,
+      27813.0,
+      26922.0,
+      891.0,
+      17000.0,
+      62.1,
+      60.1,
+      3.2
+     ],
+     "rawRow": [
+      44813.0,
+      27949.0,
+      27085.0,
+      864.0,
+      16864.0,
+      62.4,
+      60.4,
+      3.1
+     ]
+    },
+    "pypdf": {
+     "sa": 26922,
+     "raw": 27085,
+     "saRow": [
+      "44813",
+      "27813",
+      "26922",
+      "891",
+      "17000",
+      "62.1",
+      "60.1",
+      "3.2"
+     ],
+     "rawRow": [
+      "44813",
+      "27949",
+      "27085",
+      "864",
+      "16864",
+      "62.4",
+      "60.4",
+      "3.1"
+     ]
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": false,
+    "sa": null,
+    "raw": null,
+    "agree": null,
+    "visualRawCheck": {
+     "sourcePage": 11,
+     "method": "p.11 그림 도표(<경제활동인구 구성>)를 렌더링해 작업자가 직접 읽음",
+     "diagramRawText": "2,708만 5천명",
+     "diagramRawThousand": 27085,
+     "agreeWithRawThousand": true,
+     "note": "그림 도표는 원계열 취업자만 표시(계절조정 값은 본문 통계표에서 이중 전사)."
+    }
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-09",
+    "sourceListNo": "385661",
+    "published": "2020-10-16",
+    "saThousand": 26922,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   },
+   "provenance": "p0-3"
+  }
+ },
+ "sources": {
+  "emp-2017-04-12-359948": {
+   "id": "emp-2017-04-12-359948",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 3월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=359948&seq=3",
+   "listNo": 359948,
+   "seq": 3,
+   "format": "PDF",
+   "published": "2017-04-12",
+   "observationMonth": "2017-03",
+   "pages": 61,
+   "bytes": 1084866,
+   "sha256": "266e12138190d5711ce6b4acca297703db7c2258c31a5806d4f18de7cdcb9ca9",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 203,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-04-12 08:00"
+   }
+  },
+  "emp-2017-05-11-360547": {
+   "id": "emp-2017-05-11-360547",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 4월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=360547&seq=4",
+   "listNo": 360547,
+   "seq": 4,
+   "format": "PDF",
+   "published": "2017-05-11",
+   "observationMonth": "2017-04",
+   "pages": 61,
+   "bytes": 1069581,
+   "sha256": "de436cdf22a1bd6adca841816af92dabcb04de1c0e4a99c6533b5048d5bad889",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 201,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-05-11 08:00"
+   }
+  },
+  "emp-2017-06-14-361090": {
+   "id": "emp-2017-06-14-361090",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 5월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=361090&seq=3",
+   "listNo": 361090,
+   "seq": 3,
+   "format": "PDF",
+   "published": "2017-06-14",
+   "observationMonth": "2017-05",
+   "pages": 61,
+   "bytes": 1108226,
+   "sha256": "37179cc79177da2e167edb5af18c1e528e500eeb3772b06f89e8e0c6f2f09015",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 203,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-06-14 08:00"
+   }
+  },
+  "emp-2017-07-12-361583": {
+   "id": "emp-2017-07-12-361583",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 6월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=361583&seq=1",
+   "listNo": 361583,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2017-07-12",
+   "observationMonth": "2017-06",
+   "pages": 62,
+   "bytes": 1085693,
+   "sha256": "1af060c8afd79a24c88e8cfcac66a57f01d622bc121ee3bd4b32d5f444a95d09",
+   "extractedPages": {
+    "saTable": 51,
+    "rawTable": 29,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 203,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-07-12 08:00"
+   }
+  },
+  "emp-2017-08-09-362117": {
+   "id": "emp-2017-08-09-362117",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 7월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=362117&seq=1",
+   "listNo": 362117,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2017-08-09",
+   "observationMonth": "2017-07",
+   "pages": 61,
+   "bytes": 1109864,
+   "sha256": "1872e17e260e45a50350be828d96a612500a7fcdc31e3c5126103006132707f9",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 201,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-08-09 08:00"
+   }
+  },
+  "emp-2017-09-13-363042": {
+   "id": "emp-2017-09-13-363042",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 8월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=363042&seq=3",
+   "listNo": 363042,
+   "seq": 3,
+   "format": "PDF",
+   "published": "2017-09-13",
+   "observationMonth": "2017-08",
+   "pages": 61,
+   "bytes": 1113936,
+   "sha256": "e78f8f1b958ad6a9179439bedfca0a30d5b31b7ff04618de780d4e0c09804924",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 203,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-09-13 08:00"
+   }
+  },
+  "emp-2017-10-18-363732": {
+   "id": "emp-2017-10-18-363732",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 9월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=363732&seq=1",
+   "listNo": 363732,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2017-10-18",
+   "observationMonth": "2017-09",
+   "pages": 61,
+   "bytes": 1143307,
+   "sha256": "0bb4c0fe1b2b773e541b35720e6e25d3704a4521f6151a8727789a76eb8d4846",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 205,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-10-18 08:00"
+   }
+  },
+  "emp-2017-11-15-364645": {
+   "id": "emp-2017-11-15-364645",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 10월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=364645&seq=3",
+   "listNo": 364645,
+   "seq": 3,
+   "format": "PDF",
+   "published": "2017-11-15",
+   "observationMonth": "2017-10",
+   "pages": 61,
+   "bytes": 1120191,
+   "sha256": "8e820352b1cd18654cb1589740dda2ddfeaf79afd10dd260d54eecef5e5106c8",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 207,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-11-15 08:00"
+   }
+  },
+  "emp-2017-12-13-365185": {
+   "id": "emp-2017-12-13-365185",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 11월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=365185&seq=1",
+   "listNo": 365185,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2017-12-13",
+   "observationMonth": "2017-11",
+   "pages": 61,
+   "bytes": 1116275,
+   "sha256": "e04a8928151316d7a11f84fbc9f7e9ba4d7d8b0fa38cd36cc4f6b70cbc6da96d",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 207,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-12-13 08:00"
+   }
+  },
+  "emp-2018-01-10-365835": {
+   "id": "emp-2018-01-10-365835",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 12월 및 연간 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=365835&seq=3",
+   "listNo": 365835,
+   "seq": 3,
+   "format": "PDF",
+   "published": "2018-01-10",
+   "observationMonth": "2017-12",
+   "pages": 75,
+   "bytes": 1365158,
+   "sha256": "4c876767c92463a8da280397443b7cff4b4de042faf8b22f27bbd109b98f2728",
+   "extractedPages": {
+    "saTable": 64,
+    "rawTable": 42,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 210,
+    "pressTimeConfirmed": true,
+    "coverTime": "2018-01-10 08:00"
+   }
+  },
+  "emp-2019-12-11-379212": {
+   "id": "emp-2019-12-11-379212",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2019년 11월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=379212&seq=3",
+   "listNo": 379212,
+   "seq": 3,
+   "format": "PDF",
+   "published": "2019-12-11",
+   "observationMonth": "2019-11",
+   "pages": 61,
+   "bytes": 1614314,
+   "sha256": "15fb64a99a3c494586abbcea0b2d36e671be713f64b13a24f6d54ae6fe94a64d",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 188,
+    "pressTimeConfirmed": true,
+    "coverTime": "2019-12-11 08:00"
+   }
+  },
+  "emp-2020-01-15-380153": {
+   "id": "emp-2020-01-15-380153",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2019년 12월 및 연간 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=380153&seq=2",
+   "listNo": 380153,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2020-01-15",
+   "observationMonth": "2019-12",
+   "pages": 75,
+   "bytes": 1817498,
+   "sha256": "3712c7d3b38855fbd3e09165465520ccccca57ab3aa0d3fc1bb80ee9ca413f8b",
+   "extractedPages": {
+    "saTable": 64,
+    "rawTable": 42,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 189,
+    "pressTimeConfirmed": true,
+    "coverTime": "2020-01-15 08:00"
+   }
+  },
+  "emp-2020-02-12-380667": {
+   "id": "emp-2020-02-12-380667",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 1월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=380667&seq=1",
+   "listNo": 380667,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2020-02-12",
+   "observationMonth": "2020-01",
+   "pages": 73,
+   "bytes": 9747457,
+   "sha256": "0fb29c601bf8a0da4de3daf5f786345aa1c21bc7e04d18d9436aee635202d819",
+   "extractedPages": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 9,
+    "pressTimeConfirmed": false,
+    "coverTime": null
+   }
+  },
+  "emp-2020-03-11-381090": {
+   "id": "emp-2020-03-11-381090",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 2월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=381090&seq=1",
+   "listNo": 381090,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2020-03-11",
+   "observationMonth": "2020-02",
+   "pages": 73,
+   "bytes": 9456981,
+   "sha256": "adf96e248ff68d94c216ff4c424e1c8552b3df95b9bd0a6ef52d3c2dd5b19bcb",
+   "extractedPages": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 9,
+    "pressTimeConfirmed": false,
+    "coverTime": null
+   }
+  },
+  "emp-2020-04-17-381698": {
+   "id": "emp-2020-04-17-381698",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 3월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=381698&seq=1",
+   "listNo": 381698,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2020-04-17",
+   "observationMonth": "2020-03",
+   "pages": 73,
+   "bytes": 10078752,
+   "sha256": "9a9d95928f8ab855f5de4af4bc2c4ed9505ecc7d154c83776f5af10c0b0f8e91",
+   "extractedPages": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 9,
+    "pressTimeConfirmed": false,
+    "coverTime": null
+   }
+  },
+  "emp-2020-05-13-382415": {
+   "id": "emp-2020-05-13-382415",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 4월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=382415&seq=1",
+   "listNo": 382415,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2020-05-13",
+   "observationMonth": "2020-04",
+   "pages": 73,
+   "bytes": 1504047,
+   "sha256": "4353a170b51964edb1d0437a43bbca4e156d8baea06b39b2284a8354c4360951",
+   "extractedPages": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 185,
+    "pressTimeConfirmed": true,
+    "coverTime": "2020-05-13 08:00"
+   }
+  },
+  "emp-2020-06-10-382910": {
+   "id": "emp-2020-06-10-382910",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 5월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=382910&seq=1",
+   "listNo": 382910,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2020-06-10",
+   "observationMonth": "2020-05",
+   "pages": 73,
+   "bytes": 1568872,
+   "sha256": "4a89e7a976d74f216ab3bf608b65f9d5477a23b8e3393ebe83d403cfc9019fcd",
+   "extractedPages": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 185,
+    "pressTimeConfirmed": true,
+    "coverTime": "2020-06-10 08:00"
+   }
+  },
+  "emp-2020-07-15-383865": {
+   "id": "emp-2020-07-15-383865",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 6월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=383865&seq=1",
+   "listNo": 383865,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2020-07-15",
+   "observationMonth": "2020-06",
+   "pages": 73,
+   "bytes": 10676214,
+   "sha256": "ff9b4a87d495ea88679f164d552d47b113ee5330ce3c0a9717d17df02ff8a281",
+   "extractedPages": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 9,
+    "pressTimeConfirmed": false,
+    "coverTime": null
+   }
+  },
+  "emp-2020-08-12-384416": {
+   "id": "emp-2020-08-12-384416",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 7월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=384416&seq=1",
+   "listNo": 384416,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2020-08-12",
+   "observationMonth": "2020-07",
+   "pages": 73,
+   "bytes": 9534037,
+   "sha256": "1d0554c313f903ea4de049d2d0a4d5a009e76bac79544e4302df93f83dcece07",
+   "extractedPages": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 9,
+    "pressTimeConfirmed": false,
+    "coverTime": null
+   }
+  },
+  "emp-2020-09-09-385035": {
+   "id": "emp-2020-09-09-385035",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 8월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=385035&seq=1",
+   "listNo": 385035,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2020-09-09",
+   "observationMonth": "2020-08",
+   "pages": 73,
+   "bytes": 9568152,
+   "sha256": "9d94273aa7291212ff72e96e2b46a1a20031a500470351e32d5e175b353871fb",
+   "extractedPages": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 9,
+    "pressTimeConfirmed": false,
+    "coverTime": null
+   }
+  }
+ },
+ "summary": {
+  "surveyMonths": 20,
+  "restored": 20,
+  "v35Months": 5,
+  "p03NewRestored": 15,
+  "p03NewTargets": 15,
+  "dualAgree": 20
+ }
+}

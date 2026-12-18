@@ -59,6 +59,22 @@ const csvCell = (v) => {
 };
 const csvLine = (cells) => cells.map(csvCell).join(',');
 const pct3 = (x) => (x == null ? '' : String(round(x * 100, 3)));
+export function parseCsvText(text) {
+  const rows = [];
+  let row = []; let cell = ''; let inQ = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i += 1; } else inQ = false; } else cell += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (ch !== '\r') cell += ch;
+  }
+  if (cell.length || row.length) { row.push(cell); rows.push(row); }
+  const header = rows[0] || [];
+  return rows.slice(1).filter((r) => r.some((c) => c !== '')).map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ''])));
+}
 
 function rateRow(base, x, n) {
   if (x == null || n == null || n <= 0) return { ...base, numerator: x ?? '', denominator: n ?? '', point_pct: '', ci95_method: '', ci95_low_pct: '', ci95_high_pct: '' };
@@ -232,6 +248,72 @@ export function buildCoverageRows() {
     push(rateRow({ item_id: `P02-AUX-US-REV-${mid}-matched`, track: '2001·2008 전환점 [참고-개정치/in-sample] 보조표 (주 분모와 물리 분리)', metric: 'matched_official_turning_points', grade_label: '[참고-개정치]', denominator_unit: 'official_turning_points', period_start: '2000-01', period_end: '2010-12', excluded_or_unverified_n: 0, excluded_or_unverified_reason: '', source_file: 'audit/v36/p0-2-us-revised-insample-aux.csv', source_ref: mid, note: '개정치 스냅숏 in-sample · as-of 공표일 게이트 없음 · 주 분모(120개월·2020-02/2020-04)와 합산 금지 · 90점/인증 근거 아님.' }, d.matched, d.denominator));
     push(rateRow({ item_id: `P02-AUX-US-REV-${mid}-false-alarms`, track: '2001·2008 전환점 [참고-개정치/in-sample] 보조표 (주 분모와 물리 분리)', metric: 'a2_false_alarms', grade_label: '[참고-개정치]', denominator_unit: 'months', period_start: '2000-01', period_end: '2010-12', excluded_or_unverified_n: 0, excluded_or_unverified_reason: '', source_file: 'audit/v36/p0-2-us-revised-insample-aux.csv', source_ref: mid, note: 'in-sample 보조표 — 주 분모와 분리.' }, d.falseAlarms, 132));
   }
+
+  /* 12. P0-3 — 한국 고용동향 최초공표값 복원 · K-Rev 괴리/Flip Rate · 한국 대표성 매트릭스 · 동행지수 교차표 */
+  {
+    const rest = readJson('audit/v36/p0-3-kr-employment-restoration.json');
+    const flip = readJson('audit/v36/p0-3-kr-discrepancy-fliprate.json');
+    const mx = parseCsvText(fs.readFileSync(path.join(AUDIT, 'p0-3-kr-representativeness-matrix.csv'), 'utf8'));
+    const xw = parseCsvText(fs.readFileSync(path.join(AUDIT, 'p0-3-kr-coincident-crosswalk.csv'), 'utf8'));
+    const cwj = readJson('audit/v36/p0-3-kr-coincident-crosswalk.json');
+    /* 12-1 고용 최초공표값 복원 */
+    push(rateRow({ item_id: 'P03-KR-EMP-RESTORED-NEW', track: '한국 고용동향 최초공표값 복원 (P0-3, 신규 15개월)', metric: 'first_print_restored_new_targets', grade_label: '[실측-당시값]', denominator_unit: 'months', period_start: '2017-03', period_end: '2020-08', excluded_or_unverified_n: rest.coverage.unverifiedNew.numerator, excluded_or_unverified_reason: rest.coverage.unverifiedNew.list.join(', ') || '', source_file: 'audit/v36/p0-3-kr-employment-restoration.json', source_ref: 'coverage.p03NewTargets', note: 'v35 미복원 15개월 중 최초공표값 확보 — 고용동향 보도자료 PDF, 공표일·URL·SHA-256·이중 전사(PyMuPDF/pypdf) 값 일치만 인정. K-Rev 대체·보간 0.' }, rest.coverage.p03NewTargets.numerator, rest.coverage.p03NewTargets.denominator));
+    push(rateRow({ item_id: 'P03-KR-EMP-RESTORED-ALL', track: '한국 고용동향 최초공표값 복원 (P0-3, 신규 15개월)', metric: 'first_print_restored_all_survey_months', grade_label: '[실측-당시값]', denominator_unit: 'months', period_start: '2017-03', period_end: '2020-08', excluded_or_unverified_n: rest.coverage.allSurveyMonths.denominator - rest.coverage.allSurveyMonths.numerator, excluded_or_unverified_reason: '', source_file: 'audit/v36/p0-3-kr-employment-restoration.json', source_ref: 'coverage.allSurveyMonths', note: '조사월 20개 합계 = v35 복원 5개월 + P0-3 신규 15개월(값·해시 일치 확인 후 v35 인용).' }, rest.coverage.allSurveyMonths.numerator, rest.coverage.allSurveyMonths.denominator));
+    push(rateRow({ item_id: 'P03-KR-EMP-DUAL-TRANSCRIPTION', track: '한국 고용동향 최초공표값 복원 (P0-3, 신규 15개월)', metric: 'dual_engine_transcription_agreement', grade_label: '[실측-당시값]', denominator_unit: 'months', period_start: '2017-03', period_end: '2020-08', excluded_or_unverified_n: 0, excluded_or_unverified_reason: '', source_file: 'audit/v36/p0-3-kr-employment-restoration.json', source_ref: 'dualTranscription.agreement', note: 'PyMuPDF get_text 와 pypdf extract_text 두 엔진이 같은 계절조정·원계열 취업자 값을 냈다.' }, rest.dualTranscription.agreement.numerator, rest.dualTranscription.agreement.denominator));
+    push(rateRow({ item_id: 'P03-KR-EMP-SUMMARY-CROSSCHECK', track: '한국 고용동향 최초공표값 복원 (P0-3, 신규 15개월)', metric: 'summary_p11_text_crosscheck_agree', grade_label: '[실측-당시값]', denominator_unit: 'readable_issues', period_start: '2017-03', period_end: '2020-08', excluded_or_unverified_n: rest.summaryCrossCheck.imageOnly, excluded_or_unverified_reason: 'p.11 <경제활동인구 구성> 이 그림 도표(텍스트 없음) — 도표의 원계열은 눈으로 대조 6/6 일치', source_file: 'audit/v36/p0-3-kr-employment-restoration.json', source_ref: 'summaryCrossCheck', note: `읽히는 ${rest.summaryCrossCheck.readable}개 판 중 계절조정·원계열 일치 ${rest.summaryCrossCheck.agree}.` }, rest.summaryCrossCheck.agree, rest.summaryCrossCheck.readable));
+    push(rateRow({ item_id: 'P03-KR-EMP-NEXT-RELEASE-HOLD', track: '한국 고용동향 최초공표값 복원 (P0-3, 신규 15개월)', metric: 'next_issue_value_held', grade_label: '[실측-당시값]', denominator_unit: 'months', period_start: '2017-03', period_end: '2020-08', excluded_or_unverified_n: rest.nextReleaseCheck.changed, excluded_or_unverified_reason: rest.nextReleaseCheck.changes.map((c) => `${c.observationMonth}:${c.firstRelease}->${c.nextReleaseValue}(${c.delta >= 0 ? '+' : ''}${c.delta})`).join('; '), source_file: 'audit/v36/p0-3-kr-employment-restoration.json', source_ref: 'nextReleaseCheck', note: '다음 달 판(조사월 M+1 판) 같은 통계표에서 M 취업자 값이 유지된 달 — 변경 2개월은 계절조정 재추정 등으로 다음 달 판에서 이미 달라진 관측 사실.' }, rest.nextReleaseCheck.noChange, rest.nextReleaseCheck.available));
+    /* 12-2 괴리(관측 최대 절대차) — 비율 아님, 분모만 표기 */
+    const discRow = (id, metric, n, periodNote, noteText, grade) => push({ item_id: id, track: 'KR K-Rev↔당시값 괴리 (P0-3)', metric, grade_label: grade, numerator: '', denominator: n, denominator_unit: 'judgements', period_start: '2017-03', period_end: '2020-08', excluded_or_unverified_n: '', excluded_or_unverified_reason: '', point_pct: '', ci95_method: '', ci95_low_pct: '', ci95_high_pct: '', source_file: 'audit/v36/p0-3-kr-discrepancy-fliprate.json', source_ref: periodNote, note: noteText });
+    {
+      const b2 = flip.series['KR-B2'].discrepancy.level;
+      discRow('P03-KR-DISC-KR-B2-LEVEL', 'observed_max_abs_discrepancy_thousand', b2.n, 'series.KR-B2.discrepancy.level', `KR-B2 취업자 수준(천명): 관측 최대 절대차 ${b2.observedMaxAbsDelta.value}천명(${b2.observedMaxAbsDelta.month}, PV의 ${b2.observedMaxAbsDelta.pctOfPv}%) · 평균 ${b2.meanAbsDelta} · 중위 ${b2.medianAbsDelta} · 부호 일치/불일치/0 = ${b2.signAgree}/${b2.signDisagree}/${b2.unchanged}`, '[참고-개정치]');
+      for (const sid of ['KR-B1p', 'KR-B1b']) {
+        const s = flip.series[sid];
+        discRow(`P03-KR-DISC-${sid}-MOMPCT`, 'observed_max_abs_discrepancy_mompct_pp', s.flip.F1.pairs, `series.${sid}.flip.F1`, `${sid} 전월비(%p) K-Rev−PV: 관측 최대 절대차 ${s.flip.F1.observedMaxAbsDelta.valuePp}%p(${s.flip.F1.observedMaxAbsDelta.month}) · 평균 ${s.flip.F1.meanAbsDeltaPp}%p — 기준연도 상이로 수준 차는 비교하지 않음`, '[참고-개정치]');
+        discRow(`P03-KR-DISC-${sid}-L3M`, 'observed_max_abs_discrepancy_level3m_pp', s.flip.F2.months, `series.${sid}.flip.F2`, `${sid} level3m(%p) K-Rev−PV: 관측 최대 절대차 ${s.flip.F2.observedMaxAbsDelta.valuePp}%p(${s.flip.F2.observedMaxAbsDelta.month}) · 평균 ${s.flip.F2.meanAbsDeltaPp}%p`, '[참고-개정치]');
+      }
+      discRow('P03-KR-DISC-KR-D1-L3M', 'observed_max_abs_discrepancy_level3m_pp', flip.krD1.F3.months, 'krD1.F3', `KR-D1_raw 합성(PV vs K-Rev) level3m 차: 관측 최대 절대차 ${flip.krD1.F3.observedMaxAbsDelta.valuePp}%p(${flip.krD1.F3.observedMaxAbsDelta.month}) · 평균 ${flip.krD1.F3.meanAbsDeltaPp}%p`, '[참고-개정치]');
+    }
+    /* 12-3 Flip Rate — ① 관측치와 ② CP 단측 95% 상한을 다른 행으로 분리 */
+    const flipRow = (key, label, block) => {
+      push(rateRow({ item_id: `P03-KR-FLIP-${key}-OBSERVED`, track: `KR K-Rev↔당시값 Flip Rate (P0-3) — ${label}`, metric: 'flip_rate_observed', grade_label: '[참고-개정치]', denominator_unit: 'judgements', period_start: '2017-03', period_end: '2020-08', excluded_or_unverified_n: 0, excluded_or_unverified_reason: '', source_file: 'audit/v36/p0-3-kr-discrepancy-fliprate.json', source_ref: block, note: '① 관측 Flip Rate(표본에서 관측된 k/n) — ② Clopper-Pearson 단측 95% 통계적 상한은 별도 행(CP-UPPER95)으로 분리 표기. 하나의 숫자로 합치지 않는다.' }, ...(() => { const b = blockValue(block); return [b.numerator, b.denominator]; })()));
+      const b = blockValue(block);
+      push({ item_id: `P03-KR-FLIP-${key}-CP-UPPER95`, track: `KR K-Rev↔당시값 Flip Rate (P0-3) — ${label}`, metric: 'flip_rate_cp_upper95_one_sided', grade_label: '[참고-개정치]', numerator: '', denominator: b.denominator, denominator_unit: 'judgements', period_start: '2017-03', period_end: '2020-08', excluded_or_unverified_n: '', excluded_or_unverified_reason: '', point_pct: '', ci95_method: b.cpUpper95OneSided.method, ci95_low_pct: '', ci95_high_pct: '', source_file: 'audit/v36/p0-3-kr-discrepancy-fliprate.json', source_ref: `${block}.cpUpper95OneSided`, note: `② Clopper-Pearson 단측 95% 통계적 상한 = ${b.cpUpper95OneSided.valuePct}% (α=0.05, 관측 k/n=${b.numerator}/${b.denominator}=${b.observedPct}% — ① 관측치와 분리 표기, 합치지 않음).` });
+    };
+    const blockValue = (ref) => {
+      const parts = ref.split('.');
+      if (parts[0] === 'pooled') return flip.pooled[parts[1]];
+      if (parts[0] === 'krD1') return flip.krD1[parts[1]];
+      return flip.series[parts[0]].flip[parts[1]];
+    };
+    flipRow('KR-B2-F1', 'F1 전월 방향 · KR-B2', 'KR-B2.F1');
+    flipRow('KR-B1p-F1', 'F1 전월 방향 · KR-B1p', 'KR-B1p.F1');
+    flipRow('KR-B1b-F1', 'F1 전월 방향 · KR-B1b', 'KR-B1b.F1');
+    flipRow('POOLED-F1', 'F1 전월 방향 · 합동(참고)', 'pooled.F1');
+    flipRow('KR-B2-F2', 'F2 level3m 방향 · KR-B2', 'KR-B2.F2');
+    flipRow('KR-B1p-F2', 'F2 level3m 방향 · KR-B1p', 'KR-B1p.F2');
+    flipRow('KR-B1b-F2', 'F2 level3m 방향 · KR-B1b', 'KR-B1b.F2');
+    flipRow('POOLED-F2', 'F2 level3m 방향 · 합동(참고)', 'pooled.F2');
+    flipRow('KR-D1-F3', 'F3 KR-D1_raw 합성 방향', 'krD1.F3');
+    /* 12-4 대표성 매트릭스 커버리지 */
+    for (const r of mx) {
+      if (r.coverage_numerator === '') {
+        push({ item_id: `P03-KR-COV-${r.indicator_id}`, track: `KR 대표성 매트릭스 — ${r.area}`, metric: 'window_value_coverage_120m', grade_label: r.grade_label, numerator: '', denominator: Number(r.coverage_denominator), denominator_unit: 'months', period_start: '2016-12', period_end: '2026-11', excluded_or_unverified_n: Number(r.missing_n), excluded_or_unverified_reason: r.revision_vintage_availability, source_file: 'audit/v36/p0-3-kr-representativeness-matrix.csv', source_ref: r.indicator_id, note: r.note });
+      } else {
+        push(rateRow({ item_id: `P03-KR-COV-${r.indicator_id}`, track: `KR 대표성 매트릭스 — ${r.area}`, metric: 'window_value_coverage_120m', grade_label: r.grade_label, denominator_unit: 'months', period_start: '2016-12', period_end: '2026-11', excluded_or_unverified_n: Number(r.missing_n), excluded_or_unverified_reason: Number(r.missing_n) ? `결손 ${r.missing_n}개월(스냅숏 한계)` : '', source_file: 'audit/v36/p0-3-kr-representativeness-matrix.csv', source_ref: r.indicator_id, note: `${r.official_classification} · 발표시차: ${r.publication_lag} · ${r.revision_vintage_availability}` }, Number(r.coverage_numerator), Number(r.coverage_denominator)));
+      }
+    }
+    push(rateRow({ item_id: 'P03-KR-MATRIX-FILLED', track: 'KR 대표성 매트릭스 (P0-3)', metric: 'matrix_rows_filled', grade_label: '[실측-당시값]', denominator_unit: 'rows', period_start: '2016-12', period_end: '2026-11', excluded_or_unverified_n: 0, excluded_or_unverified_reason: '', source_file: 'audit/v36/p0-3-kr-representativeness-matrix.csv', source_ref: 'all rows', note: '지표별 대표성 매트릭스(생산·내수·고용·수출·물가·금리·심리·동행기준) — 커버리지·시차·개정·결손 N + 공식 경기종합지수 구성 분류.' }, mx.length, mx.length));
+    /* 12-5 동행지수 교차표 */
+    for (const r of xw) {
+      push(rateRow({ item_id: `P03-KR-XW-${r.indicator_id}-DIRAGREE`, track: `동행지수(순환변동치) 교차표 — ${r.transform}`, metric: 'coincident_direction_agreement', grade_label: r.grade_label, denominator_unit: 'months', period_start: '2016-12', period_end: '2026-11', excluded_or_unverified_n: Number(r.missing_n), excluded_or_unverified_reason: Number(r.missing_n) ? '동행지수 또는 지표 결손(주로 2026-11)' : '', source_file: 'audit/v36/p0-3-kr-coincident-crosswalk.csv', source_ref: r.indicator_id, note: `동행지수 순환변동치(ECOS 901Y067/I16D) 대비 동방향 일치율 · 피어슨 r=${r.pearson_r} · 선·후행 k*=${r.lead_lag_best_k_months} (r=${r.lead_lag_r_at_best}) — 참고 사실이며 점수 근거 아님.` }, Number(r.direction_agree_numerator), Number(r.direction_agree_denominator)));
+    }
+    for (const t of cwj.turningPointCompare.officialVsNearest) {
+      const n = t.coincidentNearest;
+      push({ item_id: `P03-KR-XW-TP-${t.officialMonth}-${t.officialType.toUpperCase()}`, track: '동행지수(순환변동치) 교차표 — 공식 전환점 대조 (참고)', metric: 'official_vs_coincident_local_extremum_diff_months', grade_label: '[참고-개정치]', numerator: '', denominator: 1, denominator_unit: 'turning_points', period_start: t.officialMonth, period_end: n?.month ?? t.officialMonth, excluded_or_unverified_n: '', excluded_or_unverified_reason: '', point_pct: '', ci95_method: '', ci95_low_pct: '', ci95_high_pct: '', source_file: 'audit/v36/p0-3-kr-coincident-crosswalk.json', source_ref: 'turningPointCompare.officialVsNearest', note: `공식 라벨 ${t.officialMonth} ${t.officialType}(${t.officialGrade}) vs 동행지수 순환변동치 국소 ${t.officialType} ${n?.month} (${n && n.diffMonths >= 0 ? '+' : ''}${n?.diffMonths}개월, 값 ${n?.value}).` });
+    }
+    push(rateRow({ item_id: 'P03-KR-XW-FILLED', track: '동행지수(순환변동치) 교차표 (P0-3)', metric: 'crosswalk_rows_filled', grade_label: '[실측-당시값]', denominator_unit: 'rows', period_start: '2016-12', period_end: '2026-11', excluded_or_unverified_n: 0, excluded_or_unverified_reason: '', source_file: 'audit/v36/p0-3-kr-coincident-crosswalk.csv', source_ref: 'all rows', note: '지표 13행 = KR-B1p·KR-B1b·KR-B2·KR-D1_raw·선행·수출·근원CPI·CPI·기준금리·국고3년·회사채3년·장기금리·동행지수 기준축.' }, xw.length, xw.length));
+  }
   return rows;
 }
 
@@ -356,6 +438,11 @@ export function writeRubricEvidence() {
   const p02b = readJson('audit/v36/p0-2-benchmarks.json');
   const p02a = readJson('audit/v36/p0-2-attribution.json');
   const p02g = readJson('audit/v36/p0-2-definition-grid-detail.json');
+  const p03r = readJson('audit/v36/p0-3-kr-employment-restoration.json');
+  const p03f = readJson('audit/v36/p0-3-kr-discrepancy-fliprate.json');
+  const p03m = parseCsvText(fs.readFileSync(path.join(AUDIT, 'p0-3-kr-representativeness-matrix.csv'), 'utf8'));
+  const p03x = parseCsvText(fs.readFileSync(path.join(AUDIT, 'p0-3-kr-coincident-crosswalk.csv'), 'utf8'));
+  const p03xj = readJson('audit/v36/p0-3-kr-coincident-crosswalk.json');
   const s = leak.summary;
   const rev = alf.part2_t10y3m.revisionScan;
   const lineOf = (rel, needle) => {
@@ -364,9 +451,9 @@ export function writeRubricEvidence() {
     return i >= 0 ? i + 1 : 1;
   };
   const L = [];
-  L.push('# audit/v36 — 평가관 채점표 4행 ↔ 주장 ↔ 근거 파일·코드 라인 (42R P0-1 + P0-2)');
+  L.push('# audit/v36 — 평가관 채점표 4행 ↔ 주장 ↔ 근거 파일·코드 라인 (42R P0-1 + P0-2 + P0-3)');
   L.push('');
-  L.push('- 기준 코드: `projects/macro-cycle-pwa` — P0-1(기준 `391c64e` 위 로컬 커밋) + P0-2(사전 등록 `docs/r36-p0-2-preregistration.md`, 실측 전 커밋). 원격 push·배포 없음.');
+  L.push('- 기준 코드: `projects/macro-cycle-pwa` — P0-1(기준 `391c64e` 위 로컬 커밋) + P0-2(사전 등록 `docs/r36-p0-2-preregistration.md`, 실측 전 커밋) + P0-3(사전 등록 `docs/r36-p0-3-preregistration.md`, 실측 전 커밋 `63c7305`). 원격 push·배포 없음.');
   L.push('- 라벨 5단계: `[실측-당시값]` · `[참고-개정치]` · `[잠정치]` · `[합성-스트레스]` · `[확인불가]`. 모든 비율은 분자/분모 + Clopper-Pearson 95% CI 를 `coverage-matrix.csv` 에 함께 낸다(퍼센트 단독 표기 금지).');
   L.push('- 이 문서의 라인 번호는 생성 시점 실제 파일 라인에서 찾아 적는다. 파일이 바뀌면 `manifest.json` SHA-256 검증이 먼저 실패한다.');
   L.push('');
@@ -374,10 +461,10 @@ export function writeRubricEvidence() {
   L.push('');
   L.push('| 행(배점) | 이번 P0-1+P0-2 가 만든 주장 | 라벨 | 근거(파일:라인 · 산출물 필드) |');
   L.push('|---|---|---|---|');
-  L.push(`| 현지 경제 대표성 (30) | P0-1: 미국 as-published 최초 발표값 6계열 확보 · 한국 Partial Vintage · ALFRED 2011~2016 5계열. P0-2: **2011~2016 앞단 6계열(CFNAIMA3 포함)을 연결**해 \`2016-12~2026-11\` 120개월 as-published 재생(방향 준비 ${p02.modelDirectionReady['US-V31'].numerator}/120~${p02.modelDirectionReady['US-C1'].numerator}/120) · 2020-02 정점·2020-04 저점 실제 채점 · 정의 격자 48칸 · 독립 기준선 8행+우리 모형 6행 | \`[실측-당시값]\` · \`[참고-개정치]\` · \`[확인불가]\` | \`audit/v36/p0-2-as-published.json\` \`merge\`·\`modelDirectionReady\`·\`models\` · \`audit/v36/definition-grid.csv\` · \`audit/v36/independent-benchmark.csv\` · \`tools/v36_p0_2.mjs:${lineOf('tools/v36_p0_2.mjs', 'export function buildExtendedData')}\`(앞단 연결)·\`:${lineOf('tools/v36_p0_2.mjs', 'export function runAsPublishedExtended')}\`(확장 재생) |`);
-  L.push(`| 발표시차·개정·결측 (25) | P0-1: selectAsOf 단일 함수·발표시각·carryMaxMonths·T10Y3M 개정 실측(개정 ${rev.revisionCount}/${rev.observationDates}, max\\\\|Δ\\\\|=${rev.maxAbsDelta}, 0선 교차 ${rev.zeroCrossCount}/${rev.observationDates}). P0-2: 120개월 as-published 선택(미준비 달: V31 ${120 - p02.modelDirectionReady['US-V31'].numerator}·BASE ${120 - p02.modelDirectionReady['US-BASE'].numerator}·C1/C2 ${120 - p02.modelDirectionReady['US-C1'].numerator} — CARRY_EXCEEDED) · CFNAIMA3 2011-01~04 결손 [확인불가] · 발표시차 제거 반사실 \`NO_LAG\` | \`[실측-당시값]\` · \`[확인불가]\` · \`[합성-스트레스]\` | \`tools/lib/vintage-select.mjs:${lineOf('tools/lib/vintage-select.mjs', 'export function selectAsOf')}\` · \`tools/roadmap90_vintage_replay.mjs:${lineOf('tools/roadmap90_vintage_replay.mjs', 'export function parseInitialReleaseCsv')}\` · \`audit/v36/alfred-probe.json\` \`part2_t10y3m.revisionScan\`·\`part3_cfnai2011_2016\` · \`audit/v36/p0-2-ablation.csv\` |`);
-  L.push(`| 판정·화면 해석 (25) | P0-1: 국면 판정 엔진 인과성(미래 값 공격에도 과거 불변) · 플라시보 음성대조 · 1번 탭·동결 원장·계약·app/* 무수정. P0-2: 미탐·오경보·미확정률 \`같은 표\` 공개 · A2/임계치/발표시차 3요소 제거 실험(중립 판정, 경제 보조표 분리) · 정의 의존성 48칸 실측 | \`[실측-당시값]\` · \`[참고-개정치]\` · \`[합성-스트레스]\` | \`engine/cycle.js:${lineOf('engine/cycle.js', 'export function rollingZ')}\`·\`:${lineOf('engine/cycle.js', 'export function classifySides')}\`·\`:${lineOf('engine/cycle.js', 'export function confirmSeasons')}\` · \`tools/v36_p0_2.mjs:${lineOf('tools/v36_p0_2.mjs', 'export function eventsForDefinition')}\`·\`:${lineOf('tools/v36_p0_2.mjs', 'export function computeAttributionAndAblation')}\` · \`audit/v36/p0-2-attribution.json\` · \`audit/v36/p0-2-ablation.csv\` · \`audit/v36/leakage-audit.json\`(\`${s.totalCompared}\` 비교 / 불일치 \`${s.totalMismatches}\`) |`);
-  L.push(`| 독립 검증·교차 확인 (20) | P0-1: 단일 감사 번들·기준선 0차이·양성 대조·오프라인 재현. P0-2: **정의 격자 48/48 실측** · **독립 기준선 8행 + 우리 모형 6행** · **2001·2008 물리 분리 \`[참고-개정치/in-sample]\` 보조표** · 3단계 개정치 재생 패리티(US 4/4·KR 2/2 이벤트 일치) · 오프라인 재현 2회 동일 체크섬 | \`[실측-당시값]\` · \`[참고-개정치]\` | \`audit/v36/manifest.json\` · \`audit/v36/definition-grid.csv\` · \`audit/v36/independent-benchmark.csv\` · \`audit/v36/p0-2-benchmarks.json\` · \`audit/v36/p0-2-us-revised-insample-aux.csv\` · \`audit/v36/p0-2-report.md\` · \`audit/v36/reproduce.sh\` · \`tools/v36_p0_2.mjs:${lineOf('tools/v36_p0_2.mjs', 'export function computeDefinitionGrid')}\`·\`:${lineOf('tools/v36_p0_2.mjs', 'export function computeBenchmarks')}\`·\`:${lineOf('tools/v36_p0_2.mjs', 'export function buildAux2001_2008')}\` |`);
+  L.push(`| 현지 경제 대표성 (30) | P0-1: 미국 as-published 최초 발표값 6계열 확보 · 한국 Partial Vintage · ALFRED 2011~2016 5계열. P0-2: **2011~2016 앞단 6계열(CFNAIMA3 포함)을 연결**해 \`2016-12~2026-11\` 120개월 as-published 재생(방향 준비 ${p02.modelDirectionReady['US-V31'].numerator}/120~${p02.modelDirectionReady['US-C1'].numerator}/120) · 2020-02 정점·2020-04 저점 실제 채점 · 정의 격자 48칸 · 독립 기준선 8행+우리 모형 6행 · P0-3: **한국 고용동향 최초공표값 15/15 신규 복원 → 20/20**(공표일·URL·SHA-256·이중 전사 20/20) · 한국 대표성 매트릭스 14행 · 동행지수 교차표 13행 | \`[실측-당시값]\` · \`[참고-개정치]\` · \`[확인불가]\` | \`audit/v36/p0-2-as-published.json\` \`merge\`·\`modelDirectionReady\`·\`models\` · \`audit/v36/definition-grid.csv\` · \`audit/v36/independent-benchmark.csv\` · \`tools/v36_p0_2.mjs:${lineOf('tools/v36_p0_2.mjs', 'export function buildExtendedData')}\`(앞단 연결)·\`:${lineOf('tools/v36_p0_2.mjs', 'export function runAsPublishedExtended')}\`(확장 재생) · \`audit/v36/p0-3-kr-employment-restoration.json\` · \`audit/v36/p0-3-kr-representativeness-matrix.csv\` · \`audit/v36/p0-3-kr-coincident-crosswalk.csv\` · \`tools/v36_p0_3.mjs:${lineOf('tools/v36_p0_3.mjs', 'export function buildEmploymentRestoration')}\`·\`:${lineOf('tools/v36_p0_3.mjs', 'export function computeCoincidentCrosswalk')}\` |`);
+  L.push(`| 발표시차·개정·결측 (25) | P0-1: selectAsOf 단일 함수·발표시각·carryMaxMonths·T10Y3M 개정 실측(개정 ${rev.revisionCount}/${rev.observationDates}, max\\\\|Δ\\\\|=${rev.maxAbsDelta}, 0선 교차 ${rev.zeroCrossCount}/${rev.observationDates}). P0-2: 120개월 as-published 선택(미준비 달: V31 ${120 - p02.modelDirectionReady['US-V31'].numerator}·BASE ${120 - p02.modelDirectionReady['US-BASE'].numerator}·C1/C2 ${120 - p02.modelDirectionReady['US-C1'].numerator} — CARRY_EXCEEDED) · CFNAIMA3 2011-01~04 결손 [확인불가] · 발표시차 제거 반사실 \`NO_LAG\` · P0-3: K-Rev↔당시값 괴리(관측 최대 절대차 KR-B2 253천명) · Flip Rate F1/F2/F3·합동 **관측치와 CP 단측 95% 상한 분리** · 다음 달 판 유지 18/20·변경 2/20 | \`[실측-당시값]\` · \`[확인불가]\` · \`[합성-스트레스]\` | \`tools/lib/vintage-select.mjs:${lineOf('tools/lib/vintage-select.mjs', 'export function selectAsOf')}\` · \`tools/roadmap90_vintage_replay.mjs:${lineOf('tools/roadmap90_vintage_replay.mjs', 'export function parseInitialReleaseCsv')}\` · \`audit/v36/alfred-probe.json\` \`part2_t10y3m.revisionScan\`·\`part3_cfnai2011_2016\` · \`audit/v36/p0-2-ablation.csv\` · \`audit/v36/p0-3-kr-discrepancy-fliprate.json\` · \`tools/v36_p0_3.mjs:${lineOf('tools/v36_p0_3.mjs', 'export function computeFlipAndDiscrepancy')}\`·\`:${lineOf('tools/v36_p0_3.mjs', 'export function cpBlock')}\` |`);
+  L.push(`| 판정·화면 해석 (25) | P0-1: 국면 판정 엔진 인과성(미래 값 공격에도 과거 불변) · 플라시보 음성대조 · 1번 탭·동결 원장·계약·app/* 무수정. P0-2: 미탐·오경보·미확정률 \`같은 표\` 공개 · A2/임계치/발표시차 3요소 제거 실험(중립 판정, 경제 보조표 분리) · 정의 의존성 48칸 실측 · P0-3: Flip Rate 를 [참고-개정치]로만 두고 판정 재채점·점수 환산 없음 · 한국 지표 공식 경기종합지수 구성 분류 대조 | \`[실측-당시값]\` · \`[참고-개정치]\` · \`[합성-스트레스]\` | \`engine/cycle.js:${lineOf('engine/cycle.js', 'export function rollingZ')}\`·\`:${lineOf('engine/cycle.js', 'export function classifySides')}\`·\`:${lineOf('engine/cycle.js', 'export function confirmSeasons')}\` · \`tools/v36_p0_2.mjs:${lineOf('tools/v36_p0_2.mjs', 'export function eventsForDefinition')}\`·\`:${lineOf('tools/v36_p0_2.mjs', 'export function computeAttributionAndAblation')}\` · \`audit/v36/p0-2-attribution.json\` · \`audit/v36/p0-2-ablation.csv\` · \`audit/v36/leakage-audit.json\`(\`${s.totalCompared}\` 비교 / 불일치 \`${s.totalMismatches}\`) · \`tools/v36_p0_3.mjs:${lineOf('tools/v36_p0_3.mjs', 'export function buildRepresentativeness')}\` |`);
+  L.push(`| 독립 검증·교차 확인 (20) | P0-1: 단일 감사 번들·기준선 0차이·양성 대조·오프라인 재현. P0-2: **정의 격자 48/48 실측** · **독립 기준선 8행 + 우리 모형 6행** · **2001·2008 물리 분리 \`[참고-개정치/in-sample]\` 보조표** · 3단계 개정치 재생 패리티(US 4/4·KR 2/2 이벤트 일치) · 오프라인 재현 2회 동일 체크섬 · P0-3: ECOS 901Y067/I16D 442개월 수령·저장 · 대표성 매트릭스 14행·교차표 13행 · 관측치/CP 상한 분리 표기 | \`[실측-당시값]\` · \`[참고-개정치]\` | \`audit/v36/manifest.json\` · \`audit/v36/definition-grid.csv\` · \`audit/v36/independent-benchmark.csv\` · \`audit/v36/p0-2-benchmarks.json\` · \`audit/v36/p0-2-us-revised-insample-aux.csv\` · \`audit/v36/p0-2-report.md\` · \`audit/v36/reproduce.sh\` · \`tools/v36_p0_2.mjs:${lineOf('tools/v36_p0_2.mjs', 'export function computeDefinitionGrid')}\`·\`:${lineOf('tools/v36_p0_2.mjs', 'export function computeBenchmarks')}\`·\`:${lineOf('tools/v36_p0_2.mjs', 'export function buildAux2001_2008')}\` · \`audit/v36/p0-3-report.md\` · \`audit/v36/p0-3-kr-employment-restoration.json\` · \`audit/v36/p0-3-kr-discrepancy-fliprate.json\` · \`audit/v36/p0-3-kr-representativeness-matrix.csv\` · \`audit/v36/p0-3-kr-coincident-crosswalk.csv\` · \`audit/v36/p0-3-kr-coincident-crosswalk.json\` · \`data/r36-p0-3-kr-employment-sources.json\` · \`data/r36-p0-3-kr-coincident-index.json\` · \`tools/v36_p0_3.mjs:${lineOf('tools/v36_p0_3.mjs', 'export function computeCoincidentCrosswalk')}\` |`);
   L.push('');
   L.push('## 2. P0-1 핵심 증거(유지)');
   L.push('');
@@ -455,16 +542,86 @@ export function writeRubricEvidence() {
     L.push(`- ${mid}: [참고-개정치/in-sample] 매칭 ${d.matched}/${d.denominator} · 미탐 ${d.missed} · 오경보 ${d.falseAlarms}/132개월. 주 분모(120개월·2020-02/2020-04)와 합산하지 않음.`);
   }
   L.push('');
-  L.push('## 4. 재현·체크섬');
+  L.push('## 4. P0-3 증거');
   L.push('');
-  L.push('- `bash audit/v36/reproduce.sh` — API 키·네트워크 없이 ① 입력 SHA-256 검증 → ② `v36_alfred_probe`·`v36_leakage_audit`·`v36_negative_controls`·`v36_p0_2`·`v36_bundle --tables` 재생성 → ③ 출력 SHA-256 이 `manifest.json` 과 일치하는지 검증.');
+  L.push('### 4-1. 한국 고용동향 15개월 최초공표값 복원 (`audit/v36/p0-3-kr-employment-restoration.json`)');
+  L.push('');
+  L.push(`- 신규 대상 ${p03r.coverage.p03NewTargets.numerator}/${p03r.coverage.p03NewTargets.denominator} 확보 (${p03r.coverage.p03NewTargets.observedPct}%, CI 95% ${p03r.coverage.p03NewTargets.ci95.lowPct}~${p03r.coverage.p03NewTargets.ci95.highPct}) → 조사월 20개 합계 ${p03r.coverage.allSurveyMonths.numerator}/${p03r.coverage.allSurveyMonths.denominator} (CI 95% ${p03r.coverage.allSurveyMonths.ci95.lowPct}~${p03r.coverage.allSurveyMonths.ci95.highPct}). 미복원 ${p03r.coverage.unverifiedNew.numerator}/${p03r.coverage.unverifiedNew.denominator}([확인불가]) — K-Rev 대체·보간·외삽 0.`);
+  L.push(`- 이중 전사(PyMuPDF·pypdf) 일치 ${p03r.dualTranscription.agreement.numerator}/${p03r.dualTranscription.agreement.denominator} · 요약 p.11 텍스트 대조 ${p03r.summaryCrossCheck.agree}/${p03r.summaryCrossCheck.readable} · 그림 도표 원계열 눈 대조 ${p03r.summaryCrossCheck.visualRawAgree}/${p03r.summaryCrossCheck.visualRawChecked} · 다음 달 판 유지 ${p03r.nextReleaseCheck.noChange}/${p03r.nextReleaseCheck.available} (변경 ${p03r.nextReleaseCheck.changed}: ${p03r.nextReleaseCheck.changes.map((c) => `${c.observationMonth} ${c.firstRelease}->${c.nextReleaseValue}(${c.delta >= 0 ? '+' : ''}${c.delta})`).join(', ')}).`);
+  L.push(`- v35 5개월 값·해시 일치 확인 issues ${p03r.v35Consistency.issues.length}건. 공표일·원문 URL·파일 SHA-256·추출 쪽은 JSON \`months[]\`·\`sources\` 참조.`);
+  L.push(`- 구현: \`tools/v36_p0_3.mjs:${lineOf('tools/v36_p0_3.mjs', 'export function buildEmploymentRestoration')}\`(복원 집계)·\`:${lineOf('tools/v36_p0_3.mjs', 'export function loadPartialVintage')}\`(Partial Vintage 로드).`);
+  L.push('');
+  L.push('### 4-2. K-Rev↔당시값 괴리 및 Flip Rate (`audit/v36/p0-3-kr-discrepancy-fliprate.json`)');
+  L.push('');
+  L.push('- 라벨 `[참고-개정치]`. KR-B1p·KR-B1b 는 기준연도 상이(2010/2015=100 vs 2020=100)로 수준 차 비교 불가 — 기준연도 불변 변화율(전월비·level3m)만 비교.');
+  {
+    const b2d = p03f.series['KR-B2'].discrepancy.level;
+    L.push(`- KR-B2 수준 괴리: N ${b2d.n} · 관측 최대 절대차 ${b2d.observedMaxAbsDelta.value}천명(${b2d.observedMaxAbsDelta.month}, PV의 ${b2d.observedMaxAbsDelta.pctOfPv}%) · 평균 ${b2d.meanAbsDelta} · 중위 ${b2d.medianAbsDelta} · 부호 일치/불일치/0 = ${b2d.signAgree}/${b2d.signDisagree}/${b2d.unchanged}.`);
+    for (const sid of ['KR-B1p', 'KR-B1b']) {
+      const s = p03f.series[sid];
+      L.push(`- ${sid} 괴리: 전월비 최대 ${s.flip.F1.observedMaxAbsDelta.valuePp}%p(${s.flip.F1.observedMaxAbsDelta.month}) · level3m 최대 ${s.flip.F2.observedMaxAbsDelta.valuePp}%p(${s.flip.F2.observedMaxAbsDelta.month}).`);
+    }
+    L.push(`- KR-D1_raw 합성 level3m 최대 절대차 ${p03f.krD1.F3.observedMaxAbsDelta.valuePp}%p(${p03f.krD1.F3.observedMaxAbsDelta.month}).`);
+  }
+  L.push('');
+  L.push('| 판정 | 시리즈 | ① 관측 Flip Rate k/n (%) | CP 95% CI (양측) | ② CP 단측 95% 상한 (별도 행) |');
+  L.push('|---|---|---:|---|---:|');
+  {
+    const frow = (label, sid, key) => {
+      const b = sid ? p03f.series[sid].flip[key] : (key === 'F1' ? p03f.pooled.F1 : key === 'F3' ? p03f.krD1.F3 : p03f.pooled.F2);
+      L.push(`| ${label} | ${sid ?? (key === 'F3' ? 'KR-D1_raw' : '합동(참고)')} | ${b.numerator}/${b.denominator} (${b.observedPct}%) | ${b.ci95.lowPct}~${b.ci95.highPct} | ${b.cpUpper95OneSided.valuePct}% |`);
+    };
+    frow('F1 전월 방향', 'KR-B2', 'F1');
+    frow('F1 전월 방향', 'KR-B1p', 'F1');
+    frow('F1 전월 방향', 'KR-B1b', 'F1');
+    frow('F1 전월 방향', null, 'F1');
+    frow('F2 level3m 방향', 'KR-B2', 'F2');
+    frow('F2 level3m 방향', 'KR-B1p', 'F2');
+    frow('F2 level3m 방향', 'KR-B1b', 'F2');
+    frow('F2 level3m 방향', null, 'F2');
+    frow('F3 KR-D1_raw 방향', null, 'F3');
+  }
+  L.push('');
+  L.push('- ① 관측 Flip Rate 와 ② Clopper-Pearson 단측 95% 통계적 상한(α=0.05)은 다른 행(`-OBSERVED` · `-CP-UPPER95`)으로 분리 표기 — 하나의 숫자로 합치지 않는다. 합동 CI 는 같은 달 공통 충격으로 참고용.');
+  L.push(`- 구현: \`tools/v36_p0_3.mjs:${lineOf('tools/v36_p0_3.mjs', 'export function computeFlipAndDiscrepancy')}\`·\`:${lineOf('tools/v36_p0_3.mjs', 'function cpBlock')}\`(CP 95% CI + 단측 95% 상한).`);
+  L.push('');
+  L.push('### 4-3. 한국 대표성 매트릭스 (`audit/v36/p0-3-kr-representativeness-matrix.csv`)');
+  L.push('');
+  L.push(`- ${p03m.length}행(생산·내수·고용·수출·물가·금리·심리·동행기준) — 커버리지 N/120 + CP 95% CI · 결손 N · 발표 시차 · 개정·빈티지 가용성 · 공식 경기종합지수 구성 분류 · 최초공표 복원 N/20.`);
+  for (const r of p03m) {
+    const cov = r.coverage_pct === '' ? '[확인불가]' : `${r.coverage_numerator}/${r.coverage_denominator} (${r.coverage_pct}%, CI 95% ${r.ci95_low_pct}~${r.ci95_high_pct})`;
+    L.push(`- ${r.indicator_id} ${r.indicator_name} [${r.area}]: 커버리지 ${cov} · 결손 ${r.missing_n} · ${r.grade_label} — ${r.official_classification}.`);
+  }
+  L.push(`- 구현: \`tools/v36_p0_3.mjs:${lineOf('tools/v36_p0_3.mjs', 'export function buildRepresentativeness')}\`(매트릭스)·\`:${lineOf('tools/v36_p0_3.mjs', 'export function loadAllSeries')}\`(해시 검증 스냅숏 로드).`);
+  L.push('');
+  L.push('### 4-4. 경기동행지수(순환변동치) 교차표 (`audit/v36/p0-3-kr-coincident-crosswalk.csv` · `.json`)');
+  L.push('');
+  L.push(`- 기준축: ${p03xj.referenceAxis.seriesId} ${p03xj.referenceAxis.name} (${p03xj.referenceAxis.first}~${p03xj.referenceAxis.last}, ${p03xj.referenceAxis.grade_label}) — ECOS 표본키 수령 442개월, \`data/r36-p0-3-kr-coincident-index.json\`.`);
+  L.push('');
+  L.push('| 지표 | 변환 | N | 동방향 일치 (CI 95%) | 피어슨 r | 선·후행 k* (r) |');
+  L.push('|---|---|---:|---|---:|---|');
+  for (const r of p03x) {
+    L.push(`| ${r.indicator_id} | ${r.transform} | ${r.n_months} | ${r.direction_agree_numerator}/${r.direction_agree_denominator} (${r.direction_agree_pct}%, CI ${r.ci95_low_pct}~${r.ci95_high_pct}) | ${r.pearson_r} | ${r.lead_lag_best_k_months} (${r.lead_lag_r_at_best}) |`);
+  }
+  L.push('');
+  for (const t of p03xj.turningPointCompare.officialVsNearest) {
+    const n = t.coincidentNearest;
+    L.push(`- 공식 전환점 ${t.officialMonth} ${t.officialType}(${t.officialGrade}) vs 동행지수 순환변동치 국소 ${t.officialType} ${n?.month} (${n && n.diffMonths >= 0 ? '+' : ''}${n?.diffMonths}개월).`);
+  }
+  L.push(`- 구현: \`tools/v36_p0_3.mjs:${lineOf('tools/v36_p0_3.mjs', 'export function computeCoincidentCrosswalk')}\`. 참고 사실이며 점수·인과·선행성 근거가 아니다.`);
+  L.push('');
+  L.push('## 5. 재현·체크섬');
+  L.push('');
+  L.push('- `bash audit/v36/reproduce.sh` — API 키·네트워크 없이 ① 입력 SHA-256 검증 → ② `v36_alfred_probe`·`v36_leakage_audit`·`v36_negative_controls`·`v36_p0_2`·`v36_p0_3`·`v36_bundle --tables` 재생성 → ③ 출력 SHA-256 이 `manifest.json` 과 일치하는지 검증.');
   L.push('- 전 출력은 결정적(시각·난수 없음; 무작위 방향 기준선은 고정 시드). manifest.json 만 실행 시각(generatedAt)을 갖는다.');
   L.push('');
-  L.push('## 5. 주장하지 않는 것');
+  L.push('## 6. 주장하지 않는 것');
   L.push('');
   L.push('- 채점표 4행 점수 환산·90점 달성 주장 없음(값·근거만).');
   L.push('- 2001·2008 전환점은 [참고-개정치/in-sample] 보조표로만; 주 분모·인증·90점 근거로 쓰지 않는다.');
   L.push('- NFCI·T10Y3M 2011~2013·물가 방향 공식 라벨·CFNAIMA3 2011-01~04 는 [확인불가]·미검증.');
+  L.push('- P0-3 Flip Rate 는 [참고-개정치] 소표본(14~18 판정)이며 관측치와 CP 단측 95% 상한을 분리 표기한다 — 단일 "상한" 수치로 단정하지 않는다.');
+  L.push('- P0-3 동행지수 교차표의 상관·일치율·시차는 참고 사실일 뿐 점수·인과·선행성 근거가 아니다. KR-CBSI·KR-GDP 커버리지·물가 방향·개별 지표 빈티지는 [확인불가]·미검증.');
   L.push('- 1번 탭 실전 비중(`legacy-excel`)·36R/39R 동결 원장·계약 1b.1.0·`app/*`·`data/backtest.json`·`data/cycle.json`·`data/market-calendars.json` 은 무수정(manifest protected SHA-256).');
   L.push('');
   fs.writeFileSync(OUT_RUBRIC, `${L.join('\n')}\n`);
@@ -511,9 +668,11 @@ function inputFiles() {
   for (const f of [
     'data/roadmap-90-vintage-replay.json', 'data/roadmap-90-step2-candidates.json', 'data/roadmap-90-step3-scoring.json',
     'data/roadmap-90-turningpoint-validation.json', 'data/roadmap-90-kr-vintage-probe.json', 'data/macro-vintage-coverage.json',
+    'data/roadmap-90-kr-vintage-sources.json', 'data/r36-p0-3-kr-employment-sources.json', 'data/r36-p0-3-kr-coincident-index.json',
     'data/backtest.json', 'data/cycle-labels.json', 'data/data-contract-1b.json', 'data/market-calendars.json',
     'data/macro-snapshots/2026-12.json',
   ]) if (fs.existsSync(path.join(ROOT, f))) list.push(f);
+  for (const f of listFilesRel('data/macro-kr3-series')) list.push(f);
   /* 스냅숏 원천(manifest 가 참조하는 raw 파일) */
   for (const f of listFilesRel('data/macro-snapshots/raw')) list.push(f);
   /* ALFRED 원자료·수령 로그 */
@@ -522,13 +681,13 @@ function inputFiles() {
   /* 코드·테스트 */
   for (const f of [
     'tools/v36_leakage_audit.mjs', 'tools/v36_negative_controls.mjs', 'tools/v36_alfred_probe.mjs', 'tools/v36_bundle.mjs',
-    'tools/v36_p0_2.mjs',
+    'tools/v36_p0_2.mjs', 'tools/v36_p0_3.mjs',
     'tools/lib/audit-v36.mjs', 'tools/lib/vintage-select.mjs', 'tools/lib/step2-harness.mjs', 'tools/lib/step2-blocks.mjs',
     'tools/lib/step3-score.mjs', 'tools/lib/step3-labels.mjs',
     'tools/roadmap90_vintage_replay.mjs', 'tools/roadmap90_turningpoint_validation.mjs',
     'engine/cycle.js', 'engine/backtest.js', 'engine/portfolio.js',
-    'tests/roadmap90-v36-p0-1.test.js', 'tests/roadmap90-v36-p0-2.test.js',
-    'docs/r36-p0-2-preregistration.md',
+    'tests/roadmap90-v36-p0-1.test.js', 'tests/roadmap90-v36-p0-2.test.js', 'tests/roadmap90-v36-p0-3.test.js',
+    'docs/r36-p0-2-preregistration.md', 'docs/r36-p0-3-preregistration.md',
   ]) if (fs.existsSync(path.join(ROOT, f))) list.push(f);
   return [...new Set(list)];
 }
@@ -541,6 +700,9 @@ function outputFiles() {
     'audit/v36/p0-2-as-published.json', 'audit/v36/p0-2-definition-grid-detail.json', 'audit/v36/p0-2-benchmarks.json',
     'audit/v36/p0-2-attribution.json', 'audit/v36/p0-2-ablation.csv', 'audit/v36/p0-2-us-revised-insample-aux.csv',
     'audit/v36/p0-2-report.md',
+    'audit/v36/p0-3-kr-employment-restoration.json', 'audit/v36/p0-3-kr-discrepancy-fliprate.json',
+    'audit/v36/p0-3-kr-representativeness-matrix.csv', 'audit/v36/p0-3-kr-coincident-crosswalk.csv',
+    'audit/v36/p0-3-kr-coincident-crosswalk.json', 'audit/v36/p0-3-report.md',
   ];
 }
 

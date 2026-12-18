@@ -2,9 +2,9 @@
  "schema": "audit-v36-manifest/v1",
  "version": "1.0.0",
  "bundle": "audit/v36",
- "commitHash": "72e7a2b6343fe1ec7a18a747b23ba109d6f29e8a",
+ "commitHash": "63c7305b9a24ed07767dd0f7c63abffa0a4d819b",
  "commitNote": "commitHash = 이 감사 번들을 만든 코드의 커밋(구현 커밋). manifest.json 자신은 그 다음 커밋에서 추가된다 — 자기 해시는 manifest 에 넣지 않는다.",
- "generatedAt": "2026-12-18T06:27:10.553Z",
+ "generatedAt": "2026-12-18T06:54:03.329Z",
  "gitWorkingTreeNote": "manifest 생성 시점 작업트리의 감사 산출물 외 변경 없음(보호 파일은 protected 역할 SHA-256 으로 고정).",
  "files": [
   {
@@ -194,6 +194,24 @@
    "bytes": 3488
   },
   {
+   "path": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+   "role": "input",
+   "sha256": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+   "bytes": 5762
+  },
+  {
+   "path": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+   "role": "input",
+   "sha256": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+   "bytes": 5625
+  },
+  {
+   "path": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+   "role": "input",
+   "sha256": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+   "bytes": 5615
+  },
+  {
    "path": "data/macro-snapshots/2026-12.json",
    "role": "input",
    "sha256": "6e6b5507294f66adb520ab937543ef4b715291090f142165aa2112e99710f26c",
@@ -212,10 +230,28 @@
    "bytes": 9310
   },
   {
+   "path": "data/r36-p0-3-kr-coincident-index.json",
+   "role": "input",
+   "sha256": "329775d618daf3ec33edeb28c5ce0a314f0a286b51bcbbf49af545c857cf291f",
+   "bytes": 22502
+  },
+  {
+   "path": "data/r36-p0-3-kr-employment-sources.json",
+   "role": "input",
+   "sha256": "b4ff7b3fbe3b74073cf6af94540806e258118169e92f67c00a07d67d2b0dedc3",
+   "bytes": 52911
+  },
+  {
    "path": "data/roadmap-90-kr-vintage-probe.json",
    "role": "input",
    "sha256": "91c677f3f0d2960e40017166ae7ab48f729fccd018a9ead4f29569d4360272af",
    "bytes": 212548
+  },
+  {
+   "path": "data/roadmap-90-kr-vintage-sources.json",
+   "role": "input",
+   "sha256": "81f4e2d9486b28ea36bfafa1b53f5cf78d834c4302158f4b6d710b2a8ae57604",
+   "bytes": 42448
   },
   {
    "path": "data/roadmap-90-step2-candidates.json",
@@ -248,6 +284,12 @@
    "bytes": 14104
   },
   {
+   "path": "docs/r36-p0-3-preregistration.md",
+   "role": "input",
+   "sha256": "2f191a1ec9c971295044c64f0fe218cbfe32d21e37cc111154c39ebcbd5835b4",
+   "bytes": 13052
+  },
+  {
    "path": "engine/backtest.js",
    "role": "script",
    "sha256": "9df23f1a1194b94979b76b093620e6ca0457ec5f8339b7056f3a37d8c30feac6",
@@ -268,14 +310,20 @@
   {
    "path": "tests/roadmap90-v36-p0-1.test.js",
    "role": "test",
-   "sha256": "92345e11d798bf50d094c117913f75b72d627ceff357e25fd7ba4ae7b3574ea0",
-   "bytes": 28864
+   "sha256": "9ba5dfae0ac76e048de5cdfc5ec0a4d5da53f261b96a00561e9a6cd7099520a9",
+   "bytes": 29733
   },
   {
    "path": "tests/roadmap90-v36-p0-2.test.js",
    "role": "test",
-   "sha256": "5b6be18e15db2769ef6c9ffb5662f16ae04f7d1389ac50b48e7821923a81a275",
-   "bytes": 20743
+   "sha256": "a749e470606782e88bca475d913c5c4ae71ca2b736be36566159b737d682a171",
+   "bytes": 21227
+  },
+  {
+   "path": "tests/roadmap90-v36-p0-3.test.js",
+   "role": "test",
+   "sha256": "dc67905e059e7111901afd77e57bd79fb6246be97963b2300c87d8cbd3459020",
+   "bytes": 19027
   },
   {
    "path": "tools/lib/audit-v36.mjs",
@@ -334,8 +382,8 @@
   {
    "path": "tools/v36_bundle.mjs",
    "role": "script",
-   "sha256": "20096f58b30be34eaab42c925d004d23c88ee74759dc881cb89914d2cc77be3b",
-   "bytes": 66271
+   "sha256": "1dd76989a0168f57408c83276882fdb5d356def8d9cee715b4568259430618e7",
+   "bytes": 91362
   },
   {
    "path": "tools/v36_leakage_audit.mjs",
@@ -354,6 +402,12 @@
    "role": "script",
    "sha256": "8a5ece367f01c0c9b26d149a0462266424cf6bb46a2aa985676a426d0916dcc2",
    "bytes": 79400
+  },
+  {
+   "path": "tools/v36_p0_3.mjs",
+   "role": "script",
+   "sha256": "484dd35230a31d5a52c514e8134dbc74b3493d277d216b15383438788b8333f7",
+   "bytes": 69784
   },
   {
    "path": "app/.nojekyll",
@@ -442,8 +496,8 @@
   {
    "path": "audit/v36/coverage-matrix.csv",
    "role": "output",
-   "sha256": "767caf5333c9654dd0f4bb2bff53d9486fd9fc593c95222bc403fc9407163ab0",
-   "bytes": 52276
+   "sha256": "b11b9f228aaaec9b88bf4fc9d7c39d67d8987c8933b54cf2114710584cb69d32",
+   "bytes": 79473
   },
   {
    "path": "audit/v36/definition-grid.csv",
@@ -512,16 +566,52 @@
    "bytes": 1711
   },
   {
+   "path": "audit/v36/p0-3-kr-coincident-crosswalk.csv",
+   "role": "output",
+   "sha256": "a35c1b16eb55c8fc0a027d48e063b20e9a3c20c682040bb07590f75fe9ecae08",
+   "bytes": 5423
+  },
+  {
+   "path": "audit/v36/p0-3-kr-coincident-crosswalk.json",
+   "role": "output",
+   "sha256": "cb75af4d75a38ea3921fadb2219d3c2315087daa4c4406025d34d1db89cc51fb",
+   "bytes": 27723
+  },
+  {
+   "path": "audit/v36/p0-3-kr-discrepancy-fliprate.json",
+   "role": "output",
+   "sha256": "36664d6130ec7ff1eb6ca0abc38a2673d4e8455845b947310ea52fdd666735e8",
+   "bytes": 58660
+  },
+  {
+   "path": "audit/v36/p0-3-kr-employment-restoration.json",
+   "role": "output",
+   "sha256": "764528ff471ae3544a32377c32126c131531d1f0224958e0b70e22ff6bd6a6af",
+   "bytes": 48028
+  },
+  {
+   "path": "audit/v36/p0-3-kr-representativeness-matrix.csv",
+   "role": "output",
+   "sha256": "7b02301a4553844a2f08812d4e8e62e6592754466722e4777a729f4faab47039",
+   "bytes": 8655
+  },
+  {
+   "path": "audit/v36/p0-3-report.md",
+   "role": "output",
+   "sha256": "a23297e978ed9d33231a7fc96f671edf95104ff2198d08d06bcfa5cac5ebd6c1",
+   "bytes": 16556
+  },
+  {
    "path": "audit/v36/reproduce.sh",
    "role": "output",
-   "sha256": "21bf0a08bae5d77568d89cf11c48ba37b21572b64d9a90fc7095513f69a91fb4",
-   "bytes": 2251
+   "sha256": "4139fef7570cabff4502988d1ff7f376a5850d494b43f6722efb0e74c9d12e4c",
+   "bytes": 2393
   },
   {
    "path": "audit/v36/rubric-evidence.md",
    "role": "output",
-   "sha256": "cb0d5b2aaf1192687d946caf3db801b6f38759ced9e1326bd5edc7a41a96667b",
-   "bytes": 13467
+   "sha256": "52cf70a447aef064de78c6996a29dc864f062cafa64a4118a8365e3c1b2bcb62",
+   "bytes": 23014
   }
  ],
  "protectedBriefMapping": {

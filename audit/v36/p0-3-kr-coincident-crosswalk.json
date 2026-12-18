@@ -1,0 +1,1462 @@
+{
+ "schema": "audit-v36-p0-3-kr-coincident-crosswalk/v1",
+ "deterministic": true,
+ "preregistration": "docs/r36-p0-3-preregistration.md",
+ "window": {
+  "start": "2016-12",
+  "end": "2026-11",
+  "months": 120
+ },
+ "referenceAxis": {
+  "seriesId": "ECOS 901Y067/I16D",
+  "name": "동행지수순환변동치",
+  "unit": "2020=100",
+  "sourceFile": "data/r36-p0-3-kr-coincident-index.json",
+  "sourceFileSha256": "329775d618daf3ec33edeb28c5ce0a314f0a286b51bcbbf49af545c857cf291f",
+  "first": "1990-01",
+  "last": "2026-10",
+  "grade_label": "[참고-개정치]",
+  "note": "ECOS 공개 표본키로 수령한 최신 개정 스냅숏(442개월) — 발표 시점 값(빈티지)이 아니다."
+ },
+ "transformRules": {
+  "level3m": "100 × ln(v_t / v_{t−3}) — 양수 지수·수량",
+  "diff12": "v_t − v_{t−12} (%p) — 금리류(부호·0을 지남)",
+  "agreementSign": "두 변환값의 부호가 같으면 일치. 부호 0 인 달은 불일치로 센다.",
+  "leadLag": "r(k)=corr(ind_t, coinc_{t+k}), k=−6..+6. 최대 |r| 의 k* (k*>0 이면 지표가 k*개월 선행). 동률이면 |k| 작은 쪽, 같으면 음수(후행) 우선.",
+  "turningPoint": "동행지수 순환변동치 국소 정점·저점: ±3개월 창의 최대/최소, 연속 동일값은 뒤쪽 달. 공식 라벨 2017-09 정점·2020-05 저점은 [잠정치]."
+ },
+ "rows": [
+  {
+   "indicator_id": "KR-B1p",
+   "indicator_name": "광공업생산지수(계절조정)",
+   "transform": "level3m",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "n_months": 119,
+   "missing_n": 1,
+   "direction_agree_numerator": 71,
+   "direction_agree_denominator": 119,
+   "direction_agree_pct": 59.664,
+   "ci95_method": "Clopper-Pearson 95%",
+   "ci95_low_pct": 50.281,
+   "ci95_high_pct": 68.554,
+   "pearson_r": 0.5028,
+   "lead_lag_best_k_months": 1,
+   "lead_lag_r_at_best": 0.5481,
+   "grade_label": "[참고-개정치]",
+   "source_file": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+   "note": "K-Rev 120개월 창(최신 개정치). 부호 0 은 불일치로 셈. k>0 이면 지표가 동행보다 k개월 선행(corr(ind_t, coinc_{t+k})). N 부족 월: 2026-11."
+  },
+  {
+   "indicator_id": "KR-B1b",
+   "indicator_name": "소매판매액지수(계절조정)",
+   "transform": "level3m",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "n_months": 119,
+   "missing_n": 1,
+   "direction_agree_numerator": 58,
+   "direction_agree_denominator": 119,
+   "direction_agree_pct": 48.739,
+   "ci95_method": "Clopper-Pearson 95%",
+   "ci95_low_pct": 39.472,
+   "ci95_high_pct": 58.072,
+   "pearson_r": 0.0295,
+   "lead_lag_best_k_months": 2,
+   "lead_lag_r_at_best": 0.3883,
+   "grade_label": "[참고-개정치]",
+   "source_file": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+   "note": "K-Rev 120개월 창(최신 개정치). 부호 0 은 불일치로 셈. k>0 이면 지표가 동행보다 k개월 선행(corr(ind_t, coinc_{t+k})). N 부족 월: 2026-11."
+  },
+  {
+   "indicator_id": "KR-B2",
+   "indicator_name": "취업자 수(계절조정)",
+   "transform": "level3m",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "n_months": 119,
+   "missing_n": 1,
+   "direction_agree_numerator": 71,
+   "direction_agree_denominator": 119,
+   "direction_agree_pct": 59.664,
+   "ci95_method": "Clopper-Pearson 95%",
+   "ci95_low_pct": 50.281,
+   "ci95_high_pct": 68.554,
+   "pearson_r": 0.6457,
+   "lead_lag_best_k_months": 0,
+   "lead_lag_r_at_best": 0.6457,
+   "grade_label": "[참고-개정치]",
+   "source_file": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+   "note": "K-Rev 120개월 창(최신 개정치). 부호 0 은 불일치로 셈. k>0 이면 지표가 동행보다 k개월 선행(corr(ind_t, coinc_{t+k})). N 부족 월: 2026-11."
+  },
+  {
+   "indicator_id": "KR-D1",
+   "indicator_name": "KR-D1 참고 합성 (B1p 0.40 + B1b 0.30 + B2 0.30 level3m 가중합)",
+   "transform": "level3m_weighted_sum",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "n_months": 119,
+   "missing_n": 1,
+   "direction_agree_numerator": 70,
+   "direction_agree_denominator": 119,
+   "direction_agree_pct": 58.824,
+   "ci95_method": "Clopper-Pearson 95%",
+   "ci95_low_pct": 49.434,
+   "ci95_high_pct": 67.763,
+   "pearson_r": 0.5115,
+   "lead_lag_best_k_months": 1,
+   "lead_lag_r_at_best": 0.6867,
+   "grade_label": "[참고-개정치]",
+   "source_file": "data/macro-kr3-series/*.json",
+   "note": "Z 변환 없는 원 %p 가중합 방향 — KR-D1 정의(roadmap90_kr3.mjs)의 방향 참고. 부호 0 은 불일치로 셈. k>0 이면 지표가 동행보다 k개월 선행(corr(ind_t, coinc_{t+k})). N 부족 월: 2026-11."
+  },
+  {
+   "indicator_id": "KR-LEAD",
+   "indicator_name": "선행지수 순환변동치",
+   "transform": "level3m",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "n_months": 119,
+   "missing_n": 1,
+   "direction_agree_numerator": 71,
+   "direction_agree_denominator": 119,
+   "direction_agree_pct": 59.664,
+   "ci95_method": "Clopper-Pearson 95%",
+   "ci95_low_pct": 50.281,
+   "ci95_high_pct": 68.554,
+   "pearson_r": 0.4891,
+   "lead_lag_best_k_months": 0,
+   "lead_lag_r_at_best": 0.4891,
+   "grade_label": "[참고-개정치]",
+   "source_file": "data/macro-snapshots/raw/2026-12/ecos_901Y067_I16E_199001_202612.gz",
+   "note": "한국 G 0.60 입력. 부호 0 은 불일치로 셈. k>0 이면 지표가 동행보다 k개월 선행(corr(ind_t, coinc_{t+k})). N 부족 월: 2026-11."
+  },
+  {
+   "indicator_id": "KR-EXPORTS",
+   "indicator_name": "수출금액(천불)",
+   "transform": "level3m",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "n_months": 119,
+   "missing_n": 1,
+   "direction_agree_numerator": 68,
+   "direction_agree_denominator": 119,
+   "direction_agree_pct": 57.143,
+   "ci95_method": "Clopper-Pearson 95%",
+   "ci95_low_pct": 47.748,
+   "ci95_high_pct": 66.173,
+   "pearson_r": 0.4601,
+   "lead_lag_best_k_months": 0,
+   "lead_lag_r_at_best": 0.4601,
+   "grade_label": "[참고-개정치]",
+   "source_file": "data/macro-snapshots/raw/2026-12/ecos_901Y118_T002_199001_202612.gz",
+   "note": "한국 G 0.40(KR-C1) 입력. 부호 0 은 불일치로 셈. k>0 이면 지표가 동행보다 k개월 선행(corr(ind_t, coinc_{t+k})). N 부족 월: 2026-11."
+  },
+  {
+   "indicator_id": "KR-CORE-CPI",
+   "indicator_name": "농산물·석유류제외 CPI(근원)",
+   "transform": "level3m",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "n_months": 119,
+   "missing_n": 1,
+   "direction_agree_numerator": 54,
+   "direction_agree_denominator": 119,
+   "direction_agree_pct": 45.378,
+   "ci95_method": "Clopper-Pearson 95%",
+   "ci95_low_pct": 36.231,
+   "ci95_high_pct": 54.761,
+   "pearson_r": 0.2026,
+   "lead_lag_best_k_months": 2,
+   "lead_lag_r_at_best": 0.2794,
+   "grade_label": "[참고-개정치]",
+   "source_file": "data/macro-snapshots/raw/2026-12/kosis_core_cpi_200501_202612.gz",
+   "note": "한국 I 입력. 물가지수 수준 자체의 상승 → 동행지수와 기계적 동행이 아님. 부호 0 은 불일치로 셈. k>0 이면 지표가 동행보다 k개월 선행(corr(ind_t, coinc_{t+k})). N 부족 월: 2026-11."
+  },
+  {
+   "indicator_id": "KR-CPI",
+   "indicator_name": "소비자물가지수 총지수",
+   "transform": "level3m",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "n_months": 119,
+   "missing_n": 1,
+   "direction_agree_numerator": 59,
+   "direction_agree_denominator": 119,
+   "direction_agree_pct": 49.58,
+   "ci95_method": "Clopper-Pearson 95%",
+   "ci95_low_pct": 40.288,
+   "ci95_high_pct": 58.893,
+   "pearson_r": 0.1937,
+   "lead_lag_best_k_months": 2,
+   "lead_lag_r_at_best": 0.2959,
+   "grade_label": "[참고-개정치]",
+   "source_file": "data/macro-snapshots/raw/2026-12/ecos_901Y009_0_199001_202612.gz",
+   "note": "참고 표시 전용. 부호 0 은 불일치로 셈. k>0 이면 지표가 동행보다 k개월 선행(corr(ind_t, coinc_{t+k})). N 부족 월: 2026-11."
+  },
+  {
+   "indicator_id": "KR-BASE-RATE",
+   "indicator_name": "한국은행 기준금리",
+   "transform": "diff12",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "n_months": 119,
+   "missing_n": 1,
+   "direction_agree_numerator": 37,
+   "direction_agree_denominator": 119,
+   "direction_agree_pct": 31.092,
+   "ci95_method": "Clopper-Pearson 95%",
+   "ci95_low_pct": 22.926,
+   "ci95_high_pct": 40.226,
+   "pearson_r": 0.0788,
+   "lead_lag_best_k_months": -6,
+   "lead_lag_r_at_best": 0.2149,
+   "grade_label": "[참고-개정치]",
+   "source_file": "data/macro-snapshots/raw/2026-12/ecos_722Y001_0101000_199001_202612.gz",
+   "note": "금리 → 12개월 차분(%p). 부호 0 은 불일치로 셈. k>0 이면 지표가 동행보다 k개월 선행(corr(ind_t, coinc_{t+k})). N 부족 월: 2026-11."
+  },
+  {
+   "indicator_id": "KR-TREAS3Y",
+   "indicator_name": "국고채 3년(월말값)",
+   "transform": "diff12",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "n_months": 119,
+   "missing_n": 1,
+   "direction_agree_numerator": 61,
+   "direction_agree_denominator": 119,
+   "direction_agree_pct": 51.261,
+   "ci95_method": "Clopper-Pearson 95%",
+   "ci95_low_pct": 41.928,
+   "ci95_high_pct": 60.528,
+   "pearson_r": 0.2408,
+   "lead_lag_best_k_months": -6,
+   "lead_lag_r_at_best": 0.3427,
+   "grade_label": "[참고-개정치]",
+   "source_file": "data/macro-snapshots/raw/2026-12/ecos_817Y002_010200000_monthly_2006.gz",
+   "note": "금리 → 12개월 차분(%p). 스냅숏은 월말값. 부호 0 은 불일치로 셈. k>0 이면 지표가 동행보다 k개월 선행(corr(ind_t, coinc_{t+k})). N 부족 월: 2026-11."
+  },
+  {
+   "indicator_id": "KR-CORP3Y",
+   "indicator_name": "회사채 3년 AA-(월말값)",
+   "transform": "diff12",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "n_months": 119,
+   "missing_n": 1,
+   "direction_agree_numerator": 60,
+   "direction_agree_denominator": 119,
+   "direction_agree_pct": 50.42,
+   "ci95_method": "Clopper-Pearson 95%",
+   "ci95_low_pct": 41.107,
+   "ci95_high_pct": 59.712,
+   "pearson_r": 0.1321,
+   "lead_lag_best_k_months": -3,
+   "lead_lag_r_at_best": 0.2075,
+   "grade_label": "[참고-개정치]",
+   "source_file": "data/macro-snapshots/raw/2026-12/ecos_817Y002_010300000_monthly_*.gz",
+   "note": "금리 → 12개월 차분(%p). 스냅숏은 월말값. 부호 0 은 불일치로 셈. k>0 이면 지표가 동행보다 k개월 선행(corr(ind_t, coinc_{t+k})). N 부족 월: 2026-11."
+  },
+  {
+   "indicator_id": "KR-LONG-RATE",
+   "indicator_name": "한국 장기금리(국고 10년, OECD)",
+   "transform": "diff12",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "n_months": 119,
+   "missing_n": 1,
+   "direction_agree_numerator": 61,
+   "direction_agree_denominator": 119,
+   "direction_agree_pct": 51.261,
+   "ci95_method": "Clopper-Pearson 95%",
+   "ci95_low_pct": 41.928,
+   "ci95_high_pct": 60.528,
+   "pearson_r": 0.2746,
+   "lead_lag_best_k_months": -5,
+   "lead_lag_r_at_best": 0.3556,
+   "grade_label": "[참고-개정치]",
+   "source_file": "data/macro-snapshots/raw/2026-12/fred_IRLTLT01KRM156N.gz",
+   "note": "금리 → 12개월 차분(%p). 부호 0 은 불일치로 셈. k>0 이면 지표가 동행보다 k개월 선행(corr(ind_t, coinc_{t+k})). N 부족 월: 2026-11."
+  },
+  {
+   "indicator_id": "KR-COINCIDENT",
+   "indicator_name": "동행지수 순환변동치 (기준축)",
+   "transform": "level3m",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "n_months": 119,
+   "missing_n": 1,
+   "direction_agree_numerator": 119,
+   "direction_agree_denominator": 119,
+   "direction_agree_pct": 100,
+   "ci95_method": "Clopper-Pearson 95%",
+   "ci95_low_pct": 96.948,
+   "ci95_high_pct": 100,
+   "pearson_r": 1,
+   "lead_lag_best_k_months": 0,
+   "lead_lag_r_at_best": 1,
+   "grade_label": "[참고-개정치]",
+   "source_file": "data/r36-p0-3-kr-coincident-index.json",
+   "note": "기준축(자기 자신) — r=1, 일치율 100%. 부호 0 은 불일치로 셈. k>0 이면 지표가 동행보다 k개월 선행(corr(ind_t, coinc_{t+k})). N 부족 월: 2026-11."
+  }
+ ],
+ "details": [
+  {
+   "indicator_id": "KR-B1p",
+   "indicator_name": "광공업생산지수(계절조정)",
+   "transform": "level3m",
+   "lagCurve": [
+    {
+     "k": -6,
+     "r": -0.1737,
+     "n": 113
+    },
+    {
+     "k": -5,
+     "r": -0.2611,
+     "n": 114
+    },
+    {
+     "k": -4,
+     "r": -0.2753,
+     "n": 115
+    },
+    {
+     "k": -3,
+     "r": -0.2028,
+     "n": 116
+    },
+    {
+     "k": -2,
+     "r": 0.0104,
+     "n": 117
+    },
+    {
+     "k": -1,
+     "r": 0.2132,
+     "n": 118
+    },
+    {
+     "k": 0,
+     "r": 0.5028,
+     "n": 119
+    },
+    {
+     "k": 1,
+     "r": 0.5481,
+     "n": 118
+    },
+    {
+     "k": 2,
+     "r": 0.498,
+     "n": 117
+    },
+    {
+     "k": 3,
+     "r": 0.2286,
+     "n": 116
+    },
+    {
+     "k": 4,
+     "r": 0.061,
+     "n": 115
+    },
+    {
+     "k": 5,
+     "r": -0.0267,
+     "n": 114
+    },
+    {
+     "k": 6,
+     "r": -0.0171,
+     "n": 113
+    }
+   ],
+   "n_months": 119,
+   "agree": 71,
+   "pearson_r": 0.5028
+  },
+  {
+   "indicator_id": "KR-B1b",
+   "indicator_name": "소매판매액지수(계절조정)",
+   "transform": "level3m",
+   "lagCurve": [
+    {
+     "k": -6,
+     "r": 0.0422,
+     "n": 113
+    },
+    {
+     "k": -5,
+     "r": 0.039,
+     "n": 114
+    },
+    {
+     "k": -4,
+     "r": -0.0481,
+     "n": 115
+    },
+    {
+     "k": -3,
+     "r": -0.2007,
+     "n": 116
+    },
+    {
+     "k": -2,
+     "r": -0.3268,
+     "n": 117
+    },
+    {
+     "k": -1,
+     "r": -0.2899,
+     "n": 118
+    },
+    {
+     "k": 0,
+     "r": 0.0295,
+     "n": 119
+    },
+    {
+     "k": 1,
+     "r": 0.3097,
+     "n": 118
+    },
+    {
+     "k": 2,
+     "r": 0.3883,
+     "n": 117
+    },
+    {
+     "k": 3,
+     "r": 0.2336,
+     "n": 116
+    },
+    {
+     "k": 4,
+     "r": 0.0681,
+     "n": 115
+    },
+    {
+     "k": 5,
+     "r": 0.0263,
+     "n": 114
+    },
+    {
+     "k": 6,
+     "r": -0.0168,
+     "n": 113
+    }
+   ],
+   "n_months": 119,
+   "agree": 58,
+   "pearson_r": 0.0295
+  },
+  {
+   "indicator_id": "KR-B2",
+   "indicator_name": "취업자 수(계절조정)",
+   "transform": "level3m",
+   "lagCurve": [
+    {
+     "k": -6,
+     "r": 0.1372,
+     "n": 114
+    },
+    {
+     "k": -5,
+     "r": 0.0871,
+     "n": 115
+    },
+    {
+     "k": -4,
+     "r": -0.0341,
+     "n": 116
+    },
+    {
+     "k": -3,
+     "r": -0.0928,
+     "n": 117
+    },
+    {
+     "k": -2,
+     "r": 0.0408,
+     "n": 118
+    },
+    {
+     "k": -1,
+     "r": 0.3645,
+     "n": 119
+    },
+    {
+     "k": 0,
+     "r": 0.6457,
+     "n": 119
+    },
+    {
+     "k": 1,
+     "r": 0.6352,
+     "n": 118
+    },
+    {
+     "k": 2,
+     "r": 0.3442,
+     "n": 117
+    },
+    {
+     "k": 3,
+     "r": 0.0028,
+     "n": 116
+    },
+    {
+     "k": 4,
+     "r": -0.18,
+     "n": 115
+    },
+    {
+     "k": 5,
+     "r": -0.2137,
+     "n": 114
+    },
+    {
+     "k": 6,
+     "r": -0.197,
+     "n": 113
+    }
+   ],
+   "n_months": 119,
+   "agree": 71,
+   "pearson_r": 0.6457
+  },
+  {
+   "indicator_id": "KR-D1",
+   "indicator_name": "KR-D1 참고 합성 (B1p 0.40 + B1b 0.30 + B2 0.30 level3m 가중합)",
+   "transform": "level3m_weighted_sum",
+   "lagCurve": [
+    {
+     "k": -6,
+     "r": -0.0997,
+     "n": 113
+    },
+    {
+     "k": -5,
+     "r": -0.1787,
+     "n": 114
+    },
+    {
+     "k": -4,
+     "r": -0.2506,
+     "n": 115
+    },
+    {
+     "k": -3,
+     "r": -0.2766,
+     "n": 116
+    },
+    {
+     "k": -2,
+     "r": -0.1479,
+     "n": 117
+    },
+    {
+     "k": -1,
+     "r": 0.0812,
+     "n": 118
+    },
+    {
+     "k": 0,
+     "r": 0.5115,
+     "n": 119
+    },
+    {
+     "k": 1,
+     "r": 0.6867,
+     "n": 118
+    },
+    {
+     "k": 2,
+     "r": 0.6434,
+     "n": 117
+    },
+    {
+     "k": 3,
+     "r": 0.3005,
+     "n": 116
+    },
+    {
+     "k": 4,
+     "r": 0.0579,
+     "n": 115
+    },
+    {
+     "k": 5,
+     "r": -0.0381,
+     "n": 114
+    },
+    {
+     "k": 6,
+     "r": -0.0497,
+     "n": 113
+    }
+   ],
+   "n_months": 119,
+   "agree": 70,
+   "pearson_r": 0.5115
+  },
+  {
+   "indicator_id": "KR-LEAD",
+   "indicator_name": "선행지수 순환변동치",
+   "transform": "level3m",
+   "lagCurve": [
+    {
+     "k": -6,
+     "r": -0.1752,
+     "n": 113
+    },
+    {
+     "k": -5,
+     "r": -0.0995,
+     "n": 114
+    },
+    {
+     "k": -4,
+     "r": 0.0012,
+     "n": 115
+    },
+    {
+     "k": -3,
+     "r": 0.1211,
+     "n": 116
+    },
+    {
+     "k": -2,
+     "r": 0.2661,
+     "n": 117
+    },
+    {
+     "k": -1,
+     "r": 0.4026,
+     "n": 118
+    },
+    {
+     "k": 0,
+     "r": 0.4891,
+     "n": 119
+    },
+    {
+     "k": 1,
+     "r": 0.448,
+     "n": 118
+    },
+    {
+     "k": 2,
+     "r": 0.3137,
+     "n": 117
+    },
+    {
+     "k": 3,
+     "r": 0.1623,
+     "n": 116
+    },
+    {
+     "k": 4,
+     "r": 0.071,
+     "n": 115
+    },
+    {
+     "k": 5,
+     "r": 0.0519,
+     "n": 114
+    },
+    {
+     "k": 6,
+     "r": 0.1135,
+     "n": 113
+    }
+   ],
+   "n_months": 119,
+   "agree": 71,
+   "pearson_r": 0.4891
+  },
+  {
+   "indicator_id": "KR-EXPORTS",
+   "indicator_name": "수출금액(천불)",
+   "transform": "level3m",
+   "lagCurve": [
+    {
+     "k": -6,
+     "r": -0.0082,
+     "n": 113
+    },
+    {
+     "k": -5,
+     "r": -0.0909,
+     "n": 114
+    },
+    {
+     "k": -4,
+     "r": -0.1203,
+     "n": 115
+    },
+    {
+     "k": -3,
+     "r": -0.0526,
+     "n": 116
+    },
+    {
+     "k": -2,
+     "r": 0.1657,
+     "n": 117
+    },
+    {
+     "k": -1,
+     "r": 0.3325,
+     "n": 118
+    },
+    {
+     "k": 0,
+     "r": 0.4601,
+     "n": 119
+    },
+    {
+     "k": 1,
+     "r": 0.451,
+     "n": 118
+    },
+    {
+     "k": 2,
+     "r": 0.4205,
+     "n": 117
+    },
+    {
+     "k": 3,
+     "r": 0.3351,
+     "n": 116
+    },
+    {
+     "k": 4,
+     "r": 0.2338,
+     "n": 115
+    },
+    {
+     "k": 5,
+     "r": 0.128,
+     "n": 114
+    },
+    {
+     "k": 6,
+     "r": 0.0332,
+     "n": 113
+    }
+   ],
+   "n_months": 119,
+   "agree": 68,
+   "pearson_r": 0.4601
+  },
+  {
+   "indicator_id": "KR-CORE-CPI",
+   "indicator_name": "농산물·석유류제외 CPI(근원)",
+   "transform": "level3m",
+   "lagCurve": [
+    {
+     "k": -6,
+     "r": 0.0485,
+     "n": 114
+    },
+    {
+     "k": -5,
+     "r": 0.0668,
+     "n": 115
+    },
+    {
+     "k": -4,
+     "r": 0.0687,
+     "n": 116
+    },
+    {
+     "k": -3,
+     "r": 0.0635,
+     "n": 117
+    },
+    {
+     "k": -2,
+     "r": 0.0775,
+     "n": 118
+    },
+    {
+     "k": -1,
+     "r": 0.1289,
+     "n": 119
+    },
+    {
+     "k": 0,
+     "r": 0.2026,
+     "n": 119
+    },
+    {
+     "k": 1,
+     "r": 0.2741,
+     "n": 118
+    },
+    {
+     "k": 2,
+     "r": 0.2794,
+     "n": 117
+    },
+    {
+     "k": 3,
+     "r": 0.1916,
+     "n": 116
+    },
+    {
+     "k": 4,
+     "r": 0.0358,
+     "n": 115
+    },
+    {
+     "k": 5,
+     "r": -0.1037,
+     "n": 114
+    },
+    {
+     "k": 6,
+     "r": -0.1429,
+     "n": 113
+    }
+   ],
+   "n_months": 119,
+   "agree": 54,
+   "pearson_r": 0.2026
+  },
+  {
+   "indicator_id": "KR-CPI",
+   "indicator_name": "소비자물가지수 총지수",
+   "transform": "level3m",
+   "lagCurve": [
+    {
+     "k": -6,
+     "r": 0.2082,
+     "n": 114
+    },
+    {
+     "k": -5,
+     "r": 0.2311,
+     "n": 115
+    },
+    {
+     "k": -4,
+     "r": 0.2027,
+     "n": 116
+    },
+    {
+     "k": -3,
+     "r": 0.1696,
+     "n": 117
+    },
+    {
+     "k": -2,
+     "r": 0.1418,
+     "n": 118
+    },
+    {
+     "k": -1,
+     "r": 0.1586,
+     "n": 119
+    },
+    {
+     "k": 0,
+     "r": 0.1937,
+     "n": 119
+    },
+    {
+     "k": 1,
+     "r": 0.2588,
+     "n": 118
+    },
+    {
+     "k": 2,
+     "r": 0.2959,
+     "n": 117
+    },
+    {
+     "k": 3,
+     "r": 0.2674,
+     "n": 116
+    },
+    {
+     "k": 4,
+     "r": 0.1535,
+     "n": 115
+    },
+    {
+     "k": 5,
+     "r": 0.004,
+     "n": 114
+    },
+    {
+     "k": 6,
+     "r": -0.0912,
+     "n": 113
+    }
+   ],
+   "n_months": 119,
+   "agree": 59,
+   "pearson_r": 0.1937
+  },
+  {
+   "indicator_id": "KR-BASE-RATE",
+   "indicator_name": "한국은행 기준금리",
+   "transform": "diff12",
+   "lagCurve": [
+    {
+     "k": -6,
+     "r": 0.2149,
+     "n": 114
+    },
+    {
+     "k": -5,
+     "r": 0.1834,
+     "n": 115
+    },
+    {
+     "k": -4,
+     "r": 0.155,
+     "n": 116
+    },
+    {
+     "k": -3,
+     "r": 0.1335,
+     "n": 117
+    },
+    {
+     "k": -2,
+     "r": 0.1182,
+     "n": 118
+    },
+    {
+     "k": -1,
+     "r": 0.1028,
+     "n": 119
+    },
+    {
+     "k": 0,
+     "r": 0.0788,
+     "n": 119
+    },
+    {
+     "k": 1,
+     "r": 0.0397,
+     "n": 118
+    },
+    {
+     "k": 2,
+     "r": -0.0162,
+     "n": 117
+    },
+    {
+     "k": 3,
+     "r": -0.0678,
+     "n": 116
+    },
+    {
+     "k": 4,
+     "r": -0.0978,
+     "n": 115
+    },
+    {
+     "k": 5,
+     "r": -0.1244,
+     "n": 114
+    },
+    {
+     "k": 6,
+     "r": -0.149,
+     "n": 113
+    }
+   ],
+   "n_months": 119,
+   "agree": 37,
+   "pearson_r": 0.0788
+  },
+  {
+   "indicator_id": "KR-TREAS3Y",
+   "indicator_name": "국고채 3년(월말값)",
+   "transform": "diff12",
+   "lagCurve": [
+    {
+     "k": -6,
+     "r": 0.3427,
+     "n": 114
+    },
+    {
+     "k": -5,
+     "r": 0.334,
+     "n": 115
+    },
+    {
+     "k": -4,
+     "r": 0.321,
+     "n": 116
+    },
+    {
+     "k": -3,
+     "r": 0.318,
+     "n": 117
+    },
+    {
+     "k": -2,
+     "r": 0.3087,
+     "n": 118
+    },
+    {
+     "k": -1,
+     "r": 0.288,
+     "n": 119
+    },
+    {
+     "k": 0,
+     "r": 0.2408,
+     "n": 119
+    },
+    {
+     "k": 1,
+     "r": 0.1961,
+     "n": 118
+    },
+    {
+     "k": 2,
+     "r": 0.1633,
+     "n": 117
+    },
+    {
+     "k": 3,
+     "r": 0.1439,
+     "n": 116
+    },
+    {
+     "k": 4,
+     "r": 0.1097,
+     "n": 115
+    },
+    {
+     "k": 5,
+     "r": 0.0702,
+     "n": 114
+    },
+    {
+     "k": 6,
+     "r": 0.031,
+     "n": 113
+    }
+   ],
+   "n_months": 119,
+   "agree": 61,
+   "pearson_r": 0.2408
+  },
+  {
+   "indicator_id": "KR-CORP3Y",
+   "indicator_name": "회사채 3년 AA-(월말값)",
+   "transform": "diff12",
+   "lagCurve": [
+    {
+     "k": -6,
+     "r": 0.1805,
+     "n": 114
+    },
+    {
+     "k": -5,
+     "r": 0.1826,
+     "n": 115
+    },
+    {
+     "k": -4,
+     "r": 0.191,
+     "n": 116
+    },
+    {
+     "k": -3,
+     "r": 0.2075,
+     "n": 117
+    },
+    {
+     "k": -2,
+     "r": 0.2033,
+     "n": 118
+    },
+    {
+     "k": -1,
+     "r": 0.1773,
+     "n": 119
+    },
+    {
+     "k": 0,
+     "r": 0.1321,
+     "n": 119
+    },
+    {
+     "k": 1,
+     "r": 0.1043,
+     "n": 118
+    },
+    {
+     "k": 2,
+     "r": 0.0988,
+     "n": 117
+    },
+    {
+     "k": 3,
+     "r": 0.1092,
+     "n": 116
+    },
+    {
+     "k": 4,
+     "r": 0.1041,
+     "n": 115
+    },
+    {
+     "k": 5,
+     "r": 0.0845,
+     "n": 114
+    },
+    {
+     "k": 6,
+     "r": 0.0544,
+     "n": 113
+    }
+   ],
+   "n_months": 119,
+   "agree": 60,
+   "pearson_r": 0.1321
+  },
+  {
+   "indicator_id": "KR-LONG-RATE",
+   "indicator_name": "한국 장기금리(국고 10년, OECD)",
+   "transform": "diff12",
+   "lagCurve": [
+    {
+     "k": -6,
+     "r": 0.3513,
+     "n": 113
+    },
+    {
+     "k": -5,
+     "r": 0.3556,
+     "n": 114
+    },
+    {
+     "k": -4,
+     "r": 0.3491,
+     "n": 115
+    },
+    {
+     "k": -3,
+     "r": 0.3346,
+     "n": 116
+    },
+    {
+     "k": -2,
+     "r": 0.3194,
+     "n": 117
+    },
+    {
+     "k": -1,
+     "r": 0.3036,
+     "n": 118
+    },
+    {
+     "k": 0,
+     "r": 0.2746,
+     "n": 119
+    },
+    {
+     "k": 1,
+     "r": 0.2511,
+     "n": 118
+    },
+    {
+     "k": 2,
+     "r": 0.2265,
+     "n": 117
+    },
+    {
+     "k": 3,
+     "r": 0.1934,
+     "n": 116
+    },
+    {
+     "k": 4,
+     "r": 0.1435,
+     "n": 115
+    },
+    {
+     "k": 5,
+     "r": 0.1066,
+     "n": 114
+    },
+    {
+     "k": 6,
+     "r": 0.1,
+     "n": 113
+    }
+   ],
+   "n_months": 119,
+   "agree": 61,
+   "pearson_r": 0.2746
+  },
+  {
+   "indicator_id": "KR-COINCIDENT",
+   "indicator_name": "동행지수 순환변동치 (기준축)",
+   "transform": "level3m",
+   "lagCurve": [
+    {
+     "k": -6,
+     "r": -0.0553,
+     "n": 113
+    },
+    {
+     "k": -5,
+     "r": -0.1355,
+     "n": 114
+    },
+    {
+     "k": -4,
+     "r": -0.1592,
+     "n": 115
+    },
+    {
+     "k": -3,
+     "r": -0.0088,
+     "n": 116
+    },
+    {
+     "k": -2,
+     "r": 0.3766,
+     "n": 117
+    },
+    {
+     "k": -1,
+     "r": 0.7846,
+     "n": 118
+    },
+    {
+     "k": 0,
+     "r": 1,
+     "n": 119
+    },
+    {
+     "k": 1,
+     "r": 0.7846,
+     "n": 118
+    },
+    {
+     "k": 2,
+     "r": 0.3766,
+     "n": 117
+    },
+    {
+     "k": 3,
+     "r": -0.0088,
+     "n": 116
+    },
+    {
+     "k": 4,
+     "r": -0.1592,
+     "n": 115
+    },
+    {
+     "k": 5,
+     "r": -0.1355,
+     "n": 114
+    },
+    {
+     "k": 6,
+     "r": -0.0553,
+     "n": 113
+    }
+   ],
+   "n_months": 119,
+   "agree": 119,
+   "pearson_r": 1
+  }
+ ],
+ "turningPointCompare": {
+  "coincidentExtremaInWindow": [
+   {
+    "month": "2015-02",
+    "type": "peak",
+    "value": 99.8
+   },
+   {
+    "month": "2015-07",
+    "type": "trough",
+    "value": 98.6
+   },
+   {
+    "month": "2015-10",
+    "type": "peak",
+    "value": 100.1
+   },
+   {
+    "month": "2016-04",
+    "type": "trough",
+    "value": 99.2
+   },
+   {
+    "month": "2016-08",
+    "type": "peak",
+    "value": 100.1
+   },
+   {
+    "month": "2016-10",
+    "type": "trough",
+    "value": 99.8
+   },
+   {
+    "month": "2017-05",
+    "type": "peak",
+    "value": 101.1
+   },
+   {
+    "month": "2017-08",
+    "type": "trough",
+    "value": 101
+   },
+   {
+    "month": "2017-11",
+    "type": "peak",
+    "value": 101.3
+   },
+   {
+    "month": "2017-12",
+    "type": "trough",
+    "value": 100.9
+   },
+   {
+    "month": "2019-04",
+    "type": "trough",
+    "value": 99
+   },
+   {
+    "month": "2019-11",
+    "type": "trough",
+    "value": 99.5
+   },
+   {
+    "month": "2020-01",
+    "type": "peak",
+    "value": 100.2
+   },
+   {
+    "month": "2020-05",
+    "type": "trough",
+    "value": 96.3
+   },
+   {
+    "month": "2020-11",
+    "type": "peak",
+    "value": 98.4
+   },
+   {
+    "month": "2021-02",
+    "type": "trough",
+    "value": 98.1
+   },
+   {
+    "month": "2021-06",
+    "type": "peak",
+    "value": 99.5
+   },
+   {
+    "month": "2021-09",
+    "type": "trough",
+    "value": 99.5
+   },
+   {
+    "month": "2022-02",
+    "type": "peak",
+    "value": 101.3
+   },
+   {
+    "month": "2022-04",
+    "type": "trough",
+    "value": 100.6
+   },
+   {
+    "month": "2022-09",
+    "type": "peak",
+    "value": 101.6
+   },
+   {
+    "month": "2023-01",
+    "type": "trough",
+    "value": 100.2
+   },
+   {
+    "month": "2023-06",
+    "type": "peak",
+    "value": 101
+   },
+   {
+    "month": "2023-09",
+    "type": "trough",
+    "value": 100.5
+   },
+   {
+    "month": "2023-11",
+    "type": "peak",
+    "value": 100.9
+   },
+   {
+    "month": "2024-08",
+    "type": "trough",
+    "value": 99.6
+   },
+   {
+    "month": "2024-10",
+    "type": "peak",
+    "value": 100.1
+   },
+   {
+    "month": "2025-02",
+    "type": "trough",
+    "value": 99.4
+   },
+   {
+    "month": "2025-04",
+    "type": "peak",
+    "value": 99.8
+   },
+   {
+    "month": "2025-09",
+    "type": "peak",
+    "value": 99.9
+   },
+   {
+    "month": "2026-01",
+    "type": "trough",
+    "value": 99.1
+   }
+  ],
+  "officialVsNearest": [
+   {
+    "officialMonth": "2017-09",
+    "officialType": "peak",
+    "officialGrade": "[잠정치]",
+    "coincidentNearest": {
+     "month": "2017-11",
+     "value": 101.3,
+     "diffMonths": 2
+    }
+   },
+   {
+    "officialMonth": "2020-05",
+    "officialType": "trough",
+    "officialGrade": "[잠정치]",
+    "coincidentNearest": {
+     "month": "2020-05",
+     "value": 96.3,
+     "diffMonths": 0
+    }
+   }
+  ]
+ },
+ "disclaimer": "상관·일치율·시차는 대표성의 참고 사실일 뿐 인과·선행성·채점표 점수 근거가 아니다. 90점·점수 환산 없음."
+}

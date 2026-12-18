@@ -1,0 +1,2656 @@
+{
+ "schema": "audit-v36-p0-3-kr-discrepancy-fliprate/v1",
+ "deterministic": true,
+ "preregistration": "docs/r36-p0-3-preregistration.md",
+ "grade_label": "[참고-개정치]",
+ "note": "K-Rev(현행 ECOS 개정치) ↔ Partial Vintage(최초공표값). KR-B2 는 수준(천명) 비교 가능. KR-B1p·KR-B1b 는 기준연도가 달라(2010/2015=100 vs K-Rev 2020=100) 수준 차를 쓰지 않고 기준연도 불변 변화율(전월비 % · level3m)만 비교한다.",
+ "definitions": {
+  "momPct": "전월비(%) = (v_M / v_{M−1} − 1) × 100",
+  "level3m": "100 × ln(v_M / v_{M−3}) (step2-blocks level3m 과 같은 식, 부호=방향)",
+  "flip": "sgn(PV 판정) ≠ sgn(K-Rev 판정), sgn ∈ {+,0,−}. 양쪽 다 0 이면 뒤집힘 아님.",
+  "F1": "전월 방향 뒤집힘 — 블록 내 인접월 18쌍(2017-04~2017-12 9쌍 + 2019-12~2020-08 9쌍)/시리즈",
+  "F2": "3개월 방향 뒤집힘(level3m) — M·M−3 모두 복원된 14개월(2017-06~2017-12 7 + 2020-02~2020-08 7)/시리즈",
+  "F3": "KR-D1_raw = 0.40×level3m_B1p + 0.30×level3m_B1b + 0.30×level3m_B2 (Z 변환 없는 원 %p 가중합, 방향만) — 14개월",
+  "pooled": "세 시리즈 (시리즈, 달) 판정 합동 — 같은 달 공통 충격으로 독립 아님, 합동 CI 는 참고용",
+  "upperBoundSplit": "Flip Rate \"상한\" 은 ① 관측치(k/n, %) ② Clopper-Pearson 단측 95% 통계적 상한(alpha=0.05) 을 다른 필드·다른 행으로 분리 표기한다 — 하나로 합치지 않는다."
+ },
+ "pairs": [
+  "2017-03->2017-04",
+  "2017-04->2017-05",
+  "2017-05->2017-06",
+  "2017-06->2017-07",
+  "2017-07->2017-08",
+  "2017-08->2017-09",
+  "2017-09->2017-10",
+  "2017-10->2017-11",
+  "2017-11->2017-12",
+  "2019-11->2019-12",
+  "2019-12->2020-01",
+  "2020-01->2020-02",
+  "2020-02->2020-03",
+  "2020-03->2020-04",
+  "2020-04->2020-05",
+  "2020-05->2020-06",
+  "2020-06->2020-07",
+  "2020-07->2020-08"
+ ],
+ "level3mMonths": [
+  "2017-06",
+  "2017-07",
+  "2017-08",
+  "2017-09",
+  "2017-10",
+  "2017-11",
+  "2017-12",
+  "2020-02",
+  "2020-03",
+  "2020-04",
+  "2020-05",
+  "2020-06",
+  "2020-07",
+  "2020-08"
+ ],
+ "series": {
+  "KR-B1p": {
+   "series": "KR-B1p",
+   "label": "광공업생산지수(계절조정)",
+   "unitKRev": "2020=100",
+   "kRevSourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+   "kRevSourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+   "baseYearNote": "기준연도 상이: PV 2017=2010=100, PV 2019-11~2020-08=2015=100, K-Rev 2020=100",
+   "discrepancy": {
+    "level": {
+     "status": "NOT_COMPARABLE_BASE_YEAR",
+     "note": "기준연도 상이: PV 2017=2010=100, PV 2019-11~2020-08=2015=100, K-Rev 2020=100",
+     "grade_label": "[확인불가]"
+    }
+   },
+   "flip": {
+    "F1": {
+     "definition": "전월 방향 뒤집힘 (전월비 % 부호)",
+     "pairs": 18,
+     "numerator": 6,
+     "denominator": 18,
+     "observedPct": 33.333,
+     "ci95": {
+      "method": "Clopper-Pearson 95%",
+      "lowPct": 13.343,
+      "highPct": 59.007
+     },
+     "cpUpper95OneSided": {
+      "alpha": 0.05,
+      "method": "Clopper-Pearson 단측 95% 상한 (이항 정확)",
+      "valuePct": 55.405
+     },
+     "observedMaxAbsDelta": {
+      "valuePp": 4.1012,
+      "month": "2020-01",
+      "signed": -4.1012
+     },
+     "meanAbsDeltaPp": 1.0317,
+     "rows": [
+      {
+       "month": "2017-04",
+       "prevMonth": "2017-03",
+       "pvChangePct": -2.0702,
+       "krChangePct": -1.8905,
+       "deltaPp": 0.1797,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2017-05",
+       "prevMonth": "2017-04",
+       "pvChangePct": 0.2757,
+       "krChangePct": 0.4057,
+       "deltaPp": 0.1299,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-06",
+       "prevMonth": "2017-05",
+       "pvChangePct": -0.0917,
+       "krChangePct": -1.8182,
+       "deltaPp": -1.7265,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2017-07",
+       "prevMonth": "2017-06",
+       "pvChangePct": 1.7431,
+       "krChangePct": 1.0288,
+       "deltaPp": -0.7143,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-08",
+       "prevMonth": "2017-07",
+       "pvChangePct": 0.1803,
+       "krChangePct": -0.2037,
+       "deltaPp": -0.384,
+       "pvSign": 1,
+       "krSign": -1,
+       "flip": true
+      },
+      {
+       "month": "2017-09",
+       "prevMonth": "2017-08",
+       "pvChangePct": -0.27,
+       "krChangePct": 0.7143,
+       "deltaPp": 0.9843,
+       "pvSign": -1,
+       "krSign": 1,
+       "flip": true
+      },
+      {
+       "month": "2017-10",
+       "prevMonth": "2017-09",
+       "pvChangePct": -0.9928,
+       "krChangePct": 0.4053,
+       "deltaPp": 1.398,
+       "pvSign": -1,
+       "krSign": 1,
+       "flip": true
+      },
+      {
+       "month": "2017-11",
+       "prevMonth": "2017-10",
+       "pvChangePct": -0.0912,
+       "krChangePct": 0.3027,
+       "deltaPp": 0.3939,
+       "pvSign": -1,
+       "krSign": 1,
+       "flip": true
+      },
+      {
+       "month": "2017-12",
+       "prevMonth": "2017-11",
+       "pvChangePct": -0.6387,
+       "krChangePct": -2.2133,
+       "deltaPp": -1.5746,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2019-12",
+       "prevMonth": "2019-11",
+       "pvChangePct": 3.6053,
+       "krChangePct": 2.1632,
+       "deltaPp": -1.4421,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-01",
+       "prevMonth": "2019-12",
+       "pvChangePct": 0.7326,
+       "krChangePct": -3.3686,
+       "deltaPp": -4.1012,
+       "pvSign": 1,
+       "krSign": -1,
+       "flip": true
+      },
+      {
+       "month": "2020-02",
+       "prevMonth": "2020-01",
+       "pvChangePct": -4,
+       "krChangePct": -3.5857,
+       "deltaPp": 0.4143,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-03",
+       "prevMonth": "2020-02",
+       "pvChangePct": 4.3561,
+       "krChangePct": 4.6488,
+       "deltaPp": 0.2927,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-04",
+       "prevMonth": "2020-03",
+       "pvChangePct": -5.7169,
+       "krChangePct": -3.2577,
+       "deltaPp": 2.4592,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-05",
+       "prevMonth": "2020-04",
+       "pvChangePct": -7.2185,
+       "krChangePct": -7.3469,
+       "deltaPp": -0.1285,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-06",
+       "prevMonth": "2020-05",
+       "pvChangePct": 6.9502,
+       "krChangePct": 6.6079,
+       "deltaPp": -0.3423,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-07",
+       "prevMonth": "2020-06",
+       "pvChangePct": 1.6489,
+       "krChangePct": 1.9628,
+       "deltaPp": 0.3139,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-08",
+       "prevMonth": "2020-07",
+       "pvChangePct": -0.4771,
+       "krChangePct": 1.1145,
+       "deltaPp": 1.5916,
+       "pvSign": -1,
+       "krSign": 1,
+       "flip": true
+      }
+     ]
+    },
+    "F2": {
+     "definition": "3개월 방향 뒤집힘 (level3m 부호)",
+     "months": 14,
+     "numerator": 6,
+     "denominator": 14,
+     "observedPct": 42.857,
+     "ci95": {
+      "method": "Clopper-Pearson 95%",
+      "lowPct": 17.661,
+      "highPct": 71.139
+     },
+     "cpUpper95OneSided": {
+      "alpha": 0.05,
+      "method": "Clopper-Pearson 단측 95% 상한 (이항 정확)",
+      "valuePct": 67.497
+     },
+     "observedMaxAbsDelta": {
+      "valuePp": 5.1276,
+      "month": "2020-02",
+      "signed": -5.1276
+     },
+     "meanAbsDeltaPp": 2.1486,
+     "rows": [
+      {
+       "month": "2017-06",
+       "refMonth": "2017-03",
+       "pvLevel3m": -1.9083,
+       "krLevel3m": -3.3387,
+       "deltaPp": -1.4304,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2017-07",
+       "refMonth": "2017-04",
+       "pvLevel3m": 1.9118,
+       "krLevel3m": -0.4065,
+       "deltaPp": -2.3183,
+       "pvSign": 1,
+       "krSign": -1,
+       "flip": true
+      },
+      {
+       "month": "2017-08",
+       "refMonth": "2017-05",
+       "pvLevel3m": 1.8166,
+       "krLevel3m": -1.0152,
+       "deltaPp": -2.8318,
+       "pvSign": 1,
+       "krSign": -1,
+       "flip": true
+      },
+      {
+       "month": "2017-09",
+       "refMonth": "2017-06",
+       "pvLevel3m": 1.6379,
+       "krLevel3m": 1.5314,
+       "deltaPp": -0.1065,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-10",
+       "refMonth": "2017-07",
+       "pvLevel3m": -1.088,
+       "krLevel3m": 0.9123,
+       "deltaPp": 2.0003,
+       "pvSign": -1,
+       "krSign": 1,
+       "flip": true
+      },
+      {
+       "month": "2017-11",
+       "refMonth": "2017-08",
+       "pvLevel3m": -1.3593,
+       "krLevel3m": 1.4185,
+       "deltaPp": 2.7778,
+       "pvSign": -1,
+       "krSign": 1,
+       "flip": true
+      },
+      {
+       "month": "2017-12",
+       "refMonth": "2017-09",
+       "pvLevel3m": -1.7297,
+       "krLevel3m": -1.5314,
+       "deltaPp": 0.1983,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-02",
+       "refMonth": "2019-11",
+       "pvLevel3m": 0.1896,
+       "krLevel3m": -4.938,
+       "deltaPp": -5.1276,
+       "pvSign": 1,
+       "krSign": -1,
+       "flip": true
+      },
+      {
+       "month": "2020-03",
+       "refMonth": "2019-12",
+       "pvLevel3m": 0.9116,
+       "krLevel3m": -2.5342,
+       "deltaPp": -3.4458,
+       "pvSign": 1,
+       "krSign": -1,
+       "flip": true
+      },
+      {
+       "month": "2020-04",
+       "refMonth": "2020-01",
+       "pvLevel3m": -5.7051,
+       "krLevel3m": -2.4195,
+       "deltaPp": 3.2857,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-05",
+       "refMonth": "2020-02",
+       "pvLevel3m": -9.1152,
+       "krLevel3m": -6.3988,
+       "deltaPp": 2.7164,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-06",
+       "refMonth": "2020-03",
+       "pvLevel3m": -6.6598,
+       "krLevel3m": -4.5439,
+       "deltaPp": 2.1158,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-07",
+       "refMonth": "2020-04",
+       "pvLevel3m": 0.8625,
+       "krLevel3m": 0.7117,
+       "deltaPp": -0.1507,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-08",
+       "refMonth": "2020-05",
+       "pvLevel3m": 7.8765,
+       "krLevel3m": 9.4509,
+       "deltaPp": 1.5744,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      }
+     ]
+    }
+   }
+  },
+  "KR-B1b": {
+   "series": "KR-B1b",
+   "label": "소매판매액지수(계절조정)",
+   "unitKRev": "2020=100",
+   "kRevSourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+   "kRevSourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+   "baseYearNote": "기준연도 상이: PV 2017=2010=100, PV 2019-11~2020-08=2015=100, K-Rev 2020=100",
+   "discrepancy": {
+    "level": {
+     "status": "NOT_COMPARABLE_BASE_YEAR",
+     "note": "기준연도 상이: PV 2017=2010=100, PV 2019-11~2020-08=2015=100, K-Rev 2020=100",
+     "grade_label": "[확인불가]"
+    }
+   },
+   "flip": {
+    "F1": {
+     "definition": "전월 방향 뒤집힘 (전월비 % 부호)",
+     "pairs": 18,
+     "numerator": 2,
+     "denominator": 18,
+     "observedPct": 11.111,
+     "ci95": {
+      "method": "Clopper-Pearson 95%",
+      "lowPct": 1.375,
+      "highPct": 34.712
+     },
+     "cpUpper95OneSided": {
+      "alpha": 0.05,
+      "method": "Clopper-Pearson 단측 95% 상한 (이항 정확)",
+      "valuePct": 31.026
+     },
+     "observedMaxAbsDelta": {
+      "valuePp": 2.1537,
+      "month": "2020-04",
+      "signed": -2.1537
+     },
+     "meanAbsDeltaPp": 0.8272,
+     "rows": [
+      {
+       "month": "2017-04",
+       "prevMonth": "2017-03",
+       "pvChangePct": 0.5742,
+       "krChangePct": 0.6479,
+       "deltaPp": 0.0737,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-05",
+       "prevMonth": "2017-04",
+       "pvChangePct": -1.1419,
+       "krChangePct": 0,
+       "deltaPp": 1.1419,
+       "pvSign": -1,
+       "krSign": 0,
+       "flip": true
+      },
+      {
+       "month": "2017-06",
+       "prevMonth": "2017-05",
+       "pvChangePct": 0.9076,
+       "krChangePct": 0.8584,
+       "deltaPp": -0.0492,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-07",
+       "prevMonth": "2017-06",
+       "pvChangePct": 0.3271,
+       "krChangePct": -0.8511,
+       "deltaPp": -1.1781,
+       "pvSign": 1,
+       "krSign": -1,
+       "flip": true
+      },
+      {
+       "month": "2017-08",
+       "prevMonth": "2017-07",
+       "pvChangePct": -0.978,
+       "krChangePct": -0.3219,
+       "deltaPp": 0.6561,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2017-09",
+       "prevMonth": "2017-08",
+       "pvChangePct": 3.2922,
+       "krChangePct": 2.5834,
+       "deltaPp": -0.7088,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-10",
+       "prevMonth": "2017-09",
+       "pvChangePct": -2.7888,
+       "krChangePct": -1.2592,
+       "deltaPp": 1.5297,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2017-11",
+       "prevMonth": "2017-10",
+       "pvChangePct": 5.5738,
+       "krChangePct": 3.8257,
+       "deltaPp": -1.7481,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-12",
+       "prevMonth": "2017-11",
+       "pvChangePct": -3.9596,
+       "krChangePct": -2.1494,
+       "deltaPp": 1.8102,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2019-12",
+       "prevMonth": "2019-11",
+       "pvChangePct": 0.2593,
+       "krChangePct": 0.9718,
+       "deltaPp": 0.7125,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-01",
+       "prevMonth": "2019-12",
+       "pvChangePct": -2.931,
+       "krChangePct": -2.9836,
+       "deltaPp": -0.0526,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-02",
+       "prevMonth": "2020-01",
+       "pvChangePct": -5.9503,
+       "krChangePct": -5.2579,
+       "deltaPp": 0.6923,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-03",
+       "prevMonth": "2020-02",
+       "pvChangePct": -1.1331,
+       "krChangePct": -1.6754,
+       "deltaPp": -0.5422,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-04",
+       "prevMonth": "2020-03",
+       "pvChangePct": 5.3486,
+       "krChangePct": 3.1949,
+       "deltaPp": -2.1537,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-05",
+       "prevMonth": "2020-04",
+       "pvChangePct": 4.7144,
+       "krChangePct": 4.644,
+       "deltaPp": -0.0705,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-06",
+       "prevMonth": "2020-05",
+       "pvChangePct": 2.3377,
+       "krChangePct": 2.071,
+       "deltaPp": -0.2667,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-07",
+       "prevMonth": "2020-06",
+       "pvChangePct": -6.0068,
+       "krChangePct": -4.6377,
+       "deltaPp": 1.3691,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-08",
+       "prevMonth": "2020-07",
+       "pvChangePct": 2.9703,
+       "krChangePct": 2.8369,
+       "deltaPp": -0.1334,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      }
+     ]
+    },
+    "F2": {
+     "definition": "3개월 방향 뒤집힘 (level3m 부호)",
+     "months": 14,
+     "numerator": 5,
+     "denominator": 14,
+     "observedPct": 35.714,
+     "ci95": {
+      "method": "Clopper-Pearson 95%",
+      "lowPct": 12.76,
+      "highPct": 64.862
+     },
+     "cpUpper95OneSided": {
+      "alpha": 0.05,
+      "method": "Clopper-Pearson 단측 95% 상한 (이항 정확)",
+      "valuePct": 60.959
+     },
+     "observedMaxAbsDelta": {
+      "valuePp": 2.6828,
+      "month": "2020-05",
+      "signed": -2.6828
+     },
+     "meanAbsDeltaPp": 1.2694,
+     "rows": [
+      {
+       "month": "2017-06",
+       "refMonth": "2017-03",
+       "pvLevel3m": 0.3276,
+       "krLevel3m": 1.5006,
+       "deltaPp": 1.173,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-07",
+       "refMonth": "2017-04",
+       "pvLevel3m": 0.0815,
+       "krLevel3m": 0,
+       "deltaPp": -0.0815,
+       "pvSign": 1,
+       "krSign": 0,
+       "flip": true
+      },
+      {
+       "month": "2017-08",
+       "refMonth": "2017-05",
+       "pvLevel3m": 0.2472,
+       "krLevel3m": -0.3224,
+       "deltaPp": -0.5696,
+       "pvSign": 1,
+       "krSign": -1,
+       "flip": true
+      },
+      {
+       "month": "2017-09",
+       "refMonth": "2017-06",
+       "pvLevel3m": 2.5829,
+       "krLevel3m": 1.3735,
+       "deltaPp": -1.2094,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-10",
+       "refMonth": "2017-07",
+       "pvLevel3m": -0.5721,
+       "krLevel3m": 0.961,
+       "deltaPp": 1.5332,
+       "pvSign": -1,
+       "krSign": 1,
+       "flip": true
+      },
+      {
+       "month": "2017-11",
+       "refMonth": "2017-08",
+       "pvLevel3m": 5.8347,
+       "krLevel3m": 5.0378,
+       "deltaPp": -0.7969,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-12",
+       "refMonth": "2017-09",
+       "pvLevel3m": -1.4446,
+       "krLevel3m": 0.3143,
+       "deltaPp": 1.7589,
+       "pvSign": -1,
+       "krSign": 1,
+       "flip": true
+      },
+      {
+       "month": "2020-02",
+       "refMonth": "2019-11",
+       "pvLevel3m": -8.8505,
+       "krLevel3m": -7.4631,
+       "deltaPp": 1.3874,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-03",
+       "refMonth": "2019-12",
+       "pvLevel3m": -10.2491,
+       "krLevel3m": -10.1199,
+       "deltaPp": 0.1293,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-04",
+       "refMonth": "2020-01",
+       "pvLevel3m": -2.0638,
+       "krLevel3m": -3.9459,
+       "deltaPp": -1.8821,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-05",
+       "refMonth": "2020-02",
+       "pvLevel3m": 8.6775,
+       "krLevel3m": 5.9947,
+       "deltaPp": -2.6828,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-06",
+       "refMonth": "2020-03",
+       "pvLevel3m": 12.1279,
+       "krLevel3m": 9.7341,
+       "deltaPp": -2.3938,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-07",
+       "refMonth": "2020-04",
+       "pvLevel3m": 0.7227,
+       "krLevel3m": 1.8405,
+       "deltaPp": 1.1179,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-08",
+       "refMonth": "2020-05",
+       "pvLevel3m": -0.9569,
+       "krLevel3m": 0.0986,
+       "deltaPp": 1.0555,
+       "pvSign": -1,
+       "krSign": 1,
+       "flip": true
+      }
+     ]
+    }
+   }
+  },
+  "KR-B2": {
+   "series": "KR-B2",
+   "label": "취업자 수(계절조정)",
+   "unitKRev": "천명",
+   "kRevSourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+   "kRevSourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+   "baseYearNote": "수준(천명) 직접 비교 가능",
+   "discrepancy": {
+    "level": {
+     "unit": "천명",
+     "n": 20,
+     "meanDelta": 90.75,
+     "meanAbsDelta": 107.85,
+     "medianAbsDelta": 78.5,
+     "observedMaxAbsDelta": {
+      "value": 253,
+      "month": "2017-05",
+      "pctOfPv": 0.956
+     },
+     "signAgree": 14,
+     "signDisagree": 6,
+     "unchanged": 0,
+     "rows": [
+      {
+       "month": "2017-03",
+       "partialVintage": 26622,
+       "kRev": 26710,
+       "delta": 88,
+       "absDelta": 88,
+       "absDeltaPctOfPv": 0.3306
+      },
+      {
+       "month": "2017-04",
+       "partialVintage": 26511,
+       "kRev": 26698,
+       "delta": 187,
+       "absDelta": 187,
+       "absDeltaPctOfPv": 0.7054
+      },
+      {
+       "month": "2017-05",
+       "partialVintage": 26464,
+       "kRev": 26717,
+       "delta": 253,
+       "absDelta": 253,
+       "absDeltaPctOfPv": 0.956
+      },
+      {
+       "month": "2017-06",
+       "partialVintage": 26478,
+       "kRev": 26705,
+       "delta": 227,
+       "absDelta": 227,
+       "absDeltaPctOfPv": 0.8573
+      },
+      {
+       "month": "2017-07",
+       "partialVintage": 26511,
+       "kRev": 26741,
+       "delta": 230,
+       "absDelta": 230,
+       "absDeltaPctOfPv": 0.8676
+      },
+      {
+       "month": "2017-08",
+       "partialVintage": 26553,
+       "kRev": 26720,
+       "delta": 167,
+       "absDelta": 167,
+       "absDeltaPctOfPv": 0.6289
+      },
+      {
+       "month": "2017-09",
+       "partialVintage": 26599,
+       "kRev": 26780,
+       "delta": 181,
+       "absDelta": 181,
+       "absDeltaPctOfPv": 0.6805
+      },
+      {
+       "month": "2017-10",
+       "partialVintage": 26593,
+       "kRev": 26790,
+       "delta": 197,
+       "absDelta": 197,
+       "absDeltaPctOfPv": 0.7408
+      },
+      {
+       "month": "2017-11",
+       "partialVintage": 26629,
+       "kRev": 26792,
+       "delta": 163,
+       "absDelta": 163,
+       "absDeltaPctOfPv": 0.6121
+      },
+      {
+       "month": "2017-12",
+       "partialVintage": 26726,
+       "kRev": 26856,
+       "delta": 130,
+       "absDelta": 130,
+       "absDeltaPctOfPv": 0.4864
+      },
+      {
+       "month": "2019-11",
+       "partialVintage": 27264,
+       "kRev": 27289,
+       "delta": 25,
+       "absDelta": 25,
+       "absDeltaPctOfPv": 0.0917
+      },
+      {
+       "month": "2019-12",
+       "partialVintage": 27381,
+       "kRev": 27450,
+       "delta": 69,
+       "absDelta": 69,
+       "absDeltaPctOfPv": 0.252
+      },
+      {
+       "month": "2020-01",
+       "partialVintage": 27503,
+       "kRev": 27538,
+       "delta": 35,
+       "absDelta": 35,
+       "absDeltaPctOfPv": 0.1273
+      },
+      {
+       "month": "2020-02",
+       "partialVintage": 27522,
+       "kRev": 27468,
+       "delta": -54,
+       "absDelta": 54,
+       "absDeltaPctOfPv": 0.1962
+      },
+      {
+       "month": "2020-03",
+       "partialVintage": 26842,
+       "kRev": 26831,
+       "delta": -11,
+       "absDelta": 11,
+       "absDeltaPctOfPv": 0.041
+      },
+      {
+       "month": "2020-04",
+       "partialVintage": 26504,
+       "kRev": 26538,
+       "delta": 34,
+       "absDelta": 34,
+       "absDeltaPctOfPv": 0.1283
+      },
+      {
+       "month": "2020-05",
+       "partialVintage": 26657,
+       "kRev": 26634,
+       "delta": -23,
+       "absDelta": 23,
+       "absDeltaPctOfPv": 0.0863
+      },
+      {
+       "month": "2020-06",
+       "partialVintage": 26736,
+       "kRev": 26719,
+       "delta": -17,
+       "absDelta": 17,
+       "absDeltaPctOfPv": 0.0636
+      },
+      {
+       "month": "2020-07",
+       "partialVintage": 26808,
+       "kRev": 26794,
+       "delta": -14,
+       "absDelta": 14,
+       "absDeltaPctOfPv": 0.0522
+      },
+      {
+       "month": "2020-08",
+       "partialVintage": 26922,
+       "kRev": 26870,
+       "delta": -52,
+       "absDelta": 52,
+       "absDeltaPctOfPv": 0.1932
+      }
+     ]
+    }
+   },
+   "flip": {
+    "F1": {
+     "definition": "전월 방향 뒤집힘 (전월비 % 부호)",
+     "pairs": 18,
+     "numerator": 5,
+     "denominator": 18,
+     "observedPct": 27.778,
+     "ci95": {
+      "method": "Clopper-Pearson 95%",
+      "lowPct": 9.695,
+      "highPct": 53.48
+     },
+     "cpUpper95OneSided": {
+      "alpha": 0.05,
+      "method": "Clopper-Pearson 단측 95% 상한 (이항 정확)",
+      "valuePct": 49.783
+     },
+     "observedMaxAbsDelta": {
+      "valuePp": 0.372,
+      "month": "2017-04",
+      "signed": 0.372
+     },
+     "meanAbsDeltaPp": 0.1472,
+     "rows": [
+      {
+       "month": "2017-04",
+       "prevMonth": "2017-03",
+       "pvChangePct": -0.4169,
+       "krChangePct": -0.0449,
+       "deltaPp": 0.372,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2017-05",
+       "prevMonth": "2017-04",
+       "pvChangePct": -0.1773,
+       "krChangePct": 0.0712,
+       "deltaPp": 0.2485,
+       "pvSign": -1,
+       "krSign": 1,
+       "flip": true
+      },
+      {
+       "month": "2017-06",
+       "prevMonth": "2017-05",
+       "pvChangePct": 0.0529,
+       "krChangePct": -0.0449,
+       "deltaPp": -0.0978,
+       "pvSign": 1,
+       "krSign": -1,
+       "flip": true
+      },
+      {
+       "month": "2017-07",
+       "prevMonth": "2017-06",
+       "pvChangePct": 0.1246,
+       "krChangePct": 0.1348,
+       "deltaPp": 0.0102,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-08",
+       "prevMonth": "2017-07",
+       "pvChangePct": 0.1584,
+       "krChangePct": -0.0785,
+       "deltaPp": -0.237,
+       "pvSign": 1,
+       "krSign": -1,
+       "flip": true
+      },
+      {
+       "month": "2017-09",
+       "prevMonth": "2017-08",
+       "pvChangePct": 0.1732,
+       "krChangePct": 0.2246,
+       "deltaPp": 0.0513,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-10",
+       "prevMonth": "2017-09",
+       "pvChangePct": -0.0226,
+       "krChangePct": 0.0373,
+       "deltaPp": 0.0599,
+       "pvSign": -1,
+       "krSign": 1,
+       "flip": true
+      },
+      {
+       "month": "2017-11",
+       "prevMonth": "2017-10",
+       "pvChangePct": 0.1354,
+       "krChangePct": 0.0075,
+       "deltaPp": -0.1279,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-12",
+       "prevMonth": "2017-11",
+       "pvChangePct": 0.3643,
+       "krChangePct": 0.2389,
+       "deltaPp": -0.1254,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2019-12",
+       "prevMonth": "2019-11",
+       "pvChangePct": 0.4291,
+       "krChangePct": 0.59,
+       "deltaPp": 0.1608,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-01",
+       "prevMonth": "2019-12",
+       "pvChangePct": 0.4456,
+       "krChangePct": 0.3206,
+       "deltaPp": -0.125,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-02",
+       "prevMonth": "2020-01",
+       "pvChangePct": 0.0691,
+       "krChangePct": -0.2542,
+       "deltaPp": -0.3233,
+       "pvSign": 1,
+       "krSign": -1,
+       "flip": true
+      },
+      {
+       "month": "2020-03",
+       "prevMonth": "2020-02",
+       "pvChangePct": -2.4708,
+       "krChangePct": -2.3191,
+       "deltaPp": 0.1517,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-04",
+       "prevMonth": "2020-03",
+       "pvChangePct": -1.2592,
+       "krChangePct": -1.092,
+       "deltaPp": 0.1672,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-05",
+       "prevMonth": "2020-04",
+       "pvChangePct": 0.5773,
+       "krChangePct": 0.3617,
+       "deltaPp": -0.2155,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-06",
+       "prevMonth": "2020-05",
+       "pvChangePct": 0.2964,
+       "krChangePct": 0.3191,
+       "deltaPp": 0.0228,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-07",
+       "prevMonth": "2020-06",
+       "pvChangePct": 0.2693,
+       "krChangePct": 0.2807,
+       "deltaPp": 0.0114,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-08",
+       "prevMonth": "2020-07",
+       "pvChangePct": 0.4252,
+       "krChangePct": 0.2836,
+       "deltaPp": -0.1416,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      }
+     ]
+    },
+    "F2": {
+     "definition": "3개월 방향 뒤집힘 (level3m 부호)",
+     "months": 14,
+     "numerator": 1,
+     "denominator": 14,
+     "observedPct": 7.143,
+     "ci95": {
+      "method": "Clopper-Pearson 95%",
+      "lowPct": 0.181,
+      "highPct": 33.868
+     },
+     "cpUpper95OneSided": {
+      "alpha": 0.05,
+      "method": "Clopper-Pearson 단측 95% 상한 (이항 정확)",
+      "valuePct": 29.673
+     },
+     "observedMaxAbsDelta": {
+      "valuePp": 0.5237,
+      "month": "2017-06",
+      "signed": 0.5237
+     },
+     "meanAbsDeltaPp": 0.1801,
+     "rows": [
+      {
+       "month": "2017-06",
+       "refMonth": "2017-03",
+       "pvLevel3m": -0.5424,
+       "krLevel3m": -0.0187,
+       "deltaPp": 0.5237,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2017-07",
+       "refMonth": "2017-04",
+       "pvLevel3m": 0,
+       "krLevel3m": 0.1609,
+       "deltaPp": 0.1609,
+       "pvSign": 0,
+       "krSign": 1,
+       "flip": true
+      },
+      {
+       "month": "2017-08",
+       "refMonth": "2017-05",
+       "pvLevel3m": 0.3357,
+       "krLevel3m": 0.0112,
+       "deltaPp": -0.3245,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-09",
+       "refMonth": "2017-06",
+       "pvLevel3m": 0.4559,
+       "krLevel3m": 0.2805,
+       "deltaPp": -0.1755,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-10",
+       "refMonth": "2017-07",
+       "pvLevel3m": 0.3088,
+       "krLevel3m": 0.1831,
+       "deltaPp": -0.1258,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-11",
+       "refMonth": "2017-08",
+       "pvLevel3m": 0.2858,
+       "krLevel3m": 0.2691,
+       "deltaPp": -0.0167,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2017-12",
+       "refMonth": "2017-09",
+       "pvLevel3m": 0.4763,
+       "krLevel3m": 0.2834,
+       "deltaPp": -0.1929,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-02",
+       "refMonth": "2019-11",
+       "pvLevel3m": 0.9419,
+       "krLevel3m": 0.6538,
+       "deltaPp": -0.2881,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-03",
+       "refMonth": "2019-12",
+       "pvLevel3m": -1.9882,
+       "krLevel3m": -2.2808,
+       "deltaPp": -0.2927,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-04",
+       "refMonth": "2020-01",
+       "pvLevel3m": -3.6999,
+       "krLevel3m": -3.6989,
+       "deltaPp": 0.001,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-05",
+       "refMonth": "2020-02",
+       "pvLevel3m": -3.1934,
+       "krLevel3m": -3.0833,
+       "deltaPp": 0.1101,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-06",
+       "refMonth": "2020-03",
+       "pvLevel3m": -0.3957,
+       "krLevel3m": -0.4183,
+       "deltaPp": -0.0226,
+       "pvSign": -1,
+       "krSign": -1,
+       "flip": false
+      },
+      {
+       "month": "2020-07",
+       "refMonth": "2020-04",
+       "pvLevel3m": 1.1405,
+       "krLevel3m": 0.96,
+       "deltaPp": -0.1804,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      },
+      {
+       "month": "2020-08",
+       "refMonth": "2020-05",
+       "pvLevel3m": 0.9892,
+       "krLevel3m": 0.8822,
+       "deltaPp": -0.107,
+       "pvSign": 1,
+       "krSign": 1,
+       "flip": false
+      }
+     ]
+    }
+   }
+  }
+ },
+ "pooled": {
+  "F1": {
+   "definition": "합동 F1 (세 시리즈 × 18쌍 = 54판정) — 같은 달 공통 충격으로 독립 아님(CI 참고용)",
+   "numerator": 13,
+   "denominator": 54,
+   "observedPct": 24.074,
+   "ci95": {
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 13.486,
+    "highPct": 37.641
+   },
+   "cpUpper95OneSided": {
+    "alpha": 0.05,
+    "method": "Clopper-Pearson 단측 95% 상한 (이항 정확)",
+    "valuePct": 35.526
+   },
+   "rows": [
+    {
+     "series": "KR-B1p",
+     "month": "2017-04",
+     "prevMonth": "2017-03",
+     "pvChangePct": -2.0702,
+     "krChangePct": -1.8905,
+     "deltaPp": 0.1797,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2017-05",
+     "prevMonth": "2017-04",
+     "pvChangePct": 0.2757,
+     "krChangePct": 0.4057,
+     "deltaPp": 0.1299,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2017-06",
+     "prevMonth": "2017-05",
+     "pvChangePct": -0.0917,
+     "krChangePct": -1.8182,
+     "deltaPp": -1.7265,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2017-07",
+     "prevMonth": "2017-06",
+     "pvChangePct": 1.7431,
+     "krChangePct": 1.0288,
+     "deltaPp": -0.7143,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2017-08",
+     "prevMonth": "2017-07",
+     "pvChangePct": 0.1803,
+     "krChangePct": -0.2037,
+     "deltaPp": -0.384,
+     "pvSign": 1,
+     "krSign": -1,
+     "flip": true
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2017-09",
+     "prevMonth": "2017-08",
+     "pvChangePct": -0.27,
+     "krChangePct": 0.7143,
+     "deltaPp": 0.9843,
+     "pvSign": -1,
+     "krSign": 1,
+     "flip": true
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2017-10",
+     "prevMonth": "2017-09",
+     "pvChangePct": -0.9928,
+     "krChangePct": 0.4053,
+     "deltaPp": 1.398,
+     "pvSign": -1,
+     "krSign": 1,
+     "flip": true
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2017-11",
+     "prevMonth": "2017-10",
+     "pvChangePct": -0.0912,
+     "krChangePct": 0.3027,
+     "deltaPp": 0.3939,
+     "pvSign": -1,
+     "krSign": 1,
+     "flip": true
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2017-12",
+     "prevMonth": "2017-11",
+     "pvChangePct": -0.6387,
+     "krChangePct": -2.2133,
+     "deltaPp": -1.5746,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2019-12",
+     "prevMonth": "2019-11",
+     "pvChangePct": 3.6053,
+     "krChangePct": 2.1632,
+     "deltaPp": -1.4421,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2020-01",
+     "prevMonth": "2019-12",
+     "pvChangePct": 0.7326,
+     "krChangePct": -3.3686,
+     "deltaPp": -4.1012,
+     "pvSign": 1,
+     "krSign": -1,
+     "flip": true
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2020-02",
+     "prevMonth": "2020-01",
+     "pvChangePct": -4,
+     "krChangePct": -3.5857,
+     "deltaPp": 0.4143,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2020-03",
+     "prevMonth": "2020-02",
+     "pvChangePct": 4.3561,
+     "krChangePct": 4.6488,
+     "deltaPp": 0.2927,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2020-04",
+     "prevMonth": "2020-03",
+     "pvChangePct": -5.7169,
+     "krChangePct": -3.2577,
+     "deltaPp": 2.4592,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2020-05",
+     "prevMonth": "2020-04",
+     "pvChangePct": -7.2185,
+     "krChangePct": -7.3469,
+     "deltaPp": -0.1285,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2020-06",
+     "prevMonth": "2020-05",
+     "pvChangePct": 6.9502,
+     "krChangePct": 6.6079,
+     "deltaPp": -0.3423,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2020-07",
+     "prevMonth": "2020-06",
+     "pvChangePct": 1.6489,
+     "krChangePct": 1.9628,
+     "deltaPp": 0.3139,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2020-08",
+     "prevMonth": "2020-07",
+     "pvChangePct": -0.4771,
+     "krChangePct": 1.1145,
+     "deltaPp": 1.5916,
+     "pvSign": -1,
+     "krSign": 1,
+     "flip": true
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2017-04",
+     "prevMonth": "2017-03",
+     "pvChangePct": 0.5742,
+     "krChangePct": 0.6479,
+     "deltaPp": 0.0737,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2017-05",
+     "prevMonth": "2017-04",
+     "pvChangePct": -1.1419,
+     "krChangePct": 0,
+     "deltaPp": 1.1419,
+     "pvSign": -1,
+     "krSign": 0,
+     "flip": true
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2017-06",
+     "prevMonth": "2017-05",
+     "pvChangePct": 0.9076,
+     "krChangePct": 0.8584,
+     "deltaPp": -0.0492,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2017-07",
+     "prevMonth": "2017-06",
+     "pvChangePct": 0.3271,
+     "krChangePct": -0.8511,
+     "deltaPp": -1.1781,
+     "pvSign": 1,
+     "krSign": -1,
+     "flip": true
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2017-08",
+     "prevMonth": "2017-07",
+     "pvChangePct": -0.978,
+     "krChangePct": -0.3219,
+     "deltaPp": 0.6561,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2017-09",
+     "prevMonth": "2017-08",
+     "pvChangePct": 3.2922,
+     "krChangePct": 2.5834,
+     "deltaPp": -0.7088,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2017-10",
+     "prevMonth": "2017-09",
+     "pvChangePct": -2.7888,
+     "krChangePct": -1.2592,
+     "deltaPp": 1.5297,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2017-11",
+     "prevMonth": "2017-10",
+     "pvChangePct": 5.5738,
+     "krChangePct": 3.8257,
+     "deltaPp": -1.7481,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2017-12",
+     "prevMonth": "2017-11",
+     "pvChangePct": -3.9596,
+     "krChangePct": -2.1494,
+     "deltaPp": 1.8102,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2019-12",
+     "prevMonth": "2019-11",
+     "pvChangePct": 0.2593,
+     "krChangePct": 0.9718,
+     "deltaPp": 0.7125,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2020-01",
+     "prevMonth": "2019-12",
+     "pvChangePct": -2.931,
+     "krChangePct": -2.9836,
+     "deltaPp": -0.0526,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2020-02",
+     "prevMonth": "2020-01",
+     "pvChangePct": -5.9503,
+     "krChangePct": -5.2579,
+     "deltaPp": 0.6923,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2020-03",
+     "prevMonth": "2020-02",
+     "pvChangePct": -1.1331,
+     "krChangePct": -1.6754,
+     "deltaPp": -0.5422,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2020-04",
+     "prevMonth": "2020-03",
+     "pvChangePct": 5.3486,
+     "krChangePct": 3.1949,
+     "deltaPp": -2.1537,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2020-05",
+     "prevMonth": "2020-04",
+     "pvChangePct": 4.7144,
+     "krChangePct": 4.644,
+     "deltaPp": -0.0705,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2020-06",
+     "prevMonth": "2020-05",
+     "pvChangePct": 2.3377,
+     "krChangePct": 2.071,
+     "deltaPp": -0.2667,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2020-07",
+     "prevMonth": "2020-06",
+     "pvChangePct": -6.0068,
+     "krChangePct": -4.6377,
+     "deltaPp": 1.3691,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2020-08",
+     "prevMonth": "2020-07",
+     "pvChangePct": 2.9703,
+     "krChangePct": 2.8369,
+     "deltaPp": -0.1334,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2017-04",
+     "prevMonth": "2017-03",
+     "pvChangePct": -0.4169,
+     "krChangePct": -0.0449,
+     "deltaPp": 0.372,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2017-05",
+     "prevMonth": "2017-04",
+     "pvChangePct": -0.1773,
+     "krChangePct": 0.0712,
+     "deltaPp": 0.2485,
+     "pvSign": -1,
+     "krSign": 1,
+     "flip": true
+    },
+    {
+     "series": "KR-B2",
+     "month": "2017-06",
+     "prevMonth": "2017-05",
+     "pvChangePct": 0.0529,
+     "krChangePct": -0.0449,
+     "deltaPp": -0.0978,
+     "pvSign": 1,
+     "krSign": -1,
+     "flip": true
+    },
+    {
+     "series": "KR-B2",
+     "month": "2017-07",
+     "prevMonth": "2017-06",
+     "pvChangePct": 0.1246,
+     "krChangePct": 0.1348,
+     "deltaPp": 0.0102,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2017-08",
+     "prevMonth": "2017-07",
+     "pvChangePct": 0.1584,
+     "krChangePct": -0.0785,
+     "deltaPp": -0.237,
+     "pvSign": 1,
+     "krSign": -1,
+     "flip": true
+    },
+    {
+     "series": "KR-B2",
+     "month": "2017-09",
+     "prevMonth": "2017-08",
+     "pvChangePct": 0.1732,
+     "krChangePct": 0.2246,
+     "deltaPp": 0.0513,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2017-10",
+     "prevMonth": "2017-09",
+     "pvChangePct": -0.0226,
+     "krChangePct": 0.0373,
+     "deltaPp": 0.0599,
+     "pvSign": -1,
+     "krSign": 1,
+     "flip": true
+    },
+    {
+     "series": "KR-B2",
+     "month": "2017-11",
+     "prevMonth": "2017-10",
+     "pvChangePct": 0.1354,
+     "krChangePct": 0.0075,
+     "deltaPp": -0.1279,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2017-12",
+     "prevMonth": "2017-11",
+     "pvChangePct": 0.3643,
+     "krChangePct": 0.2389,
+     "deltaPp": -0.1254,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2019-12",
+     "prevMonth": "2019-11",
+     "pvChangePct": 0.4291,
+     "krChangePct": 0.59,
+     "deltaPp": 0.1608,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2020-01",
+     "prevMonth": "2019-12",
+     "pvChangePct": 0.4456,
+     "krChangePct": 0.3206,
+     "deltaPp": -0.125,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2020-02",
+     "prevMonth": "2020-01",
+     "pvChangePct": 0.0691,
+     "krChangePct": -0.2542,
+     "deltaPp": -0.3233,
+     "pvSign": 1,
+     "krSign": -1,
+     "flip": true
+    },
+    {
+     "series": "KR-B2",
+     "month": "2020-03",
+     "prevMonth": "2020-02",
+     "pvChangePct": -2.4708,
+     "krChangePct": -2.3191,
+     "deltaPp": 0.1517,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2020-04",
+     "prevMonth": "2020-03",
+     "pvChangePct": -1.2592,
+     "krChangePct": -1.092,
+     "deltaPp": 0.1672,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2020-05",
+     "prevMonth": "2020-04",
+     "pvChangePct": 0.5773,
+     "krChangePct": 0.3617,
+     "deltaPp": -0.2155,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2020-06",
+     "prevMonth": "2020-05",
+     "pvChangePct": 0.2964,
+     "krChangePct": 0.3191,
+     "deltaPp": 0.0228,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2020-07",
+     "prevMonth": "2020-06",
+     "pvChangePct": 0.2693,
+     "krChangePct": 0.2807,
+     "deltaPp": 0.0114,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2020-08",
+     "prevMonth": "2020-07",
+     "pvChangePct": 0.4252,
+     "krChangePct": 0.2836,
+     "deltaPp": -0.1416,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    }
+   ]
+  },
+  "F2": {
+   "definition": "합동 F2 (세 시리즈 × 14개월 = 42판정) — 같은 달 공통 충격으로 독립 아님(CI 참고용)",
+   "numerator": 12,
+   "denominator": 42,
+   "observedPct": 28.571,
+   "ci95": {
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 15.719,
+    "highPct": 44.584
+   },
+   "cpUpper95OneSided": {
+    "alpha": 0.05,
+    "method": "Clopper-Pearson 단측 95% 상한 (이항 정확)",
+    "valuePct": 42.143
+   },
+   "rows": [
+    {
+     "series": "KR-B1p",
+     "month": "2017-06",
+     "refMonth": "2017-03",
+     "pvLevel3m": -1.9083,
+     "krLevel3m": -3.3387,
+     "deltaPp": -1.4304,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2017-07",
+     "refMonth": "2017-04",
+     "pvLevel3m": 1.9118,
+     "krLevel3m": -0.4065,
+     "deltaPp": -2.3183,
+     "pvSign": 1,
+     "krSign": -1,
+     "flip": true
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2017-08",
+     "refMonth": "2017-05",
+     "pvLevel3m": 1.8166,
+     "krLevel3m": -1.0152,
+     "deltaPp": -2.8318,
+     "pvSign": 1,
+     "krSign": -1,
+     "flip": true
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2017-09",
+     "refMonth": "2017-06",
+     "pvLevel3m": 1.6379,
+     "krLevel3m": 1.5314,
+     "deltaPp": -0.1065,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2017-10",
+     "refMonth": "2017-07",
+     "pvLevel3m": -1.088,
+     "krLevel3m": 0.9123,
+     "deltaPp": 2.0003,
+     "pvSign": -1,
+     "krSign": 1,
+     "flip": true
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2017-11",
+     "refMonth": "2017-08",
+     "pvLevel3m": -1.3593,
+     "krLevel3m": 1.4185,
+     "deltaPp": 2.7778,
+     "pvSign": -1,
+     "krSign": 1,
+     "flip": true
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2017-12",
+     "refMonth": "2017-09",
+     "pvLevel3m": -1.7297,
+     "krLevel3m": -1.5314,
+     "deltaPp": 0.1983,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2020-02",
+     "refMonth": "2019-11",
+     "pvLevel3m": 0.1896,
+     "krLevel3m": -4.938,
+     "deltaPp": -5.1276,
+     "pvSign": 1,
+     "krSign": -1,
+     "flip": true
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2020-03",
+     "refMonth": "2019-12",
+     "pvLevel3m": 0.9116,
+     "krLevel3m": -2.5342,
+     "deltaPp": -3.4458,
+     "pvSign": 1,
+     "krSign": -1,
+     "flip": true
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2020-04",
+     "refMonth": "2020-01",
+     "pvLevel3m": -5.7051,
+     "krLevel3m": -2.4195,
+     "deltaPp": 3.2857,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2020-05",
+     "refMonth": "2020-02",
+     "pvLevel3m": -9.1152,
+     "krLevel3m": -6.3988,
+     "deltaPp": 2.7164,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2020-06",
+     "refMonth": "2020-03",
+     "pvLevel3m": -6.6598,
+     "krLevel3m": -4.5439,
+     "deltaPp": 2.1158,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2020-07",
+     "refMonth": "2020-04",
+     "pvLevel3m": 0.8625,
+     "krLevel3m": 0.7117,
+     "deltaPp": -0.1507,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1p",
+     "month": "2020-08",
+     "refMonth": "2020-05",
+     "pvLevel3m": 7.8765,
+     "krLevel3m": 9.4509,
+     "deltaPp": 1.5744,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2017-06",
+     "refMonth": "2017-03",
+     "pvLevel3m": 0.3276,
+     "krLevel3m": 1.5006,
+     "deltaPp": 1.173,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2017-07",
+     "refMonth": "2017-04",
+     "pvLevel3m": 0.0815,
+     "krLevel3m": 0,
+     "deltaPp": -0.0815,
+     "pvSign": 1,
+     "krSign": 0,
+     "flip": true
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2017-08",
+     "refMonth": "2017-05",
+     "pvLevel3m": 0.2472,
+     "krLevel3m": -0.3224,
+     "deltaPp": -0.5696,
+     "pvSign": 1,
+     "krSign": -1,
+     "flip": true
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2017-09",
+     "refMonth": "2017-06",
+     "pvLevel3m": 2.5829,
+     "krLevel3m": 1.3735,
+     "deltaPp": -1.2094,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2017-10",
+     "refMonth": "2017-07",
+     "pvLevel3m": -0.5721,
+     "krLevel3m": 0.961,
+     "deltaPp": 1.5332,
+     "pvSign": -1,
+     "krSign": 1,
+     "flip": true
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2017-11",
+     "refMonth": "2017-08",
+     "pvLevel3m": 5.8347,
+     "krLevel3m": 5.0378,
+     "deltaPp": -0.7969,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2017-12",
+     "refMonth": "2017-09",
+     "pvLevel3m": -1.4446,
+     "krLevel3m": 0.3143,
+     "deltaPp": 1.7589,
+     "pvSign": -1,
+     "krSign": 1,
+     "flip": true
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2020-02",
+     "refMonth": "2019-11",
+     "pvLevel3m": -8.8505,
+     "krLevel3m": -7.4631,
+     "deltaPp": 1.3874,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2020-03",
+     "refMonth": "2019-12",
+     "pvLevel3m": -10.2491,
+     "krLevel3m": -10.1199,
+     "deltaPp": 0.1293,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2020-04",
+     "refMonth": "2020-01",
+     "pvLevel3m": -2.0638,
+     "krLevel3m": -3.9459,
+     "deltaPp": -1.8821,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2020-05",
+     "refMonth": "2020-02",
+     "pvLevel3m": 8.6775,
+     "krLevel3m": 5.9947,
+     "deltaPp": -2.6828,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2020-06",
+     "refMonth": "2020-03",
+     "pvLevel3m": 12.1279,
+     "krLevel3m": 9.7341,
+     "deltaPp": -2.3938,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2020-07",
+     "refMonth": "2020-04",
+     "pvLevel3m": 0.7227,
+     "krLevel3m": 1.8405,
+     "deltaPp": 1.1179,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B1b",
+     "month": "2020-08",
+     "refMonth": "2020-05",
+     "pvLevel3m": -0.9569,
+     "krLevel3m": 0.0986,
+     "deltaPp": 1.0555,
+     "pvSign": -1,
+     "krSign": 1,
+     "flip": true
+    },
+    {
+     "series": "KR-B2",
+     "month": "2017-06",
+     "refMonth": "2017-03",
+     "pvLevel3m": -0.5424,
+     "krLevel3m": -0.0187,
+     "deltaPp": 0.5237,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2017-07",
+     "refMonth": "2017-04",
+     "pvLevel3m": 0,
+     "krLevel3m": 0.1609,
+     "deltaPp": 0.1609,
+     "pvSign": 0,
+     "krSign": 1,
+     "flip": true
+    },
+    {
+     "series": "KR-B2",
+     "month": "2017-08",
+     "refMonth": "2017-05",
+     "pvLevel3m": 0.3357,
+     "krLevel3m": 0.0112,
+     "deltaPp": -0.3245,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2017-09",
+     "refMonth": "2017-06",
+     "pvLevel3m": 0.4559,
+     "krLevel3m": 0.2805,
+     "deltaPp": -0.1755,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2017-10",
+     "refMonth": "2017-07",
+     "pvLevel3m": 0.3088,
+     "krLevel3m": 0.1831,
+     "deltaPp": -0.1258,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2017-11",
+     "refMonth": "2017-08",
+     "pvLevel3m": 0.2858,
+     "krLevel3m": 0.2691,
+     "deltaPp": -0.0167,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2017-12",
+     "refMonth": "2017-09",
+     "pvLevel3m": 0.4763,
+     "krLevel3m": 0.2834,
+     "deltaPp": -0.1929,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2020-02",
+     "refMonth": "2019-11",
+     "pvLevel3m": 0.9419,
+     "krLevel3m": 0.6538,
+     "deltaPp": -0.2881,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2020-03",
+     "refMonth": "2019-12",
+     "pvLevel3m": -1.9882,
+     "krLevel3m": -2.2808,
+     "deltaPp": -0.2927,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2020-04",
+     "refMonth": "2020-01",
+     "pvLevel3m": -3.6999,
+     "krLevel3m": -3.6989,
+     "deltaPp": 0.001,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2020-05",
+     "refMonth": "2020-02",
+     "pvLevel3m": -3.1934,
+     "krLevel3m": -3.0833,
+     "deltaPp": 0.1101,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2020-06",
+     "refMonth": "2020-03",
+     "pvLevel3m": -0.3957,
+     "krLevel3m": -0.4183,
+     "deltaPp": -0.0226,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2020-07",
+     "refMonth": "2020-04",
+     "pvLevel3m": 1.1405,
+     "krLevel3m": 0.96,
+     "deltaPp": -0.1804,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "series": "KR-B2",
+     "month": "2020-08",
+     "refMonth": "2020-05",
+     "pvLevel3m": 0.9892,
+     "krLevel3m": 0.8822,
+     "deltaPp": -0.107,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    }
+   ]
+  }
+ },
+ "krD1": {
+  "label": "KR-D1 참고 합성 (광공업 0.40 + 소매 0.30 + 취업자 0.30, Z 변환 없는 원 %p 가중합)",
+  "weights": {
+   "KR-B1p": 0.4,
+   "KR-B1b": 0.3,
+   "KR-B2": 0.3
+  },
+  "grade_label": "[참고-개정치]",
+  "F3": {
+   "definition": "KR-D1_raw 합성 방향 뒤집힘 (부호)",
+   "months": 14,
+   "numerator": 3,
+   "denominator": 14,
+   "observedPct": 21.429,
+   "ci95": {
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 4.658,
+    "highPct": 50.798
+   },
+   "cpUpper95OneSided": {
+    "alpha": 0.05,
+    "method": "Clopper-Pearson 단측 95% 상한 (이항 정확)",
+    "valuePct": 46.566
+   },
+   "observedMaxAbsDelta": {
+    "valuePp": 1.7212,
+    "month": "2020-02",
+    "signed": -1.7212
+   },
+   "meanAbsDeltaPp": 0.781,
+   "rows": [
+    {
+     "month": "2017-06",
+     "refMonth": "2017-03",
+     "pvD1Raw": -0.8277,
+     "krD1Raw": -0.8909,
+     "deltaPp": -0.0632,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "month": "2017-07",
+     "refMonth": "2017-04",
+     "pvD1Raw": 0.7892,
+     "krD1Raw": -0.1143,
+     "deltaPp": -0.9035,
+     "pvSign": 1,
+     "krSign": -1,
+     "flip": true
+    },
+    {
+     "month": "2017-08",
+     "refMonth": "2017-05",
+     "pvD1Raw": 0.9015,
+     "krD1Raw": -0.4994,
+     "deltaPp": -1.401,
+     "pvSign": 1,
+     "krSign": -1,
+     "flip": true
+    },
+    {
+     "month": "2017-09",
+     "refMonth": "2017-06",
+     "pvD1Raw": 1.5668,
+     "krD1Raw": 1.1088,
+     "deltaPp": -0.458,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "month": "2017-10",
+     "refMonth": "2017-07",
+     "pvD1Raw": -0.5142,
+     "krD1Raw": 0.7082,
+     "deltaPp": 1.2223,
+     "pvSign": -1,
+     "krSign": 1,
+     "flip": true
+    },
+    {
+     "month": "2017-11",
+     "refMonth": "2017-08",
+     "pvD1Raw": 1.2924,
+     "krD1Raw": 2.1595,
+     "deltaPp": 0.867,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "month": "2017-12",
+     "refMonth": "2017-09",
+     "pvD1Raw": -0.9824,
+     "krD1Raw": -0.4333,
+     "deltaPp": 0.5491,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "month": "2020-02",
+     "refMonth": "2019-11",
+     "pvD1Raw": -2.2968,
+     "krD1Raw": -4.018,
+     "deltaPp": -1.7212,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "month": "2020-03",
+     "refMonth": "2019-12",
+     "pvD1Raw": -3.3065,
+     "krD1Raw": -4.7339,
+     "deltaPp": -1.4274,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "month": "2020-04",
+     "refMonth": "2020-01",
+     "pvD1Raw": -4.0112,
+     "krD1Raw": -3.2612,
+     "deltaPp": 0.7499,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "month": "2020-05",
+     "refMonth": "2020-02",
+     "pvD1Raw": -2.0008,
+     "krD1Raw": -1.6861,
+     "deltaPp": 0.3147,
+     "pvSign": -1,
+     "krSign": -1,
+     "flip": false
+    },
+    {
+     "month": "2020-06",
+     "refMonth": "2020-03",
+     "pvD1Raw": 0.8558,
+     "krD1Raw": 0.9772,
+     "deltaPp": 0.1214,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "month": "2020-07",
+     "refMonth": "2020-04",
+     "pvD1Raw": 0.9039,
+     "krD1Raw": 1.1249,
+     "deltaPp": 0.2209,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    },
+    {
+     "month": "2020-08",
+     "refMonth": "2020-05",
+     "pvD1Raw": 3.1603,
+     "krD1Raw": 4.0746,
+     "deltaPp": 0.9143,
+     "pvSign": 1,
+     "krSign": 1,
+     "flip": false
+    }
+   ]
+  }
+ }
+}

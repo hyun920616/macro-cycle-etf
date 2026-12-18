@@ -1,6 +1,6 @@
-# audit/v36 — 평가관 채점표 4행 ↔ 주장 ↔ 근거 파일·코드 라인 (42R P0-1 + P0-2)
+# audit/v36 — 평가관 채점표 4행 ↔ 주장 ↔ 근거 파일·코드 라인 (42R P0-1 + P0-2 + P0-3)
 
-- 기준 코드: `projects/macro-cycle-pwa` — P0-1(기준 `391c64e` 위 로컬 커밋) + P0-2(사전 등록 `docs/r36-p0-2-preregistration.md`, 실측 전 커밋). 원격 push·배포 없음.
+- 기준 코드: `projects/macro-cycle-pwa` — P0-1(기준 `391c64e` 위 로컬 커밋) + P0-2(사전 등록 `docs/r36-p0-2-preregistration.md`, 실측 전 커밋) + P0-3(사전 등록 `docs/r36-p0-3-preregistration.md`, 실측 전 커밋 `63c7305`). 원격 push·배포 없음.
 - 라벨 5단계: `[실측-당시값]` · `[참고-개정치]` · `[잠정치]` · `[합성-스트레스]` · `[확인불가]`. 모든 비율은 분자/분모 + Clopper-Pearson 95% CI 를 `coverage-matrix.csv` 에 함께 낸다(퍼센트 단독 표기 금지).
 - 이 문서의 라인 번호는 생성 시점 실제 파일 라인에서 찾아 적는다. 파일이 바뀌면 `manifest.json` SHA-256 검증이 먼저 실패한다.
 
@@ -8,10 +8,10 @@
 
 | 행(배점) | 이번 P0-1+P0-2 가 만든 주장 | 라벨 | 근거(파일:라인 · 산출물 필드) |
 |---|---|---|---|
-| 현지 경제 대표성 (30) | P0-1: 미국 as-published 최초 발표값 6계열 확보 · 한국 Partial Vintage · ALFRED 2011~2016 5계열. P0-2: **2011~2016 앞단 6계열(CFNAIMA3 포함)을 연결**해 `2016-12~2026-11` 120개월 as-published 재생(방향 준비 119/120~116/120) · 2020-02 정점·2020-04 저점 실제 채점 · 정의 격자 48칸 · 독립 기준선 8행+우리 모형 6행 | `[실측-당시값]` · `[참고-개정치]` · `[확인불가]` | `audit/v36/p0-2-as-published.json` `merge`·`modelDirectionReady`·`models` · `audit/v36/definition-grid.csv` · `audit/v36/independent-benchmark.csv` · `tools/v36_p0_2.mjs:86`(앞단 연결)·`:275`(확장 재생) |
-| 발표시차·개정·결측 (25) | P0-1: selectAsOf 단일 함수·발표시각·carryMaxMonths·T10Y3M 개정 실측(개정 2/3221, max\\|Δ\\|=0.01, 0선 교차 0/3221). P0-2: 120개월 as-published 선택(미준비 달: V31 1·BASE 1·C1/C2 4 — CARRY_EXCEEDED) · CFNAIMA3 2011-01~04 결손 [확인불가] · 발표시차 제거 반사실 `NO_LAG` | `[실측-당시값]` · `[확인불가]` · `[합성-스트레스]` | `tools/lib/vintage-select.mjs:97` · `tools/roadmap90_vintage_replay.mjs:137` · `audit/v36/alfred-probe.json` `part2_t10y3m.revisionScan`·`part3_cfnai2011_2016` · `audit/v36/p0-2-ablation.csv` |
-| 판정·화면 해석 (25) | P0-1: 국면 판정 엔진 인과성(미래 값 공격에도 과거 불변) · 플라시보 음성대조 · 1번 탭·동결 원장·계약·app/* 무수정. P0-2: 미탐·오경보·미확정률 `같은 표` 공개 · A2/임계치/발표시차 3요소 제거 실험(중립 판정, 경제 보조표 분리) · 정의 의존성 48칸 실측 | `[실측-당시값]` · `[참고-개정치]` · `[합성-스트레스]` | `engine/cycle.js:158`·`:233`·`:379` · `tools/v36_p0_2.mjs:416`·`:780` · `audit/v36/p0-2-attribution.json` · `audit/v36/p0-2-ablation.csv` · `audit/v36/leakage-audit.json`(`2000128` 비교 / 불일치 `0`) |
-| 독립 검증·교차 확인 (20) | P0-1: 단일 감사 번들·기준선 0차이·양성 대조·오프라인 재현. P0-2: **정의 격자 48/48 실측** · **독립 기준선 8행 + 우리 모형 6행** · **2001·2008 물리 분리 `[참고-개정치/in-sample]` 보조표** · 3단계 개정치 재생 패리티(US 4/4·KR 2/2 이벤트 일치) · 오프라인 재현 2회 동일 체크섬 | `[실측-당시값]` · `[참고-개정치]` | `audit/v36/manifest.json` · `audit/v36/definition-grid.csv` · `audit/v36/independent-benchmark.csv` · `audit/v36/p0-2-benchmarks.json` · `audit/v36/p0-2-us-revised-insample-aux.csv` · `audit/v36/p0-2-report.md` · `audit/v36/reproduce.sh` · `tools/v36_p0_2.mjs:471`·`:613`·`:982` |
+| 현지 경제 대표성 (30) | P0-1: 미국 as-published 최초 발표값 6계열 확보 · 한국 Partial Vintage · ALFRED 2011~2016 5계열. P0-2: **2011~2016 앞단 6계열(CFNAIMA3 포함)을 연결**해 `2016-12~2026-11` 120개월 as-published 재생(방향 준비 119/120~116/120) · 2020-02 정점·2020-04 저점 실제 채점 · 정의 격자 48칸 · 독립 기준선 8행+우리 모형 6행 · P0-3: **한국 고용동향 최초공표값 15/15 신규 복원 → 20/20**(공표일·URL·SHA-256·이중 전사 20/20) · 한국 대표성 매트릭스 14행 · 동행지수 교차표 13행 | `[실측-당시값]` · `[참고-개정치]` · `[확인불가]` | `audit/v36/p0-2-as-published.json` `merge`·`modelDirectionReady`·`models` · `audit/v36/definition-grid.csv` · `audit/v36/independent-benchmark.csv` · `tools/v36_p0_2.mjs:86`(앞단 연결)·`:275`(확장 재생) · `audit/v36/p0-3-kr-employment-restoration.json` · `audit/v36/p0-3-kr-representativeness-matrix.csv` · `audit/v36/p0-3-kr-coincident-crosswalk.csv` · `tools/v36_p0_3.mjs:106`·`:812` |
+| 발표시차·개정·결측 (25) | P0-1: selectAsOf 단일 함수·발표시각·carryMaxMonths·T10Y3M 개정 실측(개정 2/3221, max\\|Δ\\|=0.01, 0선 교차 0/3221). P0-2: 120개월 as-published 선택(미준비 달: V31 1·BASE 1·C1/C2 4 — CARRY_EXCEEDED) · CFNAIMA3 2011-01~04 결손 [확인불가] · 발표시차 제거 반사실 `NO_LAG` · P0-3: K-Rev↔당시값 괴리(관측 최대 절대차 KR-B2 253천명) · Flip Rate F1/F2/F3·합동 **관측치와 CP 단측 95% 상한 분리** · 다음 달 판 유지 18/20·변경 2/20 | `[실측-당시값]` · `[확인불가]` · `[합성-스트레스]` | `tools/lib/vintage-select.mjs:97` · `tools/roadmap90_vintage_replay.mjs:137` · `audit/v36/alfred-probe.json` `part2_t10y3m.revisionScan`·`part3_cfnai2011_2016` · `audit/v36/p0-2-ablation.csv` · `audit/v36/p0-3-kr-discrepancy-fliprate.json` · `tools/v36_p0_3.mjs:272`·`:1` |
+| 판정·화면 해석 (25) | P0-1: 국면 판정 엔진 인과성(미래 값 공격에도 과거 불변) · 플라시보 음성대조 · 1번 탭·동결 원장·계약·app/* 무수정. P0-2: 미탐·오경보·미확정률 `같은 표` 공개 · A2/임계치/발표시차 3요소 제거 실험(중립 판정, 경제 보조표 분리) · 정의 의존성 48칸 실측 · P0-3: Flip Rate 를 [참고-개정치]로만 두고 판정 재채점·점수 환산 없음 · 한국 지표 공식 경기종합지수 구성 분류 대조 | `[실측-당시값]` · `[참고-개정치]` · `[합성-스트레스]` | `engine/cycle.js:158`·`:233`·`:379` · `tools/v36_p0_2.mjs:416`·`:780` · `audit/v36/p0-2-attribution.json` · `audit/v36/p0-2-ablation.csv` · `audit/v36/leakage-audit.json`(`2000128` 비교 / 불일치 `0`) · `tools/v36_p0_3.mjs:703` |
+| 독립 검증·교차 확인 (20) | P0-1: 단일 감사 번들·기준선 0차이·양성 대조·오프라인 재현. P0-2: **정의 격자 48/48 실측** · **독립 기준선 8행 + 우리 모형 6행** · **2001·2008 물리 분리 `[참고-개정치/in-sample]` 보조표** · 3단계 개정치 재생 패리티(US 4/4·KR 2/2 이벤트 일치) · 오프라인 재현 2회 동일 체크섬 · P0-3: ECOS 901Y067/I16D 442개월 수령·저장 · 대표성 매트릭스 14행·교차표 13행 · 관측치/CP 상한 분리 표기 | `[실측-당시값]` · `[참고-개정치]` | `audit/v36/manifest.json` · `audit/v36/definition-grid.csv` · `audit/v36/independent-benchmark.csv` · `audit/v36/p0-2-benchmarks.json` · `audit/v36/p0-2-us-revised-insample-aux.csv` · `audit/v36/p0-2-report.md` · `audit/v36/reproduce.sh` · `tools/v36_p0_2.mjs:471`·`:613`·`:982` · `audit/v36/p0-3-report.md` · `audit/v36/p0-3-kr-employment-restoration.json` · `audit/v36/p0-3-kr-discrepancy-fliprate.json` · `audit/v36/p0-3-kr-representativeness-matrix.csv` · `audit/v36/p0-3-kr-coincident-crosswalk.csv` · `audit/v36/p0-3-kr-coincident-crosswalk.json` · `data/r36-p0-3-kr-employment-sources.json` · `data/r36-p0-3-kr-coincident-index.json` · `tools/v36_p0_3.mjs:812` |
 
 ## 2. P0-1 핵심 증거(유지)
 
@@ -111,15 +111,92 @@
 - US-C1: [참고-개정치/in-sample] 매칭 1/4 · 미탐 3 · 오경보 11/132개월. 주 분모(120개월·2020-02/2020-04)와 합산하지 않음.
 - US-C2: [참고-개정치/in-sample] 매칭 1/4 · 미탐 3 · 오경보 13/132개월. 주 분모(120개월·2020-02/2020-04)와 합산하지 않음.
 
-## 4. 재현·체크섬
+## 4. P0-3 증거
 
-- `bash audit/v36/reproduce.sh` — API 키·네트워크 없이 ① 입력 SHA-256 검증 → ② `v36_alfred_probe`·`v36_leakage_audit`·`v36_negative_controls`·`v36_p0_2`·`v36_bundle --tables` 재생성 → ③ 출력 SHA-256 이 `manifest.json` 과 일치하는지 검증.
+### 4-1. 한국 고용동향 15개월 최초공표값 복원 (`audit/v36/p0-3-kr-employment-restoration.json`)
+
+- 신규 대상 15/15 확보 (100%, CI 95% 78.198~100) → 조사월 20개 합계 20/20 (CI 95% 83.157~100). 미복원 0/15([확인불가]) — K-Rev 대체·보간·외삽 0.
+- 이중 전사(PyMuPDF·pypdf) 일치 20/20 · 요약 p.11 텍스트 대조 14/14 · 그림 도표 원계열 눈 대조 6/6 · 다음 달 판 유지 18/20 (변경 2: 2017-12 26726->26864(+138), 2019-12 27381->27395(+14)).
+- v35 5개월 값·해시 일치 확인 issues 0건. 공표일·원문 URL·파일 SHA-256·추출 쪽은 JSON `months[]`·`sources` 참조.
+- 구현: `tools/v36_p0_3.mjs:106`(복원 집계)·`:253`(Partial Vintage 로드).
+
+### 4-2. K-Rev↔당시값 괴리 및 Flip Rate (`audit/v36/p0-3-kr-discrepancy-fliprate.json`)
+
+- 라벨 `[참고-개정치]`. KR-B1p·KR-B1b 는 기준연도 상이(2010/2015=100 vs 2020=100)로 수준 차 비교 불가 — 기준연도 불변 변화율(전월비·level3m)만 비교.
+- KR-B2 수준 괴리: N 20 · 관측 최대 절대차 253천명(2017-05, PV의 0.956%) · 평균 107.85 · 중위 78.5 · 부호 일치/불일치/0 = 14/6/0.
+- KR-B1p 괴리: 전월비 최대 4.1012%p(2020-01) · level3m 최대 5.1276%p(2020-02).
+- KR-B1b 괴리: 전월비 최대 2.1537%p(2020-04) · level3m 최대 2.6828%p(2020-05).
+- KR-D1_raw 합성 level3m 최대 절대차 1.7212%p(2020-02).
+
+| 판정 | 시리즈 | ① 관측 Flip Rate k/n (%) | CP 95% CI (양측) | ② CP 단측 95% 상한 (별도 행) |
+|---|---|---:|---|---:|
+| F1 전월 방향 | KR-B2 | 5/18 (27.778%) | 9.695~53.48 | 49.783% |
+| F1 전월 방향 | KR-B1p | 6/18 (33.333%) | 13.343~59.007 | 55.405% |
+| F1 전월 방향 | KR-B1b | 2/18 (11.111%) | 1.375~34.712 | 31.026% |
+| F1 전월 방향 | 합동(참고) | 13/54 (24.074%) | 13.486~37.641 | 35.526% |
+| F2 level3m 방향 | KR-B2 | 1/14 (7.143%) | 0.181~33.868 | 29.673% |
+| F2 level3m 방향 | KR-B1p | 6/14 (42.857%) | 17.661~71.139 | 67.497% |
+| F2 level3m 방향 | KR-B1b | 5/14 (35.714%) | 12.76~64.862 | 60.959% |
+| F2 level3m 방향 | 합동(참고) | 12/42 (28.571%) | 15.719~44.584 | 42.143% |
+| F3 KR-D1_raw 방향 | KR-D1_raw | 3/14 (21.429%) | 4.658~50.798 | 46.566% |
+
+- ① 관측 Flip Rate 와 ② Clopper-Pearson 단측 95% 통계적 상한(α=0.05)은 다른 행(`-OBSERVED` · `-CP-UPPER95`)으로 분리 표기 — 하나의 숫자로 합치지 않는다. 합동 CI 는 같은 달 공통 충격으로 참고용.
+- 구현: `tools/v36_p0_3.mjs:272`·`:81`(CP 95% CI + 단측 95% 상한).
+
+### 4-3. 한국 대표성 매트릭스 (`audit/v36/p0-3-kr-representativeness-matrix.csv`)
+
+- 14행(생산·내수·고용·수출·물가·금리·심리·동행기준) — 커버리지 N/120 + CP 95% CI · 결손 N · 발표 시차 · 개정·빈티지 가용성 · 공식 경기종합지수 구성 분류 · 최초공표 복원 N/20.
+- KR-B1p 광공업생산지수(계절조정) [생산]: 커버리지 119/120 (99.167%, CI 95% 95.444~99.979) · 결손 1 · [참고-개정치] — 동행 구성(Coincident: Index of industrial production).
+- KR-B1b 소매판매액지수(계절조정) [내수]: 커버리지 119/120 (99.167%, CI 95% 95.444~99.979) · 결손 1 · [참고-개정치] — 동행 구성(Coincident: Index of retail sales).
+- KR-B2 취업자 수(계절조정) [고용]: 커버리지 120/120 (100%, CI 95% 96.973~100) · 결손 0 · [실측-당시값] — 후행 구성(Lagging: Number of employed persons) — 동행은 비농림어업취업자수(별 항목).
+- KR-LEAD 선행지수 순환변동치 [경기(선행)]: 커버리지 119/120 (99.167%, CI 95% 95.444~99.979) · 결손 1 · [참고-개정치] — 선행종합지수 순환변동치(공식 선행 7개 구성의 합성).
+- KR-EXPORTS 수출금액(천불) [수출]: 커버리지 119/120 (99.167%, CI 95% 95.444~99.979) · 결손 1 · [참고-개정치] — 비구성(공식 경기종합지수 구성에 없음).
+- KR-CORE-CPI 농산물·석유류제외 CPI(근원) [물가]: 커버리지 120/120 (100%, CI 95% 96.973~100) · 결손 0 · [참고-개정치] — 비구성(구성은 CPI 상승률=후행).
+- KR-CPI 소비자물가지수 총지수 [물가]: 커버리지 120/120 (100%, CI 95% 96.973~100) · 결손 0 · [참고-개정치] — 후행 구성(Change rate of the consumer price index).
+- KR-BASE-RATE 한국은행 기준금리 [금리]: 커버리지 120/120 (100%, CI 95% 96.973~100) · 결손 0 · [참고-개정치] — 비구성(금리 지표는 경기종합지수 구성이 아님).
+- KR-TREAS3Y 국고채 3년(일별→월별) [금리]: 커버리지 120/120 (100%, CI 95% 96.973~100) · 결손 0 · [참고-개정치] — 비구성(장단기금리차의 구성 요소).
+- KR-CORP3Y 회사채 3년 AA-(일별→월별) [금리]: 커버리지 120/120 (100%, CI 95% 96.973~100) · 결손 0 · [참고-개정치] — 비구성(후행 구성에 회사채 유통수익률이 별도로 있음).
+- KR-LONG-RATE 한국 장기금리(국고 10년, OECD) [금리]: 커버리지 119/120 (99.167%, CI 95% 95.444~99.979) · 결손 1 · [참고-개정치] — 비구성.
+- KR-COINCIDENT 동행지수 순환변동치 [동행기준]: 커버리지 119/120 (99.167%, CI 95% 95.444~99.979) · 결손 1 · [참고-개정치] — 동행종합지수 순환변동치(공식 동행 7개 구성의 합성) — 교차표 기준축.
+- KR-CBSI 제조업 기업심리지수(CBSI) [심리]: 커버리지 [확인불가] · 결손 120 · [확인불가] — 비구성(선행 구성의 경제심리지수와 별개).
+- KR-GDP 실질 GDP QoQ [생산·내수(총량)]: 커버리지 [확인불가] · 결손 120 · [확인불가] — 비구성.
+- 구현: `tools/v36_p0_3.mjs:703`(매트릭스)·`:532`(해시 검증 스냅숏 로드).
+
+### 4-4. 경기동행지수(순환변동치) 교차표 (`audit/v36/p0-3-kr-coincident-crosswalk.csv` · `.json`)
+
+- 기준축: ECOS 901Y067/I16D 동행지수순환변동치 (1990-01~2026-10, [참고-개정치]) — ECOS 표본키 수령 442개월, `data/r36-p0-3-kr-coincident-index.json`.
+
+| 지표 | 변환 | N | 동방향 일치 (CI 95%) | 피어슨 r | 선·후행 k* (r) |
+|---|---|---:|---|---:|---|
+| KR-B1p | level3m | 119 | 71/119 (59.664%, CI 50.281~68.554) | 0.5028 | 1 (0.5481) |
+| KR-B1b | level3m | 119 | 58/119 (48.739%, CI 39.472~58.072) | 0.0295 | 2 (0.3883) |
+| KR-B2 | level3m | 119 | 71/119 (59.664%, CI 50.281~68.554) | 0.6457 | 0 (0.6457) |
+| KR-D1 | level3m_weighted_sum | 119 | 70/119 (58.824%, CI 49.434~67.763) | 0.5115 | 1 (0.6867) |
+| KR-LEAD | level3m | 119 | 71/119 (59.664%, CI 50.281~68.554) | 0.4891 | 0 (0.4891) |
+| KR-EXPORTS | level3m | 119 | 68/119 (57.143%, CI 47.748~66.173) | 0.4601 | 0 (0.4601) |
+| KR-CORE-CPI | level3m | 119 | 54/119 (45.378%, CI 36.231~54.761) | 0.2026 | 2 (0.2794) |
+| KR-CPI | level3m | 119 | 59/119 (49.58%, CI 40.288~58.893) | 0.1937 | 2 (0.2959) |
+| KR-BASE-RATE | diff12 | 119 | 37/119 (31.092%, CI 22.926~40.226) | 0.0788 | -6 (0.2149) |
+| KR-TREAS3Y | diff12 | 119 | 61/119 (51.261%, CI 41.928~60.528) | 0.2408 | -6 (0.3427) |
+| KR-CORP3Y | diff12 | 119 | 60/119 (50.42%, CI 41.107~59.712) | 0.1321 | -3 (0.2075) |
+| KR-LONG-RATE | diff12 | 119 | 61/119 (51.261%, CI 41.928~60.528) | 0.2746 | -5 (0.3556) |
+| KR-COINCIDENT | level3m | 119 | 119/119 (100%, CI 96.948~100) | 1 | 0 (1) |
+
+- 공식 전환점 2017-09 peak([잠정치]) vs 동행지수 순환변동치 국소 peak 2017-11 (+2개월).
+- 공식 전환점 2020-05 trough([잠정치]) vs 동행지수 순환변동치 국소 trough 2020-05 (+0개월).
+- 구현: `tools/v36_p0_3.mjs:812`. 참고 사실이며 점수·인과·선행성 근거가 아니다.
+
+## 5. 재현·체크섬
+
+- `bash audit/v36/reproduce.sh` — API 키·네트워크 없이 ① 입력 SHA-256 검증 → ② `v36_alfred_probe`·`v36_leakage_audit`·`v36_negative_controls`·`v36_p0_2`·`v36_p0_3`·`v36_bundle --tables` 재생성 → ③ 출력 SHA-256 이 `manifest.json` 과 일치하는지 검증.
 - 전 출력은 결정적(시각·난수 없음; 무작위 방향 기준선은 고정 시드). manifest.json 만 실행 시각(generatedAt)을 갖는다.
 
-## 5. 주장하지 않는 것
+## 6. 주장하지 않는 것
 
 - 채점표 4행 점수 환산·90점 달성 주장 없음(값·근거만).
 - 2001·2008 전환점은 [참고-개정치/in-sample] 보조표로만; 주 분모·인증·90점 근거로 쓰지 않는다.
 - NFCI·T10Y3M 2011~2013·물가 방향 공식 라벨·CFNAIMA3 2011-01~04 는 [확인불가]·미검증.
+- P0-3 Flip Rate 는 [참고-개정치] 소표본(14~18 판정)이며 관측치와 CP 단측 95% 상한을 분리 표기한다 — 단일 "상한" 수치로 단정하지 않는다.
+- P0-3 동행지수 교차표의 상관·일치율·시차는 참고 사실일 뿐 점수·인과·선행성 근거가 아니다. KR-CBSI·KR-GDP 커버리지·물가 방향·개별 지표 빈티지는 [확인불가]·미검증.
 - 1번 탭 실전 비중(`legacy-excel`)·36R/39R 동결 원장·계약 1b.1.0·`app/*`·`data/backtest.json`·`data/cycle.json`·`data/market-calendars.json` 은 무수정(manifest protected SHA-256).
 

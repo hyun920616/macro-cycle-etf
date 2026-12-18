@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# audit/v36/reproduce.sh — 42R P0-1+P0-2 오프라인 재현 스크립트 (API 키·네트워크 없음)
+# audit/v36/reproduce.sh — 42R P0-1+P0-2+P0-3 오프라인 재현 스크립트 (API 키·네트워크 없음)
 #
 #   bash audit/v36/reproduce.sh
 #
@@ -10,6 +10,7 @@
 #        - tools/v36_leakage_audit.mjs     → audit/v36/leakage-audit.json
 #        - tools/v36_negative_controls.mjs → audit/v36/negative-controls.json
 #        - tools/v36_p0_2.mjs              → audit/v36/p0-2-*.json · p0-2-ablation.csv · p0-2-us-revised-insample-aux.csv · p0-2-report.md
+#        - tools/v36_p0_3.mjs              → audit/v36/p0-3-*.json · p0-3-*.csv · p0-3-report.md
 #        - tools/v36_bundle.mjs --tables   → coverage-matrix.csv · definition-grid.csv · independent-benchmark.csv · rubric-evidence.md
 #   3) 출력 파일 SHA-256 을 manifest.json 기록값과 대조
 #
@@ -48,9 +49,10 @@ echo "[reproduce] 2/3 오프라인 재생성"
 "$NODE_BIN" tools/v36_leakage_audit.mjs --quiet
 "$NODE_BIN" tools/v36_negative_controls.mjs
 "$NODE_BIN" tools/v36_p0_2.mjs
+"$NODE_BIN" tools/v36_p0_3.mjs
 "$NODE_BIN" tools/v36_bundle.mjs --tables
 
 echo "[reproduce] 3/3 출력 체크섬 검증"
 "$NODE_BIN" tools/v36_bundle.mjs --verify-outputs
 
-echo "[reproduce] PASS — 오프라인 재현·출력 체크섬 일치 (P0-1+P0-2)"
+echo "[reproduce] PASS — 오프라인 재현·출력 체크섬 일치 (P0-1+P0-2+P0-3)"

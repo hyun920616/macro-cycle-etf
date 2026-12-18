@@ -1,0 +1,1837 @@
+{
+ "schema": "audit-v36-p0-3-kr-employment-restoration/v1",
+ "deterministic": true,
+ "preregistration": "docs/r36-p0-3-preregistration.md",
+ "sourceFile": "data/r36-p0-3-kr-employment-sources.json",
+ "sourceFileSha256": "b4ff7b3fbe3b74073cf6af94540806e258118169e92f67c00a07d67d2b0dedc3",
+ "surveyMonths": [
+  "2017-03",
+  "2017-04",
+  "2017-05",
+  "2017-06",
+  "2017-07",
+  "2017-08",
+  "2017-09",
+  "2017-10",
+  "2017-11",
+  "2017-12",
+  "2019-11",
+  "2019-12",
+  "2020-01",
+  "2020-02",
+  "2020-03",
+  "2020-04",
+  "2020-05",
+  "2020-06",
+  "2020-07",
+  "2020-08"
+ ],
+ "p03TargetMonths": [
+  "2017-03",
+  "2017-04",
+  "2017-05",
+  "2017-06",
+  "2017-07",
+  "2017-12",
+  "2019-11",
+  "2019-12",
+  "2020-01",
+  "2020-02",
+  "2020-03",
+  "2020-04",
+  "2020-06",
+  "2020-07",
+  "2020-08"
+ ],
+ "v35RestoredMonths": [
+  "2017-08",
+  "2017-09",
+  "2017-10",
+  "2017-11",
+  "2020-05"
+ ],
+ "coverage": {
+  "p03NewTargets": {
+   "numerator": 15,
+   "denominator": 15,
+   "observedPct": 100,
+   "ci95": {
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 78.198,
+    "highPct": 100
+   },
+   "cpUpper95OneSided": {
+    "alpha": 0.05,
+    "method": "Clopper-Pearson 단측 95% 상한 (이항 정확)",
+    "valuePct": 100
+   }
+  },
+  "allSurveyMonths": {
+   "numerator": 20,
+   "denominator": 20,
+   "observedPct": 100,
+   "ci95": {
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 83.157,
+    "highPct": 100
+   },
+   "cpUpper95OneSided": {
+    "alpha": 0.05,
+    "method": "Clopper-Pearson 단측 95% 상한 (이항 정확)",
+    "valuePct": 100
+   }
+  },
+  "v35Previous": {
+   "restored": 5,
+   "denominator": 20,
+   "note": "v35 복원 5개월 — P0-3 에서 값·해시 일치 확인 후 그대로 인용(수정 없음)."
+  },
+  "unverifiedNew": {
+   "numerator": 0,
+   "denominator": 15,
+   "list": [],
+   "note": "확보 실패 달은 [확인불가] + 사유 — 개정치 대체·보간·외삽 없음(B-3′)."
+  }
+ },
+ "dualTranscription": {
+  "rule": "PyMuPDF 와 pypdf 두 엔진이 같은 표에서 같은 값(계절조정 취업자·원계열)을 내야 복원 인정. 불일치·미추출은 [확인불가].",
+  "agreement": {
+   "numerator": 20,
+   "denominator": 20,
+   "observedPct": 100,
+   "ci95": {
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 83.157,
+    "highPct": 100
+   },
+   "cpUpper95OneSided": {
+    "alpha": 0.05,
+    "method": "Clopper-Pearson 단측 95% 상한 (이항 정확)",
+    "valuePct": 100
+   }
+  }
+ },
+ "summaryCrossCheck": {
+  "readable": 14,
+  "agree": 14,
+  "imageOnly": 6,
+  "visualRawChecked": 6,
+  "visualRawAgree": 6,
+  "note": "요약 p.11 <경제활동인구 구성> 표가 텍스트로 읽히는 판은 계절조정·원계열을 대조. 그림 도표인 6개 판은 원계열 취업자를 렌더링해 눈으로 대조(visualRawCheck — 판정 게이트 아님)."
+ },
+ "pressTimeCoverCheck": {
+  "confirmed": 14,
+  "matchedPublishedDate": 14,
+  "note": "PDF 표지 보도일시/배포일시가 텍스트로 읽히는 판만 확인 — 게시판 게시일·08:00 과 일치. 표지가 그림인 판(5개)은 게시판 게시일 기준."
+ },
+ "nextReleaseCheck": {
+  "available": 20,
+  "noChange": 18,
+  "changed": 2,
+  "changes": [
+   {
+    "observationMonth": "2017-12",
+    "firstRelease": 26726,
+    "nextReleasePublished": "2018-02-14",
+    "nextReleaseValue": 26864,
+    "delta": 138
+   },
+   {
+    "observationMonth": "2019-12",
+    "firstRelease": 27381,
+    "nextReleasePublished": "2020-02-12",
+    "nextReleaseValue": 27395,
+    "delta": 14
+   }
+  ],
+  "note": "다음 달 판(조사월 M+1 판)의 같은 통계표에서 M 값이 최초공표값과 같은지 기록. 바뀐 달은 계절조정 재추정 등으로 다음 달 판에서 이미 달라진 관측 사실."
+ },
+ "v35Consistency": {
+  "issues": [],
+  "ok": true
+ },
+ "months": [
+  {
+   "observationMonth": "2017-03",
+   "provenance": "p0-3",
+   "sourceId": "emp-2017-04-12-359948",
+   "title": "2017년 3월 고용동향",
+   "published": "2017-04-12",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=359948&seq=3",
+   "sha256": "266e12138190d5711ce6b4acca297703db7c2258c31a5806d4f18de7cdcb9ca9",
+   "bytes": 1084866,
+   "pages": 61,
+   "saThousand": 26622,
+   "rawThousand": 26267,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26622,
+     "raw": 26267
+    },
+    "pypdf": {
+     "sa": 26622,
+     "raw": 26267
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26622,
+    "raw": 26267,
+    "pypdf": {
+     "raw": 26267,
+     "sa": 26622
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-04",
+    "sourceListNo": "360547",
+    "published": "2017-05-11",
+    "saThousand": 26622,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2017-04",
+   "provenance": "p0-3",
+   "sourceId": "emp-2017-05-11-360547",
+   "title": "2017년 4월 고용동향",
+   "published": "2017-05-11",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=360547&seq=4",
+   "sha256": "de436cdf22a1bd6adca841816af92dabcb04de1c0e4a99c6533b5048d5bad889",
+   "bytes": 1069581,
+   "pages": 61,
+   "saThousand": 26511,
+   "rawThousand": 26577,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26511,
+     "raw": 26577
+    },
+    "pypdf": {
+     "sa": 26511,
+     "raw": 26577
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26511,
+    "raw": 26577,
+    "pypdf": {
+     "raw": 26577,
+     "sa": 26511
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-05",
+    "sourceListNo": "361090",
+    "published": "2017-06-14",
+    "saThousand": 26511,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2017-05",
+   "provenance": "p0-3",
+   "sourceId": "emp-2017-06-14-361090",
+   "title": "2017년 5월 고용동향",
+   "published": "2017-06-14",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=361090&seq=3",
+   "sha256": "37179cc79177da2e167edb5af18c1e528e500eeb3772b06f89e8e0c6f2f09015",
+   "bytes": 1108226,
+   "pages": 61,
+   "saThousand": 26464,
+   "rawThousand": 26824,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26464,
+     "raw": 26824
+    },
+    "pypdf": {
+     "sa": 26464,
+     "raw": 26824
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26464,
+    "raw": 26824,
+    "pypdf": {
+     "raw": 26824,
+     "sa": 26464
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-06",
+    "sourceListNo": "361583",
+    "published": "2017-07-12",
+    "saThousand": 26464,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2017-06",
+   "provenance": "p0-3",
+   "sourceId": "emp-2017-07-12-361583",
+   "title": "2017년 6월 고용동향",
+   "published": "2017-07-12",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=361583&seq=1",
+   "sha256": "1af060c8afd79a24c88e8cfcac66a57f01d622bc121ee3bd4b32d5f444a95d09",
+   "bytes": 1085693,
+   "pages": 62,
+   "saThousand": 26478,
+   "rawThousand": 26860,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 51,
+    "rawTable": 29,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26478,
+     "raw": 26860
+    },
+    "pypdf": {
+     "sa": 26478,
+     "raw": 26860
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26478,
+    "raw": 26860,
+    "pypdf": {
+     "raw": 26860,
+     "sa": 26478
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-07",
+    "sourceListNo": "362117",
+    "published": "2017-08-09",
+    "saThousand": 26478,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2017-07",
+   "provenance": "p0-3",
+   "sourceId": "emp-2017-08-09-362117",
+   "title": "2017년 7월 고용동향",
+   "published": "2017-08-09",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=362117&seq=1",
+   "sha256": "1872e17e260e45a50350be828d96a612500a7fcdc31e3c5126103006132707f9",
+   "bytes": 1109864,
+   "pages": 61,
+   "saThousand": 26511,
+   "rawThousand": 26916,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26511,
+     "raw": 26916
+    },
+    "pypdf": {
+     "sa": 26511,
+     "raw": 26916
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26511,
+    "raw": 26916,
+    "pypdf": {
+     "raw": 26916,
+     "sa": 26511
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-08",
+    "sourceListNo": "363042",
+    "published": "2017-09-13",
+    "saThousand": 26511,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2017-08",
+   "provenance": "v35",
+   "sourceId": "emp-2017-09-13-363042",
+   "title": "2017년 8월 고용동향",
+   "published": "2017-09-13",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=363042&seq=3",
+   "sha256": "e78f8f1b958ad6a9179439bedfca0a30d5b31b7ff04618de780d4e0c09804924",
+   "bytes": 1113936,
+   "pages": 61,
+   "saThousand": 26553,
+   "rawThousand": 26740,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26553,
+     "raw": 26740
+    },
+    "pypdf": {
+     "sa": 26553,
+     "raw": 26740
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26553,
+    "raw": 26740,
+    "pypdf": {
+     "raw": 26740,
+     "sa": 26553
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-09",
+    "sourceListNo": "363732",
+    "published": "2017-10-18",
+    "saThousand": 26553,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2017-09",
+   "provenance": "v35",
+   "sourceId": "emp-2017-10-18-363732",
+   "title": "2017년 9월 고용동향",
+   "published": "2017-10-18",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=363732&seq=1",
+   "sha256": "0bb4c0fe1b2b773e541b35720e6e25d3704a4521f6151a8727789a76eb8d4846",
+   "bytes": 1143307,
+   "pages": 61,
+   "saThousand": 26599,
+   "rawThousand": 26844,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26599,
+     "raw": 26844
+    },
+    "pypdf": {
+     "sa": 26599,
+     "raw": 26844
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26599,
+    "raw": 26844,
+    "pypdf": {
+     "raw": 26844,
+     "sa": 26599
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-10",
+    "sourceListNo": "364645",
+    "published": "2017-11-15",
+    "saThousand": 26599,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2017-10",
+   "provenance": "v35",
+   "sourceId": "emp-2017-11-15-364645",
+   "title": "2017년 10월 고용동향",
+   "published": "2017-11-15",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=364645&seq=3",
+   "sha256": "8e820352b1cd18654cb1589740dda2ddfeaf79afd10dd260d54eecef5e5106c8",
+   "bytes": 1120191,
+   "pages": 61,
+   "saThousand": 26593,
+   "rawThousand": 26855,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26593,
+     "raw": 26855
+    },
+    "pypdf": {
+     "sa": 26593,
+     "raw": 26855
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26593,
+    "raw": 26855,
+    "pypdf": {
+     "raw": 26855,
+     "sa": 26593
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-11",
+    "sourceListNo": "365185",
+    "published": "2017-12-13",
+    "saThousand": 26593,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2017-11",
+   "provenance": "v35",
+   "sourceId": "emp-2017-12-13-365185",
+   "title": "2017년 11월 고용동향",
+   "published": "2017-12-13",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=365185&seq=1",
+   "sha256": "e04a8928151316d7a11f84fbc9f7e9ba4d7d8b0fa38cd36cc4f6b70cbc6da96d",
+   "bytes": 1116275,
+   "pages": 61,
+   "saThousand": 26629,
+   "rawThousand": 26845,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26629,
+     "raw": 26845
+    },
+    "pypdf": {
+     "sa": 26629,
+     "raw": 26845
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26629,
+    "raw": 26845,
+    "pypdf": {
+     "raw": 26845,
+     "sa": 26629
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2017-12",
+    "sourceListNo": "365835",
+    "published": "2018-01-10",
+    "saThousand": 26629,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2017-12",
+   "provenance": "p0-3",
+   "sourceId": "emp-2018-01-10-365835",
+   "title": "2017년 12월 및 연간 고용동향",
+   "published": "2018-01-10",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=365835&seq=3",
+   "sha256": "4c876767c92463a8da280397443b7cff4b4de042faf8b22f27bbd109b98f2728",
+   "bytes": 1365158,
+   "pages": 75,
+   "saThousand": 26726,
+   "rawThousand": 26421,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 64,
+    "rawTable": 42,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26726,
+     "raw": 26421
+    },
+    "pypdf": {
+     "sa": 26726,
+     "raw": 26421
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26726,
+    "raw": 26421,
+    "pypdf": {
+     "raw": 26421,
+     "sa": 26726
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2018-01",
+    "sourceListNo": "366249",
+    "published": "2018-02-14",
+    "saThousand": 26864,
+    "enginesAgree": true,
+    "status": "CHANGED",
+    "delta": 138
+   }
+  },
+  {
+   "observationMonth": "2019-11",
+   "provenance": "p0-3",
+   "sourceId": "emp-2019-12-11-379212",
+   "title": "2019년 11월 고용동향",
+   "published": "2019-12-11",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=379212&seq=3",
+   "sha256": "15fb64a99a3c494586abbcea0b2d36e671be713f64b13a24f6d54ae6fe94a64d",
+   "bytes": 1614314,
+   "pages": 61,
+   "saThousand": 27264,
+   "rawThousand": 27515,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 27264,
+     "raw": 27515
+    },
+    "pypdf": {
+     "sa": 27264,
+     "raw": 27515
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 27264,
+    "raw": 27515,
+    "pypdf": {
+     "sa": 27264
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2019-12",
+    "sourceListNo": "380153",
+    "published": "2020-01-15",
+    "saThousand": 27264,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2019-12",
+   "provenance": "p0-3",
+   "sourceId": "emp-2020-01-15-380153",
+   "title": "2019년 12월 및 연간 고용동향",
+   "published": "2020-01-15",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=380153&seq=2",
+   "sha256": "3712c7d3b38855fbd3e09165465520ccccca57ab3aa0d3fc1bb80ee9ca413f8b",
+   "bytes": 1817498,
+   "pages": 75,
+   "saThousand": 27381,
+   "rawThousand": 27154,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 64,
+    "rawTable": 42,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 27381,
+     "raw": 27154
+    },
+    "pypdf": {
+     "sa": 27381,
+     "raw": 27154
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 27381,
+    "raw": 27154,
+    "pypdf": {
+     "sa": 27381
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-01",
+    "sourceListNo": "380667",
+    "published": "2020-02-12",
+    "saThousand": 27395,
+    "enginesAgree": true,
+    "status": "CHANGED",
+    "delta": 14
+   }
+  },
+  {
+   "observationMonth": "2020-01",
+   "provenance": "p0-3",
+   "sourceId": "emp-2020-02-12-380667",
+   "title": "2020년 1월 고용동향",
+   "published": "2020-02-12",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=380667&seq=1",
+   "sha256": "0fb29c601bf8a0da4de3daf5f786345aa1c21bc7e04d18d9436aee635202d819",
+   "bytes": 9747457,
+   "pages": 73,
+   "saThousand": 27503,
+   "rawThousand": 26800,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 27503,
+     "raw": 26800
+    },
+    "pypdf": {
+     "sa": 27503,
+     "raw": 26800
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": false,
+    "sa": null,
+    "raw": null,
+    "agree": null,
+    "visualRawCheck": {
+     "sourcePage": 11,
+     "method": "p.11 그림 도표(<경제활동인구 구성>)를 렌더링해 작업자가 직접 읽음",
+     "diagramRawText": "2,680만명",
+     "diagramRawThousand": 26800,
+     "agreeWithRawThousand": true,
+     "note": "그림 도표는 원계열 취업자만 표시(계절조정 값은 본문 통계표에서 이중 전사)."
+    }
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-02",
+    "sourceListNo": "381090",
+    "published": "2020-03-11",
+    "saThousand": 27503,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2020-02",
+   "provenance": "p0-3",
+   "sourceId": "emp-2020-03-11-381090",
+   "title": "2020년 2월 고용동향",
+   "published": "2020-03-11",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=381090&seq=1",
+   "sha256": "adf96e248ff68d94c216ff4c424e1c8552b3df95b9bd0a6ef52d3c2dd5b19bcb",
+   "bytes": 9456981,
+   "pages": 73,
+   "saThousand": 27522,
+   "rawThousand": 26838,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 27522,
+     "raw": 26838
+    },
+    "pypdf": {
+     "sa": 27522,
+     "raw": 26838
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": false,
+    "sa": null,
+    "raw": null,
+    "agree": null,
+    "visualRawCheck": {
+     "sourcePage": 11,
+     "method": "p.11 그림 도표(<경제활동인구 구성>)를 렌더링해 작업자가 직접 읽음",
+     "diagramRawText": "2,683만 8천명",
+     "diagramRawThousand": 26838,
+     "agreeWithRawThousand": true,
+     "note": "그림 도표는 원계열 취업자만 표시(계절조정 값은 본문 통계표에서 이중 전사)."
+    }
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-03",
+    "sourceListNo": "381698",
+    "published": "2020-04-17",
+    "saThousand": 27522,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2020-03",
+   "provenance": "p0-3",
+   "sourceId": "emp-2020-04-17-381698",
+   "title": "2020년 3월 고용동향",
+   "published": "2020-04-17",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=381698&seq=1",
+   "sha256": "9a9d95928f8ab855f5de4af4bc2c4ed9505ecc7d154c83776f5af10c0b0f8e91",
+   "bytes": 10078752,
+   "pages": 73,
+   "saThousand": 26842,
+   "rawThousand": 26609,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26842,
+     "raw": 26609
+    },
+    "pypdf": {
+     "sa": 26842,
+     "raw": 26609
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": false,
+    "sa": null,
+    "raw": null,
+    "agree": null,
+    "visualRawCheck": {
+     "sourcePage": 11,
+     "method": "p.11 그림 도표(<경제활동인구 구성>)를 렌더링해 작업자가 직접 읽음",
+     "diagramRawText": "2,660만 9천명",
+     "diagramRawThousand": 26609,
+     "agreeWithRawThousand": true,
+     "note": "그림 도표는 원계열 취업자만 표시(계절조정 값은 본문 통계표에서 이중 전사)."
+    }
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-04",
+    "sourceListNo": "382415",
+    "published": "2020-05-13",
+    "saThousand": 26842,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2020-04",
+   "provenance": "p0-3",
+   "sourceId": "emp-2020-05-13-382415",
+   "title": "2020년 4월 고용동향",
+   "published": "2020-05-13",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=382415&seq=1",
+   "sha256": "4353a170b51964edb1d0437a43bbca4e156d8baea06b39b2284a8354c4360951",
+   "bytes": 1504047,
+   "pages": 73,
+   "saThousand": 26504,
+   "rawThousand": 26562,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26504,
+     "raw": 26562
+    },
+    "pypdf": {
+     "sa": 26504,
+     "raw": 26562
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26504,
+    "raw": 26562,
+    "pypdf": {
+     "sa": 26504
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-05",
+    "sourceListNo": "382910",
+    "published": "2020-06-10",
+    "saThousand": 26504,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2020-05",
+   "provenance": "v35",
+   "sourceId": "emp-2020-06-10-382910",
+   "title": "2020년 5월 고용동향",
+   "published": "2020-06-10",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=382910&seq=1",
+   "sha256": "4a89e7a976d74f216ab3bf608b65f9d5477a23b8e3393ebe83d403cfc9019fcd",
+   "bytes": 1568872,
+   "pages": 73,
+   "saThousand": 26657,
+   "rawThousand": 26930,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26657,
+     "raw": 26930
+    },
+    "pypdf": {
+     "sa": 26657,
+     "raw": 26930
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": true,
+    "sa": 26657,
+    "raw": 26930,
+    "pypdf": {
+     "sa": 26657
+    },
+    "agree": true
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-06",
+    "sourceListNo": "383865",
+    "published": "2020-07-15",
+    "saThousand": 26657,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2020-06",
+   "provenance": "p0-3",
+   "sourceId": "emp-2020-07-15-383865",
+   "title": "2020년 6월 고용동향",
+   "published": "2020-07-15",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=383865&seq=1",
+   "sha256": "ff9b4a87d495ea88679f164d552d47b113ee5330ce3c0a9717d17df02ff8a281",
+   "bytes": 10676214,
+   "pages": 73,
+   "saThousand": 26736,
+   "rawThousand": 27055,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26736,
+     "raw": 27055
+    },
+    "pypdf": {
+     "sa": 26736,
+     "raw": 27055
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": false,
+    "sa": null,
+    "raw": null,
+    "agree": null,
+    "visualRawCheck": {
+     "sourcePage": 11,
+     "method": "p.11 그림 도표(<경제활동인구 구성>)를 렌더링해 작업자가 직접 읽음",
+     "diagramRawText": "2,705만 5천명",
+     "diagramRawThousand": 27055,
+     "agreeWithRawThousand": true,
+     "note": "그림 도표는 원계열 취업자만 표시(계절조정 값은 본문 통계표에서 이중 전사)."
+    }
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-07",
+    "sourceListNo": "384416",
+    "published": "2020-08-12",
+    "saThousand": 26736,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2020-07",
+   "provenance": "p0-3",
+   "sourceId": "emp-2020-08-12-384416",
+   "title": "2020년 7월 고용동향",
+   "published": "2020-08-12",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=384416&seq=1",
+   "sha256": "1d0554c313f903ea4de049d2d0a4d5a009e76bac79544e4302df93f83dcece07",
+   "bytes": 9534037,
+   "pages": 73,
+   "saThousand": 26808,
+   "rawThousand": 27106,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26808,
+     "raw": 27106
+    },
+    "pypdf": {
+     "sa": 26808,
+     "raw": 27106
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": false,
+    "sa": null,
+    "raw": null,
+    "agree": null,
+    "visualRawCheck": {
+     "sourcePage": 11,
+     "method": "p.11 그림 도표(<경제활동인구 구성>)를 렌더링해 작업자가 직접 읽음",
+     "diagramRawText": "2,710만 6천명",
+     "diagramRawThousand": 27106,
+     "agreeWithRawThousand": true,
+     "note": "그림 도표는 원계열 취업자만 표시(계절조정 값은 본문 통계표에서 이중 전사)."
+    }
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-08",
+    "sourceListNo": "385035",
+    "published": "2020-09-09",
+    "saThousand": 26808,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  },
+  {
+   "observationMonth": "2020-08",
+   "provenance": "p0-3",
+   "sourceId": "emp-2020-09-09-385035",
+   "title": "2020년 8월 고용동향",
+   "published": "2020-09-09",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=385035&seq=1",
+   "sha256": "9d94273aa7291212ff72e96e2b46a1a20031a500470351e32d5e175b353871fb",
+   "bytes": 9568152,
+   "pages": 73,
+   "saThousand": 26922,
+   "rawThousand": 27085,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "restored": true,
+   "pagesExtracted": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "doubleTranscription": {
+    "engines": [
+     "PyMuPDF 2.1",
+     "pypdf 6.21.4"
+    ],
+    "pymupdf": {
+     "sa": 26922,
+     "raw": 27085
+    },
+    "pypdf": {
+     "sa": 26922,
+     "raw": 27085
+    },
+    "agree": true
+   },
+   "summaryCrossCheck": {
+    "readable": false,
+    "sa": null,
+    "raw": null,
+    "agree": null,
+    "visualRawCheck": {
+     "sourcePage": 11,
+     "method": "p.11 그림 도표(<경제활동인구 구성>)를 렌더링해 작업자가 직접 읽음",
+     "diagramRawText": "2,708만 5천명",
+     "diagramRawThousand": 27085,
+     "agreeWithRawThousand": true,
+     "note": "그림 도표는 원계열 취업자만 표시(계절조정 값은 본문 통계표에서 이중 전사)."
+    }
+   },
+   "nextReleaseCheck": {
+    "available": true,
+    "observationMonth": "2020-09",
+    "sourceListNo": "385661",
+    "published": "2020-10-16",
+    "saThousand": 26922,
+    "enginesAgree": true,
+    "status": "NO_CHANGE",
+    "delta": 0
+   }
+  }
+ ],
+ "sources": {
+  "emp-2017-04-12-359948": {
+   "id": "emp-2017-04-12-359948",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 3월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=359948&seq=3",
+   "listNo": 359948,
+   "seq": 3,
+   "format": "PDF",
+   "published": "2017-04-12",
+   "observationMonth": "2017-03",
+   "pages": 61,
+   "bytes": 1084866,
+   "sha256": "266e12138190d5711ce6b4acca297703db7c2258c31a5806d4f18de7cdcb9ca9",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 203,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-04-12 08:00"
+   }
+  },
+  "emp-2017-05-11-360547": {
+   "id": "emp-2017-05-11-360547",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 4월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=360547&seq=4",
+   "listNo": 360547,
+   "seq": 4,
+   "format": "PDF",
+   "published": "2017-05-11",
+   "observationMonth": "2017-04",
+   "pages": 61,
+   "bytes": 1069581,
+   "sha256": "de436cdf22a1bd6adca841816af92dabcb04de1c0e4a99c6533b5048d5bad889",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 201,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-05-11 08:00"
+   }
+  },
+  "emp-2017-06-14-361090": {
+   "id": "emp-2017-06-14-361090",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 5월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=361090&seq=3",
+   "listNo": 361090,
+   "seq": 3,
+   "format": "PDF",
+   "published": "2017-06-14",
+   "observationMonth": "2017-05",
+   "pages": 61,
+   "bytes": 1108226,
+   "sha256": "37179cc79177da2e167edb5af18c1e528e500eeb3772b06f89e8e0c6f2f09015",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 203,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-06-14 08:00"
+   }
+  },
+  "emp-2017-07-12-361583": {
+   "id": "emp-2017-07-12-361583",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 6월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=361583&seq=1",
+   "listNo": 361583,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2017-07-12",
+   "observationMonth": "2017-06",
+   "pages": 62,
+   "bytes": 1085693,
+   "sha256": "1af060c8afd79a24c88e8cfcac66a57f01d622bc121ee3bd4b32d5f444a95d09",
+   "extractedPages": {
+    "saTable": 51,
+    "rawTable": 29,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 203,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-07-12 08:00"
+   }
+  },
+  "emp-2017-08-09-362117": {
+   "id": "emp-2017-08-09-362117",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 7월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=362117&seq=1",
+   "listNo": 362117,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2017-08-09",
+   "observationMonth": "2017-07",
+   "pages": 61,
+   "bytes": 1109864,
+   "sha256": "1872e17e260e45a50350be828d96a612500a7fcdc31e3c5126103006132707f9",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 201,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-08-09 08:00"
+   }
+  },
+  "emp-2017-09-13-363042": {
+   "id": "emp-2017-09-13-363042",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 8월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=363042&seq=3",
+   "listNo": 363042,
+   "seq": 3,
+   "format": "PDF",
+   "published": "2017-09-13",
+   "observationMonth": "2017-08",
+   "pages": 61,
+   "bytes": 1113936,
+   "sha256": "e78f8f1b958ad6a9179439bedfca0a30d5b31b7ff04618de780d4e0c09804924",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 203,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-09-13 08:00"
+   }
+  },
+  "emp-2017-10-18-363732": {
+   "id": "emp-2017-10-18-363732",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 9월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=363732&seq=1",
+   "listNo": 363732,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2017-10-18",
+   "observationMonth": "2017-09",
+   "pages": 61,
+   "bytes": 1143307,
+   "sha256": "0bb4c0fe1b2b773e541b35720e6e25d3704a4521f6151a8727789a76eb8d4846",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 205,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-10-18 08:00"
+   }
+  },
+  "emp-2017-11-15-364645": {
+   "id": "emp-2017-11-15-364645",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 10월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=364645&seq=3",
+   "listNo": 364645,
+   "seq": 3,
+   "format": "PDF",
+   "published": "2017-11-15",
+   "observationMonth": "2017-10",
+   "pages": 61,
+   "bytes": 1120191,
+   "sha256": "8e820352b1cd18654cb1589740dda2ddfeaf79afd10dd260d54eecef5e5106c8",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 207,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-11-15 08:00"
+   }
+  },
+  "emp-2017-12-13-365185": {
+   "id": "emp-2017-12-13-365185",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 11월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=365185&seq=1",
+   "listNo": 365185,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2017-12-13",
+   "observationMonth": "2017-11",
+   "pages": 61,
+   "bytes": 1116275,
+   "sha256": "e04a8928151316d7a11f84fbc9f7e9ba4d7d8b0fa38cd36cc4f6b70cbc6da96d",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 207,
+    "pressTimeConfirmed": true,
+    "coverTime": "2017-12-13 08:00"
+   }
+  },
+  "emp-2018-01-10-365835": {
+   "id": "emp-2018-01-10-365835",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 12월 및 연간 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=365835&seq=3",
+   "listNo": 365835,
+   "seq": 3,
+   "format": "PDF",
+   "published": "2018-01-10",
+   "observationMonth": "2017-12",
+   "pages": 75,
+   "bytes": 1365158,
+   "sha256": "4c876767c92463a8da280397443b7cff4b4de042faf8b22f27bbd109b98f2728",
+   "extractedPages": {
+    "saTable": 64,
+    "rawTable": 42,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 210,
+    "pressTimeConfirmed": true,
+    "coverTime": "2018-01-10 08:00"
+   }
+  },
+  "emp-2019-12-11-379212": {
+   "id": "emp-2019-12-11-379212",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2019년 11월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=379212&seq=3",
+   "listNo": 379212,
+   "seq": 3,
+   "format": "PDF",
+   "published": "2019-12-11",
+   "observationMonth": "2019-11",
+   "pages": 61,
+   "bytes": 1614314,
+   "sha256": "15fb64a99a3c494586abbcea0b2d36e671be713f64b13a24f6d54ae6fe94a64d",
+   "extractedPages": {
+    "saTable": 50,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 188,
+    "pressTimeConfirmed": true,
+    "coverTime": "2019-12-11 08:00"
+   }
+  },
+  "emp-2020-01-15-380153": {
+   "id": "emp-2020-01-15-380153",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2019년 12월 및 연간 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=380153&seq=2",
+   "listNo": 380153,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2020-01-15",
+   "observationMonth": "2019-12",
+   "pages": 75,
+   "bytes": 1817498,
+   "sha256": "3712c7d3b38855fbd3e09165465520ccccca57ab3aa0d3fc1bb80ee9ca413f8b",
+   "extractedPages": {
+    "saTable": 64,
+    "rawTable": 42,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 189,
+    "pressTimeConfirmed": true,
+    "coverTime": "2020-01-15 08:00"
+   }
+  },
+  "emp-2020-02-12-380667": {
+   "id": "emp-2020-02-12-380667",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 1월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=380667&seq=1",
+   "listNo": 380667,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2020-02-12",
+   "observationMonth": "2020-01",
+   "pages": 73,
+   "bytes": 9747457,
+   "sha256": "0fb29c601bf8a0da4de3daf5f786345aa1c21bc7e04d18d9436aee635202d819",
+   "extractedPages": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 9,
+    "pressTimeConfirmed": false,
+    "coverTime": null
+   }
+  },
+  "emp-2020-03-11-381090": {
+   "id": "emp-2020-03-11-381090",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 2월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=381090&seq=1",
+   "listNo": 381090,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2020-03-11",
+   "observationMonth": "2020-02",
+   "pages": 73,
+   "bytes": 9456981,
+   "sha256": "adf96e248ff68d94c216ff4c424e1c8552b3df95b9bd0a6ef52d3c2dd5b19bcb",
+   "extractedPages": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 9,
+    "pressTimeConfirmed": false,
+    "coverTime": null
+   }
+  },
+  "emp-2020-04-17-381698": {
+   "id": "emp-2020-04-17-381698",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 3월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=381698&seq=1",
+   "listNo": 381698,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2020-04-17",
+   "observationMonth": "2020-03",
+   "pages": 73,
+   "bytes": 10078752,
+   "sha256": "9a9d95928f8ab855f5de4af4bc2c4ed9505ecc7d154c83776f5af10c0b0f8e91",
+   "extractedPages": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 9,
+    "pressTimeConfirmed": false,
+    "coverTime": null
+   }
+  },
+  "emp-2020-05-13-382415": {
+   "id": "emp-2020-05-13-382415",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 4월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=382415&seq=1",
+   "listNo": 382415,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2020-05-13",
+   "observationMonth": "2020-04",
+   "pages": 73,
+   "bytes": 1504047,
+   "sha256": "4353a170b51964edb1d0437a43bbca4e156d8baea06b39b2284a8354c4360951",
+   "extractedPages": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 185,
+    "pressTimeConfirmed": true,
+    "coverTime": "2020-05-13 08:00"
+   }
+  },
+  "emp-2020-06-10-382910": {
+   "id": "emp-2020-06-10-382910",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 5월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=382910&seq=1",
+   "listNo": 382910,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2020-06-10",
+   "observationMonth": "2020-05",
+   "pages": 73,
+   "bytes": 1568872,
+   "sha256": "4a89e7a976d74f216ab3bf608b65f9d5477a23b8e3393ebe83d403cfc9019fcd",
+   "extractedPages": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": 11
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 185,
+    "pressTimeConfirmed": true,
+    "coverTime": "2020-06-10 08:00"
+   }
+  },
+  "emp-2020-07-15-383865": {
+   "id": "emp-2020-07-15-383865",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 6월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=383865&seq=1",
+   "listNo": 383865,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2020-07-15",
+   "observationMonth": "2020-06",
+   "pages": 73,
+   "bytes": 10676214,
+   "sha256": "ff9b4a87d495ea88679f164d552d47b113ee5330ce3c0a9717d17df02ff8a281",
+   "extractedPages": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 9,
+    "pressTimeConfirmed": false,
+    "coverTime": null
+   }
+  },
+  "emp-2020-08-12-384416": {
+   "id": "emp-2020-08-12-384416",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 7월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=384416&seq=1",
+   "listNo": 384416,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2020-08-12",
+   "observationMonth": "2020-07",
+   "pages": 73,
+   "bytes": 9534037,
+   "sha256": "1d0554c313f903ea4de049d2d0a4d5a009e76bac79544e4302df93f83dcece07",
+   "extractedPages": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 9,
+    "pressTimeConfirmed": false,
+    "coverTime": null
+   }
+  },
+  "emp-2020-09-09-385035": {
+   "id": "emp-2020-09-09-385035",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 8월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=385035&seq=1",
+   "listNo": 385035,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2020-09-09",
+   "observationMonth": "2020-08",
+   "pages": 73,
+   "bytes": 9568152,
+   "sha256": "9d94273aa7291212ff72e96e2b46a1a20031a500470351e32d5e175b353871fb",
+   "extractedPages": {
+    "saTable": 62,
+    "rawTable": 28,
+    "summary": null
+   },
+   "retrievedAt": "2026-12-18",
+   "retrieval": "게시판 목록 HTML(bid=210)에서 list_no·게시일·첨부 seq 확인 → boardDownload.es로 PDF 수령",
+   "coverPressTime": {
+    "coverTextLen": 9,
+    "pressTimeConfirmed": false,
+    "coverTime": null
+   }
+  }
+ }
+}

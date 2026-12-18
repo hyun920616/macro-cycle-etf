@@ -335,8 +335,15 @@ test('V36-10 coverage-matrix.csv: 헤더 잠금 · 퍼센트 단독 금지(분�
       assert.notEqual(o.ci95_high_pct, '', `${o.item_id}: CI 상한 필요`);
       assert.ok(Number(o.ci95_low_pct) <= Number(o.point_pct) + 1e-9 && Number(o.point_pct) <= Number(o.ci95_high_pct) + 1e-9, `${o.item_id}: CI 포함관계`);
     } else {
-      assert.equal(o.grade_label, '[확인불가]', `${o.item_id}: 비율 없음이면 [확인불가] 라벨이어야 한다`);
-      assert.notEqual(o.excluded_or_unverified_reason, '', `${o.item_id}: 미검증 사유 필요`);
+      /* P0-3 비율이 아닌 관측값 행(CP 단측 상한 · 관측 최대 괴리 · 전환점 차이)은 note 에 값과 근거를 갖는다. 그 밖의 비율 없음 행은 [확인불가] + 사유. */
+      const nonRateMetrics = new Set(['flip_rate_cp_upper95_one_sided', 'official_vs_coincident_local_extremum_diff_months']);
+      const isNonRate = nonRateMetrics.has(o.metric) || o.metric.startsWith('observed_max_abs_discrepancy');
+      if (isNonRate) {
+        assert.notEqual(o.note, '', `${o.item_id}: 비율 아님 — note 에 값 필요`);
+      } else {
+        assert.equal(o.grade_label, '[확인불가]', `${o.item_id}: 비율 없음이면 [확인불가] 라벨이어야 한다`);
+        assert.notEqual(o.excluded_or_unverified_reason, '', `${o.item_id}: 미검증 사유 필요`);
+      }
     }
     assert.ok(o.period_start && o.period_end, `${o.item_id}: 기간 필요`);
     assert.ok(o.source_file, `${o.item_id}: 출처 파일`);
@@ -445,7 +452,11 @@ test('V36-13 manifest.json: 모든 입력/출력 파일 SHA-256 이 디스크와
     'audit/v36/independent-benchmark.csv', 'audit/v36/leakage-audit.json', 'audit/v36/negative-controls.json',
     'audit/v36/p0-2-ablation.csv', 'audit/v36/p0-2-as-published.json', 'audit/v36/p0-2-attribution.json',
     'audit/v36/p0-2-benchmarks.json', 'audit/v36/p0-2-definition-grid-detail.json', 'audit/v36/p0-2-report.md',
-    'audit/v36/p0-2-us-revised-insample-aux.csv', 'audit/v36/reproduce.sh', 'audit/v36/rubric-evidence.md',
+    'audit/v36/p0-2-us-revised-insample-aux.csv',
+    'audit/v36/p0-3-kr-coincident-crosswalk.csv', 'audit/v36/p0-3-kr-coincident-crosswalk.json',
+    'audit/v36/p0-3-kr-discrepancy-fliprate.json', 'audit/v36/p0-3-kr-employment-restoration.json',
+    'audit/v36/p0-3-kr-representativeness-matrix.csv', 'audit/v36/p0-3-report.md',
+    'audit/v36/reproduce.sh', 'audit/v36/rubric-evidence.md',
   ]);
   /* 보호 파일 */
   const protectedPaths = m.files.filter((f) => f.role.includes('protected')).map((f) => f.path);
