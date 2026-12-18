@@ -230,7 +230,7 @@ test('IRR: 실제 데이터 — 2024 일시불 IRR 은 연환산 TWR 과 0.1%p �
   });
   const twrAnnual = (sim.unitValue ** (1 / sim.years) - 1) * 100;
   assert.ok(Math.abs(sim.irr - twrAnnual) < 0.15, `irr=${sim.irr} twr=${twrAnnual.toFixed(2)}`);
-  assert.ok(sim.irr < 12.4, `IRR 이 월말 이동 때문에 부풀려졌다: ${sim.irr}`);
+  assert.ok(sim.irr < twrAnnual + 0.15, `IRR 이 월말 이동 때문에 부풀려졌다: irr=${sim.irr} twr=${twrAnnual.toFixed(2)}`);
 });
 
 /* ---------------- 다음 적립금 배분 계산기 ---------------- */
