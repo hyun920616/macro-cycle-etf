@@ -24,6 +24,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import { monthIndex, monthKeyOf, monthList, evaluateEligibility } from './lib/step2-blocks.mjs';
 import { runModel, agreement } from './lib/step2-harness.mjs';
@@ -36,11 +37,40 @@ const WARMUP_START = '2013-01';
 
 const round = (x, d = 3) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 10 ** d) / 10 ** d);
 
-/* ---------------- 기존 검증 계열(캐시) ---------------- */
+/* ---------------- 기존 검증 계열(캐시 · 불변 스냅숏) ---------------- */
 function readJson(p) { return JSON.parse(fs.readFileSync(p, 'utf8')); }
 
+/**
+ * 원자료 JSON 읽기 — ① tools/.cache/cycle(수집 캐시) → ② data/macro-snapshots/raw/<월>/*.gz(저장소 보존 불변 스냅숏).
+ *  캐시는 .gitignore 대상이라 GitHub Actions·새 체크아웃에는 없다. 그때도 같은 원천 응답으로 실행되도록
+ *  스냅숏(manifest 의 sha256 으로 검증)을 쓴다. 둘 다 없으면 값을 지어내지 않고 오류로 멈춘다.
+ */
+function readRawJson(file) {
+  const cachePath = path.join(ROOT, 'tools', '.cache', 'cycle', file);
+  if (fs.existsSync(cachePath)) return readJson(cachePath);
+  const snapDir = path.join(ROOT, 'data', 'macro-snapshots');
+  const months = fs.existsSync(snapDir)
+    ? fs.readdirSync(snapDir).filter((n) => /^\d{4}-\d{2}\.json$/.test(n)).sort().reverse()
+    : [];
+  for (const m of months) {
+    const manifest = readJson(path.join(snapDir, m));
+    /* storedPath 는 원자료 이름에서 '.json' 을 뺀 `<이름>.gz` 다(예: ecos_901Y067_I16E_199001_209912.gz) */
+    const src = (manifest.sources || []).find(
+      (s) => path.basename(s.storedPath || '', '.gz') === path.basename(file, '.json'),
+    );
+    if (!src) continue;
+    const bytes = zlib.gunzipSync(fs.readFileSync(path.join(ROOT, src.storedPath)));
+    if (src.sha256) {
+      const sha = crypto.createHash('sha256').update(bytes).digest('hex');
+      if (sha !== src.sha256) throw new Error(`스냅숏 원자료 해시 불일치: ${src.storedPath}`);
+    }
+    return JSON.parse(bytes.toString('utf8'));
+  }
+  throw new Error(`원자료가 없다: ${file} (tools/.cache/cycle · data/macro-snapshots/raw 모두 없음)`);
+}
+
 function ecosCacheMap(file) {
-  const obj = readJson(path.join(ROOT, 'tools', '.cache', 'cycle', file));
+  const obj = readRawJson(file);
   const rows = obj?.StatisticSearch?.row || [];
   const out = new Map();
   for (const r of rows) {
@@ -53,7 +83,7 @@ function ecosCacheMap(file) {
 }
 
 function kosisCoreCpi() {
-  const rows = readJson(path.join(ROOT, 'tools', '.cache', 'cycle', 'kosis_core_cpi_200501_209912.json'));
+  const rows = readRawJson('kosis_core_cpi_200501_209912.json');
   const out = new Map();
   for (const r of rows) {
     const t = String(r.PRD_DE ?? '');
