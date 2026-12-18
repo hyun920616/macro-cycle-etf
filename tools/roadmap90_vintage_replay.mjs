@@ -34,6 +34,7 @@ import { pathToFileURL } from 'node:url';
 import { monthIndex, monthKeyOf, monthList, evaluateEligibility, loadSnapshot, loadMonthlySeries, align, transformRaw, transformZ } from './lib/step2-blocks.mjs';
 import { runModel, buildCutoffs } from './lib/step2-harness.mjs';
 import { selectAsOf, measureCoverage } from './lib/vintage-select.mjs';
+import { eventsFromDirection, unconfirmedStats } from './lib/step3-score.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const INIT_DIRS = [path.join(ROOT, 'data', 'macro-initial-release'), path.join(ROOT, 'tools', '.cache', 'alfred-initial')];
@@ -539,21 +540,29 @@ export function runVintageReplay({ print = false, initial = null } = {}) {
     };
   }
 
-  const modelSummaries = Object.fromEntries(Object.entries(results).map(([id, r]) => [id, {
-    id,
-    label: r.label,
-    kind: r.kind,
-    months: r.months,
-    signalMonths: r.signalMonths,
-    seasonCounts: r.seasonCounts,
-    transitions: r.transitions,
-    confirmedSeasonLast: r.confirmedSeasonLast,
-    concentrationBlockedMonths: r.concentrationBlockedMonths,
-    concentrationRuleApplied: r.concentrationRuleApplied,
-    leaveOneOut: r.leaveOneOut,
-    gateSource: 'unverified-gate-disabled',
-    alertsEnabled: false,
-  }]));
+  const modelSummaries = Object.fromEntries(Object.entries(results).map(([id, r]) => {
+    const effRows = r.rows.filter((x) => x.m >= effectiveStart);
+    const evOut = (e) => ({ month: e.decisionMonth ?? e.month, decisionMonth: e.decisionMonth ?? e.month, signalMonth: e.signalMonth ?? e.month, dir: e.dir });
+    return [id, {
+      id,
+      label: r.label,
+      kind: r.kind,
+      months: r.months,
+      signalMonths: r.signalMonths,
+      seasonCounts: r.seasonCounts,
+      transitions: r.transitions,
+      confirmedSeasonLast: r.confirmedSeasonLast,
+      concentrationBlockedMonths: r.concentrationBlockedMonths,
+      concentrationRuleApplied: r.concentrationRuleApplied,
+      leaveOneOut: r.leaveOneOut,
+      gateSource: 'unverified-gate-disabled',
+      alertsEnabled: false,
+      effectiveRows: effRows.length,
+      directionEventsA: eventsFromDirection(effRows, { minRunMonths: 1 }).map(evOut),
+      directionEventsA2: eventsFromDirection(effRows, { minRunMonths: 2 }).map(evOut),
+      unconfirmed: unconfirmedStats(effRows),
+    }];
+  }));
 
   const zipScanTotals = { totalRows: 0, blank: 0, dot: 0, nonNumeric: 0, neg: 0, zero: 0, badDate: 0, badRel: 0, dupPeriod: 0, relBeforePeriod: 0, relNotMonotonic: 0, extraCols: 0, emptyLines: 0 };
   for (const sc of Object.values(zipScanSeries)) for (const k of Object.keys(zipScanTotals)) zipScanTotals[k] += Number(sc[k] ?? 0);

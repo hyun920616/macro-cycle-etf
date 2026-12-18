@@ -1,0 +1,45 @@
+TAP version 13
+# Subtest: v35-3① A2: 상승→하락→결측→하락→하락 — 결측 전 미확정, 복구 뒤 두 번째 유효 하락에서 1건
+ok 1 - v35-3① A2: 상승→하락→결측→하락→하락 — 결측 전 미확정, 복구 뒤 두 번째 유효 하락에서 1건
+  ---
+  duration_ms: 0.77186
+  ...
+# Subtest: v35-3② A2: 결측 중 1일차 반전은 결측월을 세지 않는다 — 재개 후 두 유효월
+ok 2 - v35-3② A2: 결측 중 1일차 반전은 결측월을 세지 않는다 — 재개 후 두 유효월
+  ---
+  duration_ms: 0.1828
+  ...
+# Subtest: v35-3③ A2: 2개월 연속 결측 후 재개해도 후보가 끊기지 않고 이어 세지 않는다
+ok 3 - v35-3③ A2: 2개월 연속 결측 후 재개해도 후보가 끊기지 않고 이어 세지 않는다
+  ---
+  duration_ms: 0.16341
+  ...
+# Subtest: v35-3④ 매칭·시차는 signalMonth 가 아니라 decisionMonth 로 계산한다
+ok 4 - v35-3④ 매칭·시차는 signalMonth 가 아니라 decisionMonth 로 계산한다
+  ---
+  duration_ms: 1.43914
+  ...
+# Subtest: v35-3⑤ 미국 as-published 검증: 공통 창 2020-05 시작 → 평가된 공식 전환점 0건·미검증
+ok 5 - v35-3⑤ 미국 as-published 검증: 공통 창 2020-05 시작 → 평가된 공식 전환점 0건·미검증
+  ---
+  duration_ms: 0.77575
+  ...
+# Subtest: v35-3⑥ 고정 분모 한·미 표: 미국 개정치 참고 2/2, 한국 as-published 미검증(공식 2·평가 0), K-Rev 참고
+ok 6 - v35-3⑥ 고정 분모 한·미 표: 미국 개정치 참고 2/2, 한국 as-published 미검증(공식 2·평가 0), K-Rev 참고
+  ---
+  duration_ms: 0.27093
+  ...
+# Subtest: v35-3⑦ 경기·물가 방향 분리, 기준모형 일치율은 정확도 아님, ±3개월·문턱 불변
+ok 7 - v35-3⑦ 경기·물가 방향 분리, 기준모형 일치율은 정확도 아님, ±3개월·문턱 불변
+  ---
+  duration_ms: 3.31803
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44.943257

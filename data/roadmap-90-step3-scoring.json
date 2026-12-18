@@ -605,54 +605,72 @@
             "events": [
               {
                 "month": "2017-08",
+                "decisionMonth": "2017-08",
+                "signalMonth": "2017-08",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2017-11",
+                "decisionMonth": "2017-11",
+                "signalMonth": "2017-11",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2018-12",
+                "decisionMonth": "2018-12",
+                "signalMonth": "2018-12",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-05",
+                "decisionMonth": "2019-05",
+                "signalMonth": "2019-05",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-06",
+                "decisionMonth": "2019-06",
+                "signalMonth": "2019-06",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-09",
+                "decisionMonth": "2019-09",
+                "signalMonth": "2019-09",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-10",
+                "decisionMonth": "2019-10",
+                "signalMonth": "2019-10",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2020-08",
+                "decisionMonth": "2020-08",
+                "signalMonth": "2020-08",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2023-01",
+                "decisionMonth": "2023-01",
+                "signalMonth": "2023-01",
                 "dir": "down",
                 "from": null,
                 "to": null
@@ -877,18 +895,24 @@
             "events": [
               {
                 "month": "2019-01",
+                "decisionMonth": "2019-01",
+                "signalMonth": "2019-01",
                 "dir": "down",
                 "from": "spring",
                 "to": "autumn"
               },
               {
                 "month": "2020-09",
+                "decisionMonth": "2020-09",
+                "signalMonth": "2020-09",
                 "dir": "up",
                 "from": "winter",
                 "to": "summer"
               },
               {
                 "month": "2023-08",
+                "decisionMonth": "2023-08",
+                "signalMonth": "2023-08",
                 "dir": "down",
                 "from": "summer",
                 "to": "winter"
@@ -1060,58 +1084,56 @@
             "events": [
               {
                 "month": "2017-09",
+                "decisionMonth": "2017-09",
+                "signalMonth": "2017-08",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2017-12",
+                "decisionMonth": "2017-12",
+                "signalMonth": "2017-11",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-01",
-                "dir": "down",
-                "from": null,
-                "to": null
-              },
-              {
-                "month": "2019-07",
-                "dir": "down",
-                "from": null,
-                "to": null
-              },
-              {
-                "month": "2019-11",
+                "decisionMonth": "2019-01",
+                "signalMonth": "2018-12",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2020-09",
+                "decisionMonth": "2020-09",
+                "signalMonth": "2020-08",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2023-02",
+                "decisionMonth": "2023-02",
+                "signalMonth": "2023-01",
                 "dir": "down",
                 "from": null,
                 "to": null
               }
             ],
-            "eventCount": 7,
+            "eventCount": 5,
             "eligibleLabels": 2,
-            "matched": 1,
-            "precision": 0.143,
-            "recall": 0.5,
-            "f1": 0.222,
+            "matched": 0,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
             "byDirection": {
               "downturn": {
                 "eligible": 1,
-                "matched": 1,
-                "recall": 1
+                "matched": 0,
+                "recall": 0
               },
               "upturn": {
                 "eligible": 1,
@@ -1120,8 +1142,8 @@
               }
             },
             "falseAlarms": {
-              "count": 6,
-              "perYear": 0.6,
+              "count": 5,
+              "perYear": 0.5,
               "list": [
                 {
                   "month": "2017-09",
@@ -1151,15 +1173,6 @@
                   }
                 },
                 {
-                  "month": "2019-07",
-                  "dir": "down",
-                  "nearestLabel": {
-                    "month": "2020-02",
-                    "dir": "down",
-                    "diffMonths": -7
-                  }
-                },
-                {
                   "month": "2020-09",
                   "dir": "up",
                   "nearestLabel": {
@@ -1181,6 +1194,12 @@
             },
             "missedLabels": [
               {
+                "month": "2020-02",
+                "type": "peak",
+                "dir": "down",
+                "status": "confirmed"
+              },
+              {
                 "month": "2020-04",
                 "type": "trough",
                 "dir": "up",
@@ -1189,41 +1208,19 @@
             ],
             "latency": {
               "definition": "주 = 인식일 − 라벨 월 값 공표일(미국만). 보조 = 사건 월 − 라벨 월.",
-              "matches": [
-                {
-                  "label": "2020-02",
-                  "labelStatus": "confirmed",
-                  "dir": "down",
-                  "event": "2019-11",
-                  "diffMonths": -3,
-                  "recognitionDate": "2019-11-29",
-                  "recognitionBasis": "last_weekday_approx",
-                  "availableDate": "2020-03-27",
-                  "availabilityBasis": "alfred-first-release(라벨 월 값 중 가장 늦은 공표일)",
-                  "latencyDays": -119,
-                  "latencyMonths": -3.91,
-                  "vsOfficialAnnouncementDays": 192
-                }
-              ],
-              "primaryCount": 1,
-              "primaryDaysMedian": -119,
-              "primaryDaysMean": -119,
-              "primaryDaysRange": [
-                119,
-                119
-              ],
-              "primaryMonthsMedianAbs": 3.91,
-              "secondaryMonthsMedianAbs": 3,
-              "secondaryMonths": [
-                -3
-              ],
-              "secondaryMonthsMedian": -3,
-              "earlyCount": 1,
+              "matches": [],
+              "primaryCount": 0,
+              "primaryDaysMedian": null,
+              "primaryDaysMean": null,
+              "primaryDaysRange": null,
+              "primaryMonthsMedianAbs": null,
+              "secondaryMonthsMedianAbs": null,
+              "secondaryMonths": [],
+              "secondaryMonthsMedian": null,
+              "earlyCount": 0,
               "lateCount": 0,
               "onTimeCount": 0,
-              "vsOfficialAnnouncementDays": [
-                192
-              ]
+              "vsOfficialAnnouncementDays": []
             },
             "unconfirmed": {
               "months": 120,
@@ -1245,23 +1242,23 @@
             "floors": {
               "recall": {
                 "threshold": "≥ 0.75",
-                "value": 0.5,
+                "value": 0,
                 "pass": false
               },
               "f1": {
                 "threshold": "≥ 0.70",
-                "value": 0.22222222222222224,
+                "value": 0,
                 "pass": false
               },
               "falseAlarmPerYear": {
                 "threshold": "≤ 0.5",
-                "value": 0.6,
-                "pass": false
+                "value": 0.5,
+                "pass": true
               },
               "latencyMonthsMedianAbs": {
                 "threshold": "≤ 2 (|중앙값|, 의사결정 가능 시점)",
-                "value": 3.91,
-                "pass": false
+                "value": null,
+                "pass": null
               },
               "unconfirmedRate": {
                 "threshold": "≤ 15% (엄격 정의)",
@@ -1286,13 +1283,13 @@
                 "pass": true
               }
             },
-            "floorsJudged": 6,
-            "floorsPassed": [],
+            "floorsJudged": 5,
+            "floorsPassed": [
+              "falseAlarmPerYear"
+            ],
             "floorsFailed": [
               "recall",
               "f1",
-              "falseAlarmPerYear",
-              "latencyMonthsMedianAbs",
               "unconfirmedRate",
               "unconfirmedLongestRun"
             ],
@@ -1310,18 +1307,24 @@
             "events": [
               {
                 "month": "2020-05",
+                "decisionMonth": "2020-05",
+                "signalMonth": "2020-05",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2020-09",
+                "decisionMonth": "2020-09",
+                "signalMonth": "2020-09",
                 "dir": "up",
                 "from": "winter",
                 "to": "summer"
               },
               {
                 "month": "2023-08",
+                "decisionMonth": "2023-08",
+                "signalMonth": "2023-08",
                 "dir": "down",
                 "from": "summer",
                 "to": "winter"
@@ -1385,6 +1388,8 @@
                   "labelStatus": "confirmed",
                   "dir": "down",
                   "event": "2020-05",
+                  "decisionMonth": "2020-05",
+                  "signalMonth": "2020-05",
                   "diffMonths": 3,
                   "recognitionDate": "2020-05-29",
                   "recognitionBasis": "last_weekday_approx",
@@ -1572,31 +1577,31 @@
             }
           },
           "A2": {
-            "recall": 1,
-            "f1": 0.444,
-            "falseAlarmPerYear": 0.5,
-            "matched": 2,
+            "recall": 0.5,
+            "f1": 0.286,
+            "falseAlarmPerYear": 0.4,
+            "matched": 1,
             "eligible": 2,
-            "secondaryMonthsMedian": 1,
+            "secondaryMonthsMedian": 5,
             "floors": {
               "recall": {
                 "threshold": "≥ 0.75",
-                "value": 1,
-                "pass": true
+                "value": 0.5,
+                "pass": false
               },
               "f1": {
                 "threshold": "≥ 0.70",
-                "value": 0.4444444444444445,
+                "value": 0.28571428571428575,
                 "pass": false
               },
               "falseAlarmPerYear": {
                 "threshold": "≤ 0.5",
-                "value": 0.5,
+                "value": 0.4,
                 "pass": true
               },
               "latencyMonthsMedianAbs": {
                 "threshold": "≤ 2 (|중앙값|, 의사결정 가능 시점)",
-                "value": 3.99,
+                "value": 4.07,
                 "pass": false
               },
               "unconfirmedRate": {
@@ -1717,108 +1722,144 @@
             "events": [
               {
                 "month": "2017-09",
+                "decisionMonth": "2017-09",
+                "signalMonth": "2017-09",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2017-11",
+                "decisionMonth": "2017-11",
+                "signalMonth": "2017-11",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-01",
+                "decisionMonth": "2019-01",
+                "signalMonth": "2019-01",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2020-08",
+                "decisionMonth": "2020-08",
+                "signalMonth": "2020-08",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-03",
+                "decisionMonth": "2021-03",
+                "signalMonth": "2021-03",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-06",
+                "decisionMonth": "2021-06",
+                "signalMonth": "2021-06",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-10",
+                "decisionMonth": "2021-10",
+                "signalMonth": "2021-10",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-12",
+                "decisionMonth": "2021-12",
+                "signalMonth": "2021-12",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2022-07",
+                "decisionMonth": "2022-07",
+                "signalMonth": "2022-07",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2023-04",
+                "decisionMonth": "2023-04",
+                "signalMonth": "2023-04",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2023-07",
+                "decisionMonth": "2023-07",
+                "signalMonth": "2023-07",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2023-10",
+                "decisionMonth": "2023-10",
+                "signalMonth": "2023-10",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2024-02",
+                "decisionMonth": "2024-02",
+                "signalMonth": "2024-02",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2024-05",
+                "decisionMonth": "2024-05",
+                "signalMonth": "2024-05",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2024-10",
+                "decisionMonth": "2024-10",
+                "signalMonth": "2024-10",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2025-01",
+                "decisionMonth": "2025-01",
+                "signalMonth": "2025-01",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2025-11",
+                "decisionMonth": "2025-11",
+                "signalMonth": "2025-11",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2026-03",
+                "decisionMonth": "2026-03",
+                "signalMonth": "2026-03",
                 "dir": "up",
                 "from": null,
                 "to": null
@@ -2124,30 +2165,40 @@
             "events": [
               {
                 "month": "2017-06",
+                "decisionMonth": "2017-06",
+                "signalMonth": "2017-06",
                 "dir": "up",
                 "from": "autumn",
                 "to": "spring"
               },
               {
                 "month": "2019-02",
+                "decisionMonth": "2019-02",
+                "signalMonth": "2019-02",
                 "dir": "down",
                 "from": "spring",
                 "to": "autumn"
               },
               {
                 "month": "2020-09",
+                "decisionMonth": "2020-09",
+                "signalMonth": "2020-09",
                 "dir": "up",
                 "from": "winter",
                 "to": "summer"
               },
               {
                 "month": "2023-02",
+                "decisionMonth": "2023-02",
+                "signalMonth": "2023-02",
                 "dir": "down",
                 "from": "spring",
                 "to": "winter"
               },
               {
                 "month": "2023-05",
+                "decisionMonth": "2023-05",
+                "signalMonth": "2023-05",
                 "dir": "up",
                 "from": "winter",
                 "to": "summer"
@@ -2337,108 +2388,144 @@
             "events": [
               {
                 "month": "2017-10",
+                "decisionMonth": "2017-10",
+                "signalMonth": "2017-09",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2017-12",
+                "decisionMonth": "2017-12",
+                "signalMonth": "2017-11",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-02",
+                "decisionMonth": "2019-02",
+                "signalMonth": "2019-01",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2020-09",
+                "decisionMonth": "2020-09",
+                "signalMonth": "2020-08",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-04",
+                "decisionMonth": "2021-04",
+                "signalMonth": "2021-03",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-07",
+                "decisionMonth": "2021-07",
+                "signalMonth": "2021-06",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-11",
+                "decisionMonth": "2021-11",
+                "signalMonth": "2021-10",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2022-01",
+                "decisionMonth": "2022-01",
+                "signalMonth": "2021-12",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2022-08",
+                "decisionMonth": "2022-08",
+                "signalMonth": "2022-07",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2023-05",
+                "decisionMonth": "2023-05",
+                "signalMonth": "2023-04",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2023-08",
+                "decisionMonth": "2023-08",
+                "signalMonth": "2023-07",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2023-11",
+                "decisionMonth": "2023-11",
+                "signalMonth": "2023-10",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2024-03",
+                "decisionMonth": "2024-03",
+                "signalMonth": "2024-02",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2024-06",
+                "decisionMonth": "2024-06",
+                "signalMonth": "2024-05",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2024-11",
+                "decisionMonth": "2024-11",
+                "signalMonth": "2024-10",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2025-02",
+                "decisionMonth": "2025-02",
+                "signalMonth": "2025-01",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2025-12",
+                "decisionMonth": "2025-12",
+                "signalMonth": "2025-11",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2026-04",
+                "decisionMonth": "2026-04",
+                "signalMonth": "2026-03",
                 "dir": "up",
                 "from": null,
                 "to": null
@@ -2744,24 +2831,32 @@
             "events": [
               {
                 "month": "2019-06",
+                "decisionMonth": "2019-06",
+                "signalMonth": "2019-06",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2020-09",
+                "decisionMonth": "2020-09",
+                "signalMonth": "2020-09",
                 "dir": "up",
                 "from": "winter",
                 "to": "summer"
               },
               {
                 "month": "2023-02",
+                "decisionMonth": "2023-02",
+                "signalMonth": "2023-02",
                 "dir": "down",
                 "from": "spring",
                 "to": "winter"
               },
               {
                 "month": "2023-05",
+                "decisionMonth": "2023-05",
+                "signalMonth": "2023-05",
                 "dir": "up",
                 "from": "winter",
                 "to": "summer"
@@ -3162,84 +3257,112 @@
             "events": [
               {
                 "month": "2017-08",
+                "decisionMonth": "2017-08",
+                "signalMonth": "2017-08",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2017-11",
+                "decisionMonth": "2017-11",
+                "signalMonth": "2017-11",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2018-12",
+                "decisionMonth": "2018-12",
+                "signalMonth": "2018-12",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-09",
+                "decisionMonth": "2019-09",
+                "signalMonth": "2019-09",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-11",
+                "decisionMonth": "2019-11",
+                "signalMonth": "2019-11",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2020-08",
+                "decisionMonth": "2020-08",
+                "signalMonth": "2020-08",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-03",
+                "decisionMonth": "2021-03",
+                "signalMonth": "2021-03",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-04",
+                "decisionMonth": "2021-04",
+                "signalMonth": "2021-04",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-10",
+                "decisionMonth": "2021-10",
+                "signalMonth": "2021-10",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-12",
+                "decisionMonth": "2021-12",
+                "signalMonth": "2021-12",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2022-08",
+                "decisionMonth": "2022-08",
+                "signalMonth": "2022-08",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2023-10",
+                "decisionMonth": "2023-10",
+                "signalMonth": "2023-10",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2024-02",
+                "decisionMonth": "2024-02",
+                "signalMonth": "2024-02",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2025-01",
+                "decisionMonth": "2025-01",
+                "signalMonth": "2025-01",
                 "dir": "up",
                 "from": null,
                 "to": null
@@ -3402,6 +3525,8 @@
                   "labelStatus": "confirmed",
                   "dir": "down",
                   "event": "2019-11",
+                  "decisionMonth": "2019-11",
+                  "signalMonth": "2019-11",
                   "diffMonths": -3,
                   "recognitionDate": "2019-11-29",
                   "recognitionBasis": "last_weekday_approx",
@@ -3517,18 +3642,24 @@
             "events": [
               {
                 "month": "2019-01",
+                "decisionMonth": "2019-01",
+                "signalMonth": "2019-01",
                 "dir": "down",
                 "from": "spring",
                 "to": "autumn"
               },
               {
                 "month": "2020-09",
+                "decisionMonth": "2020-09",
+                "signalMonth": "2020-09",
                 "dir": "up",
                 "from": "winter",
                 "to": "summer"
               },
               {
                 "month": "2022-09",
+                "decisionMonth": "2022-09",
+                "signalMonth": "2022-09",
                 "dir": "down",
                 "from": "spring",
                 "to": "autumn"
@@ -3700,89 +3831,107 @@
             "events": [
               {
                 "month": "2017-09",
+                "decisionMonth": "2017-09",
+                "signalMonth": "2017-08",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2017-12",
+                "decisionMonth": "2017-12",
+                "signalMonth": "2017-11",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-01",
+                "decisionMonth": "2019-01",
+                "signalMonth": "2018-12",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-10",
+                "decisionMonth": "2019-10",
+                "signalMonth": "2019-09",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-12",
+                "decisionMonth": "2019-12",
+                "signalMonth": "2019-11",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2020-09",
-                "dir": "up",
-                "from": null,
-                "to": null
-              },
-              {
-                "month": "2021-05",
+                "decisionMonth": "2020-09",
+                "signalMonth": "2020-08",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-11",
+                "decisionMonth": "2021-11",
+                "signalMonth": "2021-10",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2022-01",
+                "decisionMonth": "2022-01",
+                "signalMonth": "2021-12",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2022-09",
+                "decisionMonth": "2022-09",
+                "signalMonth": "2022-08",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2023-11",
+                "decisionMonth": "2023-11",
+                "signalMonth": "2023-10",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2024-03",
+                "decisionMonth": "2024-03",
+                "signalMonth": "2024-02",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2025-02",
+                "decisionMonth": "2025-02",
+                "signalMonth": "2025-01",
                 "dir": "up",
                 "from": null,
                 "to": null
               }
             ],
-            "eventCount": 13,
+            "eventCount": 12,
             "eligibleLabels": 2,
             "matched": 1,
-            "precision": 0.077,
+            "precision": 0.083,
             "recall": 0.5,
-            "f1": 0.133,
+            "f1": 0.143,
             "byDirection": {
               "downturn": {
                 "eligible": 1,
@@ -3796,8 +3945,8 @@
               }
             },
             "falseAlarms": {
-              "count": 12,
-              "perYear": 1.2,
+              "count": 11,
+              "perYear": 1.1,
               "list": [
                 {
                   "month": "2017-09",
@@ -3842,15 +3991,6 @@
                     "month": "2020-04",
                     "dir": "up",
                     "diffMonths": 5
-                  }
-                },
-                {
-                  "month": "2021-05",
-                  "dir": "up",
-                  "nearestLabel": {
-                    "month": "2020-04",
-                    "dir": "up",
-                    "diffMonths": 13
                   }
                 },
                 {
@@ -3925,6 +4065,8 @@
                   "labelStatus": "confirmed",
                   "dir": "down",
                   "event": "2019-12",
+                  "decisionMonth": "2019-12",
+                  "signalMonth": "2019-11",
                   "diffMonths": -2,
                   "recognitionDate": "2019-12-31",
                   "recognitionBasis": "last_weekday_approx",
@@ -3980,12 +4122,12 @@
               },
               "f1": {
                 "threshold": "≥ 0.70",
-                "value": 0.13333333333333336,
+                "value": 0.14285714285714285,
                 "pass": false
               },
               "falseAlarmPerYear": {
                 "threshold": "≤ 0.5",
-                "value": 1.2,
+                "value": 1.1,
                 "pass": false
               },
               "latencyMonthsMedianAbs": {
@@ -4040,18 +4182,24 @@
             "events": [
               {
                 "month": "2020-04",
+                "decisionMonth": "2020-04",
+                "signalMonth": "2020-04",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2020-09",
+                "decisionMonth": "2020-09",
+                "signalMonth": "2020-09",
                 "dir": "up",
                 "from": "winter",
                 "to": "summer"
               },
               {
                 "month": "2023-01",
+                "decisionMonth": "2023-01",
+                "signalMonth": "2023-01",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
@@ -4115,6 +4263,8 @@
                   "labelStatus": "confirmed",
                   "dir": "down",
                   "event": "2020-04",
+                  "decisionMonth": "2020-04",
+                  "signalMonth": "2020-04",
                   "diffMonths": 2,
                   "recognitionDate": "2020-04-30",
                   "recognitionBasis": "last_weekday_approx",
@@ -4303,8 +4453,8 @@
           },
           "A2": {
             "recall": 1,
-            "f1": 0.267,
-            "falseAlarmPerYear": 1.1,
+            "f1": 0.286,
+            "falseAlarmPerYear": 1,
             "matched": 2,
             "eligible": 2,
             "secondaryMonthsMedian": 1.5,
@@ -4316,12 +4466,12 @@
               },
               "f1": {
                 "threshold": "≥ 0.70",
-                "value": 0.2666666666666667,
+                "value": 0.2857142857142857,
                 "pass": false
               },
               "falseAlarmPerYear": {
                 "threshold": "≤ 0.5",
-                "value": 1.1,
+                "value": 1,
                 "pass": false
               },
               "latencyMonthsMedianAbs": {
@@ -4451,96 +4601,128 @@
             "events": [
               {
                 "month": "2017-08",
+                "decisionMonth": "2017-08",
+                "signalMonth": "2017-08",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2017-11",
+                "decisionMonth": "2017-11",
+                "signalMonth": "2017-11",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-01",
+                "decisionMonth": "2019-01",
+                "signalMonth": "2019-01",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-04",
+                "decisionMonth": "2019-04",
+                "signalMonth": "2019-04",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-07",
+                "decisionMonth": "2019-07",
+                "signalMonth": "2019-07",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-09",
+                "decisionMonth": "2019-09",
+                "signalMonth": "2019-09",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-10",
+                "decisionMonth": "2019-10",
+                "signalMonth": "2019-10",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2020-08",
+                "decisionMonth": "2020-08",
+                "signalMonth": "2020-08",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-10",
+                "decisionMonth": "2021-10",
+                "signalMonth": "2021-10",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-12",
+                "decisionMonth": "2021-12",
+                "signalMonth": "2021-12",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2022-07",
+                "decisionMonth": "2022-07",
+                "signalMonth": "2022-07",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2023-10",
+                "decisionMonth": "2023-10",
+                "signalMonth": "2023-10",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2024-02",
+                "decisionMonth": "2024-02",
+                "signalMonth": "2024-02",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2025-01",
+                "decisionMonth": "2025-01",
+                "signalMonth": "2025-01",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2025-07",
+                "decisionMonth": "2025-07",
+                "signalMonth": "2025-07",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2025-10",
+                "decisionMonth": "2025-10",
+                "signalMonth": "2025-10",
                 "dir": "up",
                 "from": null,
                 "to": null
@@ -4828,12 +5010,16 @@
             "events": [
               {
                 "month": "2019-02",
+                "decisionMonth": "2019-02",
+                "signalMonth": "2019-02",
                 "dir": "down",
                 "from": "spring",
                 "to": "autumn"
               },
               {
                 "month": "2020-09",
+                "decisionMonth": "2020-09",
+                "signalMonth": "2020-09",
                 "dir": "up",
                 "from": "winter",
                 "to": "summer"
@@ -4996,100 +5182,128 @@
             "events": [
               {
                 "month": "2017-09",
+                "decisionMonth": "2017-09",
+                "signalMonth": "2017-08",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2017-12",
+                "decisionMonth": "2017-12",
+                "signalMonth": "2017-11",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-02",
+                "decisionMonth": "2019-02",
+                "signalMonth": "2019-01",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-05",
+                "decisionMonth": "2019-05",
+                "signalMonth": "2019-04",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-08",
-                "dir": "down",
-                "from": null,
-                "to": null
-              },
-              {
-                "month": "2019-11",
+                "decisionMonth": "2019-08",
+                "signalMonth": "2019-07",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2020-09",
+                "decisionMonth": "2020-09",
+                "signalMonth": "2020-08",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-11",
+                "decisionMonth": "2021-11",
+                "signalMonth": "2021-10",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2022-01",
+                "decisionMonth": "2022-01",
+                "signalMonth": "2021-12",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2022-08",
+                "decisionMonth": "2022-08",
+                "signalMonth": "2022-07",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2023-11",
+                "decisionMonth": "2023-11",
+                "signalMonth": "2023-10",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2024-03",
+                "decisionMonth": "2024-03",
+                "signalMonth": "2024-02",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2025-02",
+                "decisionMonth": "2025-02",
+                "signalMonth": "2025-01",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2025-08",
+                "decisionMonth": "2025-08",
+                "signalMonth": "2025-07",
                 "dir": "down",
+                "from": null,
+                "to": null
+              },
+              {
+                "month": "2026-01",
+                "decisionMonth": "2026-01",
+                "signalMonth": "2025-12",
+                "dir": "up",
                 "from": null,
                 "to": null
               }
             ],
             "eventCount": 14,
             "eligibleLabels": 2,
-            "matched": 1,
-            "precision": 0.071,
-            "recall": 0.5,
-            "f1": 0.125,
+            "matched": 0,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
             "byDirection": {
               "downturn": {
                 "eligible": 1,
-                "matched": 1,
-                "recall": 1
+                "matched": 0,
+                "recall": 0
               },
               "upturn": {
                 "eligible": 1,
@@ -5098,8 +5312,8 @@
               }
             },
             "falseAlarms": {
-              "count": 13,
-              "perYear": 1.3,
+              "count": 14,
+              "perYear": 1.4,
               "list": [
                 {
                   "month": "2017-09",
@@ -5217,10 +5431,25 @@
                     "dir": "up",
                     "diffMonths": 64
                   }
+                },
+                {
+                  "month": "2026-01",
+                  "dir": "up",
+                  "nearestLabel": {
+                    "month": "2020-04",
+                    "dir": "up",
+                    "diffMonths": 69
+                  }
                 }
               ]
             },
             "missedLabels": [
+              {
+                "month": "2020-02",
+                "type": "peak",
+                "dir": "down",
+                "status": "confirmed"
+              },
               {
                 "month": "2020-04",
                 "type": "trough",
@@ -5230,41 +5459,19 @@
             ],
             "latency": {
               "definition": "주 = 인식일 − 라벨 월 값 공표일(미국만). 보조 = 사건 월 − 라벨 월.",
-              "matches": [
-                {
-                  "label": "2020-02",
-                  "labelStatus": "confirmed",
-                  "dir": "down",
-                  "event": "2019-11",
-                  "diffMonths": -3,
-                  "recognitionDate": "2019-11-29",
-                  "recognitionBasis": "last_weekday_approx",
-                  "availableDate": "2020-03-27",
-                  "availabilityBasis": "alfred-first-release(라벨 월 값 중 가장 늦은 공표일)",
-                  "latencyDays": -119,
-                  "latencyMonths": -3.91,
-                  "vsOfficialAnnouncementDays": 192
-                }
-              ],
-              "primaryCount": 1,
-              "primaryDaysMedian": -119,
-              "primaryDaysMean": -119,
-              "primaryDaysRange": [
-                119,
-                119
-              ],
-              "primaryMonthsMedianAbs": 3.91,
-              "secondaryMonthsMedianAbs": 3,
-              "secondaryMonths": [
-                -3
-              ],
-              "secondaryMonthsMedian": -3,
-              "earlyCount": 1,
+              "matches": [],
+              "primaryCount": 0,
+              "primaryDaysMedian": null,
+              "primaryDaysMean": null,
+              "primaryDaysRange": null,
+              "primaryMonthsMedianAbs": null,
+              "secondaryMonthsMedianAbs": null,
+              "secondaryMonths": [],
+              "secondaryMonthsMedian": null,
+              "earlyCount": 0,
               "lateCount": 0,
               "onTimeCount": 0,
-              "vsOfficialAnnouncementDays": [
-                192
-              ]
+              "vsOfficialAnnouncementDays": []
             },
             "unconfirmed": {
               "months": 120,
@@ -5286,23 +5493,23 @@
             "floors": {
               "recall": {
                 "threshold": "≥ 0.75",
-                "value": 0.5,
+                "value": 0,
                 "pass": false
               },
               "f1": {
                 "threshold": "≥ 0.70",
-                "value": 0.125,
+                "value": 0,
                 "pass": false
               },
               "falseAlarmPerYear": {
                 "threshold": "≤ 0.5",
-                "value": 1.3,
+                "value": 1.4,
                 "pass": false
               },
               "latencyMonthsMedianAbs": {
                 "threshold": "≤ 2 (|중앙값|, 의사결정 가능 시점)",
-                "value": 3.91,
-                "pass": false
+                "value": null,
+                "pass": null
               },
               "unconfirmedRate": {
                 "threshold": "≤ 15% (엄격 정의)",
@@ -5327,13 +5534,12 @@
                 "pass": true
               }
             },
-            "floorsJudged": 6,
+            "floorsJudged": 5,
             "floorsPassed": [],
             "floorsFailed": [
               "recall",
               "f1",
               "falseAlarmPerYear",
-              "latencyMonthsMedianAbs",
               "unconfirmedRate",
               "unconfirmedLongestRun"
             ],
@@ -5351,12 +5557,16 @@
             "events": [
               {
                 "month": "2020-04",
+                "decisionMonth": "2020-04",
+                "signalMonth": "2020-04",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2020-09",
+                "decisionMonth": "2020-09",
+                "signalMonth": "2020-09",
                 "dir": "up",
                 "from": "winter",
                 "to": "summer"
@@ -5411,6 +5621,8 @@
                   "labelStatus": "confirmed",
                   "dir": "down",
                   "event": "2020-04",
+                  "decisionMonth": "2020-04",
+                  "signalMonth": "2020-04",
                   "diffMonths": 2,
                   "recognitionDate": "2020-04-30",
                   "recognitionBasis": "last_weekday_approx",
@@ -5603,7 +5815,7 @@
             "falseAlarmPerYear": 1.2,
             "matched": 2,
             "eligible": 2,
-            "secondaryMonthsMedian": 1,
+            "secondaryMonthsMedian": -0.5,
             "floors": {
               "recall": {
                 "threshold": "≥ 0.75",
@@ -5622,7 +5834,7 @@
               },
               "latencyMonthsMedianAbs": {
                 "threshold": "≤ 2 (|중앙값|, 의사결정 가능 시점)",
-                "value": 3.99,
+                "value": 5.49,
                 "pass": false
               },
               "unconfirmedRate": {
@@ -5744,30 +5956,40 @@
             "events": [
               {
                 "month": "2017-03",
+                "decisionMonth": "2017-03",
+                "signalMonth": "2017-03",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2018-12",
+                "decisionMonth": "2018-12",
+                "signalMonth": "2018-12",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-02",
+                "decisionMonth": "2021-02",
+                "signalMonth": "2021-02",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2023-01",
+                "decisionMonth": "2023-01",
+                "signalMonth": "2023-01",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2026-02",
+                "decisionMonth": "2026-02",
+                "signalMonth": "2026-02",
                 "dir": "up",
                 "from": null,
                 "to": null
@@ -5957,30 +6179,40 @@
             "events": [
               {
                 "month": "2017-04",
+                "decisionMonth": "2017-04",
+                "signalMonth": "2017-04",
                 "dir": "up",
                 "from": "autumn",
                 "to": "summer"
               },
               {
                 "month": "2019-01",
+                "decisionMonth": "2019-01",
+                "signalMonth": "2019-01",
                 "dir": "down",
                 "from": "summer",
                 "to": "winter"
               },
               {
                 "month": "2021-04",
+                "decisionMonth": "2021-04",
+                "signalMonth": "2021-04",
                 "dir": "up",
                 "from": "autumn",
                 "to": "summer"
               },
               {
                 "month": "2023-03",
+                "decisionMonth": "2023-03",
+                "signalMonth": "2023-03",
                 "dir": "down",
                 "from": "spring",
                 "to": "autumn"
               },
               {
                 "month": "2026-04",
+                "decisionMonth": "2026-04",
+                "signalMonth": "2026-04",
                 "dir": "up",
                 "from": "winter",
                 "to": "summer"
@@ -6170,30 +6402,40 @@
             "events": [
               {
                 "month": "2017-04",
+                "decisionMonth": "2017-04",
+                "signalMonth": "2017-03",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-01",
+                "decisionMonth": "2019-01",
+                "signalMonth": "2018-12",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-03",
+                "decisionMonth": "2021-03",
+                "signalMonth": "2021-02",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2023-02",
+                "decisionMonth": "2023-02",
+                "signalMonth": "2023-01",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2026-03",
+                "decisionMonth": "2026-03",
+                "signalMonth": "2026-02",
                 "dir": "up",
                 "from": null,
                 "to": null
@@ -6383,60 +6625,80 @@
             "events": [
               {
                 "month": "2019-01",
+                "decisionMonth": "2019-01",
+                "signalMonth": "2019-01",
                 "dir": "down",
                 "from": "summer",
                 "to": "winter"
               },
               {
                 "month": "2019-09",
+                "decisionMonth": "2019-09",
+                "signalMonth": "2019-09",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2020-02",
+                "decisionMonth": "2020-02",
+                "signalMonth": "2020-02",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2020-06",
+                "decisionMonth": "2020-06",
+                "signalMonth": "2020-06",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2023-07",
+                "decisionMonth": "2023-07",
+                "signalMonth": "2023-07",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2024-01",
+                "decisionMonth": "2024-01",
+                "signalMonth": "2024-01",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2024-07",
+                "decisionMonth": "2024-07",
+                "signalMonth": "2024-07",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2025-01",
+                "decisionMonth": "2025-01",
+                "signalMonth": "2025-01",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2025-06",
+                "decisionMonth": "2025-06",
+                "signalMonth": "2025-06",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2026-04",
+                "decisionMonth": "2026-04",
+                "signalMonth": "2026-04",
                 "dir": "up",
                 "from": "winter",
                 "to": "summer"
@@ -6887,30 +7149,40 @@
             "events": [
               {
                 "month": "2017-03",
+                "decisionMonth": "2017-03",
+                "signalMonth": "2017-03",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-01",
+                "decisionMonth": "2019-01",
+                "signalMonth": "2019-01",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-02",
+                "decisionMonth": "2021-02",
+                "signalMonth": "2021-02",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2023-01",
+                "decisionMonth": "2023-01",
+                "signalMonth": "2023-01",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2026-02",
+                "decisionMonth": "2026-02",
+                "signalMonth": "2026-02",
                 "dir": "up",
                 "from": null,
                 "to": null
@@ -7100,24 +7372,32 @@
             "events": [
               {
                 "month": "2017-04",
+                "decisionMonth": "2017-04",
+                "signalMonth": "2017-04",
                 "dir": "up",
                 "from": "autumn",
                 "to": "summer"
               },
               {
                 "month": "2019-02",
+                "decisionMonth": "2019-02",
+                "signalMonth": "2019-02",
                 "dir": "down",
                 "from": "spring",
                 "to": "winter"
               },
               {
                 "month": "2021-04",
+                "decisionMonth": "2021-04",
+                "signalMonth": "2021-04",
                 "dir": "up",
                 "from": "autumn",
                 "to": "summer"
               },
               {
                 "month": "2023-03",
+                "decisionMonth": "2023-03",
+                "signalMonth": "2023-03",
                 "dir": "down",
                 "from": "spring",
                 "to": "autumn"
@@ -7298,30 +7578,40 @@
             "events": [
               {
                 "month": "2017-04",
+                "decisionMonth": "2017-04",
+                "signalMonth": "2017-03",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2019-02",
+                "decisionMonth": "2019-02",
+                "signalMonth": "2019-01",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2021-03",
+                "decisionMonth": "2021-03",
+                "signalMonth": "2021-02",
                 "dir": "up",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2023-02",
+                "decisionMonth": "2023-02",
+                "signalMonth": "2023-01",
                 "dir": "down",
                 "from": null,
                 "to": null
               },
               {
                 "month": "2026-03",
+                "decisionMonth": "2026-03",
+                "signalMonth": "2026-02",
                 "dir": "up",
                 "from": null,
                 "to": null
@@ -7511,42 +7801,56 @@
             "events": [
               {
                 "month": "2019-02",
+                "decisionMonth": "2019-02",
+                "signalMonth": "2019-02",
                 "dir": "down",
                 "from": "spring",
                 "to": "winter"
               },
               {
                 "month": "2019-09",
+                "decisionMonth": "2019-09",
+                "signalMonth": "2019-09",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2020-02",
+                "decisionMonth": "2020-02",
+                "signalMonth": "2020-02",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2020-06",
+                "decisionMonth": "2020-06",
+                "signalMonth": "2020-06",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2023-07",
+                "decisionMonth": "2023-07",
+                "signalMonth": "2023-07",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2024-01",
+                "decisionMonth": "2024-01",
+                "signalMonth": "2024-01",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
               },
               {
                 "month": "2025-06",
+                "decisionMonth": "2025-06",
+                "signalMonth": "2025-06",
                 "dir": "down",
                 "from": "autumn",
                 "to": "winter"
@@ -7971,72 +8275,96 @@
           "events": [
             {
               "month": "2006-10",
+              "decisionMonth": "2006-10",
+              "signalMonth": "2006-10",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2007-05",
+              "decisionMonth": "2007-05",
+              "signalMonth": "2007-05",
               "dir": "up",
               "from": null,
               "to": null
             },
             {
               "month": "2008-07",
+              "decisionMonth": "2008-07",
+              "signalMonth": "2008-07",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2009-10",
+              "decisionMonth": "2009-10",
+              "signalMonth": "2009-10",
               "dir": "up",
               "from": null,
               "to": null
             },
             {
               "month": "2011-12",
+              "decisionMonth": "2011-12",
+              "signalMonth": "2011-12",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2015-05",
+              "decisionMonth": "2015-05",
+              "signalMonth": "2015-05",
               "dir": "up",
               "from": null,
               "to": null
             },
             {
               "month": "2016-02",
+              "decisionMonth": "2016-02",
+              "signalMonth": "2016-02",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2017-03",
+              "decisionMonth": "2017-03",
+              "signalMonth": "2017-03",
               "dir": "up",
               "from": null,
               "to": null
             },
             {
               "month": "2018-12",
+              "decisionMonth": "2018-12",
+              "signalMonth": "2018-12",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2021-02",
+              "decisionMonth": "2021-02",
+              "signalMonth": "2021-02",
               "dir": "up",
               "from": null,
               "to": null
             },
             {
               "month": "2023-01",
+              "decisionMonth": "2023-01",
+              "signalMonth": "2023-01",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2026-02",
+              "decisionMonth": "2026-02",
+              "signalMonth": "2026-02",
               "dir": "up",
               "from": null,
               "to": null
@@ -8312,72 +8640,96 @@
           "events": [
             {
               "month": "2006-11",
+              "decisionMonth": "2006-11",
+              "signalMonth": "2006-11",
               "dir": "down",
               "from": "spring",
               "to": "autumn"
             },
             {
               "month": "2007-07",
+              "decisionMonth": "2007-07",
+              "signalMonth": "2007-07",
               "dir": "up",
               "from": "autumn",
               "to": "spring"
             },
             {
               "month": "2008-08",
+              "decisionMonth": "2008-08",
+              "signalMonth": "2008-08",
               "dir": "down",
               "from": "spring",
               "to": "autumn"
             },
             {
               "month": "2010-01",
+              "decisionMonth": "2010-01",
+              "signalMonth": "2010-01",
               "dir": "up",
               "from": "autumn",
               "to": "spring"
             },
             {
               "month": "2012-01",
+              "decisionMonth": "2012-01",
+              "signalMonth": "2012-01",
               "dir": "down",
               "from": "spring",
               "to": "winter"
             },
             {
               "month": "2015-06",
+              "decisionMonth": "2015-06",
+              "signalMonth": "2015-06",
               "dir": "up",
               "from": "winter",
               "to": "summer"
             },
             {
               "month": "2016-04",
+              "decisionMonth": "2016-04",
+              "signalMonth": "2016-04",
               "dir": "down",
               "from": "spring",
               "to": "autumn"
             },
             {
               "month": "2017-04",
+              "decisionMonth": "2017-04",
+              "signalMonth": "2017-04",
               "dir": "up",
               "from": "autumn",
               "to": "summer"
             },
             {
               "month": "2019-01",
+              "decisionMonth": "2019-01",
+              "signalMonth": "2019-01",
               "dir": "down",
               "from": "summer",
               "to": "winter"
             },
             {
               "month": "2021-04",
+              "decisionMonth": "2021-04",
+              "signalMonth": "2021-04",
               "dir": "up",
               "from": "autumn",
               "to": "summer"
             },
             {
               "month": "2023-03",
+              "decisionMonth": "2023-03",
+              "signalMonth": "2023-03",
               "dir": "down",
               "from": "spring",
               "to": "autumn"
             },
             {
               "month": "2026-04",
+              "decisionMonth": "2026-04",
+              "signalMonth": "2026-04",
               "dir": "up",
               "from": "winter",
               "to": "summer"
@@ -8653,72 +9005,96 @@
           "events": [
             {
               "month": "2006-11",
+              "decisionMonth": "2006-11",
+              "signalMonth": "2006-10",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2007-06",
+              "decisionMonth": "2007-06",
+              "signalMonth": "2007-05",
               "dir": "up",
               "from": null,
               "to": null
             },
             {
               "month": "2008-08",
+              "decisionMonth": "2008-08",
+              "signalMonth": "2008-07",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2009-11",
+              "decisionMonth": "2009-11",
+              "signalMonth": "2009-10",
               "dir": "up",
               "from": null,
               "to": null
             },
             {
               "month": "2012-01",
+              "decisionMonth": "2012-01",
+              "signalMonth": "2011-12",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2015-06",
+              "decisionMonth": "2015-06",
+              "signalMonth": "2015-05",
               "dir": "up",
               "from": null,
               "to": null
             },
             {
               "month": "2016-03",
+              "decisionMonth": "2016-03",
+              "signalMonth": "2016-02",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2017-04",
+              "decisionMonth": "2017-04",
+              "signalMonth": "2017-03",
               "dir": "up",
               "from": null,
               "to": null
             },
             {
               "month": "2019-01",
+              "decisionMonth": "2019-01",
+              "signalMonth": "2018-12",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2021-03",
+              "decisionMonth": "2021-03",
+              "signalMonth": "2021-02",
               "dir": "up",
               "from": null,
               "to": null
             },
             {
               "month": "2023-02",
+              "decisionMonth": "2023-02",
+              "signalMonth": "2023-01",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2026-03",
+              "decisionMonth": "2026-03",
+              "signalMonth": "2026-02",
               "dir": "up",
               "from": null,
               "to": null
@@ -8994,108 +9370,144 @@
           "events": [
             {
               "month": "2008-10",
+              "decisionMonth": "2008-10",
+              "signalMonth": "2008-10",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2012-01",
+              "decisionMonth": "2012-01",
+              "signalMonth": "2012-01",
               "dir": "down",
               "from": "spring",
               "to": "winter"
             },
             {
               "month": "2013-02",
+              "decisionMonth": "2013-02",
+              "signalMonth": "2013-02",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2013-07",
+              "decisionMonth": "2013-07",
+              "signalMonth": "2013-07",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2014-01",
+              "decisionMonth": "2014-01",
+              "signalMonth": "2014-01",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2014-06",
+              "decisionMonth": "2014-06",
+              "signalMonth": "2014-06",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2015-01",
+              "decisionMonth": "2015-01",
+              "signalMonth": "2015-01",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2015-06",
+              "decisionMonth": "2015-06",
+              "signalMonth": "2015-06",
               "dir": "up",
               "from": "winter",
               "to": "summer"
             },
             {
               "month": "2019-01",
+              "decisionMonth": "2019-01",
+              "signalMonth": "2019-01",
               "dir": "down",
               "from": "summer",
               "to": "winter"
             },
             {
               "month": "2019-09",
+              "decisionMonth": "2019-09",
+              "signalMonth": "2019-09",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2020-02",
+              "decisionMonth": "2020-02",
+              "signalMonth": "2020-02",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2020-06",
+              "decisionMonth": "2020-06",
+              "signalMonth": "2020-06",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2023-07",
+              "decisionMonth": "2023-07",
+              "signalMonth": "2023-07",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2024-01",
+              "decisionMonth": "2024-01",
+              "signalMonth": "2024-01",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2024-07",
+              "decisionMonth": "2024-07",
+              "signalMonth": "2024-07",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2025-01",
+              "decisionMonth": "2025-01",
+              "signalMonth": "2025-01",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2025-06",
+              "decisionMonth": "2025-06",
+              "signalMonth": "2025-06",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2026-04",
+              "decisionMonth": "2026-04",
+              "signalMonth": "2026-04",
               "dir": "up",
               "from": "winter",
               "to": "summer"
@@ -9680,48 +10092,64 @@
           "events": [
             {
               "month": "2008-12",
+              "decisionMonth": "2008-12",
+              "signalMonth": "2008-12",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2010-01",
+              "decisionMonth": "2010-01",
+              "signalMonth": "2010-01",
               "dir": "up",
               "from": null,
               "to": null
             },
             {
               "month": "2012-01",
+              "decisionMonth": "2012-01",
+              "signalMonth": "2012-01",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2017-03",
+              "decisionMonth": "2017-03",
+              "signalMonth": "2017-03",
               "dir": "up",
               "from": null,
               "to": null
             },
             {
               "month": "2019-01",
+              "decisionMonth": "2019-01",
+              "signalMonth": "2019-01",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2021-02",
+              "decisionMonth": "2021-02",
+              "signalMonth": "2021-02",
               "dir": "up",
               "from": null,
               "to": null
             },
             {
               "month": "2023-01",
+              "decisionMonth": "2023-01",
+              "signalMonth": "2023-01",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2026-02",
+              "decisionMonth": "2026-02",
+              "signalMonth": "2026-02",
               "dir": "up",
               "from": null,
               "to": null
@@ -9962,42 +10390,56 @@
           "events": [
             {
               "month": "2009-01",
+              "decisionMonth": "2009-01",
+              "signalMonth": "2009-01",
               "dir": "down",
               "from": "summer",
               "to": "winter"
             },
             {
               "month": "2010-03",
+              "decisionMonth": "2010-03",
+              "signalMonth": "2010-03",
               "dir": "up",
               "from": "autumn",
               "to": "summer"
             },
             {
               "month": "2012-02",
+              "decisionMonth": "2012-02",
+              "signalMonth": "2012-02",
               "dir": "down",
               "from": "summer",
               "to": "winter"
             },
             {
               "month": "2017-04",
+              "decisionMonth": "2017-04",
+              "signalMonth": "2017-04",
               "dir": "up",
               "from": "autumn",
               "to": "summer"
             },
             {
               "month": "2019-02",
+              "decisionMonth": "2019-02",
+              "signalMonth": "2019-02",
               "dir": "down",
               "from": "spring",
               "to": "winter"
             },
             {
               "month": "2021-04",
+              "decisionMonth": "2021-04",
+              "signalMonth": "2021-04",
               "dir": "up",
               "from": "autumn",
               "to": "summer"
             },
             {
               "month": "2023-03",
+              "decisionMonth": "2023-03",
+              "signalMonth": "2023-03",
               "dir": "down",
               "from": "spring",
               "to": "autumn"
@@ -10229,48 +10671,64 @@
           "events": [
             {
               "month": "2009-01",
+              "decisionMonth": "2009-01",
+              "signalMonth": "2008-12",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2010-02",
+              "decisionMonth": "2010-02",
+              "signalMonth": "2010-01",
               "dir": "up",
               "from": null,
               "to": null
             },
             {
               "month": "2012-02",
+              "decisionMonth": "2012-02",
+              "signalMonth": "2012-01",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2017-04",
+              "decisionMonth": "2017-04",
+              "signalMonth": "2017-03",
               "dir": "up",
               "from": null,
               "to": null
             },
             {
               "month": "2019-02",
+              "decisionMonth": "2019-02",
+              "signalMonth": "2019-01",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2021-03",
+              "decisionMonth": "2021-03",
+              "signalMonth": "2021-02",
               "dir": "up",
               "from": null,
               "to": null
             },
             {
               "month": "2023-02",
+              "decisionMonth": "2023-02",
+              "signalMonth": "2023-01",
               "dir": "down",
               "from": null,
               "to": null
             },
             {
               "month": "2026-03",
+              "decisionMonth": "2026-03",
+              "signalMonth": "2026-02",
               "dir": "up",
               "from": null,
               "to": null
@@ -10511,102 +10969,136 @@
           "events": [
             {
               "month": "2009-01",
+              "decisionMonth": "2009-01",
+              "signalMonth": "2009-01",
               "dir": "down",
               "from": "summer",
               "to": "winter"
             },
             {
               "month": "2009-08",
+              "decisionMonth": "2009-08",
+              "signalMonth": "2009-08",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2012-02",
+              "decisionMonth": "2012-02",
+              "signalMonth": "2012-02",
               "dir": "down",
               "from": "summer",
               "to": "winter"
             },
             {
               "month": "2012-07",
+              "decisionMonth": "2012-07",
+              "signalMonth": "2012-07",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2013-02",
+              "decisionMonth": "2013-02",
+              "signalMonth": "2013-02",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2013-07",
+              "decisionMonth": "2013-07",
+              "signalMonth": "2013-07",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2014-01",
+              "decisionMonth": "2014-01",
+              "signalMonth": "2014-01",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2014-06",
+              "decisionMonth": "2014-06",
+              "signalMonth": "2014-06",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2015-01",
+              "decisionMonth": "2015-01",
+              "signalMonth": "2015-01",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2015-11",
+              "decisionMonth": "2015-11",
+              "signalMonth": "2015-11",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2019-02",
+              "decisionMonth": "2019-02",
+              "signalMonth": "2019-02",
               "dir": "down",
               "from": "spring",
               "to": "winter"
             },
             {
               "month": "2019-09",
+              "decisionMonth": "2019-09",
+              "signalMonth": "2019-09",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2020-02",
+              "decisionMonth": "2020-02",
+              "signalMonth": "2020-02",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2020-06",
+              "decisionMonth": "2020-06",
+              "signalMonth": "2020-06",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2023-07",
+              "decisionMonth": "2023-07",
+              "signalMonth": "2023-07",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2024-01",
+              "decisionMonth": "2024-01",
+              "signalMonth": "2024-01",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
             },
             {
               "month": "2025-06",
+              "decisionMonth": "2025-06",
+              "signalMonth": "2025-06",
               "dir": "down",
               "from": "autumn",
               "to": "winter"
@@ -11179,5 +11671,5 @@
       "needed": "FRED_API_KEY 로 ALFRED 빈티지 값·공표일을 2001년까지 수집(1A O-1)"
     }
   ],
-  "digest": "ea59d85b378ed60dc999c5c1628819c8f79dcbf6af1740e0e2d4b2caf0315fe3"
+  "digest": "a0a078ae30ace70353b7401f05e7f07db8fb3a5b1afe5da5a549f0324124dfc8"
 }

@@ -1,6 +1,6 @@
 {
  "schema": "macro-vintage-replay/v1",
- "generatedAt": "2026-12-18T02:41:25.869Z",
+ "generatedAt": "2026-12-18T02:58:15.108Z",
  "window": {
   "start": "2016-12",
   "end": "2026-11",
@@ -32924,7 +32924,89 @@
     }
    },
    "gateSource": "unverified-gate-disabled",
-   "alertsEnabled": false
+   "alertsEnabled": false,
+   "effectiveRows": 79,
+   "directionEventsA": [
+    {
+     "month": "2020-08",
+     "decisionMonth": "2020-08",
+     "signalMonth": "2020-08",
+     "dir": "up"
+    },
+    {
+     "month": "2022-08",
+     "decisionMonth": "2022-08",
+     "signalMonth": "2022-08",
+     "dir": "down"
+    },
+    {
+     "month": "2022-11",
+     "decisionMonth": "2022-11",
+     "signalMonth": "2022-11",
+     "dir": "up"
+    },
+    {
+     "month": "2023-05",
+     "decisionMonth": "2023-05",
+     "signalMonth": "2023-05",
+     "dir": "down"
+    },
+    {
+     "month": "2023-10",
+     "decisionMonth": "2023-10",
+     "signalMonth": "2023-10",
+     "dir": "up"
+    }
+   ],
+   "directionEventsA2": [
+    {
+     "month": "2020-09",
+     "decisionMonth": "2020-09",
+     "signalMonth": "2020-08",
+     "dir": "up"
+    },
+    {
+     "month": "2022-09",
+     "decisionMonth": "2022-09",
+     "signalMonth": "2022-08",
+     "dir": "down"
+    },
+    {
+     "month": "2022-12",
+     "decisionMonth": "2022-12",
+     "signalMonth": "2022-11",
+     "dir": "up"
+    },
+    {
+     "month": "2023-06",
+     "decisionMonth": "2023-06",
+     "signalMonth": "2023-05",
+     "dir": "down"
+    },
+    {
+     "month": "2023-11",
+     "decisionMonth": "2023-11",
+     "signalMonth": "2023-10",
+     "dir": "up"
+    }
+   ],
+   "unconfirmed": {
+    "months": 79,
+    "noJudgmentMonths": 1,
+    "noJudgmentRate": 1.27,
+    "noJudgmentLongestRun": 1,
+    "notConfirmedMonths": 66,
+    "notConfirmedRate": 83.54,
+    "notConfirmedLongestRun": 40,
+    "notConfirmedLongestFrom": "2023-08",
+    "byReason": {
+     "g_neutral": 51,
+     "i_neutral": 4,
+     "blocked_or_conflict": 1,
+     "confirming_2months": 10,
+     "no_data": 0
+    }
+   }
   },
   "US-BASE": {
    "id": "US-BASE",
@@ -32996,7 +33078,185 @@
     }
    },
    "gateSource": "unverified-gate-disabled",
-   "alertsEnabled": false
+   "alertsEnabled": false,
+   "effectiveRows": 79,
+   "directionEventsA": [
+    {
+     "month": "2020-08",
+     "decisionMonth": "2020-08",
+     "signalMonth": "2020-08",
+     "dir": "up"
+    },
+    {
+     "month": "2021-05",
+     "decisionMonth": "2021-05",
+     "signalMonth": "2021-05",
+     "dir": "down"
+    },
+    {
+     "month": "2021-09",
+     "decisionMonth": "2021-09",
+     "signalMonth": "2021-09",
+     "dir": "up"
+    },
+    {
+     "month": "2022-08",
+     "decisionMonth": "2022-08",
+     "signalMonth": "2022-08",
+     "dir": "down"
+    },
+    {
+     "month": "2022-10",
+     "decisionMonth": "2022-10",
+     "signalMonth": "2022-10",
+     "dir": "up"
+    },
+    {
+     "month": "2023-01",
+     "decisionMonth": "2023-01",
+     "signalMonth": "2023-01",
+     "dir": "down"
+    },
+    {
+     "month": "2023-09",
+     "decisionMonth": "2023-09",
+     "signalMonth": "2023-09",
+     "dir": "up"
+    },
+    {
+     "month": "2023-12",
+     "decisionMonth": "2023-12",
+     "signalMonth": "2023-12",
+     "dir": "down"
+    },
+    {
+     "month": "2024-06",
+     "decisionMonth": "2024-06",
+     "signalMonth": "2024-06",
+     "dir": "up"
+    },
+    {
+     "month": "2024-10",
+     "decisionMonth": "2024-10",
+     "signalMonth": "2024-10",
+     "dir": "down"
+    },
+    {
+     "month": "2025-01",
+     "decisionMonth": "2025-01",
+     "signalMonth": "2025-01",
+     "dir": "up"
+    },
+    {
+     "month": "2025-06",
+     "decisionMonth": "2025-06",
+     "signalMonth": "2025-06",
+     "dir": "down"
+    },
+    {
+     "month": "2026-01",
+     "decisionMonth": "2026-01",
+     "signalMonth": "2026-01",
+     "dir": "up"
+    }
+   ],
+   "directionEventsA2": [
+    {
+     "month": "2020-09",
+     "decisionMonth": "2020-09",
+     "signalMonth": "2020-08",
+     "dir": "up"
+    },
+    {
+     "month": "2021-06",
+     "decisionMonth": "2021-06",
+     "signalMonth": "2021-05",
+     "dir": "down"
+    },
+    {
+     "month": "2021-10",
+     "decisionMonth": "2021-10",
+     "signalMonth": "2021-09",
+     "dir": "up"
+    },
+    {
+     "month": "2022-09",
+     "decisionMonth": "2022-09",
+     "signalMonth": "2022-08",
+     "dir": "down"
+    },
+    {
+     "month": "2022-11",
+     "decisionMonth": "2022-11",
+     "signalMonth": "2022-10",
+     "dir": "up"
+    },
+    {
+     "month": "2023-02",
+     "decisionMonth": "2023-02",
+     "signalMonth": "2023-01",
+     "dir": "down"
+    },
+    {
+     "month": "2023-10",
+     "decisionMonth": "2023-10",
+     "signalMonth": "2023-09",
+     "dir": "up"
+    },
+    {
+     "month": "2024-01",
+     "decisionMonth": "2024-01",
+     "signalMonth": "2023-12",
+     "dir": "down"
+    },
+    {
+     "month": "2024-07",
+     "decisionMonth": "2024-07",
+     "signalMonth": "2024-06",
+     "dir": "up"
+    },
+    {
+     "month": "2024-11",
+     "decisionMonth": "2024-11",
+     "signalMonth": "2024-10",
+     "dir": "down"
+    },
+    {
+     "month": "2025-02",
+     "decisionMonth": "2025-02",
+     "signalMonth": "2025-01",
+     "dir": "up"
+    },
+    {
+     "month": "2025-07",
+     "decisionMonth": "2025-07",
+     "signalMonth": "2025-06",
+     "dir": "down"
+    },
+    {
+     "month": "2026-02",
+     "decisionMonth": "2026-02",
+     "signalMonth": "2026-01",
+     "dir": "up"
+    }
+   ],
+   "unconfirmed": {
+    "months": 79,
+    "noJudgmentMonths": 1,
+    "noJudgmentRate": 1.27,
+    "noJudgmentLongestRun": 1,
+    "notConfirmedMonths": 54,
+    "notConfirmedRate": 68.35,
+    "notConfirmedLongestRun": 13,
+    "notConfirmedLongestFrom": "2025-01",
+    "byReason": {
+     "g_neutral": 25,
+     "i_neutral": 9,
+     "blocked_or_conflict": 0,
+     "confirming_2months": 19,
+     "no_data": 1
+    }
+   }
   },
   "US-C1": {
    "id": "US-C1",
@@ -33068,7 +33328,155 @@
     }
    },
    "gateSource": "unverified-gate-disabled",
-   "alertsEnabled": false
+   "alertsEnabled": false,
+   "effectiveRows": 79,
+   "directionEventsA": [
+    {
+     "month": "2020-07",
+     "decisionMonth": "2020-07",
+     "signalMonth": "2020-07",
+     "dir": "up"
+    },
+    {
+     "month": "2021-07",
+     "decisionMonth": "2021-07",
+     "signalMonth": "2021-07",
+     "dir": "down"
+    },
+    {
+     "month": "2021-09",
+     "decisionMonth": "2021-09",
+     "signalMonth": "2021-09",
+     "dir": "up"
+    },
+    {
+     "month": "2022-08",
+     "decisionMonth": "2022-08",
+     "signalMonth": "2022-08",
+     "dir": "down"
+    },
+    {
+     "month": "2023-10",
+     "decisionMonth": "2023-10",
+     "signalMonth": "2023-10",
+     "dir": "up"
+    },
+    {
+     "month": "2024-03",
+     "decisionMonth": "2024-03",
+     "signalMonth": "2024-03",
+     "dir": "down"
+    },
+    {
+     "month": "2025-01",
+     "decisionMonth": "2025-01",
+     "signalMonth": "2025-01",
+     "dir": "up"
+    },
+    {
+     "month": "2025-06",
+     "decisionMonth": "2025-06",
+     "signalMonth": "2025-06",
+     "dir": "down"
+    },
+    {
+     "month": "2025-10",
+     "decisionMonth": "2025-10",
+     "signalMonth": "2025-10",
+     "dir": "up"
+    },
+    {
+     "month": "2025-12",
+     "decisionMonth": "2025-12",
+     "signalMonth": "2025-12",
+     "dir": "down"
+    },
+    {
+     "month": "2026-01",
+     "decisionMonth": "2026-01",
+     "signalMonth": "2026-01",
+     "dir": "up"
+    },
+    {
+     "month": "2026-11",
+     "decisionMonth": "2026-11",
+     "signalMonth": "2026-11",
+     "dir": "down"
+    }
+   ],
+   "directionEventsA2": [
+    {
+     "month": "2020-08",
+     "decisionMonth": "2020-08",
+     "signalMonth": "2020-07",
+     "dir": "up"
+    },
+    {
+     "month": "2021-08",
+     "decisionMonth": "2021-08",
+     "signalMonth": "2021-07",
+     "dir": "down"
+    },
+    {
+     "month": "2021-10",
+     "decisionMonth": "2021-10",
+     "signalMonth": "2021-09",
+     "dir": "up"
+    },
+    {
+     "month": "2022-09",
+     "decisionMonth": "2022-09",
+     "signalMonth": "2022-08",
+     "dir": "down"
+    },
+    {
+     "month": "2023-11",
+     "decisionMonth": "2023-11",
+     "signalMonth": "2023-10",
+     "dir": "up"
+    },
+    {
+     "month": "2024-04",
+     "decisionMonth": "2024-04",
+     "signalMonth": "2024-03",
+     "dir": "down"
+    },
+    {
+     "month": "2025-02",
+     "decisionMonth": "2025-02",
+     "signalMonth": "2025-01",
+     "dir": "up"
+    },
+    {
+     "month": "2025-07",
+     "decisionMonth": "2025-07",
+     "signalMonth": "2025-06",
+     "dir": "down"
+    },
+    {
+     "month": "2025-11",
+     "decisionMonth": "2025-11",
+     "signalMonth": "2025-10",
+     "dir": "up"
+    }
+   ],
+   "unconfirmed": {
+    "months": 79,
+    "noJudgmentMonths": 1,
+    "noJudgmentRate": 1.27,
+    "noJudgmentLongestRun": 1,
+    "notConfirmedMonths": 63,
+    "notConfirmedRate": 79.75,
+    "notConfirmedLongestRun": 22,
+    "notConfirmedLongestFrom": "2023-08",
+    "byReason": {
+     "g_neutral": 36,
+     "i_neutral": 8,
+     "blocked_or_conflict": 4,
+     "confirming_2months": 15,
+     "no_data": 0
+    }
+   }
   },
   "US-C2": {
    "id": "US-C2",
@@ -33140,7 +33548,149 @@
     }
    },
    "gateSource": "unverified-gate-disabled",
-   "alertsEnabled": false
+   "alertsEnabled": false,
+   "effectiveRows": 79,
+   "directionEventsA": [
+    {
+     "month": "2020-07",
+     "decisionMonth": "2020-07",
+     "signalMonth": "2020-07",
+     "dir": "up"
+    },
+    {
+     "month": "2021-07",
+     "decisionMonth": "2021-07",
+     "signalMonth": "2021-07",
+     "dir": "down"
+    },
+    {
+     "month": "2021-09",
+     "decisionMonth": "2021-09",
+     "signalMonth": "2021-09",
+     "dir": "up"
+    },
+    {
+     "month": "2022-08",
+     "decisionMonth": "2022-08",
+     "signalMonth": "2022-08",
+     "dir": "down"
+    },
+    {
+     "month": "2023-10",
+     "decisionMonth": "2023-10",
+     "signalMonth": "2023-10",
+     "dir": "up"
+    },
+    {
+     "month": "2024-07",
+     "decisionMonth": "2024-07",
+     "signalMonth": "2024-07",
+     "dir": "down"
+    },
+    {
+     "month": "2025-01",
+     "decisionMonth": "2025-01",
+     "signalMonth": "2025-01",
+     "dir": "up"
+    },
+    {
+     "month": "2025-06",
+     "decisionMonth": "2025-06",
+     "signalMonth": "2025-06",
+     "dir": "down"
+    },
+    {
+     "month": "2025-10",
+     "decisionMonth": "2025-10",
+     "signalMonth": "2025-10",
+     "dir": "up"
+    },
+    {
+     "month": "2025-12",
+     "decisionMonth": "2025-12",
+     "signalMonth": "2025-12",
+     "dir": "down"
+    },
+    {
+     "month": "2026-01",
+     "decisionMonth": "2026-01",
+     "signalMonth": "2026-01",
+     "dir": "up"
+    }
+   ],
+   "directionEventsA2": [
+    {
+     "month": "2020-08",
+     "decisionMonth": "2020-08",
+     "signalMonth": "2020-07",
+     "dir": "up"
+    },
+    {
+     "month": "2021-08",
+     "decisionMonth": "2021-08",
+     "signalMonth": "2021-07",
+     "dir": "down"
+    },
+    {
+     "month": "2021-10",
+     "decisionMonth": "2021-10",
+     "signalMonth": "2021-09",
+     "dir": "up"
+    },
+    {
+     "month": "2022-09",
+     "decisionMonth": "2022-09",
+     "signalMonth": "2022-08",
+     "dir": "down"
+    },
+    {
+     "month": "2023-11",
+     "decisionMonth": "2023-11",
+     "signalMonth": "2023-10",
+     "dir": "up"
+    },
+    {
+     "month": "2024-08",
+     "decisionMonth": "2024-08",
+     "signalMonth": "2024-07",
+     "dir": "down"
+    },
+    {
+     "month": "2025-02",
+     "decisionMonth": "2025-02",
+     "signalMonth": "2025-01",
+     "dir": "up"
+    },
+    {
+     "month": "2025-07",
+     "decisionMonth": "2025-07",
+     "signalMonth": "2025-06",
+     "dir": "down"
+    },
+    {
+     "month": "2025-11",
+     "decisionMonth": "2025-11",
+     "signalMonth": "2025-10",
+     "dir": "up"
+    }
+   ],
+   "unconfirmed": {
+    "months": 79,
+    "noJudgmentMonths": 1,
+    "noJudgmentRate": 1.27,
+    "noJudgmentLongestRun": 1,
+    "notConfirmedMonths": 61,
+    "notConfirmedRate": 77.22,
+    "notConfirmedLongestRun": 11,
+    "notConfirmedLongestFrom": "2022-03",
+    "byReason": {
+     "g_neutral": 38,
+     "i_neutral": 6,
+     "blocked_or_conflict": 2,
+     "confirming_2months": 15,
+     "no_data": 0
+    }
+   }
   }
  },
  "modelsAlertsDisabled": {
@@ -33198,7 +33748,89 @@
     }
    },
    "gateSource": "unverified-gate-disabled",
-   "alertsEnabled": false
+   "alertsEnabled": false,
+   "effectiveRows": 79,
+   "directionEventsA": [
+    {
+     "month": "2020-08",
+     "decisionMonth": "2020-08",
+     "signalMonth": "2020-08",
+     "dir": "up"
+    },
+    {
+     "month": "2022-08",
+     "decisionMonth": "2022-08",
+     "signalMonth": "2022-08",
+     "dir": "down"
+    },
+    {
+     "month": "2022-11",
+     "decisionMonth": "2022-11",
+     "signalMonth": "2022-11",
+     "dir": "up"
+    },
+    {
+     "month": "2023-05",
+     "decisionMonth": "2023-05",
+     "signalMonth": "2023-05",
+     "dir": "down"
+    },
+    {
+     "month": "2023-10",
+     "decisionMonth": "2023-10",
+     "signalMonth": "2023-10",
+     "dir": "up"
+    }
+   ],
+   "directionEventsA2": [
+    {
+     "month": "2020-09",
+     "decisionMonth": "2020-09",
+     "signalMonth": "2020-08",
+     "dir": "up"
+    },
+    {
+     "month": "2022-09",
+     "decisionMonth": "2022-09",
+     "signalMonth": "2022-08",
+     "dir": "down"
+    },
+    {
+     "month": "2022-12",
+     "decisionMonth": "2022-12",
+     "signalMonth": "2022-11",
+     "dir": "up"
+    },
+    {
+     "month": "2023-06",
+     "decisionMonth": "2023-06",
+     "signalMonth": "2023-05",
+     "dir": "down"
+    },
+    {
+     "month": "2023-11",
+     "decisionMonth": "2023-11",
+     "signalMonth": "2023-10",
+     "dir": "up"
+    }
+   ],
+   "unconfirmed": {
+    "months": 79,
+    "noJudgmentMonths": 1,
+    "noJudgmentRate": 1.27,
+    "noJudgmentLongestRun": 1,
+    "notConfirmedMonths": 66,
+    "notConfirmedRate": 83.54,
+    "notConfirmedLongestRun": 40,
+    "notConfirmedLongestFrom": "2023-08",
+    "byReason": {
+     "g_neutral": 51,
+     "i_neutral": 4,
+     "blocked_or_conflict": 1,
+     "confirming_2months": 10,
+     "no_data": 0
+    }
+   }
   },
   "US-BASE": {
    "id": "US-BASE",
@@ -33270,7 +33902,185 @@
     }
    },
    "gateSource": "unverified-gate-disabled",
-   "alertsEnabled": false
+   "alertsEnabled": false,
+   "effectiveRows": 79,
+   "directionEventsA": [
+    {
+     "month": "2020-08",
+     "decisionMonth": "2020-08",
+     "signalMonth": "2020-08",
+     "dir": "up"
+    },
+    {
+     "month": "2021-05",
+     "decisionMonth": "2021-05",
+     "signalMonth": "2021-05",
+     "dir": "down"
+    },
+    {
+     "month": "2021-09",
+     "decisionMonth": "2021-09",
+     "signalMonth": "2021-09",
+     "dir": "up"
+    },
+    {
+     "month": "2022-08",
+     "decisionMonth": "2022-08",
+     "signalMonth": "2022-08",
+     "dir": "down"
+    },
+    {
+     "month": "2022-10",
+     "decisionMonth": "2022-10",
+     "signalMonth": "2022-10",
+     "dir": "up"
+    },
+    {
+     "month": "2023-01",
+     "decisionMonth": "2023-01",
+     "signalMonth": "2023-01",
+     "dir": "down"
+    },
+    {
+     "month": "2023-09",
+     "decisionMonth": "2023-09",
+     "signalMonth": "2023-09",
+     "dir": "up"
+    },
+    {
+     "month": "2023-12",
+     "decisionMonth": "2023-12",
+     "signalMonth": "2023-12",
+     "dir": "down"
+    },
+    {
+     "month": "2024-06",
+     "decisionMonth": "2024-06",
+     "signalMonth": "2024-06",
+     "dir": "up"
+    },
+    {
+     "month": "2024-10",
+     "decisionMonth": "2024-10",
+     "signalMonth": "2024-10",
+     "dir": "down"
+    },
+    {
+     "month": "2025-01",
+     "decisionMonth": "2025-01",
+     "signalMonth": "2025-01",
+     "dir": "up"
+    },
+    {
+     "month": "2025-06",
+     "decisionMonth": "2025-06",
+     "signalMonth": "2025-06",
+     "dir": "down"
+    },
+    {
+     "month": "2026-01",
+     "decisionMonth": "2026-01",
+     "signalMonth": "2026-01",
+     "dir": "up"
+    }
+   ],
+   "directionEventsA2": [
+    {
+     "month": "2020-09",
+     "decisionMonth": "2020-09",
+     "signalMonth": "2020-08",
+     "dir": "up"
+    },
+    {
+     "month": "2021-06",
+     "decisionMonth": "2021-06",
+     "signalMonth": "2021-05",
+     "dir": "down"
+    },
+    {
+     "month": "2021-10",
+     "decisionMonth": "2021-10",
+     "signalMonth": "2021-09",
+     "dir": "up"
+    },
+    {
+     "month": "2022-09",
+     "decisionMonth": "2022-09",
+     "signalMonth": "2022-08",
+     "dir": "down"
+    },
+    {
+     "month": "2022-11",
+     "decisionMonth": "2022-11",
+     "signalMonth": "2022-10",
+     "dir": "up"
+    },
+    {
+     "month": "2023-02",
+     "decisionMonth": "2023-02",
+     "signalMonth": "2023-01",
+     "dir": "down"
+    },
+    {
+     "month": "2023-10",
+     "decisionMonth": "2023-10",
+     "signalMonth": "2023-09",
+     "dir": "up"
+    },
+    {
+     "month": "2024-01",
+     "decisionMonth": "2024-01",
+     "signalMonth": "2023-12",
+     "dir": "down"
+    },
+    {
+     "month": "2024-07",
+     "decisionMonth": "2024-07",
+     "signalMonth": "2024-06",
+     "dir": "up"
+    },
+    {
+     "month": "2024-11",
+     "decisionMonth": "2024-11",
+     "signalMonth": "2024-10",
+     "dir": "down"
+    },
+    {
+     "month": "2025-02",
+     "decisionMonth": "2025-02",
+     "signalMonth": "2025-01",
+     "dir": "up"
+    },
+    {
+     "month": "2025-07",
+     "decisionMonth": "2025-07",
+     "signalMonth": "2025-06",
+     "dir": "down"
+    },
+    {
+     "month": "2026-02",
+     "decisionMonth": "2026-02",
+     "signalMonth": "2026-01",
+     "dir": "up"
+    }
+   ],
+   "unconfirmed": {
+    "months": 79,
+    "noJudgmentMonths": 1,
+    "noJudgmentRate": 1.27,
+    "noJudgmentLongestRun": 1,
+    "notConfirmedMonths": 54,
+    "notConfirmedRate": 68.35,
+    "notConfirmedLongestRun": 13,
+    "notConfirmedLongestFrom": "2025-01",
+    "byReason": {
+     "g_neutral": 25,
+     "i_neutral": 9,
+     "blocked_or_conflict": 0,
+     "confirming_2months": 19,
+     "no_data": 1
+    }
+   }
   },
   "US-C1": {
    "id": "US-C1",
@@ -33342,7 +34152,155 @@
     }
    },
    "gateSource": "unverified-gate-disabled",
-   "alertsEnabled": false
+   "alertsEnabled": false,
+   "effectiveRows": 79,
+   "directionEventsA": [
+    {
+     "month": "2020-07",
+     "decisionMonth": "2020-07",
+     "signalMonth": "2020-07",
+     "dir": "up"
+    },
+    {
+     "month": "2021-07",
+     "decisionMonth": "2021-07",
+     "signalMonth": "2021-07",
+     "dir": "down"
+    },
+    {
+     "month": "2021-09",
+     "decisionMonth": "2021-09",
+     "signalMonth": "2021-09",
+     "dir": "up"
+    },
+    {
+     "month": "2022-08",
+     "decisionMonth": "2022-08",
+     "signalMonth": "2022-08",
+     "dir": "down"
+    },
+    {
+     "month": "2023-10",
+     "decisionMonth": "2023-10",
+     "signalMonth": "2023-10",
+     "dir": "up"
+    },
+    {
+     "month": "2024-03",
+     "decisionMonth": "2024-03",
+     "signalMonth": "2024-03",
+     "dir": "down"
+    },
+    {
+     "month": "2025-01",
+     "decisionMonth": "2025-01",
+     "signalMonth": "2025-01",
+     "dir": "up"
+    },
+    {
+     "month": "2025-06",
+     "decisionMonth": "2025-06",
+     "signalMonth": "2025-06",
+     "dir": "down"
+    },
+    {
+     "month": "2025-10",
+     "decisionMonth": "2025-10",
+     "signalMonth": "2025-10",
+     "dir": "up"
+    },
+    {
+     "month": "2025-12",
+     "decisionMonth": "2025-12",
+     "signalMonth": "2025-12",
+     "dir": "down"
+    },
+    {
+     "month": "2026-01",
+     "decisionMonth": "2026-01",
+     "signalMonth": "2026-01",
+     "dir": "up"
+    },
+    {
+     "month": "2026-11",
+     "decisionMonth": "2026-11",
+     "signalMonth": "2026-11",
+     "dir": "down"
+    }
+   ],
+   "directionEventsA2": [
+    {
+     "month": "2020-08",
+     "decisionMonth": "2020-08",
+     "signalMonth": "2020-07",
+     "dir": "up"
+    },
+    {
+     "month": "2021-08",
+     "decisionMonth": "2021-08",
+     "signalMonth": "2021-07",
+     "dir": "down"
+    },
+    {
+     "month": "2021-10",
+     "decisionMonth": "2021-10",
+     "signalMonth": "2021-09",
+     "dir": "up"
+    },
+    {
+     "month": "2022-09",
+     "decisionMonth": "2022-09",
+     "signalMonth": "2022-08",
+     "dir": "down"
+    },
+    {
+     "month": "2023-11",
+     "decisionMonth": "2023-11",
+     "signalMonth": "2023-10",
+     "dir": "up"
+    },
+    {
+     "month": "2024-04",
+     "decisionMonth": "2024-04",
+     "signalMonth": "2024-03",
+     "dir": "down"
+    },
+    {
+     "month": "2025-02",
+     "decisionMonth": "2025-02",
+     "signalMonth": "2025-01",
+     "dir": "up"
+    },
+    {
+     "month": "2025-07",
+     "decisionMonth": "2025-07",
+     "signalMonth": "2025-06",
+     "dir": "down"
+    },
+    {
+     "month": "2025-11",
+     "decisionMonth": "2025-11",
+     "signalMonth": "2025-10",
+     "dir": "up"
+    }
+   ],
+   "unconfirmed": {
+    "months": 79,
+    "noJudgmentMonths": 1,
+    "noJudgmentRate": 1.27,
+    "noJudgmentLongestRun": 1,
+    "notConfirmedMonths": 63,
+    "notConfirmedRate": 79.75,
+    "notConfirmedLongestRun": 22,
+    "notConfirmedLongestFrom": "2023-08",
+    "byReason": {
+     "g_neutral": 36,
+     "i_neutral": 8,
+     "blocked_or_conflict": 4,
+     "confirming_2months": 15,
+     "no_data": 0
+    }
+   }
   },
   "US-C2": {
    "id": "US-C2",
@@ -33414,7 +34372,149 @@
     }
    },
    "gateSource": "unverified-gate-disabled",
-   "alertsEnabled": false
+   "alertsEnabled": false,
+   "effectiveRows": 79,
+   "directionEventsA": [
+    {
+     "month": "2020-07",
+     "decisionMonth": "2020-07",
+     "signalMonth": "2020-07",
+     "dir": "up"
+    },
+    {
+     "month": "2021-07",
+     "decisionMonth": "2021-07",
+     "signalMonth": "2021-07",
+     "dir": "down"
+    },
+    {
+     "month": "2021-09",
+     "decisionMonth": "2021-09",
+     "signalMonth": "2021-09",
+     "dir": "up"
+    },
+    {
+     "month": "2022-08",
+     "decisionMonth": "2022-08",
+     "signalMonth": "2022-08",
+     "dir": "down"
+    },
+    {
+     "month": "2023-10",
+     "decisionMonth": "2023-10",
+     "signalMonth": "2023-10",
+     "dir": "up"
+    },
+    {
+     "month": "2024-07",
+     "decisionMonth": "2024-07",
+     "signalMonth": "2024-07",
+     "dir": "down"
+    },
+    {
+     "month": "2025-01",
+     "decisionMonth": "2025-01",
+     "signalMonth": "2025-01",
+     "dir": "up"
+    },
+    {
+     "month": "2025-06",
+     "decisionMonth": "2025-06",
+     "signalMonth": "2025-06",
+     "dir": "down"
+    },
+    {
+     "month": "2025-10",
+     "decisionMonth": "2025-10",
+     "signalMonth": "2025-10",
+     "dir": "up"
+    },
+    {
+     "month": "2025-12",
+     "decisionMonth": "2025-12",
+     "signalMonth": "2025-12",
+     "dir": "down"
+    },
+    {
+     "month": "2026-01",
+     "decisionMonth": "2026-01",
+     "signalMonth": "2026-01",
+     "dir": "up"
+    }
+   ],
+   "directionEventsA2": [
+    {
+     "month": "2020-08",
+     "decisionMonth": "2020-08",
+     "signalMonth": "2020-07",
+     "dir": "up"
+    },
+    {
+     "month": "2021-08",
+     "decisionMonth": "2021-08",
+     "signalMonth": "2021-07",
+     "dir": "down"
+    },
+    {
+     "month": "2021-10",
+     "decisionMonth": "2021-10",
+     "signalMonth": "2021-09",
+     "dir": "up"
+    },
+    {
+     "month": "2022-09",
+     "decisionMonth": "2022-09",
+     "signalMonth": "2022-08",
+     "dir": "down"
+    },
+    {
+     "month": "2023-11",
+     "decisionMonth": "2023-11",
+     "signalMonth": "2023-10",
+     "dir": "up"
+    },
+    {
+     "month": "2024-08",
+     "decisionMonth": "2024-08",
+     "signalMonth": "2024-07",
+     "dir": "down"
+    },
+    {
+     "month": "2025-02",
+     "decisionMonth": "2025-02",
+     "signalMonth": "2025-01",
+     "dir": "up"
+    },
+    {
+     "month": "2025-07",
+     "decisionMonth": "2025-07",
+     "signalMonth": "2025-06",
+     "dir": "down"
+    },
+    {
+     "month": "2025-11",
+     "decisionMonth": "2025-11",
+     "signalMonth": "2025-10",
+     "dir": "up"
+    }
+   ],
+   "unconfirmed": {
+    "months": 79,
+    "noJudgmentMonths": 1,
+    "noJudgmentRate": 1.27,
+    "noJudgmentLongestRun": 1,
+    "notConfirmedMonths": 61,
+    "notConfirmedRate": 77.22,
+    "notConfirmedLongestRun": 11,
+    "notConfirmedLongestFrom": "2022-03",
+    "byReason": {
+     "g_neutral": 38,
+     "i_neutral": 6,
+     "blocked_or_conflict": 2,
+     "confirming_2months": 15,
+     "no_data": 0
+    }
+   }
   }
  },
  "coverageModels": {

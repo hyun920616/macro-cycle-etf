@@ -72,41 +72,89 @@ export function directionSeries(rows) {
  */
 export function eventsFromDirection(rows, { minRunMonths = 1 } = {}) {
   const sides = directionSeries(rows);
-  const raw = [];
-  for (let i = 1; i < rows.length; i += 1) {
-    if (!sides[i] || !sides[i - 1] || sides[i] === sides[i - 1]) continue;
-    raw.push({ month: rows[i].m, dir: sides[i], prevDir: sides[i - 1], index: i });
+  if (minRunMonths <= 1) {
+    const raw = [];
+    for (let i = 1; i < rows.length; i += 1) {
+      if (!sides[i] || !sides[i - 1] || sides[i] === sides[i - 1]) continue;
+      raw.push({
+        month: rows[i].m, decisionMonth: rows[i].m, signalMonth: rows[i].m,
+        confirmedMonth: rows[i].m, dir: sides[i], prevDir: sides[i - 1], index: i,
+        signalIndex: i, runMonths: 1,
+      });
+    }
+    return raw;
   }
-  if (minRunMonths <= 1) return raw;
+  /* A2 (v35 3항목) — '마지막으로 확인된 방향(confirmedDir)'과 '새 후보의 연속 횟수(candidateCount)'를 분리한다.
+   *  - 방향이 바뀐 첫 유효 달은 후보(candidateCount=1)일 뿐 확정이 아니다.
+   *  - 결측(g 없음)·월 건너뜀은 후보를 끊는다(결측 전 신호를 확정으로 세지 않는다).
+   *  - 복구 뒤에도 dir 이 confirmedDir 과 다르면 후보를 다시 1부터 세고,
+   *    minRunMonths 개의 유효 달이 연속으로 이어질 때만 decisionMonth 에 1건을 기록한다.
+   *  - 확정 전까지 confirmedDir 은 바뀌지 않으므로, 결측 전 1개월 하락(상승→하락→결측)이
+   *    이후 하락(하락→하락)을 '이미 하락으로 바뀐 방향'으로 오인해 미검출하지 않는다.
+   */
+  const th = CYCLE_PARAMS.growthThreshold;
   const eligible = (k) => rows[k] != null && rows[k].g != null && Number.isFinite(rows[k].g);
   const consecutive = (a, b) => {
     const ia = monthIndexOf(rows[a].m);
     const ib = monthIndexOf(rows[b].m);
     return ia != null && ib != null && ib === ia + 1;
   };
+  let confirmedDir = null;
+  let lastValidDir = null;
+  let candidateDir = null;
+  let candidateStart = null;
+  let candidateLast = null;
+  let candidateCount = 0;
   const out = [];
-  for (const ev of raw) {
-    const first = ev.index;
-    const last = first + minRunMonths - 1;
-    if (last >= rows.length) continue;
-    let ok = true;
-    for (let k = first; k < last; k += 1) {
-      if (!consecutive(k, k + 1)) { ok = false; break; }
+  for (let i = 0; i < rows.length; i += 1) {
+    if (!eligible(i)) {
+      candidateDir = null; candidateStart = null; candidateLast = null; candidateCount = 0;
+      continue;
     }
-    for (let k = first; k <= last && ok; k += 1) {
-      if (!eligible(k) || sides[k] !== ev.dir) ok = false;
+    const consecutivePrev = i > 0 && eligible(i - 1) && consecutive(i - 1, i);
+    if (!consecutivePrev) {
+      candidateDir = null; candidateStart = null; candidateLast = null; candidateCount = 0;
     }
-    if (!ok) continue;
-    out.push({
-      ...ev,
-      month: rows[last].m,
-      index: last,
-      signalMonth: rows[first].m,
-      signalIndex: first,
-      confirmedMonth: rows[last].m,
-      runMonths: last - first + 1,
-      confirmation: `방향이 ${minRunMonths}개월(자기 달 값) 이어져 ${rows[last].m} 에 판단 가능`,
-    });
+    const g = rows[i].g;
+    /* 유효한 달의 방향은 엔진 히스테리시스(directionSeries)와 같다 — 중립 밴드는 직전 유효 방향 유지.
+     * 이 '방향'과 별개로, 확정 여부는 confirmedDir(마지막으로 확인된 방향) 대비 새 후보의 연속 유효 횟수로 센다. */
+    let dir;
+    if (g >= th) dir = 'up';
+    else if (g <= -th) dir = 'down';
+    else if (lastValidDir) dir = lastValidDir;
+    else dir = g > 0 ? 'up' : 'down';
+    lastValidDir = dir;
+    if (confirmedDir == null) {
+      confirmedDir = dir;
+      candidateDir = null; candidateStart = null; candidateLast = null; candidateCount = 0;
+      continue;
+    }
+    if (dir === confirmedDir) {
+      candidateDir = null; candidateStart = null; candidateLast = null; candidateCount = 0;
+      continue;
+    }
+    if (candidateDir === dir && candidateLast === i - 1 && consecutivePrev) {
+      candidateCount += 1;
+    } else {
+      candidateDir = dir; candidateStart = i; candidateCount = 1;
+    }
+    candidateLast = i;
+    if (candidateCount >= minRunMonths) {
+      out.push({
+        month: rows[i].m,
+        decisionMonth: rows[i].m,
+        signalMonth: rows[candidateStart].m,
+        confirmedMonth: rows[i].m,
+        dir,
+        prevDir: confirmedDir,
+        index: i,
+        signalIndex: candidateStart,
+        runMonths: candidateCount,
+        confirmation: `방향이 ${minRunMonths}개월(자기 달 값) 이어져 ${rows[i].m} 에 판단 가능`,
+      });
+      confirmedDir = dir;
+      candidateDir = null; candidateStart = null; candidateLast = null; candidateCount = 0;
+    }
   }
   return out;
 }
@@ -162,6 +210,7 @@ export const VARIANTS = [
  *  - 매칭되지 않은 사건 = 오경보, 매칭되지 않은 라벨 = 미탐지.
  */
 export function matchOneToOne(events, labels, { windowMonths = 3, startIndex }) {
+  const evMonth = (ev) => ev.decisionMonth ?? ev.month;
   const used = new Set();
   const matches = [];
   const unmatchedLabels = [];
@@ -170,7 +219,7 @@ export function matchOneToOne(events, labels, { windowMonths = 3, startIndex }) 
     const li = monthIndexOf(label.month);
     let best = null;
     for (const ev of events) {
-      if (used.has(ev.month)) continue;
+      if (used.has(evMonth(ev))) continue;
       if (ev.dir !== label.dir) continue;
       const d = (ev.index + startIndex) - li;
       if (Math.abs(d) > windowMonths) continue;
@@ -180,10 +229,10 @@ export function matchOneToOne(events, labels, { windowMonths = 3, startIndex }) 
       unmatchedLabels.push(label);
       continue;
     }
-    used.add(best.ev.month);
+    used.add(evMonth(best.ev));
     matches.push({ label, event: best.ev, diffMonths: best.d });
   }
-  const unmatchedEvents = events.filter((ev) => !used.has(ev.month));
+  const unmatchedEvents = events.filter((ev) => !used.has(evMonth(ev)));
   return { matches, unmatchedEvents, unmatchedLabels };
 }
 
@@ -285,7 +334,8 @@ export function scoreModel({ rows, variant, labels, cutoffs, releases = null, se
   };
 
   const latency = matches.map((m) => {
-    const cut = cutoffs?.get(m.event.month) ?? null;
+    const eventMonth = m.event.decisionMonth ?? m.event.month;
+    const cut = cutoffs?.get(eventMonth) ?? null;
     const recognitionDate = cut?.isoDate ?? null;
     let availableDate = null;
     let availabilityBasis = null;
@@ -304,7 +354,9 @@ export function scoreModel({ rows, variant, labels, cutoffs, releases = null, se
       label: m.label.month,
       labelStatus: m.label.status,
       dir: m.label.dir,
-      event: m.event.month,
+      event: eventMonth,
+      decisionMonth: eventMonth,
+      signalMonth: m.event.signalMonth ?? m.event.month,
       diffMonths: m.diffMonths,
       recognitionDate,
       recognitionBasis: cut?.basis ?? null,
@@ -353,7 +405,12 @@ export function scoreModel({ rows, variant, labels, cutoffs, releases = null, se
     variantLabel: variant.label,
     window: { start: window.start, end: window.end, months: window.months },
     matchWindowMonths: windowMonths,
-    events: events.map((e) => ({ month: e.month, dir: e.dir, from: e.from ?? null, to: e.to ?? null })),
+    events: events.map((e) => ({
+      month: e.decisionMonth ?? e.month,
+      decisionMonth: e.decisionMonth ?? e.month,
+      signalMonth: e.signalMonth ?? e.month,
+      dir: e.dir, from: e.from ?? null, to: e.to ?? null,
+    })),
     eventCount: totalEvents,
     eligibleLabels: eligible,
     matched,

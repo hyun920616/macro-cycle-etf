@@ -1,0 +1,168 @@
+TAP version 13
+# Subtest: v35-3① A2: 상승→하락→결측→하락→하락 — 결측 전 미확정, 복구 뒤 두 번째 유효 하락에서 1건
+not ok 1 - v35-3① A2: 상승→하락→결측→하락→하락 — 결측 전 미확정, 복구 뒤 두 번째 유효 하락에서 1건
+  ---
+  duration_ms: 1.216719
+  location: '/workspace/tmp/wt-head/tests/roadmap90-v35-item3.test.js:51:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    결측 전 하락은 확정하지 않고, 재개 후 두 번째 유효 하락에서만 1건
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/tmp/wt-head/tests/roadmap90-v35-item3.test.js:54:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.start (node:internal/test_runner/test:877:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: v35-3② A2: 결측 중 1일차 반전은 결측월을 세지 않는다 — 재개 후 두 유효월
+not ok 2 - v35-3② A2: 결측 중 1일차 반전은 결측월을 세지 않는다 — 재개 후 두 유효월
+  ---
+  duration_ms: 0.3396
+  location: '/workspace/tmp/wt-head/tests/roadmap90-v35-item3.test.js:62:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - '2017-03'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '2017-03'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/tmp/wt-head/tests/roadmap90-v35-item3.test.js:66:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: v35-3③ A2: 2개월 연속 결측 후 재개해도 후보가 끊기지 않고 이어 세지 않는다
+not ok 3 - v35-3③ A2: 2개월 연속 결측 후 재개해도 후보가 끊기지 않고 이어 세지 않는다
+  ---
+  duration_ms: 0.14968
+  location: '/workspace/tmp/wt-head/tests/roadmap90-v35-item3.test.js:71:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/tmp/wt-head/tests/roadmap90-v35-item3.test.js:74:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: v35-3④ 매칭·시차는 signalMonth 가 아니라 decisionMonth 로 계산한다
+not ok 4 - v35-3④ 매칭·시차는 signalMonth 가 아니라 decisionMonth 로 계산한다
+  ---
+  duration_ms: 0.20838
+  location: '/workspace/tmp/wt-head/tests/roadmap90-v35-item3.test.js:81:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/tmp/wt-head/tests/roadmap90-v35-item3.test.js:84:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: v35-3⑤ 미국 as-published 검증: 공통 창 2020-05 시작 → 평가된 공식 전환점 0건·미검증
+not ok 5 - v35-3⑤ 미국 as-published 검증: 공통 창 2020-05 시작 → 평가된 공식 전환점 0건·미검증
+  ---
+  duration_ms: 0.25294
+  location: '/workspace/tmp/wt-head/tests/roadmap90-v35-item3.test.js:102:1'
+  failureType: 'testCodeFailure'
+  error: '전환점 검증 산출물 data/roadmap-90-turningpoint-validation.json 이 있어야 한다'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/tmp/wt-head/tests/roadmap90-v35-item3.test.js:104:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: v35-3⑥ 고정 분모 한·미 표: 미국 개정치 참고 2/2, 한국 as-published 미검증(공식 2·평가 0), K-Rev 참고
+not ok 6 - v35-3⑥ 고정 분모 한·미 표: 미국 개정치 참고 2/2, 한국 as-published 미검증(공식 2·평가 0), K-Rev 참고
+  ---
+  duration_ms: 0.15219
+  location: '/workspace/tmp/wt-head/tests/roadmap90-v35-item3.test.js:132:1'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open '/workspace/tmp/wt-head/data/roadmap-90-turningpoint-validation.json'"
+  code: 'ENOENT'
+  stack: |-
+    Object.readFileSync (node:fs:442:20)
+    readJson (file:///workspace/tmp/wt-head/tests/roadmap90-v35-item3.test.js:23:41)
+    TestContext.<anonymous> (file:///workspace/tmp/wt-head/tests/roadmap90-v35-item3.test.js:133:13)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: v35-3⑦ 경기·물가 방향 분리, 기준모형 일치율은 정확도 아님, ±3개월·문턱 불변
+not ok 7 - v35-3⑦ 경기·물가 방향 분리, 기준모형 일치율은 정확도 아님, ±3개월·문턱 불변
+  ---
+  duration_ms: 0.14965
+  location: '/workspace/tmp/wt-head/tests/roadmap90-v35-item3.test.js:175:1'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open '/workspace/tmp/wt-head/data/roadmap-90-turningpoint-validation.json'"
+  code: 'ENOENT'
+  stack: |-
+    Object.readFileSync (node:fs:442:20)
+    readJson (file:///workspace/tmp/wt-head/tests/roadmap90-v35-item3.test.js:23:41)
+    TestContext.<anonymous> (file:///workspace/tmp/wt-head/tests/roadmap90-v35-item3.test.js:176:13)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 0
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52.087457

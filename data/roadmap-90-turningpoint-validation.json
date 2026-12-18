@@ -1,0 +1,911 @@
+{
+ "schema": "roadmap-90-turningpoint-validation/v1",
+ "fixedDenominators": {
+  "evaluationWindow": {
+   "start": "2016-12",
+   "end": "2026-11",
+   "months": 120
+  },
+  "usAsPublishedCommonWindow": {
+   "start": "2020-05",
+   "end": "2026-11",
+   "months": 79
+  },
+  "usOfficialTurningPointsInWindow": [
+   {
+    "month": "2020-02",
+    "type": "peak",
+    "dir": "down",
+    "status": "confirmed",
+    "cycle": 6
+   },
+   {
+    "month": "2020-04",
+    "type": "trough",
+    "dir": "up",
+    "status": "confirmed",
+    "cycle": 6
+   }
+  ],
+  "krOfficialTurningPointsInWindow": [
+   {
+    "month": "2017-09",
+    "type": "peak",
+    "dir": "down",
+    "status": "provisional",
+    "cycle": 11
+   },
+   {
+    "month": "2020-05",
+    "type": "trough",
+    "dir": "up",
+    "status": "provisional",
+    "cycle": 11
+   }
+  ],
+  "note": "분모는 평가 창의 공식 전환점 수(미국 2, 한국 2)를 고정한다. 미국 as-published 공통 비교 창(2020-05~)에는 공식 전환점이 0건이라 그 표의 전환점 지표는 미검증이다."
+ },
+ "policy": {
+  "matchWindowMonths": 3,
+  "variant": "A2(경기 방향 2개월 지속 확인, decisionMonth 기준)",
+  "thresholdsUnchanged": true,
+  "thresholds": {
+   "recall": {
+    "threshold": "≥ 0.75",
+    "value": 0,
+    "pass": false
+   },
+   "f1": {
+    "threshold": "≥ 0.70",
+    "value": 0,
+    "pass": false
+   },
+   "falseAlarmPerYear": {
+    "threshold": "≤ 0.5",
+    "value": 0.5,
+    "pass": true
+   },
+   "latencyMonthsMedianAbs": {
+    "threshold": "≤ 2 (|중앙값|, 의사결정 가능 시점)",
+    "value": null,
+    "pass": null
+   },
+   "unconfirmedRate": {
+    "threshold": "≤ 15% (엄격 정의)",
+    "value": 80.83,
+    "pass": false
+   },
+   "unconfirmedLongestRun": {
+    "threshold": "≤ 6개월 (엄격 정의)",
+    "value": 26,
+    "pass": false
+   }
+  },
+  "baselineAgreementIsNotAccuracy": "기준모형과의 일치율은 정확도가 아니다 — 이 파일은 기준모형 대비 일치율을 정확도 지표로 쓰지 않는다.",
+  "cycleAndInflationSeparated": true,
+  "seenCasesRegressionOnly": "2020-02 정점·2020-04 저점은 개발 중 이미 본 사건이므로 회귀 사례로만 쓴다. 미사용 구간 비교는 모델·문턱을 먼저 동결한 뒤에만 한다.",
+  "lockedObjects": {
+   "candidatesFile": "data/roadmap-90-step2-candidates.json",
+   "candidatesSha256": "a1e1c36e227aee8047391c9cfed3c21b16c4445db9e05c6b5213a00fdc8376ad",
+   "contractFile": "data/data-contract-1b.json",
+   "contractSha256": "864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50",
+   "changed": false
+  },
+  "note": "±3개월 매칭창·절대 합격선·후보·가중치·잠긴 계약은 변경하지 않았다(잠정 문턱 유지)."
+ },
+ "businessCycle": {
+  "us": {
+   "asPublished": {
+    "source": "data/roadmap-90-vintage-replay.json",
+    "track": "US as-published(최초 발표값 재생 · 경보 꺼 둔 진단)",
+    "window": {
+     "start": "2020-05",
+     "end": "2026-11",
+     "months": 79
+    },
+    "officialTurningPointsInWindow": {
+     "count": 0,
+     "labels": []
+    },
+    "excludedBeforeWindow": [
+     {
+      "month": "2020-02",
+      "type": "peak",
+      "dir": "down",
+      "reason": "BEFORE_EFFECTIVE_START"
+     },
+     {
+      "month": "2020-04",
+      "type": "trough",
+      "dir": "up",
+      "reason": "BEFORE_EFFECTIVE_START"
+     }
+    ],
+    "evaluatedOfficialTurningPoints": 0,
+    "status": "미검증(평가된 공식 전환점 0건 — 2020-02 정점·2020-04 저점은 공통 비교 시작일 2020-05 앞)",
+    "perModel": {
+     "US-V31": {
+      "model": "US-V31",
+      "label": "v31 현행(경기 G = 0.60 CFNAI + 0.40 실업수당)",
+      "turningPointDenominator": {
+       "official": 0,
+       "evaluated": 0
+      },
+      "matched": null,
+      "missed": null,
+      "missedStatus": "미검증",
+      "falseAlarms": null,
+      "falseAlarmsStatus": "미검증",
+      "detectionLatency": null,
+      "detectionLatencyStatus": "미검증",
+      "unconfirmedRate": 83.54,
+      "unconfirmedLongestRun": 40,
+      "directionEventCountA2": 5,
+      "regressionCaseEvents": [
+       {
+        "month": "2020-09",
+        "decisionMonth": "2020-09",
+        "signalMonth": "2020-08",
+        "dir": "up"
+       },
+       {
+        "month": "2022-09",
+        "decisionMonth": "2022-09",
+        "signalMonth": "2022-08",
+        "dir": "down"
+       },
+       {
+        "month": "2022-12",
+        "decisionMonth": "2022-12",
+        "signalMonth": "2022-11",
+        "dir": "up"
+       },
+       {
+        "month": "2023-06",
+        "decisionMonth": "2023-06",
+        "signalMonth": "2023-05",
+        "dir": "down"
+       },
+       {
+        "month": "2023-11",
+        "decisionMonth": "2023-11",
+        "signalMonth": "2023-10",
+        "dir": "up"
+       }
+      ],
+      "note": "공식 전환점이 비교 창 안에 0건이라 미탐·오경보·탐지 지연을 계산하지 않는다. 방향 사건 목록은 회귀 사례로만 남긴다."
+     },
+     "US-BASE": {
+      "model": "US-BASE",
+      "label": "단순 기준 — 경기 = 산업생산 3개월 연율 Z 단독 / 물가 = 근원 CPI 3M−6M 단독",
+      "turningPointDenominator": {
+       "official": 0,
+       "evaluated": 0
+      },
+      "matched": null,
+      "missed": null,
+      "missedStatus": "미검증",
+      "falseAlarms": null,
+      "falseAlarmsStatus": "미검증",
+      "detectionLatency": null,
+      "detectionLatencyStatus": "미검증",
+      "unconfirmedRate": 68.35,
+      "unconfirmedLongestRun": 13,
+      "directionEventCountA2": 13,
+      "regressionCaseEvents": [
+       {
+        "month": "2020-09",
+        "decisionMonth": "2020-09",
+        "signalMonth": "2020-08",
+        "dir": "up"
+       },
+       {
+        "month": "2021-06",
+        "decisionMonth": "2021-06",
+        "signalMonth": "2021-05",
+        "dir": "down"
+       },
+       {
+        "month": "2021-10",
+        "decisionMonth": "2021-10",
+        "signalMonth": "2021-09",
+        "dir": "up"
+       },
+       {
+        "month": "2022-09",
+        "decisionMonth": "2022-09",
+        "signalMonth": "2022-08",
+        "dir": "down"
+       },
+       {
+        "month": "2022-11",
+        "decisionMonth": "2022-11",
+        "signalMonth": "2022-10",
+        "dir": "up"
+       },
+       {
+        "month": "2023-02",
+        "decisionMonth": "2023-02",
+        "signalMonth": "2023-01",
+        "dir": "down"
+       },
+       {
+        "month": "2023-10",
+        "decisionMonth": "2023-10",
+        "signalMonth": "2023-09",
+        "dir": "up"
+       },
+       {
+        "month": "2024-01",
+        "decisionMonth": "2024-01",
+        "signalMonth": "2023-12",
+        "dir": "down"
+       },
+       {
+        "month": "2024-07",
+        "decisionMonth": "2024-07",
+        "signalMonth": "2024-06",
+        "dir": "up"
+       },
+       {
+        "month": "2024-11",
+        "decisionMonth": "2024-11",
+        "signalMonth": "2024-10",
+        "dir": "down"
+       },
+       {
+        "month": "2025-02",
+        "decisionMonth": "2025-02",
+        "signalMonth": "2025-01",
+        "dir": "up"
+       },
+       {
+        "month": "2025-07",
+        "decisionMonth": "2025-07",
+        "signalMonth": "2025-06",
+        "dir": "down"
+       },
+       {
+        "month": "2026-02",
+        "decisionMonth": "2026-02",
+        "signalMonth": "2026-01",
+        "dir": "up"
+       }
+      ],
+      "note": "공식 전환점이 비교 창 안에 0건이라 미탐·오경보·탐지 지연을 계산하지 않는다. 방향 사건 목록은 회귀 사례로만 남긴다."
+     },
+     "US-C1": {
+      "model": "US-C1",
+      "label": "3블록 가중합 — 생산 0.40 · 내수 0.30 · 고용 0.30 (B3 금융은 게이트)",
+      "turningPointDenominator": {
+       "official": 0,
+       "evaluated": 0
+      },
+      "matched": null,
+      "missed": null,
+      "missedStatus": "미검증",
+      "falseAlarms": null,
+      "falseAlarmsStatus": "미검증",
+      "detectionLatency": null,
+      "detectionLatencyStatus": "미검증",
+      "unconfirmedRate": 79.75,
+      "unconfirmedLongestRun": 22,
+      "directionEventCountA2": 9,
+      "regressionCaseEvents": [
+       {
+        "month": "2020-08",
+        "decisionMonth": "2020-08",
+        "signalMonth": "2020-07",
+        "dir": "up"
+       },
+       {
+        "month": "2021-08",
+        "decisionMonth": "2021-08",
+        "signalMonth": "2021-07",
+        "dir": "down"
+       },
+       {
+        "month": "2021-10",
+        "decisionMonth": "2021-10",
+        "signalMonth": "2021-09",
+        "dir": "up"
+       },
+       {
+        "month": "2022-09",
+        "decisionMonth": "2022-09",
+        "signalMonth": "2022-08",
+        "dir": "down"
+       },
+       {
+        "month": "2023-11",
+        "decisionMonth": "2023-11",
+        "signalMonth": "2023-10",
+        "dir": "up"
+       },
+       {
+        "month": "2024-04",
+        "decisionMonth": "2024-04",
+        "signalMonth": "2024-03",
+        "dir": "down"
+       },
+       {
+        "month": "2025-02",
+        "decisionMonth": "2025-02",
+        "signalMonth": "2025-01",
+        "dir": "up"
+       },
+       {
+        "month": "2025-07",
+        "decisionMonth": "2025-07",
+        "signalMonth": "2025-06",
+        "dir": "down"
+       },
+       {
+        "month": "2025-11",
+        "decisionMonth": "2025-11",
+        "signalMonth": "2025-10",
+        "dir": "up"
+       }
+      ],
+      "note": "공식 전환점이 비교 창 안에 0건이라 미탐·오경보·탐지 지연을 계산하지 않는다. 방향 사건 목록은 회귀 사례로만 남긴다."
+     },
+     "US-C2": {
+      "model": "US-C2",
+      "label": "3블록 중앙값 — 같은 3블록을 동일 비중으로 두고 중앙값(이상치 1개 방어)",
+      "turningPointDenominator": {
+       "official": 0,
+       "evaluated": 0
+      },
+      "matched": null,
+      "missed": null,
+      "missedStatus": "미검증",
+      "falseAlarms": null,
+      "falseAlarmsStatus": "미검증",
+      "detectionLatency": null,
+      "detectionLatencyStatus": "미검증",
+      "unconfirmedRate": 77.22,
+      "unconfirmedLongestRun": 11,
+      "directionEventCountA2": 9,
+      "regressionCaseEvents": [
+       {
+        "month": "2020-08",
+        "decisionMonth": "2020-08",
+        "signalMonth": "2020-07",
+        "dir": "up"
+       },
+       {
+        "month": "2021-08",
+        "decisionMonth": "2021-08",
+        "signalMonth": "2021-07",
+        "dir": "down"
+       },
+       {
+        "month": "2021-10",
+        "decisionMonth": "2021-10",
+        "signalMonth": "2021-09",
+        "dir": "up"
+       },
+       {
+        "month": "2022-09",
+        "decisionMonth": "2022-09",
+        "signalMonth": "2022-08",
+        "dir": "down"
+       },
+       {
+        "month": "2023-11",
+        "decisionMonth": "2023-11",
+        "signalMonth": "2023-10",
+        "dir": "up"
+       },
+       {
+        "month": "2024-08",
+        "decisionMonth": "2024-08",
+        "signalMonth": "2024-07",
+        "dir": "down"
+       },
+       {
+        "month": "2025-02",
+        "decisionMonth": "2025-02",
+        "signalMonth": "2025-01",
+        "dir": "up"
+       },
+       {
+        "month": "2025-07",
+        "decisionMonth": "2025-07",
+        "signalMonth": "2025-06",
+        "dir": "down"
+       },
+       {
+        "month": "2025-11",
+        "decisionMonth": "2025-11",
+        "signalMonth": "2025-10",
+        "dir": "up"
+       }
+      ],
+      "note": "공식 전환점이 비교 창 안에 0건이라 미탐·오경보·탐지 지연을 계산하지 않는다. 방향 사건 목록은 회귀 사례로만 남긴다."
+     }
+    },
+    "note": "미국 공통 비교가 2020-05 부터라 2020-02 정점·2020-04 저점이 비교 창 밖이다 → 평가된 공식 전환점 0건. 기존에 본 사건은 회귀 사례로만 쓰고, 미사용 구간은 모델·문턱을 먼저 동결한 뒤 비교한다."
+   },
+   "revisedTrackReference": {
+    "source": "data/roadmap-90-step3-scoring.json",
+    "track": "US-ALFRED 개정치 참고(참고 채점 — G1 인증 근거 아님)",
+    "window": {
+     "start": "2016-12",
+     "end": "2026-11",
+     "months": 120
+    },
+    "officialTurningPointsInWindow": 2,
+    "labels": [
+     {
+      "month": "2020-02",
+      "type": "peak",
+      "status": "confirmed",
+      "cycle": 6
+     },
+     {
+      "month": "2020-04",
+      "type": "trough",
+      "status": "confirmed",
+      "cycle": 6
+     }
+    ],
+    "perModel": {
+     "US-V31": {
+      "model": "US-V31",
+      "label": null,
+      "track": "US-ALFRED",
+      "variant": "A2",
+      "turningPointDenominator": {
+       "official": 2,
+       "evaluated": 2
+      },
+      "matched": 0,
+      "missed": 2,
+      "missedLabels": [
+       {
+        "month": "2020-02",
+        "type": "peak",
+        "dir": "down",
+        "status": "confirmed"
+       },
+       {
+        "month": "2020-04",
+        "type": "trough",
+        "dir": "up",
+        "status": "confirmed"
+       }
+      ],
+      "falseAlarms": {
+       "count": 5,
+       "perYear": 0.5
+      },
+      "detectionLatency": {
+       "primaryDaysMedian": null,
+       "secondaryMonthsMedian": null,
+       "definition": "주=인식일−라벨 월 값 최초 공표일(미국), 보조=decisionMonth−라벨 월"
+      },
+      "unconfirmedRate": 80.83,
+      "unconfirmedLongestRun": 26,
+      "regressionCaseOnly": true,
+      "note": "개정치 스냅숏 재생(참고 등급 — G1 인증 근거 아님). 창 안 2020-02 정점·2020-04 저점은 개발 중 이미 본 사건이므로 회귀 사례로만 쓴다."
+     },
+     "US-BASE": {
+      "model": "US-BASE",
+      "label": null,
+      "track": "US-ALFRED",
+      "variant": "A2",
+      "turningPointDenominator": {
+       "official": 2,
+       "evaluated": 2
+      },
+      "matched": 0,
+      "missed": 2,
+      "missedLabels": [
+       {
+        "month": "2020-02",
+        "type": "peak",
+        "dir": "down",
+        "status": "confirmed"
+       },
+       {
+        "month": "2020-04",
+        "type": "trough",
+        "dir": "up",
+        "status": "confirmed"
+       }
+      ],
+      "falseAlarms": {
+       "count": 18,
+       "perYear": 1.8
+      },
+      "detectionLatency": {
+       "primaryDaysMedian": null,
+       "secondaryMonthsMedian": null,
+       "definition": "주=인식일−라벨 월 값 최초 공표일(미국), 보조=decisionMonth−라벨 월"
+      },
+      "unconfirmedRate": 78.33,
+      "unconfirmedLongestRun": 14,
+      "regressionCaseOnly": true,
+      "note": "개정치 스냅숏 재생(참고 등급 — G1 인증 근거 아님). 창 안 2020-02 정점·2020-04 저점은 개발 중 이미 본 사건이므로 회귀 사례로만 쓴다."
+     },
+     "US-C1": {
+      "model": "US-C1",
+      "label": null,
+      "track": "US-ALFRED",
+      "variant": "A2",
+      "turningPointDenominator": {
+       "official": 2,
+       "evaluated": 2
+      },
+      "matched": 1,
+      "missed": 1,
+      "missedLabels": [
+       {
+        "month": "2020-04",
+        "type": "trough",
+        "dir": "up",
+        "status": "confirmed"
+       }
+      ],
+      "falseAlarms": {
+       "count": 11,
+       "perYear": 1.1
+      },
+      "detectionLatency": {
+       "primaryDaysMedian": -87,
+       "secondaryMonthsMedian": -2,
+       "definition": "주=인식일−라벨 월 값 최초 공표일(미국), 보조=decisionMonth−라벨 월"
+      },
+      "unconfirmedRate": 80.83,
+      "unconfirmedLongestRun": 40,
+      "regressionCaseOnly": true,
+      "note": "개정치 스냅숏 재생(참고 등급 — G1 인증 근거 아님). 창 안 2020-02 정점·2020-04 저점은 개발 중 이미 본 사건이므로 회귀 사례로만 쓴다."
+     },
+     "US-C2": {
+      "model": "US-C2",
+      "label": null,
+      "track": "US-ALFRED",
+      "variant": "A2",
+      "turningPointDenominator": {
+       "official": 2,
+       "evaluated": 2
+      },
+      "matched": 0,
+      "missed": 2,
+      "missedLabels": [
+       {
+        "month": "2020-02",
+        "type": "peak",
+        "dir": "down",
+        "status": "confirmed"
+       },
+       {
+        "month": "2020-04",
+        "type": "trough",
+        "dir": "up",
+        "status": "confirmed"
+       }
+      ],
+      "falseAlarms": {
+       "count": 14,
+       "perYear": 1.4
+      },
+      "detectionLatency": {
+       "primaryDaysMedian": null,
+       "secondaryMonthsMedian": null,
+       "definition": "주=인식일−라벨 월 값 최초 공표일(미국), 보조=decisionMonth−라벨 월"
+      },
+      "unconfirmedRate": 81.67,
+      "unconfirmedLongestRun": 32,
+      "regressionCaseOnly": true,
+      "note": "개정치 스냅숏 재생(참고 등급 — G1 인증 근거 아님). 창 안 2020-02 정점·2020-04 저점은 개발 중 이미 본 사건이므로 회귀 사례로만 쓴다."
+     }
+    },
+    "note": "고정 분모 2(2020-02 정점·2020-04 저점)로 숫자를 내되, 개정치 참고 등급이고 두 사건 모두 회귀 사례(이미 본 사건)다."
+   }
+  },
+  "kr": {
+   "asPublishedPartialVintage": {
+    "source": "data/roadmap-90-kr-vintage-probe.json",
+    "track": "KR Partial Vintage(당시 판 복원 조사 — 후보·가중치·잠긴 계약 변경 없음)",
+    "window": {
+     "start": "2016-12",
+     "end": "2026-11",
+     "months": 120
+    },
+    "officialTurningPointsInWindow": {
+     "count": 2,
+     "labels": [
+      {
+       "month": "2017-09",
+       "type": "peak",
+       "dir": "down",
+       "status": "provisional",
+       "cycle": 11
+      },
+      {
+       "month": "2020-05",
+       "type": "trough",
+       "dir": "up",
+       "status": "provisional",
+       "cycle": 11
+      }
+     ]
+    },
+    "labels": [
+     {
+      "month": "2017-09",
+      "type": "peak",
+      "status": "provisional"
+     },
+     {
+      "month": "2020-05",
+      "type": "trough",
+      "status": "provisional"
+     }
+    ],
+    "evaluatedOfficialTurningPoints": 0,
+    "status": "미검증(원천 부족 — Partial Vintage 조사월 20개 중 KR-D1 level3m 준비 1/20; 공식 전환점 2건 모두 당시 판 재생 불가)",
+    "probeCoverage": {
+     "krD1": {
+      "label": "KR-D1 (광공업생산 0.40 + 소매판매 0.30 + 취업자 0.30)",
+      "requiredSeries": [
+       "KR-B1p",
+       "KR-B1b",
+       "KR-B2"
+      ],
+      "partialVintageTransformReady": {
+       "count": 1,
+       "list": [
+        "2017-11"
+       ],
+       "denominator": 20,
+       "fraction": {
+        "numerator": 1,
+        "denominator": 20,
+        "pct": 5
+       }
+      },
+      "status": "미검증(조사월 20개 중 최초 공표값 조합으로 level3m 계산 가능한 달 1개[2017-11]뿐 — 단일 판단시점 빈티지 재생·전 기간 검증 불가)",
+      "firstPrintCombinationOnly": true,
+      "note": "후보·가중치·잠긴 계약은 변경하지 않았다. 위 준비 개월은 서로 다른 발표 판의 최초 공표값을 모은 조합이며 한 판단시점에 알 수 있던 단일 빈티지 재생이 아니다. K-Rev 120개월 창의 KR-D1 참고 결과는 data/roadmap-90-kr3-comparison.json 에 그대로 있다."
+     },
+     "perSeries": {
+      "KR-B1p": {
+       "partialVintageRestored": {
+        "numerator": 20,
+        "denominator": 20,
+        "pct": 100
+       },
+       "transformReady": {
+        "count": 14,
+        "denominator": 20
+       }
+      },
+      "KR-B1b": {
+       "partialVintageRestored": {
+        "numerator": 20,
+        "denominator": 20,
+        "pct": 100
+       },
+       "transformReady": {
+        "count": 14,
+        "denominator": 20
+       }
+      },
+      "KR-B2": {
+       "partialVintageRestored": {
+        "numerator": 5,
+        "denominator": 20,
+        "pct": 25
+       },
+       "transformReady": {
+        "count": 1,
+        "denominator": 20
+       }
+      }
+     }
+    },
+    "perModel": {
+     "KR-BASE": {
+      "model": "KR-BASE",
+      "turningPointDenominator": {
+       "official": 2,
+       "evaluated": 0
+      },
+      "matched": null,
+      "missed": null,
+      "missedStatus": "미검증",
+      "falseAlarms": null,
+      "falseAlarmsStatus": "미검증",
+      "detectionLatency": null,
+      "detectionLatencyStatus": "미검증",
+      "unconfirmedRate": null,
+      "unconfirmedStatus": "미검증",
+      "reason": "Partial Vintage 로 판단 가능한 조사월이 부족하다(KR-D1 level3m 변환 준비 1/20, KR-B2 5/20). 공식 전환점 2개월(2017-09·2020-05) 모두 당시 판 재생 불가."
+     },
+     "KR-C1": {
+      "model": "KR-C1",
+      "turningPointDenominator": {
+       "official": 2,
+       "evaluated": 0
+      },
+      "matched": null,
+      "missed": null,
+      "missedStatus": "미검증",
+      "falseAlarms": null,
+      "falseAlarmsStatus": "미검증",
+      "detectionLatency": null,
+      "detectionLatencyStatus": "미검증",
+      "unconfirmedRate": null,
+      "unconfirmedStatus": "미검증",
+      "reason": "Partial Vintage 로 판단 가능한 조사월이 부족하다(KR-D1 level3m 변환 준비 1/20, KR-B2 5/20). 공식 전환점 2개월(2017-09·2020-05) 모두 당시 판 재생 불가."
+     },
+     "KR-C2": {
+      "model": "KR-C2",
+      "turningPointDenominator": {
+       "official": 2,
+       "evaluated": 0
+      },
+      "matched": null,
+      "missed": null,
+      "missedStatus": "미검증",
+      "falseAlarms": null,
+      "falseAlarmsStatus": "미검증",
+      "detectionLatency": null,
+      "detectionLatencyStatus": "미검증",
+      "unconfirmedRate": null,
+      "unconfirmedStatus": "미검증",
+      "reason": "Partial Vintage 로 판단 가능한 조사월이 부족하다(KR-D1 level3m 변환 준비 1/20, KR-B2 5/20). 공식 전환점 2개월(2017-09·2020-05) 모두 당시 판 재생 불가."
+     },
+     "KR-D1": {
+      "model": "KR-D1",
+      "turningPointDenominator": {
+       "official": 2,
+       "evaluated": 0
+      },
+      "matched": null,
+      "missed": null,
+      "missedStatus": "미검증",
+      "falseAlarms": null,
+      "falseAlarmsStatus": "미검증",
+      "detectionLatency": null,
+      "detectionLatencyStatus": "미검증",
+      "unconfirmedRate": null,
+      "unconfirmedStatus": "미검증",
+      "reason": "Partial Vintage 로 판단 가능한 조사월이 부족하다(KR-D1 level3m 변환 준비 1/20, KR-B2 5/20). 공식 전환점 2개월(2017-09·2020-05) 모두 당시 판 재생 불가."
+     }
+    },
+    "note": "공식 전환점 2건(2017-09 정점 잠정, 2020-05 저점 잠정)이 분모이지만 Partial Vintage 로 평가 가능한 개월이 없어 0건으로 낮춰 주장하지 않고 미검증으로 남긴다."
+   },
+   "kRevReference": {
+    "source": "data/roadmap-90-step3-scoring.json",
+    "track": "K-Rev 참고 등급(개정치 재생) — 당시 값 검증 아님",
+    "window": {
+     "start": "2016-12",
+     "end": "2026-11",
+     "months": 120
+    },
+    "officialTurningPointsInWindow": 2,
+    "labels": [
+     {
+      "month": "2017-09",
+      "type": "peak",
+      "status": "provisional",
+      "cycle": 11
+     },
+     {
+      "month": "2020-05",
+      "type": "trough",
+      "status": "provisional",
+      "cycle": 11
+     }
+    ],
+    "perModel": {
+     "KR-BASE": {
+      "model": "KR-BASE",
+      "label": null,
+      "variant": "A2",
+      "turningPointDenominator": {
+       "official": 2,
+       "evaluated": 2,
+       "provisional": 2
+      },
+      "matched": 0,
+      "missed": 2,
+      "missedLabels": [
+       {
+        "month": "2017-09",
+        "type": "peak",
+        "dir": "down",
+        "status": "provisional"
+       },
+       {
+        "month": "2020-05",
+        "type": "trough",
+        "dir": "up",
+        "status": "provisional"
+       }
+      ],
+      "falseAlarms": {
+       "count": 5,
+       "perYear": 0.5
+      },
+      "detectionLatency": {
+       "primaryDaysMedian": null,
+       "primaryStatus": "미검증 — 한국 공표일 원천이 없어 주 시차를 계산하지 않는다(추정 금지)",
+       "secondaryMonthsMedian": null,
+       "definition": "보조=decisionMonth−라벨 월(개월)"
+      },
+      "unconfirmedRate": 41.67,
+      "unconfirmedLongestRun": 5,
+      "provisionalLabelsIncluded": [
+       "2017-09",
+       "2020-05"
+      ],
+      "note": "K-Rev 참고 등급(개정치 재생) — 당시 값 검증이 아니다. 한국 라벨 2건 모두 잠정치이며 §7.7 최소 검증량 미충족."
+     },
+     "KR-C1": {
+      "model": "KR-C1",
+      "label": null,
+      "variant": "A2",
+      "turningPointDenominator": {
+       "official": 2,
+       "evaluated": 2,
+       "provisional": 2
+      },
+      "matched": 0,
+      "missed": 2,
+      "missedLabels": [
+       {
+        "month": "2017-09",
+        "type": "peak",
+        "dir": "down",
+        "status": "provisional"
+       },
+       {
+        "month": "2020-05",
+        "type": "trough",
+        "dir": "up",
+        "status": "provisional"
+       }
+      ],
+      "falseAlarms": {
+       "count": 5,
+       "perYear": 0.5
+      },
+      "detectionLatency": {
+       "primaryDaysMedian": null,
+       "primaryStatus": "미검증 — 한국 공표일 원천이 없어 주 시차를 계산하지 않는다(추정 금지)",
+       "secondaryMonthsMedian": null,
+       "definition": "보조=decisionMonth−라벨 월(개월)"
+      },
+      "unconfirmedRate": 53.33,
+      "unconfirmedLongestRun": 15,
+      "provisionalLabelsIncluded": [
+       "2017-09",
+       "2020-05"
+      ],
+      "note": "K-Rev 참고 등급(개정치 재생) — 당시 값 검증이 아니다. 한국 라벨 2건 모두 잠정치이며 §7.7 최소 검증량 미충족."
+     }
+    },
+    "notScoredModels": {
+     "KR-C2": "3단계 채점 미실행(2단계 후보 실행 대상 아님) — K-Rev 비교는 data/roadmap-90-kr3-comparison.json 참고(정확도 아님)",
+     "KR-D1": "3단계 채점 미실행(v34 신규 후보, 실행 파일 내부 정의) — K-Rev 비교는 data/roadmap-90-kr3-comparison.json 참고(정확도 아님)"
+    },
+    "note": "확장 창(2006-01~)의 K-Rev 참고 결과는 step3 JSON expanded 에 있으나, 여기서는 사전등록 120개월 창만 고정 분모로 쓴다."
+   }
+  },
+  "inflationDirection": {
+   "us": {
+    "status": "미검증",
+    "reason": "공식 물가 전환점 라벨 원천이 data/cycle-labels.json 에 없다(등록된 라벨은 NBER 경기 정점·저점뿐이다). 물가 방향 정확도를 공식 전환점으로 검증할 수 없고, 경기 방향 결과와 합산하지 않는다."
+   },
+   "kr": {
+    "status": "미검증",
+    "reason": "한국 물가 방향의 공식 전환점 라벨(한국은행 물가 목표 이탈 등) 원천을 등록하지 않았다. 경기 기준순환일 라벨로 물가 방향을 검증할 수 없으며 경기 방향과 합산하지 않는다."
+   }
+  }
+ }
+}
