@@ -1,0 +1,467 @@
+{
+ "schema": "audit-v36-manifest/v1",
+ "version": "1.0.0",
+ "bundle": "audit/v36",
+ "commitHash": "391c64e11c8ef2414da02cfb56b2f446fe2fe983",
+ "commitNote": "commitHash = 이 감사 번들을 만든 코드의 커밋(구현 커밋). manifest.json 자신은 그 다음 커밋에서 추가된다 — 자기 해시는 manifest 에 넣지 않는다.",
+ "generatedAt": "2026-12-18T05:55:53.023Z",
+ "gitWorkingTreeNote": "manifest 생성 시점 작업트리의 감사 산출물 외 변경 없음(보호 파일은 protected 역할 SHA-256 으로 고정).",
+ "files": [
+  {
+   "path": "audit/v36/alfred-fetch-log.json",
+   "role": "raw-evidence",
+   "sha256": "fe2c46e0c3270c19da618641814e0757c872e9f1af7a2093be5252c58bb986ea",
+   "bytes": 8092
+  },
+  {
+   "path": "audit/v36/alfred-raw/CPILFESL_4_2011_2016.zip",
+   "role": "raw-evidence",
+   "sha256": "ba01e4472cc5405e643bc0620a796288f357b7c5f3a296c4577a8218a19d6510",
+   "bytes": 1942
+  },
+  {
+   "path": "audit/v36/alfred-raw/IC4WSA_4_2011_2016.zip",
+   "role": "raw-evidence",
+   "sha256": "8297ab05caf37a5976f127020a42197531c674ec421201831f8de1399104f996",
+   "bytes": 4184
+  },
+  {
+   "path": "audit/v36/alfred-raw/INDPRO_4_2011_2016.zip",
+   "role": "raw-evidence",
+   "sha256": "1a7cfbeb3cf43c3c63551a9b838389287c55c506694a891ea6a1179cc8769352",
+   "bytes": 2465
+  },
+  {
+   "path": "audit/v36/alfred-raw/PCEPILFE_4_2011_2016.zip",
+   "role": "raw-evidence",
+   "sha256": "07dfc8cb09e8b6a05180c10ef567a9700c035e77c7556edf7c46ffc69e144fa6",
+   "bytes": 1801
+  },
+  {
+   "path": "audit/v36/alfred-raw/RRSFS_4_2011_2016.zip",
+   "role": "raw-evidence",
+   "sha256": "e9523831e445accbb97de0f30bdbf3ac63c760b3800700dc4122a92f9f799553",
+   "bytes": 1936
+  },
+  {
+   "path": "audit/v36/alfred-raw/T10Y3M_3_2014.zip",
+   "role": "raw-evidence",
+   "sha256": "63f8ae664d9d98b8a2d67a7288aca86adeefeff9865bc5d8b7119315333d0d2a",
+   "bytes": 4032
+  },
+  {
+   "path": "audit/v36/alfred-raw/T10Y3M_3_2015.zip",
+   "role": "raw-evidence",
+   "sha256": "11271f45fa5c32f935e6db905e954e5ac5a1477e15ac79787a628a9d624ac048",
+   "bytes": 4306
+  },
+  {
+   "path": "audit/v36/alfred-raw/T10Y3M_3_2016.zip",
+   "role": "raw-evidence",
+   "sha256": "23f0a7610c39b0d7e23368105d3a725160062a9b06ea7e7340602b8cee307daa",
+   "bytes": 4318
+  },
+  {
+   "path": "audit/v36/alfred-raw/T10Y3M_3_2017.zip",
+   "role": "raw-evidence",
+   "sha256": "de33fe9d4b84532260922fa91875b21d707bece352acfb3a9291606a5f5ed435",
+   "bytes": 4278
+  },
+  {
+   "path": "audit/v36/alfred-raw/T10Y3M_3_2018.zip",
+   "role": "raw-evidence",
+   "sha256": "8704e235c5c1be2e2ea4cdac11966b358434bc926d4a719de07d9b812a242aa5",
+   "bytes": 4285
+  },
+  {
+   "path": "audit/v36/alfred-raw/T10Y3M_3_2019.zip",
+   "role": "raw-evidence",
+   "sha256": "8b10e9e16a835d1453bd4f81f5b2aa90a32c601341ffe39ac3d1e6cd6472f3db",
+   "bytes": 4517
+  },
+  {
+   "path": "audit/v36/alfred-raw/T10Y3M_3_2020.zip",
+   "role": "raw-evidence",
+   "sha256": "93d4f04ef5754a759da9ba30856b01af2640779ee68366c4c2b9a2d67f2db35a",
+   "bytes": 4442
+  },
+  {
+   "path": "audit/v36/alfred-raw/T10Y3M_3_2021.zip",
+   "role": "raw-evidence",
+   "sha256": "9a768a83c1b0f1a8c11432cd298aa685282a0a7b8fdee7382376cb73926c870b",
+   "bytes": 4465
+  },
+  {
+   "path": "audit/v36/alfred-raw/T10Y3M_3_2022.zip",
+   "role": "raw-evidence",
+   "sha256": "7e0a1165ec3902457f863484a8b9e7bdd1393ce15b8e921bd739b1d3c2c8bea9",
+   "bytes": 4566
+  },
+  {
+   "path": "audit/v36/alfred-raw/T10Y3M_3_2023.zip",
+   "role": "raw-evidence",
+   "sha256": "d457bc6044dee66d6ed3fe4d159f82cd3800c8644256793bfe11e36e211cb46a",
+   "bytes": 4572
+  },
+  {
+   "path": "audit/v36/alfred-raw/T10Y3M_3_2024.zip",
+   "role": "raw-evidence",
+   "sha256": "50380eeaaaa864e1deb5d7b32750bb3002dd0b721de8968c2b0886bb30c8d465",
+   "bytes": 4569
+  },
+  {
+   "path": "audit/v36/alfred-raw/T10Y3M_3_2025.zip",
+   "role": "raw-evidence",
+   "sha256": "f8ff86bf62cd17d488ddce12921958f125be0a09d031f35b51d96bf56bbf4ed8",
+   "bytes": 4447
+  },
+  {
+   "path": "audit/v36/alfred-raw/T10Y3M_3_2026.zip",
+   "role": "raw-evidence",
+   "sha256": "2b30ca8cafa79232b033120fd522e5a8f83c1b937c8d9f43e34009332eab31f6",
+   "bytes": 4319
+  },
+  {
+   "path": "audit/v36/alfred-raw/T10Y3M_4_2011_2016_chunk0.zip",
+   "role": "raw-evidence",
+   "sha256": "5a5290025418ec0260d30b81915c20463d71474a2aa30cbedf67a5fef84147a2",
+   "bytes": 4239
+  },
+  {
+   "path": "audit/v36/alfred-raw/T10Y3M_4_2011_2016_chunk1.zip",
+   "role": "raw-evidence",
+   "sha256": "21106588c5dabf897e8b7f49ceed17be7f3662beae7584adedb9c8bb365e7222",
+   "bytes": 3574
+  },
+  {
+   "path": "data/backtest.json",
+   "role": "input+protected",
+   "sha256": "74b38c107ea96221bc9e9ebcd59bf710601fe91a3198777e038f1d131bbb5643",
+   "bytes": 1591196
+  },
+  {
+   "path": "data/cycle-labels.json",
+   "role": "input",
+   "sha256": "70366ca2ac1f1c1f5daeb294db2f1b14a1be60b9b7018c0d1c1ad3c645dfa536",
+   "bytes": 11083
+  },
+  {
+   "path": "data/data-contract-1b.json",
+   "role": "input+protected",
+   "sha256": "864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50",
+   "bytes": 66805
+  },
+  {
+   "path": "data/macro-initial-release/CFNAIMA3_4.zip",
+   "role": "input",
+   "sha256": "387026c0852595e641a316d135a31956f1012ac9e463b82e00de690a4fb4fa3d",
+   "bytes": 2536
+  },
+  {
+   "path": "data/macro-initial-release/CPILFESL_4.zip",
+   "role": "input",
+   "sha256": "5cf1f76853137e68a09791d59c25cb7dcd98b71d34342ac7733ca4929b5db1a7",
+   "bytes": 3576
+  },
+  {
+   "path": "data/macro-initial-release/IC4WSA_4.zip",
+   "role": "input",
+   "sha256": "ae8ac885e5e8d44c82b7c369d090052bacea20fc2c93c31454fb8a34511f0ff3",
+   "bytes": 8062
+  },
+  {
+   "path": "data/macro-initial-release/INDPRO_4-2.zip",
+   "role": "input",
+   "sha256": "92e8e0646c541141c5e9f7377df44bb35bfc71e4c34a5da0042bd44e8fda4f49",
+   "bytes": 6744
+  },
+  {
+   "path": "data/macro-initial-release/PCEPILFE_4.zip",
+   "role": "input",
+   "sha256": "968544bab28ee39bcd8543cd4f4141d4625e916df0be8b1dd7fe403bfabd110f",
+   "bytes": 4001
+  },
+  {
+   "path": "data/macro-initial-release/RRSFS_4.zip",
+   "role": "input",
+   "sha256": "3cf6725134f48808c015932b93b3e0b33054bb69ff0e80f99c0053af1037550d",
+   "bytes": 3488
+  },
+  {
+   "path": "data/macro-snapshots/2026-12.json",
+   "role": "input",
+   "sha256": "6e6b5507294f66adb520ab937543ef4b715291090f142165aa2112e99710f26c",
+   "bytes": 24693
+  },
+  {
+   "path": "data/macro-vintage-coverage.json",
+   "role": "input",
+   "sha256": "a6210a896b91ef3922461810fc384a867663e9a9b01bc6f40391c4c5f925b762",
+   "bytes": 206990
+  },
+  {
+   "path": "data/market-calendars.json",
+   "role": "input+protected",
+   "sha256": "5b11ac2644dc0135d8b24aa4a73de0c52e6fcecf9b02130316162f206f06a437",
+   "bytes": 9310
+  },
+  {
+   "path": "data/roadmap-90-kr-vintage-probe.json",
+   "role": "input",
+   "sha256": "91c677f3f0d2960e40017166ae7ab48f729fccd018a9ead4f29569d4360272af",
+   "bytes": 212548
+  },
+  {
+   "path": "data/roadmap-90-step2-candidates.json",
+   "role": "input",
+   "sha256": "a1e1c36e227aee8047391c9cfed3c21b16c4445db9e05c6b5213a00fdc8376ad",
+   "bytes": 15099
+  },
+  {
+   "path": "data/roadmap-90-step3-scoring.json",
+   "role": "input",
+   "sha256": "98383c8c1ce8bc9a01119cc7a02fc741d7aca10c932f404dbc7515caaf44277e",
+   "bytes": 352401
+  },
+  {
+   "path": "data/roadmap-90-turningpoint-validation.json",
+   "role": "input",
+   "sha256": "023614de9dfe5d84487e9a021ff4c29152cd21dfd341e9df380419264ae0ebdf",
+   "bytes": 26873
+  },
+  {
+   "path": "data/roadmap-90-vintage-replay.json",
+   "role": "input",
+   "sha256": "984db2de4d5653838ca414b744b342b958f8f21be99bfeb7deebeb23ca57ac05",
+   "bytes": 896223
+  },
+  {
+   "path": "engine/backtest.js",
+   "role": "script",
+   "sha256": "9df23f1a1194b94979b76b093620e6ca0457ec5f8339b7056f3a37d8c30feac6",
+   "bytes": 32834
+  },
+  {
+   "path": "engine/cycle.js",
+   "role": "script",
+   "sha256": "1324fd797f28510a7b8fabbb20500fb1240a4e1b5101ea4070c91128fc02322d",
+   "bytes": 73199
+  },
+  {
+   "path": "engine/portfolio.js",
+   "role": "script",
+   "sha256": "754ac52d8f6497c0e451ab6c75bf3ceceda37af78dceae572136e2d1c99c8d5e",
+   "bytes": 18557
+  },
+  {
+   "path": "tests/roadmap90-v36-p0-1.test.js",
+   "role": "test",
+   "sha256": "9b649cb82c43348680de6baa8e267b1d15b16f82d0782a7f6ea063d04066d2fe",
+   "bytes": 27215
+  },
+  {
+   "path": "tools/lib/audit-v36.mjs",
+   "role": "script",
+   "sha256": "8a5532f7d8e4286fd191a22355c24a5f7f14c7cd707d9dec5e21cf54d6b7051e",
+   "bytes": 7510
+  },
+  {
+   "path": "tools/lib/step2-blocks.mjs",
+   "role": "script",
+   "sha256": "21ab3a7703ca92c76d1701b51065e47bbe57e250778796eec0bfaa8b361d2932",
+   "bytes": 18767
+  },
+  {
+   "path": "tools/lib/step2-harness.mjs",
+   "role": "script",
+   "sha256": "08ca89372548aa3b52107ef40dc38616b824d0cb83ff1dd18daf852aae44936a",
+   "bytes": 23385
+  },
+  {
+   "path": "tools/lib/vintage-select.mjs",
+   "role": "script",
+   "sha256": "3e08e93dfd860094ddd319077902018cec4c00712a9e7fe611c76c474c42bfbf",
+   "bytes": 14283
+  },
+  {
+   "path": "tools/roadmap90_vintage_replay.mjs",
+   "role": "script",
+   "sha256": "22e8db01f3ca90d2aa6bccdb29ceb716187066706a097e8cd76de10e4b110e27",
+   "bytes": 36058
+  },
+  {
+   "path": "tools/v36_alfred_probe.mjs",
+   "role": "script",
+   "sha256": "c3207608191441160747b2a04132e4137ed135b877a5d147c69fb2f1eae77a88",
+   "bytes": 16638
+  },
+  {
+   "path": "tools/v36_bundle.mjs",
+   "role": "script",
+   "sha256": "99e8542546e3282b2d85a8614fa9207310be6063830119653306131aeacc4fa7",
+   "bytes": 52403
+  },
+  {
+   "path": "tools/v36_leakage_audit.mjs",
+   "role": "script",
+   "sha256": "f3a93c59fd11f67d5139c4bd995b591b831efdd5f9ceda09cb8b15b96a62a750",
+   "bytes": 43991
+  },
+  {
+   "path": "tools/v36_negative_controls.mjs",
+   "role": "script",
+   "sha256": "16a49c1cf0212d750d26149ddf94681c4c750141c26304a6c574c4ca54ed3cf1",
+   "bytes": 23602
+  },
+  {
+   "path": "app/.nojekyll",
+   "role": "protected",
+   "sha256": "82327802d60037d8bd26e702430d794f99f3977c3a917a0e508099de071a3ca7",
+   "bytes": 99
+  },
+  {
+   "path": "app/app.js",
+   "role": "protected",
+   "sha256": "7e911f1aed2ea5109df1f18ec03ea3ecfe928b37a53d023711ee4750bcf673e2",
+   "bytes": 195371
+  },
+  {
+   "path": "app/backtest-data.js",
+   "role": "protected",
+   "sha256": "465ca332d6fbdd89171798804f51e837a0f8affad8de0623ba3d8173535c5384",
+   "bytes": 1591322
+  },
+  {
+   "path": "app/cycle-data.js",
+   "role": "protected",
+   "sha256": "fc40cf8f11f1325b623f31fd8fd292f282c415ed1802cc85894c2c6bea38567b",
+   "bytes": 209639
+  },
+  {
+   "path": "app/engine.bundle.js",
+   "role": "protected",
+   "sha256": "391ca5d515960109fa8b65095c2a51d736e6b21fc832e916ef62e4d72d5deec0",
+   "bytes": 219529
+  },
+  {
+   "path": "app/fixtures.js",
+   "role": "protected",
+   "sha256": "e4971fcb6a345cd69829112444e5019812ad5939aa17e311e9c9bfd8708d0e31",
+   "bytes": 98906
+  },
+  {
+   "path": "app/index.html",
+   "role": "protected",
+   "sha256": "9d871ff26d9b4271f93ebb6c942b1917cef84e8030cc8c1161a94bff0b63b948",
+   "bytes": 3407
+  },
+  {
+   "path": "app/manifest.webmanifest",
+   "role": "protected",
+   "sha256": "57f5072779f4a00fce0c93d753ffc0bf4f81fcc0e0a3f459e9f41931f80b546b",
+   "bytes": 844
+  },
+  {
+   "path": "app/styles.css",
+   "role": "protected",
+   "sha256": "48518da87dc3e692800c2c17b8bc03f6d094a4c7c10c3a0b799e3fbe0f97a433",
+   "bytes": 79341
+  },
+  {
+   "path": "app/sw.js",
+   "role": "protected",
+   "sha256": "efb1affeaefbb9fffe0e9e2f401c69605d1d128d1131647a29c5aea0063e93a7",
+   "bytes": 7219
+  },
+  {
+   "path": "data/cycle.json",
+   "role": "protected",
+   "sha256": "b6c5d2cb0468ce0cad0dbaf6f87724e5e9e74c6206259597511497f1cbc61667",
+   "bytes": 209519
+  },
+  {
+   "path": "data/r36-shadow-log.json",
+   "role": "protected",
+   "sha256": "9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11",
+   "bytes": 15364
+  },
+  {
+   "path": "data/r39-kr-c1-shadow-log.json",
+   "role": "protected",
+   "sha256": "190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21",
+   "bytes": 9695
+  },
+  {
+   "path": "audit/v36/alfred-probe.json",
+   "role": "output",
+   "sha256": "ffd92a61e0fc00bc0542f5b3cb3cbc6f93df5b832456902dcc6329de499fe800",
+   "bytes": 16132
+  },
+  {
+   "path": "audit/v36/coverage-matrix.csv",
+   "role": "output",
+   "sha256": "4744298d07d64bdbe9cc4b1733efca920f81ec37cc3fbe6a7b5134a527afbd1c",
+   "bytes": 34470
+  },
+  {
+   "path": "audit/v36/definition-grid.csv",
+   "role": "output",
+   "sha256": "72514e4eb4f01b6a633f9a45f4ec0f96cb66de40bf9dce24d467f49db0048d45",
+   "bytes": 22579
+  },
+  {
+   "path": "audit/v36/independent-benchmark.csv",
+   "role": "output",
+   "sha256": "6c3a6961caddf357ea77768e4b090b8fee0bb4bb0e01fe1bc284c01d9d85f63a",
+   "bytes": 4017
+  },
+  {
+   "path": "audit/v36/leakage-audit.json",
+   "role": "output",
+   "sha256": "8b20a72c3b640d8a0a253336aa3756c27a566e21656cbe9fd7915d7a0799b863",
+   "bytes": 357239
+  },
+  {
+   "path": "audit/v36/negative-controls.json",
+   "role": "output",
+   "sha256": "ed7955573828b7efac5d1f69634f1a29914b783d796b74951097ba45f52570a6",
+   "bytes": 1177408
+  },
+  {
+   "path": "audit/v36/reproduce.sh",
+   "role": "output",
+   "sha256": "f0c78dffabf4572c57551f403fc7d1b29e3d51cd381822cd692113ae441ccbf3",
+   "bytes": 2059
+  },
+  {
+   "path": "audit/v36/rubric-evidence.md",
+   "role": "output",
+   "sha256": "b4b1414f5584fa20e1cc463656e9e415775244c4091a1c1fd158970870f737b7",
+   "bytes": 8114
+  }
+ ],
+ "protectedBriefMapping": {
+  "briefNames": [
+   "data/backtest.json",
+   "data/cycle.json",
+   "data/shadow-ledger-36r.json",
+   "data/shadow-ledger-39r.json",
+   "data/data-contract-1b.json",
+   "data/market-calendars.json"
+  ],
+  "absentInRepo": [
+   "data/shadow-ledger-36r.json",
+   "data/shadow-ledger-39r.json"
+  ],
+  "actualFiles": [
+   "data/r36-shadow-log.json",
+   "data/r39-kr-c1-shadow-log.json"
+  ],
+  "note": "브리프의 data/shadow-ledger-36r.json·shadow-ledger-39r.json 은 저장소에 그 이름으로 없다. 실제 36R·39R 동결 원장 파일(data/r36-shadow-log.json·data/r39-kr-c1-shadow-log.json)을 보호 대상으로 해시 고정했다."
+ },
+ "verify": {
+  "inputsCommand": "node tools/v36_bundle.mjs --verify-inputs",
+  "outputsCommand": "node tools/v36_bundle.mjs --verify-outputs",
+  "fullCommand": "bash audit/v36/reproduce.sh"
+ }
+}

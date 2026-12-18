@@ -1,0 +1,3380 @@
+TAP version 13
+# Subtest: A: 심볼로 시장을 가른다 — 한국 상장·코스피는 KR, 환율은 FX, 미국 ETF는 US
+ok 1 - A: 심볼로 시장을 가른다 — 한국 상장·코스피는 KR, 환율은 FX, 미국 ETF는 US
+  ---
+  duration_ms: 1.12655
+  ...
+# Subtest: A: 시장 현지 시각으로 판단한다 — 한국 장중 11:12(KST)에는 당일 봉이 확정이 아니다
+ok 2 - A: 시장 현지 시각으로 판단한다 — 한국 장중 11:12(KST)에는 당일 봉이 확정이 아니다
+  ---
+  duration_ms: 18.227119
+  ...
+# Subtest: A: 한국 마감(15:30) 전에는 오늘 봉을 버리고, 마감+정산 여유 뒤에는 쓴다
+ok 3 - A: 한국 마감(15:30) 전에는 오늘 봉을 버리고, 마감+정산 여유 뒤에는 쓴다
+  ---
+  duration_ms: 1.12656
+  ...
+# Subtest: A: 미국도 같은 규칙 — 뉴욕 장중에는 당일 봉을 버리고 마감 뒤에만 쓴다
+ok 4 - A: 미국도 같은 규칙 — 뉴욕 장중에는 당일 봉을 버리고 마감 뒤에만 쓴다
+  ---
+  duration_ms: 0.53037
+  ...
+# Subtest: A: 미래 날짜 봉은 확정이 아니므로 버린다 · 마지막 확정일을 돌려준다
+ok 5 - A: 미래 날짜 봉은 확정이 아니므로 버린다 · 마지막 확정일을 돌려준다
+  ---
+  duration_ms: 0.4479
+  ...
+# Subtest: C: 마지막 봉 close 가 null 이고 meta 가 같은 날 마감가를 주면 그 값으로 채운다
+ok 6 - C: 마지막 봉 close 가 null 이고 meta 가 같은 날 마감가를 주면 그 값으로 채운다
+  ---
+  duration_ms: 0.3442
+  ...
+# Subtest: C: 봉에 종가가 있으면 그것을 먼저 쓴다(보정 아님)
+ok 7 - C: 봉에 종가가 있으면 그것을 먼저 쓴다(보정 아님)
+  ---
+  duration_ms: 0.18113
+  ...
+# Subtest: C: 저가·고가가 센트 밑까지 있어도 반올림 오차는 받아 준다(SGOV 100.57 vs 고가 100.56999…)
+ok 8 - C: 저가·고가가 센트 밑까지 있어도 반올림 오차는 받아 준다(SGOV 100.57 vs 고가 100.56999…)
+  ---
+  duration_ms: 0.29727
+  ...
+# Subtest: C: 조건이 하나라도 어긋나면 채우지 않는다(추측 금지)
+ok 9 - C: 조건이 하나라도 어긋나면 채우지 않는다(추측 금지)
+  ---
+  duration_ms: 0.61013
+  ...
+# Subtest: C: 보정한 봉을 이어 붙이면 마지막 확정일 역행 검증을 통과한다
+ok 10 - C: 보정한 봉을 이어 붙이면 마지막 확정일 역행 검증을 통과한다
+  ---
+  duration_ms: 0.79601
+  ...
+# Subtest: B: 정상 데이터는 검증을 통과한다
+ok 11 - B: 정상 데이터는 검증을 통과한다
+  ---
+  duration_ms: 0.49126
+  ...
+# Subtest: B: NaN·Infinity·0·음수 가격은 통과하지 못한다
+ok 12 - B: NaN·Infinity·0·음수 가격은 통과하지 못한다
+  ---
+  duration_ms: 1.30026
+  ...
+# Subtest: B: 날짜가 단조 증가하지 않으면(역행·중복) 통과하지 못한다
+ok 13 - B: 날짜가 단조 증가하지 않으면(역행·중복) 통과하지 못한다
+  ---
+  duration_ms: 1.869689
+  ...
+# Subtest: B: 마지막 봉이 아직 확정 전이면 통과하지 못한다(장중에 받은 데이터 차단)
+ok 14 - B: 마지막 봉이 아직 확정 전이면 통과하지 못한다(장중에 받은 데이터 차단)
+  ---
+  duration_ms: 0.23254
+  ...
+# Subtest: B: 마지막 확정일이 7일 넘게 낡으면 통과하지 못한다
+ok 15 - B: 마지막 확정일이 7일 넘게 낡으면 통과하지 못한다
+  ---
+  duration_ms: 0.26577
+  ...
+# Subtest: B: 길이 불일치·start/end 불일치·가격 없음을 잡는다
+ok 16 - B: 길이 불일치·start/end 불일치·가격 없음을 잡는다
+  ---
+  duration_ms: 0.31059
+  ...
+# Subtest: B: 직전 파일보다 마지막 확정일이 뒤로 가면 막는다 — 단, 직전 값이 미확정 봉이면 버리는 것이 맞으므로 허용
+ok 17 - B: 직전 파일보다 마지막 확정일이 뒤로 가면 막는다 — 단, 직전 값이 미확정 봉이면 버리는 것이 맞으므로 허용
+  ---
+  duration_ms: 0.27709
+  ...
+# Subtest: B: 검증을 통과하면 임시 파일을 거쳐 교체되고, 실패하면 기존 파일이 그대로 남는다
+ok 18 - B: 검증을 통과하면 임시 파일을 거쳐 교체되고, 실패하면 기존 파일이 그대로 남는다
+  ---
+  duration_ms: 2.0226
+  ...
+# Subtest: B: 저장소의 실제 data/backtest.json 이 확정 종가 가드를 통과한다
+ok 19 - B: 저장소의 실제 data/backtest.json 이 확정 종가 가드를 통과한다
+  ---
+  duration_ms: 35.683178
+  ...
+# Subtest: targetsTransform 이 없으면 예전과 같은 결과다
+ok 20 - targetsTransform 이 없으면 예전과 같은 결과다
+  ---
+  duration_ms: 6.834069
+  ...
+# Subtest: targetsTransform 이 위험자산을 줄이면 결과가 달라진다
+ok 21 - targetsTransform 이 위험자산을 줄이면 결과가 달라진다
+  ---
+  duration_ms: 5.73217
+  ...
+# Subtest: 적립식: 가격이 그대로면 납입액 = 평가금액, 손익 0, IRR 0
+ok 22 - 적립식: 가격이 그대로면 납입액 = 평가금액, 손익 0, IRR 0
+  ---
+  duration_ms: 5.71104
+  ...
+# Subtest: 적립식: 가격이 오르면 평가금액 > 납입액, TWR > 0
+ok 23 - 적립식: 가격이 오르면 평가금액 > 납입액, TWR > 0
+  ---
+  duration_ms: 1.47778
+  ...
+# Subtest: 일시불: 첫날 한 번만 납입한다
+ok 24 - 일시불: 첫날 한 번만 납입한다
+  ---
+  duration_ms: 0.85704
+  ...
+# Subtest: 비용: 거래비용이 있으면 가격이 그대로여도 평가금액이 줄어든다
+ok 25 - 비용: 거래비용이 있으면 가격이 그대로여도 평가금액이 줄어든다
+  ---
+  duration_ms: 1.1923
+  ...
+# Subtest: MDD: 납입 영향을 뺀 단위가치로 계산하고 회복 개월을 센다
+ok 26 - MDD: 납입 영향을 뺀 단위가치로 계산하고 회복 개월을 센다
+  ---
+  duration_ms: 0.18492
+  ...
+# Subtest: MDD 는 납입 유입을 제외한 일별 기준가(NAV)로 계산한다 — 평가금액 기준 과소계산 방지
+ok 27 - MDD 는 납입 유입을 제외한 일별 기준가(NAV)로 계산한다 — 평가금액 기준 과소계산 방지
+  ---
+  duration_ms: 1.43202
+  ...
+# Subtest: 기준가(단위가치)는 납입으로 흔들리지 않는다 — 가격이 그대로면 납입해도 기준가 1
+ok 28 - 기준가(단위가치)는 납입으로 흔들리지 않는다 — 가격이 그대로면 납입해도 기준가 1
+  ---
+  duration_ms: 1.1188
+  ...
+# Subtest: 납입원금 대비 손실률: 평가금액이 원금을 밑돈 최대 비율
+ok 29 - 납입원금 대비 손실률: 평가금액이 원금을 밑돈 최대 비율
+  ---
+  duration_ms: 0.10978
+  ...
+# Subtest: IRR: 1년에 12번 100씩 넣고 1,200이 되면 0%
+ok 30 - IRR: 1년에 12번 100씩 넣고 1,200이 되면 0%
+  ---
+  duration_ms: 0.68002
+  ...
+# Subtest: IRR: 일시불은 시작일(t=0) 납입 — 정확히 1년에 2배가 되면 IRR ≈ 100%
+ok 31 - IRR: 일시불은 시작일(t=0) 납입 — 정확히 1년에 2배가 되면 IRR ≈ 100%
+  ---
+  duration_ms: 1.37106
+  ...
+# Subtest: IRR: 일시불에서는 IRR 과 연환산 TWR 이 같아지고 부호가 뒤집히지 않는다
+ok 32 - IRR: 일시불에서는 IRR 과 연환산 TWR 이 같아지고 부호가 뒤집히지 않는다
+  ---
+  duration_ms: 2.067149
+  ...
+# Subtest: IRR: 실제 데이터 — 2024 일시불 IRR 은 연환산 TWR 과 0.1%p 안쪽
+ok 33 - IRR: 실제 데이터 — 2024 일시불 IRR 은 연환산 TWR 과 0.1%p 안쪽
+  ---
+  duration_ms: 22.003109
+  ...
+# Subtest: 적립금 배분: 모자란 종목에만 넣는다(매도 없이)
+ok 34 - 적립금 배분: 모자란 종목에만 넣는다(매도 없이)
+  ---
+  duration_ms: 0.2272
+  ...
+# Subtest: 적립금 배분: 빈 계좌에서는 목표 비율대로 산다
+ok 35 - 적립금 배분: 빈 계좌에서는 목표 비율대로 산다
+  ---
+  duration_ms: 0.14964
+  ...
+# Subtest: 적립금 배분: 정수 주 단위(한국 계좌)에서는 잔여 현금이 남는다
+ok 36 - 적립금 배분: 정수 주 단위(한국 계좌)에서는 잔여 현금이 남는다
+  ---
+  duration_ms: 0.14373
+  ...
+# Subtest: 적립금 배분: 0원이면 아무것도 사지 않는다
+ok 37 - 적립금 배분: 0원이면 아무것도 사지 않는다
+  ---
+  duration_ms: 0.09466
+  ...
+# Subtest: 혼합 벤치마크: 4국면 배분의 단순 평균을 100%로 맞춘다
+ok 38 - 혼합 벤치마크: 4국면 배분의 단순 평균을 100%로 맞춘다
+  ---
+  duration_ms: 0.15552
+  ...
+# Subtest: 국면 규칙: 2×2 와 신용 스트레스 예외
+ok 39 - 국면 규칙: 2×2 와 신용 스트레스 예외
+  ---
+  duration_ms: 0.19051
+  ...
+# Subtest: look-ahead 차단: 월말 리밸런싱은 그 달 국면(직전 월 지표)만 쓴다
+ok 40 - look-ahead 차단: 월말 리밸런싱은 그 달 국면(직전 월 지표)만 쓴다
+  ---
+  duration_ms: 0.43214
+  ...
+# Subtest: ISA 연 납입한도: 한도를 넘는 납입은 들어가지 않는다
+ok 41 - ISA 연 납입한도: 한도를 넘는 납입은 들어가지 않는다
+  ---
+  duration_ms: 0.81544
+  ...
+# Subtest: 납입중단 시나리오: 하락 구간에서 딱 1년 쉬고, 같은 구간에서 반복 중단하지 않는다
+ok 42 - 납입중단 시나리오: 하락 구간에서 딱 1년 쉬고, 같은 구간에서 반복 중단하지 않는다
+  ---
+  duration_ms: 3.12791
+  ...
+# Subtest: data/backtest.json: 세 계좌·원자료·제약 기록이 실제 수집본으로 채워져 있다
+ok 43 - data/backtest.json: 세 계좌·원자료·제약 기록이 실제 수집본으로 채워져 있다
+  ---
+  duration_ms: 29.438038
+  ...
+# Subtest: 실제 데이터: 헤드라인 MDD 가 일별 기준가 낙폭과 일치하고 평가금액 낙폭보다 얕지 않다
+ok 44 - 실제 데이터: 헤드라인 MDD 가 일별 기준가 낙폭과 일치하고 평가금액 낙폭보다 얕지 않다
+  ---
+  duration_ms: 174.87513
+  ...
+# Subtest: 실제 데이터 백테스트: 3계좌 모두 유한한 결과를 낸다(비교·지수 포함)
+ok 45 - 실제 데이터 백테스트: 3계좌 모두 유한한 결과를 낸다(비교·지수 포함)
+  ---
+  duration_ms: 170.09237
+  ...
+# Subtest: 번들: window.MCE 에 엔진 API 가 노출된다
+ok 46 - 번들: window.MCE 에 엔진 API 가 노출된다
+  ---
+  duration_ms: 5.67236
+  ...
+# Subtest: 번들: 적립금 배분 계산 결과가 ESM 원본과 같다
+ok 47 - 번들: 적립금 배분 계산 결과가 ESM 원본과 같다
+  ---
+  duration_ms: 3.41438
+  ...
+# Subtest: 번들: 3계좌 결과가 ESM 원본과 완전히 같다
+ok 48 - 번들: 3계좌 결과가 ESM 원본과 완전히 같다
+  ---
+  duration_ms: 56.417106
+  ...
+# Subtest: cycle: rollingZ 는 120개 창·최소 60개·±3 절단을 지킨다
+ok 49 - cycle: rollingZ 는 120개 창·최소 60개·±3 절단을 지킨다
+  ---
+  duration_ms: 3.173689
+  ...
+# Subtest: cycle: D5 — rollingZ 는 현재값을 창에 넣지 않는다(직전 120개월만)
+ok 50 - cycle: D5 — rollingZ 는 현재값을 창에 넣지 않는다(직전 120개월만)
+  ---
+  duration_ms: 0.51247
+  ...
+# Subtest: cycle: D6 — backValue 는 정확한 시차만 쓰고 이웃 달로 대신 채우지 않는다
+ok 51 - cycle: D6 — backValue 는 정확한 시차만 쓰고 이웃 달로 대신 채우지 않는다
+  ---
+  duration_ms: 0.11058
+  ...
+# Subtest: cycle: 결측 시차 때문에 그 달 판정은 보류된다(D6 연동)
+ok 52 - cycle: 결측 시차 때문에 그 달 판정은 보류된다(D6 연동)
+  ---
+  duration_ms: 3.97073
+  ...
+# Subtest: cycle: rollingZ 는 결측을 0으로 채우지 않고 창에서도 뺀다
+ok 53 - cycle: rollingZ 는 결측을 0으로 채우지 않고 창에서도 뺀다
+  ---
+  duration_ms: 0.60667
+  ...
+# Subtest: cycle: 조건부 매트릭스 — 경기부호×물가재가속 = 4계절
+ok 54 - cycle: 조건부 매트릭스 — 경기부호×물가재가속 = 4계절
+  ---
+  duration_ms: 0.09742
+  ...
+# Subtest: cycle: D1 — 4분면은 서로 배타적이고 빠짐없이 4계절을 덮는다
+ok 55 - cycle: D1 — 4분면은 서로 배타적이고 빠짐없이 4계절을 덮는다
+  ---
+  duration_ms: 0.6019
+  ...
+# Subtest: cycle: 중립 구간에서는 직전 방향을 유지한다(축별 히스테리시스)
+ok 56 - cycle: 중립 구간에서는 직전 방향을 유지한다(축별 히스테리시스)
+  ---
+  duration_ms: 0.16297
+  ...
+# Subtest: cycle: 지표 결측 달은 국면을 바꾸지 않는다
+ok 57 - cycle: 지표 결측 달은 국면을 바꾸지 않는다
+  ---
+  duration_ms: 0.25135
+  ...
+# Subtest: cycle: 신호 강도 — |G|≥0.15 이고 |I|≥0.3 일 때만 강함
+ok 58 - cycle: 신호 강도 — |G|≥0.15 이고 |I|≥0.3 일 때만 강함
+  ---
+  duration_ms: 0.30311
+  ...
+# Subtest: cycle: 같은 국면이 2개월 이어져야 확정, 1개월째는 유예
+ok 59 - cycle: 같은 국면이 2개월 이어져야 확정, 1개월째는 유예
+  ---
+  duration_ms: 0.17939
+  ...
+# Subtest: cycle: 약한 신호는 국면을 확정하지 않는다 — 후보만 보여 주고 미확정 (40R B-1 ⑤)
+ok 60 - cycle: 약한 신호는 국면을 확정하지 않는다 — 후보만 보여 주고 미확정 (40R B-1 ⑤)
+  ---
+  duration_ms: 0.09048
+  ...
+# Subtest: cycle: 미국 G = 0.60·Z(CFNAI) + 0.40·Z(−Δ₃ln청구)
+ok 61 - cycle: 미국 G = 0.60·Z(CFNAI) + 0.40·Z(−Δ₃ln청구)
+  ---
+  duration_ms: 5.01058
+  ...
+# Subtest: cycle: 근원 CPI 3M·6M SAAR 과 I = π3 − π6
+ok 62 - cycle: 근원 CPI 3M·6M SAAR 과 I = π3 − π6
+  ---
+  duration_ms: 0.83382
+  ...
+# Subtest: cycle: NFCI>0 이면 여름 판정에 신용 경고가 붙는다
+ok 63 - cycle: NFCI>0 이면 여름 판정에 신용 경고가 붙는다
+  ---
+  duration_ms: 0.13631
+  ...
+# Subtest: cycle: 금리 역전 후 재상승이면 겨울 경계 문구
+ok 64 - cycle: 금리 역전 후 재상승이면 겨울 경계 문구
+  ---
+  duration_ms: 0.10782
+  ...
+# Subtest: cycle: D10 — 겨울 게이트는 역전에서 막 플러스로 넘어온 달 하나뿐
+ok 65 - cycle: D10 — 겨울 게이트는 역전에서 막 플러스로 넘어온 달 하나뿐
+  ---
+  duration_ms: 0.68105
+  ...
+# Subtest: cycle: 한국도 같은 매트릭스로 3축을 만든다
+ok 66 - cycle: 한국도 같은 매트릭스로 3축을 만든다
+  ---
+  duration_ms: 6.603819
+  ...
+# Subtest: cycle: D3 — 수출 YoY 이상치 달은 수출 가중 0, 선행지수 단독(g = leadZ)
+ok 67 - cycle: D3 — 수출 YoY 이상치 달은 수출 가중 0, 선행지수 단독(g = leadZ)
+  ---
+  duration_ms: 1.15986
+  ...
+# Subtest: cycle: D8 — R·NFCI·T10Y3M 의 기준월을 따로 기록하고 결측을 알린다
+ok 68 - cycle: D8 — R·NFCI·T10Y3M 의 기준월을 따로 기록하고 결측을 알린다
+  ---
+  duration_ms: 1.16358
+  ...
+# Subtest: cycle: D2 — G 가 중립(±0.15 안)인데 가을이면 그 이유를 문장에 적는다
+ok 69 - cycle: D2 — G 가 중립(±0.15 안)인데 가을이면 그 이유를 문장에 적는다
+  ---
+  duration_ms: 0.09518
+  ...
+# Subtest: cycle: 요약은 상태 문구와 경계 문구를 만든다
+ok 70 - cycle: 요약은 상태 문구와 경계 문구를 만든다
+  ---
+  duration_ms: 0.23141
+  ...
+# Subtest: cycle: 시계 방향 사분면 — 가로=물가, 세로=경기 (봄 135° → 여름 45° → 가을 −45° → 겨울 −135°)
+ok 71 - cycle: 시계 방향 사분면 — 가로=물가, 세로=경기 (봄 135° → 여름 45° → 가을 −45° → 겨울 −135°)
+  ---
+  duration_ms: 0.18346
+  ...
+# Subtest: cycle: 계절별 비중은 합계 100 — 경계(미국)는 여름·가을이 비슷, 확장(한국)은 여름이 최대
+ok 72 - cycle: 계절별 비중은 합계 100 — 경계(미국)는 여름·가을이 비슷, 확장(한국)은 여름이 최대
+  ---
+  duration_ms: 2.58071
+  ...
+# Subtest: cycle: C안 밴드 clamp(0.25w, 2%p, 5%p)
+ok 73 - cycle: C안 밴드 clamp(0.25w, 2%p, 5%p)
+  ---
+  duration_ms: 0.09632
+  ...
+# Subtest: cycle: 가을·겨울 방어자산 표는 각각 100%
+ok 74 - cycle: 가을·겨울 방어자산 표는 각각 100%
+  ---
+  duration_ms: 0.11394
+  ...
+# Subtest: cycle: 트리거 문장은 경기 중립일 때 양쪽 문을 알려 준다
+ok 75 - cycle: 트리거 문장은 경기 중립일 때 양쪽 문을 알려 준다
+  ---
+  duration_ms: 0.06893
+  ...
+# Subtest: cycle: data/cycle.json 구조와 최신성
+ok 76 - cycle: data/cycle.json 구조와 최신성
+  ---
+  duration_ms: 2.02488
+  ...
+# Subtest: cycle: 앱 파일이 새 카테고리를 싣고 있다
+ok 77 - cycle: 앱 파일이 새 카테고리를 싣고 있다
+  ---
+  duration_ms: 1.44464
+  ...
+# Subtest: cycle: 완전 독립 — 오늘의 판단·백테스트 계산은 cycle 모듈을 쓰지 않는다
+ok 78 - cycle: 완전 독립 — 오늘의 판단·백테스트 계산은 cycle 모듈을 쓰지 않는다
+  ---
+  duration_ms: 0.62002
+  ...
+# Subtest: 회전: PWA 매니페스트는 orientation any 로 열어 둔다
+ok 79 - 회전: PWA 매니페스트는 orientation any 로 열어 둔다
+  ---
+  duration_ms: 0.13209
+  ...
+# Subtest: 회전: 가로(낮은 높이) 화면용 레이아웃 규칙이 있다
+ok 80 - 회전: 가로(낮은 높이) 화면용 레이아웃 규칙이 있다
+  ---
+  duration_ms: 0.499649
+  ...
+# Subtest: 회전: resize·orientationchange 에서 다시 그린다
+ok 81 - 회전: resize·orientationchange 에서 다시 그린다
+  ---
+  duration_ms: 0.94667
+  ...
+# Subtest: 레이아웃: 768px 이상은 좌·우 독립 스택으로 카드를 나눈다
+ok 82 - 레이아웃: 768px 이상은 좌·우 독립 스택으로 카드를 나눈다
+  ---
+  duration_ms: 0.98722
+  ...
+# Subtest: 계약은 자기 정합성 검사를 통과한다
+ok 83 - 계약은 자기 정합성 검사를 통과한다
+  ---
+  duration_ms: 3.51618
+  ...
+# Subtest: 계약은 1A 실측과 어긋나지 않는다(시리즈 목록·95%·SLA)
+ok 84 - 계약은 1A 실측과 어긋나지 않는다(시리즈 목록·95%·SLA)
+  ---
+  duration_ms: 0.54098
+  ...
+# Subtest: 미국은 18시리즈, G-1 필수는 13개(1A 의 "CFNAI~DEXKOUS")
+ok 85 - 미국은 18시리즈, G-1 필수는 13개(1A 의 "CFNAI~DEXKOUS")
+  ---
+  duration_ms: 0.1733
+  ...
+# Subtest: 95% 미달 2건은 필수에서 빠지고 이유가 적혀 있다
+ok 86 - 95% 미달 2건은 필수에서 빠지고 이유가 적혀 있다
+  ---
+  duration_ms: 0.12856
+  ...
+# Subtest: 한국은 K-REV(채점 금지)·K-LIVE·수동 참고로 나뉜다
+ok 87 - 한국은 K-REV(채점 금지)·K-LIVE·수동 참고로 나뉜다
+  ---
+  duration_ms: 0.25639
+  ...
+# Subtest: 한국 필수 입력 5계열이 계약에 있고 스냅숏 원천과 연결돼 있다
+ok 88 - 한국 필수 입력 5계열이 계약에 있고 스냅숏 원천과 연결돼 있다
+  ---
+  duration_ms: 0.25501
+  ...
+# Subtest: 관세청 수출 계약은 개정 이력 없음·현행화·공표 판 기록을 담고 있다
+ok 89 - 관세청 수출 계약은 개정 이력 없음·현행화·공표 판 기록을 담고 있다
+  ---
+  duration_ms: 0.26663
+  ...
+# Subtest: 증거 해시가 계약과 일치한다(계약이 낡지 않았다)
+ok 90 - 증거 해시가 계약과 일치한다(계약이 낡지 않았다)
+  ---
+  duration_ms: 1.82222
+  ...
+# Subtest: 증거 파일이 바뀌면 해시 불일치로 잡는다
+ok 91 - 증거 파일이 바뀌면 해시 불일치로 잡는다
+  ---
+  duration_ms: 149.126581
+  ...
+# Subtest: 정상 미국 레코드는 통과한다
+ok 92 - 정상 미국 레코드는 통과한다
+  ---
+  duration_ms: 0.93698
+  ...
+# Subtest: 정상 한국 레코드도 통과한다(공표 판 기록 포함)
+ok 93 - 정상 한국 레코드도 통과한다(공표 판 기록 포함)
+  ---
+  duration_ms: 0.32342
+  ...
+# Subtest: 계약에 없는 시리즈는 거부한다
+ok 94 - 계약에 없는 시리즈는 거부한다
+  ---
+  duration_ms: 0.12933
+  ...
+# Subtest: 필수 필드가 비면 거부한다
+ok 95 - 필수 필드가 비면 거부한다
+  ---
+  duration_ms: 0.13278
+  ...
+# Subtest: 나라·트랙·단위가 계약과 다르면 거부한다
+ok 96 - 나라·트랙·단위가 계약과 다르면 거부한다
+  ---
+  duration_ms: 0.34725
+  ...
+# Subtest: 결측을 0·이웃 달로 메우면 거부한다(R4)
+ok 97 - 결측을 0·이웃 달로 메우면 거부한다(R4)
+  ---
+  duration_ms: 0.37253
+  ...
+# Subtest: 대체(proxy) 입력은 판정에 쓰지 못한다
+ok 98 - 대체(proxy) 입력은 판정에 쓰지 못한다
+  ---
+  duration_ms: 0.19708
+  ...
+# Subtest: 헤드라인 CPI 를 근원 자리에 넣으면 거부한다(R5)
+ok 99 - 헤드라인 CPI 를 근원 자리에 넣으면 거부한다(R5)
+  ---
+  duration_ms: 0.26347
+  ...
+# Subtest: 한국 값을 미국 지표로 대체하면 거부한다(R10)
+ok 100 - 한국 값을 미국 지표로 대체하면 거부한다(R10)
+  ---
+  duration_ms: 0.25397
+  ...
+# Subtest: 발표 전 값을 쓰면 누설로 거부한다(R6, 컷오프 기준)
+ok 101 - 발표 전 값을 쓰면 누설로 거부한다(R6, 컷오프 기준)
+  ---
+  duration_ms: 0.25756
+  ...
+# Subtest: 미국 레코드에 최초 공표일·빈티지가 없으면 거부한다(R7)
+ok 102 - 미국 레코드에 최초 공표일·빈티지가 없으면 거부한다(R7)
+  ---
+  duration_ms: 0.18138
+  ...
+# Subtest: 한국 K-REV 에 없는 최초 공표일을 지어내면 거부한다(R8)
+ok 103 - 한국 K-REV 에 없는 최초 공표일을 지어내면 거부한다(R8)
+  ---
+  duration_ms: 0.16818
+  ...
+# Subtest: K-REV 레코드로 점수를 내면 거부한다(R9)
+ok 104 - K-REV 레코드로 점수를 내면 거부한다(R9)
+  ---
+  duration_ms: 0.2545
+  ...
+# Subtest: 개정 이력이 없는 시리즈에 "이력 있음"을 붙이면 거부한다(R11)
+ok 105 - 개정 이력이 없는 시리즈에 "이력 있음"을 붙이면 거부한다(R11)
+  ---
+  duration_ms: 0.17237
+  ...
+# Subtest: 한국 수출은 공표 판(잠정/확정)을 남겨야 한다(R12)
+ok 106 - 한국 수출은 공표 판(잠정/확정)을 남겨야 한다(R12)
+  ---
+  duration_ms: 0.22973
+  ...
+# Subtest: K-LIVE 는 스냅숏 해시가 필요하다(R13)
+ok 107 - K-LIVE 는 스냅숏 해시가 필요하다(R13)
+  ---
+  duration_ms: 0.2396
+  ...
+# Subtest: 직전 값 사용 한도를 넘으면 거부한다(R16)
+ok 108 - 직전 값 사용 한도를 넘으면 거부한다(R16)
+  ---
+  duration_ms: 0.2845
+  ...
+# Subtest: 공표 시차 SLA 를 넘긴 결측은 경고로 남긴다(R17)
+ok 109 - 공표 시차 SLA 를 넘긴 결측은 경고로 남긴다(R17)
+  ---
+  duration_ms: 0.2826
+  ...
+# Subtest: 조정 방식 차이는 경고, 값은 통과시킨다(R15)
+ok 110 - 조정 방식 차이는 경고, 값은 통과시킨다(R15)
+  ---
+  duration_ms: 0.16934
+  ...
+# Subtest: 2026-12 스냅숏은 K-Live 필수 원천을 모두 갖고 지연도 SLA 안이다
+ok 111 - 2026-12 스냅숏은 K-Live 필수 원천을 모두 갖고 지연도 SLA 안이다
+  ---
+  duration_ms: 0.24989
+  ...
+# Subtest: 스냅숏에서 필수 원천이 빠지면 오류다(R20)
+ok 112 - 스냅숏에서 필수 원천이 빠지면 오류다(R20)
+  ---
+  duration_ms: 0.2379
+  ...
+# Subtest: 스냅숏 관측 지연이 SLA 를 넘으면 경고다(R21)
+ok 113 - 스냅숏 관측 지연이 SLA 를 넘으면 경고다(R21)
+  ---
+  duration_ms: 0.1932
+  ...
+# Subtest: 실저장소 검사기가 오류 0으로 통과한다(CLI 종료코드 0)
+ok 114 - 실저장소 검사기가 오류 0으로 통과한다(CLI 종료코드 0)
+  ---
+  duration_ms: 59.665966
+  ...
+# Subtest: 검사기는 보호 대상 파일을 읽거나 쓰지 않는다(diff 0)
+ok 115 - 검사기는 보호 대상 파일을 읽거나 쓰지 않는다(diff 0)
+  ---
+  duration_ms: 50.200137
+  ...
+# Subtest: 요약 함수는 오류/경고를 구분한다
+ok 116 - 요약 함수는 오류/경고를 구분한다
+  ---
+  duration_ms: 0.16336
+  ...
+# Subtest: 계약 인덱스는 시리즈 id 중복을 허용하지 않는다
+ok 117 - 계약 인덱스는 시리즈 id 중복을 허용하지 않는다
+  ---
+  duration_ms: 0.89659
+  ...
+# Subtest: 원본 수식 덤프: 워크북 3종 × 필수 시트가 모두 있다
+ok 118 - 원본 수식 덤프: 워크북 3종 × 필수 시트가 모두 있다
+  ---
+  duration_ms: 0.78622
+  ...
+# Subtest: 거시지표: 시장별 10개, 가중치 합 100, 관측일·출처가 채워짐
+ok 119 - 거시지표: 시장별 10개, 가중치 합 100, 관측일·출처가 채워짐
+  ---
+  duration_ms: 0.82466
+  ...
+# Subtest: 계좌 3종: ETF 12개, 국면별 배분 100%, 현금성 대기 자산 포함
+ok 120 - 계좌 3종: ETF 12개, 국면별 배분 100%, 현금성 대기 자산 포함
+  ---
+  duration_ms: 0.26531
+  ...
+# Subtest: 상품매핑: 미국 원형 ↔ 국내상장 코드가 12쌍 모두 연결된다
+ok 121 - 상품매핑: 미국 원형 ↔ 국내상장 코드가 12쌍 모두 연결된다
+  ---
+  duration_ms: 0.15025
+  ...
+# Subtest: 모멘텀·펀더멘털: 계좌별 12행, 판정/게이트 타입이 들어 있다
+ok 122 - 모멘텀·펀더멘털: 계좌별 12행, 판정/게이트 타입이 들어 있다
+  ---
+  duration_ms: 0.24419
+  ...
+# Subtest: 골든: 3계좌 모두 엑셀 캐시값(국면·단계·Risk Gate)이 기록돼 있다
+ok 123 - 골든: 3계좌 모두 엑셀 캐시값(국면·단계·Risk Gate)이 기록돼 있다
+  ---
+  duration_ms: 0.15174
+  ...
+# Subtest: State_Log 이전월 스냅샷이 골든에 남아 있다(상태전이 대조용)
+ok 124 - State_Log 이전월 스냅샷이 골든에 남아 있다(상태전이 대조용)
+  ---
+  duration_ms: 0.17101
+  ...
+# Subtest: C3: 3계좌 전 종목(36개)에 쉬운 한 줄 설명이 있다
+ok 125 - C3: 3계좌 전 종목(36개)에 쉬운 한 줄 설명이 있다
+  ---
+  duration_ms: 0.15785
+  ...
+# Subtest: C3: VOO/VTI 주문 기준가 옵션 — 같은 날 종가, 두 티커 가격이 다르다
+ok 126 - C3: VOO/VTI 주문 기준가 옵션 — 같은 날 종가, 두 티커 가격이 다르다
+  ---
+  duration_ms: 0.2616
+  ...
+# Subtest: C1: macro-us 은 수동 스냅숏(자동 수집 대상 아님)을, macro-kr 은 자동 9 + 수동 1 을 명시한다
+ok 127 - C1: macro-us 은 수동 스냅숏(자동 수집 대상 아님)을, macro-kr 은 자동 9 + 수동 1 을 명시한다
+  ---
+  duration_ms: 0.4719
+  ...
+# Subtest: 신선도: FRESH / WATCH(1.5배 이내) / STALE / DATE INPUT
+ok 128 - 신선도: FRESH / WATCH(1.5배 이내) / STALE / DATE INPUT
+  ---
+  duration_ms: 0.88065
+  ...
+# Subtest: 데이터 품질: 2026-11-30 기준 미국 10지표는 FRESH 10 / HIGH (엑셀 10/0/0)
+ok 129 - 데이터 품질: 2026-11-30 기준 미국 10지표는 FRESH 10 / HIGH (엑셀 10/0/0)
+  ---
+  duration_ms: 0.52104
+  ...
+# Subtest: 데이터 품질: 날짜 누락 1개 → LOW (실행단계 WATCH 잠금 사유)
+ok 130 - 데이터 품질: 날짜 누락 1개 → LOW (실행단계 WATCH 잠금 사유)
+  ---
+  duration_ms: 0.23462
+  ...
+# Subtest: 데이터 품질: STALE 2개 → LOW, STALE 1개 → MEDIUM
+ok 131 - 데이터 품질: STALE 2개 → LOW, STALE 1개 → MEDIUM
+  ---
+  duration_ms: 0.28546
+  ...
+# Subtest: 모멘텀 판정: 24종 전부 엑셀 J열과 일치
+ok 132 - 모멘텀 판정: 24종 전부 엑셀 J열과 일치
+  ---
+  duration_ms: 0.43109
+  ...
+# Subtest: 모멘텀 판정: 입력이 비면 "입력 필요"
+ok 133 - 모멘텀 판정: 입력이 비면 "입력 필요"
+  ---
+  duration_ms: 0.16089
+  ...
+# Subtest: Earnings Gate: 엑셀 규칙 + 결측 중립
+ok 134 - Earnings Gate: 엑셀 규칙 + 결측 중립
+  ---
+  duration_ms: 0.24209
+  ...
+# Subtest: Valuation Gate: 0.90/1.15 경계와 음수·0 P/E 가드
+ok 135 - Valuation Gate: 0.90/1.15 경계와 음수·0 P/E 가드
+  ---
+  duration_ms: 0.15947
+  ...
+# Subtest: Gate Score: 50 ± 25/15/10, PASS≥70 / CAUTION<45 / BLOCK(E·M 동시 -1)
+ok 136 - Gate Score: 50 ± 25/15/10, PASS≥70 / CAUTION<45 / BLOCK(E·M 동시 -1)
+  ---
+  duration_ms: 0.38178
+  ...
+# Subtest: Gate 목표: 감축은 막지 않고, BLOCK은 현재비중까지, CAUTION은 증가분 절반
+ok 137 - Gate 목표: 감축은 막지 않고, BLOCK은 현재비중까지, CAUTION은 증가분 절반
+  ---
+  duration_ms: 0.42773
+  ...
+# Subtest: Signal Gate 표: 미국 직투 J·K열이 엑셀과 같다(막힌 비중은 SGOV로)
+ok 138 - Signal Gate 표: 미국 직투 J·K열이 엑셀과 같다(막힌 비중은 SGOV로)
+  ---
+  duration_ms: 1.01727
+  ...
+# Subtest: Signal Gate: 비중이 100%가 아니면 현금성 대기로만 채우고 다른 ETF로 재분배하지 않는다
+ok 139 - Signal Gate: 비중이 100%가 아니면 현금성 대기로만 채우고 다른 ETF로 재분배하지 않는다
+  ---
+  duration_ms: 0.24586
+  ...
+# Subtest: 이익축: 분기 입력이 없으면 축을 비우고, 절반 이상 들어오면 평균을 쓴다
+ok 140 - 이익축: 분기 입력이 없으면 축을 비우고, 절반 이상 들어오면 평균을 쓴다
+  ---
+  duration_ms: 0.31206
+  ...
+# Subtest: C1: 판정 기준월은 다수 관측월(2026-10) — 지표별 관측·발표·수집일을 따로 남긴다
+ok 141 - C1: 판정 기준월은 다수 관측월(2026-10) — 지표별 관측·발표·수집일을 따로 남긴다
+  ---
+  duration_ms: 0.26305
+  ...
+# Subtest: C3: Stop List 는 미점검 상태에서 "진행할 수 있습니다"라고 판정하지 않는다
+ok 142 - C3: Stop List 는 미점검 상태에서 "진행할 수 있습니다"라고 판정하지 않는다
+  ---
+  duration_ms: 1.24929
+  ...
+# Subtest: Stop List: 하나라도 YES면 매수 잠금, 매도는 계속 허용
+ok 143 - Stop List: 하나라도 YES면 매수 잠금, 매도는 계속 허용
+  ---
+  duration_ms: 0.13115
+  ...
+# Subtest: 미국 직투: 국면·실행단계·게이트·Risk Gate 가 엑셀과 같다
+ok 144 - 미국 직투: 국면·실행단계·게이트·Risk Gate 가 엑셀과 같다
+  ---
+  duration_ms: 21.287659
+  ...
+# Subtest: 미국 ISA: 같은 미국 지표·같은 배분, 상품만 국내상장으로 바뀐다
+ok 145 - 미국 ISA: 같은 미국 지표·같은 배분, 상품만 국내상장으로 바뀐다
+  ---
+  duration_ms: 1.26827
+  ...
+# Subtest: 한국 ISA: 4지표 국면·단계는 엑셀과 같고, Risk Gate 만 의도적으로 다르다
+ok 146 - 한국 ISA: 4지표 국면·단계는 엑셀과 같고, Risk Gate 만 의도적으로 다르다
+  ---
+  duration_ms: 1.16063
+  ...
+# Subtest: 게이트 목표 합계는 3계좌 모두 100%
+ok 147 - 게이트 목표 합계는 3계좌 모두 100%
+  ---
+  duration_ms: 2.10536
+  ...
+# Subtest: 해석(축) 레이어: 미국은 성장·고용·신용 3축이 살아 있고 이익축은 분기 입력 전이라 비어 있다
+ok 148 - 해석(축) 레이어: 미국은 성장·고용·신용 3축이 살아 있고 이익축은 분기 입력 전이라 비어 있다
+  ---
+  duration_ms: 1.7295
+  ...
+# Subtest: 해석(축) 레이어: 두 레이어가 정면으로 어긋나면 경고가 남는다
+ok 149 - 해석(축) 레이어: 두 레이어가 정면으로 어긋나면 경고가 남는다
+  ---
+  duration_ms: 0.59338
+  ...
+# Subtest: 입력 보정: 사용자가 ISM 수치를 고치면 즉시 재계산되고 흔적이 남는다
+ok 150 - 입력 보정: 사용자가 ISM 수치를 고치면 즉시 재계산되고 흔적이 남는다
+  ---
+  duration_ms: 1.88325
+  ...
+# Subtest: 실행단계별 실행목표: 지금 데이터(HOLD)에서 매매 후 현금은 음수가 아니다
+ok 151 - 실행단계별 실행목표: 지금 데이터(HOLD)에서 매매 후 현금은 음수가 아니다
+  ---
+  duration_ms: 0.67048
+  ...
+# Subtest: 계좌 탭 3종은 서로 다른 상품·한도를 쓴다
+ok 152 - 계좌 탭 3종은 서로 다른 상품·한도를 쓴다
+  ---
+  duration_ms: 2.882359
+  ...
+# Subtest: 가드① 음수·0 P/E 차단 — 적자 ETF 가 "저평가 +1" 이 되지 않는다
+ok 153 - 가드① 음수·0 P/E 차단 — 적자 ETF 가 "저평가 +1" 이 되지 않는다
+  ---
+  duration_ms: 0.84514
+  ...
+# Subtest: 가드② 경계 등호 확정 — EPS 0%·성장 0% 는 +1 이 아니다(성장>0 조건)
+ok 154 - 가드② 경계 등호 확정 — EPS 0%·성장 0% 는 +1 이 아니다(성장>0 조건)
+  ---
+  duration_ms: 0.15973
+  ...
+# Subtest: 가드③ point-in-time — 판정은 asOf 와 관측기준일로만 계산한다(오늘 날짜 의존 없음)
+ok 155 - 가드③ point-in-time — 판정은 asOf 와 관측기준일로만 계산한다(오늘 날짜 의존 없음)
+  ---
+  duration_ms: 0.63602
+  ...
+# Subtest: 가드④ 결측 시 가중치 재분배 금지 — 축·게이트 양쪽에서 확인
+ok 156 - 가드④ 결측 시 가중치 재분배 금지 — 축·게이트 양쪽에서 확인
+  ---
+  duration_ms: 1.26361
+  ...
+# Subtest: 가드⑤ SGOV·KOFR 단일 15% 예외 + 환위험·상품 문구
+ok 157 - 가드⑤ SGOV·KOFR 단일 15% 예외 + 환위험·상품 문구
+  ---
+  duration_ms: 1.3495
+  ...
+# Subtest: 가드⑥ 합계 100%·최소단위 반올림 검증
+ok 158 - 가드⑥ 합계 100%·최소단위 반올림 검증
+  ---
+  duration_ms: 16.412379
+  ...
+# Subtest: 가드⑦ 매수 Hard Lock — Stop List 에 걸리면 증가 주문이 사라진다
+ok 159 - 가드⑦ 매수 Hard Lock — Stop List 에 걸리면 증가 주문이 사라진다
+  ---
+  duration_ms: 0.87242
+  ...
+# Subtest: 가드⑦-2 매도 대피 플레이북 — 매도는 허용, 매수는 잠금, 하루 한도 표시
+ok 160 - 가드⑦-2 매도 대피 플레이북 — 매도는 허용, 매수는 잠금, 하루 한도 표시
+  ---
+  duration_ms: 0.17776
+  ...
+# Subtest: 가드⑧ 결측(LOW)이면 CONFIRM·IMPLEMENT·자동매매 차단
+ok 161 - 가드⑧ 결측(LOW)이면 CONFIRM·IMPLEMENT·자동매매 차단
+  ---
+  duration_ms: 0.31605
+  ...
+# Subtest: 가드⑨ 무주식(채권·금·현금)은 모멘텀만으로 목표가 깎이지 않는다
+ok 162 - 가드⑨ 무주식(채권·금·현금)은 모멘텀만으로 목표가 깎이지 않는다
+  ---
+  duration_ms: 1.03456
+  ...
+# Subtest: 가드⑩ 자동판정과 매매 권한 분리 — Gate 점수는 낮아도 반드시 파는 것은 아니다
+ok 163 - 가드⑩ 자동판정과 매매 권한 분리 — Gate 점수는 낮아도 반드시 파는 것은 아니다
+  ---
+  duration_ms: 1.318
+  ...
+# Subtest: 픽스처: 미국 ISA 는 환헤지 상품(중기·장기 국채)을 구분해 둔다
+ok 164 - 픽스처: 미국 ISA 는 환헤지 상품(중기·장기 국채)을 구분해 둔다
+  ---
+  duration_ms: 0.51213
+  ...
+# Subtest: G: 보유수량 0·잔여현금 0 인 빈 계좌도 정상 계산된다(합계 100%, NaN 없음)
+ok 165 - G: 보유수량 0·잔여현금 0 인 빈 계좌도 정상 계산된다(합계 100%, NaN 없음)
+  ---
+  duration_ms: 20.573419
+  ...
+# Subtest: G: 납입액 0원은 차단이 아니라 "넣을 돈 없음"으로 계산된다(음수는 0으로 본다)
+ok 166 - G: 납입액 0원은 차단이 아니라 "넣을 돈 없음"으로 계산된다(음수는 0으로 본다)
+  ---
+  duration_ms: 0.8323
+  ...
+# Subtest: G: 잔여현금 0 · 보유 0 에서 납입액만 있으면 목표대로 산다(0으로 나누지 않는다)
+ok 167 - G: 잔여현금 0 · 보유 0 에서 납입액만 있으면 목표대로 산다(0으로 나누지 않는다)
+  ---
+  duration_ms: 0.26339
+  ...
+# Subtest: G: 잔여현금 0원 표기 — 현금을 넣지 않아도 주문계획과 현금 계산이 유한하다
+ok 168 - G: 잔여현금 0원 표기 — 현금을 넣지 않아도 주문계획과 현금 계산이 유한하다
+  ---
+  duration_ms: 0.84119
+  ...
+# Subtest: KOSIS 장애 폴백 — 직전 한국 축(값·행·기준월)을 그대로 쓰고 값을 새로 만들지 않는다
+ok 169 - KOSIS 장애 폴백 — 직전 한국 축(값·행·기준월)을 그대로 쓰고 값을 새로 만들지 않는다
+  ---
+  duration_ms: 0.71426
+  ...
+# Subtest: KOSIS 장애 폴백 — 새 확정 없음·사유를 남긴다(krSource.live=false, computedThisBuild=false)
+ok 170 - KOSIS 장애 폴백 — 새 확정 없음·사유를 남긴다(krSource.live=false, computedThisBuild=false)
+  ---
+  duration_ms: 0.42322
+  ...
+# Subtest: KOSIS 장애 폴백 — 직전 한국 축이 없으면 폴백하지 않는다(빈 축으로 확정 금지)
+ok 171 - KOSIS 장애 폴백 — 직전 한국 축이 없으면 폴백하지 않는다(빈 축으로 확정 금지)
+  ---
+  duration_ms: 0.16312
+  ...
+# fatal: not a git repository (or any parent up to mount point /)
+# Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+# fatal: not a git repository (or any parent up to mount point /)
+# Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+# fatal: not a git repository (or any parent up to mount point /)
+# Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+# fatal: not a git repository (or any parent up to mount point /)
+# Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+# fatal: not a git repository (or any parent up to mount point /)
+# Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+# fatal: not a git repository (or any parent up to mount point /)
+# Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+# fatal: not a git repository (or any parent up to mount point /)
+# Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+# fatal: not a git repository (or any parent up to mount point /)
+# Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+# fatal: not a git repository (or any parent up to mount point /)
+# Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+# fatal: not a git repository (or any parent up to mount point /)
+# Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+# Subtest: 월 키는 KST 기준이고 형식이 틀리면 거부한다
+ok 172 - 월 키는 KST 기준이고 형식이 틀리면 거부한다
+  ---
+  duration_ms: 1.6554
+  ...
+# Subtest: 첫 캡처: manifest·raw gzip 사본을 만들고 해시가 원천 바이트와 맞는다
+ok 173 - 첫 캡처: manifest·raw gzip 사본을 만들고 해시가 원천 바이트와 맞는다
+  ---
+  duration_ms: 12.442419
+  ...
+# Subtest: 같은 내용 재실행은 아무것도 쓰지 않고 unchanged 로 끝난다
+ok 174 - 같은 내용 재실행은 아무것도 쓰지 않고 unchanged 로 끝난다
+  ---
+  duration_ms: 4.44421
+  ...
+# Subtest: 내용이 달라지면 덮어쓰지 않고 거부한다(원본 보존)
+ok 175 - 내용이 달라지면 덮어쓰지 않고 거부한다(원본 보존)
+  ---
+  duration_ms: 3.97529
+  ...
+# Subtest: --supersede 는 r2 판을 따로 만들고 1판을 건드리지 않는다
+ok 176 - --supersede 는 r2 판을 따로 만들고 1판을 건드리지 않는다
+  ---
+  duration_ms: 8.149339
+  ...
+# Subtest: --dry-run 은 파일을 하나도 만들지 않는다
+ok 177 - --dry-run 은 파일을 하나도 만들지 않는다
+  ---
+  duration_ms: 2.38803
+  ...
+# Subtest: verify: 정상 스냅숏은 통과, raw 변조·manifest 변조·raw 삭제는 실패
+ok 178 - verify: 정상 스냅숏은 통과, raw 변조·manifest 변조·raw 삭제는 실패
+  ---
+  duration_ms: 4.09478
+  ...
+# Subtest: digest 는 원천 순서와 무관하고, 원천이 하나라도 바뀌면 달라진다
+ok 179 - digest 는 원천 순서와 무관하고, 원천이 하나라도 바뀌면 달라진다
+  ---
+  duration_ms: 0.14457
+  ...
+# Subtest: 수집기는 보호 대상 파일을 쓰지 않는다(읽기만)
+ok 180 - 수집기는 보호 대상 파일을 쓰지 않는다(읽기만)
+  ---
+  duration_ms: 3.14811
+  ...
+# Subtest: 원천 파일이 부족하면 만들지 않고, fixtures 가 없으면 오류다
+ok 181 - 원천 파일이 부족하면 만들지 않고, fixtures 가 없으면 오류다
+  ---
+  duration_ms: 1.02588
+  ...
+# Subtest: 캐시가 일부 비어 있으면 missing 으로 남기고 나머지로 만든다
+ok 182 - 캐시가 일부 비어 있으면 missing 으로 남기고 나머지로 만든다
+  ---
+  duration_ms: 3.740609
+  ...
+# Subtest: 원천 요약: csv/json 형식별 첫·마지막 관측을 뽑는다
+ok 183 - 원천 요약: csv/json 형식별 첫·마지막 관측을 뽑는다
+  ---
+  duration_ms: 0.24681
+  ...
+# Subtest: 지연 개월 계산과 원천 id 정규화
+ok 184 - 지연 개월 계산과 원천 id 정규화
+  ---
+  duration_ms: 0.11057
+  ...
+# Subtest: 원천 목록은 글롭으로 자동 확장되고 정렬된다(새 시리즈도 포함)
+ok 185 - 원천 목록은 글롭으로 자동 확장되고 정렬된다(새 시리즈도 포함)
+  ---
+  duration_ms: 0.59061
+  ...
+# Subtest: 오래된 원천은 경고로만 남고 캡처를 막지 않는다
+ok 186 - 오래된 원천은 경고로만 남고 캡처를 막지 않는다
+  ---
+  duration_ms: 3.74653
+  ...
+# Subtest: verify 는 없는 manifest 를 실패로 돌려준다
+ok 187 - verify 는 없는 manifest 를 실패로 돌려준다
+  ---
+  duration_ms: 0.59101
+  ...
+# Subtest: 전략목표: 국면 비중 × 국면별 배분 = 엑셀 Allocation_Model C열
+ok 188 - 전략목표: 국면 비중 × 국면별 배분 = 엑셀 Allocation_Model C열
+  ---
+  duration_ms: 1.20335
+  ...
+# Subtest: 국면별 기본배분은 4국면 모두 합계 100
+ok 189 - 국면별 기본배분은 4국면 모두 합계 100
+  ---
+  duration_ms: 0.20377
+  ...
+# Subtest: normalizeTo100: 잔차를 가장 큰 항목에 붙여 정확히 100 으로
+ok 190 - normalizeTo100: 잔차를 가장 큰 항목에 붙여 정확히 100 으로
+  ---
+  duration_ms: 0.21941
+  ...
+# Subtest: Risk Gate: 미국 직투는 엑셀과 같이 PASS
+ok 191 - Risk Gate: 미국 직투는 엑셀과 같이 PASS
+  ---
+  duration_ms: 0.388739
+  ...
+# Subtest: Risk Gate: 한국 ISA 는 KOFR(현금성 대기) 예외로 PASS, 예외 문구 남김
+ok 192 - Risk Gate: 한국 ISA 는 KOFR(현금성 대기) 예외로 PASS, 예외 문구 남김
+  ---
+  duration_ms: 0.221
+  ...
+# Subtest: Risk Gate: CORE 하한·CYCLE 상한·합계 위반을 각각 잡아낸다
+ok 193 - Risk Gate: CORE 하한·CYCLE 상한·합계 위반을 각각 잡아낸다
+  ---
+  duration_ms: 0.1645
+  ...
+# Subtest: Risk Gate: 비현금 ETF 가 15%를 넘으면 예외 없이 FAIL
+ok 194 - Risk Gate: 비현금 ETF 가 15%를 넘으면 예외 없이 FAIL
+  ---
+  duration_ms: 0.15764
+  ...
+# Subtest: 밴드: 1pp 미만은 유지, 넘으면 증가/감소 문구
+ok 195 - 밴드: 1pp 미만은 유지, 넘으면 증가/감소 문구
+  ---
+  duration_ms: 0.1293
+  ...
+# Subtest: 주문계획: 정수주 내림 + 목표금액·차이금액·매매후 현금
+ok 196 - 주문계획: 정수주 내림 + 목표금액·차이금액·매매후 현금
+  ---
+  duration_ms: 0.96827
+  ...
+# Subtest: 주문계획: 현금이 없는데 매수만 필요하면 매수를 줄이고 표시한다
+ok 197 - 주문계획: 현금이 없는데 매수만 필요하면 매수를 줄이고 표시한다
+  ---
+  duration_ms: 0.56849
+  ...
+# Subtest: 주문계획: 매수·매도가 섞이면 매도대금으로 매수를 충당한다
+ok 198 - 주문계획: 매수·매도가 섞이면 매도대금으로 매수를 충당한다
+  ---
+  duration_ms: 0.31696
+  ...
+# Subtest: 현재비중: 계좌가 비면 0, 채우면 평가액 비율
+ok 199 - 현재비중: 계좌가 비면 0, 채우면 평가액 비율
+  ---
+  duration_ms: 0.14499
+  ...
+# Subtest: 환노출: 미국 ISA 는 환노출 자산 합계, 직투는 USD 100%, 한국은 국내
+ok 200 - 환노출: 미국 ISA 는 환노출 자산 합계, 직투는 USD 100%, 한국은 국내
+  ---
+  duration_ms: 0.19489
+  ...
+# Subtest: 주문계획: 평단을 넣으면 평가손익을 계산한다
+ok 201 - 주문계획: 평단을 넣으면 평가손익을 계산한다
+  ---
+  duration_ms: 0.16223
+  ...
+# Subtest: verifyTotal: 100% 검증
+ok 202 - verifyTotal: 100% 검증
+  ---
+  duration_ms: 0.11435
+  ...
+# Subtest: (a) 12/31 정상 거래일인데 1월이 먼저 들어와도 O0 0행
+ok 203 - (a) 12/31 정상 거래일인데 1월이 먼저 들어와도 O0 0행
+  ---
+  duration_ms: 267.128164
+  ...
+# Subtest: (b-0) 연도별 공식 휴장일 정적 테이블 — 출처·버전·버전 해시 고정
+ok 204 - (b-0) 연도별 공식 휴장일 정적 테이블 — 출처·버전·버전 해시 고정
+  ---
+  duration_ms: 0.88218
+  ...
+# Subtest: (b) XKRX 12/31 휴장·XNYS 거래 → 두 원장 각각 O0 1행, 경과 0개월, 평가 0건
+ok 205 - (b) XKRX 12/31 휴장·XNYS 거래 → 두 원장 각각 O0 1행, 경과 0개월, 평가 0건
+  ---
+  duration_ms: 526.358629
+  ...
+# Subtest: (c) 1월 전체 누락·부분 누락 후 복구 → 1행, 재시도 → 추가 0행
+ok 206 - (c) 1월 전체 누락·부분 누락 후 복구 → 1행, 재시도 → 추가 0행
+  ---
+  duration_ms: 788.656173
+  ...
+# Subtest: (d) 충돌(달력·중복·O번호)·동시 접근·중단 복구
+ok 207 - (d) 충돌(달력·중복·O번호)·동시 접근·중단 복구
+  ---
+  duration_ms: 881.681107
+  ...
+# Subtest: (e) MDD 결측·수중 미회복·위기 없음은 각각 합격 불가
+ok 208 - (e) MDD 결측·수중 미회복·위기 없음은 각각 합격 불가
+  ---
+  duration_ms: 1.17281
+  ...
+# Subtest: (f) 36개월은 안전성 점검, 37개월은 기록 계속, 60개월에만 최종
+ok 209 - (f) 36개월은 안전성 점검, 37개월은 기록 계속, 60개월에만 최종
+  ---
+  duration_ms: 0.16129
+  ...
+# Subtest: (g) KOSIS 근원 CPI 장애 → 물가축 결측(헤드라인 CPI 대체 없음) · 복구되면 계산·확정
+ok 210 - (g) KOSIS 근원 CPI 장애 → 물가축 결측(헤드라인 CPI 대체 없음) · 복구되면 계산·확정
+  ---
+  duration_ms: 2.43705
+  ...
+# Subtest: (h) 1번 탭 입력별 결과 diff 0 · 동결 원장 SHA-256 diff 0
+ok 211 - (h) 1번 탭 입력별 결과 diff 0 · 동결 원장 SHA-256 diff 0
+  ---
+  duration_ms: 18.004349
+  ...
+# Subtest: (부가) --dry-run 은 저장소에 쓰기 0건(임시 디렉터리에서만 계산)
+ok 212 - (부가) --dry-run 은 저장소에 쓰기 0건(임시 디렉터리에서만 계산)
+  ---
+  duration_ms: 370.658288
+  ...
+# Subtest: (d-2) 직전 월말 포트폴리오 상태·사전등록 설정은 변하지 않는다
+ok 213 - (d-2) 직전 월말 포트폴리오 상태·사전등록 설정은 변하지 않는다
+  ---
+  duration_ms: 0.62221
+  ...
+# Subtest: (d-3) 승인 가드 — 증빙 없음/실패/데이터 불일치는 실제 원장에 쓰지 않는다
+ok 214 - (d-3) 승인 가드 — 증빙 없음/실패/데이터 불일치는 실제 원장에 쓰지 않는다
+  ---
+  duration_ms: 585.746975
+  ...
+# Subtest: (h-2) v26 섀도우 무간섭 — G_kr 배선 불변 · cycle.json 계약 불변
+ok 215 - (h-2) v26 섀도우 무간섭 — G_kr 배선 불변 · cycle.json 계약 불변
+  ---
+  duration_ms: 5.622989
+  ...
+# Subtest: 후보 파일은 §5 상한을 지킨다(국가별 기준모형 1 · 개선 후보 1~2)
+ok 216 - 후보 파일은 §5 상한을 지킨다(국가별 기준모형 1 · 개선 후보 1~2)
+  ---
+  duration_ms: 1.45734
+  ...
+# Subtest: 후보 모형은 계약(1b.1.0)에 있는 시리즈만 쓴다
+ok 217 - 후보 모형은 계약(1b.1.0)에 있는 시리즈만 쓴다
+  ---
+  duration_ms: 0.42992
+  ...
+# Subtest: 실행 불가 후보(KR-C2)는 시리즈 코드를 지어내지 않고 사유를 남긴다
+ok 218 - 실행 불가 후보(KR-C2)는 시리즈 코드를 지어내지 않고 사유를 남긴다
+  ---
+  duration_ms: 0.21937
+  ...
+# Subtest: 사전등록 문서의 후보 표가 후보 파일과 일치한다
+ok 219 - 사전등록 문서의 후보 표가 후보 파일과 일치한다
+  ---
+  duration_ms: 2.18928
+  ...
+# Subtest: 블록 가중치는 블록 단위로 합산한다(CFNAI + 청구 = 한 블록)
+ok 220 - 블록 가중치는 블록 단위로 합산한다(CFNAI + 청구 = 한 블록)
+  ---
+  duration_ms: 0.66576
+  ...
+# Subtest: 결측 재가중 뒤 단일 블록 실효 가중이 50%를 넘으면 그 달은 초과로 표시된다
+ok 221 - 결측 재가중 뒤 단일 블록 실효 가중이 50%를 넘으면 그 달은 초과로 표시된다
+  ---
+  duration_ms: 0.24071
+  ...
+# Subtest: 적격성: 3블록 후보는 적격, KR-C1 은 부적격, v31 은 1블록(소급 없음)
+ok 222 - 적격성: 3블록 후보는 적격, KR-C1 은 부적격, v31 은 1블록(소급 없음)
+  ---
+  duration_ms: 0.56369
+  ...
+# Subtest: 중복 판정: CFNAI 와 청구는 상관(0.58)이 문턱 아래여도 구성 포함으로 같은 블록이다
+ok 223 - 중복 판정: CFNAI 와 청구는 상관(0.58)이 문턱 아래여도 구성 포함으로 같은 블록이다
+  ---
+  duration_ms: 0.12359
+  ...
+# Subtest: 실측 상관 행렬: 물가 두 계열은 |ρ|≥0.85, 생산·고용은 문턱 아래
+ok 224 - 실측 상관 행렬: 물가 두 계열은 |ρ|≥0.85, 생산·고용은 문턱 아래
+  ---
+  duration_ms: 12.346449
+  ...
+# Subtest: 변환·표준화는 값이 없는 달을 이웃 값으로 메우지 않는다
+ok 225 - 변환·표준화는 값이 없는 달을 이웃 값으로 메우지 않는다
+  ---
+  duration_ms: 0.56858
+  ...
+# Subtest: 중앙값 결합은 블록 하나가 폭주해도 G 를 통째로 끌고 가지 않는다
+ok 226 - 중앙값 결합은 블록 하나가 폭주해도 G 를 통째로 끌고 가지 않는다
+  ---
+  duration_ms: 0.38524
+  ...
+# Subtest: 컷오프: 달력이 있는 해는 공식 마지막 세션, 없으면 마지막 평일(근사)로 표시한다
+ok 227 - 컷오프: 달력이 있는 해는 공식 마지막 세션, 없으면 마지막 평일(근사)로 표시한다
+  ---
+  duration_ms: 2.77991
+  ...
+# Subtest: as-of 선택: 컷오프 이후에 공표된 값은 고르지 않는다(누설 0)
+ok 228 - as-of 선택: 컷오프 이후에 공표된 값은 고르지 않는다(누설 0)
+  ---
+  duration_ms: 0.67804
+  ...
+# Subtest: 직전 값 한도(U-7): SLA 창을 넘긴 값은 계약 오류로 잡힌다
+ok 229 - 직전 값 한도(U-7): SLA 창을 넘긴 값은 계약 오류로 잡힌다
+  ---
+  duration_ms: 0.772689
+  ...
+# Subtest: 실행기: 직전 값 한도 초과는 결측으로 내리고 기록한다(기본) — 조용히 쓰지 않는다
+ok 230 - 실행기: 직전 값 한도 초과는 결측으로 내리고 기록한다(기본) — 조용히 쓰지 않는다
+  ---
+  duration_ms: 7.03152
+  ...
+# Subtest: 실행기: --strict-carry 면 직전 값 한도 초과에서 멈춘다
+ok 231 - 실행기: --strict-carry 면 직전 값 한도 초과에서 멈춘다
+  ---
+  duration_ms: 5.08721
+  ...
+# Subtest: 실행기가 만드는 1B 레코드는 계약 검증을 통과한다(오류 0)
+ok 232 - 실행기가 만드는 1B 레코드는 계약 검증을 통과한다(오류 0)
+  ---
+  duration_ms: 351.711949
+  ...
+# Subtest: 같은 스냅숏·같은 후보면 산출물이 비트 단위로 같다(재현성)
+ok 233 - 같은 스냅숏·같은 후보면 산출물이 비트 단위로 같다(재현성)
+  ---
+  duration_ms: 482.886481
+  ...
+# Subtest: 기록된 결과 파일은 지금 다시 돌린 결과와 같다(낡지 않았다)
+ok 234 - 기록된 결과 파일은 지금 다시 돌린 결과와 같다(낡지 않았다)
+  ---
+  duration_ms: 233.945116
+  ...
+# Subtest: 결과 파일에 점수·인증 표기가 없다(채점은 3단계)
+ok 235 - 결과 파일에 점수·인증 표기가 없다(채점은 3단계)
+  ---
+  duration_ms: 1.57545
+  ...
+# Subtest: 부적격 후보도 결과표에 남는다(조용히 빼지 않는다)
+ok 236 - 부적격 후보도 결과표에 남는다(조용히 빼지 않는다)
+  ---
+  duration_ms: 2.52375
+  ...
+# Subtest: 집중 게이트는 적격 후보에만, 결측 달에만 적용된다
+ok 237 - 집중 게이트는 적격 후보에만, 결측 달에만 적용된다
+  ---
+  duration_ms: 1.18415
+  ...
+# Subtest: 실행기는 보호 대상 파일을 읽지도 쓰지도 않는다(diff 0)
+ok 238 - 실행기는 보호 대상 파일을 읽지도 쓰지도 않는다(diff 0)
+  ---
+  duration_ms: 251.577075
+  ...
+# Subtest: v31 미국 120개월 재생은 국면 11회 전환 · 3블록 후보는 v31 과 방향 84% 일치
+ok 239 - v31 미국 120개월 재생은 국면 11회 전환 · 3블록 후보는 v31 과 방향 84% 일치
+  ---
+  duration_ms: 1.7021
+  ...
+# Subtest: 라벨 등록부: 스키마·출처·무결성 오류 0
+ok 240 - 라벨 등록부: 스키마·출처·무결성 오류 0
+  ---
+  duration_ms: 1.61533
+  ...
+# Subtest: 미국 라벨: NBER 표의 정점·저점 쌍과 발표일이 그대로 있다
+ok 241 - 미국 라벨: NBER 표의 정점·저점 쌍과 발표일이 그대로 있다
+  ---
+  duration_ms: 0.20877
+  ...
+# Subtest: 한국 라벨: 잠정·확정·미설정을 구분하고 순환기 사슬이 이어진다
+ok 242 - 한국 라벨: 잠정·확정·미설정을 구분하고 순환기 사슬이 이어진다
+  ---
+  duration_ms: 0.14744
+  ...
+# Subtest: 한국 제12순환기 정점은 미설정 — 날짜를 지어내지 않고 발표 예고만 남긴다
+ok 243 - 한국 제12순환기 정점은 미설정 — 날짜를 지어내지 않고 발표 예고만 남긴다
+  ---
+  duration_ms: 1.29731
+  ...
+# Subtest: labelEvents: 미국 12건 · 한국 22건, 겹치는 월은 한 건으로 센다
+ok 244 - labelEvents: 미국 12건 · 한국 22건, 겹치는 월은 한 건으로 센다
+  ---
+  duration_ms: 0.33066
+  ...
+# Subtest: labelsInWindow: 창 경계에서 ±매칭창이 잘리는 라벨은 검증 대상에서 뺀다
+ok 245 - labelsInWindow: 창 경계에서 ±매칭창이 잘리는 라벨은 검증 대상에서 뺀다
+  ---
+  duration_ms: 0.26318
+  ...
+# Subtest: directionSeries 는 엔진 classifySides 의 gSide 와 같다
+ok 246 - directionSeries 는 엔진 classifySides 의 gSide 와 같다
+  ---
+  duration_ms: 2.21919
+  ...
+# Subtest: eventsFromDirection: 방향이 바뀐 달만 세고, 결측월에는 방향을 바꾸지 않는다
+ok 247 - eventsFromDirection: 방향이 바뀐 달만 세고, 결측월에는 방향을 바꾸지 않는다
+  ---
+  duration_ms: 0.36081
+  ...
+# Subtest: eventsFromDirection minRunMonths=2 는 한 달짜리 뒤집힘을 버리고, 탐지일을 둘째 달로 기록한다
+ok 248 - eventsFromDirection minRunMonths=2 는 한 달짜리 뒤집힘을 버리고, 탐지일을 둘째 달로 기록한다
+  ---
+  duration_ms: 0.32323
+  ...
+# Subtest: A2 회귀① 둘째 달이 결측이면 2개월 연속 확인으로 세지 않는다
+ok 249 - A2 회귀① 둘째 달이 결측이면 2개월 연속 확인으로 세지 않는다
+  ---
+  duration_ms: 0.351
+  ...
+# Subtest: A2 회귀② 두 달 유효 시 탐지일은 둘째 달(판단 가능 시점)이고 첫 달로 소급하지 않는다
+ok 250 - A2 회귀② 두 달 유효 시 탐지일은 둘째 달(판단 가능 시점)이고 첫 달로 소급하지 않는다
+  ---
+  duration_ms: 0.18509
+  ...
+# Subtest: eventsFromSeason 은 확장↔비확장 전환만 센다(여름→봄 같은 같은 편 전환은 제외)
+ok 251 - eventsFromSeason 은 확장↔비확장 전환만 센다(여름→봄 같은 같은 편 전환은 제외)
+  ---
+  duration_ms: 0.11307
+  ...
+# Subtest: eventsFromWinter: 겨울 진입은 하강, 겨울에서 확장으로 나온 달은 상승(가을 복귀는 상승 아님)
+ok 252 - eventsFromWinter: 겨울 진입은 하강, 겨울에서 확장으로 나온 달은 상승(가을 복귀는 상승 아님)
+  ---
+  duration_ms: 0.14154
+  ...
+# Subtest: matchOneToOne: 같은 방향·최근접·일대일(한 사건이 두 라벨에 쓰이지 않는다)
+ok 253 - matchOneToOne: 같은 방향·최근접·일대일(한 사건이 두 라벨에 쓰이지 않는다)
+  ---
+  duration_ms: 0.18504
+  ...
+# Subtest: matchOneToOne: 방향이 다르거나 창을 벗어난 사건은 매칭하지 않는다(오경보로 남는다)
+ok 254 - matchOneToOne: 방향이 다르거나 창을 벗어난 사건은 매칭하지 않는다(오경보로 남는다)
+  ---
+  duration_ms: 0.11751
+  ...
+# Subtest: scoreModel: 탐지율·정밀도·F1·오경보/연·시차를 정의대로 계산한다
+ok 255 - scoreModel: 탐지율·정밀도·F1·오경보/연·시차를 정의대로 계산한다
+  ---
+  duration_ms: 0.22034
+  ...
+# Subtest: 시차 — 주(공표일 기준)는 음수(조기)로도 나오고, 보조(기준월)와 함께 남는다
+ok 256 - 시차 — 주(공표일 기준)는 음수(조기)로도 나오고, 보조(기준월)와 함께 남는다
+  ---
+  duration_ms: 0.2028
+  ...
+# Subtest: 미확정 — 판정 자체가 없는 달과 이번 달 판정이 확정되지 않은 달을 나눠 센다
+ok 257 - 미확정 — 판정 자체가 없는 달과 이번 달 판정이 확정되지 않은 달을 나눠 센다
+  ---
+  duration_ms: 0.11196
+  ...
+# Subtest: minVerificationCheck: 정점·저점이 각 2회 미만이면 부족으로 남긴다
+ok 258 - minVerificationCheck: 정점·저점이 각 2회 미만이면 부족으로 남긴다
+  ---
+  duration_ms: 0.17697
+  ...
+# Subtest: minVerificationCheck: 전환점 하나를 뺴면 판정이 뒤집히는 경우를 잡는다
+ok 259 - minVerificationCheck: 전환점 하나를 뺴면 판정이 뒤집히는 경우를 잡는다
+  ---
+  duration_ms: 0.19918
+  ...
+# Subtest: cyclesInWindow 은 창에 걸친 서로 다른 순환기를 센다
+ok 260 - cyclesInWindow 은 창에 걸친 서로 다른 순환기를 센다
+  ---
+  duration_ms: 0.08874
+  ...
+# Subtest: 실행기: 보호 대상·app 파일이 바이트 단위로 그대로다
+ok 261 - 실행기: 보호 대상·app 파일이 바이트 단위로 그대로다
+  ---
+  duration_ms: 0.07123
+  ...
+# Subtest: 실행기: 미국·한국 후보를 모두 채점하고, 미국 4모형·한국 4모형(확장 포함)이다
+ok 262 - 실행기: 미국·한국 후보를 모두 채점하고, 미국 4모형·한국 4모형(확장 포함)이다
+  ---
+  duration_ms: 0.25985
+  ...
+# Subtest: 실행기: 미실행 후보를 조용히 빼지 않고 사유와 함께 남긴다(KR-C2)
+ok 263 - 실행기: 미실행 후보를 조용히 빼지 않고 사유와 함께 남긴다(KR-C2)
+  ---
+  duration_ms: 0.1267
+  ...
+# Subtest: 실행기: 점수를 내지 않고, 미국은 G1 인증 근거 아님·한국은 K-Rev 참고 등급으로 표기한다
+ok 264 - 실행기: 점수를 내지 않고, 미국은 G1 인증 근거 아님·한국은 K-Rev 참고 등급으로 표기한다
+  ---
+  duration_ms: 0.80734
+  ...
+# Subtest: 실행기: 기본 창은 §7.7 최소 검증량 미충족, 한국 확장 창은 충족 — 두 사실을 모두 남긴다
+ok 265 - 실행기: 기본 창은 §7.7 최소 검증량 미충족, 한국 확장 창은 충족 — 두 사실을 모두 남긴다
+  ---
+  duration_ms: 0.12426
+  ...
+# Subtest: 실행기: 같은 입력이면 digest 가 같다(비트 단위 재현)
+ok 266 - 실행기: 같은 입력이면 digest 가 같다(비트 단위 재현)
+  ---
+  duration_ms: 175.486439
+  ...
+# Subtest: 실행기: 커밋된 산출물과 같은 구조·같은 라벨 등록부를 쓴다
+ok 267 - 실행기: 커밋된 산출물과 같은 구조·같은 라벨 등록부를 쓴다
+  ---
+  duration_ms: 4.70839
+  ...
+# Subtest: 실행기: 라벨은 판정 입력으로 쓰이지 않는다(후보 파일·2단계 산출물의 창·모형 정의가 그대로)
+ok 268 - 실행기: 라벨은 판정 입력으로 쓰이지 않는다(후보 파일·2단계 산출물의 창·모형 정의가 그대로)
+  ---
+  duration_ms: 0.26468
+  ...
+# Subtest: 실행기: 한국 미확정 라벨(잠정)이 결과에 그대로 드러난다
+ok 269 - 실행기: 한국 미확정 라벨(잠정)이 결과에 그대로 드러난다
+  ---
+  duration_ms: 0.10373
+  ...
+# Subtest: 4단계 ① 검증 등급 카드가 2번 탭에 상시 붙는다(1번 탭·3번 탭 아님)
+ok 270 - 4단계 ① 검증 등급 카드가 2번 탭에 상시 붙는다(1번 탭·3번 탭 아님)
+  ---
+  duration_ms: 0.924659
+  ...
+# Subtest: 4단계 ② 미국 화면: G0 · 관문 미달 · 미인증 + 개정치 참고 + 12회 전진 스냅숏
+ok 271 - 4단계 ② 미국 화면: G0 · 관문 미달 · 미인증 + 개정치 참고 + 12회 전진 스냅숏
+  ---
+  duration_ms: 0.63125
+  ...
+# Subtest: 4단계 ③ 한국 화면: Track K-Rev 참고 등급 · 과거 시점 복원 0% · 전진 12회 K-Live 축적 대기
+ok 272 - 4단계 ③ 한국 화면: Track K-Rev 참고 등급 · 과거 시점 복원 0% · 전진 12회 K-Live 축적 대기
+  ---
+  duration_ms: 0.30429
+  ...
+# Subtest: 4단계 ④ 사전등록 §4.4 고정 경고 문구와 한 글자도 다르지 않다
+ok 273 - 4단계 ④ 사전등록 §4.4 고정 경고 문구와 한 글자도 다르지 않다
+  ---
+  duration_ms: 1.24855
+  ...
+# Subtest: 4단계 ⑤ 화면 숫자 = 원자료 (스냅숏·빈티지 복원·§7 관문)
+ok 274 - 4단계 ⑤ 화면 숫자 = 원자료 (스냅숏·빈티지 복원·§7 관문)
+  ---
+  duration_ms: 0.25066
+  ...
+# Subtest: 4단계 ⑥ 문구·배지 스타일이 모바일에서 읽히게 정의돼 있다
+ok 275 - 4단계 ⑥ 문구·배지 스타일이 모바일에서 읽히게 정의돼 있다
+  ---
+  duration_ms: 0.37409
+  ...
+# Subtest: 4단계 ⑦ 서비스워커 캐시 버전을 올려 이미 설치된 폰에도 새 화면이 뜬다
+ok 276 - 4단계 ⑦ 서비스워커 캐시 버전을 올려 이미 설치된 폰에도 새 화면이 뜬다
+  ---
+  duration_ms: 0.14598
+  ...
+# Subtest: 4단계 ⑧ 1번 탭 실전 엔진·보호 데이터는 그대로 (P0 증빙 해시 대조)
+ok 277 - 4단계 ⑧ 1번 탭 실전 엔진·보호 데이터는 그대로 (P0 증빙 해시 대조)
+  ---
+  duration_ms: 22.989179
+  ...
+# Subtest: v34-4① 빈티지 날짜 발견률과 당시 값 재생률을 분리해 보고한다
+ok 278 - v34-4① 빈티지 날짜 발견률과 당시 값 재생률을 분리해 보고한다
+  ---
+  duration_ms: 7.600169
+  ...
+# Subtest: v34-4② 발표 전 값은 결측 — 최신 개정치로 채우지 않는다
+ok 279 - v34-4② 발표 전 값은 결측 — 최신 개정치로 채우지 않는다
+  ---
+  duration_ms: 7.08315
+  ...
+# Subtest: v34-4③ 미국 비교는 최초 발표값만 쓰고 채운 값 0건을 남긴다
+ok 280 - v34-4③ 미국 비교는 최초 발표값만 쓰고 채운 값 0건을 남긴다
+  ---
+  duration_ms: 5.18672
+  ...
+# Subtest: v34-5① 한국 3블록이 실제 ECOS 데이터로 실행된다(KR-C2·KR-D1)
+ok 281 - v34-5① 한국 3블록이 실제 ECOS 데이터로 실행된다(KR-C2·KR-D1)
+  ---
+  duration_ms: 65.991566
+  ...
+# Subtest: v34-5② 비교가 나빠도 매칭창·합격선을 바꾸지 않았다
+ok 282 - v34-5② 비교가 나빠도 매칭창·합격선을 바꾸지 않았다
+  ---
+  duration_ms: 7.867959
+  ...
+# Subtest: v34-5③ 보호 파일(data/backtest.json·cycle.json·원장·달력·app/*) 해시 불변
+ok 283 - v34-5③ 보호 파일(data/backtest.json·cycle.json·원장·달력·app/*) 해시 불변
+  ---
+  duration_ms: 1.61637
+  ...
+# Subtest: P0-1① 하위 스크립트 직접 실행은 실제 원장에 쓰지 못한다(36R·39R)
+ok 284 - P0-1① 하위 스크립트 직접 실행은 실제 원장에 쓰지 못한다(36R·39R)
+  ---
+  duration_ms: 141.590321
+  ...
+# Subtest: P0-1② 하위 갱신 함수를 직접 호출해도 차단된다(실제 원장 경로)
+ok 285 - P0-1② 하위 갱신 함수를 직접 호출해도 차단된다(실제 원장 경로)
+  ---
+  duration_ms: 16.811639
+  ...
+# Subtest: P0-1③ 상위 실행기: 증빙 없음·실패·O0 미승인이면 두 원장 모두 무변경(exit 2)
+ok 286 - P0-1③ 상위 실행기: 증빙 없음·실패·O0 미승인이면 두 원장 모두 무변경(exit 2)
+  ---
+  duration_ms: 636.290863
+  ...
+# Subtest: P0-2⑤ O0 확정 후 O0 구간의 가격·환율·국면을 바꿔도 O1 성과·상태·판정은 100% 동일하다
+ok 287 - P0-2⑤ O0 확정 후 O0 구간의 가격·환율·국면을 바꿔도 O1 성과·상태·판정은 100% 동일하다
+  ---
+  duration_ms: 1885.381937
+  ...
+# Subtest: P0-2⑥ 동결본은 확장만 되고 기존 구간 변경은 차단된다
+ok 288 - P0-2⑥ 동결본은 확장만 되고 기존 구간 변경은 차단된다
+  ---
+  duration_ms: 1.58798
+  ...
+# Subtest: P0-2⑦ 상태 스텝(직전 확정 상태 → 다음 구간)이 동결 입력 재생과 일치하고, 섀도우 사본은 원본과 같은 결과를 낸다
+ok 289 - P0-2⑦ 상태 스텝(직전 확정 상태 → 다음 구간)이 동결 입력 재생과 일치하고, 섀도우 사본은 원본과 같은 결과를 낸다
+  ---
+  duration_ms: 30.457298
+  ...
+# Subtest: I1-1 ZIP 원본 해시가 고정값과 같고, CPILFESL 2025-10 공란 행이 실제로 있다
+ok 290 - I1-1 ZIP 원본 해시가 고정값과 같고, CPILFESL 2025-10 공란 행이 실제로 있다
+  ---
+  duration_ms: 1.9498
+  ...
+# Subtest: I1-2 공란은 0 으로 파싱하지 않고 결측·이상으로 분리한다(원인: Number("")=0)
+ok 291 - I1-2 공란은 0 으로 파싱하지 않고 결측·이상으로 분리한다(원인: Number("")=0)
+  ---
+  duration_ms: 8.726039
+  ...
+# Subtest: I1-3 보유 ZIP 전체 전수 검사: 공란/./음수/날짜 오류/중복 관측월/발표일 역전 수치
+ok 292 - I1-3 보유 ZIP 전체 전수 검사: 공란/./음수/날짜 오류/중복 관측월/발표일 역전 수치
+  ---
+  duration_ms: 6.58299
+  ...
+# Subtest: I1-4 최초 공표값 확보율 — CPILFESL 119/120(99.2%), 120/120 이 아니다
+ok 293 - I1-4 최초 공표값 확보율 — CPILFESL 119/120(99.2%), 120/120 이 아니다
+  ---
+  duration_ms: 7.183539
+  ...
+# Subtest: I1-5 asPublishedUsablePct 는 Object.values(숫자) 버그 없이 실제 분자/분모를 낸다
+ok 294 - I1-5 asPublishedUsablePct 는 Object.values(숫자) 버그 없이 실제 분자/분모를 낸다
+  ---
+  duration_ms: 4.7153
+  ...
+# Subtest: I1-6 120개월 중 9개월 결측 → 92.5%, 전부 결측 → 0%, 출처 미검증 → 미검증
+ok 295 - I1-6 120개월 중 9개월 결측 → 92.5%, 전부 결측 → 0%, 출처 미검증 → 미검증
+  ---
+  duration_ms: 11.429719
+  ...
+# Subtest: I1-7 2025년 9월 CPI 는 10월 24일 이전에 선택 불가, 10월 근원 CPI 는 실제 결측
+ok 296 - I1-7 2025년 9월 CPI 는 10월 24일 이전에 선택 불가, 10월 근원 CPI 는 실제 결측
+  ---
+  duration_ms: 7.42342
+  ...
+# Subtest: I1-8 selectAsOf 반환 필드: 관측월·발표시각·선택된 판·값·이월·상태·결측 사유·원천 해시
+ok 297 - I1-8 selectAsOf 반환 필드: 관측월·발표시각·선택된 판·값·이월·상태·결측 사유·원천 해시
+  ---
+  duration_ms: 4.99559
+  ...
+# Subtest: I1-9 경계값: 발표일 당일(시각 모름)은 쓰지 않고 전일은 쓴다 — 시각 확인 시 당일 허용
+ok 298 - I1-9 경계값: 발표일 당일(시각 모름)은 쓰지 않고 전일은 쓴다 — 시각 확인 시 당일 허용
+  ---
+  duration_ms: 0.40495
+  ...
+# Subtest: I1-10 이월 한도 경계: 딱 맞는 달은 허용, 1개월 초과는 모형·가용률 양쪽에서 제외
+ok 299 - I1-10 이월 한도 경계: 딱 맞는 달은 허용, 1개월 초과는 모형·가용률 양쪽에서 제외
+  ---
+  duration_ms: 0.48731
+  ...
+# Subtest: I1-11 변환 의존 입력: 관측월 값이 있어도 L-3·L-6 이 없거나 미공표면 그 관측월을 쓰지 않는다
+ok 300 - I1-11 변환 의존 입력: 관측월 값이 있어도 L-3·L-6 이 없거나 미공표면 그 관측월을 쓰지 않는다
+  ---
+  duration_ms: 5.373969
+  ...
+# Subtest: I1-12 NFCI·T10Y3M 당시 값은 미검증으로 표시하고, 경보 끈 별도 진단을 낸다
+ok 301 - I1-12 NFCI·T10Y3M 당시 값은 미검증으로 표시하고, 경보 끈 별도 진단을 낸다
+  ---
+  duration_ms: 16.364549
+  ...
+# Subtest: I1-13 ③ 후보별 전체 필수 입력·워밍업·경보 충족 판단월 비율 — 분모 120, 경보는 미검증
+ok 302 - I1-13 ③ 후보별 전체 필수 입력·워밍업·경보 충족 판단월 비율 — 분모 120, 경보는 미검증
+  ---
+  duration_ms: 13.359589
+  ...
+# Subtest: I1-14 "100% 정상" 같은 과장 표기가 산출물에 없다
+ok 303 - I1-14 "100% 정상" 같은 과장 표기가 산출물에 없다
+  ---
+  duration_ms: 5.18382
+  ...
+# Subtest: v35-2① 2020-05 광공업생산 전월비: 6/29 미공표 → 6/30·7/30 -6.7% → 7/31 이후 -7.0%
+ok 304 - v35-2① 2020-05 광공업생산 전월비: 6/29 미공표 → 6/30·7/30 -6.7% → 7/31 이후 -7.0%
+  ---
+  duration_ms: 0.82272
+  ...
+# Subtest: v35-2② 소매판매도 개별 확인: 2020-05 4.6%/115.5 → 7/31 4.5%/115.4 → 8/31 4.6%/115.5
+ok 305 - v35-2② 소매판매도 개별 확인: 2020-05 4.6%/115.5 → 7/31 4.5%/115.4 → 8/31 4.6%/115.5
+  ---
+  duration_ms: 0.18704
+  ...
+# Subtest: v35-2③ 취업자도 개별 확인: 2020-05 최초 26,657천명(sa)·26,930(원계열), K-Rev 26,634(-23)
+ok 306 - v35-2③ 취업자도 개별 확인: 2020-05 최초 26,657천명(sa)·26,930(원계열), K-Rev 26,634(-23)
+  ---
+  duration_ms: 0.24065
+  ...
+# Subtest: v35-2④ 2017-09 전환점: 광공업 0.1%→0.2%→0.4% 개정, 개편 기준연도(2015=100)는 분리
+ok 307 - v35-2④ 2017-09 전환점: 광공업 0.1%→0.2%→0.4% 개정, 개편 기준연도(2015=100)는 분리
+  ---
+  duration_ms: 0.57089
+  ...
+# Subtest: v35-2⑤ 트랙 분리·빈칸 미확정·외삽 없음·커버리지 분모
+ok 308 - v35-2⑤ 트랙 분리·빈칸 미확정·외삽 없음·커버리지 분모
+  ---
+  duration_ms: 0.54758
+  ...
+# Subtest: v35-2⑥ 선행지수 구성 오기 정정 — 구성 대조와 신호 중복은 별개 진단
+ok 309 - v35-2⑥ 선행지수 구성 오기 정정 — 구성 대조와 신호 중복은 별개 진단
+  ---
+  duration_ms: 0.3864
+  ...
+# Subtest: v35-2⑦ 근거 해시·페이지 완비, 원문 없이 값을 지어내지 않음, 재생 생성 결정적
+ok 310 - v35-2⑦ 근거 해시·페이지 완비, 원문 없이 값을 지어내지 않음, 재생 생성 결정적
+  ---
+  duration_ms: 9.04279
+  ...
+# Subtest: v35-3① A2: 상승→하락→결측→하락→하락 — 결측 전 미확정, 복구 뒤 두 번째 유효 하락에서 1건
+ok 311 - v35-3① A2: 상승→하락→결측→하락→하락 — 결측 전 미확정, 복구 뒤 두 번째 유효 하락에서 1건
+  ---
+  duration_ms: 0.94157
+  ...
+# Subtest: v35-3② A2: 결측 중 1일차 반전은 결측월을 세지 않는다 — 재개 후 두 유효월
+ok 312 - v35-3② A2: 결측 중 1일차 반전은 결측월을 세지 않는다 — 재개 후 두 유효월
+  ---
+  duration_ms: 0.21047
+  ...
+# Subtest: v35-3③ A2: 2개월 연속 결측 후 재개해도 후보가 끊기지 않고 이어 세지 않는다
+ok 313 - v35-3③ A2: 2개월 연속 결측 후 재개해도 후보가 끊기지 않고 이어 세지 않는다
+  ---
+  duration_ms: 0.24072
+  ...
+# Subtest: v35-3④ 매칭·시차는 signalMonth 가 아니라 decisionMonth 로 계산한다
+ok 314 - v35-3④ 매칭·시차는 signalMonth 가 아니라 decisionMonth 로 계산한다
+  ---
+  duration_ms: 1.08798
+  ...
+# Subtest: v35-3⑤ 미국 as-published 검증: 공통 창 2020-05 시작 → 평가된 공식 전환점 0건·미검증
+ok 315 - v35-3⑤ 미국 as-published 검증: 공통 창 2020-05 시작 → 평가된 공식 전환점 0건·미검증
+  ---
+  duration_ms: 1.04482
+  ...
+# Subtest: v35-3⑥ 고정 분모 한·미 표: 미국 개정치 참고 2/2, 한국 as-published 미검증(공식 2·평가 0), K-Rev 참고
+ok 316 - v35-3⑥ 고정 분모 한·미 표: 미국 개정치 참고 2/2, 한국 as-published 미검증(공식 2·평가 0), K-Rev 참고
+  ---
+  duration_ms: 0.39389
+  ...
+# Subtest: v35-3⑦ 경기·물가 방향 분리, 기준모형 일치율은 정확도 아님, ±3개월·문턱 불변
+ok 317 - v35-3⑦ 경기·물가 방향 분리, 기준모형 일치율은 정확도 아님, ±3개월·문턱 불변
+  ---
+  duration_ms: 3.61139
+  ...
+# Subtest: v35-4① 저장된 동결본은 본문 해시를 재계산하고, 날짜·가격·환율·국면 신호 변조를 모두 차단한다
+ok 318 - v35-4① 저장된 동결본은 본문 해시를 재계산하고, 날짜·가격·환율·국면 신호 변조를 모두 차단한다
+  ---
+  duration_ms: 2.522109
+  ...
+# Subtest: v35-4② 원천의 새 개정은 동결본을 그대로 쓰고 차이만 기록한다(동결 변조와 별개 테스트)
+ok 319 - v35-4② 원천의 새 개정은 동결본을 그대로 쓰고 차이만 기록한다(동결 변조와 별개 테스트)
+  ---
+  duration_ms: 1.19977
+  ...
+# Subtest: v35-4③ 확장된 동결본의 일부 국면 신호를 바꾸면(해시까지 맞춰도) 내용 대조로 차단한다
+ok 320 - v35-4③ 확장된 동결본의 일부 국면 신호를 바꾸면(해시까지 맞춰도) 내용 대조로 차단한다
+  ---
+  duration_ms: 0.55891
+  ...
+# Subtest: v35-4④ 36R 양 계좌 1%p/±5%p·10/25/50bp 와 39R C1/L0/W1·10/20/50bp 상태 스텝 = 동결 전체 재생
+ok 321 - v35-4④ 36R 양 계좌 1%p/±5%p·10/25/50bp 와 39R C1/L0/W1·10/20/50bp 상태 스텝 = 동결 전체 재생
+  ---
+  duration_ms: 54.308367
+  ...
+# Subtest: v35-4⑤ 정상 모의 O0 는 1행 · 경과 0개월 · 평가 0건, 실제 원장은 무변경
+ok 322 - v35-4⑤ 정상 모의 O0 는 1행 · 경과 0개월 · 평가 0건, 실제 원장은 무변경
+  ---
+  duration_ms: 453.900583
+  ...
+# Subtest: v35-4⑥ 모의 O0→O1→O2: 과거 입력만 바꿔도 다음 관측 성과·상태·게이트가 100% 동일(36R·39R)
+ok 323 - v35-4⑥ 모의 O0→O1→O2: 과거 입력만 바꿔도 다음 관측 성과·상태·게이트가 100% 동일(36R·39R)
+  ---
+  duration_ms: 3692.87577
+  ...
+# Subtest: v35-4⑦ 승인 없는 실제 쓰기·동결 불일치·월 누락은 원장 파일 변경 없이 차단
+ok 324 - v35-4⑦ 승인 없는 실제 쓰기·동결 불일치·월 누락은 원장 파일 변경 없이 차단
+  ---
+  duration_ms: 618.977923
+  ...
+# Subtest: v35-4⑧ 실제 원장·달력·1번 탭 실전 파일 해시 불변(실제 O0·배포·실전 비중 변경 없음)
+ok 325 - v35-4⑧ 실제 원장·달력·1번 탭 실전 파일 해시 불변(실제 O0·배포·실전 비중 변경 없음)
+  ---
+  duration_ms: 0.43773
+  ...
+# Subtest: V36-1 룩어헤드 감사 산출물: PASS · 시나리오 8 × 컷오프 120 · 불일치 0 · 1비트 불변
+ok 326 - V36-1 룩어헤드 감사 산출물: PASS · 시나리오 8 × 컷오프 120 · 불일치 0 · 1비트 불변
+  ---
+  duration_ms: 3.55551
+  ...
+# Subtest: V36-2 룩어헤드 감사 기준선 충실성·양성 대조: v35 원장 0차이 · 누설 검출 능력 확인
+ok 327 - V36-2 룩어헤드 감사 기준선 충실성·양성 대조: v35 원장 0차이 · 누설 검출 능력 확인
+  ---
+  duration_ms: 2.48859
+  ...
+# Subtest: V36-3 공격은 t 이후(t+1~미래) 관측월만 바꾼다 — 경계 단위 검증
+ok 328 - V36-3 공격은 t 이후(t+1~미래) 관측월만 바꾼다 — 경계 단위 검증
+  ---
+  duration_ms: 0.93912
+  ...
+# Subtest: V36-4 플라시보 음성대조: 시드 고정 30회 × 블록 12개월 · 원자료 180행(월별 120행)
+ok 329 - V36-4 플라시보 음성대조: 시드 고정 30회 × 블록 12개월 · 원자료 180행(월별 120행)
+  ---
+  duration_ms: 12.391199
+  ...
+# Subtest: V36-5 플라시보: 자기상관 보존·다중집합 보존·비율 CI 동반·실제 대비 차이 집계
+ok 330 - V36-5 플라시보: 자기상관 보존·다중집합 보존·비율 CI 동반·실제 대비 차이 집계
+  ---
+  duration_ms: 10.708769
+  ...
+# Subtest: V36-6 blockPermute: 값 다중집합 보존 · 블록 내부 순서 보존 · 시드 고정 재현
+ok 331 - V36-6 blockPermute: 값 다중집합 보존 · 블록 내부 순서 보존 · 시드 고정 재현
+  ---
+  duration_ms: 0.48828
+  ...
+# Subtest: V36-7 Clopper-Pearson 95% CI: 꼬리 닫힌식·대표본 Wilson 대체·rateBlock 형식
+ok 332 - V36-7 Clopper-Pearson 95% CI: 꼬리 닫힌식·대표본 Wilson 대체·rateBlock 형식
+  ---
+  duration_ms: 29.313039
+  ...
+# Subtest: V36-8 ALFRED 2011~2016 5계열 수령 · T10Y3M 개정 실측(2건, max|Δ|=0.01, 0선교차 0) · 무개정 단정 불가
+ok 333 - V36-8 ALFRED 2011~2016 5계열 수령 · T10Y3M 개정 실측(2건, max|Δ|=0.01, 0선교차 0) · 무개정 단정 불가
+  ---
+  duration_ms: 3.262099
+  ...
+# Subtest: V36-9 ALFRED 수령 로그: 스크립트 POST 경로·오류·450 한도·2026-12-17 상한 기록
+ok 334 - V36-9 ALFRED 수령 로그: 스크립트 POST 경로·오류·450 한도·2026-12-17 상한 기록
+  ---
+  duration_ms: 0.48209
+  ...
+# Subtest: V36-10 coverage-matrix.csv: 헤더 잠금 · 퍼센트 단독 금지(분자/분모/CI 동반) · 5단계 라벨
+ok 335 - V36-10 coverage-matrix.csv: 헤더 잠금 · 퍼센트 단독 금지(분자/분모/CI 동반) · 5단계 라벨
+  ---
+  duration_ms: 2.71448
+  ...
+# Subtest: V36-11 definition-grid.csv · independent-benchmark.csv: P0-2 값은 비워 두고 스키마만 잠근다
+ok 336 - V36-11 definition-grid.csv · independent-benchmark.csv: P0-2 값은 비워 두고 스키마만 잠근다
+  ---
+  duration_ms: 1.91769
+  ...
+# Subtest: V36-12 rubric-evidence.md: 채점표 4행 존재 · 참조 파일:라인 실재
+ok 337 - V36-12 rubric-evidence.md: 채점표 4행 존재 · 참조 파일:라인 실재
+  ---
+  duration_ms: 2.29626
+  ...
+# Subtest: V36-13 manifest.json: 모든 입력/출력 파일 SHA-256 이 디스크와 일치 · 보호 파일 무변경
+ok 338 - V36-13 manifest.json: 모든 입력/출력 파일 SHA-256 이 디스크와 일치 · 보호 파일 무변경
+  ---
+  duration_ms: 10.080059
+  ...
+# Subtest: V36-14 reproduce.sh: bash 문법 통과 · 실행 권한 · 오프라인 4단계 포함
+ok 339 - V36-14 reproduce.sh: bash 문법 통과 · 실행 권한 · 오프라인 4단계 포함
+  ---
+  duration_ms: 7.4396
+  ...
+# Subtest: V36-15 결정성: 감사 JSON 에 시각·난수가 없다(manifest 만 generatedAt)
+ok 340 - V36-15 결정성: 감사 JSON 에 시각·난수가 없다(manifest 만 generatedAt)
+  ---
+  duration_ms: 20.405259
+  ...
+# Subtest: C) 워크플로는 git add -A 대신 생성물 경로만 스테이징한다
+ok 341 - C) 워크플로는 git add -A 대신 생성물 경로만 스테이징한다
+  ---
+  duration_ms: 0.68813
+  ...
+# Subtest: D) rebase 뒤에 테스트를 다시 돌리고 통과할 때만 push 한다
+ok 342 - D) rebase 뒤에 테스트를 다시 돌리고 통과할 때만 push 한다
+  ---
+  duration_ms: 0.12322
+  ...
+# Subtest: E) 운영 안전장치 — 45분 타임아웃 · 롤백 한 줄 · 화면 "최신 확정 종가 확인 중"
+ok 343 - E) 운영 안전장치 — 45분 타임아웃 · 롤백 한 줄 · 화면 "최신 확정 종가 확인 중"
+  ---
+  duration_ms: 0.15919
+  ...
+# Subtest: F) 기준 박스에 "매월 첫 거래일 종가 매수·납입금 단위 발행도 동일 종가 가정"
+ok 344 - F) 기준 박스에 "매월 첫 거래일 종가 매수·납입금 단위 발행도 동일 종가 가정"
+  ---
+  duration_ms: 1.05494
+  ...
+# Subtest: G) 납입액 0·음수만 막고, 보유수량 0·잔여현금 0 은 막지 않는다
+ok 345 - G) 납입액 0·음수만 막고, 보유수량 0·잔여현금 0 은 막지 않는다
+  ---
+  duration_ms: 0.35751
+  ...
+# Subtest: 18-① C6: 신호 0~4개 → 위험자산 상한 100/80/65/45/30
+ok 346 - 18-① C6: 신호 0~4개 → 위험자산 상한 100/80/65/45/30
+  ---
+  duration_ms: 1.188899
+  ...
+# Subtest: 18-① C6: 위험자산만 상한으로 자르고 줄인 만큼을 방어자산에 비중대로 돌린다
+ok 347 - 18-① C6: 위험자산만 상한으로 자르고 줄인 만큼을 방어자산에 비중대로 돌린다
+  ---
+  duration_ms: 0.38637
+  ...
+# Subtest: 18-① C6: 상한 미달이면 목표비중을 그대로 쓴다(변형 없음)
+ok 348 - 18-① C6: 상한 미달이면 목표비중을 그대로 쓴다(변형 없음)
+  ---
+  duration_ms: 0.15911
+  ...
+# Subtest: 18-① makeFilterTransform: c6·c7 모두 끄면 목표비중이 완전히 그대로다
+ok 349 - 18-① makeFilterTransform: c6·c7 모두 끄면 목표비중이 완전히 그대로다
+  ---
+  duration_ms: 0.33597
+  ...
+# Subtest: 18-① makeFilterTransform: 월중에는 직전 월말 신호를, 월말에는 그 달 신호를 쓴다
+ok 350 - 18-① makeFilterTransform: 월중에는 직전 월말 신호를, 월말에는 그 달 신호를 쓴다
+  ---
+  duration_ms: 0.2442
+  ...
+# Subtest: 18-② C7: -18% 단계는 B안에서 사라지고 A안에만 있다
+ok 351 - 18-② C7: -18% 단계는 B안에서 사라지고 A안에만 있다
+  ---
+  duration_ms: 0.1704
+  ...
+# Subtest: 18-② C7: 복귀는 발동 낙폭 +3%p 회복 + 위험신호 정상일 때만 한 단계(+15)
+ok 352 - 18-② C7: 복귀는 발동 낙폭 +3%p 회복 + 위험신호 정상일 때만 한 단계(+15)
+  ---
+  duration_ms: 0.30708
+  ...
+# Subtest: 18-② makeFilterTransform: 기본값은 B안이고, C7만 켜도 상한이 걸린다
+ok 353 - 18-② makeFilterTransform: 기본값은 B안이고, C7만 켜도 상한이 걸린다
+  ---
+  duration_ms: 0.1741
+  ...
+# Subtest: 18-③ C8: 가을 장기채는 트리거가 서면 10%, 아니면 0% (자동 매수 없음)
+ok 354 - 18-③ C8: 가을 장기채는 트리거가 서면 10%, 아니면 0% (자동 매수 없음)
+  ---
+  duration_ms: 0.51695
+  ...
+# Subtest: 18-③ C8: 자동 매수·비중 변경 코드가 없다(표시 전용)
+ok 355 - 18-③ C8: 자동 매수·비중 변경 코드가 없다(표시 전용)
+  ---
+  duration_ms: 0.74
+  ...
+# Subtest: 18-④ C9: 게이트 4단(통과·목표·도전·이중)과 미국 ISA 원화 단독 표기가 화면에 있다
+ok 356 - 18-④ C9: 게이트 4단(통과·목표·도전·이중)과 미국 ISA 원화 단독 표기가 화면에 있다
+  ---
+  duration_ms: 0.45791
+  ...
+# Subtest: 18-④ C9: 반대통화 환산이 데이터(fx)로 가능하다 — 계좌별 환율 길이 일치
+ok 357 - 18-④ C9: 반대통화 환산이 데이터(fx)로 가능하다 — 계좌별 환율 길이 일치
+  ---
+  duration_ms: 1.42622
+  ...
+# Subtest: 18-⑤ 자동 수집: GDP SAAR·실업률·고용증감·근원 CPI YoY·Fed 중간값·10Y-2Y·OAS
+ok 358 - 18-⑤ 자동 수집: GDP SAAR·실업률·고용증감·근원 CPI YoY·Fed 중간값·10Y-2Y·OAS
+  ---
+  duration_ms: 15.014049
+  ...
+# Subtest: 18-⑤ 근원 CPI 는 전년동월 값이 없는 달을 건너뛴다(값을 채우지 않는다)
+ok 359 - 18-⑤ 근원 CPI 는 전년동월 값이 없는 달을 건너뛴다(값을 채우지 않는다)
+  ---
+  duration_ms: 0.30994
+  ...
+# Subtest: 18-⑤ 검증: 실패·미래·오래된 값은 걸러 낸다
+ok 360 - 18-⑤ 검증: 실패·미래·오래된 값은 걸러 낸다
+  ---
+  duration_ms: 0.28458
+  ...
+# Subtest: 18-⑤ 데이터: indicatorsAuto 가 실제 FRED 값 7개를 담고 있다
+ok 361 - 18-⑤ 데이터: indicatorsAuto 가 실제 FRED 값 7개를 담고 있다
+  ---
+  duration_ms: 0.24092
+  ...
+# Subtest: 18-⑤ dataQuality: 지표별 auto·collectedAt 을 행에 남긴다
+ok 362 - 18-⑤ dataQuality: 지표별 auto·collectedAt 을 행에 남긴다
+  ---
+  duration_ms: 0.41098
+  ...
+# Subtest: 18-⑤ 화면: as_of·자동/수동·ISM 경과일 배지·직접 수정 안내
+ok 363 - 18-⑤ 화면: as_of·자동/수동·ISM 경과일 배지·직접 수정 안내
+  ---
+  duration_ms: 0.21371
+  ...
+# Subtest: 18-⑥ D11: 한국 선행지수 3개월 모멘텀·국고3Y 스프레드가 참고로만 실린다
+ok 364 - 18-⑥ D11: 한국 선행지수 3개월 모멘텀·국고3Y 스프레드가 참고로만 실린다
+  ---
+  duration_ms: 3.67143
+  ...
+# Subtest: 18-실측: C6 를 켜면 백테스트 수치가 18라운드 실측과 같은 방향으로 움직인다
+ok 365 - 18-실측: C6 를 켜면 백테스트 수치가 18라운드 실측과 같은 방향으로 움직인다
+  ---
+  duration_ms: 179.828609
+  ...
+# Subtest: 18-실측: C6 월말 신호가 계좌 기간만큼 있다
+ok 366 - 18-실측: C6 월말 신호가 계좌 기간만큼 있다
+  ---
+  duration_ms: 0.37614
+  ...
+# Subtest: 18-배포: 캐시 버전 최신(40R 캐시 v31) · 데이터 번들은 네트워크 우선 · 번들에 filters 가 실린다
+ok 367 - 18-배포: 캐시 버전 최신(40R 캐시 v31) · 데이터 번들은 네트워크 우선 · 번들에 filters 가 실린다
+  ---
+  duration_ms: 1.20701
+  ...
+# Subtest: 19-회귀: 3계좌 × 시나리오에서 국면·축 점수·목표 비중·주문 수량이 핫픽스 전과 완전히 같다
+ok 368 - 19-회귀: 3계좌 × 시나리오에서 국면·축 점수·목표 비중·주문 수량이 핫픽스 전과 완전히 같다
+  ---
+  duration_ms: 23.466739
+  ...
+# Subtest: 19-회귀: 적립금 배분(소수점·정수주) 계산이 핫픽스 전과 같다
+ok 369 - 19-회귀: 적립금 배분(소수점·정수주) 계산이 핫픽스 전과 같다
+  ---
+  duration_ms: 0.85897
+  ...
+# Subtest: 19-회귀: 픽스처 한국 지표에 단위를 채워도 판정은 그대로다(단위는 표시 전용)
+ok 370 - 19-회귀: 픽스처 한국 지표에 단위를 채워도 판정은 그대로다(단위는 표시 전용)
+  ---
+  duration_ms: 1.29666
+  ...
+# Subtest: 19-P0-2: 5문항 3번 — 한국은 VOO/QQQ 대신 국내 대표지수 ETF 중복 점검 문구
+ok 371 - 19-P0-2: 5문항 3번 — 한국은 VOO/QQQ 대신 국내 대표지수 ETF 중복 점검 문구
+  ---
+  duration_ms: 0.44102
+  ...
+# Subtest: 19-P0-2: 한국 계좌 판정의 5문항에도 미국 티커가 없다
+ok 372 - 19-P0-2: 한국 계좌 판정의 5문항에도 미국 티커가 없다
+  ---
+  duration_ms: 1.801779
+  ...
+# Subtest: 19-P0-2: 화면·번들이 계좌 시장별 5문항을 쓴다
+ok 373 - 19-P0-2: 화면·번들이 계좌 시장별 5문항을 쓴다
+  ---
+  duration_ms: 0.21979
+  ...
+# Subtest: 19-P0-1: hero 요약줄은 계좌 지표에서 센 자동/수동 개수를 쓴다
+ok 374 - 19-P0-1: hero 요약줄은 계좌 지표에서 센 자동/수동 개수를 쓴다
+  ---
+  duration_ms: 0.22749
+  ...
+# Subtest: 19-P0-1: 자동 수집 안내(각주·모달·지표 툴팁·다음 발표)가 미국 계좌에서만 나온다
+ok 375 - 19-P0-1: 자동 수집 안내(각주·모달·지표 툴팁·다음 발표)가 미국 계좌에서만 나온다
+  ---
+  duration_ms: 0.26462
+  ...
+# Subtest: 19-P1-1: 지표 수정 모달은 단위가 없으면 괄호 자체를 그리지 않는다
+ok 376 - 19-P1-1: 지표 수정 모달은 단위가 없으면 괄호 자체를 그리지 않는다
+  ---
+  duration_ms: 0.3643
+  ...
+# Subtest: 19-P1-1: app/fixtures.js(macroKR) 10개 지표에 단위가 실려 있다
+ok 377 - 19-P1-1: app/fixtures.js(macroKR) 10개 지표에 단위가 실려 있다
+  ---
+  duration_ms: 0.9136
+  ...
+# Subtest: 19-P1-2: 배분 예시 문구가 lotSize(정수 주/소수점)에 맞춰 갈린다
+ok 378 - 19-P1-2: 배분 예시 문구가 lotSize(정수 주/소수점)에 맞춰 갈린다
+  ---
+  duration_ms: 0.22353
+  ...
+# Subtest: 20-④ 헤더에는 회전 버튼이 없다 — 기기를 돌리면 저절로 바뀐다
+ok 379 - 20-④ 헤더에는 회전 버튼이 없다 — 기기를 돌리면 저절로 바뀐다
+  ---
+  duration_ms: 1.11941
+  ...
+# Subtest: 20-④ 배포 캐시는 v31(40R에서 올림)
+ok 380 - 20-④ 배포 캐시는 v31(40R에서 올림)
+  ---
+  duration_ms: 0.10067
+  ...
+# Subtest: 20-① 봄·여름·가을·겨울 색이 엔진과 화면에서 같은 팔레트
+ok 381 - 20-① 봄·여름·가을·겨울 색이 엔진과 화면에서 같은 팔레트
+  ---
+  duration_ms: 0.465169
+  ...
+# Subtest: 20-① 옛 칙칙한 계절 색이 남지 않는다
+ok 382 - 20-① 옛 칙칙한 계절 색이 남지 않는다
+  ---
+  duration_ms: 0.53038
+  ...
+# Subtest: 20-① 글자색은 흰 배경에서 읽힌다(대비 3:1 이상)
+ok 383 - 20-① 글자색은 흰 배경에서 읽힌다(대비 3:1 이상)
+  ---
+  duration_ms: 0.27084
+  ...
+# Subtest: 20-① 1·2·3번 화면이 같은 색 표를 본다
+ok 384 - 20-① 1·2·3번 화면이 같은 색 표를 본다
+  ---
+  duration_ms: 0.28501
+  ...
+# Subtest: 20-② 12개월 막대에 라벨이 붙고 확정 전 달은 0.72 로만 흐리다
+ok 385 - 20-② 12개월 막대에 라벨이 붙고 확정 전 달은 0.72 로만 흐리다
+  ---
+  duration_ms: 0.34316
+  ...
+# Subtest: 20-③ 히어로는 4계절 비중을 먼저, 그 아래 '지금 국면' 한 줄
+ok 386 - 20-③ 히어로는 4계절 비중을 먼저, 그 아래 '지금 국면' 한 줄
+  ---
+  duration_ms: 0.45483
+  ...
+# Subtest: 20-③ 4단계 카드의 중복 계절별 비중 표는 없다
+ok 387 - 20-③ 4단계 카드의 중복 계절별 비중 표는 없다
+  ---
+  duration_ms: 0.58221
+  ...
+# Subtest: 21-① 사계절 시계방향 순서는 봄 → 여름 → 가을 → 겨울
+ok 388 - 21-① 사계절 시계방향 순서는 봄 → 여름 → 가을 → 겨울
+  ---
+  duration_ms: 1.06446
+  ...
+# Subtest: 21-① 지금 미국(여름 1등·가을 2등, G 중립)은 "늦여름" + 여름↔가을 경계 배지
+ok 389 - 21-① 지금 미국(여름 1등·가을 2등, G 중립)은 "늦여름" + 여름↔가을 경계 배지
+  ---
+  duration_ms: 0.48564
+  ...
+# Subtest: 21-① 1등이 가을이고 2등이 여름(이전 계절)이면 "초가을"
+ok 390 - 21-① 1등이 가을이고 2등이 여름(이전 계절)이면 "초가을"
+  ---
+  duration_ms: 0.13584
+  ...
+# Subtest: 21-① 격차가 크거나 신호가 강하면 접두어 없이 계절명만
+ok 391 - 21-① 격차가 크거나 신호가 강하면 접두어 없이 계절명만
+  ---
+  duration_ms: 0.12072
+  ...
+# Subtest: 21-① 막대 색은 G·I 부호만 보는 가장 가까운 계절
+ok 392 - 21-① 막대 색은 G·I 부호만 보는 가장 가까운 계절
+  ---
+  duration_ms: 0.16656
+  ...
+# Subtest: 21-① 실제 데이터: 표시 계절 = 4계절 비중 1등(경계면 늦/초)
+ok 393 - 21-① 실제 데이터: 표시 계절 = 4계절 비중 1등(경계면 늦/초)
+  ---
+  duration_ms: 0.31102
+  ...
+# Subtest: 21-② 히어로는 비중 카드 → 지금 국면(늦여름) → 경계 배지 순서
+ok 394 - 21-② 히어로는 비중 카드 → 지금 국면(늦여름) → 경계 배지 순서
+  ---
+  duration_ms: 0.47736
+  ...
+# Subtest: 21-② 원인 줄은 화면 제목과 같은 규칙(G·I 부호)으로 쓴다
+ok 395 - 21-② 원인 줄은 화면 제목과 같은 규칙(G·I 부호)으로 쓴다
+  ---
+  duration_ms: 0.17394
+  ...
+# Subtest: 21-② 두 화면 브릿지는 표시 계절로 비교한다
+ok 396 - 21-② 두 화면 브릿지는 표시 계절로 비교한다
+  ---
+  duration_ms: 0.26617
+  ...
+# Subtest: 21-③ 막대 색은 가장 가까운 계절 + 4계절 색 범례가 붙는다
+ok 397 - 21-③ 막대 색은 가장 가까운 계절 + 4계절 색 범례가 붙는다
+  ---
+  duration_ms: 0.51826
+  ...
+# Subtest: 21-④ 1번 히어로도 같은 초/늦 규칙(글자만, 판정 불변)
+ok 398 - 21-④ 1번 히어로도 같은 초/늦 규칙(글자만, 판정 불변)
+  ---
+  duration_ms: 0.24494
+  ...
+# Subtest: 21-④ 초/늦 접두어가 붙어도 계절 색을 찾는다
+ok 399 - 21-④ 초/늦 접두어가 붙어도 계절 색을 찾는다
+  ---
+  duration_ms: 0.13927
+  ...
+# Subtest: 21-⑥ 지표 표·수정 모달은 3개월치(현재·전월·2개월 전)를 보여 준다
+ok 400 - 21-⑥ 지표 표·수정 모달은 3개월치(현재·전월·2개월 전)를 보여 준다
+  ---
+  duration_ms: 0.58474
+  ...
+# Subtest: 21-⑤ 768px 이상 히어로는 좌·우 독립 세로 컬럼(grid-row 공유 없음)
+ok 401 - 21-⑤ 768px 이상 히어로는 좌·우 독립 세로 컬럼(grid-row 공유 없음)
+  ---
+  duration_ms: 0.25408
+  ...
+# Subtest: 21-⑤ 배포 캐시는 v31(40R에서 올림)
+ok 402 - 21-⑤ 배포 캐시는 v31(40R에서 올림)
+  ---
+  duration_ms: 0.0741
+  ...
+# Subtest: 22-① 막대는 12칸 그리드 한 줄, 칸마다 막대 + 월 라벨
+ok 403 - 22-① 막대는 12칸 그리드 한 줄, 칸마다 막대 + 월 라벨
+  ---
+  duration_ms: 0.73857
+  ...
+# Subtest: 22-② 연도는 첫 달과 1월에만, 나머지는 두 자리 월
+ok 404 - 22-② 연도는 첫 달과 1월에만, 나머지는 두 자리 월
+  ---
+  duration_ms: 0.23155
+  ...
+# Subtest: 22-③ 390px 에서도 겹치지 않게 폭 고정·tabular-nums·줄바꿈 금지
+ok 405 - 22-③ 390px 에서도 겹치지 않게 폭 고정·tabular-nums·줄바꿈 금지
+  ---
+  duration_ms: 0.3347
+  ...
+# Subtest: 22-④ 중복 요약(25-11 → 26-10) 제거 · 판정·다른 표는 손대지 않음
+ok 406 - 22-④ 중복 요약(25-11 → 26-10) 제거 · 판정·다른 표는 손대지 않음
+  ---
+  duration_ms: 2.04232
+  ...
+# Subtest: 22-⑤ 배포 캐시는 v31(40R에서 올림)
+ok 407 - 22-⑤ 배포 캐시는 v31(40R에서 올림)
+  ---
+  duration_ms: 0.10502
+  ...
+# Subtest: 23-① 미국 히어로 → 한국 히어로 → 4단계 카드 순서
+ok 408 - 23-① 미국 히어로 → 한국 히어로 → 4단계 카드 순서
+  ---
+  duration_ms: 0.713
+  ...
+# Subtest: 23-② 한국 히어로도 4계절 비중 → 지금 국면 → 상태 → 원인 → 3축 칩을 같은 순서로
+ok 409 - 23-② 한국 히어로도 4계절 비중 → 지금 국면 → 상태 → 원인 → 3축 칩을 같은 순서로
+  ---
+  duration_ms: 0.211759
+  ...
+# Subtest: 23-② 상태 배지는 참고·출처와 수출 축 제외를 정직하게 적는다
+ok 410 - 23-② 상태 배지는 참고·출처와 수출 축 제외를 정직하게 적는다
+  ---
+  duration_ms: 0.09576
+  ...
+# Subtest: 23-② 원인 줄과 3축 칩은 화면 제목과 같은 규칙·같은 숫자를 쓴다
+ok 411 - 23-② 원인 줄과 3축 칩은 화면 제목과 같은 규칙·같은 숫자를 쓴다
+  ---
+  duration_ms: 0.08771
+  ...
+# Subtest: 23-② 한국도 다음 트리거·최근 12개월 막대·색 범례를 같은 함수로 그린다
+ok 412 - 23-② 한국도 다음 트리거·최근 12개월 막대·색 범례를 같은 함수로 그린다
+  ---
+  duration_ms: 0.20041
+  ...
+# Subtest: 23-③ 미국 히어로의 한국(참고) 칩 줄은 함수·마크업·CSS 모두 제거
+ok 413 - 23-③ 미국 히어로의 한국(참고) 칩 줄은 함수·마크업·CSS 모두 제거
+  ---
+  duration_ms: 0.36753
+  ...
+# Subtest: 23-④ 한국 히어로 제목·비중은 엔진 표시 규칙 그대로(판정식 변경 없음)
+ok 414 - 23-④ 한국 히어로 제목·비중은 엔진 표시 규칙 그대로(판정식 변경 없음)
+  ---
+  duration_ms: 0.40792
+  ...
+# Subtest: 23-⑤ 두 히어로는 같은 카드 규칙을 쓰고 한국은 눈썹줄로만 구분
+ok 415 - 23-⑤ 두 히어로는 같은 카드 규칙을 쓰고 한국은 눈썹줄로만 구분
+  ---
+  duration_ms: 0.26733
+  ...
+# Subtest: 23-⑤ 배포 캐시는 v31(40R에서 올림)
+ok 416 - 23-⑤ 배포 캐시는 v31(40R에서 올림)
+  ---
+  duration_ms: 0.24431
+  ...
+# Subtest: 24-② 물가 I = 근원 CPI·PCE 3M−6M SAAR 의 동일 비중 평균
+ok 417 - 24-② 물가 I = 근원 CPI·PCE 3M−6M SAAR 의 동일 비중 평균
+  ---
+  duration_ms: 0.89178
+  ...
+# Subtest: 24-② 한 지표만 있으면 그 지표만 쓴다(결측을 다른 지표로 채우지 않는다)
+ok 418 - 24-② 한 지표만 있으면 그 지표만 쓴다(결측을 다른 지표로 채우지 않는다)
+  ---
+  duration_ms: 0.18405
+  ...
+# Subtest: 24-② 두 지표의 3M−6M 방향이 다르면 확정 유보(conflict)
+ok 419 - 24-② 두 지표의 3M−6M 방향이 다르면 확정 유보(conflict)
+  ---
+  duration_ms: 0.16358
+  ...
+# Subtest: 24-② data/cycle.json — 근원 PCE·기대인플레가 실려 있고 현재 물가가 두 지표로 계산됐다
+ok 420 - 24-② data/cycle.json — 근원 PCE·기대인플레가 실려 있고 현재 물가가 두 지표로 계산됐다
+  ---
+  duration_ms: 0.1678
+  ...
+# Subtest: 24-② T5YIFR 2.5% 상향 이탈은 경보 — 판정 투표권은 없다
+ok 421 - 24-② T5YIFR 2.5% 상향 이탈은 경보 — 판정 투표권은 없다
+  ---
+  duration_ms: 0.58878
+  ...
+# Subtest: 24-③ realSideCheck — 3개월 연율·전년동월비·최근 6개월
+ok 422 - 24-③ realSideCheck — 3개월 연율·전년동월비·최근 6개월
+  ---
+  duration_ms: 0.47538
+  ...
+# Subtest: 24-③ data/cycle.json — 확인 카드 값이 있고 판정(G)에는 섞이지 않는다
+ok 423 - 24-③ data/cycle.json — 확인 카드 값이 있고 판정(G)에는 섞이지 않는다
+  ---
+  duration_ms: 1.37121
+  ...
+# Subtest: 24-④ 두 달 연속 조건이면 경보(level 2) — 매매 차단 아님
+ok 424 - 24-④ 두 달 연속 조건이면 경보(level 2) — 매매 차단 아님
+  ---
+  duration_ms: 0.43426
+  ...
+# Subtest: 24-④ CFNAI < −0.15 이면 2단(감속 안내) — 차단은 아니다
+ok 425 - 24-④ CFNAI < −0.15 이면 2단(감속 안내) — 차단은 아니다
+  ---
+  duration_ms: 0.3103
+  ...
+# Subtest: 24-④ 한 달만 맞으면 형성 1개월째(경보 아님) — 2개월 규칙을 깎지 않는다
+ok 426 - 24-④ 한 달만 맞으면 형성 1개월째(경보 아님) — 2개월 규칙을 깎지 않는다
+  ---
+  duration_ms: 0.336
+  ...
+# Subtest: 24-④ ISM 이 3종 중 2개 미만 ≥52 이면 소프트 조건 불충족
+ok 427 - 24-④ ISM 이 3종 중 2개 미만 ≥52 이면 소프트 조건 불충족
+  ---
+  duration_ms: 0.17938
+  ...
+# Subtest: 24-④ CFNAI +0.15 이상 2개월이면 해소 추적
+ok 428 - 24-④ CFNAI +0.15 이상 2개월이면 해소 추적
+  ---
+  duration_ms: 0.13259
+  ...
+# Subtest: 24-④ 화면 — 형성·경보 배지와 근거 줄이 있고 차단 아님을 적는다
+ok 429 - 24-④ 화면 — 형성·경보 배지와 근거 줄이 있고 차단 아님을 적는다
+  ---
+  duration_ms: 0.13781
+  ...
+# Subtest: 24-⑤ DGS2−DFF 를 자동 수집·표시하고, 판정 R 은 건드리지 않는다
+ok 430 - 24-⑤ DGS2−DFF 를 자동 수집·표시하고, 판정 R 은 건드리지 않는다
+  ---
+  duration_ms: 0.58536
+  ...
+# Subtest: 24-⑤ FOMC 점도표·r*·의사록 같은 수동 카드는 넣지 않았다(사용자 지시)
+ok 431 - 24-⑤ FOMC 점도표·r*·의사록 같은 수동 카드는 넣지 않았다(사용자 지시)
+  ---
+  duration_ms: 0.28474
+  ...
+# Subtest: 24-① 1번 히어로 — 84점 옆에 "보정된 확률이 아니라"를 직접 적는다
+ok 432 - 24-① 1번 히어로 — 84점 옆에 "보정된 확률이 아니라"를 직접 적는다
+  ---
+  duration_ms: 0.1699
+  ...
+# Subtest: 24-① 1번 미국 판정 — 이익 축 공백·3축 합의 미충족을 숨기지 않는다
+ok 433 - 24-① 1번 미국 판정 — 이익 축 공백·3축 합의 미충족을 숨기지 않는다
+  ---
+  duration_ms: 0.10719
+  ...
+# Subtest: 24-① 두 화면 불일치 → 1번 화면에 WATCH 결합 안내(새 주문 없음)
+ok 434 - 24-① 두 화면 불일치 → 1번 화면에 WATCH 결합 안내(새 주문 없음)
+  ---
+  duration_ms: 0.23723
+  ...
+# Subtest: 24-① 2번 히어로 — 45.0% 아래 "거리 지표" 캡션(미국·한국 모두)
+ok 435 - 24-① 2번 히어로 — 45.0% 아래 "거리 지표" 캡션(미국·한국 모두)
+  ---
+  duration_ms: 0.19088
+  ...
+# Subtest: 24-데이터 새 지표는 모두 FRED 자동 수집이고 캐시에도 남는다
+ok 436 - 24-데이터 새 지표는 모두 FRED 자동 수집이고 캐시에도 남는다
+  ---
+  duration_ms: 0.34394
+  ...
+# Subtest: 24-배포 캐시는 v31(40R에서 올림)
+ok 437 - 24-배포 캐시는 v31(40R에서 올림)
+  ---
+  duration_ms: 0.07762
+  ...
+# Subtest: 24-기존 판정 표시는 그대로 — 히어로 제목 규칙(초/늦)은 바뀌지 않았다
+ok 438 - 24-기존 판정 표시는 그대로 — 히어로 제목 규칙(초/늦)은 바뀌지 않았다
+  ---
+  duration_ms: 0.39812
+  ...
+# Subtest: 25-① CYCLE_PARAMS — nfciGate·riskBudgetCutPp 삭제, rateTightZ·alertRules 유지
+ok 439 - 25-① CYCLE_PARAMS — nfciGate·riskBudgetCutPp 삭제, rateTightZ·alertRules 유지
+  ---
+  duration_ms: 1.17152
+  ...
+# Subtest: 25-① 헤더 주석이 실제 코드와 일치 — R·NFCI 는 경보, 여름/가을은 G·I 방향
+ok 440 - 25-① 헤더 주석이 실제 코드와 일치 — R·NFCI 는 경보, 여름/가을은 G·I 방향
+  ---
+  duration_ms: 1.45465
+  ...
+# Subtest: 25-① "위험예산 −5%p" 단정 문구가 engine·app·data 에 남지 않는다
+ok 441 - 25-① "위험예산 −5%p" 단정 문구가 engine·app·data 에 남지 않는다
+  ---
+  duration_ms: 2.99798
+  ...
+# Subtest: 25-① note 문구 — 여름+NFCI>0 은 "경보 — 비중 미반영"
+ok 442 - 25-① note 문구 — 여름+NFCI>0 은 "경보 — 비중 미반영"
+  ---
+  duration_ms: 0.50519
+  ...
+# Subtest: 25-① 경보를 코드가 실제 생성한다 — NFCI > +1 · R > +1.5, 데이터에 이력 보존
+ok 443 - 25-① 경보를 코드가 실제 생성한다 — NFCI > +1 · R > +1.5, 데이터에 이력 보존
+  ---
+  duration_ms: 0.37052
+  ...
+# Subtest: 25-① 판정 결과 회귀 — 경보(nfci·r)를 빼도 국면·상태가 같다
+ok 444 - 25-① 판정 결과 회귀 — 경보(nfci·r)를 빼도 국면·상태가 같다
+  ---
+  duration_ms: 0.54694
+  ...
+# Subtest: 25-② data/backtest.json — profitFallback(CPATAX) 이 실려 있다
+ok 445 - 25-② data/backtest.json — profitFallback(CPATAX) 이 실려 있다
+  ---
+  duration_ms: 0.24806
+  ...
+# Subtest: 25-② profitAxisInput — 가용률 <0.5 만 폴백, 50% 이상이면 종목 EPS 우선
+ok 446 - 25-② profitAxisInput — 가용률 <0.5 만 폴백, 50% 이상이면 종목 EPS 우선
+  ---
+  duration_ms: 0.34279
+  ...
+# Subtest: 25-② 폴백 점수 0 은 유효한 값이 아니다(⑧ — 0 은 중립이 아니라 미집계)
+ok 447 - 25-② 폴백 점수 0 은 유효한 값이 아니다(⑧ — 0 은 중립이 아니라 미집계)
+  ---
+  duration_ms: 0.26062
+  ...
+# Subtest: 25-② runModel — 미국 계좌만 폴백, 단계·목표비중·주문은 완전히 동일
+ok 448 - 25-② runModel — 미국 계좌만 폴백, 단계·목표비중·주문은 완전히 동일
+  ---
+  duration_ms: 19.121358
+  ...
+# Subtest: 25-② 표기 — CPATAX 출처·기준분기·2개월 지연·미국 전체 세후이익·표시 전용
+ok 449 - 25-② 표기 — CPATAX 출처·기준분기·2개월 지연·미국 전체 세후이익·표시 전용
+  ---
+  duration_ms: 0.2689
+  ...
+# Subtest: 25-② 264개월 회귀 도구 — 폴백을 판정에 쓰는 배선이면 국면이 바뀌는 경우가 있다
+ok 450 - 25-② 264개월 회귀 도구 — 폴백을 판정에 쓰는 배선이면 국면이 바뀌는 경우가 있다
+  ---
+  duration_ms: 2.97235
+  ...
+# Subtest: 25-③ 1번 히어로 — 기존 agreement 와 "이익축 보완 시" 를 분리해 적는다
+ok 451 - 25-③ 1번 히어로 — 기존 agreement 와 "이익축 보완 시" 를 분리해 적는다
+  ---
+  duration_ms: 0.12198
+  ...
+# Subtest: 25-④ 2번 탭 — 확정 국면·이번 달 후보·확인 남은 개월을 분리 표기(미국·한국)
+ok 452 - 25-④ 2번 탭 — 확정 국면·이번 달 후보·확인 남은 개월을 분리 표기(미국·한국)
+  ---
+  duration_ms: 0.30584
+  ...
+# Subtest: 25-⑤ freshnessOf — 허용일수와 정확히 같은 날은 boundary, D+1 부터 WATCH
+ok 453 - 25-⑤ freshnessOf — 허용일수와 정확히 같은 날은 boundary, D+1 부터 WATCH
+  ---
+  duration_ms: 0.10332
+  ...
+# Subtest: 25-⑤ 1번 화면 — 기준월·D+45 경계 배지 + 지표 표의 상태 표시
+ok 454 - 25-⑤ 1번 화면 — 기준월·D+45 경계 배지 + 지표 표의 상태 표시
+  ---
+  duration_ms: 0.26713
+  ...
+# Subtest: 25-⑥ 한국 계좌 탭 — 판정 입력(한국 10지표)과 미국 신호·참고 3축의 범위를 적는다
+ok 455 - 25-⑥ 한국 계좌 탭 — 판정 입력(한국 10지표)과 미국 신호·참고 3축의 범위를 적는다
+  ---
+  duration_ms: 0.08424
+  ...
+# Subtest: 25-⑦ 백테스트 — 순수 1번 / 1번+C6 / 2번+22R보강 3기준을 항상 구분 표기
+ok 456 - 25-⑦ 백테스트 — 순수 1번 / 1번+C6 / 2번+22R보강 3기준을 항상 구분 표기
+  ---
+  duration_ms: 0.27828
+  ...
+# Subtest: 25-⑧ 결측은 중립 0 과 다르게 표시된다
+ok 457 - 25-⑧ 결측은 중립 0 과 다르게 표시된다
+  ---
+  duration_ms: 0.17085
+  ...
+# Subtest: 25-⑨ WATCH 배너 — CPATAX 보완으로 해제하지 않는다
+ok 458 - 25-⑨ WATCH 배너 — CPATAX 보완으로 해제하지 않는다
+  ---
+  duration_ms: 2.78932
+  ...
+# Subtest: 25-배포 — 캐시 v31 · 엔진 번들에 경보·경계 코드가 실린다
+ok 459 - 25-배포 — 캐시 v31 · 엔진 번들에 경보·경계 코드가 실린다
+  ---
+  duration_ms: 7.11163
+  ...
+# Subtest: 26-① 미국 ISM 3종 — 2026년 11월 발표분으로 3개월치가 어긋나지 않는다
+ok 460 - 26-① 미국 ISM 3종 — 2026년 11월 발표분으로 3개월치가 어긋나지 않는다
+  ---
+  duration_ms: 0.73461
+  ...
+# Subtest: 26-② ISM 3종 D+45 경계 — 2026-12-15 에는 사라지고 D+15 로 돌아온다
+ok 461 - 26-② ISM 3종 D+45 경계 — 2026-12-15 에는 사라지고 D+15 로 돌아온다
+  ---
+  duration_ms: 1.105299
+  ...
+# Subtest: 26-③ 한국 10지표 — 11월 공식 발표분이 들어 있고, 수출(kr-4)만 수동으로 남는다
+ok 462 - 26-③ 한국 10지표 — 11월 공식 발표분이 들어 있고, 수출(kr-4)만 수동으로 남는다
+  ---
+  duration_ms: 0.18821
+  ...
+# Subtest: 26-④ excelScoreRows — 손으로 고친 값이 엑셀 점수 행과 어긋나지 않는다
+ok 463 - 26-④ excelScoreRows — 손으로 고친 값이 엑셀 점수 행과 어긋나지 않는다
+  ---
+  duration_ms: 1.15948
+  ...
+# Subtest: 26-⑤ 소프트(ISM)-하드(CFNAI·고용) 괴리 — 11월로 밀자 2개월이 차 '경보'로 올라간다
+ok 464 - 26-⑤ 소프트(ISM)-하드(CFNAI·고용) 괴리 — 11월로 밀자 2개월이 차 '경보'로 올라간다
+  ---
+  duration_ms: 17.749349
+  ...
+# Subtest: 27-① classifySides — NFCI 결측은 완화가 아니라 "신용 미확인(데이터 미연동)"
+ok 465 - 27-① classifySides — NFCI 결측은 완화가 아니라 "신용 미확인(데이터 미연동)"
+  ---
+  duration_ms: 1.15085
+  ...
+# Subtest: 27-① 데이터 — 한국 cycle.json 은 이제 "신용 미확인"으로 적고, 미국 결측 행도 같은 규칙
+ok 466 - 27-① 데이터 — 한국 cycle.json 은 이제 "신용 미확인"으로 적고, 미국 결측 행도 같은 규칙
+  ---
+  duration_ms: 0.51775
+  ...
+# Subtest: 27-① 일치도(2/2축)와 데이터 충족률(2/3축)을 분리 — 한국 계좌
+ok 467 - 27-① 일치도(2/2축)와 데이터 충족률(2/3축)을 분리 — 한국 계좌
+  ---
+  duration_ms: 16.475439
+  ...
+# Subtest: 27-① 화면 — 일치도·데이터 충족·신용 축 미연동 문구가 히어로와 지표 카드에 있다
+ok 468 - 27-① 화면 — 일치도·데이터 충족·신용 축 미연동 문구가 히어로와 지표 카드에 있다
+  ---
+  duration_ms: 0.1895
+  ...
+# Subtest: 27-② monthlyBasis — 일별 시리즈를 전월 말·재전월 말·3개월 전 말로 정렬한다
+ok 469 - 27-② monthlyBasis — 일별 시리즈를 전월 말·재전월 말·3개월 전 말로 정렬한다
+  ---
+  duration_ms: 1.25926
+  ...
+# Subtest: 27-② 데이터 — live indicatorsAuto 의 us-9·us-10 은 월말 기준으로 정렬돼 있다
+ok 470 - 27-② 데이터 — live indicatorsAuto 의 us-9·us-10 은 월말 기준으로 정렬돼 있다
+  ---
+  duration_ms: 0.26708
+  ...
+# Subtest: 27-② 회귀(동결 데이터) — 전월 말 정렬 후 가을 적합도 상승·2위 봄→가을·1위 여름 83.3 유지
+ok 471 - 27-② 회귀(동결 데이터) — 전월 말 정렬 후 가을 적합도 상승·2위 봄→가을·1위 여름 83.3 유지
+  ---
+  duration_ms: 2.93678
+  ...
+# Subtest: 27-② 화면 — "월간 판정(전월 말)"만 기본 노출, MTD·전일은 접이식 참고
+ok 472 - 27-② 화면 — "월간 판정(전월 말)"만 기본 노출, MTD·전일은 접이식 참고
+  ---
+  duration_ms: 0.16244
+  ...
+# Subtest: 27-③ buildKrRows — 연속 제외 개월수와 실제 적용 가중치(선행 100% / 수출 0%)
+ok 473 - 27-③ buildKrRows — 연속 제외 개월수와 실제 적용 가중치(선행 100% / 수출 0%)
+  ---
+  duration_ms: 3.649419
+  ...
+# Subtest: 27-③ 데이터 — live 한국 행이 연속 개월수·적용 가중치·원지수/내수 값을 함께 갖는다
+ok 474 - 27-③ 데이터 — live 한국 행이 연속 개월수·적용 가중치·원지수/내수 값을 함께 갖는다
+  ---
+  duration_ms: 0.3686
+  ...
+# Subtest: 27-③ 화면 — "3개월 이상 연속 제외" 강조 + 적용 가중치 동적 + 외수/내수 병기
+ok 475 - 27-③ 화면 — "3개월 이상 연속 제외" 강조 + 적용 가중치 동적 + 외수/내수 병기
+  ---
+  duration_ms: 0.24725
+  ...
+# Subtest: 27-④ 히어로 문구 — '4개 축 0~3점 루브릭' 오표기를 '10개 지표 0~3점 가중합'으로 정정
+ok 476 - 27-④ 히어로 문구 — '4개 축 0~3점 루브릭' 오표기를 '10개 지표 0~3점 가중합'으로 정정
+  ---
+  duration_ms: 0.11537
+  ...
+# Subtest: 27-④ 대표 국면 / 계절 혼합 비중 / ETF 기본배분 혼합비를 구분 표기(계산식 불변)
+ok 477 - 27-④ 대표 국면 / 계절 혼합 비중 / ETF 기본배분 혼합비를 구분 표기(계산식 불변)
+  ---
+  duration_ms: 0.94542
+  ...
+# Subtest: 27-⑤ 2번 탭 계절 비중은 2축 상대 가중치 — 포화값·NFCI 미반영을 숫자와 함께 적는다
+ok 478 - 27-⑤ 2번 탭 계절 비중은 2축 상대 가중치 — 포화값·NFCI 미반영을 숫자와 함께 적는다
+  ---
+  duration_ms: 0.27436
+  ...
+# Subtest: 27-⑤ 1번 탭(HY OAS)과 2번 탭(NFCI) 역할 분리 — NFCI 권한 0 유지
+ok 479 - 27-⑤ 1번 탭(HY OAS)과 2번 탭(NFCI) 역할 분리 — NFCI 권한 0 유지
+  ---
+  duration_ms: 0.54277
+  ...
+# Subtest: 27-⑥ CFNAI 중복 가중 · ALFRED 빈티지 미재현 · 22년 백테스트 3지표 대체 규칙을 화면·문서에 적는다
+ok 480 - 27-⑥ CFNAI 중복 가중 · ALFRED 빈티지 미재현 · 22년 백테스트 3지표 대체 규칙을 화면·문서에 적는다
+  ---
+  duration_ms: 1.34146
+  ...
+# Subtest: 27-배포 — 캐시 v31 · 27R 이력이 sw.js 에 남는다
+ok 481 - 27-배포 — 캐시 v31 · 27R 이력이 sw.js 에 남는다
+  ---
+  duration_ms: 0.08142
+  ...
+# Subtest: 28-② CYCLE_PARAMS.weightClip = 1.0 — 계절 비중·시계 핀이 이 상수를 쓴다
+ok 482 - 28-② CYCLE_PARAMS.weightClip = 1.0 — 계절 비중·시계 핀이 이 상수를 쓴다
+  ---
+  duration_ms: 1.30774
+  ...
+# Subtest: 28-② 포화는 |G| 또는 |I| ≥ 1.0 에서만 — 스냅숏 값 회귀(한국 68.4 → 67.5 · 미국 45.0 → 41.6)
+ok 483 - 28-② 포화는 |G| 또는 |I| ≥ 1.0 에서만 — 스냅숏 값 회귀(한국 68.4 → 67.5 · 미국 45.0 → 41.6)
+  ---
+  duration_ms: 0.53776
+  ...
+# Subtest: 28-② 화면 포화 표기의 상한값이 엔진 상수와 같다
+ok 484 - 28-② 화면 포화 표기의 상한값이 엔진 상수와 같다
+  ---
+  duration_ms: 0.22295
+  ...
+# Subtest: 28-① 가중치 A(60:40) 유지 확정 — B·C 무차별, D 기각을 화면이 적는다
+ok 485 - 28-① 가중치 A(60:40) 유지 확정 — B·C 무차별, D 기각을 화면이 적는다
+  ---
+  duration_ms: 1.36648
+  ...
+# Subtest: 28-③ R > +1.5 게이트 배선 폐기 — 자동 위험자산 상한 캡 상수가 없다
+ok 486 - 28-③ R > +1.5 게이트 배선 폐기 — 자동 위험자산 상한 캡 상수가 없다
+  ---
+  duration_ms: 0.78149
+  ...
+# Subtest: 28-③ NFCI 꼬리보험 플래그는 설계만 — 기본 OFF, 판정·비중에 미적용
+ok 487 - 28-③ NFCI 꼬리보험 플래그는 설계만 — 기본 OFF, 판정·비중에 미적용
+  ---
+  duration_ms: 0.35956
+  ...
+# Subtest: 28-④ 수출 제외 — 실제 적용 가중치·연속 기간·판정 불변을 히어로와 상세에 함께 적는다
+ok 488 - 28-④ 수출 제외 — 실제 적용 가중치·연속 기간·판정 불변을 히어로와 상세에 함께 적는다
+  ---
+  duration_ms: 0.66806
+  ...
+# Subtest: 28-⑤ 빈티지 검증 종결(2011-05~) · 2004~2011 재현 불가 · BIS P3 등록을 화면·문서에 남긴다
+ok 489 - 28-⑤ 빈티지 검증 종결(2011-05~) · 2004~2011 재현 불가 · BIS P3 등록을 화면·문서에 남긴다
+  ---
+  duration_ms: 1.43346
+  ...
+# Subtest: 28-② ±1.5 승격 조건(사전 고정)이 문서에 있다
+ok 490 - 28-② ±1.5 승격 조건(사전 고정)이 문서에 있다
+  ---
+  duration_ms: 1.916889
+  ...
+# Subtest: 28-F 백테스트 한계 6건 — 모달(data/backtest.json)과 생성기(build_backtest.mjs)에 같이 있다
+ok 491 - 28-F 백테스트 한계 6건 — 모달(data/backtest.json)과 생성기(build_backtest.mjs)에 같이 있다
+  ---
+  duration_ms: 0.70374
+  ...
+# Subtest: 28-F 0.26% 차이는 "데이터 기준일 차이로 추정"까지만 — 로직 차이 단정 없음
+ok 492 - 28-F 0.26% 차이는 "데이터 기준일 차이로 추정"까지만 — 로직 차이 단정 없음
+  ---
+  duration_ms: 1.11231
+  ...
+# Subtest: 28R 캐시 버전 갱신 · 문서 3종
+ok 493 - 28R 캐시 버전 갱신 · 문서 3종
+  ---
+  duration_ms: 2.29064
+  ...
+# Subtest: 29R-0: engine/index.js 는 cycle.js 를 import 하지 않는다 (합의 B — shareOverride 주입)
+ok 494 - 29R-0: engine/index.js 는 cycle.js 를 import 하지 않는다 (합의 B — shareOverride 주입)
+  ---
+  duration_ms: 1.54773
+  ...
+# Subtest: 29R-1: 물가 레벨 게이트 — 저물가 반등(coreYoy 1.6%, I +0.5)은 봄(down) 유지
+ok 495 - 29R-1: 물가 레벨 게이트 — 저물가 반등(coreYoy 1.6%, I +0.5)은 봄(down) 유지
+  ---
+  duration_ms: 0.34644
+  ...
+# Subtest: 29R-2: 물가 레벨 게이트 — 고물가 고착(coreYoy 3.4%, I -0.1)은 상승(up) 압력 유지
+ok 496 - 29R-2: 물가 레벨 게이트 — 고물가 고착(coreYoy 3.4%, I -0.1)은 상승(up) 압력 유지
+  ---
+  duration_ms: 0.12818
+  ...
+# Subtest: 29R-3: 한국 신용 스프레드 경보 — 1.2%p 주의(info), 1.8%p 경색(warn) 및 creditState 반영
+ok 497 - 29R-3: 한국 신용 스프레드 경보 — 1.2%p 주의(info), 1.8%p 경색(warn) 및 creditState 반영
+  ---
+  duration_ms: 0.14909
+  ...
+# Subtest: 29R-4: accounts-v26.json — 전 계절 합계 100%, 헬스케어(266420) 0%, CYCLE ≤ cycleCap
+ok 498 - 29R-4: accounts-v26.json — 전 계절 합계 100%, 헬스케어(266420) 0%, CYCLE ≤ cycleCap
+  ---
+  duration_ms: 2.97147
+  ...
+# Subtest: 29R-5: 기본(legacy-excel) 결과는 v26 패치 전과 같다 — 1번 탭 실전 비중 불변
+ok 499 - 29R-5: 기본(legacy-excel) 결과는 v26 패치 전과 같다 — 1번 탭 실전 비중 불변
+  ---
+  duration_ms: 16.330479
+  ...
+# Subtest: 29R-6: unified-v26 — shareOverride 주입 시 계절 비중으로 목표비중·계좌 배분표(v26)를 쓴다
+ok 500 - 29R-6: unified-v26 — shareOverride 주입 시 계절 비중으로 목표비중·계좌 배분표(v26)를 쓴다
+  ---
+  duration_ms: 6.726599
+  ...
+# Subtest: 29R-7: unified-v26 인데 비중이 없으면 자동 legacy 폴백 없이 멈춘다 (합의 A)
+ok 501 - 29R-7: unified-v26 인데 비중이 없으면 자동 legacy 폴백 없이 멈춘다 (합의 A)
+  ---
+  duration_ms: 1.35728
+  ...
+# Subtest: 29R-8: pivotV26 — 역전 해제 후 6개월 창 안의 실업수당 +15% 악화만 겨울 경계를 켠다
+ok 502 - 29R-8: pivotV26 — 역전 해제 후 6개월 창 안의 실업수당 +15% 악화만 겨울 경계를 켠다
+  ---
+  duration_ms: 4.7354
+  ...
+# Subtest: 29R-9: G_kr — 4요소 가용 가중치 50% 미만이면 계산하지 않고, 확보되면 4요소를 합성한다
+ok 503 - 29R-9: G_kr — 4요소 가용 가중치 50% 미만이면 계산하지 않고, 확보되면 4요소를 합성한다
+  ---
+  duration_ms: 4.3773
+  ...
+# Subtest: 29R-10: 한국 신용 스프레드가 있으면 creditState 가 미확인(unknown)에서 벗어난다
+ok 504 - 29R-10: 한국 신용 스프레드가 있으면 creditState 가 미확인(unknown)에서 벗어난다
+  ---
+  duration_ms: 1.3905
+  ...
+# Subtest: 29R-11: sw.js 캐시 이름이 최신(macro-cycle-v34)이고 29R 설명이 들어간다
+ok 505 - 29R-11: sw.js 캐시 이름이 최신(macro-cycle-v34)이고 29R 설명이 들어간다
+  ---
+  duration_ms: 0.16848
+  ...
+# Subtest: 29R-12: 번들에 v26 함수가 들어간다(화면이 쓰는 경로)
+ok 506 - 29R-12: 번들에 v26 함수가 들어간다(화면이 쓰는 경로)
+  ---
+  duration_ms: 1.03882
+  ...
+# Subtest: enforceCycleCap — CYCLE 합계를 상한으로 자르고 방어자산에 비례 배분한다
+ok 507 - enforceCycleCap — CYCLE 합계를 상한으로 자르고 방어자산에 비례 배분한다
+  ---
+  duration_ms: 0.87984
+  ...
+# Subtest: enforceCycleCap — 상한 이하이거나 cap 이 없으면 목표비중을 그대로 둔다
+ok 508 - enforceCycleCap — 상한 이하이거나 cap 이 없으면 목표비중을 그대로 둔다
+  ---
+  duration_ms: 0.51363
+  ...
+# Subtest: enforceCycleCap — 방어자산이 없으면 현금성 대체자산으로 넘긴다
+ok 509 - enforceCycleCap — 방어자산이 없으면 현금성 대체자산으로 넘긴다
+  ---
+  duration_ms: 0.28491
+  ...
+# Subtest: simulate — 계좌가 limits.cycleCap 을 선언하면 목표비중 단계에서 상한을 강제한다
+ok 510 - simulate — 계좌가 limits.cycleCap 을 선언하면 목표비중 단계에서 상한을 강제한다
+  ---
+  duration_ms: 7.9309
+  ...
+# Subtest: simulate — limits 를 선언하지 않은 기존 계좌 경로는 결과가 완전히 같다(호환)
+ok 511 - simulate — limits 를 선언하지 않은 기존 계좌 경로는 결과가 완전히 같다(호환)
+  ---
+  duration_ms: 16.187949
+  ...
+# Subtest: 통합 — 3계좌 × 엔진 × C6 전 조합에서 상한 적용 후 CYCLE 비중이 상한을 넘지 않는다
+ok 512 - 통합 — 3계좌 × 엔진 × C6 전 조합에서 상한 적용 후 CYCLE 비중이 상한을 넘지 않는다
+  ---
+  duration_ms: 91.998034
+  ...
+# Subtest: simulate — 상한을 선언했지만 roles 가 없으면 강제할 수 없음을 표시한다(침묵 금지)
+ok 513 - simulate — 상한을 선언했지만 roles 가 없으면 강제할 수 없음을 표시한다(침묵 금지)
+  ---
+  duration_ms: 0.99876
+  ...
+# Subtest: 33-① resolveRoles — roles 객체/배열/etfs[].role/없음을 구분한다(침묵 금지)
+ok 514 - 33-① resolveRoles — roles 객체/배열/etfs[].role/없음을 구분한다(침묵 금지)
+  ---
+  duration_ms: 1.21945
+  ...
+# Subtest: 33-① 데이터 3계좌와 픽스처 계좌 모두 역할이 확정된다(앱 경로에 roles 전달 확인)
+ok 515 - 33-① 데이터 3계좌와 픽스처 계좌 모두 역할이 확정된다(앱 경로에 roles 전달 확인)
+  ---
+  duration_ms: 0.41275
+  ...
+# Subtest: 33-① 역할이 없으면 상한은 no-op 이지만 그 사실이 요약에 남는다
+ok 516 - 33-① 역할이 없으면 상한은 no-op 이지만 그 사실이 요약에 남는다
+  ---
+  duration_ms: 0.59239
+  ...
+# Subtest: 33-② C6 토글은 앱 경로에서 목표비중을 실제로 바꾼다(no-op 아님)
+ok 517 - 33-② C6 토글은 앱 경로에서 목표비중을 실제로 바꾼다(no-op 아님)
+  ---
+  duration_ms: 50.973057
+  ...
+# Subtest: 33-② 같은 입력이면 앱 경로와 백테스트(도구) 경로의 판정·목표비중이 같다
+ok 518 - 33-② 같은 입력이면 앱 경로와 백테스트(도구) 경로의 판정·목표비중이 같다
+  ---
+  duration_ms: 42.672807
+  ...
+# Subtest: 33-② C6 상한이 걸린 달의 목표비중은 위험자산 합계 = 상한이다
+ok 519 - 33-② C6 상한이 걸린 달의 목표비중은 위험자산 합계 = 상한이다
+  ---
+  duration_ms: 0.33352
+  ...
+# Subtest: 33-② 1번 탭 실전 경로는 바뀌지 않았다(실전 엔진 legacy-excel · C6는 시뮬레이션 전용)
+ok 520 - 33-② 1번 탭 실전 경로는 바뀌지 않았다(실전 엔진 legacy-excel · C6는 시뮬레이션 전용)
+  ---
+  duration_ms: 0.94629
+  ...
+# Subtest: 33-③ cycleCap 계좌별 상한 표기가 한 곳에서 일치한다(미국 30 · 한국 ISA 35)
+ok 521 - 33-③ cycleCap 계좌별 상한 표기가 한 곳에서 일치한다(미국 30 · 한국 ISA 35)
+  ---
+  duration_ms: 0.11751
+  ...
+# Subtest: 33-③ v26 한국 후보표의 CYCLE 최대는 30%다(35% 상한이 걸리지 않는 이유)
+ok 522 - 33-③ v26 한국 후보표의 CYCLE 최대는 30%다(35% 상한이 걸리지 않는 이유)
+  ---
+  duration_ms: 0.40789
+  ...
+# Subtest: 35-① 사전 등록 문서·고정값
+ok 523 - 35-① 사전 등록 문서·고정값
+  ---
+  duration_ms: 2.8395
+  ...
+# Subtest: 35-② 패리티 — 33R 재현·자체 분기 시뮬레이터
+ok 524 - 35-② 패리티 — 33R 재현·자체 분기 시뮬레이터
+  ---
+  duration_ms: 0.24773
+  ...
+# Subtest: 35-③ 후보 비중 사전 고정(S0·SR만, α 재선택 없음)
+ok 525 - 35-③ 후보 비중 사전 고정(S0·SR만, α 재선택 없음)
+  ---
+  duration_ms: 0.32677
+  ...
+# Subtest: 35-④ 동일 조건 구조 — 비용 3수준·현금흐름 2종·131/132개월·롤링 창
+ok 526 - 35-④ 동일 조건 구조 — 비용 3수준·현금흐름 2종·131/132개월·롤링 창
+  ---
+  duration_ms: 0.5274
+  ...
+# Subtest: 35-⑤ 승격 판정 P1~P8 일관성
+ok 527 - 35-⑤ 승격 판정 P1~P8 일관성
+  ---
+  duration_ms: 0.4401
+  ...
+# Subtest: 35-⑥ 실전 코드·비중 불변 — 앱은 35R 산출물을 참조하지 않는다
+ok 528 - 35-⑥ 실전 코드·비중 불변 — 앱은 35R 산출물을 참조하지 않는다
+  ---
+  duration_ms: 0.767159
+  ...
+# Subtest: 36-① 사전 등록 문서·고정값
+ok 529 - 36-① 사전 등록 문서·고정값
+  ---
+  duration_ms: 1.29974
+  ...
+# Subtest: 36-② 패리티 — 33R·35R 재현 통과
+ok 530 - 36-② 패리티 — 33R·35R 재현 통과
+  ---
+  duration_ms: 20.755529
+  ...
+# Subtest: 36-③ 주비교·민감도 구조 — 두 계좌만, 전략 변형 없음
+ok 531 - 36-③ 주비교·민감도 구조 — 두 계좌만, 전략 변형 없음
+  ---
+  duration_ms: 1.45577
+  ...
+# Subtest: 36-④ 비용 10/25/50bp·거치식·반올림 전 원시값 공개
+ok 532 - 36-④ 비용 10/25/50bp·거치식·반올림 전 원시값 공개
+  ---
+  duration_ms: 0.75549
+  ...
+# Subtest: 36-⑤ 역사 참고 게이트 G1~G6 일관성 — 승격 판정 아님
+ok 533 - 36-⑤ 역사 참고 게이트 G1~G6 일관성 — 승격 판정 아님
+  ---
+  duration_ms: 0.29296
+  ...
+# Subtest: 36-⑥ 손익분기 보유기간·전환비용 0%p(F-1)·C항 정정 문구
+ok 534 - 36-⑥ 손익분기 보유기간·전환비용 0%p(F-1)·C항 정정 문구
+  ---
+  duration_ms: 0.17803
+  ...
+# Subtest: 36-⑦ 전진 섀도우 템플릿·함수
+ok 535 - 36-⑦ 전진 섀도우 템플릿·함수
+  ---
+  duration_ms: 75.138125
+  ...
+# Subtest: 36-⑧ 실전 불변 — 앱·엔진은 36R 산출물을 참조하지 않는다
+ok 536 - 36-⑧ 실전 불변 — 앱·엔진은 36R 산출물을 참조하지 않는다
+  ---
+  duration_ms: 0.7249
+  ...
+# Subtest: 36R-보완① 스냅숏 해시·메타데이터·UTC 선후관계·실행 설정 고정
+ok 537 - 36R-보완① 스냅숏 해시·메타데이터·UTC 선후관계·실행 설정 고정
+  ---
+  duration_ms: 17.751869
+  ...
+# Subtest: 36R-보완② 36/48/60개월 계속·종료 조건 사전 고정
+ok 538 - 36R-보완② 36/48/60개월 계속·종료 조건 사전 고정
+  ---
+  duration_ms: 9.796319
+  ...
+# Subtest: 36R-보완③ 조기 중단 — 한 계좌라도 해당 시 36R 전체 중단·양 계좌 상태·노이즈 가능성 기록
+ok 539 - 36R-보완③ 조기 중단 — 한 계좌라도 해당 시 36R 전체 중단·양 계좌 상태·노이즈 가능성 기록
+  ---
+  duration_ms: 0.76621
+  ...
+# Subtest: 36R-보완④ 보조 진단 지표 4종 — 산출·엔진 합계 일치·G4 원기준과 별개
+ok 540 - 36R-보완④ 보조 진단 지표 4종 — 산출·엔진 합계 일치·G4 원기준과 별개
+  ---
+  duration_ms: 145.303932
+  ...
+# Subtest: 36R-보완⑤ 월별 원장·변경 이력 구조(0개월 유지)
+ok 541 - 36R-보완⑤ 월별 원장·변경 이력 구조(0개월 유지)
+  ---
+  duration_ms: 164.53404
+  ...
+# Subtest: 36R-보완⑥ 부록 A 정정 이력·불변성 로그 + 리포트 표현·진단 정합성
+ok 542 - 36R-보완⑥ 부록 A 정정 이력·불변성 로그 + 리포트 표현·진단 정합성
+  ---
+  duration_ms: 0.9244
+  ...
+# Subtest: 36R-보완⑦ 실전 전략·비중·앱 UI·서비스워커·엔진 불변
+ok 543 - 36R-보완⑦ 실전 전략·비중·앱 UI·서비스워커·엔진 불변
+  ---
+  duration_ms: 20.774839
+  ...
+# Subtest: 37R ① 합성/실제 경계가 2017-10-17 이고 실제 구간은 원본과 동일하다
+ok 544 - 37R ① 합성/실제 경계가 2017-10-17 이고 실제 구간은 원본과 동일하다
+  ---
+  duration_ms: 0.60519
+  ...
+# Subtest: 37R ② 프록시 접합에 인위적 점프가 없다(모든 안·모든 자산 일별 ±25% 이내)
+ok 545 - 37R ② 프록시 접합에 인위적 점프가 없다(모든 안·모든 자산 일별 ±25% 이내)
+  ---
+  duration_ms: 0.58878
+  ...
+# Subtest: 37R ③ 결측 0 · 목표비중 100 · 31R 패리티 통과
+ok 546 - 37R ③ 결측 0 · 목표비중 100 · 31R 패리티 통과
+  ---
+  duration_ms: 0.20576
+  ...
+# Subtest: 37R ④ α 는 학습 구간(2006-01~2015-12) MDD 일치 규칙으로만 선택됐다
+ok 547 - 37R ④ α 는 학습 구간(2006-01~2015-12) MDD 일치 규칙으로만 선택됐다
+  ---
+  duration_ms: 0.20008
+  ...
+# Subtest: 37R ⑤ 게이트 문턱·판정 등급이 사전 등록 그대로다
+ok 548 - 37R ⑤ 게이트 문턱·판정 등급이 사전 등록 그대로다
+  ---
+  duration_ms: 0.28081
+  ...
+# Subtest: 37R ⑥ 36R 전진 섀도우와 섞이지 않았다
+ok 549 - 37R ⑥ 36R 전진 섀도우와 섞이지 않았다
+  ---
+  duration_ms: 0.45781
+  ...
+# Subtest: 38R ① 데이터 버전 — 네이버 구간·경계·인위적 점프 없음
+ok 550 - 38R ① 데이터 버전 — 네이버 구간·경계·인위적 점프 없음
+  ---
+  duration_ms: 0.84277
+  ...
+# Subtest: 38R ② TR 검증 — 네이버 일별 종가는 수정주가(배당 반영)
+ok 551 - 38R ② TR 검증 — 네이버 일별 종가는 수정주가(배당 반영)
+  ---
+  duration_ms: 0.23134
+  ...
+# Subtest: 38R ③ 실제 구간 무변경 · 31R 패리티 · 목표비중 100
+ok 552 - 38R ③ 실제 구간 무변경 · 31R 패리티 · 목표비중 100
+  ---
+  duration_ms: 0.18782
+  ...
+# Subtest: 38R ④ α 는 사전 등록 규칙(|MDD| ≤ 40% 만족 최대 α)으로만 선택됐다
+ok 553 - 38R ④ α 는 사전 등록 규칙(|MDD| ≤ 40% 만족 최대 α)으로만 선택됐다
+  ---
+  duration_ms: 0.17282
+  ...
+# Subtest: 38R ⑤ 게이트 문턱·판정 등급이 사전 등록 그대로다
+ok 554 - 38R ⑤ 게이트 문턱·판정 등급이 사전 등록 그대로다
+  ---
+  duration_ms: 0.67885
+  ...
+# Subtest: 38R ⑥ 37R 원본이 바뀌지 않았고, 38R 은 기록된 스냅숏 위에서 계산됐다 — 라이브 갱신은 지정 워크플로만
+ok 555 - 38R ⑥ 37R 원본이 바뀌지 않았고, 38R 은 기록된 스냅숏 위에서 계산됐다 — 라이브 갱신은 지정 워크플로만
+  ---
+  duration_ms: 19.726409
+  ...
+# Subtest: 38R ⑦ 36R 전진 섀도우와 섞이지 않았다
+ok 556 - 38R ⑦ 36R 전진 섀도우와 섞이지 않았다
+  ---
+  duration_ms: 0.21266
+  ...
+# Subtest: 38R ⑧ B항 — 경계월 2017-10 중복 계상 없음 · 원천 잡음 보존
+ok 557 - 38R ⑧ B항 — 경계월 2017-10 중복 계상 없음 · 원천 잡음 보존
+  ---
+  duration_ms: 0.13843
+  ...
+# Subtest: 38R ⑨ 불변 픽스처 — 핵심 판정 필드·원천 스냅숏이 영구 SHA-256 잠금돼 있다
+ok 558 - 38R ⑨ 불변 픽스처 — 핵심 판정 필드·원천 스냅숏이 영구 SHA-256 잠금돼 있다
+  ---
+  duration_ms: 4.007549
+  ...
+# Subtest: 39R ① 사전 등록 — 선커밋·핵심 조항·사용자 확인이 문서에 고정돼 있다
+ok 559 - 39R ① 사전 등록 — 선커밋·핵심 조항·사용자 확인이 문서에 고정돼 있다
+  ---
+  duration_ms: 1.0375
+  ...
+# Subtest: 39R ② 원장 초기 상태 — 관측 0개월·앵커 없음·전용 스키마·합성 금리 없음
+ok 560 - 39R ② 원장 초기 상태 — 관측 0개월·앵커 없음·전용 스키마·합성 금리 없음
+  ---
+  duration_ms: 0.91011
+  ...
+# Subtest: 39R ③ C1 정의가 38R R 구간 수치를 재현한다 (패리티)
+ok 561 - 39R ③ C1 정의가 38R R 구간 수치를 재현한다 (패리티)
+  ---
+  duration_ms: 15.214569
+  ...
+# Subtest: 39R ④ D-1 — 38R Calmar 는 과거 기준선, 승격 판정은 미관측 구간 L0 대비
+ok 562 - 39R ④ D-1 — 38R Calmar 는 과거 기준선, 승격 판정은 미관측 구간 L0 대비
+  ---
+  duration_ms: 0.77921
+  ...
+# Subtest: 39R ⑤ 조기 중단 이원화 — (i) 운용 불가능=중단 · (ii) A1 돌파=자격 상실·관측 계속 · 성과 부진=중단 아님
+ok 563 - 39R ⑤ 조기 중단 이원화 — (i) 운용 불가능=중단 · (ii) A1 돌파=자격 상실·관측 계속 · 성과 부진=중단 아님
+  ---
+  duration_ms: 0.53591
+  ...
+# Subtest: 39R ⑥ 판정 시점 — 36개월 중간 심사(위기 없으면 A1·A4 미검증·조기 승격 금지) · 60개월 최종
+ok 564 - 39R ⑥ 판정 시점 — 36개월 중간 심사(위기 없으면 A1·A4 미검증·조기 승격 금지) · 60개월 최종
+  ---
+  duration_ms: 0.36959
+  ...
+# Subtest: 39R ⑦ 36R 전진 섀도우와 완전 분리 — 파일·모듈·원장·판정식
+ok 565 - 39R ⑦ 36R 전진 섀도우와 완전 분리 — 파일·모듈·원장·판정식
+  ---
+  duration_ms: 0.91605
+  ...
+# Subtest: 39R ⑧ --status 는 읽기 전용이다
+ok 566 - 39R ⑧ --status 는 읽기 전용이다
+  ---
+  duration_ms: 70.223465
+  ...
+# Subtest: 39R ⑨ 관측 경로 — 월별 원장·게이트·추적오차·앵커 규칙이 실제 데이터로 계산된다
+ok 567 - 39R ⑨ 관측 경로 — 월별 원장·게이트·추적오차·앵커 규칙이 실제 데이터로 계산된다
+  ---
+  duration_ms: 20.082559
+  ...
+# Subtest: 39R ⑩ 37R·38R 원본과 36R 원장이 바뀌지 않았다
+ok 568 - 39R ⑩ 37R·38R 원본과 36R 원장이 바뀌지 않았다
+  ---
+  duration_ms: 8.72159
+  ...
+# Subtest: 39R ⑪ 시작일부터 MDD 고점을 잡는다 — 앵커에서 리셋하지 않는다 (합의 C항)
+ok 569 - 39R ⑪ 시작일부터 MDD 고점을 잡는다 — 앵커에서 리셋하지 않는다 (합의 C항)
+  ---
+  duration_ms: 9.276899
+  ...
+# Subtest: 39R 후속 ① 동결 문서 — 동결 상태·해시·게이트·판정일·사용자 대기·재개 조건·C6 종결 기록
+ok 570 - 39R 후속 ① 동결 문서 — 동결 상태·해시·게이트·판정일·사용자 대기·재개 조건·C6 종결 기록
+  ---
+  duration_ms: 2.68365
+  ...
+# Subtest: 39R 후속 ② 문서 — 잔차 보수차 부호 병기·산식 각주·ChatGPT 철회 기록(D항)
+ok 571 - 39R 후속 ② 문서 — 잔차 보수차 부호 병기·산식 각주·ChatGPT 철회 기록(D항)
+  ---
+  duration_ms: 9.298059
+  ...
+# Subtest: 39R 후속 ③ 문서 — 38R 리포트·사전 등록의 운용 상태 병기와 E항 절차
+ok 572 - 39R 후속 ③ 문서 — 38R 리포트·사전 등록의 운용 상태 병기와 E항 절차
+  ---
+  duration_ms: 2.65651
+  ...
+# Subtest: 39R 후속 ④ 라이브 가드 — 지정 워크플로(schedule·workflow_dispatch)만 갱신 허용, diff 로그 기록
+ok 573 - 39R 후속 ④ 라이브 가드 — 지정 워크플로(schedule·workflow_dispatch)만 갱신 허용, diff 로그 기록
+  ---
+  duration_ms: 30.985348
+  ...
+# Subtest: 39R 후속 ⑤ 라이브 가드 — 지정 밖 워크플로·이벤트 거부, 기록 없는 라이브 변경 거부
+ok 574 - 39R 후속 ⑤ 라이브 가드 — 지정 밖 워크플로·이벤트 거부, 기록 없는 라이브 변경 거부
+  ---
+  duration_ms: 6.09013
+  ...
+# Subtest: 39R 후속 ⑥ 라이브 가드 — builtAt 단조 증가 위반 거부 · 변경 없음 멱등 · 변조 로그 거부
+ok 575 - 39R 후속 ⑥ 라이브 가드 — builtAt 단조 증가 위반 거부 · 변경 없음 멱등 · 변조 로그 거부
+  ---
+  duration_ms: 72.499145
+  ...
+# Subtest: 39R 후속 ⑦ 기록기 순수 검증 — 앵커 불변·중복 월·기존 관측 불변·이상치·미래 월
+ok 576 - 39R 후속 ⑦ 기록기 순수 검증 — 앵커 불변·중복 월·기존 관측 불변·이상치·미래 월
+  ---
+  duration_ms: 2.69688
+  ...
+# Subtest: 39R 후속 ⑧ 기록기 — 기준월(KST)·데이터 신선도 구분(스케줄 장애 vs 정상)
+ok 577 - 39R 후속 ⑧ 기록기 — 기준월(KST)·데이터 신선도 구분(스케줄 장애 vs 정상)
+  ---
+  duration_ms: 68.060986
+  ...
+# Subtest: 39R 후속 ⑨ 기록기 통합 — 36R·39R 분리 원장에 관측 기록 · pending→validated→final · 최초 1회 확인 로그
+ok 578 - 39R 후속 ⑨ 기록기 통합 — 36R·39R 분리 원장에 관측 기록 · pending→validated→final · 최초 1회 확인 로그
+  ---
+  duration_ms: 431.392995
+  ...
+# Subtest: 39R 후속 ⑩ 기록기 통합 — 멱등 재실행(원장 해시 불변·중복 없음) · 동시 실행 잠금
+ok 579 - 39R 후속 ⑩ 기록기 통합 — 멱등 재실행(원장 해시 불변·중복 없음) · 동시 실행 잠금
+  ---
+  duration_ms: 393.024576
+  ...
+# Subtest: 39R 후속 ⑪ 기록기 통합 — 스케줄 장애(데이터 미갱신)는 source_not_refreshed(exit 3), 원장 불변·운용 불가능 아님
+ok 580 - 39R 후속 ⑪ 기록기 통합 — 스케줄 장애(데이터 미갱신)는 source_not_refreshed(exit 3), 원장 불변·운용 불가능 아님
+  ---
+  duration_ms: 88.936105
+  ...
+# Subtest: 39R 후속 ⑫ 기록기 통합 — 이상치 차단(원장 원복·exit 2) · 결측 보류(held, 보간 없음)
+ok 581 - 39R 후속 ⑫ 기록기 통합 — 이상치 차단(원장 원복·exit 2) · 결측 보류(held, 보간 없음)
+  ---
+  duration_ms: 852.580629
+  ...
+# Subtest: 39R 후속 ⑬ 기록기 통합 — 라이브 데이터 미승인(기록 없는 변경)이면 exit 2 · 원장 불변
+ok 582 - 39R 후속 ⑬ 기록기 통합 — 라이브 데이터 미승인(기록 없는 변경)이면 exit 2 · 원장 불변
+  ---
+  duration_ms: 83.495955
+  ...
+# Subtest: 39R 후속 ⑭ 라이브 가드 — git 이력 자동 수집 커밋을 diff 로그로 검증 · 사람 커밋·builtAt 위반 거부 · 워크플로 실행 중 허용
+ok 583 - 39R 후속 ⑭ 라이브 가드 — git 이력 자동 수집 커밋을 diff 로그로 검증 · 사람 커밋·builtAt 위반 거부 · 워크플로 실행 중 허용
+  ---
+  duration_ms: 163.55168
+  ...
+# Subtest: 39R FX ① 사전 등록 — 선커밋·핵심 조항이 문서에 고정돼 있다
+ok 584 - 39R FX ① 사전 등록 — 선커밋·핵심 조항이 문서에 고정돼 있다
+  ---
+  duration_ms: 1.00437
+  ...
+# Subtest: 39R FX ② 조건 — 후보·보수·계좌·문턱·시나리오가 사전 등록 상수와 같다
+ok 585 - 39R FX ② 조건 — 후보·보수·계좌·문턱·시나리오가 사전 등록 상수와 같다
+  ---
+  duration_ms: 0.61338
+  ...
+# Subtest: 39R FX ③ 구간 — R과 S가 겹치지 않고, 합산 수치가 없다
+ok 586 - 39R FX ③ 구간 — R과 S가 겹치지 않고, 합산 수치가 없다
+  ---
+  duration_ms: 0.22305
+  ...
+# Subtest: 39R FX ④ 합성식 — 원천 스냅숏에서 다시 계산하면 저장된 S 계열과 같다
+ok 587 - 39R FX ④ 합성식 — 원천 스냅숏에서 다시 계산하면 저장된 S 계열과 같다
+  ---
+  duration_ms: 33.493818
+  ...
+# Subtest: 39R FX ⑤ 지표 — 저장된 계열에서 다시 계산해도 같은 값이다
+ok 588 - 39R FX ⑤ 지표 — 저장된 계열에서 다시 계산해도 같은 값이다
+  ---
+  duration_ms: 48.189657
+  ...
+# Subtest: 39R FX ⑥ 게이트·Q1~Q5·판정 — 저장된 수치에서 다시 계산해도 같은 결론이다
+ok 589 - 39R FX ⑥ 게이트·Q1~Q5·판정 — 저장된 수치에서 다시 계산해도 같은 결론이다
+  ---
+  duration_ms: 0.55794
+  ...
+# Subtest: 39R FX ⑦ 시나리오 — 헤지 비용이 비싸질수록 H0 Calmar가 나빠진다
+ok 590 - 39R FX ⑦ 시나리오 — 헤지 비용이 비싸질수록 H0 Calmar가 나빠진다
+  ---
+  duration_ms: 0.2194
+  ...
+# Subtest: 39R FX ⑧ R2 원천 오류 — 제거하지 않고 병기했고, 중립화 값도 남겼다
+ok 591 - 39R FX ⑧ R2 원천 오류 — 제거하지 않고 병기했고, 중립화 값도 남겼다
+  ---
+  duration_ms: 0.16855
+  ...
+# Subtest: 39R FX ⑨ 분리 — C1 섀도우·36R 모듈 미사용 · 보호 파일 SHA-256 불변
+ok 592 - 39R FX ⑨ 분리 — C1 섀도우·36R 모듈 미사용 · 보호 파일 SHA-256 불변
+  ---
+  duration_ms: 20.373848
+  ...
+# Subtest: 39R FX ⑩ 37R/38R·39R C1 산출물 불변 · 앱/엔진 무수정
+ok 593 - 39R FX ⑩ 37R/38R·39R C1 산출물 불변 · 앱/엔진 무수정
+  ---
+  duration_ms: 0.49958
+  ...
+# Subtest: 40R ① O0 — 거래소 달력의 마지막 세션이 확인되기 전에는 관측을 기록하지 않는다(pending)
+ok 594 - 40R ① O0 — 거래소 달력의 마지막 세션이 확인되기 전에는 관측을 기록하지 않는다(pending)
+  ---
+  duration_ms: 4.54225
+  ...
+# Subtest: 40R ①-b 중복 — 같은 원장·같은 YYYY-MM 이 두 번 기록되지 않는다
+ok 595 - 40R ①-b 중복 — 같은 원장·같은 YYYY-MM 이 두 번 기록되지 않는다
+  ---
+  duration_ms: 1.40545
+  ...
+# Subtest: 40R ② MDD 결측은 0% 로 통과시키지 않는다 — A1 미검증
+ok 596 - 40R ② MDD 결측은 0% 로 통과시키지 않는다 — A1 미검증
+  ---
+  duration_ms: 0.54899
+  ...
+# Subtest: 40R ② 수중 미회복(진행 중)은 완료 구간처럼 계산하지 않는다 — A4 미검증(우측 검열)
+ok 597 - 40R ② 수중 미회복(진행 중)은 완료 구간처럼 계산하지 않는다 — A4 미검증(우측 검열)
+  ---
+  duration_ms: 0.77726
+  ...
+# Subtest: 40R ③ 36개월은 안전성 점검 — 승격 후보·종결 없음, 60개월까지 기록
+ok 598 - 40R ③ 36개월은 안전성 점검 — 승격 후보·종결 없음, 60개월까지 기록
+  ---
+  duration_ms: 0.28309
+  ...
+# Subtest: 40R ④ 보류(held)는 확정과 분리하고, 복구 후 그 달 확정 1건·추가 확정 0건
+ok 599 - 40R ④ 보류(held)는 확정과 분리하고, 복구 후 그 달 확정 1건·추가 확정 0건
+  ---
+  duration_ms: 0.18391
+  ...
+# Subtest: 40R ⑤ P0-2 봄 확정 → CPI/PCE 충돌 겨울 후보 2개월 → 봄 유지
+ok 600 - 40R ⑤ P0-2 봄 확정 → CPI/PCE 충돌 겨울 후보 2개월 → 봄 유지
+  ---
+  duration_ms: 0.29424
+  ...
+# Subtest: 40R ⑤ P0-2 유효 겨울 → 결측 → 유효 겨울 은 연속이 아니다
+ok 601 - 40R ⑤ P0-2 유효 겨울 → 결측 → 유효 겨울 은 연속이 아니다
+  ---
+  duration_ms: 0.24496
+  ...
+# Subtest: 40R ⑤ P0-2 확정이 없으면 미확정으로 둔다
+ok 602 - 40R ⑤ P0-2 확정이 없으면 미확정으로 둔다
+  ---
+  duration_ms: 0.26734
+  ...
+# Subtest: 40R ⑥ P0-3 수출 결측(선행 단독)은 제한적 참고로 강등하고 신규 확정을 막는다
+ok 603 - 40R ⑥ P0-3 수출 결측(선행 단독)은 제한적 참고로 강등하고 신규 확정을 막는다
+  ---
+  duration_ms: 0.57931
+  ...
+# Subtest: 40R ⑦ P0-1 확정·후보·기준월·유사도를 별도 필드로 넘긴다
+ok 604 - 40R ⑦ P0-1 확정·후보·기준월·유사도를 별도 필드로 넘긴다
+  ---
+  duration_ms: 0.8235
+  ...
+# Subtest: 40R ⑦ P0-1 비경계일에는 Recession/침체를 노출하지 않는다
+ok 605 - 40R ⑦ P0-1 비경계일에는 Recession/침체를 노출하지 않는다
+  ---
+  duration_ms: 1.277509
+  ...
+# Subtest: 40R ⑧ 불변성 — 1번 탭 실전 엔진·비중·주문 diff 0
+ok 606 - 40R ⑧ 불변성 — 1번 탭 실전 엔진·비중·주문 diff 0
+  ---
+  duration_ms: 18.372499
+  ...
+# Subtest: 40R ⑧ 불변성 — 36R·39R 원장·38R 잠금 픽스처 SHA-256
+ok 607 - 40R ⑧ 불변성 — 36R·39R 원장·38R 잠금 픽스처 SHA-256
+  ---
+  duration_ms: 0.69066
+  ...
+# Subtest: 41-① 계열 선택·계산 — 발표치와 같은 값이 나온다(2026-12-17 ECOS 실측)
+ok 608 - 41-① 계열 선택·계산 — 발표치와 같은 값이 나온다(2026-12-17 ECOS 실측)
+  ---
+  duration_ms: 1.763
+  ...
+# Subtest: 41-①-b 전월비·전년동월비는 이전 시점이 없으면 만들지 않는다(이웃 달 대체 없음)
+ok 609 - 41-①-b 전월비·전년동월비는 이전 시점이 없으면 만들지 않는다(이웃 달 대체 없음)
+  ---
+  duration_ms: 0.1654
+  ...
+# Subtest: 41-② 급변 가드 — 레벨은 ±40%, 증감률은 절대 폭. 같은 관측월(개정)은 막지 않는다
+ok 610 - 41-② 급변 가드 — 레벨은 ±40%, 증감률은 절대 폭. 같은 관측월(개정)은 막지 않는다
+  ---
+  duration_ms: 0.3814
+  ...
+# Subtest: 41-②-b 가드가 걸린 지표만 이전 값을 유지하고, 나머지는 새 값으로 바뀐다
+ok 611 - 41-②-b 가드가 걸린 지표만 이전 값을 유지하고, 나머지는 새 값으로 바뀐다
+  ---
+  duration_ms: 1.57571
+  ...
+# Subtest: 41-③ 수출 증감률(kr-4)은 값·발표일·점수행이 그대로 수동으로 남는다
+ok 612 - 41-③ 수출 증감률(kr-4)은 값·발표일·점수행이 그대로 수동으로 남는다
+  ---
+  duration_ms: 1.40254
+  ...
+# Subtest: 41-④ 1번 탭 실전 점수행과 국면 적합도가 그대로다(겨울 19.0 · 봄 17.33 · 여름 70.0 · 가을 55.33)
+ok 613 - 41-④ 1번 탭 실전 점수행과 국면 적합도가 그대로다(겨울 19.0 · 봄 17.33 · 여름 70.0 · 가을 55.33)
+  ---
+  duration_ms: 0.31357
+  ...
+# Subtest: 41-⑤ 픽스처 메타 — 자동 9 / 수동 1 이 화면 라벨과 지표 플래그에 함께 적힌다
+ok 614 - 41-⑤ 픽스처 메타 — 자동 9 / 수동 1 이 화면 라벨과 지표 플래그에 함께 적힌다
+  ---
+  duration_ms: 0.14551
+  ...
+# Subtest: 41-⑤-b 저장 표기 — 무게·허용일수·값은 저장소 관례(15.0·60.0)대로 쓴다
+ok 615 - 41-⑤-b 저장 표기 — 무게·허용일수·값은 저장소 관례(15.0·60.0)대로 쓴다
+  ---
+  duration_ms: 0.28721
+  ...
+# Subtest: 41-⑤-c ECOS 응답 파싱 — 시점 표기를 YYYY-MM · YYYYQn 으로 정규화한다
+ok 616 - 41-⑤-c ECOS 응답 파싱 — 시점 표기를 YYYY-MM · YYYYQn 으로 정규화한다
+  ---
+  duration_ms: 0.76146
+  ...
+# Subtest: 41-⑤-d 발표일 — 규칙으로 다음 발표일을 만들고, 확인된 발표일이 있으면 그대로 둔다
+ok 617 - 41-⑤-d 발표일 — 규칙으로 다음 발표일을 만들고, 확인된 발표일이 있으면 그대로 둔다
+  ---
+  duration_ms: 0.53633
+  ...
+# Subtest: 미국 Scoring_Model: 가중점수·적합도·국면 비중이 엑셀과 같다
+ok 618 - 미국 Scoring_Model: 가중점수·적합도·국면 비중이 엑셀과 같다
+  ---
+  duration_ms: 1.36317
+  ...
+# Subtest: 미국 전월 점수(G:J열)도 엑셀과 같다
+ok 619 - 미국 전월 점수(G:J열)도 엑셀과 같다
+  ---
+  duration_ms: 0.25596
+  ...
+# Subtest: 한국 Scoring_Model: 가중점수·적합도가 엑셀과 같다
+ok 620 - 한국 Scoring_Model: 가중점수·적합도가 엑셀과 같다
+  ---
+  duration_ms: 0.39148
+  ...
+# Subtest: 지표가 빠지면 가중점수가 0으로 채워지되 complete=false 로 표시된다
+ok 621 - 지표가 빠지면 가중점수가 0으로 채워지되 complete=false 로 표시된다
+  ---
+  duration_ms: 0.23505
+  ...
+# Subtest: interp: 앵커 사이 직선보간·양끝 클램프
+ok 622 - interp: 앵커 사이 직선보간·양끝 클램프
+  ---
+  duration_ms: 0.17041
+  ...
+# Subtest: 연속신호: 레벨 60% + 모멘텀 40%
+ok 623 - 연속신호: 레벨 60% + 모멘텀 40%
+  ---
+  duration_ms: 0.17175
+  ...
+# Subtest: 축 점수: 클러스터 상대비중(ISM 0.35 / 서비스 0.25 / GDP 0.4)으로 합성된다
+ok 624 - 축 점수: 클러스터 상대비중(ISM 0.35 / 서비스 0.25 / GDP 0.4)으로 합성된다
+  ---
+  duration_ms: 0.85801
+  ...
+# Subtest: 축 점수: 지표가 절반 미만인 클러스터는 버리고, 축 가용률이 60% 미만이면 축을 비운다
+ok 625 - 축 점수: 지표가 절반 미만인 클러스터는 버리고, 축 가용률이 60% 미만이면 축을 비운다
+  ---
+  duration_ms: 0.28089
+  ...
+# Subtest: 한국 LEI 격리: 선행·동행(25%)이 구성항목(수출·소매)보다 큰 비중을 갖는다
+ok 626 - 한국 LEI 격리: 선행·동행(25%)이 구성항목(수출·소매)보다 큰 비중을 갖는다
+  ---
+  duration_ms: 0.419
+  ...
+# Subtest: 한국 신용축은 수동 입력이 없으면 비고, 넣으면 계산된다
+ok 627 - 한국 신용축은 수동 입력이 없으면 비고, 넣으면 계산된다
+  ---
+  duration_ms: 1.19426
+  ...
+# Subtest: 축 방향 표: |20| 이상만 up/down 으로 센다
+ok 628 - 축 방향 표: |20| 이상만 up/down 으로 센다
+  ---
+  duration_ms: 0.19796
+  ...
+# Subtest: 전환 신호가 없으면 HOLD
+ok 629 - 전환 신호가 없으면 HOLD
+  ---
+  duration_ms: 1.08424
+  ...
+# Subtest: 국면이 지난달과 다르면 WATCH (새 전환 신호)
+ok 630 - 국면이 지난달과 다르면 WATCH (새 전환 신호)
+  ---
+  duration_ms: 0.22363
+  ...
+# Subtest: WATCH 다음 달 같은 국면이 이어지면 CONFIRM(차이의 40%)
+ok 631 - WATCH 다음 달 같은 국면이 이어지면 CONFIRM(차이의 40%)
+  ---
+  duration_ms: 0.18694
+  ...
+# Subtest: WATCH 라도 지난달 2위 국면으로 넘어가는 중이면 CONFIRM (엑셀 B9 규칙)
+ok 632 - WATCH 라도 지난달 2위 국면으로 넘어가는 중이면 CONFIRM (엑셀 B9 규칙)
+  ---
+  duration_ms: 0.18558
+  ...
+# Subtest: CONFIRM·IMPLEMENT 는 국면이 유지되면 IMPLEMENT
+ok 633 - CONFIRM·IMPLEMENT 는 국면이 유지되면 IMPLEMENT
+  ---
+  duration_ms: 0.16288
+  ...
+# Subtest: IMPLEMENT 중에 국면이 바뀌면 WATCH 로 되돌린다
+ok 634 - IMPLEMENT 중에 국면이 바뀌면 WATCH 로 되돌린다
+  ---
+  duration_ms: 0.11462
+  ...
+# Subtest: 데이터 품질 LOW 는 다른 조건과 무관하게 WATCH 잠금
+ok 635 - 데이터 품질 LOW 는 다른 조건과 무관하게 WATCH 잠금
+  ---
+  duration_ms: 0.17029
+  ...
+# Subtest: 데이터 LOW 에서는 수동 예외단계도 적용되지 않고 경고를 남긴다
+ok 636 - 데이터 LOW 에서는 수동 예외단계도 적용되지 않고 경고를 남긴다
+  ---
+  duration_ms: 0.22471
+  ...
+# Subtest: 수동 예외단계는 만료일이 없으면 경고한다
+ok 637 - 수동 예외단계는 만료일이 없으면 경고한다
+  ---
+  duration_ms: 1.15775
+  ...
+# Subtest: 1·2위 격차가 기준(15점) 미만이면 전환 신호로 본다
+ok 638 - 1·2위 격차가 기준(15점) 미만이면 전환 신호로 본다
+  ---
+  duration_ms: 0.34137
+  ...
+# Subtest: 엑셀 "전환 감시" 표시는 단계가 아니라 경고로만 남긴다(국면·격차가 기준)
+ok 639 - 엑셀 "전환 감시" 표시는 단계가 아니라 경고로만 남긴다(국면·격차가 기준)
+  ---
+  duration_ms: 0.17371
+  ...
+# Subtest: 축 동방향이 부족하면 조건부 경고를 남긴다(확정 아님)
+ok 640 - 축 동방향이 부족하면 조건부 경고를 남긴다(확정 아님)
+  ---
+  duration_ms: 0.11513
+  ...
+# Subtest: Stop List 에 걸리면 매수 잠금, 단계는 유지
+ok 641 - Stop List 에 걸리면 매수 잠금, 단계는 유지
+  ---
+  duration_ms: 0.09272
+  ...
+# Subtest: 대피 플레이북: 매도만 허용, 하루 한도 표시
+ok 642 - 대피 플레이북: 매도만 허용, 하루 한도 표시
+  ---
+  duration_ms: 0.12805
+  ...
+# Subtest: 실행목표: WATCH 는 현재비중 고정, CONFIRM 은 40%, IMPLEMENT 는 목표까지
+ok 643 - 실행목표: WATCH 는 현재비중 고정, CONFIRM 은 40%, IMPLEMENT 는 목표까지
+  ---
+  duration_ms: 0.15978
+  ...
+# Subtest: 실행목표: 매수 잠금이면 증가만 막고 축소는 그대로
+ok 644 - 실행목표: 매수 잠금이면 증가만 막고 축소는 그대로
+  ---
+  duration_ms: 0.08428
+  ...
+# Subtest: 실행목표: 대피 모드에서는 현금성 대기만 늘어난다
+ok 645 - 실행목표: 대피 모드에서는 현금성 대기만 늘어난다
+  ---
+  duration_ms: 0.0761
+  ...
+# Subtest: 국면 판정 2×2: 성장 레벨 × 방향
+ok 646 - 국면 판정 2×2: 성장 레벨 × 방향
+  ---
+  duration_ms: 0.25788
+  ...
+# Subtest: 성장축을 못 쓰면 엑셀 가중합 1위로 대체하고 그 사실을 남긴다
+ok 647 - 성장축을 못 쓰면 엑셀 가중합 1위로 대체하고 그 사실을 남긴다
+  ---
+  duration_ms: 0.08086
+  ...
+# Subtest: ① 탭·제목이 ‘백테스트’ 대신 ‘간이 전략 시뮬레이션(가정 결과)’
+ok 648 - ① 탭·제목이 ‘백테스트’ 대신 ‘간이 전략 시뮬레이션(가정 결과)’
+  ---
+  duration_ms: 0.76318
+  ...
+# Subtest: ① 상단 고정 고지 3요소 + sticky
+ok 649 - ① 상단 고정 고지 3요소 + sticky
+  ---
+  duration_ms: 0.51893
+  ...
+# Subtest: ② 국면표의 모순 문구 삭제 + 개월 수·MDD 안내
+ok 650 - ② 국면표의 모순 문구 삭제 + 개월 수·MDD 안내
+  ---
+  duration_ms: 0.81234
+  ...
+# Subtest: ③ 헤드라인에 기간·연평균(IRR)·최악(MDD) 병기 + 균형 설명
+ok 651 - ③ 헤드라인에 기간·연평균(IRR)·최악(MDD) 병기 + 균형 설명
+  ---
+  duration_ms: 0.22163
+  ...
+# Subtest: ④ 기준일·배당·비용·환율·세금·벤치마크·IRR/TWR 정의 공개
+ok 652 - ④ 기준일·배당·비용·환율·세금·벤치마크·IRR/TWR 정의 공개
+  ---
+  duration_ms: 0.51222
+  ...
+# Subtest: ⑤ 단정 표현 완화 · ISA 가정 표기 · 입력 오류 처리
+ok 653 - ⑤ 단정 표현 완화 · ISA 가정 표기 · 입력 오류 처리
+  ---
+  duration_ms: 0.30672
+  ...
+# Subtest: ⑥ IRR·TWR 격차 문구(한국 ISA 필수)
+ok 654 - ⑥ IRR·TWR 격차 문구(한국 ISA 필수)
+  ---
+  duration_ms: 0.2209
+  ...
+# Subtest: ⑦ 계좌별 기준일 분리 표시
+ok 655 - ⑦ 계좌별 기준일 분리 표시
+  ---
+  duration_ms: 0.14241
+  ...
+# Subtest: 자동 수집 워크플로: 매일 2회 cron + 수동 실행 + 테스트 후 커밋
+ok 656 - 자동 수집 워크플로: 매일 2회 cron + 수동 실행 + 테스트 후 커밋
+  ---
+  duration_ms: 0.37654
+  ...
+# Subtest: 배포 설정: app/ 상대경로 + .nojekyll + 배포 문서
+ok 657 - 배포 설정: app/ 상대경로 + .nojekyll + 배포 문서
+  ---
+  duration_ms: 0.50456
+  ...
+# Subtest: 창 계산: 월 목록·월말일·일수 차
+ok 658 - 창 계산: 월 목록·월말일·일수 차
+  ---
+  duration_ms: 1.47119
+  ...
+# Subtest: ALFRED 공개 페이지 파싱: 빈티지 select 목록만, 중복 제거·정렬
+ok 659 - ALFRED 공개 페이지 파싱: 빈티지 select 목록만, 중복 제거·정렬
+  ---
+  duration_ms: 0.60185
+  ...
+# Subtest: FRED API 응답 파싱
+ok 660 - FRED API 응답 파싱
+  ---
+  duration_ms: 0.1594
+  ...
+# Subtest: 커버리지: 매달 공표가 있으면 100%, 95% 관문 통과
+ok 661 - 커버리지: 매달 공표가 있으면 100%, 95% 관문 통과
+  ---
+  duration_ms: 0.39502
+  ...
+# Subtest: 커버리지: 공표가 건너뛴 달은 시리즈별 지연 상한으로 잡아낸다(고정 45일은 놓친다)
+ok 662 - 커버리지: 공표가 건너뛴 달은 시리즈별 지연 상한으로 잡아낸다(고정 45일은 놓친다)
+  ---
+  duration_ms: 0.58942
+  ...
+# Subtest: 지연 상한 유도: 정상 공표 리듬이면 좁게, 표본이 없으면 상한값
+ok 663 - 지연 상한 유도: 정상 공표 리듬이면 좁게, 표본이 없으면 상한값
+  ---
+  duration_ms: 0.17939
+  ...
+# Subtest: 커버리지: 45일 지연 경계 — 46일 뒤 빈티지는 그 달을 복원하지 못한다
+ok 664 - 커버리지: 45일 지연 경계 — 46일 뒤 빈티지는 그 달을 복원하지 못한다
+  ---
+  duration_ms: 0.20406
+  ...
+# Subtest: 커버리지: 창 안 빈티지 수·최대 간격을 함께 남긴다
+ok 665 - 커버리지: 창 안 빈티지 수·최대 간격을 함께 남긴다
+  ---
+  duration_ms: 0.1415
+  ...
+# Subtest: 원천 요약: FRED CSV / ECOS / KOSIS / ECOS 817Y002 월별
+ok 666 - 원천 요약: FRED CSV / ECOS / KOSIS / ECOS 817Y002 월별
+  ---
+  duration_ms: 0.72093
+  ...
+# Subtest: 창 가용률은 실제 분모(개월 수)로 계산한다
+ok 667 - 창 가용률은 실제 분모(개월 수)로 계산한다
+  ---
+  duration_ms: 0.42724
+  ...
+# Subtest: readKrSeries: 여러 해 파일을 합치고 없는 패턴은 오류
+ok 668 - readKrSeries: 여러 해 파일을 합치고 없는 패턴은 오류
+  ---
+  duration_ms: 0.93694
+  ...
+# Subtest: 지표 목록에 build_cycle 이 쓰는 미국 시리즈가 모두 들어 있다
+ok 669 - 지표 목록에 build_cycle 이 쓰는 미국 시리즈가 모두 들어 있다
+  ---
+  duration_ms: 0.20953
+  ...
+# Subtest: 지표 목록에 한국 ECOS·KOSIS 시리즈가 모두 들어 있고 vintageAvailable=false 로 시작한다
+ok 670 - 지표 목록에 한국 ECOS·KOSIS 시리즈가 모두 들어 있고 vintageAvailable=false 로 시작한다
+  ---
+  duration_ms: 0.75156
+  ...
+1..670
+# tests 670
+# suites 0
+# pass 670
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7901.602929

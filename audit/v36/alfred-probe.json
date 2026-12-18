@@ -1,0 +1,483 @@
+{
+ "schema": "audit-v36-alfred-probe/v1",
+ "title": "42R P0-1 첨부2 — ALFRED 2011~2016 앞단 빈티지 수령 경로·T10Y3M 개정 분리 실측",
+ "version": "1.0.0",
+ "deterministic": true,
+ "offlineParseOnly": true,
+ "note": "네트워크 점검(2026-12-18, 0.5일 캡)에서 받은 ZIP 원자료를 오프라인으로 재파싱한 결과다. 수령 경로·시도·오류는 audit/v36/alfred-fetch-log.json 에 정적 기록됐다.",
+ "rawDir": "audit/v36/alfred-raw",
+ "rawFiles": {
+  "CPILFESL_4_2011_2016.zip": "ba01e4472cc5405e643bc0620a796288f357b7c5f3a296c4577a8218a19d6510",
+  "IC4WSA_4_2011_2016.zip": "8297ab05caf37a5976f127020a42197531c674ec421201831f8de1399104f996",
+  "INDPRO_4_2011_2016.zip": "1a7cfbeb3cf43c3c63551a9b838389287c55c506694a891ea6a1179cc8769352",
+  "PCEPILFE_4_2011_2016.zip": "07dfc8cb09e8b6a05180c10ef567a9700c035e77c7556edf7c46ffc69e144fa6",
+  "RRSFS_4_2011_2016.zip": "e9523831e445accbb97de0f30bdbf3ac63c760b3800700dc4122a92f9f799553",
+  "T10Y3M_3_2014.zip": "63f8ae664d9d98b8a2d67a7288aca86adeefeff9865bc5d8b7119315333d0d2a",
+  "T10Y3M_3_2015.zip": "11271f45fa5c32f935e6db905e954e5ac5a1477e15ac79787a628a9d624ac048",
+  "T10Y3M_3_2016.zip": "23f0a7610c39b0d7e23368105d3a725160062a9b06ea7e7340602b8cee307daa",
+  "T10Y3M_3_2017.zip": "de33fe9d4b84532260922fa91875b21d707bece352acfb3a9291606a5f5ed435",
+  "T10Y3M_3_2018.zip": "8704e235c5c1be2e2ea4cdac11966b358434bc926d4a719de07d9b812a242aa5",
+  "T10Y3M_3_2019.zip": "8b10e9e16a835d1453bd4f81f5b2aa90a32c601341ffe39ac3d1e6cd6472f3db",
+  "T10Y3M_3_2020.zip": "93d4f04ef5754a759da9ba30856b01af2640779ee68366c4c2b9a2d67f2db35a",
+  "T10Y3M_3_2021.zip": "9a768a83c1b0f1a8c11432cd298aa685282a0a7b8fdee7382376cb73926c870b",
+  "T10Y3M_3_2022.zip": "7e0a1165ec3902457f863484a8b9e7bdd1393ce15b8e921bd739b1d3c2c8bea9",
+  "T10Y3M_3_2023.zip": "d457bc6044dee66d6ed3fe4d159f82cd3800c8644256793bfe11e36e211cb46a",
+  "T10Y3M_3_2024.zip": "50380eeaaaa864e1deb5d7b32750bb3002dd0b721de8968c2b0886bb30c8d465",
+  "T10Y3M_3_2025.zip": "f8ff86bf62cd17d488ddce12921958f125be0a09d031f35b51d96bf56bbf4ed8",
+  "T10Y3M_3_2026.zip": "2b30ca8cafa79232b033120fd522e5a8f83c1b937c8d9f43e34009332eab31f6",
+  "T10Y3M_4_2011_2016_chunk0.zip": "5a5290025418ec0260d30b81915c20463d71474a2aa30cbedf67a5fef84147a2",
+  "T10Y3M_4_2011_2016_chunk1.zip": "21106588c5dabf897e8b7f49ceed17be7f3662beae7584adedb9c8bb365e7222"
+ },
+ "part1_initialRelease2011_2016": {
+  "status": "수령 성공 — API 키 없이 스크립트 POST(빈티지 목록 선택 포함)로 5계열 전부 200 ZIP",
+  "label": "[실측-당시값]",
+  "series": {
+   "INDPRO": {
+    "file": "INDPRO_4_2011_2016.zip",
+    "sha256": "1a7cfbeb3cf43c3c63551a9b838389287c55c506694a891ea6a1179cc8769352",
+    "csvName": "obs.,_initial_release_only.csv",
+    "header": "period_start_date,INDPRO,realtime_start_date",
+    "rows": 71,
+    "firstPeriod": "2011-01-01",
+    "lastPeriod": "2016-11-01",
+    "monthsCovered": 71,
+    "warmupMonths2011_2014": 48,
+    "warmupFirst": "2011-01",
+    "warmupLast": "2014-12",
+    "releaseLagDays": {
+     "min": 14,
+     "median": 16,
+     "max": 28
+    },
+    "anomalies": [],
+    "blankRows": 0,
+    "valueRuleOk": true,
+    "duplicates": 0,
+    "label": "[실측-당시값]"
+   },
+   "RRSFS": {
+    "file": "RRSFS_4_2011_2016.zip",
+    "sha256": "e9523831e445accbb97de0f30bdbf3ac63c760b3800700dc4122a92f9f799553",
+    "csvName": "obs.,_initial_release_only.csv",
+    "header": "period_start_date,RRSFS,realtime_start_date",
+    "rows": 71,
+    "firstPeriod": "2011-01-01",
+    "lastPeriod": "2016-11-01",
+    "monthsCovered": 71,
+    "warmupMonths2011_2014": 48,
+    "warmupFirst": "2011-01",
+    "warmupLast": "2014-12",
+    "releaseLagDays": {
+     "min": 13,
+     "median": 16,
+     "max": 30
+    },
+    "anomalies": [],
+    "blankRows": 0,
+    "valueRuleOk": true,
+    "duplicates": 0,
+    "label": "[실측-당시값]"
+   },
+   "IC4WSA": {
+    "file": "IC4WSA_4_2011_2016.zip",
+    "sha256": "8297ab05caf37a5976f127020a42197531c674ec421201831f8de1399104f996",
+    "csvName": "obs.,_initial_release_only.csv",
+    "header": "period_start_date,IC4WSA,realtime_start_date",
+    "rows": 313,
+    "firstPeriod": "2011-01-01",
+    "lastPeriod": "2016-12-24",
+    "monthsCovered": 72,
+    "warmupMonths2011_2014": 48,
+    "warmupFirst": "2011-01",
+    "warmupLast": "2014-12",
+    "releaseLagDays": {
+     "min": -25,
+     "median": -10,
+     "max": 5
+    },
+    "anomalies": [],
+    "blankRows": 0,
+    "valueRuleOk": true,
+    "duplicates": 0,
+    "label": "[실측-당시값]"
+   },
+   "CPILFESL": {
+    "file": "CPILFESL_4_2011_2016.zip",
+    "sha256": "ba01e4472cc5405e643bc0620a796288f357b7c5f3a296c4577a8218a19d6510",
+    "csvName": "obs.,_initial_release_only.csv",
+    "header": "period_start_date,CPILFESL,realtime_start_date",
+    "rows": 71,
+    "firstPeriod": "2011-01-01",
+    "lastPeriod": "2016-11-01",
+    "monthsCovered": 71,
+    "warmupMonths2011_2014": 48,
+    "warmupFirst": "2011-01",
+    "warmupLast": "2014-12",
+    "releaseLagDays": {
+     "min": 13,
+     "median": 16,
+     "max": 30
+    },
+    "anomalies": [],
+    "blankRows": 0,
+    "valueRuleOk": true,
+    "duplicates": 0,
+    "label": "[실측-당시값]"
+   },
+   "PCEPILFE": {
+    "file": "PCEPILFE_4_2011_2016.zip",
+    "sha256": "07dfc8cb09e8b6a05180c10ef567a9700c035e77c7556edf7c46ffc69e144fa6",
+    "csvName": "obs.,_initial_release_only.csv",
+    "header": "period_start_date,PCEPILFE,realtime_start_date",
+    "rows": 71,
+    "firstPeriod": "2011-01-01",
+    "lastPeriod": "2016-11-01",
+    "monthsCovered": 71,
+    "warmupMonths2011_2014": 48,
+    "warmupFirst": "2011-01",
+    "warmupLast": "2014-12",
+    "releaseLagDays": {
+     "min": 21,
+     "median": 29,
+     "max": 39
+    },
+    "anomalies": [],
+    "blankRows": 0,
+    "valueRuleOk": true,
+    "duplicates": 0,
+    "label": "[실측-당시값]"
+   }
+  },
+  "how": "POST https://alfred.stlouisfed.org/series/downloaddata?seid=<ID> · form[obs_start_date]=2011-01-01 · form[obs_end_date]=2016-12-31 · form[selected_vintage_dates][]=2011~2016 빈티지 전체 · form[file_type]=4(Observations, Initial Release Only) · form[file_format]=csv · form[unit]=lin"
+ },
+ "part2_t10y3m": {
+  "initialRelease": {
+   "requestedObservationRange": "2011-01-01~2016-12-31",
+   "requestedVintages": 721,
+   "chunks": [
+    {
+     "file": "T10Y3M_4_2011_2016_chunk0.zip",
+     "sha256": "5a5290025418ec0260d30b81915c20463d71474a2aa30cbedf67a5fef84147a2",
+     "rows": 409,
+     "blankHolidayRows": 15,
+     "firstPeriod": "2014-01-27",
+     "lastPeriod": "2015-09-10",
+     "anomalies": 0,
+     "blankExamples": [
+      {
+       "line": 17,
+       "date": "2014-02-17",
+       "releaseDate": "2014-02-19",
+       "raw": "2014-02-17,,2014-02-19"
+      },
+      {
+       "line": 61,
+       "date": "2014-04-18",
+       "releaseDate": "2014-04-22",
+       "raw": "2014-04-18,,2014-04-22"
+      },
+      {
+       "line": 87,
+       "date": "2014-05-26",
+       "releaseDate": "2014-05-28",
+       "raw": "2014-05-26,,2014-05-28"
+      }
+     ]
+    },
+    {
+     "file": "T10Y3M_4_2011_2016_chunk1.zip",
+     "sha256": "21106588c5dabf897e8b7f49ceed17be7f3662beae7584adedb9c8bb365e7222",
+     "rows": 325,
+     "blankHolidayRows": 15,
+     "firstPeriod": "2015-09-11",
+     "lastPeriod": "2016-12-29",
+     "anomalies": 0,
+     "blankExamples": [
+      {
+       "line": 23,
+       "date": "2015-10-12",
+       "releaseDate": "2015-10-14",
+       "raw": "2015-10-12,,2015-10-14"
+      },
+      {
+       "line": 45,
+       "date": "2015-11-11",
+       "releaseDate": "2015-11-13",
+       "raw": "2015-11-11,,2015-11-13"
+      },
+      {
+       "line": 56,
+       "date": "2015-11-26",
+       "releaseDate": "2015-11-27",
+       "raw": "2015-11-26,,2015-11-27"
+      }
+     ]
+    }
+   ],
+   "rows": 734,
+   "availableFirst": "2014-01-27",
+   "availableLast": "2016-12-29",
+   "missingRange": "2011-01-01~2014-01-26",
+   "blankHolidayRowsNote": "T10Y3M 일별 자료의 공란 행은 미국 채권시장 휴장일(예: 2014-02-17 Presidents Day, 2014-04-18 Good Friday)로 값이 비어 있고 공표일만 있다 — 오류가 아니라 관측 없음이다.",
+   "missingNote": "ALFRED 의 T10Y3M 첫 빈티지가 2014-01-27 이라 그 이전 관측의 최초 발표값은 ALFRED 최초발표 전용 다운로드에 나타나지 않았다(요청 범위를 2011-01-01 로 줬는데도 결과 첫 행이 2014-01-27). 2011~2013 앞단은 [확인불가].",
+   "label": "[실측-당시값] (2014-01-27~2016-12-29) · [확인불가] (2011-01-01~2014-01-26)"
+  },
+  "revisionScan": {
+   "files": [
+    {
+     "file": "T10Y3M_3_2014.zip",
+     "sha256": "63f8ae664d9d98b8a2d67a7288aca86adeefeff9865bc5d8b7119315333d0d2a",
+     "vintages": 228,
+     "rows": 242,
+     "firstVintage": "20140128",
+     "lastVintage": "20141231"
+    },
+    {
+     "file": "T10Y3M_3_2015.zip",
+     "sha256": "11271f45fa5c32f935e6db905e954e5ac5a1477e15ac79787a628a9d624ac048",
+     "vintages": 246,
+     "rows": 261,
+     "firstVintage": "20150105",
+     "lastVintage": "20151231"
+    },
+    {
+     "file": "T10Y3M_3_2016.zip",
+     "sha256": "23f0a7610c39b0d7e23368105d3a725160062a9b06ea7e7340602b8cee307daa",
+     "vintages": 246,
+     "rows": 260,
+     "firstVintage": "20160104",
+     "lastVintage": "20161230"
+    },
+    {
+     "file": "T10Y3M_3_2017.zip",
+     "sha256": "de33fe9d4b84532260922fa91875b21d707bece352acfb3a9291606a5f5ed435",
+     "vintages": 241,
+     "rows": 259,
+     "firstVintage": "20170103",
+     "lastVintage": "20171229"
+    },
+    {
+     "file": "T10Y3M_3_2018.zip",
+     "sha256": "8704e235c5c1be2e2ea4cdac11966b358434bc926d4a719de07d9b812a242aa5",
+     "vintages": 246,
+     "rows": 260,
+     "firstVintage": "20180102",
+     "lastVintage": "20181231"
+    },
+    {
+     "file": "T10Y3M_3_2019.zip",
+     "sha256": "8b10e9e16a835d1453bd4f81f5b2aa90a32c601341ffe39ac3d1e6cd6472f3db",
+     "vintages": 248,
+     "rows": 261,
+     "firstVintage": "20190102",
+     "lastVintage": "20191231"
+    },
+    {
+     "file": "T10Y3M_3_2020.zip",
+     "sha256": "93d4f04ef5754a759da9ba30856b01af2640779ee68366c4c2b9a2d67f2db35a",
+     "vintages": 247,
+     "rows": 262,
+     "firstVintage": "20200103",
+     "lastVintage": "20201231"
+    },
+    {
+     "file": "T10Y3M_3_2021.zip",
+     "sha256": "9a768a83c1b0f1a8c11432cd298aa685282a0a7b8fdee7382376cb73926c870b",
+     "vintages": 249,
+     "rows": 260,
+     "firstVintage": "20210104",
+     "lastVintage": "20211230"
+    },
+    {
+     "file": "T10Y3M_3_2022.zip",
+     "sha256": "7e0a1165ec3902457f863484a8b9e7bdd1393ce15b8e921bd739b1d3c2c8bea9",
+     "vintages": 247,
+     "rows": 260,
+     "firstVintage": "20220103",
+     "lastVintage": "20221230"
+    },
+    {
+     "file": "T10Y3M_3_2023.zip",
+     "sha256": "d457bc6044dee66d6ed3fe4d159f82cd3800c8644256793bfe11e36e211cb46a",
+     "vintages": 248,
+     "rows": 260,
+     "firstVintage": "20230103",
+     "lastVintage": "20231229"
+    },
+    {
+     "file": "T10Y3M_3_2024.zip",
+     "sha256": "50380eeaaaa864e1deb5d7b32750bb3002dd0b721de8968c2b0886bb30c8d465",
+     "vintages": 249,
+     "rows": 262,
+     "firstVintage": "20240102",
+     "lastVintage": "20241231"
+    },
+    {
+     "file": "T10Y3M_3_2025.zip",
+     "sha256": "f8ff86bf62cd17d488ddce12921958f125be0a09d031f35b51d96bf56bbf4ed8",
+     "vintages": 247,
+     "rows": 261,
+     "firstVintage": "20250102",
+     "lastVintage": "20251231"
+    },
+    {
+     "file": "T10Y3M_3_2026.zip",
+     "sha256": "2b30ca8cafa79232b033120fd522e5a8f83c1b937c8d9f43e34009332eab31f6",
+     "vintages": 240,
+     "rows": 251,
+     "firstVintage": "20260102",
+     "lastVintage": "20261217"
+    }
+   ],
+   "fileCount": 13,
+   "vintageColumns": 3182,
+   "firstVintageBaseline": "2014-01-27 (file_type=3 의 첫 빈티지는 열이 아니라 비교 기준선이라 열 수에 포함되지 않는다)",
+   "vintagesTotal": 3183,
+   "rowsTotal": 3359,
+   "multiCellRows": 2,
+   "observationDates": 3221,
+   "observationRange": {
+    "first": "2014-01-27",
+    "last": "2026-12-17"
+   },
+   "weekdaysInRange": 3364,
+   "weekdaysWithoutRow": 143,
+   "revisionCount": 2,
+   "revisionRate": {
+    "numerator": 2,
+    "denominator": 3221,
+    "point": 0.0006209251785159888,
+    "ci95": {
+     "method": "Clopper-Pearson",
+     "low": 0.00007520576737064748,
+     "high": 0.0022411768291992354
+    },
+    "wilson95": {
+     "low": 0.0001702965983085053,
+     "high": 0.0022612830377216333
+    }
+   },
+   "revisions": [
+    {
+     "observationDate": "2022-04-01",
+     "sequence": [
+      {
+       "vintage": "20220401",
+       "value": 1.85
+      },
+      {
+       "vintage": "20220405",
+       "value": 1.86
+      }
+     ],
+     "maxAbsDelta": 0.01,
+     "zeroCrossed": false
+    },
+    {
+     "observationDate": "2022-05-18",
+     "sequence": [
+      {
+       "vintage": "20220518",
+       "value": 1.85
+      },
+      {
+       "vintage": "20220519",
+       "value": 1.86
+      }
+     ],
+     "maxAbsDelta": 0.01,
+     "zeroCrossed": false
+    }
+   ],
+   "maxAbsDelta": 0.01,
+   "maxAbsDeltaExample": {
+    "observationDate": "2022-04-01",
+    "from": 1.85,
+    "to": 1.86
+   },
+   "zeroCrossCount": 0,
+   "zeroCrossRateAmongObservations": {
+    "numerator": 0,
+    "denominator": 3221,
+    "point": 0,
+    "ci95": {
+     "method": "Clopper-Pearson",
+     "low": 0,
+     "high": 0.0011446035079052397
+    },
+    "wilson95": {
+     "low": 1.0842021724855044e-19,
+     "high": 0.00119120858180077
+    }
+   },
+   "zeroCrossRateAmongRevisions": {
+    "numerator": 0,
+    "denominator": 2,
+    "point": 0,
+    "ci95": {
+     "method": "Clopper-Pearson",
+     "low": 0,
+     "high": 0.841886116991581
+    },
+    "wilson95": {
+     "low": 0,
+     "high": 0.6576197724933469
+    }
+   },
+   "zeroCrossObservationDates": [],
+   "methodNote": "ALFRED Output Format \"Observations by Vintage Date, New and Revised Observations Only\"(file_type=3) — 직전 빈티지 대비 새 관측 또는 값이 바뀐 관측만 행으로 온다. 연도별 11개 ZIP(2014~2026)을 관측일 키로 합쳐 같은 관측일의 빈티지 간 값 변경만 분리했다. file_type=3 은 첫 빈티지(2014-01-27)를 기준선으로 쓰므로 그 이전 관측의 개정은 잡지 못한다 — 이 한계를 결론에 명시한다.",
+   "label": "[실측-당시값]"
+  },
+  "verdict": {
+   "noRevisionClaimAllowed": false,
+   "statement": "빈티지 3183개(첫 빈티지 2014-01-27 + 열 3182개)·관측일 3221개(2014-01-27~2026-12-17)를 훑은 결과 같은 관측일 값이 바뀐 건 2건(최대 |Δ|=0.01), 0선 교차 0건이다. \"무개정\"은 성립하지 않는다(2건의 0.01 개정이 있다). 다만 0선 교차는 0건이며, 이는 2014-01-27 이후 구간·file_type=3 이 잡는 변경 기준의 실측이다. 2011~2013 구간은 ALFRED 빈티지가 없어 [확인불가], NFCI 는 계속 [미검증]이다.",
+   "covers": "2014-01-27~2026-12-17 (ALFRED T10Y3M 첫 빈티지 이후 전 구간)",
+   "notCovered": [
+    "2011-01-01~2014-01-26 (첫 빈티지 이전 — [확인불가])",
+    "첫 빈티지 시점에 이미 존재하던 과거 관측(1982~2014-01-27)의 개정 이력은 file_type=3 기준선에 포함되지 않음 — [확인불가]"
+   ],
+   "labels": {
+    "measured": "[실측-당시값]",
+    "missingWarmup2011_2013": "[확인불가]",
+    "nfci": "[미검증]"
+   }
+  }
+ },
+ "summary": {
+  "series2011_2016Fetched": 5,
+  "series2011_2016Requested": 5,
+  "t10y3mFirstVintage": "2014-01-27",
+  "t10y3mObservationDates": 3221,
+  "t10y3mRevisionCount": 2,
+  "t10y3mMaxAbsDelta": 0.01,
+  "t10y3mZeroCrossCount": 0,
+  "t10y3mZeroCrossRate": {
+   "numerator": 0,
+   "denominator": 3221,
+   "point": 0,
+   "ci95": {
+    "method": "Clopper-Pearson",
+    "low": 0,
+    "high": 0.0011446035079052397
+   },
+   "wilson95": {
+    "low": 1.0842021724855044e-19,
+    "high": 0.00119120858180077
+   }
+  },
+  "t10y3mRevisionRate": {
+   "numerator": 2,
+   "denominator": 3221,
+   "point": 0.0006209251785159888,
+   "ci95": {
+    "method": "Clopper-Pearson",
+    "low": 0.00007520576737064748,
+    "high": 0.0022411768291992354
+   },
+   "wilson95": {
+    "low": 0.0001702965983085053,
+    "high": 0.0022612830377216333
+   }
+  }
+ }
+}

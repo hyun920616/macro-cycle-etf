@@ -1,0 +1,180 @@
+{
+  "schema": "audit-v36-alfred-fetch-log/v1",
+  "probedAt": "2026-12-18T14:43:00+09:00",
+  "probedAtNote": "2026-12-18 14:43~14:47 KST (0.5일 캡 내)",
+  "probedFrom": "work sandbox (python3 urllib.request, 기본 Python-urllib UA)",
+  "network": "공개 인터넷. API 키 없음(FRED_API_KEY 없음). 로그인 없음.",
+  "endpoint": {
+    "url": "https://alfred.stlouisfed.org/series/downloaddata?seid=<ID>",
+    "method": "GET (페이지·빈티지 목록) → POST (다운로드 폼)",
+    "postFields": [
+      "form[units]=lin",
+      "form[obs_start_date]=YYYY-MM-DD",
+      "form[obs_end_date]=YYYY-MM-DD",
+      "form[selected_vintage_dates][]=YYYY-MM-DD (반복 — 이 필드를 빼면 'No vintages dates' 오류)",
+      "form[file_type]=4 (Observations, Initial Release Only) | 3 (Observations by Vintage Date, New and Revised Observations Only)",
+      "form[file_format]=csv (Zipped CSV)",
+      "form[download_data]=Download data"
+    ],
+    "headers": "Content-Type: application/x-www-form-urlencoded, Referer: 같은 URL"
+  },
+  "vintagePages": {
+    "INDPRO": {
+      "http": 200,
+      "bytes": 128833,
+      "vintages": 1227,
+      "first": "1927-01-26",
+      "last": "2026-12-16",
+      "vintages2011_2016": 77
+    },
+    "RRSFS": {
+      "http": 200,
+      "bytes": 71424,
+      "vintages": 498,
+      "first": "2001-06-15",
+      "last": "2026-12-16",
+      "vintages2011_2016": 143
+    },
+    "IC4WSA": {
+      "http": 200,
+      "bytes": 103911,
+      "vintages": 911,
+      "first": "2009-05-28",
+      "last": "2026-12-17",
+      "vintages2011_2016": 313
+    },
+    "CPILFESL": {
+      "http": 200,
+      "bytes": 62092,
+      "vintages": 379,
+      "first": "1996-12-12",
+      "last": "2026-12-10",
+      "vintages2011_2016": 77
+    },
+    "PCEPILFE": {
+      "http": 200,
+      "bytes": 57158,
+      "vintages": 318,
+      "first": "2000-08-01",
+      "last": "2026-11-25",
+      "vintages2011_2016": 72
+    },
+    "T10Y3M": {
+      "http": 200,
+      "bytes": 283467,
+      "vintages": 3183,
+      "first": "2014-01-27",
+      "last": "2026-12-17",
+      "vintages2011_2016": 721,
+      "note": "2014-01-27~2016-12-30 만 존재(그 이전 빈티지 없음)"
+    }
+  },
+  "requests": [
+    {
+      "series": "INDPRO",
+      "purpose": "2011~2016 최초 발표값(file_type=4)",
+      "vintagesSelected": 77,
+      "obsRange": "2011-01-01~2016-12-31",
+      "result": "HTTP 200 application/zip · 2,465 bytes · 71행(2011-01-01~2016-11-01) · 파일명 INDPRO_4.zip",
+      "savedAs": "audit/v36/alfred-raw/INDPRO_4_2011_2016.zip",
+      "seconds": 0.7
+    },
+    {
+      "series": "RRSFS",
+      "purpose": "2011~2016 최초 발표값(file_type=4)",
+      "vintagesSelected": 143,
+      "obsRange": "2011-01-01~2016-12-31",
+      "result": "HTTP 200 application/zip · 1,936 bytes · 71행(2011-01-01~2016-11-01)",
+      "savedAs": "audit/v36/alfred-raw/RRSFS_4_2011_2016.zip",
+      "seconds": 0.4
+    },
+    {
+      "series": "IC4WSA",
+      "purpose": "2011~2016 최초 발표값(file_type=4) — 주간",
+      "vintagesSelected": 313,
+      "obsRange": "2011-01-01~2016-12-31",
+      "result": "HTTP 200 application/zip · 4,184 bytes · 313행(2011-01-01~2016-12-24)",
+      "savedAs": "audit/v36/alfred-raw/IC4WSA_4_2011_2016.zip",
+      "seconds": 0.6
+    },
+    {
+      "series": "CPILFESL",
+      "purpose": "2011~2016 최초 발표값(file_type=4)",
+      "vintagesSelected": 77,
+      "obsRange": "2011-01-01~2016-12-31",
+      "result": "HTTP 200 application/zip · 1,942 bytes · 71행(2011-01-01~2016-11-01)",
+      "savedAs": "audit/v36/alfred-raw/CPILFESL_4_2011_2016.zip",
+      "seconds": 0.3
+    },
+    {
+      "series": "PCEPILFE",
+      "purpose": "2011~2016 최초 발표값(file_type=4)",
+      "vintagesSelected": 72,
+      "obsRange": "2011-01-01~2016-12-31",
+      "result": "HTTP 200 application/zip · 1,801 bytes · 71행(2011-01-01~2016-11-01)",
+      "savedAs": "audit/v36/alfred-raw/PCEPILFE_4_2011_2016.zip",
+      "seconds": 0.4
+    },
+    {
+      "series": "T10Y3M",
+      "purpose": "2011~2016 최초 발표값(file_type=4) — 일별 721개 빈티지는 한 번에 안 됨(450 한도) → 400+321 분할",
+      "vintagesSelected": "chunk0 400 (2014-01-27~2015-09-11), chunk1 321 (2015-09-14~2016-12-30)",
+      "obsRange": "2011-01-01~2016-12-31",
+      "result": "HTTP 200 application/zip · chunk0 값행 409 + 휴장 공란 15 = 424행(2014-01-27~2015-09-10) · chunk1 값행 325 + 공란 15 = 340행(2015-09-11~2016-12-29). 결과는 2014-01-27 에서 시작 — 2011-01~2014-01-26 은 나오지 않음(첫 빈티지 이전).",
+      "savedAs": [
+        "audit/v36/alfred-raw/T10Y3M_4_2011_2016_chunk0.zip",
+        "audit/v36/alfred-raw/T10Y3M_4_2011_2016_chunk1.zip"
+      ]
+    },
+    {
+      "series": "T10Y3M",
+      "purpose": "빈티지 간 같은 관측일 값 변경(개정) — file_type=3(New and Revised Observations Only), 2014~2026 연도별 13회(2014~2026 = 13개년)",
+      "vintagesSelected": "229(2014)·246(2015)·246(2016)·241(2017)·246(2018)·248(2019)·247(2020)·249(2021)·247(2022)·248(2023)·249(2024)·247(2025)·240(2026) = 3,183",
+      "obsRange": "각 연도 01-01~12-31 (2026 은 ALFRED 상한 2026-12-17)",
+      "result": "전부 HTTP 200 application/zip · 연도별 4~4.6KB · 합계 2,856행 · 합쳐서 관측일 3,221개",
+      "savedAs": "audit/v36/alfred-raw/T10Y3M_3_2014.zip … T10Y3M_3_2026.zip"
+    }
+  ],
+  "errorsObserved": [
+    {
+      "try": "빈티지 목록을 선택하지 않고 file_type=4 POST (42R 방식)",
+      "http": 200,
+      "body": "HTML — \"No vintages dates have been specified. Either select vintage dates from the list below or enter vintage dates in the text box below.\""
+    },
+    {
+      "try": "entered_vintage_dates=2014-01-27 하나만 넣고 file_type=4 POST",
+      "http": 200,
+      "body": "HTML — \"All vintage dates are before the second vintage date \\\"2014-01-28\\\" and are not available for the output format \\\"Observations, Initial Release Only\\\". The output format \\\"Observations, Initial Release Only\\\" requires that at least 2 releases of data exist ...\""
+    },
+    {
+      "try": "entered_vintage_dates=2014-01-27,2014-01-28 (2개) file_type=4 POST",
+      "http": 500,
+      "body": "(빈 본문)"
+    },
+    {
+      "try": "T10Y3M 빈티지 721개 한 번에 file_type=4 POST",
+      "http": 200,
+      "body": "HTML — \"You may only download 450 vintages at one time for a frequency of Daily. Currently, you have 721 vintage dates specified.\""
+    },
+    {
+      "try": "T10Y3M obs_end_date=2026-12-31",
+      "http": 200,
+      "body": "HTML — \"Data is not available after 2026-12-17\""
+    },
+    {
+      "try": "첫 curl 요청(-m 40, connect 10) 1회 시간 초과(0 bytes)",
+      "http": null,
+      "body": "재시도 시 2.3초 만에 200 · ALFRED(Akamai) 응답이 간헐적으로 느리거나 붙잡힘 — 1A 보고서의 'Mozilla UA 사용 시 시간 초과'와 같은 계열의 현상으로 보이나 이번에는 기본 python UA 로 성공."
+    }
+  ],
+  "conclusion": {
+    "autoBulkWithoutApiKey": "가능 — 단 빈티지 날짜를 form[selected_vintage_dates][] 로 반드시 함께 보내야 하고(빈 목록은 거부), 일별 계열은 450개 빈티지 단위로 분할해야 하며, 관측 종료일은 시리즈 최신 가용일(2026-12-17)을 넘으면 거부된다.",
+    "frontWarmup2011_2016": "미국 경기축 5계열(INDPRO·RRSFS·IC4WSA·CPILFESL·PCEPILFE)은 2011~2016 최초 발표값을 API 키 없이 수령했다. T10Y3M 은 첫 빈티지가 2014-01-27 이라 2011-01~2014-01-26 최초 발표값은 받을 수 없다 → [확인불가].",
+    "t10y3m": "같은 관측일 값 변경 실측: 개정 2건(2022-04-01 1.85→1.86, 2022-05-18 1.85→1.86), 최대 |Δ|=0.01, 0선 교차 0건. '무개정' 단정 불가."
+  },
+  "capCompliance": {
+    "cap": "0.5일",
+    "elapsedApproxMinutes": 5,
+    "note": "네트워크 점검은 약 5분 만에 끝났다. 추가 대량 수령(2017~2026 전 시리즈 등)은 P0-2 범위로 미뤘다."
+  }
+}
