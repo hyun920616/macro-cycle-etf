@@ -1,0 +1,44 @@
+[reproduce] root=/workspace/projects/macro-cycle-pwa
+[reproduce] node=/workspace/.tools/node-v22/bin/node (v22.14.0)
+[reproduce] 1/3 입력·보호 파일 체크섬 검증
+verify-inputs: PASS (80 files checked, 0 failed)
+[reproduce] 2/3 오프라인 재생성
+alfred-probe: 5계열 2011~2016=5/5 · T10Y3M 관측일 3221 · 개정 2건 · max|Δ| 0.01 · 0선교차 0
+wrote audit/v36/alfred-probe.json
+negative-controls: 30회 × 블록 12개월 · 원자료 180행 · 1628ms
+  US-V31: 실제 7신호(7/120) vs 플라시보 평균 5.1333 · 차이 1.8667 · p(≥실제) 0.3226
+  US-BASE: 실제 10신호(10/120) vs 플라시보 평균 11.2 · 차이 -1.2 · p(≥실제) 0.7097
+  US-C1: 실제 8신호(8/120) vs 플라시보 평균 5.3 · 차이 2.7 · p(≥실제) 0.129
+  US-C2: 실제 8신호(8/120) vs 플라시보 평균 3.3333 · 차이 4.6667 · p(≥실제) 0.0323
+  KR-BASE: 실제 33신호(33/120) vs 플라시보 평균 25.3333 · 차이 7.6667 · p(≥실제) 0.0323
+  KR-C1: 실제 26신호(26/120) vs 플라시보 평균 11.6 · 차이 14.4 · p(≥실제) 0.0323
+wrote audit/v36/negative-controls.json (1150 KB)
+v36 p0-2 산출 완료
+  US-V31: directionReady 119/120 · A2 matched 10 events · unconfirmed 83.33%
+  US-BASE: directionReady 119/120 · A2 matched 19 events · unconfirmed 73.33%
+  US-C1: directionReady 116/120 · A2 matched 14 events · unconfirmed 85%
+  US-C2: directionReady 116/120 · A2 matched 14 events · unconfirmed 80.83%
+  CFNAIMA3 missing warmup: 2011-01,2011-02,2011-03,2011-04
+  parity step3 US/KR: undefined
+  files: audit/v36/p0-2-as-published.json, audit/v36/p0-2-definition-grid-detail.json, audit/v36/p0-2-benchmarks.json, audit/v36/p0-2-attribution.json, audit/v36/p0-2-ablation.csv, audit/v36/p0-2-us-revised-insample-aux.csv, audit/v36/p0-2-report.md
+P0-3 고용 복원: 신규 15/15 · 합계 20/20 · 이중 전사 일치 20/20
+  KR-B1p F1 6/18 (33.333%, CP상한 55.405%) · F2 6/14 (42.857%, CP상한 67.497%)
+  KR-B1b F1 2/18 (11.111%, CP상한 31.026%) · F2 5/14 (35.714%, CP상한 60.959%)
+  KR-B2 F1 5/18 (27.778%, CP상한 49.783%) · F2 1/14 (7.143%, CP상한 29.673%)
+  KR-D1 F3 3/14 (21.429%, CP상한 46.566%) · 합동 F1 13/54 F2 12/42
+대표성 매트릭스 14행 · 동행지수 교차표 13행
+  audit/v36/p0-3-kr-employment-restoration.json (48028B, 764528ff471a)
+  audit/v36/p0-3-kr-discrepancy-fliprate.json (58660B, 36664d6130ec)
+  audit/v36/p0-3-report.md (16556B, a23297e978ed)
+  audit/v36/p0-3-kr-representativeness-matrix.csv (8655B, 7b02301a4553)
+  audit/v36/p0-3-kr-coincident-crosswalk.csv (5423B, a35c1b16eb55)
+  audit/v36/p0-3-kr-coincident-crosswalk.json (27723B, cb75af4d75a3)
+v36 bundle tables: coverage 198행 · definition-grid 48행 · independent-benchmark 14행 · rubric 202줄
+[reproduce] 3/3 출력 체크섬 검증
+verify-outputs: PASS (21 files checked, 0 failed)
+[reproduce] PASS — 오프라인 재현·출력 체크섬 일치 (P0-1+P0-2+P0-3)
+
+[2회 연속 체크섬 비교]
+run1: bb06e5f6f3ffa744bf331e5e5d5ca361ebaece75694dadcf6775b71f31aafed0
+run2: bb06e5f6f3ffa744bf331e5e5d5ca361ebaece75694dadcf6775b71f31aafed0
+동일: YES

@@ -2,9 +2,9 @@
  "schema": "audit-v36-manifest/v1",
  "version": "1.0.0",
  "bundle": "audit/v36",
- "commitHash": "63c7305b9a24ed07767dd0f7c63abffa0a4d819b",
+ "commitHash": "e7dcd599b1f8503e3d6d95f8f751c349a84efc8f",
  "commitNote": "commitHash = 이 감사 번들을 만든 코드의 커밋(구현 커밋). manifest.json 자신은 그 다음 커밋에서 추가된다 — 자기 해시는 manifest 에 넣지 않는다.",
- "generatedAt": "2026-12-18T06:54:03.329Z",
+ "generatedAt": "2026-12-18T06:54:25.436Z",
  "gitWorkingTreeNote": "manifest 생성 시점 작업트리의 감사 산출물 외 변경 없음(보호 파일은 protected 역할 SHA-256 으로 고정).",
  "files": [
   {
