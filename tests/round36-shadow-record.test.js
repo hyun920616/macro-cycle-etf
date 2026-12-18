@@ -399,7 +399,7 @@ test('36R-보완⑦ 실전 전략·비중·앱 UI·서비스워커·엔진 불�
      로드맵90 4단계 — 2번 탭 맨 위 '검증 등급' 카드(.cy-grade) 스타일만 styles.css 에 더했다(1번 탭 규칙 무변경). */
   const R40_CYCLE_TAB = ['app/app.js', 'app/engine.bundle.js', 'engine/cycle.js', 'app/styles.css'];
   /* 2026-12-18 앱 아이콘(PNG) 교체로 의도적으로 바뀐 파일(로고·매니페스트·서비스워커 캐시 목록)만 추가 허용. */
-  const LOGO_UPDATE = ['app/index.html', 'app/manifest.webmanifest'];
+  const LOGO_UPDATE = ['app/index.html', 'app/manifest.webmanifest', 'app/icons/icon-192.png', 'app/icons/icon-512.png'];
   let changed = null;
   try {
     changed = execSync('git diff --name-only 6eb053b -- app sw.js engine', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })

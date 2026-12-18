@@ -106,7 +106,11 @@ test('21-③ 막대 색은 가장 가까운 계절 + 4계절 색 범례가 붙�
   assert.ok(app.includes('cy-hist-cell') && app.includes('var near = cyNearSeason(r);'));
   assert.ok(app.includes('data-season="'));
   assert.ok(app.includes('cy-hist-legend'));
-  for (const emoji of ['🟢', '🟡', '🟠', '🔵']) assert.ok(app.includes(emoji), `범례 ${emoji}`);
+  for (const emoji of ['🟢', '🟡', '🟠', '🔵']) assert.ok(!app.includes(emoji), `옛 색 이모지 제거 ${emoji}`);
+  assert.ok(app.includes('class="cy-hist-dot" data-season="\' + k + \'"></span>'), '범례 점은 계절 토큰으로 그린다');
+  for (const k of ['spring', 'summer', 'autumn', 'winter']) {
+    assert.ok(css.includes('.cy-hist-dot[data-season="' + k + '"] { background: var(--s-' + k + '); }'), `범례 색 var(--s-${k})`);
+  }
   assert.match(css, /\.cy-hist-legend\s*\{[^}]*flex: 0 0 100%/s);
 });
 
@@ -156,5 +160,5 @@ test('21-⑤ 768px 이상 히어로는 좌·우 독립 세로 컬럼(grid-row �
 });
 
 test('21-⑤ 배포 캐시는 v31(40R에서 올림)', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v35';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v36';"));
 });

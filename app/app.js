@@ -1589,14 +1589,14 @@
   }
 
   /* 20라운드 — 최근 12개월 막대. 21라운드 — 색은 그 달 G·I로 본 '가장 가까운 계절'로 통일하고
-     색 범례(🟢 봄 · 🟡 여름 · 🟠 가을 · 🔵 겨울)를 바로 위에 붙인다. 확정 전(유보·유예) 달은 0.72 로만 흐리다.
+     색 범례(계절 색 점 봄 · 여름 · 가을 · 겨울)를 바로 위에 붙인다. 2026-12-18 — 옛 색 이모지 대신
+     막대와 같은 계절 색 토큰(var(--s-spring·summer·autumn·winter)) 점으로 그린다. 확정 전(유보·유예) 달은 0.72 로만 흐리다.
      22라운드 — 막대를 12칸 그리드로 세우고 각 막대 아래에 그 달의 년월을 1:1 로 적는다.
      연도는 첫 달과 해가 바뀌는 1월에만 윗줄로 붙이고(25 / 11 처럼 두 줄), 나머지는 두 자리 월만.
      오른쪽 끝 '25-11 → 26-10' 요약은 칸마다 월이 붙어 중복이라 없앴다. */
   function cyHistory(rows) {
     if (!rows || !rows.length) return '';
     var words = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
-    var dots = { spring: '🟢', summer: '🟡', autumn: '🟠', winter: '🔵' };
     var last = rows.slice(-12);
     var cells = last
       .map(function (r, i) {
@@ -1616,7 +1616,7 @@
       })
       .join('');
     var legend = SEASON_ORDER.map(function (k) {
-      return '<span>' + dots[k] + ' ' + words[k] + '</span>';
+      return '<span class="cy-hist-legend-item"><span class="cy-hist-dot" data-season="' + k + '"></span>' + words[k] + '</span>';
     }).join('');
     return (
       '<div class="cy-hist" aria-label="최근 12개월 국면">' +

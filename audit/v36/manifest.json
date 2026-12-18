@@ -418,8 +418,8 @@
   {
    "path": "app/app.js",
    "role": "protected",
-   "sha256": "29ad44f1a30a3ed2d3826b5bf340d8de3be7eb05c13495bcd390953019f39029",
-   "bytes": 195404
+   "sha256": "e143604f3ece0c98573a2ab62a4a08210ba19a7c4213d1d6809cd9b4cbae7d1c",
+   "bytes": 195527
   },
   {
    "path": "app/backtest-data.js",
@@ -460,14 +460,14 @@
   {
    "path": "app/styles.css",
    "role": "protected",
-   "sha256": "3b86de4f71b42c9732a4a12eb5b59dd86028217b8aac4e8a7815bc745ddc93b0",
-   "bytes": 79475
+   "sha256": "b2b992089a59ae6c04aacdd1ca78f2b6ee2c6de965b5d9459c09865cf76137de",
+   "bytes": 80081
   },
   {
    "path": "app/sw.js",
    "role": "protected",
-   "sha256": "2c4b470cd164771ed2aee95cf4fd8f010a292eee53b280fb419ba1803e86e6ad",
-   "bytes": 7401
+   "sha256": "49b232fbaa5596dee53a668fab740560ee2dc3c913cbab828672f4f0ad84f046",
+   "bytes": 7655
   },
   {
    "path": "data/cycle.json",

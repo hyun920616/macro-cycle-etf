@@ -31,7 +31,7 @@ const PROTECTED_BASELINE = {
   'audit/v38/kr-vintage-manifest.json': 'a917985edd528cc2c8a41fb89e826556c0635d458137642b2b80ad2bf6938367',
   'tools/v38_kr_vintage_recheck.mjs': '2a836bf13bcfc56b4870a414228d37df471c7a5e826f57b7a10311ffd923ec3c',
   // v38 테스트 코드 — 2026-12-18 자동 수집 대응(V38-9 라이브 데이터 완화)으로 갱신된 판의 해시(재고정).
-  'tests/roadmap90-v38.test.js': '0a22c969d6f9fe37228c2be3f99984677449442cfb86359aa020908cea54a931',
+  'tests/roadmap90-v38.test.js': 'f066c24b0689c6327484bade81a56456437722550c89fe35678c621ff74c2cb0',
   'docs/r38-kr-vintage-report.md': '617973a290a842ce6ea0166e1f6b97a240d7d82be9d80a666ce24333494d9922',
   'docs/r38-kr-vintage-preregistration.md': '9df39b3a2327c19a1c93a82b491b6094e32b59e8b640c217f800cace731120fc',
   'data/r38-kr-vintage-inputs.json': 'd026335a3713e6398ffe028bddfb0cb3aa91b46315b0f9a4028543a76faad677',
@@ -41,14 +41,14 @@ const PROTECTED_BASELINE = {
   'data/r36-shadow-log.json': '9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11',
   'data/r39-kr-c1-shadow-log.json': '190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21',
   'app/index.html': '0300a363b2b80031b96e9cb11002666769669e3d2ba845803b580e9c95c02169',
-  'app/app.js': '29ad44f1a30a3ed2d3826b5bf340d8de3be7eb05c13495bcd390953019f39029',
-  'app/sw.js': '2c4b470cd164771ed2aee95cf4fd8f010a292eee53b280fb419ba1803e86e6ad',
-  'app/styles.css': '3b86de4f71b42c9732a4a12eb5b59dd86028217b8aac4e8a7815bc745ddc93b0',
+  'app/app.js': 'e143604f3ece0c98573a2ab62a4a08210ba19a7c4213d1d6809cd9b4cbae7d1c',
+  'app/sw.js': '49b232fbaa5596dee53a668fab740560ee2dc3c913cbab828672f4f0ad84f046',
+  'app/styles.css': 'b2b992089a59ae6c04aacdd1ca78f2b6ee2c6de965b5d9459c09865cf76137de',
   'app/manifest.webmanifest': 'dbd826d2e5af5f3ba48122852cecee8d6dfc900fe831c95b95618bdb5cf1d2ee',
   'tools/v37_two_tables.mjs': '64c81565d4636b1badc2c4033a231cd3a762cf0b9cb1ef25dba039ffb428ce0b',
   'audit/v37/kr-d1-vs-coincident.json': 'db7e20c897c13e4fc333d6c600b017668bec836107d5cd9f847f2f7d4b758540',
   'audit/v36/p0-3-kr-representativeness-matrix.csv': '7b02301a4553844a2f08812d4e8e62e6592754466722e4777a729f4faab47039',
-  'audit/v36/manifest.json': 'f0092d2fe452a3f8d5a34a64c8fe5c3f468c9841ae0b684aadbef9cfc596b0f5',
+  'audit/v36/manifest.json': 'b52c5972ac0d8f9e6295bafbab5b3ded9ce277ff243fbe38a1df53dc62a8a5a5',
 };
 
 /* 매일 자동 수집(update-data.yml)으로 정상 갱신되는 라이브 파일 — 기준선 스냅숏 해시 그대로이거나,

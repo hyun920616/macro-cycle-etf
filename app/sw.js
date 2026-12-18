@@ -43,8 +43,10 @@
      1번 탭 지표 표에 지표별 '자동/수동' 배지와 '자동 9 + 수동 1' 라벨 · 급변 가드로 멈춘 지표는 '자동 갱신 중단' 표시
           — 1번 탭 실전 점수행·국면 적합도·비중은 그대로(겨울 19.0 · 봄 17.33 · 여름 70.0 · 가을 55.33) — 캐시 v33.
    같은 날 문구 정정: 한국 계좌의 '자동 수집 대상 아님·수동 입력' 안내를 자동 9 + 수출 수동 1 로 바꿈 — 캐시 v34.
-   앱 아이콘 교체: 4계절 기하학 PNG 로고(icon-192·icon-512, any/maskable)를 PWA 아이콘으로 적용 — 캐시 v35. */
-const CACHE = 'macro-cycle-v35';
+   앱 아이콘 교체: 4계절 기하학 PNG 로고(icon-192·icon-512, any/maskable)를 PWA 아이콘으로 적용 — 캐시 v35.
+   같은 날 색 범례 수정: '최근 12개월 흐름' 범례의 옛 색 이모지(🟢 봄 · 🟡 여름 · 🟠 가을 · 🔵 겨울)를
+     막대와 같은 계절 색 점(CSS var --s-spring·summer·autumn·winter)으로 교체 — 캐시 v36. */
+const CACHE = 'macro-cycle-v36';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];

@@ -873,13 +873,20 @@ details.opt summary { font-size: 12.5px; }
 .cy-trigger b { color: var(--ink); }
 
 /* 최근 12개월 막대(20라운드) — 라벨을 한 줄 위에 두어 무엇을 보는 막대인지 바로 읽히게 한다.
-   21라운드 — 바로 위 라벨 줄 아래 계절 색 범례(🟢 봄 · 🟡 여름 · 🟠 가을 · 🔵 겨울)를 붙인다.
+   21라운드 — 바로 위 라벨 줄 아래 계절 색 범례(봄 · 여름 · 가을 · 겨울)를 붙인다.
+     2026-12-18 — 범례 점을 옛 색 이모지 대신 막대와 같은 계절 색 토큰(var(--s-spring·summer·autumn·winter))으로 그린다.
    22라운드 — 막대 12칸을 그리드로 세우고 칸마다 바로 아래에 년월을 1:1 로 붙인다.
      390px(칸 폭 ~23px)에서도 두 자리 월이 겹치지 않게 폭 고정·tabular-nums, 연도는 1월에만 윗줄. */
 .cy-hist { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 12px; }
 .cy-hist-label { flex: 0 0 100%; font-size: 10.5px; line-height: 1.4; color: var(--ink-3); margin-bottom: 1px; }
 .cy-hist-label b { color: var(--ink-2); font-weight: 700; }
 .cy-hist-legend { flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: 4px 9px; margin: 1px 0 3px; font-size: 10.5px; color: var(--ink-3); }
+.cy-hist-legend-item { display: inline-flex; align-items: center; gap: 4px; }
+.cy-hist-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--season); }
+.cy-hist-dot[data-season="spring"] { background: var(--s-spring); }
+.cy-hist-dot[data-season="summer"] { background: var(--s-summer); }
+.cy-hist-dot[data-season="autumn"] { background: var(--s-autumn); }
+.cy-hist-dot[data-season="winter"] { background: var(--s-winter); }
 .cy-hist-bars { flex: 0 0 100%; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 3px; }
 .cy-hist-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .cy-hist-cell { display: block; width: 100%; height: 8px; border-radius: 2px; min-width: 0; }

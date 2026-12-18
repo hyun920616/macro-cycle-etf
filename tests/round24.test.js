@@ -266,7 +266,7 @@ test('24-데이터 새 지표는 모두 FRED 자동 수집이고 캐시에도 �
 });
 
 test('24-배포 캐시는 v31(40R에서 올림)', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v35';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v36';"));
   assert.ok(!sw.includes('macro-cycle-v20'), '이전 캐시 이름이 남지 않는다');
 });
 
