@@ -1,0 +1,1702 @@
+{
+ "schema": "audit-v38-kr-vintage-recheck/v1",
+ "deterministic": true,
+ "preregistration": "docs/r38-kr-vintage-preregistration.md",
+ "grade_labels": [
+  "[실측-당시값]",
+  "[참고-개정치]",
+  "[잠정치]",
+  "[합성-스트레스]",
+  "[확인불가]"
+ ],
+ "historical_diagnosis": "이미 본 2017-09 정점·2020-05 저점 사례를 당시 발표자료로 다시 보는 과거 진단(hindsight diagnosis)이다 — 독립 검증이 아니다.",
+ "data": {
+  "file": "data/r38-kr-vintage-inputs.json",
+  "sha256": "d026335a3713e6398ffe028bddfb0cb3aa91b46315b0f9a4028543a76faad677",
+  "editions": {
+   "sa": 53,
+   "emp": 29
+  },
+  "as_published_only": true,
+  "revised_ecos_used": false
+ },
+ "windows": [
+  {
+   "id": "peak-2017",
+   "label": "2017-09",
+   "labelType": "peak",
+   "labelDir": "down",
+   "labelStatus": "provisional",
+   "anchor": "2017-05",
+   "evalMonths": [
+    "2017-06",
+    "2017-07",
+    "2017-08",
+    "2017-09",
+    "2017-10",
+    "2017-11",
+    "2017-12"
+   ],
+   "postChecks": [
+    "2018-01",
+    "2018-02"
+   ],
+   "decisionMonths": [
+    "2017-06",
+    "2017-07",
+    "2017-08",
+    "2017-09",
+    "2017-10",
+    "2017-11",
+    "2017-12"
+   ],
+   "anchorDecisionMonth": "2017-05",
+   "postWindowCheckDecisionMonths": [
+    "2018-01",
+    "2018-02"
+   ],
+   "observationMonths": [
+    "2017-05",
+    "2017-06",
+    "2017-07",
+    "2017-08",
+    "2017-09",
+    "2017-10",
+    "2017-11"
+   ]
+  },
+  {
+   "id": "trough-2020",
+   "label": "2020-05",
+   "labelType": "trough",
+   "labelDir": "up",
+   "labelStatus": "provisional",
+   "anchor": "2020-01",
+   "evalMonths": [
+    "2020-02",
+    "2020-03",
+    "2020-04",
+    "2020-05",
+    "2020-06",
+    "2020-07",
+    "2020-08"
+   ],
+   "postChecks": [
+    "2020-09",
+    "2020-10"
+   ],
+   "decisionMonths": [
+    "2020-02",
+    "2020-03",
+    "2020-04",
+    "2020-05",
+    "2020-06",
+    "2020-07",
+    "2020-08"
+   ],
+   "anchorDecisionMonth": "2020-01",
+   "postWindowCheckDecisionMonths": [
+    "2020-09",
+    "2020-10"
+   ],
+   "observationMonths": [
+    "2020-01",
+    "2020-02",
+    "2020-03",
+    "2020-04",
+    "2020-05",
+    "2020-06",
+    "2020-07"
+   ]
+  }
+ ],
+ "definitions": {
+  "decisionMonth": "D = 관측월 M + 1개월 (v37 관례)",
+  "cutoff": "C_M = 관측월 M 을 다룬 산업활동동향·고용동향 보도자료 발표일시 중 늦은 것. C_M까지 발표된 판의 값만 쓴다.",
+  "asOfSelection": "관측월 t 입력 = C_M까지 발표된 판 중 t를 인쇄한 가장 최근 판의 값(기준연도 일치 요구). 없으면 null + 미계산 사유(최신 개정치 대체 없음).",
+  "krD1": "G = 0.40·Z_B1p + 0.30·Z_B1b + 0.30·Z_B2; Z = rollingZ(level3m; window=120, min=60, clip=3); level3m(t)=100·ln(v_t/v_{t−3}) — M·M−3 모두 as-published.",
+  "coincidentZ": "G = rollingZ(동행지수 순환변동치 수준; window=120, min=60, clip=3) — 같은 기준연도 판의 수준만.",
+  "coincidentDiff": "보조: 동행지수 순환변동치 수준의 전월 차이 v(M)−v(M−1) 부호. 0 은 직전 부호 유지.",
+  "direction": "directionSeries (±0.15 히스테리시스, engine/cycle.js 그대로)",
+  "events": "주 사건 A2 = eventsFromDirection(minRunMonths=2) / 보조 A1 = minRunMonths=1",
+  "matching": "공식 라벨(2017-09 정점 down · 2020-05 저점 up, [잠정치]) 결정월 기준 ±3개월, 같은 방향, 일대일.",
+  "windowSeries": "각 창의 방향·사건 시계열 = anchor(라벨−4) + 평가 결정월 7개(라벨±3) + 창 밖 확인 결정월 2개(라벨+4·+5). anchor·post 는 매칭 분모 밖, 창 밖 확인은 \"확인은 됐으나 미탐\" 표시용.",
+  "falseAlarm": "평가 결정월 7개 안의 A2 사건 중 매칭에 쓰이지 않은 수."
+ },
+ "summary": {
+  "KR-D1": {
+   "model": "KR-D1",
+   "events_total": 2,
+   "hit": 0,
+   "miss": 0,
+   "uncomputed": 2,
+   "evaluable_events": 0,
+   "evaluable_hit": 0,
+   "hitRateAll": {
+    "numerator": 0,
+    "denominator": 2,
+    "method": "Clopper-Pearson 95%",
+    "pointPct": 0,
+    "lowPct": 0,
+    "highPct": 84.189
+   },
+   "evaluableHitRate": null,
+   "false_alarms": 0
+  },
+  "동행지수 z-level": {
+   "model": "동행지수 z-level",
+   "events_total": 2,
+   "hit": 0,
+   "miss": 2,
+   "uncomputed": 0,
+   "evaluable_events": 2,
+   "evaluable_hit": 0,
+   "hitRateAll": {
+    "numerator": 0,
+    "denominator": 2,
+    "method": "Clopper-Pearson 95%",
+    "pointPct": 0,
+    "lowPct": 0,
+    "highPct": 84.189
+   },
+   "evaluableHitRate": {
+    "numerator": 0,
+    "denominator": 2,
+    "pointPct": 0,
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 0,
+    "highPct": 84.189
+   },
+   "false_alarms": 0
+  },
+  "v37_correction": {
+   "source": "audit/v37/kr-d1-vs-coincident.json",
+   "note": "v37 20개월 조각(혼합 이력: 최초공표값 14개월 + K-Rev 워밍업 7개월) 결과 — v38 은 이를 대체하지 않고 정정 행으로만 병기한다.",
+   "events_total": 2,
+   "events_hit": 0,
+   "evaluable_events": 1,
+   "evaluable_events_hit": 0,
+   "uncomputed": 1,
+   "evaluable_event_labels": [
+    "2020-05"
+   ],
+   "uncomputed_labels": [
+    "2017-09"
+   ],
+   "direction_mismatch_decision_months": [
+    "2020-08",
+    "2020-09"
+   ],
+   "correction": "v37 방향 불일치 결정월 = 2020-08·2020-09 (KR-D1 up vs 동행지수 down). 전체 사건 적중 0/2, 평가 가능 사건 적중 0/1, 미계산 1건(2017-09)."
+  }
+ },
+ "superiority_conclusion": "검증 불가 — 한쪽이라도 주 비교에서 미계산(사전 등록 §5)",
+ "results": [
+  {
+   "window_id": "peak-2017",
+   "label_month": "2017-09",
+   "label_type": "peak",
+   "label_dir": "down",
+   "label_status": "provisional",
+   "label_grade": "[잠정치]",
+   "model": "KR-D1",
+   "definition": "A2",
+   "min_run_months": 2,
+   "role": "main",
+   "model_definition": "KR-D1 (B1p 0.40·B1b 0.30·B2 0.30, rollingZ level3m)",
+   "status": "미계산(평가 불가)",
+   "eval_event": false,
+   "matched_month": null,
+   "first_signal_month": null,
+   "confirmation_month": null,
+   "diff_months": null,
+   "a1_first_signal_month": null,
+   "a1_diff_months": null,
+   "outside_window_confirmed": false,
+   "outside_window": null,
+   "false_alarms": 0,
+   "events_total_in_window": 0,
+   "event_list": [],
+   "evaluable_decision_months": 0,
+   "evaluable_decision_months_list": [],
+   "denominator_decision_months": 7,
+   "uncomputed_reasons": {
+    "B1b:HISTORY_LT_60": 7
+   },
+   "denominator_events": 2,
+   "note": "평가 창 7개 결정월 중 계산 가능 0개 — 사유: B1b:HISTORY_LT_60"
+  },
+  {
+   "window_id": "peak-2017",
+   "label_month": "2017-09",
+   "label_type": "peak",
+   "label_dir": "down",
+   "label_status": "provisional",
+   "label_grade": "[잠정치]",
+   "model": "동행지수 z-level",
+   "definition": "A2",
+   "min_run_months": 2,
+   "role": "main",
+   "model_definition": "동행지수 순환변동치 수준 rollingZ 단독(비교군)",
+   "status": "미탐",
+   "eval_event": true,
+   "matched_month": null,
+   "first_signal_month": null,
+   "confirmation_month": null,
+   "diff_months": null,
+   "a1_first_signal_month": null,
+   "a1_diff_months": null,
+   "outside_window_confirmed": false,
+   "outside_window": null,
+   "false_alarms": 0,
+   "events_total_in_window": 0,
+   "event_list": [],
+   "evaluable_decision_months": 7,
+   "evaluable_decision_months_list": [
+    "2017-06",
+    "2017-07",
+    "2017-08",
+    "2017-09",
+    "2017-10",
+    "2017-11",
+    "2017-12"
+   ],
+   "denominator_decision_months": 7,
+   "uncomputed_reasons": {},
+   "denominator_events": 2,
+   "note": "평가 가능 결정월 있음 · 같은 방향 A2 확인 없음(창 밖 ±4~±6개월 포함)."
+  },
+  {
+   "window_id": "peak-2017",
+   "label_month": "2017-09",
+   "label_type": "peak",
+   "label_dir": "down",
+   "label_status": "provisional",
+   "label_grade": "[잠정치]",
+   "model": "동행지수 단순 전월 변화",
+   "definition": "A2",
+   "min_run_months": 2,
+   "role": "secondary",
+   "model_definition": "동행지수 순환변동치 수준 전월 차이 부호(보조 비교)",
+   "status": "적중",
+   "eval_event": true,
+   "matched_month": "2017-12",
+   "first_signal_month": "2017-11",
+   "confirmation_month": "2017-12",
+   "diff_months": 3,
+   "a1_first_signal_month": "2017-11",
+   "a1_diff_months": 3,
+   "outside_window_confirmed": false,
+   "outside_window": null,
+   "false_alarms": 1,
+   "events_total_in_window": 2,
+   "event_list": [
+    {
+     "decisionMonth": "2017-10",
+     "signalMonth": "2017-09",
+     "dir": "up"
+    },
+    {
+     "decisionMonth": "2017-12",
+     "signalMonth": "2017-11",
+     "dir": "down"
+    }
+   ],
+   "evaluable_decision_months": 7,
+   "evaluable_decision_months_list": [
+    "2017-06",
+    "2017-07",
+    "2017-08",
+    "2017-09",
+    "2017-10",
+    "2017-11",
+    "2017-12"
+   ],
+   "denominator_decision_months": 7,
+   "uncomputed_reasons": {},
+   "denominator_events": 2,
+   "note": ""
+  },
+  {
+   "window_id": "peak-2017",
+   "label_month": "2017-09",
+   "label_type": "peak",
+   "label_dir": "down",
+   "label_status": "provisional",
+   "label_grade": "[잠정치]",
+   "model": "KR-D1",
+   "definition": "A1",
+   "min_run_months": 1,
+   "role": "secondary",
+   "model_definition": "KR-D1 최초 신호(A1)",
+   "status": "미계산(평가 불가)",
+   "eval_event": false,
+   "matched_month": null,
+   "first_signal_month": null,
+   "confirmation_month": null,
+   "diff_months": null,
+   "a1_first_signal_month": null,
+   "a1_diff_months": null,
+   "outside_window_confirmed": false,
+   "outside_window": null,
+   "false_alarms": 0,
+   "events_total_in_window": 0,
+   "event_list": [],
+   "evaluable_decision_months": 0,
+   "evaluable_decision_months_list": [],
+   "denominator_decision_months": 7,
+   "uncomputed_reasons": {
+    "B1b:HISTORY_LT_60": 7
+   },
+   "denominator_events": 2,
+   "note": "평가 창 7개 결정월 중 계산 가능 0개 — 사유: B1b:HISTORY_LT_60"
+  },
+  {
+   "window_id": "peak-2017",
+   "label_month": "2017-09",
+   "label_type": "peak",
+   "label_dir": "down",
+   "label_status": "provisional",
+   "label_grade": "[잠정치]",
+   "model": "동행지수 z-level",
+   "definition": "A1",
+   "min_run_months": 1,
+   "role": "secondary",
+   "model_definition": "동행지수 z-level 최초 신호(A1)",
+   "status": "미탐",
+   "eval_event": true,
+   "matched_month": null,
+   "first_signal_month": null,
+   "confirmation_month": null,
+   "diff_months": null,
+   "a1_first_signal_month": null,
+   "a1_diff_months": null,
+   "outside_window_confirmed": true,
+   "outside_window": {
+    "decisionMonth": "2018-01",
+    "signalMonth": "2018-01",
+    "diffMonths": 4
+   },
+   "false_alarms": 0,
+   "events_total_in_window": 0,
+   "event_list": [],
+   "evaluable_decision_months": 7,
+   "evaluable_decision_months_list": [
+    "2017-06",
+    "2017-07",
+    "2017-08",
+    "2017-09",
+    "2017-10",
+    "2017-11",
+    "2017-12"
+   ],
+   "denominator_decision_months": 7,
+   "uncomputed_reasons": {},
+   "denominator_events": 2,
+   "note": "평가 창 안에는 같은 방향 A1 신호가 없고, 창 밖 +4개월(2018-01, 최초 신호 2018-01)에만 있다 — 미탐."
+  },
+  {
+   "window_id": "peak-2017",
+   "label_month": "2017-09",
+   "label_type": "peak",
+   "label_dir": "down",
+   "label_status": "provisional",
+   "label_grade": "[잠정치]",
+   "model": "동행지수 단순 전월 변화",
+   "definition": "A1",
+   "min_run_months": 1,
+   "role": "secondary",
+   "model_definition": "동행지수 단순 전월 변화 최초 신호(A1)",
+   "status": "적중",
+   "eval_event": true,
+   "matched_month": "2017-11",
+   "first_signal_month": "2017-11",
+   "confirmation_month": "2017-11",
+   "diff_months": 2,
+   "a1_first_signal_month": "2017-11",
+   "a1_diff_months": 2,
+   "outside_window_confirmed": false,
+   "outside_window": null,
+   "false_alarms": 1,
+   "events_total_in_window": 2,
+   "event_list": [
+    {
+     "decisionMonth": "2017-09",
+     "signalMonth": "2017-09",
+     "dir": "up"
+    },
+    {
+     "decisionMonth": "2017-11",
+     "signalMonth": "2017-11",
+     "dir": "down"
+    }
+   ],
+   "evaluable_decision_months": 7,
+   "evaluable_decision_months_list": [
+    "2017-06",
+    "2017-07",
+    "2017-08",
+    "2017-09",
+    "2017-10",
+    "2017-11",
+    "2017-12"
+   ],
+   "denominator_decision_months": 7,
+   "uncomputed_reasons": {},
+   "denominator_events": 2,
+   "note": ""
+  },
+  {
+   "window_id": "trough-2020",
+   "label_month": "2020-05",
+   "label_type": "trough",
+   "label_dir": "up",
+   "label_status": "provisional",
+   "label_grade": "[잠정치]",
+   "model": "KR-D1",
+   "definition": "A2",
+   "min_run_months": 2,
+   "role": "main",
+   "model_definition": "KR-D1 (B1p 0.40·B1b 0.30·B2 0.30, rollingZ level3m)",
+   "status": "미계산(평가 불가)",
+   "eval_event": false,
+   "matched_month": null,
+   "first_signal_month": null,
+   "confirmation_month": null,
+   "diff_months": null,
+   "a1_first_signal_month": null,
+   "a1_diff_months": null,
+   "outside_window_confirmed": false,
+   "outside_window": null,
+   "false_alarms": 0,
+   "events_total_in_window": 0,
+   "event_list": [],
+   "evaluable_decision_months": 0,
+   "evaluable_decision_months_list": [],
+   "denominator_decision_months": 7,
+   "uncomputed_reasons": {
+    "B1p:HISTORY_LT_60; B1b:HISTORY_LT_60": 7
+   },
+   "denominator_events": 2,
+   "note": "평가 창 7개 결정월 중 계산 가능 0개 — 사유: B1p:HISTORY_LT_60; B1b:HISTORY_LT_60"
+  },
+  {
+   "window_id": "trough-2020",
+   "label_month": "2020-05",
+   "label_type": "trough",
+   "label_dir": "up",
+   "label_status": "provisional",
+   "label_grade": "[잠정치]",
+   "model": "동행지수 z-level",
+   "definition": "A2",
+   "min_run_months": 2,
+   "role": "main",
+   "model_definition": "동행지수 순환변동치 수준 rollingZ 단독(비교군)",
+   "status": "미탐",
+   "eval_event": true,
+   "matched_month": null,
+   "first_signal_month": null,
+   "confirmation_month": null,
+   "diff_months": null,
+   "a1_first_signal_month": null,
+   "a1_diff_months": null,
+   "outside_window_confirmed": false,
+   "outside_window": null,
+   "false_alarms": 0,
+   "events_total_in_window": 0,
+   "event_list": [],
+   "evaluable_decision_months": 7,
+   "evaluable_decision_months_list": [
+    "2020-02",
+    "2020-03",
+    "2020-04",
+    "2020-05",
+    "2020-06",
+    "2020-07",
+    "2020-08"
+   ],
+   "denominator_decision_months": 7,
+   "uncomputed_reasons": {},
+   "denominator_events": 2,
+   "note": "평가 가능 결정월 있음 · 같은 방향 A2 확인 없음(창 밖 ±4~±6개월 포함)."
+  },
+  {
+   "window_id": "trough-2020",
+   "label_month": "2020-05",
+   "label_type": "trough",
+   "label_dir": "up",
+   "label_status": "provisional",
+   "label_grade": "[잠정치]",
+   "model": "동행지수 단순 전월 변화",
+   "definition": "A2",
+   "min_run_months": 2,
+   "role": "secondary",
+   "model_definition": "동행지수 순환변동치 수준 전월 차이 부호(보조 비교)",
+   "status": "적중",
+   "eval_event": true,
+   "matched_month": "2020-08",
+   "first_signal_month": "2020-07",
+   "confirmation_month": "2020-08",
+   "diff_months": 3,
+   "a1_first_signal_month": "2020-07",
+   "a1_diff_months": 3,
+   "outside_window_confirmed": false,
+   "outside_window": null,
+   "false_alarms": 1,
+   "events_total_in_window": 2,
+   "event_list": [
+    {
+     "decisionMonth": "2020-04",
+     "signalMonth": "2020-03",
+     "dir": "down"
+    },
+    {
+     "decisionMonth": "2020-08",
+     "signalMonth": "2020-07",
+     "dir": "up"
+    }
+   ],
+   "evaluable_decision_months": 7,
+   "evaluable_decision_months_list": [
+    "2020-02",
+    "2020-03",
+    "2020-04",
+    "2020-05",
+    "2020-06",
+    "2020-07",
+    "2020-08"
+   ],
+   "denominator_decision_months": 7,
+   "uncomputed_reasons": {},
+   "denominator_events": 2,
+   "note": ""
+  },
+  {
+   "window_id": "trough-2020",
+   "label_month": "2020-05",
+   "label_type": "trough",
+   "label_dir": "up",
+   "label_status": "provisional",
+   "label_grade": "[잠정치]",
+   "model": "KR-D1",
+   "definition": "A1",
+   "min_run_months": 1,
+   "role": "secondary",
+   "model_definition": "KR-D1 최초 신호(A1)",
+   "status": "미계산(평가 불가)",
+   "eval_event": false,
+   "matched_month": null,
+   "first_signal_month": null,
+   "confirmation_month": null,
+   "diff_months": null,
+   "a1_first_signal_month": null,
+   "a1_diff_months": null,
+   "outside_window_confirmed": false,
+   "outside_window": null,
+   "false_alarms": 0,
+   "events_total_in_window": 0,
+   "event_list": [],
+   "evaluable_decision_months": 0,
+   "evaluable_decision_months_list": [],
+   "denominator_decision_months": 7,
+   "uncomputed_reasons": {
+    "B1p:HISTORY_LT_60; B1b:HISTORY_LT_60": 7
+   },
+   "denominator_events": 2,
+   "note": "평가 창 7개 결정월 중 계산 가능 0개 — 사유: B1p:HISTORY_LT_60; B1b:HISTORY_LT_60"
+  },
+  {
+   "window_id": "trough-2020",
+   "label_month": "2020-05",
+   "label_type": "trough",
+   "label_dir": "up",
+   "label_status": "provisional",
+   "label_grade": "[잠정치]",
+   "model": "동행지수 z-level",
+   "definition": "A1",
+   "min_run_months": 1,
+   "role": "secondary",
+   "model_definition": "동행지수 z-level 최초 신호(A1)",
+   "status": "미탐",
+   "eval_event": true,
+   "matched_month": null,
+   "first_signal_month": null,
+   "confirmation_month": null,
+   "diff_months": null,
+   "a1_first_signal_month": null,
+   "a1_diff_months": null,
+   "outside_window_confirmed": false,
+   "outside_window": null,
+   "false_alarms": 0,
+   "events_total_in_window": 0,
+   "event_list": [],
+   "evaluable_decision_months": 7,
+   "evaluable_decision_months_list": [
+    "2020-02",
+    "2020-03",
+    "2020-04",
+    "2020-05",
+    "2020-06",
+    "2020-07",
+    "2020-08"
+   ],
+   "denominator_decision_months": 7,
+   "uncomputed_reasons": {},
+   "denominator_events": 2,
+   "note": "평가 가능 결정월 있음 · 같은 방향 A2 확인 없음(창 밖 ±4~±6개월 포함)."
+  },
+  {
+   "window_id": "trough-2020",
+   "label_month": "2020-05",
+   "label_type": "trough",
+   "label_dir": "up",
+   "label_status": "provisional",
+   "label_grade": "[잠정치]",
+   "model": "동행지수 단순 전월 변화",
+   "definition": "A1",
+   "min_run_months": 1,
+   "role": "secondary",
+   "model_definition": "동행지수 단순 전월 변화 최초 신호(A1)",
+   "status": "적중",
+   "eval_event": true,
+   "matched_month": "2020-07",
+   "first_signal_month": "2020-07",
+   "confirmation_month": "2020-07",
+   "diff_months": 2,
+   "a1_first_signal_month": "2020-07",
+   "a1_diff_months": 2,
+   "outside_window_confirmed": false,
+   "outside_window": null,
+   "false_alarms": 1,
+   "events_total_in_window": 2,
+   "event_list": [
+    {
+     "decisionMonth": "2020-03",
+     "signalMonth": "2020-03",
+     "dir": "down"
+    },
+    {
+     "decisionMonth": "2020-07",
+     "signalMonth": "2020-07",
+     "dir": "up"
+    }
+   ],
+   "evaluable_decision_months": 7,
+   "evaluable_decision_months_list": [
+    "2020-02",
+    "2020-03",
+    "2020-04",
+    "2020-05",
+    "2020-06",
+    "2020-07",
+    "2020-08"
+   ],
+   "denominator_decision_months": 7,
+   "uncomputed_reasons": {},
+   "denominator_events": 2,
+   "note": ""
+  }
+ ],
+ "perDecisionSummary": {
+  "2017-05": {
+   "M": "2017-04",
+   "cutoff": "2017-05-31",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": 1.1235,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": 0,
+    "reason": null,
+    "detail": {
+     "M": "2017-04",
+     "baseYear": 2010,
+     "vM": 101,
+     "vM1": 101,
+     "editionM": "2017-04",
+     "editionM1": "2017-04"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "computed",
+     "g": -2.3428,
+     "reason": null,
+     "priorValid": 60,
+     "earliest": "2012-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 40,
+     "earliest": "2013-12"
+    },
+    "b2": {
+     "status": "computed",
+     "g": 0.0594,
+     "reason": null,
+     "priorValid": 61,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2017-06": {
+   "M": "2017-05",
+   "cutoff": "2017-06-30",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": 0.8032,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": -0.2,
+    "reason": null,
+    "detail": {
+     "M": "2017-05",
+     "baseYear": 2010,
+     "vM": 100.8,
+     "vM1": 101,
+     "editionM": "2017-05",
+     "editionM1": "2017-05"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "computed",
+     "g": -0.4489,
+     "reason": null,
+     "priorValid": 61,
+     "earliest": "2012-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 41,
+     "earliest": "2013-12"
+    },
+    "b2": {
+     "status": "computed",
+     "g": -1.8761,
+     "reason": null,
+     "priorValid": 62,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2017-07": {
+   "M": "2017-06",
+   "cutoff": "2017-07-28",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": 0.4896,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": -0.2,
+    "reason": null,
+    "detail": {
+     "M": "2017-06",
+     "baseYear": 2010,
+     "vM": 100.6,
+     "vM1": 100.8,
+     "editionM": "2017-06",
+     "editionM1": "2017-06"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "computed",
+     "g": -1.1105,
+     "reason": null,
+     "priorValid": 62,
+     "earliest": "2012-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 42,
+     "earliest": "2013-12"
+    },
+    "b2": {
+     "status": "computed",
+     "g": -2.4917,
+     "reason": null,
+     "priorValid": 63,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2017-08": {
+   "M": "2017-07",
+   "cutoff": "2017-08-31",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": 0.6372,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": 0,
+    "reason": null,
+    "detail": {
+     "M": "2017-07",
+     "baseYear": 2010,
+     "vM": 100.7,
+     "vM1": 100.7,
+     "editionM": "2017-07",
+     "editionM1": "2017-07"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "computed",
+     "g": 0.8164,
+     "reason": null,
+     "priorValid": 63,
+     "earliest": "2012-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 43,
+     "earliest": "2013-12"
+    },
+    "b2": {
+     "status": "computed",
+     "g": -0.9501,
+     "reason": null,
+     "priorValid": 64,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2017-09": {
+   "M": "2017-08",
+   "cutoff": "2017-09-29",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": 0.7859,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": 0.1,
+    "reason": null,
+    "detail": {
+     "M": "2017-08",
+     "baseYear": 2010,
+     "vM": 100.8,
+     "vM1": 100.7,
+     "editionM": "2017-08",
+     "editionM1": "2017-08"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "computed",
+     "g": 0.7616,
+     "reason": null,
+     "priorValid": 64,
+     "earliest": "2012-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 44,
+     "earliest": "2013-12"
+    },
+    "b2": {
+     "status": "computed",
+     "g": -0.0625,
+     "reason": null,
+     "priorValid": 65,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2017-10": {
+   "M": "2017-09",
+   "cutoff": "2017-10-31",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": 0.9329,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": 0.1,
+    "reason": null,
+    "detail": {
+     "M": "2017-09",
+     "baseYear": 2010,
+     "vM": 100.9,
+     "vM1": 100.8,
+     "editionM": "2017-09",
+     "editionM1": "2017-09"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "computed",
+     "g": 0.8049,
+     "reason": null,
+     "priorValid": 65,
+     "earliest": "2012-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 45,
+     "earliest": "2013-12"
+    },
+    "b2": {
+     "status": "computed",
+     "g": 0.2531,
+     "reason": null,
+     "priorValid": 66,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2017-11": {
+   "M": "2017-10",
+   "cutoff": "2017-11-30",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": 0.3053,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": -0.4,
+    "reason": null,
+    "detail": {
+     "M": "2017-10",
+     "baseYear": 2010,
+     "vM": 100.5,
+     "vM1": 100.9,
+     "editionM": "2017-10",
+     "editionM1": "2017-10"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "computed",
+     "g": -0.4638,
+     "reason": null,
+     "priorValid": 66,
+     "earliest": "2012-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 46,
+     "earliest": "2013-12"
+    },
+    "b2": {
+     "status": "computed",
+     "g": -0.1374,
+     "reason": null,
+     "priorValid": 67,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2017-12": {
+   "M": "2017-11",
+   "cutoff": "2017-12-28",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": 0.148,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": 0,
+    "reason": null,
+    "detail": {
+     "M": "2017-11",
+     "baseYear": 2010,
+     "vM": 100.4,
+     "vM1": 100.4,
+     "editionM": "2017-11",
+     "editionM1": "2017-11"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "computed",
+     "g": -0.5479,
+     "reason": null,
+     "priorValid": 67,
+     "earliest": "2012-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 47,
+     "earliest": "2013-12"
+    },
+    "b2": {
+     "status": "computed",
+     "g": -0.1976,
+     "reason": null,
+     "priorValid": 68,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2018-01": {
+   "M": "2017-12",
+   "cutoff": "2018-01-31",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": -0.3204,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": -0.3,
+    "reason": null,
+    "detail": {
+     "M": "2017-12",
+     "baseYear": 2010,
+     "vM": 100.1,
+     "vM1": 100.4,
+     "editionM": "2017-12",
+     "editionM1": "2017-12"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "computed",
+     "g": -1.0394,
+     "reason": null,
+     "priorValid": 68,
+     "earliest": "2012-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 48,
+     "earliest": "2013-12"
+    },
+    "b2": {
+     "status": "computed",
+     "g": 0.3143,
+     "reason": null,
+     "priorValid": 69,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2018-02": {
+   "M": "2018-01",
+   "cutoff": "2018-03-02",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1p:HISTORY_LT_60; B1b:INPUT_MISSING_M3"
+   },
+   "coincidentZ": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "HISTORY_LT_60"
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": 0.1,
+    "reason": null,
+    "detail": {
+     "M": "2018-01",
+     "baseYear": 2015,
+     "vM": 99.9,
+     "vM1": 99.8,
+     "editionM": "2018-01",
+     "editionM1": "2018-01"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 21,
+     "earliest": "2016-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "INPUT_MISSING_M3",
+     "priorValid": 0,
+     "earliest": null
+    },
+    "b2": {
+     "status": "computed",
+     "g": 0.3745,
+     "reason": null,
+     "priorValid": 70,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2020-01": {
+   "M": "2019-12",
+   "cutoff": "2020-01-31",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1p:HISTORY_LT_60; B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": -1.2796,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": 0.2,
+    "reason": null,
+    "detail": {
+     "M": "2019-12",
+     "baseYear": 2015,
+     "vM": 99.5,
+     "vM1": 99.3,
+     "editionM": "2019-12",
+     "editionM1": "2019-12"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 44,
+     "earliest": "2016-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 22,
+     "earliest": "2018-02"
+    },
+    "b2": {
+     "status": "computed",
+     "g": 1.1766,
+     "reason": null,
+     "priorValid": 93,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2020-02": {
+   "M": "2020-01",
+   "cutoff": "2020-02-28",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1p:HISTORY_LT_60; B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": 0.0885,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": 0.3,
+    "reason": null,
+    "detail": {
+     "M": "2020-01",
+     "baseYear": 2015,
+     "vM": 100.5,
+     "vM1": 100.2,
+     "editionM": "2020-01",
+     "editionM1": "2020-01"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 45,
+     "earliest": "2016-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 23,
+     "earliest": "2018-02"
+    },
+    "b2": {
+     "status": "computed",
+     "g": 1.3465,
+     "reason": null,
+     "priorValid": 94,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2020-03": {
+   "M": "2020-02",
+   "cutoff": "2020-03-31",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1p:HISTORY_LT_60; B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": -1.1446,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": -0.7,
+    "reason": null,
+    "detail": {
+     "M": "2020-02",
+     "baseYear": 2015,
+     "vM": 99.8,
+     "vM1": 100.5,
+     "editionM": "2020-02",
+     "editionM1": "2020-02"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 46,
+     "earliest": "2016-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 24,
+     "earliest": "2018-02"
+    },
+    "b2": {
+     "status": "computed",
+     "g": 1.2887,
+     "reason": null,
+     "priorValid": 95,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2020-04": {
+   "M": "2020-03",
+   "cutoff": "2020-04-29",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1p:HISTORY_LT_60; B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": -3,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": -1.2,
+    "reason": null,
+    "detail": {
+     "M": "2020-03",
+     "baseYear": 2015,
+     "vM": 98.6,
+     "vM1": 99.8,
+     "editionM": "2020-03",
+     "editionM1": "2020-03"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 47,
+     "earliest": "2016-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 25,
+     "earliest": "2018-02"
+    },
+    "b2": {
+     "status": "computed",
+     "g": -3,
+     "reason": null,
+     "priorValid": 96,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2020-05": {
+   "M": "2020-04",
+   "cutoff": "2020-05-29",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1p:HISTORY_LT_60; B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": -3,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": -1.3,
+    "reason": null,
+    "detail": {
+     "M": "2020-04",
+     "baseYear": 2015,
+     "vM": 97.3,
+     "vM1": 98.6,
+     "editionM": "2020-04",
+     "editionM1": "2020-04"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 48,
+     "earliest": "2016-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 26,
+     "earliest": "2018-02"
+    },
+    "b2": {
+     "status": "computed",
+     "g": -3,
+     "reason": null,
+     "priorValid": 97,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2020-06": {
+   "M": "2020-05",
+   "cutoff": "2020-06-30",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1p:HISTORY_LT_60; B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": -3,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": -0.8,
+    "reason": null,
+    "detail": {
+     "M": "2020-05",
+     "baseYear": 2015,
+     "vM": 96.5,
+     "vM1": 97.3,
+     "editionM": "2020-05",
+     "editionM1": "2020-05"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 49,
+     "earliest": "2016-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 27,
+     "earliest": "2018-02"
+    },
+    "b2": {
+     "status": "computed",
+     "g": -3,
+     "reason": null,
+     "priorValid": 98,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2020-07": {
+   "M": "2020-06",
+   "cutoff": "2020-07-31",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1p:HISTORY_LT_60; B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": -3,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": 0.2,
+    "reason": null,
+    "detail": {
+     "M": "2020-06",
+     "baseYear": 2015,
+     "vM": 96.7,
+     "vM1": 96.5,
+     "editionM": "2020-06",
+     "editionM1": "2020-06"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 50,
+     "earliest": "2016-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 28,
+     "earliest": "2018-02"
+    },
+    "b2": {
+     "status": "computed",
+     "g": -0.925,
+     "reason": null,
+     "priorValid": 99,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2020-08": {
+   "M": "2020-07",
+   "cutoff": "2020-08-31",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1p:HISTORY_LT_60; B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": -3,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": 0.2,
+    "reason": null,
+    "detail": {
+     "M": "2020-07",
+     "baseYear": 2015,
+     "vM": 97.2,
+     "vM1": 97,
+     "editionM": "2020-07",
+     "editionM1": "2020-07"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 51,
+     "earliest": "2016-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 29,
+     "earliest": "2018-02"
+    },
+    "b2": {
+     "status": "computed",
+     "g": 1.2621,
+     "reason": null,
+     "priorValid": 100,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2020-09": {
+   "M": "2020-08",
+   "cutoff": "2020-09-29",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1p:HISTORY_LT_60; B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": -2.8069,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": 0.4,
+    "reason": null,
+    "detail": {
+     "M": "2020-08",
+     "baseYear": 2015,
+     "vM": 97.6,
+     "vM1": 97.2,
+     "editionM": "2020-08",
+     "editionM1": "2020-08"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 52,
+     "earliest": "2016-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 30,
+     "earliest": "2018-02"
+    },
+    "b2": {
+     "status": "computed",
+     "g": 1.0321,
+     "reason": null,
+     "priorValid": 101,
+     "earliest": "2012-03"
+    }
+   }
+  },
+  "2020-10": {
+   "M": "2020-09",
+   "cutoff": "2020-10-30",
+   "krD1": {
+    "status": "uncomputed",
+    "g": null,
+    "reason": "B1p:HISTORY_LT_60; B1b:HISTORY_LT_60"
+   },
+   "coincidentZ": {
+    "status": "computed",
+    "g": -2.3526,
+    "reason": null
+   },
+   "coincidentDiff": {
+    "status": "computed",
+    "value": 0.3,
+    "reason": null,
+    "detail": {
+     "M": "2020-09",
+     "baseYear": 2015,
+     "vM": 97.9,
+     "vM1": 97.6,
+     "editionM": "2020-09",
+     "editionM1": "2020-09"
+    }
+   },
+   "blocks": {
+    "b1p": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 53,
+     "earliest": "2016-04"
+    },
+    "b1b": {
+     "status": "uncomputed",
+     "g": null,
+     "reason": "HISTORY_LT_60",
+     "priorValid": 31,
+     "earliest": "2018-02"
+    },
+    "b2": {
+     "status": "computed",
+     "g": -0.1074,
+     "reason": null,
+     "priorValid": 102,
+     "earliest": "2012-03"
+    }
+   }
+  }
+ }
+}

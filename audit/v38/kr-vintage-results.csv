@@ -1,0 +1,13 @@
+window_id,label_month,label_type,label_dir,label_status,model,definition,role,status,eval_event,evaluable_decision_months,denominator_decision_months,evaluable_decision_months_list,matched_month,first_signal_month,confirmation_month,diff_months,a1_first_signal_month,a1_diff_months,outside_window_confirmed,outside_window_month,outside_window_diff,outside_window_signal,false_alarms,events_total_in_window,uncomputed_reasons,note
+peak-2017,2017-09,peak,down,provisional,KR-D1,A2,main,미계산(평가 불가),false,0,7,,,,,,,,false,,,,0,0,B1b:HISTORY_LT_60×7,평가 창 7개 결정월 중 계산 가능 0개 — 사유: B1b:HISTORY_LT_60
+peak-2017,2017-09,peak,down,provisional,동행지수 z-level,A2,main,미탐,true,7,7,2017-06;2017-07;2017-08;2017-09;2017-10;2017-11;2017-12,,,,,,,false,,,,0,0,,평가 가능 결정월 있음 · 같은 방향 A2 확인 없음(창 밖 ±4~±6개월 포함).
+peak-2017,2017-09,peak,down,provisional,동행지수 단순 전월 변화,A2,secondary,적중,true,7,7,2017-06;2017-07;2017-08;2017-09;2017-10;2017-11;2017-12,2017-12,2017-11,2017-12,3,2017-11,3,false,,,,1,2,,
+peak-2017,2017-09,peak,down,provisional,KR-D1,A1,secondary,미계산(평가 불가),false,0,7,,,,,,,,false,,,,0,0,B1b:HISTORY_LT_60×7,평가 창 7개 결정월 중 계산 가능 0개 — 사유: B1b:HISTORY_LT_60
+peak-2017,2017-09,peak,down,provisional,동행지수 z-level,A1,secondary,미탐,true,7,7,2017-06;2017-07;2017-08;2017-09;2017-10;2017-11;2017-12,,,,,,,true,2018-01,4,2018-01,0,0,,"평가 창 안에는 같은 방향 A1 신호가 없고, 창 밖 +4개월(2018-01, 최초 신호 2018-01)에만 있다 — 미탐."
+peak-2017,2017-09,peak,down,provisional,동행지수 단순 전월 변화,A1,secondary,적중,true,7,7,2017-06;2017-07;2017-08;2017-09;2017-10;2017-11;2017-12,2017-11,2017-11,2017-11,2,2017-11,2,false,,,,1,2,,
+trough-2020,2020-05,trough,up,provisional,KR-D1,A2,main,미계산(평가 불가),false,0,7,,,,,,,,false,,,,0,0,B1p:HISTORY_LT_60; B1b:HISTORY_LT_60×7,평가 창 7개 결정월 중 계산 가능 0개 — 사유: B1p:HISTORY_LT_60; B1b:HISTORY_LT_60
+trough-2020,2020-05,trough,up,provisional,동행지수 z-level,A2,main,미탐,true,7,7,2020-02;2020-03;2020-04;2020-05;2020-06;2020-07;2020-08,,,,,,,false,,,,0,0,,평가 가능 결정월 있음 · 같은 방향 A2 확인 없음(창 밖 ±4~±6개월 포함).
+trough-2020,2020-05,trough,up,provisional,동행지수 단순 전월 변화,A2,secondary,적중,true,7,7,2020-02;2020-03;2020-04;2020-05;2020-06;2020-07;2020-08,2020-08,2020-07,2020-08,3,2020-07,3,false,,,,1,2,,
+trough-2020,2020-05,trough,up,provisional,KR-D1,A1,secondary,미계산(평가 불가),false,0,7,,,,,,,,false,,,,0,0,B1p:HISTORY_LT_60; B1b:HISTORY_LT_60×7,평가 창 7개 결정월 중 계산 가능 0개 — 사유: B1p:HISTORY_LT_60; B1b:HISTORY_LT_60
+trough-2020,2020-05,trough,up,provisional,동행지수 z-level,A1,secondary,미탐,true,7,7,2020-02;2020-03;2020-04;2020-05;2020-06;2020-07;2020-08,,,,,,,false,,,,0,0,,평가 가능 결정월 있음 · 같은 방향 A2 확인 없음(창 밖 ±4~±6개월 포함).
+trough-2020,2020-05,trough,up,provisional,동행지수 단순 전월 변화,A1,secondary,적중,true,7,7,2020-02;2020-03;2020-04;2020-05;2020-06;2020-07;2020-08,2020-07,2020-07,2020-07,2,2020-07,2,false,,,,1,2,,

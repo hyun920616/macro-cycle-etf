@@ -1,0 +1,59 @@
+{
+ "schema": "audit-v38-kr-vintage-manifest/v1",
+ "preregistration": {
+  "file": "docs/r38-kr-vintage-preregistration.md",
+  "commit": "f1a82c9",
+  "sha256": "9df39b3a2327c19a1c93a82b491b6094e32b59e8b640c217f800cace731120fc"
+ },
+ "outputs": {
+  "audit/v38/kr-vintage-inputs.csv": {
+   "sha256": "e2875a5f628135d8717264645e65149cc36ab63880f6690549e71d1d06707fd6",
+   "bytes": 48942
+  },
+  "audit/v38/kr-vintage-computability.csv": {
+   "sha256": "bed7690961b0e9a3d5267655fbd5103e16024967f7d02c2cdce15e86be9ac544",
+   "bytes": 5653
+  },
+  "audit/v38/kr-vintage-results.csv": {
+   "sha256": "17c5d8a0aed8eccbbb672666b1d98b002970f726f80c8017d36cc82a837f3a48",
+   "bytes": 3292
+  },
+  "audit/v38/kr-vintage-results.json": {
+   "sha256": "e0b92f0ddc6e4e4d009aedf64b025eab86f1516863dd45e938b00780c2104765",
+   "bytes": 38316
+  },
+  "data/r38-kr-vintage-inputs.json": {
+   "sha256": "d026335a3713e6398ffe028bddfb0cb3aa91b46315b0f9a4028543a76faad677",
+   "bytes": 132223
+  },
+  "docs/r38-kr-vintage-report.md": {
+   "sha256": "617973a290a842ce6ea0166e1f6b97a240d7d82be9d80a666ce24333494d9922",
+   "bytes": 18493
+  },
+  "tools/v38_kr_vintage_recheck.mjs": {
+   "sha256": "2a836bf13bcfc56b4870a414228d37df471c7a5e826f57b7a10311ffd923ec3c",
+   "bytes": 37020
+  },
+  "tests/roadmap90-v38.test.js": {
+   "sha256": "c2c8a639be97c8494f2f74a014c989f3b91b4a67db6e218321b31e9d141324b9",
+   "bytes": 19407
+  }
+ },
+ "protectedBaselineSha256": {
+  "data/backtest.json": "74b38c107ea96221bc9e9ebcd59bf710601fe91a3198777e038f1d131bbb5643",
+  "data/cycle.json": "b6c5d2cb0468ce0cad0dbaf6f87724e5e9e74c6206259597511497f1cbc61667",
+  "data/data-contract-1b.json": "864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50",
+  "data/market-calendars.json": "5b11ac2644dc0135d8b24aa4a73de0c52e6fcecf9b02130316162f206f06a437",
+  "data/r36-shadow-log.json": "9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11",
+  "data/r39-kr-c1-shadow-log.json": "190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21",
+  "app/index.html": "9d871ff26d9b4271f93ebb6c942b1917cef84e8030cc8c1161a94bff0b63b948",
+  "app/app.js": "7e911f1aed2ea5109df1f18ec03ea3ecfe928b37a53d023711ee4750bcf673e2",
+  "tools/v37_two_tables.mjs": "64c81565d4636b1badc2c4033a231cd3a762cf0b9cb1ef25dba039ffb428ce0b",
+  "audit/v37/kr-d1-vs-coincident.json": "db7e20c897c13e4fc333d6c600b017668bec836107d5cd9f847f2f7d4b758540",
+  "audit/v36/p0-3-kr-representativeness-matrix.csv": "7b02301a4553844a2f08812d4e8e62e6592754466722e4777a729f4faab47039"
+ },
+ "testSummary": {
+  "v38": "9/9 pass",
+  "full": "703/703 pass"
+ }
+}
