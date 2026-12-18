@@ -261,6 +261,32 @@ export function runAlfredProbe() {
     label: '[실측-당시값] (2014-01-27~2016-12-29) · [확인불가] (2011-01-01~2014-01-26)',
   };
 
+  /* P0-2 추가 — CFNAIMA3 2011~2016 앞단(2026-12-18 ALFRED 공개 폼 POST로 수령) */
+  let cfnai = { file: 'CFNAIMA3_4_2011_2016.zip', missing: true };
+  {
+    const abs = path.join(rawDir, 'CFNAIMA3_4_2011_2016.zip');
+    if (fs.existsSync(abs)) {
+      const parsed = parseInitialReleaseZip(abs);
+      const monthsCovered = [...new Set(parsed.rows.map((r) => r.month))].sort();
+      const missingWarmup = [];
+      for (const m of ['2011-01', '2011-02', '2011-03', '2011-04']) if (!monthsCovered.includes(m)) missingWarmup.push(m);
+      cfnai = {
+        file: 'CFNAIMA3_4_2011_2016.zip',
+        sha256: hashFile(abs),
+        rows: parsed.rows.length,
+        monthsCovered: monthsCovered.length,
+        firstPeriod: parsed.rows[0]?.date ?? null,
+        lastPeriod: parsed.rows[parsed.rows.length - 1]?.date ?? null,
+        anomalies: parsed.anomalies,
+        blankRows: parsed.blankRows.length,
+        missingBeforeFirstVintage: missingWarmup,
+        missingNote: 'ALFRED CFNAIMA3 첫 빈티지 2011-05-23 이전인 2011-01~2011-04 최초 발표값은 file_type=4 출력에 나오지 않는다 — 개정치로 채우지 않고 [확인불가]·결손으로 남긴다(B-2′).',
+        how: 'POST https://alfred.stlouisfed.org/series/downloaddata?seid=CFNAIMA3 · form[obs_start_date]=2011-01-01 · form[obs_end_date]=2016-12-31 · form[selected_vintage_dates][]=2011-05-23~2016-12-22 68개 · form[file_type]=4 · form[file_format]=csv · form[unit]=lin',
+        label: '[실측-당시값] (2011-05~2016-11) · [확인불가] (2011-01~2011-04)',
+      };
+    }
+  }
+
   const rev = parseT10Y3MRevisionFiles(rawDir);
   const rawSha = Object.fromEntries(files.map((f) => [f, hashFile(path.join(rawDir, f))]));
 
@@ -279,6 +305,11 @@ export function runAlfredProbe() {
       series: initial,
       how: 'POST https://alfred.stlouisfed.org/series/downloaddata?seid=<ID> · form[obs_start_date]=2011-01-01 · form[obs_end_date]=2016-12-31 · form[selected_vintage_dates][]=2011~2016 빈티지 전체 · form[file_type]=4(Observations, Initial Release Only) · form[file_format]=csv · form[unit]=lin',
     },
+    part3_cfnai2011_2016: {
+      status: cfnai.missing ? '미수령' : '수령 성공 — P0-2(2026-12-18) ALFRED 공개 폼 POST(빈티지 68개 선택)로 앞단 확보',
+      label: cfnai.label ?? '[확인불가]',
+      ...cfnai,
+    },
     part2_t10y3m: {
       initialRelease: tInitial,
       revisionScan: {
@@ -296,6 +327,9 @@ export function runAlfredProbe() {
     summary: {
       series2011_2016Fetched: initSpec.filter(([id]) => !initial[id]?.missing).length,
       series2011_2016Requested: initSpec.length,
+      cfnai2011_2016Fetched: cfnai.missing ? false : true,
+      cfnai2011_2016Rows: cfnai.rows ?? 0,
+      cfnai2011_2016MissingBeforeFirstVintage: cfnai.missingBeforeFirstVintage ?? [],
       t10y3mFirstVintage: '2014-01-27',
       t10y3mObservationDates: rev.observationDates,
       t10y3mRevisionCount: rev.revisionCount,

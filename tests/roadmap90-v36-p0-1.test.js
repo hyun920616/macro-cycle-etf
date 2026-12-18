@@ -287,10 +287,15 @@ test('V36-8 ALFRED 2011~2016 5계열 수령 · T10Y3M 개정 실측(2건, max|Δ
   assert.equal(t.verdict.noRevisionClaimAllowed, false);
   assert.match(t.verdict.statement, /무개정/);
   assert.match(t.verdict.statement, /확인불가/);
-  /* 원자료 파일 해시 전부 기록 */
+  /* 원자료 파일 해시 전부 기록 (P0-2 에서 CFNAIMA3_4_2011_2016.zip 1개 추가 → 21개) */
   const rawFiles = fs.readdirSync(path.join(AUDIT, 'alfred-raw')).sort();
-  assert.equal(Object.keys(out.rawFiles).length, 20);
+  assert.equal(Object.keys(out.rawFiles).length, 21);
+  assert.ok(rawFiles.includes('CFNAIMA3_4_2011_2016.zip'));
   for (const f of rawFiles) assert.equal(out.rawFiles[f], sha(`audit/v36/alfred-raw/${f}`), f);
+  /* P0-2 추가 CFNAIMA3 앞단 */
+  assert.equal(out.part3_cfnai2011_2016.rows, 67);
+  assert.equal(out.part3_cfnai2011_2016.firstPeriod, '2011-05-01');
+  assert.deepEqual(out.part3_cfnai2011_2016.missingBeforeFirstVintage, ['2011-01', '2011-02', '2011-03', '2011-04']);
 });
 
 test('V36-9 ALFRED 수령 로그: 스크립트 POST 경로·오류·450 한도·2026-12-17 상한 기록', () => {
@@ -353,7 +358,7 @@ test('V36-10 coverage-matrix.csv: 헤더 잠금 · 퍼센트 단독 금지(분�
   assert.equal(byId.get('P01-NEG-US-REAL-US-V31').denominator, '120');
 });
 
-test('V36-11 definition-grid.csv · independent-benchmark.csv: P0-2 값은 비워 두고 스키마만 잠근다', () => {
+test('V36-11 definition-grid.csv · independent-benchmark.csv: P0-2에서 48칸·8+6행 실측으로 채움(스키마 동일)', () => {
   const dg = parseCsv(readText('audit/v36/definition-grid.csv'));
   assert.deepEqual(dg.header, bundle.DEFGRID_COLUMNS);
   assert.equal(dg.rows.length, 3 * 4 * 2 * 2); // 매칭창 3 × 정의 4 × 기준일 2 × 국가 2 = 48
@@ -363,24 +368,33 @@ test('V36-11 definition-grid.csv · independent-benchmark.csv: P0-2 값은 비�
   assert.deepEqual([...new Set(dgRows.map((r) => r.reference_basis))].sort(), ['decision_month', 'signal_month']);
   assert.equal(new Set(dgRows.map((r) => r.cell_id)).size, 48);
   for (const r of dgRows) {
-    assert.equal(r.status, 'PENDING_P0-2');
-    assert.equal(r.lock_state, 'SCHEMA_LOCKED_VALUES_PENDING');
-    assert.equal(r.value_status, 'PENDING');
-    assert.equal(r.value_numerator, '');
-    assert.equal(r.value_pct, '');
+    assert.equal(r.status, 'FILLED_P0-2');
+    assert.equal(r.lock_state, 'VALUES_LOCKED_P0-2');
+    assert.ok(['[실측-당시값]', '[참고-개정치]'].includes(r.value_status), r.cell_id);
+    assert.notEqual(r.value_numerator, '', r.cell_id);
+    assert.notEqual(r.value_denominator, '', r.cell_id);
+    assert.notEqual(r.value_pct, '', r.cell_id);
+    assert.notEqual(r.ci95_low_pct, '', r.cell_id);
+    assert.notEqual(r.ci95_high_pct, '', r.cell_id);
+    assert.ok(Number(r.ci95_low_pct) <= Number(r.value_pct) + 1e-9 && Number(r.value_pct) <= Number(r.ci95_high_pct) + 1e-9, r.cell_id);
+    assert.equal(r.denominator_official_turning_points, '2');
     assert.equal(r.window_start, '2016-12');
     assert.equal(r.window_end, '2026-11');
   }
   const bm = parseCsv(readText('audit/v36/independent-benchmark.csv'));
   assert.deepEqual(bm.header, bundle.BENCH_COLUMNS);
-  assert.equal(bm.rows.length, 4 * 2); // 경쟁모형 4 × 국가 2 = 8
+  assert.equal(bm.rows.length, 4 * 2 + 6); // 기준선 8행 + 우리 모형 6행
   const bmRows = bm.rows.map((r) => Object.fromEntries(bm.header.map((h, i) => [h, r[i]])));
-  assert.deepEqual([...new Set(bmRows.map((r) => r.benchmark_id.replace(/^BM-(US|KR)-/, '')))].sort(), ['always_alert', 'prev_month_hold', 'random_direction', 'single_indicator']);
+  assert.deepEqual([...new Set(bmRows.filter((r) => r.benchmark_id.startsWith('BM-')).map((r) => r.benchmark_id.replace(/^BM-(US|KR)-/, '')))].sort(), ['always_alert', 'prev_month_hold', 'random_direction', 'single_indicator']);
+  assert.deepEqual(bmRows.filter((r) => r.benchmark_id.startsWith('MODEL-')).map((r) => r.benchmark_id), ['MODEL-US-US-V31', 'MODEL-US-US-BASE', 'MODEL-US-US-C1', 'MODEL-US-US-C2', 'MODEL-KR-KR-BASE', 'MODEL-KR-KR-C1']);
   for (const r of bmRows) {
-    assert.equal(r.status, 'PENDING_P0-2');
-    assert.equal(r.lock_state, 'SCHEMA_LOCKED_VALUES_PENDING');
-    assert.equal(r.numerator_matched, '');
-    assert.equal(r.value_pct, '');
+    assert.equal(r.status, 'FILLED_P0-2');
+    assert.equal(r.lock_state, 'VALUES_LOCKED_P0-2');
+    assert.notEqual(r.numerator_matched, '', r.benchmark_id);
+    assert.notEqual(r.denominator_turning_points, '', r.benchmark_id);
+    assert.notEqual(r.value_pct, '', r.benchmark_id);
+    assert.notEqual(r.ci95_low_pct, '', r.benchmark_id);
+    assert.notEqual(r.ci95_high_pct, '', r.benchmark_id);
     assert.ok(r.definition.length > 10);
   }
 });
@@ -426,7 +440,13 @@ test('V36-13 manifest.json: 모든 입력/출력 파일 SHA-256 이 디스크와
   }
   assert.equal(m.files.some((f) => f.path === 'audit/v36/manifest.json'), false, 'manifest 자기 해시는 넣지 않는다');
   const outs = m.files.filter((f) => f.role === 'output').map((f) => f.path).sort();
-  assert.deepEqual(outs, ['audit/v36/alfred-probe.json', 'audit/v36/coverage-matrix.csv', 'audit/v36/definition-grid.csv', 'audit/v36/independent-benchmark.csv', 'audit/v36/leakage-audit.json', 'audit/v36/negative-controls.json', 'audit/v36/reproduce.sh', 'audit/v36/rubric-evidence.md']);
+  assert.deepEqual(outs, [
+    'audit/v36/alfred-probe.json', 'audit/v36/coverage-matrix.csv', 'audit/v36/definition-grid.csv',
+    'audit/v36/independent-benchmark.csv', 'audit/v36/leakage-audit.json', 'audit/v36/negative-controls.json',
+    'audit/v36/p0-2-ablation.csv', 'audit/v36/p0-2-as-published.json', 'audit/v36/p0-2-attribution.json',
+    'audit/v36/p0-2-benchmarks.json', 'audit/v36/p0-2-definition-grid-detail.json', 'audit/v36/p0-2-report.md',
+    'audit/v36/p0-2-us-revised-insample-aux.csv', 'audit/v36/reproduce.sh', 'audit/v36/rubric-evidence.md',
+  ]);
   /* 보호 파일 */
   const protectedPaths = m.files.filter((f) => f.role.includes('protected')).map((f) => f.path);
   for (const p of ['data/backtest.json', 'data/cycle.json', 'data/r36-shadow-log.json', 'data/r39-kr-c1-shadow-log.json', 'data/data-contract-1b.json', 'data/market-calendars.json', 'app/app.js', 'app/engine.bundle.js', 'app/index.html']) assert.ok(protectedPaths.includes(p), `보호 대상 누락: ${p}`);
@@ -443,6 +463,7 @@ test('V36-14 reproduce.sh: bash 문법 통과 · 실행 권한 · 오프라인 4
   assert.match(text, /v36_alfred_probe\.mjs/);
   assert.match(text, /v36_leakage_audit\.mjs --quiet/);
   assert.match(text, /v36_negative_controls\.mjs/);
+  assert.match(text, /v36_p0_2\.mjs/);
   assert.match(text, /v36_bundle\.mjs --tables/);
   assert.match(text, /v36_bundle\.mjs --verify-outputs/);
   assert.equal(/curl|wget|fetch\(/.test(text), false, '네트워크 호출이 없어야 한다');

@@ -1,0 +1,924 @@
+{
+ "schema": "audit-v36-p0-2-attribution/v1",
+ "deterministic": true,
+ "window": {
+  "start": "2016-12",
+  "end": "2026-11",
+  "months": 120
+ },
+ "note": "같은 표에 as-published 확장 120개월 · v35 개정치 참고 · KR K-Rev · 요소별 제거 실험을 라벨과 함께 나란히 공개한다. 결론을 예단하지 않는다. 경제 보조표는 2번 탭 진단 점수 대체 근거가 아니다.",
+ "rows": [
+  {
+   "track": "US as-published 확장(120개월)",
+   "grade_label": "[실측-당시값]",
+   "country": "US",
+   "model": "US-V31",
+   "metric_def": "A2 · decision_month · ±3개월",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "denominator_months": 120,
+   "denominator_turning_points": 2,
+   "matched": 0,
+   "missed": 2,
+   "false_alarms": 10,
+   "false_alarm_rate": {
+    "numerator": 10,
+    "denominator": 120,
+    "pointPct": 8.333,
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 4.069,
+    "highPct": 14.792
+   },
+   "unconfirmed": {
+    "notConfirmedMonths": 100,
+    "months": 120,
+    "notConfirmedRate": 83.33,
+    "ci95": {
+     "numerator": 100,
+     "denominator": 120,
+     "pointPct": 83.333,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 75.44,
+     "highPct": 89.512
+    },
+    "notConfirmedLongestRun": 40,
+    "byReason": {
+     "g_neutral": 57,
+     "i_neutral": 19,
+     "blocked_or_conflict": 3,
+     "confirming_2months": 21,
+     "no_data": 0
+    }
+   },
+   "missed_labels": [
+    "2020-02(peak)",
+    "2020-04(trough)"
+   ],
+   "matched_labels": []
+  },
+  {
+   "track": "US as-published 확장(120개월)",
+   "grade_label": "[실측-당시값]",
+   "country": "US",
+   "model": "US-BASE",
+   "metric_def": "A2 · decision_month · ±3개월",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "denominator_months": 120,
+   "denominator_turning_points": 2,
+   "matched": 0,
+   "missed": 2,
+   "false_alarms": 19,
+   "false_alarm_rate": {
+    "numerator": 19,
+    "denominator": 120,
+    "pointPct": 15.833,
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 9.81,
+    "highPct": 23.616
+   },
+   "unconfirmed": {
+    "notConfirmedMonths": 88,
+    "months": 120,
+    "notConfirmedRate": 73.33,
+    "ci95": {
+     "numerator": 88,
+     "denominator": 120,
+     "pointPct": 73.333,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 64.489,
+     "highPct": 80.991
+    },
+    "notConfirmedLongestRun": 13,
+    "byReason": {
+     "g_neutral": 36,
+     "i_neutral": 24,
+     "blocked_or_conflict": 0,
+     "confirming_2months": 27,
+     "no_data": 1
+    }
+   },
+   "missed_labels": [
+    "2020-02(peak)",
+    "2020-04(trough)"
+   ],
+   "matched_labels": []
+  },
+  {
+   "track": "US as-published 확장(120개월)",
+   "grade_label": "[실측-당시값]",
+   "country": "US",
+   "model": "US-C1",
+   "metric_def": "A2 · decision_month · ±3개월",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "denominator_months": 120,
+   "denominator_turning_points": 2,
+   "matched": 0,
+   "missed": 2,
+   "false_alarms": 14,
+   "false_alarm_rate": {
+    "numerator": 14,
+    "denominator": 120,
+    "pointPct": 11.667,
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 6.527,
+    "highPct": 18.8
+   },
+   "unconfirmed": {
+    "notConfirmedMonths": 102,
+    "months": 120,
+    "notConfirmedRate": 85,
+    "ci95": {
+     "numerator": 102,
+     "denominator": 120,
+     "pointPct": 85,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 77.333,
+     "highPct": 90.861
+    },
+    "notConfirmedLongestRun": 32,
+    "byReason": {
+     "g_neutral": 48,
+     "i_neutral": 20,
+     "blocked_or_conflict": 7,
+     "confirming_2months": 27,
+     "no_data": 0
+    }
+   },
+   "missed_labels": [
+    "2020-02(peak)",
+    "2020-04(trough)"
+   ],
+   "matched_labels": []
+  },
+  {
+   "track": "US as-published 확장(120개월)",
+   "grade_label": "[실측-당시값]",
+   "country": "US",
+   "model": "US-C2",
+   "metric_def": "A2 · decision_month · ±3개월",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "denominator_months": 120,
+   "denominator_turning_points": 2,
+   "matched": 0,
+   "missed": 2,
+   "false_alarms": 14,
+   "false_alarm_rate": {
+    "numerator": 14,
+    "denominator": 120,
+    "pointPct": 11.667,
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 6.527,
+    "highPct": 18.8
+   },
+   "unconfirmed": {
+    "notConfirmedMonths": 97,
+    "months": 120,
+    "notConfirmedRate": 80.83,
+    "ci95": {
+     "numerator": 97,
+     "denominator": 120,
+     "pointPct": 80.833,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 72.642,
+     "highPct": 87.445
+    },
+    "notConfirmedLongestRun": 17,
+    "byReason": {
+     "g_neutral": 48,
+     "i_neutral": 17,
+     "blocked_or_conflict": 6,
+     "confirming_2months": 26,
+     "no_data": 0
+    }
+   },
+   "missed_labels": [
+    "2020-02(peak)",
+    "2020-04(trough)"
+   ],
+   "matched_labels": []
+  },
+  {
+   "track": "US 개정치 참고(v35 3단계, 회귀 사례)",
+   "grade_label": "[참고-개정치]",
+   "country": "US",
+   "model": "US-V31",
+   "metric_def": "A2 · decision_month · ±3개월",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "denominator_months": 120,
+   "denominator_turning_points": 2,
+   "matched": 0,
+   "missed": 2,
+   "false_alarms": 5,
+   "false_alarm_rate": {
+    "numerator": 5,
+    "denominator": 120,
+    "pointPct": 4.167,
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 1.367,
+    "highPct": 9.456
+   },
+   "unconfirmed": {
+    "notConfirmedMonths": 97,
+    "months": 120,
+    "notConfirmedRate": 80.83,
+    "ci95": {
+     "numerator": 97,
+     "denominator": 120,
+     "pointPct": 80.833,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 72.642,
+     "highPct": 87.445
+    },
+    "notConfirmedLongestRun": 26,
+    "byReason": {
+     "g_neutral": 51,
+     "i_neutral": 26,
+     "blocked_or_conflict": 2,
+     "confirming_2months": 17,
+     "no_data": 1
+    }
+   },
+   "missed_labels": [
+    "2020-02(peak)",
+    "2020-04(trough)"
+   ],
+   "matched_labels": []
+  },
+  {
+   "track": "US 개정치 참고(v35 3단계, 회귀 사례)",
+   "grade_label": "[참고-개정치]",
+   "country": "US",
+   "model": "US-BASE",
+   "metric_def": "A2 · decision_month · ±3개월",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "denominator_months": 120,
+   "denominator_turning_points": 2,
+   "matched": 0,
+   "missed": 2,
+   "false_alarms": 18,
+   "false_alarm_rate": {
+    "numerator": 18,
+    "denominator": 120,
+    "pointPct": 15,
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 9.139,
+    "highPct": 22.667
+   },
+   "unconfirmed": {
+    "notConfirmedMonths": 94,
+    "months": 120,
+    "notConfirmedRate": 78.33,
+    "ci95": {
+     "numerator": 94,
+     "denominator": 120,
+     "pointPct": 78.333,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 69.887,
+     "highPct": 85.332
+    },
+    "notConfirmedLongestRun": 14,
+    "byReason": {
+     "g_neutral": 33,
+     "i_neutral": 28,
+     "blocked_or_conflict": 0,
+     "confirming_2months": 29,
+     "no_data": 4
+    }
+   },
+   "missed_labels": [
+    "2020-02(peak)",
+    "2020-04(trough)"
+   ],
+   "matched_labels": []
+  },
+  {
+   "track": "US 개정치 참고(v35 3단계, 회귀 사례)",
+   "grade_label": "[참고-개정치]",
+   "country": "US",
+   "model": "US-C1",
+   "metric_def": "A2 · decision_month · ±3개월",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "denominator_months": 120,
+   "denominator_turning_points": 2,
+   "matched": 1,
+   "missed": 1,
+   "false_alarms": 11,
+   "false_alarm_rate": {
+    "numerator": 11,
+    "denominator": 120,
+    "pointPct": 9.167,
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 4.665,
+    "highPct": 15.81
+   },
+   "unconfirmed": {
+    "notConfirmedMonths": 97,
+    "months": 120,
+    "notConfirmedRate": 80.83,
+    "ci95": {
+     "numerator": 97,
+     "denominator": 120,
+     "pointPct": 80.833,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 72.642,
+     "highPct": 87.445
+    },
+    "notConfirmedLongestRun": 40,
+    "byReason": {
+     "g_neutral": 46,
+     "i_neutral": 30,
+     "blocked_or_conflict": 2,
+     "confirming_2months": 17,
+     "no_data": 2
+    }
+   },
+   "missed_labels": [
+    "2020-04(trough)"
+   ],
+   "matched_labels": [
+    "2020-02→2019-12(-2m)"
+   ]
+  },
+  {
+   "track": "US 개정치 참고(v35 3단계, 회귀 사례)",
+   "grade_label": "[참고-개정치]",
+   "country": "US",
+   "model": "US-C2",
+   "metric_def": "A2 · decision_month · ±3개월",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "denominator_months": 120,
+   "denominator_turning_points": 2,
+   "matched": 0,
+   "missed": 2,
+   "false_alarms": 14,
+   "false_alarm_rate": {
+    "numerator": 14,
+    "denominator": 120,
+    "pointPct": 11.667,
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 6.527,
+    "highPct": 18.8
+   },
+   "unconfirmed": {
+    "notConfirmedMonths": 98,
+    "months": 120,
+    "notConfirmedRate": 81.67,
+    "ci95": {
+     "numerator": 98,
+     "denominator": 120,
+     "pointPct": 81.667,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 73.569,
+     "highPct": 88.139
+    },
+    "notConfirmedLongestRun": 32,
+    "byReason": {
+     "g_neutral": 47,
+     "i_neutral": 31,
+     "blocked_or_conflict": 3,
+     "confirming_2months": 15,
+     "no_data": 2
+    }
+   },
+   "missed_labels": [
+    "2020-02(peak)",
+    "2020-04(trough)"
+   ],
+   "matched_labels": []
+  },
+  {
+   "track": "KR K-Rev 참고 등급",
+   "grade_label": "[참고-개정치]",
+   "country": "KR",
+   "model": "KR-BASE",
+   "metric_def": "A2 · decision_month · ±3개월",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "denominator_months": 120,
+   "denominator_turning_points": 2,
+   "matched": 0,
+   "missed": 2,
+   "false_alarms": 5,
+   "false_alarm_rate": {
+    "numerator": 5,
+    "denominator": 120,
+    "pointPct": 4.167,
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 1.367,
+    "highPct": 9.456
+   },
+   "unconfirmed": {
+    "notConfirmedMonths": 50,
+    "months": 120,
+    "notConfirmedRate": 41.67,
+    "ci95": {
+     "numerator": 50,
+     "denominator": 120,
+     "pointPct": 41.667,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 32.737,
+     "highPct": 51.018
+    },
+    "notConfirmedLongestRun": 5,
+    "byReason": {
+     "g_neutral": 9,
+     "i_neutral": 1,
+     "blocked_or_conflict": 0,
+     "confirming_2months": 40,
+     "no_data": 0
+    }
+   },
+   "missed_labels": [
+    "2017-09(peak)",
+    "2020-05(trough)"
+   ],
+   "matched_labels": [],
+   "note": "한국 공식 라벨 2건 모두 [잠정치]."
+  },
+  {
+   "track": "KR K-Rev 참고 등급",
+   "grade_label": "[참고-개정치]",
+   "country": "KR",
+   "model": "KR-C1",
+   "metric_def": "A2 · decision_month · ±3개월",
+   "window_start": "2016-12",
+   "window_end": "2026-11",
+   "denominator_months": 120,
+   "denominator_turning_points": 2,
+   "matched": 0,
+   "missed": 2,
+   "false_alarms": 5,
+   "false_alarm_rate": {
+    "numerator": 5,
+    "denominator": 120,
+    "pointPct": 4.167,
+    "method": "Clopper-Pearson 95%",
+    "lowPct": 1.367,
+    "highPct": 9.456
+   },
+   "unconfirmed": {
+    "notConfirmedMonths": 64,
+    "months": 120,
+    "notConfirmedRate": 53.33,
+    "ci95": {
+     "numerator": 64,
+     "denominator": 120,
+     "pointPct": 53.333,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 44.006,
+     "highPct": 62.493
+    },
+    "notConfirmedLongestRun": 15,
+    "byReason": {
+     "g_neutral": 18,
+     "i_neutral": 1,
+     "blocked_or_conflict": 8,
+     "confirming_2months": 37,
+     "no_data": 0
+    }
+   },
+   "missed_labels": [
+    "2017-09(peak)",
+    "2020-05(trough)"
+   ],
+   "matched_labels": [],
+   "note": "한국 공식 라벨 2건 모두 [잠정치]."
+  }
+ ],
+ "ablation": {
+  "model": "US-V31",
+  "rule": "결정월 확정 국면 spring/summer → SPY 100%, autumn/winter → SGOV 100%, 확정 없음 → SGOV. 컷오프 다음 거래일 종가 전환, 편도 10bp.",
+  "period": {
+   "firstTradeDate": "2017-01-03",
+   "lastTradeDate": "2026-12-01",
+   "decisionMonths": 120
+  },
+  "context": {
+   "buyHoldSPY": {
+    "cagrPct": 14.471,
+    "mddPct": 33.718,
+    "turnoverAnnualPct": 4.84,
+    "costDragAnnualPct": 0.005,
+    "totalCostPctOfStart": 0.1,
+    "trades": 1,
+    "switches": 0,
+    "navEnd": 3.815758,
+    "years": 9.9083,
+    "firstTradeDate": "2017-01-03",
+    "lastTradeDate": "2026-12-01"
+   },
+   "buyHoldSGOV": {
+    "cagrPct": 2.782,
+    "mddPct": 1.075,
+    "turnoverAnnualPct": 9.072,
+    "costDragAnnualPct": 0.009,
+    "totalCostPctOfStart": 0.1,
+    "trades": 1,
+    "switches": 0,
+    "navEnd": 1.312461,
+    "years": 9.9083,
+    "firstTradeDate": "2017-01-03",
+    "lastTradeDate": "2026-12-01"
+   }
+  },
+  "variants": [
+   {
+    "variant": "BASE",
+    "description": "기준: 2개월 지속 확인 + 문턱(±0.15/±0.30) + 발표시차(as-published 월간 컷오프)",
+    "grade_label": "[실측-당시값]",
+    "a2_matched": 0,
+    "a2_denominator_turning_points": 2,
+    "a2_missed": 2,
+    "a2_false_alarms": 10,
+    "a2_false_alarm_rate": {
+     "numerator": 10,
+     "denominator": 120,
+     "pointPct": 8.333,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 4.069,
+     "highPct": 14.792
+    },
+    "a2_matched_details": [],
+    "a2_missed_labels": [
+     "2020-02(peak)",
+     "2020-04(trough)"
+    ],
+    "a1_matched": 0,
+    "a1_missed": 2,
+    "a1_false_alarms": 10,
+    "csc_matched": 0,
+    "csc_missed": 2,
+    "csc_false_alarms": 11,
+    "csc_matched_details": [],
+    "unconfirmed": {
+     "notConfirmedMonths": 100,
+     "months": 120,
+     "notConfirmedRate": 83.33,
+     "ci95": {
+      "numerator": 100,
+      "denominator": 120,
+      "pointPct": 83.333,
+      "method": "Clopper-Pearson 95%",
+      "lowPct": 75.44,
+      "highPct": 89.512
+     },
+     "notConfirmedLongestRun": 40,
+     "byReason": {
+      "g_neutral": 57,
+      "i_neutral": 19,
+      "blocked_or_conflict": 3,
+      "confirming_2months": 21,
+      "no_data": 0
+     }
+    },
+    "confirmed_season_events": 11,
+    "riskOnMonthSharePct": 36.667,
+    "economic": {
+     "cagrPct": 6.349,
+     "mddPct": 24.495,
+     "turnoverAnnualPct": 77.24,
+     "costDragAnnualPct": 0.077,
+     "totalCostPctOfStart": 1.056,
+     "trades": 5,
+     "switches": 4,
+     "navEnd": 1.840297,
+     "years": 9.9083,
+     "firstTradeDate": "2017-01-03",
+     "lastTradeDate": "2026-12-01"
+    },
+    "judgment_vs_base": "BASE(기준)"
+   },
+   {
+    "variant": "NO_A2",
+    "description": "A2 2개월 규율 제거: confirmMonths=1 (강한 달이면 그 달 바로 확정)",
+    "grade_label": "[합성-스트레스]",
+    "a2_matched": 0,
+    "a2_denominator_turning_points": 2,
+    "a2_missed": 2,
+    "a2_false_alarms": 10,
+    "a2_false_alarm_rate": {
+     "numerator": 10,
+     "denominator": 120,
+     "pointPct": 8.333,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 4.069,
+     "highPct": 14.792
+    },
+    "a2_matched_details": [],
+    "a2_missed_labels": [
+     "2020-02(peak)",
+     "2020-04(trough)"
+    ],
+    "a1_matched": 0,
+    "a1_missed": 2,
+    "a1_false_alarms": 10,
+    "csc_matched": 0,
+    "csc_missed": 2,
+    "csc_false_alarms": 19,
+    "csc_matched_details": [],
+    "unconfirmed": {
+     "notConfirmedMonths": 79,
+     "months": 120,
+     "notConfirmedRate": 65.83,
+     "ci95": {
+      "numerator": 79,
+      "denominator": 120,
+      "pointPct": 65.833,
+      "method": "Clopper-Pearson 95%",
+      "lowPct": 56.62,
+      "highPct": 74.245
+     },
+     "notConfirmedLongestRun": 37,
+     "byReason": {
+      "g_neutral": 57,
+      "i_neutral": 19,
+      "blocked_or_conflict": 3,
+      "confirming_2months": 0,
+      "no_data": 0
+     }
+    },
+    "confirmed_season_events": 19,
+    "riskOnMonthSharePct": 65,
+    "economic": {
+     "cagrPct": 9.158,
+     "mddPct": 23.01,
+     "turnoverAnnualPct": 119.089,
+     "costDragAnnualPct": 0.119,
+     "totalCostPctOfStart": 1.666,
+     "trades": 8,
+     "switches": 7,
+     "navEnd": 2.382649,
+     "years": 9.9083,
+     "firstTradeDate": "2017-01-03",
+     "lastTradeDate": "2026-12-01"
+    },
+    "judgment_vs_base": "NEUTRAL — 경제적 차이 작음",
+    "delta_vs_base": {
+     "cagr_pp": 2.809,
+     "mdd_abs_pp": -1.485,
+     "cost_drag_pp": 0.042,
+     "turnover_pp": 41.849,
+     "improve_criteria": [
+      "cagr",
+      "mdd"
+     ],
+     "worsened": true
+    }
+   },
+   {
+    "variant": "NO_THRESH",
+    "description": "임계치 제거: growthThreshold=0, inflationThreshold=0 (중립 밴드·히스테리시스 없음)",
+    "grade_label": "[합성-스트레스]",
+    "a2_matched": 0,
+    "a2_denominator_turning_points": 2,
+    "a2_missed": 2,
+    "a2_false_alarms": 10,
+    "a2_false_alarm_rate": {
+     "numerator": 10,
+     "denominator": 120,
+     "pointPct": 8.333,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 4.069,
+     "highPct": 14.792
+    },
+    "a2_matched_details": [],
+    "a2_missed_labels": [
+     "2020-02(peak)",
+     "2020-04(trough)"
+    ],
+    "a1_matched": 0,
+    "a1_missed": 2,
+    "a1_false_alarms": 10,
+    "csc_matched": 0,
+    "csc_missed": 2,
+    "csc_false_alarms": 25,
+    "csc_matched_details": [],
+    "unconfirmed": {
+     "notConfirmedMonths": 66,
+     "months": 120,
+     "notConfirmedRate": 55,
+     "ci95": {
+      "numerator": 66,
+      "denominator": 120,
+      "pointPct": 55,
+      "method": "Clopper-Pearson 95%",
+      "lowPct": 45.655,
+      "highPct": 64.093
+     },
+     "notConfirmedLongestRun": 6,
+     "byReason": {
+      "g_neutral": 18,
+      "i_neutral": 10,
+      "blocked_or_conflict": 3,
+      "confirming_2months": 35,
+      "no_data": 0
+     }
+    },
+    "confirmed_season_events": 25,
+    "riskOnMonthSharePct": 45,
+    "economic": {
+     "cagrPct": 5.935,
+     "mddPct": 24.495,
+     "turnoverAnnualPct": 146.035,
+     "costDragAnnualPct": 0.146,
+     "totalCostPctOfStart": 1.923,
+     "trades": 8,
+     "switches": 7,
+     "navEnd": 1.770453,
+     "years": 9.9083,
+     "firstTradeDate": "2017-01-03",
+     "lastTradeDate": "2026-12-01"
+    },
+    "judgment_vs_base": "KEEP_FACTOR — 제거 시 경제 악화(트레이드오프 근거)",
+    "delta_vs_base": {
+     "cagr_pp": -0.414,
+     "mdd_abs_pp": 0,
+     "cost_drag_pp": 0.069,
+     "turnover_pp": 68.795,
+     "improve_criteria": [],
+     "worsened": true
+    }
+   },
+   {
+    "variant": "NO_LAG",
+    "description": "발표시차 제거(반사실): 같은 최초 발표값을 관측월 자신의 컷오프에 안다고 둠",
+    "grade_label": "[합성-스트레스]",
+    "a2_matched": 0,
+    "a2_denominator_turning_points": 2,
+    "a2_missed": 2,
+    "a2_false_alarms": 10,
+    "a2_false_alarm_rate": {
+     "numerator": 10,
+     "denominator": 120,
+     "pointPct": 8.333,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 4.069,
+     "highPct": 14.792
+    },
+    "a2_matched_details": [],
+    "a2_missed_labels": [
+     "2020-02(peak)",
+     "2020-04(trough)"
+    ],
+    "a1_matched": 1,
+    "a1_missed": 1,
+    "a1_false_alarms": 9,
+    "csc_matched": 0,
+    "csc_missed": 2,
+    "csc_false_alarms": 11,
+    "csc_matched_details": [],
+    "unconfirmed": {
+     "notConfirmedMonths": 96,
+     "months": 120,
+     "notConfirmedRate": 80,
+     "ci95": {
+      "numerator": 96,
+      "denominator": 120,
+      "pointPct": 80,
+      "method": "Clopper-Pearson 95%",
+      "lowPct": 71.719,
+      "highPct": 86.745
+     },
+     "notConfirmedLongestRun": 23,
+     "byReason": {
+      "g_neutral": 52,
+      "i_neutral": 18,
+      "blocked_or_conflict": 3,
+      "confirming_2months": 23,
+      "no_data": 0
+     }
+    },
+    "confirmed_season_events": 11,
+    "riskOnMonthSharePct": 29.167,
+    "economic": {
+     "cagrPct": 4.772,
+     "mddPct": 23.01,
+     "turnoverAnnualPct": 79.374,
+     "costDragAnnualPct": 0.079,
+     "totalCostPctOfStart": 1.009,
+     "trades": 5,
+     "switches": 4,
+     "navEnd": 1.587107,
+     "years": 9.9083,
+     "firstTradeDate": "2017-01-03",
+     "lastTradeDate": "2026-12-01"
+    },
+    "judgment_vs_base": "KEEP_FACTOR — 제거 시 경제 악화(트레이드오프 근거)",
+    "delta_vs_base": {
+     "cagr_pp": -1.577,
+     "mdd_abs_pp": -1.485,
+     "cost_drag_pp": 0.002,
+     "turnover_pp": 2.134,
+     "improve_criteria": [
+      "mdd"
+     ],
+     "worsened": true
+    }
+   },
+   {
+    "variant": "NO_ALL",
+    "description": "참고: 세 요소 모두 제거",
+    "grade_label": "[합성-스트레스]",
+    "a2_matched": 0,
+    "a2_denominator_turning_points": 2,
+    "a2_missed": 2,
+    "a2_false_alarms": 10,
+    "a2_false_alarm_rate": {
+     "numerator": 10,
+     "denominator": 120,
+     "pointPct": 8.333,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 4.069,
+     "highPct": 14.792
+    },
+    "a2_matched_details": [],
+    "a2_missed_labels": [
+     "2020-02(peak)",
+     "2020-04(trough)"
+    ],
+    "a1_matched": 1,
+    "a1_missed": 1,
+    "a1_false_alarms": 9,
+    "csc_matched": 1,
+    "csc_missed": 1,
+    "csc_false_alarms": 36,
+    "csc_matched_details": [
+     "2020-04→2020-07(+3m)"
+    ],
+    "unconfirmed": {
+     "notConfirmedMonths": 24,
+     "months": 120,
+     "notConfirmedRate": 20,
+     "ci95": {
+      "numerator": 24,
+      "denominator": 120,
+      "pointPct": 20,
+      "method": "Clopper-Pearson 95%",
+      "lowPct": 13.255,
+      "highPct": 28.281
+     },
+     "notConfirmedLongestRun": 5,
+     "byReason": {
+      "g_neutral": 12,
+      "i_neutral": 9,
+      "blocked_or_conflict": 3,
+      "confirming_2months": 0,
+      "no_data": 0
+     }
+    },
+    "confirmed_season_events": 37,
+    "riskOnMonthSharePct": 50,
+    "economic": {
+     "cagrPct": 8.49,
+     "mddPct": 23.01,
+     "turnoverAnnualPct": 343.463,
+     "costDragAnnualPct": 0.343,
+     "totalCostPctOfStart": 5.456,
+     "trades": 17,
+     "switches": 16,
+     "navEnd": 2.242018,
+     "years": 9.9083,
+     "firstTradeDate": "2017-01-03",
+     "lastTradeDate": "2026-12-01"
+    },
+    "judgment_vs_base": "NEUTRAL — 경제적 차이 작음",
+    "delta_vs_base": {
+     "cagr_pp": 2.141,
+     "mdd_abs_pp": -1.485,
+     "cost_drag_pp": 0.266,
+     "turnover_pp": 266.223,
+     "improve_criteria": [
+      "cagr",
+      "mdd"
+     ],
+     "worsened": true
+    }
+   }
+  ]
+ },
+ "attribution_csv_columns": [
+  "track",
+  "grade_label",
+  "country",
+  "model",
+  "metric_def",
+  "window_start",
+  "window_end",
+  "denominator_months",
+  "denominator_turning_points",
+  "matched",
+  "missed",
+  "false_alarms",
+  "false_alarm_rate",
+  "unconfirmed",
+  "missed_labels",
+  "matched_labels"
+ ]
+}

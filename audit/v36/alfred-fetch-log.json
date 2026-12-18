@@ -133,6 +133,16 @@
       "obsRange": "각 연도 01-01~12-31 (2026 은 ALFRED 상한 2026-12-17)",
       "result": "전부 HTTP 200 application/zip · 연도별 4~4.6KB · 합계 2,856행 · 합쳐서 관측일 3,221개",
       "savedAs": "audit/v36/alfred-raw/T10Y3M_3_2014.zip … T10Y3M_3_2026.zip"
+    },
+    {
+      "series": "CFNAIMA3",
+      "purpose": "P0-2 — 2011~2016 최초 발표값(file_type=4) 앞단 확보(CFNAI 3개월 이동평균)",
+      "fetchedAt": "2026-12-18 15:1x KST",
+      "vintagesSelected": 68,
+      "vintageRange": "2011-05-23~2016-12-22 (ALFRED CFNAIMA3 빈티지 목록 184개 중 2011~2016 구간)",
+      "obsRange": "2011-01-01~2016-12-31",
+      "result": "HTTP 200 application/zip · 1,658 bytes · 67행(2011-05-01~2016-11-01). 첫 빈티지 2011-05-23 이전인 2011-01~2011-04 는 file_type=4 출력에 나오지 않아 [확인불가]·결손으로 남긴다(개정치 미대체). 기존 data/macro-initial-release/CFNAIMA3_4.zip 과 겹치는 2015-01~2016-11 23행은 값·공표일 불일치 0.",
+      "savedAs": "audit/v36/alfred-raw/CFNAIMA3_4_2011_2016.zip"
     }
   ],
   "errorsObserved": [
@@ -169,7 +179,7 @@
   ],
   "conclusion": {
     "autoBulkWithoutApiKey": "가능 — 단 빈티지 날짜를 form[selected_vintage_dates][] 로 반드시 함께 보내야 하고(빈 목록은 거부), 일별 계열은 450개 빈티지 단위로 분할해야 하며, 관측 종료일은 시리즈 최신 가용일(2026-12-17)을 넘으면 거부된다.",
-    "frontWarmup2011_2016": "미국 경기축 5계열(INDPRO·RRSFS·IC4WSA·CPILFESL·PCEPILFE)은 2011~2016 최초 발표값을 API 키 없이 수령했다. T10Y3M 은 첫 빈티지가 2014-01-27 이라 2011-01~2014-01-26 최초 발표값은 받을 수 없다 → [확인불가].",
+    "frontWarmup2011_2016": "미국 경기축 5계열(INDPRO·RRSFS·IC4WSA·CPILFESL·PCEPILFE)은 2011~2016 최초 발표값을 API 키 없이 수령했다. P0-2에서 CFNAIMA3 2011~2016(2011-05~2016-11, 67행)도 같은 공개 폼 경로로 수령했다(첫 빈티지 이전 2011-01~2011-04 는 [확인불가]). T10Y3M 은 첫 빈티지가 2014-01-27 이라 2011-01~2014-01-26 최초 발표값은 받을 수 없다 → [확인불가].",
     "t10y3m": "같은 관측일 값 변경 실측: 개정 2건(2022-04-01 1.85→1.86, 2022-05-18 1.85→1.86), 최대 |Δ|=0.01, 0선 교차 0건. '무개정' 단정 불가."
   },
   "capCompliance": {

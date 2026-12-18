@@ -1,61 +1,125 @@
-# audit/v36 — 평가관 채점표 4행 ↔ 주장 ↔ 근거 파일·코드 라인 (42R P0-1)
+# audit/v36 — 평가관 채점표 4행 ↔ 주장 ↔ 근거 파일·코드 라인 (42R P0-1 + P0-2)
 
-- 기준 코드: `projects/macro-cycle-pwa` HEAD `391c64e` (v35 로컬 커밋 5개 위 P0-1 로컬 커밋). 원격 push·배포 없음.
+- 기준 코드: `projects/macro-cycle-pwa` — P0-1(기준 `391c64e` 위 로컬 커밋) + P0-2(사전 등록 `docs/r36-p0-2-preregistration.md`, 실측 전 커밋). 원격 push·배포 없음.
 - 라벨 5단계: `[실측-당시값]` · `[참고-개정치]` · `[잠정치]` · `[합성-스트레스]` · `[확인불가]`. 모든 비율은 분자/분모 + Clopper-Pearson 95% CI 를 `coverage-matrix.csv` 에 함께 낸다(퍼센트 단독 표기 금지).
-- 이 문서의 라인 번호는 위 커밋의 파일 실제 라인이다. 파일이 바뀌면 `manifest.json` SHA-256 검증이 먼저 실패한다.
+- 이 문서의 라인 번호는 생성 시점 실제 파일 라인에서 찾아 적는다. 파일이 바뀌면 `manifest.json` SHA-256 검증이 먼저 실패한다.
 
 ## 1. 채점표 4행 요약
 
-| 행(배점) | 이번 P0-1 이 만든 주장 | 라벨 | 근거(파일:라인 · 산출물 필드) |
+| 행(배점) | 이번 P0-1+P0-2 가 만든 주장 | 라벨 | 근거(파일:라인 · 산출물 필드) |
 |---|---|---|---|
-| 현지 경제 대표성 (30) | 미국 as-published 최초 발표값 6계열 확보(예 INDPRO 120/120, RRSFS 119/120) · 한국 Partial Vintage 광공업·소매 20/20·취업자 5/20 · ALFRED 2011~2016 5계열 수령 · 경쟁모형 스키마 잠금 | `[실측-당시값]` · `[참고-개정치]` · `[확인불가]` | `data/roadmap-90-vintage-replay.json` `coverage.us` / `coverageModels` · `audit/v36/alfred-probe.json` `part1_initialRelease2011_2016` · `audit/v36/independent-benchmark.csv` · `tools/v36_alfred_probe.mjs:190` |
-| 발표시차·개정·결측 (25) | selectAsOf 단일 함수 · 발표시각(<16:00 ET) 규칙 · carryMaxMonths · T10Y3M 개정 실측(개정 2/3221, max\|Δ\|=0.01, 0선 교차 0/3221) · NFCI [확인불가] · T10Y3M 2011~2013 [확인불가] | `[실측-당시값]` · `[확인불가]` | `tools/lib/vintage-select.mjs:37`(발표시각), `:54`(변환 의존·창 검사), `:97`(selectAsOf) · `tools/roadmap90_vintage_replay.mjs:137`(공란 파싱 수정)·`:282`(ZIP 로드)·`:307`(월별 변환) · `audit/v36/alfred-probe.json` `part2_t10y3m.revisionScan` · `tools/v36_alfred_probe.mjs:88` |
-| 판정·화면 해석 (25) | 국면 판정 엔진 인과성(미래 값·공표일·주가 공격에도 과거 불변) · 플라시보 음성대조 · 1번 탭·동결 원장·계약·app/* 무수정 | `[실측-당시값]` · `[참고-개정치]` · `[합성-스트레스]` | `engine/cycle.js:158`(rollingZ)·`:233`(classifySides)·`:379`(confirmSeasons) · `tools/lib/step2-harness.mjs:308`(blockZTable)·`:392`(runModel) · `engine/backtest.js:95`(simulate) · `audit/v36/leakage-audit.json` `summary`(`2000128` 비교 / 불일치 `0`) · `audit/v36/negative-controls.json` · `tools/v36_leakage_audit.mjs:385` · `tools/v36_negative_controls.mjs:194` · `audit/v36/manifest.json` protected |
-| 독립 검증·교차 확인 (20) | 단일 감사 번들(manifest·coverage·정의격자·경쟁모형·재현 스크립트) · v35 원장과 기준선 0차이 · 양성 대조(누설 검출 능력) · 오프라인 재현 체크섬 | `[실측-당시값]` | `audit/v36/manifest.json` · `audit/v36/coverage-matrix.csv` · `audit/v36/definition-grid.csv` · `audit/v36/independent-benchmark.csv` · `audit/v36/reproduce.sh` · `audit/v36/leakage-audit.json` `baselineFidelity`·`harnessSelfTest` · `tools/lib/audit-v36.mjs:79`(blockPermute)·`:148`(clopperPearson) · `tools/v36_bundle.mjs` |
+| 현지 경제 대표성 (30) | P0-1: 미국 as-published 최초 발표값 6계열 확보 · 한국 Partial Vintage · ALFRED 2011~2016 5계열. P0-2: **2011~2016 앞단 6계열(CFNAIMA3 포함)을 연결**해 `2016-12~2026-11` 120개월 as-published 재생(방향 준비 119/120~116/120) · 2020-02 정점·2020-04 저점 실제 채점 · 정의 격자 48칸 · 독립 기준선 8행+우리 모형 6행 | `[실측-당시값]` · `[참고-개정치]` · `[확인불가]` | `audit/v36/p0-2-as-published.json` `merge`·`modelDirectionReady`·`models` · `audit/v36/definition-grid.csv` · `audit/v36/independent-benchmark.csv` · `tools/v36_p0_2.mjs:86`(앞단 연결)·`:275`(확장 재생) |
+| 발표시차·개정·결측 (25) | P0-1: selectAsOf 단일 함수·발표시각·carryMaxMonths·T10Y3M 개정 실측(개정 2/3221, max\\|Δ\\|=0.01, 0선 교차 0/3221). P0-2: 120개월 as-published 선택(미준비 달: V31 1·BASE 1·C1/C2 4 — CARRY_EXCEEDED) · CFNAIMA3 2011-01~04 결손 [확인불가] · 발표시차 제거 반사실 `NO_LAG` | `[실측-당시값]` · `[확인불가]` · `[합성-스트레스]` | `tools/lib/vintage-select.mjs:97` · `tools/roadmap90_vintage_replay.mjs:137` · `audit/v36/alfred-probe.json` `part2_t10y3m.revisionScan`·`part3_cfnai2011_2016` · `audit/v36/p0-2-ablation.csv` |
+| 판정·화면 해석 (25) | P0-1: 국면 판정 엔진 인과성(미래 값 공격에도 과거 불변) · 플라시보 음성대조 · 1번 탭·동결 원장·계약·app/* 무수정. P0-2: 미탐·오경보·미확정률 `같은 표` 공개 · A2/임계치/발표시차 3요소 제거 실험(중립 판정, 경제 보조표 분리) · 정의 의존성 48칸 실측 | `[실측-당시값]` · `[참고-개정치]` · `[합성-스트레스]` | `engine/cycle.js:158`·`:233`·`:379` · `tools/v36_p0_2.mjs:416`·`:780` · `audit/v36/p0-2-attribution.json` · `audit/v36/p0-2-ablation.csv` · `audit/v36/leakage-audit.json`(`2000128` 비교 / 불일치 `0`) |
+| 독립 검증·교차 확인 (20) | P0-1: 단일 감사 번들·기준선 0차이·양성 대조·오프라인 재현. P0-2: **정의 격자 48/48 실측** · **독립 기준선 8행 + 우리 모형 6행** · **2001·2008 물리 분리 `[참고-개정치/in-sample]` 보조표** · 3단계 개정치 재생 패리티(US 4/4·KR 2/2 이벤트 일치) · 오프라인 재현 2회 동일 체크섬 | `[실측-당시값]` · `[참고-개정치]` | `audit/v36/manifest.json` · `audit/v36/definition-grid.csv` · `audit/v36/independent-benchmark.csv` · `audit/v36/p0-2-benchmarks.json` · `audit/v36/p0-2-us-revised-insample-aux.csv` · `audit/v36/p0-2-report.md` · `audit/v36/reproduce.sh` · `tools/v36_p0_2.mjs:471`·`:613`·`:982` |
 
-## 2. P0-1 주장별 1:1 증거
+## 2. P0-1 핵심 증거(유지)
 
 ### 2-1. 룩어헤드 공격 감사 (`audit/v36/leakage-audit.json`)
 
-- 주장: 기준 시점 t 이후(t+1~미래)의 거시지표 값·공표일·주가를 8개 시나리오로 공격해도 t 이하 selectAsOf·국면 판정·신호가 1비트도 바뀌지 않는다.
-- 실측: 총 비교 2,000,128건, 불일치 0건 — as-published 580,800(0) · 계약 게이트 987,360(0) · 주가 431,968(0).
-- 컷오프: 120개월(2016-12~2026-11) 전수 + 주가 12개 컷오프. 시나리오 정의 `tools/v36_leakage_audit.mjs:42`(SCENARIOS)·`:262`(attackMonthlyMaps)·`:327`(attackPrices)·`:349`(compareRecords).
-- 기준선 충실성: as-published 원장 vs v35 재생 720레코드 차이 0 · 계약 게이트 vs contractGate 1320건 차이 0. 잘라내기(≤t) 동등성 2610건 불일치 0.
-- 양성 대조: 과거 값 변조 검출=true(1/43) · 누설 선택기(+45일) 검출=true(6/6).
-- 근접 경계(참고): 같은 달(t) 관측이 아직 공표 전일 때 값 변조는 선택 결과 불변, 공표일 되감기는 선택을 바꿈(공표일 메타데이터 신뢰 — 데이터 진위는 ZIP SHA-256 으로 고정). `nearBoundary` 필드 참조.
+- 총 비교 2,000,128건, 불일치 0건 — as-published 580,800(0) · 계약 게이트 987,360(0) · 주가 431,968(0).
+- 기준선 충실성: as-published 원장 vs v35 재생 720레코드 차이 0 · 잘라내기(≤t) 동등성 2610건 불일치 0. 양성 대조: 과거 값 변조 검출=true · 누설 선택기(+45일) 검출=true.
 
 ### 2-2. 플라시보 음성대조 (`audit/v36/negative-controls.json`)
 
-- 설계: 비겹침 블록 치환 12개월 · 시드 고정 30회 · 시드 기준 `audit-v36-negctl-2026-12-18` · 관측월 키·공표일·선택 원장 고정(값만 치환). 블록 길이 민감도 6·24개월 각 10회.
-- 자기상관 보존: `autocorrelationCheck.asPublished.series` 에 계열별 원본 lag-1 · 플라시보 평균/min/max · 다중집합 보존 횟수 기록. 구현 `tools/lib/audit-v36.mjs:79`(blockPermute)·`:95`(lag1Autocorr).
-- 신호 정의: `tools/v36_negative_controls.mjs:66`(computeSignalMetrics) — 확정 국면(season)이 직전 달과 달라진 달. 위양성 = 공식 전환점(미국 NBER 2020-02·2020-04, 한국 2017-09·2020-05 잠정) ±3개월 밖.
+- 설계: 비겹침 블록 치환 12개월 · 시드 고정 30회 · `audit-v36-negctl-2026-12-18`. 구현 `tools/lib/audit-v36.mjs:79`(blockPermute)·`:148`(clopperPearson).
 
-| 모형 | 실제 신호(분자/분모) | 실제 위양성률(분자/분모) | 플라시보 평균 신호 | 차이 | p(플라시보≥실제) | 라벨 |
-|---|---:|---:|---:|---:|---:|---|
-| US-V31 | 7/120 | 6/7 | 5.1333 | 1.8667 | 0.3226 | [실측-당시값] 대 [합성-스트레스] |
-| US-BASE | 10/120 | 9/10 | 11.2 | -1.2 | 0.7097 | [실측-당시값] 대 [합성-스트레스] |
-| US-C1 | 8/120 | 7/8 | 5.3 | 2.7 | 0.129 | [실측-당시값] 대 [합성-스트레스] |
-| US-C2 | 8/120 | 7/8 | 3.3333 | 4.6667 | 0.0323 | [실측-당시값] 대 [합성-스트레스] |
-| KR-BASE | 33/120 | 28/33 | 25.3333 | 7.6667 | 0.0323 | [참고-개정치]·[잠정치] 대 [합성-스트레스] |
-| KR-C1 | 26/120 | 21/26 | 11.6 | 14.4 | 0.0323 | [참고-개정치]·[잠정치] 대 [합성-스트레스] |
+### 2-3. ALFRED 2011~2016 · T10Y3M (`audit/v36/alfred-probe.json` · `alfred-raw/`)
 
-- 원자료(집계 전): `raw.asPublished`·`raw.kRev` — 치환별·모형별 월별 `{m,g,i,rawSeason,season,status}` 행과 시드 목록. 해석은 예단하지 않는다(플라시보가 실제보다 많으면 신호 특별함 없음, 적으면 데이터 의존 신호 — 어느 쪽도 "예측력"의 증명이 아니다).
+- 2011~2016 최초 발표값 5계열 P0-1 수령(5/5) + P0-2 CFNAIMA3 67행(2011-05-01~2016-11-01; 2011-01~04 결손 [확인불가]).
+- T10Y3M: 빈티지 3183개 · 관측일 3221개(2014-01-27~2026-12-17) · 개정 2건 · max|Δ|=0.01 · 0선 교차 0건. **무개정 단정 불가**.
 
-### 2-3. ALFRED 2011~2016 · T10Y3M (`audit/v36/alfred-probe.json` · `alfred-fetch-log.json` · `alfred-raw/`)
+## 3. P0-2 증거
 
-- 2011~2016 최초 발표값: 5계열 전부 수령(5/5) — API 키 없이 스크립트 POST(빈티지 목록 선택 포함·일별 450개 한도 분할). 상세 `alfred-fetch-log.json`.
-- T10Y3M: 첫 빈티지 2014-01-27 → 2011-01~2013-12 는 [확인불가]. 빈티지 간 같은 관측일 값 변경: 빈티지 3183개(열 3182) · 관측일 3221개(2014-01-27~2026-12-17) · 개정 2건(2022-04-01, 2022-05-18) · max|Δ|=0.01 · 0선 교차 0건. **"무개정" 단정 불가**.
-- 원자료 ZIP 20개 해시: `alfred-probe.json` `rawFiles`. 오프라인 파서 `tools/v36_alfred_probe.mjs:88`(T10Y3M 개정)·`:190`(전체).
+### 3-1. 워밍업 앞단 복구·as-published 120개월 (`audit/v36/p0-2-as-published.json`)
 
-### 2-4. 재현·체크섬
+- INDPRO: 앞단 INDPRO_4_2011_2016.zip 71행 + 기존 INDPRO_4-2.zip 143행 → 병합 191행 · 겹침 23행 불일치 0 · 2011~2014 추가 48/48.
+- RRSFS: 앞단 RRSFS_4_2011_2016.zip 71행 + 기존 RRSFS_4.zip 142행 → 병합 190행 · 겹침 23행 불일치 0 · 2011~2014 추가 48/48.
+- IC4WSA: 앞단 IC4WSA_4_2011_2016.zip 313행 + 기존 IC4WSA_4.zip 623행 → 병합 832행 · 겹침 104행 불일치 0 · 2011~2014 추가 48/48.
+- CPILFESL: 앞단 CPILFESL_4_2011_2016.zip 71행 + 기존 CPILFESL_4.zip 142행 → 병합 190행 · 겹침 23행 불일치 0 · 2011~2014 추가 48/48.
+- PCEPILFE: 앞단 PCEPILFE_4_2011_2016.zip 71행 + 기존 PCEPILFE_4.zip 142행 → 병합 190행 · 겹침 23행 불일치 0 · 2011~2014 추가 48/48.
+- CFNAIMA3: 앞단 CFNAIMA3_4_2011_2016.zip 67행 + 기존 CFNAIMA3_4.zip 142행 → 병합 186행 · 겹침 23행 불일치 0 · 2011~2014 추가 44/48 · 결손 2011-01, 2011-02, 2011-03, 2011-04 [확인불가].
 
-- `bash audit/v36/reproduce.sh` — API 키·네트워크 없이 ① 입력 SHA-256 검증 → ② `v36_alfred_probe`·`v36_leakage_audit`·`v36_negative_controls`·`v36_bundle --tables` 재생성 → ③ 출력 SHA-256 이 `manifest.json` 과 일치하는지 검증.
-- 전 출력은 결정적(시각·난수 없음). manifest.json 만 실행 시각(generatedAt)을 갖는다(자기 해시는 manifest 에 넣지 않음을 명시).
+| 모형 | 방향 준비(CI 95%) | A2 매칭/2 (CI 95%) | 미탐 | 오경보/120개월 (CI 95%) | 미확정률(CI 95%) · 최장 |
+|---|---:|---|---:|---|---|
+| US-V31 | 119/120 (95.444~99.979) | 0/2 (0~84.189) | 2 | 10 (4.069~14.792) | 83.33% (75.44~89.512) · 40개월 |
+| US-BASE | 119/120 (95.444~99.979) | 0/2 (0~84.189) | 2 | 19 (9.81~23.616) | 73.33% (64.489~80.991) · 13개월 |
+| US-C1 | 116/120 (91.685~99.084) | 0/2 (0~84.189) | 2 | 14 (6.527~18.8) | 85% (77.333~90.861) · 32개월 |
+| US-C2 | 116/120 (91.685~99.084) | 0/2 (0~84.189) | 2 | 14 (6.527~18.8) | 80.83% (72.642~87.445) · 17개월 |
 
-## 3. 이번 P0-1 에서 주장하지 않는 것
+- 롤링 Z 이력이 2011~2016 을 포함하므로 v35 의 2020-05~ 공통 창 수치와 섞지 않는다. 2020-02 정점·2020-04 저점은 이제 평가 창 안에서 실제 채점됐다(전 모형 A2 ±3 매칭 0/2 — 미탐 사유는 같은 표·원인분해에 기록).
+
+### 3-2. 정의 격자 48칸 (`audit/v36/definition-grid.csv` · `p0-2-definition-grid-detail.json`)
+
+- 48칸 전부 실측 채움(PENDING_P0-2 해제). 대표 모형 US-V31·KR-BASE, 모형별 값은 detail JSON `cells[cell_id].models` 와 각 칸 `notes`.
+- DG-US-W3-direction_g_A2-DM: 대표 US-V31 0/2 (0%, CI 0~84.189) · 모형별: US-V31 0/2(FA 10) · US-BASE 0/2(FA 19) · US-C1 0/2(FA 14) · US-C2 0/2(FA 14).
+- DG-US-W6-direction_g_A2-DM: 대표 US-V31 1/2 (50%, CI 1.258~98.742) · 모형별: US-V31 1/2(FA 9) · US-BASE 1/2(FA 18) · US-C1 1/2(FA 13) · US-C2 2/2(FA 12).
+- DG-US-W6-direction_g_A1-DM: 대표 US-V31 1/2 (50%, CI 1.258~98.742) · 모형별: US-V31 1/2(FA 9) · US-BASE 1/2(FA 20) · US-C1 2/2(FA 19) · US-C2 2/2(FA 20).
+- DG-US-W3-confirmed_season_change-DM: 대표 US-V31 0/2 (0%, CI 0~84.189) · 모형별: US-V31 0/2(FA 11) · US-BASE 0/2(FA 11) · US-C1 0/2(FA 10) · US-C2 0/2(FA 9).
+- DG-KR-W3-direction_g_A2-DM: 대표 KR-BASE 0/2 (0%, CI 0~84.189) · 모형별: KR-BASE 0/2(FA 5) · KR-C1 0/2(FA 5).
+- DG-KR-W6-direction_g_A2-DM: 대표 KR-BASE 0/2 (0%, CI 0~84.189) · 모형별: KR-BASE 0/2(FA 5) · KR-C1 0/2(FA 5).
+
+### 3-3. 독립 경쟁모형 대조 (`audit/v36/independent-benchmark.csv` · `p0-2-benchmarks.json`)
+
+공통 지표 A2 · decision_month · ±3개월 · 공식 전환점 2건. 오경보=미매칭 사건/120개월.
+
+- BM-US-prev_month_hold: 매칭 0/2 (0%, CI 0~84.189) · 오경보 0/120개월 (0%).
+- BM-US-single_indicator: 매칭 0/2 (0%, CI 0~84.189) · 오경보 19/120개월 (15.833%).
+- BM-US-random_direction: 매칭 1.13/2 (56.5%, CI 0~100) · 오경보 18.585/120개월 (15.488%).
+- BM-US-always_alert: 매칭 2/2 (100%, CI 15.811~100) · 오경보 118/120개월 (98.333%).
+- BM-KR-prev_month_hold: 매칭 0/2 (0%, CI 0~84.189) · 오경보 0/120개월 (0%).
+- BM-KR-single_indicator: 매칭 0/2 (0%, CI 0~84.189) · 오경보 5/120개월 (4.167%).
+- BM-KR-random_direction: 매칭 1.07/2 (53.5%, CI 0~100) · 오경보 18.97/120개월 (15.808%).
+- BM-KR-always_alert: 매칭 2/2 (100%, CI 15.811~100) · 오경보 118/120개월 (98.333%).
+- MODEL-US-US-V31: 매칭 0/2 (0%, CI 0~84.189) · 오경보 10/120개월 (8.333%).
+- MODEL-US-US-BASE: 매칭 0/2 (0%, CI 0~84.189) · 오경보 19/120개월 (15.833%).
+- MODEL-US-US-C1: 매칭 0/2 (0%, CI 0~84.189) · 오경보 14/120개월 (11.667%).
+- MODEL-US-US-C2: 매칭 0/2 (0%, CI 0~84.189) · 오경보 14/120개월 (11.667%).
+- MODEL-KR-KR-BASE: 매칭 0/2 (0%, CI 0~84.189) · 오경보 5/120개월 (4.167%).
+- MODEL-KR-KR-C1: 매칭 0/2 (0%, CI 0~84.189) · 오경보 5/120개월 (4.167%).
+
+### 3-4. 미탐·오경보 원인분해 + ablation (`audit/v36/p0-2-attribution.json` · `p0-2-ablation.csv`)
+
+| 트랙 | 라벨 | 모형 | 매칭/2 | 미탐 | 오경보/120 (CI 95%) | 미확정률 (CI 95%) |
+|---|---|---|---:|---:|---|---|
+| US as-published 확장(120개월) | [실측-당시값] | US-V31 | 0/2 | 2 | 10 (4.069~14.792) | 83.33% (75.44~89.512) |
+| US as-published 확장(120개월) | [실측-당시값] | US-BASE | 0/2 | 2 | 19 (9.81~23.616) | 73.33% (64.489~80.991) |
+| US as-published 확장(120개월) | [실측-당시값] | US-C1 | 0/2 | 2 | 14 (6.527~18.8) | 85% (77.333~90.861) |
+| US as-published 확장(120개월) | [실측-당시값] | US-C2 | 0/2 | 2 | 14 (6.527~18.8) | 80.83% (72.642~87.445) |
+| US 개정치 참고(v35 3단계, 회귀 사례) | [참고-개정치] | US-V31 | 0/2 | 2 | 5 (1.367~9.456) | 80.83% (72.642~87.445) |
+| US 개정치 참고(v35 3단계, 회귀 사례) | [참고-개정치] | US-BASE | 0/2 | 2 | 18 (9.139~22.667) | 78.33% (69.887~85.332) |
+| US 개정치 참고(v35 3단계, 회귀 사례) | [참고-개정치] | US-C1 | 1/2 | 1 | 11 (4.665~15.81) | 80.83% (72.642~87.445) |
+| US 개정치 참고(v35 3단계, 회귀 사례) | [참고-개정치] | US-C2 | 0/2 | 2 | 14 (6.527~18.8) | 81.67% (73.569~88.139) |
+| KR K-Rev 참고 등급 | [참고-개정치] | KR-BASE | 0/2 | 2 | 5 (1.367~9.456) | 41.67% (32.737~51.018) |
+| KR K-Rev 참고 등급 | [참고-개정치] | KR-C1 | 0/2 | 2 | 5 (1.367~9.456) | 53.33% (44.006~62.493) |
+
+| 변형 | A2 매칭 | A2 FA | CSC 매칭 | 미확정률 | CAGR | MDD | 회전율 | 비용부담 | 판정 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| BASE | 0/2 | 10 | 0/2 | 83.33% | 6.349% | 24.495% | 77.24% | 0.077%p/년 | BASE(기준) |
+| NO_A2 | 0/2 | 10 | 0/2 | 65.83% | 9.158% | 23.01% | 119.089% | 0.119%p/년 | NEUTRAL — 경제적 차이 작음 |
+| NO_THRESH | 0/2 | 10 | 0/2 | 55% | 5.935% | 24.495% | 146.035% | 0.146%p/년 | KEEP_FACTOR — 제거 시 경제 악화(트레이드오프 근거) |
+| NO_LAG | 0/2 | 10 | 0/2 | 80% | 4.772% | 23.01% | 79.374% | 0.079%p/년 | KEEP_FACTOR — 제거 시 경제 악화(트레이드오프 근거) |
+| NO_ALL | 0/2 | 10 | 1/2 | 20% | 8.49% | 23.01% | 343.463% | 0.343%p/년 | NEUTRAL — 경제적 차이 작음 |
+
+- 경제 보조표는 2번 탭 진단 점수 대체 근거가 아니다. 사전 판정 규칙은 `docs/r36-p0-2-preregistration.md` §4-4.
+- 구현: `tools/v36_p0_2.mjs:168`(문턱 주입)·`:200`(confirmMonths 주입)·`:230`·`:1038`.
+
+### 3-5. 2001·2008 전환점 — 물리 분리 보조표 (`audit/v36/p0-2-us-revised-insample-aux.csv`)
+
+- US-V31: [참고-개정치/in-sample] 매칭 2/4 · 미탐 2 · 오경보 12/132개월. 주 분모(120개월·2020-02/2020-04)와 합산하지 않음.
+- US-BASE: [참고-개정치/in-sample] 매칭 1/4 · 미탐 3 · 오경보 12/132개월. 주 분모(120개월·2020-02/2020-04)와 합산하지 않음.
+- US-C1: [참고-개정치/in-sample] 매칭 1/4 · 미탐 3 · 오경보 11/132개월. 주 분모(120개월·2020-02/2020-04)와 합산하지 않음.
+- US-C2: [참고-개정치/in-sample] 매칭 1/4 · 미탐 3 · 오경보 13/132개월. 주 분모(120개월·2020-02/2020-04)와 합산하지 않음.
+
+## 4. 재현·체크섬
+
+- `bash audit/v36/reproduce.sh` — API 키·네트워크 없이 ① 입력 SHA-256 검증 → ② `v36_alfred_probe`·`v36_leakage_audit`·`v36_negative_controls`·`v36_p0_2`·`v36_bundle --tables` 재생성 → ③ 출력 SHA-256 이 `manifest.json` 과 일치하는지 검증.
+- 전 출력은 결정적(시각·난수 없음; 무작위 방향 기준선은 고정 시드). manifest.json 만 실행 시각(generatedAt)을 갖는다.
+
+## 5. 주장하지 않는 것
 
 - 채점표 4행 점수 환산·90점 달성 주장 없음(값·근거만).
-- P0-2 항목(워밍업 앞단 반영·정의 격자 값·독립 경쟁모형 값·미탐 원인분해)은 스키마만 잠그고 값을 채우지 않았다.
-- NFCI·T10Y3M 2011~2013·물가 방향 공식 라벨은 `[확인불가]`(미검증) 로 남긴다.
+- 2001·2008 전환점은 [참고-개정치/in-sample] 보조표로만; 주 분모·인증·90점 근거로 쓰지 않는다.
+- NFCI·T10Y3M 2011~2013·물가 방향 공식 라벨·CFNAIMA3 2011-01~04 는 [확인불가]·미검증.
 - 1번 탭 실전 비중(`legacy-excel`)·36R/39R 동결 원장·계약 1b.1.0·`app/*`·`data/backtest.json`·`data/cycle.json`·`data/market-calendars.json` 은 무수정(manifest protected SHA-256).
 

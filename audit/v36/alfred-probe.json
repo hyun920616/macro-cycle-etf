@@ -7,6 +7,7 @@
  "note": "네트워크 점검(2026-12-18, 0.5일 캡)에서 받은 ZIP 원자료를 오프라인으로 재파싱한 결과다. 수령 경로·시도·오류는 audit/v36/alfred-fetch-log.json 에 정적 기록됐다.",
  "rawDir": "audit/v36/alfred-raw",
  "rawFiles": {
+  "CFNAIMA3_4_2011_2016.zip": "9321eb38352dfa105a775d312b4d63268a73a25a2fb067670ad634fe71cacd8f",
   "CPILFESL_4_2011_2016.zip": "ba01e4472cc5405e643bc0620a796288f357b7c5f3a296c4577a8218a19d6510",
   "IC4WSA_4_2011_2016.zip": "8297ab05caf37a5976f127020a42197531c674ec421201831f8de1399104f996",
   "INDPRO_4_2011_2016.zip": "1a7cfbeb3cf43c3c63551a9b838389287c55c506694a891ea6a1179cc8769352",
@@ -149,6 +150,26 @@
    }
   },
   "how": "POST https://alfred.stlouisfed.org/series/downloaddata?seid=<ID> · form[obs_start_date]=2011-01-01 · form[obs_end_date]=2016-12-31 · form[selected_vintage_dates][]=2011~2016 빈티지 전체 · form[file_type]=4(Observations, Initial Release Only) · form[file_format]=csv · form[unit]=lin"
+ },
+ "part3_cfnai2011_2016": {
+  "status": "수령 성공 — P0-2(2026-12-18) ALFRED 공개 폼 POST(빈티지 68개 선택)로 앞단 확보",
+  "label": "[실측-당시값] (2011-05~2016-11) · [확인불가] (2011-01~2011-04)",
+  "file": "CFNAIMA3_4_2011_2016.zip",
+  "sha256": "9321eb38352dfa105a775d312b4d63268a73a25a2fb067670ad634fe71cacd8f",
+  "rows": 67,
+  "monthsCovered": 67,
+  "firstPeriod": "2011-05-01",
+  "lastPeriod": "2016-11-01",
+  "anomalies": [],
+  "blankRows": 0,
+  "missingBeforeFirstVintage": [
+   "2011-01",
+   "2011-02",
+   "2011-03",
+   "2011-04"
+  ],
+  "missingNote": "ALFRED CFNAIMA3 첫 빈티지 2011-05-23 이전인 2011-01~2011-04 최초 발표값은 file_type=4 출력에 나오지 않는다 — 개정치로 채우지 않고 [확인불가]·결손으로 남긴다(B-2′).",
+  "how": "POST https://alfred.stlouisfed.org/series/downloaddata?seid=CFNAIMA3 · form[obs_start_date]=2011-01-01 · form[obs_end_date]=2016-12-31 · form[selected_vintage_dates][]=2011-05-23~2016-12-22 68개 · form[file_type]=4 · form[file_format]=csv · form[unit]=lin"
  },
  "part2_t10y3m": {
   "initialRelease": {
@@ -446,6 +467,14 @@
  "summary": {
   "series2011_2016Fetched": 5,
   "series2011_2016Requested": 5,
+  "cfnai2011_2016Fetched": true,
+  "cfnai2011_2016Rows": 67,
+  "cfnai2011_2016MissingBeforeFirstVintage": [
+   "2011-01",
+   "2011-02",
+   "2011-03",
+   "2011-04"
+  ],
   "t10y3mFirstVintage": "2014-01-27",
   "t10y3mObservationDates": 3221,
   "t10y3mRevisionCount": 2,
