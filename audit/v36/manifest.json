@@ -4,7 +4,7 @@
  "bundle": "audit/v36",
  "commitHash": "dadf1db437a88adcf62d5af64ec8c14506f1e80e",
  "commitNote": "commitHash = 이 감사 번들을 만든 코드의 커밋(구현 커밋). manifest.json 자신은 그 다음 커밋에서 추가된다 — 자기 해시는 manifest 에 넣지 않는다.",
- "generatedAt": "2026-12-18T05:56:44.808Z",
+ "generatedAt": "2026-12-18T05:57:10.216Z",
  "gitWorkingTreeNote": "manifest 생성 시점 작업트리의 감사 산출물 외 변경 없음(보호 파일은 protected 역할 SHA-256 으로 고정).",
  "files": [
   {
@@ -292,8 +292,8 @@
   {
    "path": "tools/v36_alfred_probe.mjs",
    "role": "script",
-   "sha256": "c3207608191441160747b2a04132e4137ed135b877a5d147c69fb2f1eae77a88",
-   "bytes": 16638
+   "sha256": "cbeeb723b77a57882ac36b372544c191ef7512cd042c26e9b33bfe26386293ce",
+   "bytes": 17124
   },
   {
    "path": "tools/v36_bundle.mjs",
@@ -394,14 +394,14 @@
   {
    "path": "audit/v36/alfred-probe.json",
    "role": "output",
-   "sha256": "ffd92a61e0fc00bc0542f5b3cb3cbc6f93df5b832456902dcc6329de499fe800",
-   "bytes": 16132
+   "sha256": "0ae0ba49be6e98d4eba5ac45bb9d77c3806dbcf2db822ceb84ff29187d4f95e6",
+   "bytes": 16129
   },
   {
    "path": "audit/v36/coverage-matrix.csv",
    "role": "output",
-   "sha256": "4744298d07d64bdbe9cc4b1733efca920f81ec37cc3fbe6a7b5134a527afbd1c",
-   "bytes": 34470
+   "sha256": "b928236f087112736f89361b25b116a28ab8f49e50978348867bb5697754425f",
+   "bytes": 34468
   },
   {
    "path": "audit/v36/definition-grid.csv",

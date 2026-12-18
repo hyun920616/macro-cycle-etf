@@ -202,10 +202,17 @@ export function runAlfredProbe() {
     const abs = path.join(rawDir, file);
     if (!fs.existsSync(abs)) { initial[id] = { file, missing: true }; continue; }
     const parsed = parseInitialReleaseZip(abs);
-    const lags = parsed.rows.map((r) => {
-      const [y, m] = r.month.split('-').map(Number);
+    /* 발표 지연은 월 단위로 잰다 — 주간(IC4WSA)은 그 달 관측행의 마지막 공표일을 그 달 공표일로 본다.
+     * (행 단위로 재면 월 중순 공표 주간행이 음수 지연으로 잡히는 착시가 생긴다.) */
+    const monthLastRelease = new Map();
+    for (const r of parsed.rows) {
+      const prev = monthLastRelease.get(r.month);
+      if (!prev || r.releaseDate > prev) monthLastRelease.set(r.month, r.releaseDate);
+    }
+    const lags = [...monthLastRelease.entries()].map(([mk, rel]) => {
+      const [y, m] = mk.split('-').map(Number);
       const lastDay = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
-      return daysBetween(lastDay, r.releaseDate);
+      return daysBetween(lastDay, rel);
     });
     const months = [...new Set(parsed.rows.map((r) => r.month))].sort();
     const warmupMonths = months.filter((m) => m >= '2011-01' && m <= '2014-12');
