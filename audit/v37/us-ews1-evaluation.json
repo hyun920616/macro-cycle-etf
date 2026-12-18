@@ -1,0 +1,2344 @@
+{
+ "schema": "audit-v37-us-ews1-evaluation/v1",
+ "deterministic": true,
+ "preregistration": "docs/r37-research-preregistration.md",
+ "grade_labels": [
+  "[실측-당시값]",
+  "[참고-개정치]",
+  "[잠정치]",
+  "[합성-스트레스]",
+  "[확인불가]"
+ ],
+ "ews1_definition": {
+  "id": "US-EWS1",
+  "country": "US",
+  "kind": "v37 실물 조기경보 후보(연구용)",
+  "label": "실물 경기 3블록(생산 0.40·내수 0.30·고용 0.30) · 물가축 없음 · A2 없음 조기경보",
+  "growth": {
+   "combine": "weighted-sum",
+   "minWeightCoverage": 0.5,
+   "blocks": [
+    {
+     "block": "B1a",
+     "series": "INDPRO",
+     "weight": 0.4,
+     "transform": "level3m"
+    },
+    {
+     "block": "B1b",
+     "series": "RRSFS",
+     "weight": 0.3,
+     "transform": "level3m"
+    },
+    {
+     "block": "B2",
+     "series": "IC4WSA",
+     "weight": 0.3,
+     "transform": "claims3m"
+    }
+   ]
+  },
+  "inflation": {
+   "combine": "weighted-sum",
+   "blocks": []
+  },
+  "gate": {
+   "block": null,
+   "series": [],
+   "rules": [],
+   "note": "v37: 금융 게이트 미사용"
+  },
+  "seasonRule": "none(A2 미적용)"
+ },
+ "windowA": {
+  "start": "2016-12",
+  "end": "2026-11",
+  "months": 120,
+  "excluded": {
+   "start": "2019-11",
+   "end": "2020-10",
+   "months": 12
+  },
+  "evaluatedMonths": 108,
+  "officialTurningPoints": 0,
+  "note": "2019-11~2020-10(원인 분석 창, 2020-02·2020-04 공식 전환점 포함)을 제외한 108개월. 공식 전환점 0건 → 미탐 평가 불가(사건 수 부족), 오경보만 측정. 2020년 값은 합격 판정에 재사용하지 않는다.",
+  "models": {
+   "US-V31": {
+    "model": "US-V31",
+    "eventDefinition": "표준_A2(등록 정의)",
+    "minRunMonths": 2,
+    "grade_label": "[실측-당시값]",
+    "windowMonths": 108,
+    "officialTurningPointsInUnusedWindow": 0,
+    "missEvaluation": "평가 불가 — 미사용 구간 공식 NBER 전환점 0건(사건 수 부족). 분모 0.",
+    "matched": null,
+    "denominator_turning_points": 0,
+    "eventsInWindowA": 9,
+    "falseAlarms": 9,
+    "denominator_false_alarm_months": 108,
+    "falseAlarmRate": {
+     "numerator": 9,
+     "denominator": 108,
+     "pointPct": 8.333,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 3.881,
+     "highPct": 15.23
+    },
+    "eventList": [
+     {
+      "month": "2017-02",
+      "dir": "down",
+      "signalMonth": "2017-01"
+     },
+     {
+      "month": "2017-04",
+      "dir": "up",
+      "signalMonth": "2017-03"
+     },
+     {
+      "month": "2017-09",
+      "dir": "down",
+      "signalMonth": "2017-08"
+     },
+     {
+      "month": "2017-12",
+      "dir": "up",
+      "signalMonth": "2017-11"
+     },
+     {
+      "month": "2019-01",
+      "dir": "down",
+      "signalMonth": "2018-12"
+     },
+     {
+      "month": "2022-09",
+      "dir": "down",
+      "signalMonth": "2022-08"
+     },
+     {
+      "month": "2022-12",
+      "dir": "up",
+      "signalMonth": "2022-11"
+     },
+     {
+      "month": "2023-02",
+      "dir": "down",
+      "signalMonth": "2023-01"
+     },
+     {
+      "month": "2023-11",
+      "dir": "up",
+      "signalMonth": "2023-10"
+     }
+    ]
+   },
+   "US-V31__A1": {
+    "model": "US-V31",
+    "eventDefinition": "A1 참고(2개월 확인 제거)",
+    "minRunMonths": 1,
+    "grade_label": "[실측-당시값]",
+    "windowMonths": 108,
+    "officialTurningPointsInUnusedWindow": 0,
+    "missEvaluation": "평가 불가 — 미사용 구간 공식 NBER 전환점 0건(사건 수 부족). 분모 0.",
+    "matched": null,
+    "denominator_turning_points": 0,
+    "eventsInWindowA": 9,
+    "falseAlarms": 9,
+    "denominator_false_alarm_months": 108,
+    "falseAlarmRate": {
+     "numerator": 9,
+     "denominator": 108,
+     "pointPct": 8.333,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 3.881,
+     "highPct": 15.23
+    },
+    "eventList": [
+     {
+      "month": "2017-01",
+      "dir": "down",
+      "signalMonth": "2017-01"
+     },
+     {
+      "month": "2017-03",
+      "dir": "up",
+      "signalMonth": "2017-03"
+     },
+     {
+      "month": "2017-08",
+      "dir": "down",
+      "signalMonth": "2017-08"
+     },
+     {
+      "month": "2017-11",
+      "dir": "up",
+      "signalMonth": "2017-11"
+     },
+     {
+      "month": "2018-12",
+      "dir": "down",
+      "signalMonth": "2018-12"
+     },
+     {
+      "month": "2022-08",
+      "dir": "down",
+      "signalMonth": "2022-08"
+     },
+     {
+      "month": "2022-11",
+      "dir": "up",
+      "signalMonth": "2022-11"
+     },
+     {
+      "month": "2023-01",
+      "dir": "down",
+      "signalMonth": "2023-01"
+     },
+     {
+      "month": "2023-10",
+      "dir": "up",
+      "signalMonth": "2023-10"
+     }
+    ]
+   },
+   "US-BASE": {
+    "model": "US-BASE",
+    "eventDefinition": "표준_A2(등록 정의)",
+    "minRunMonths": 2,
+    "grade_label": "[실측-당시값]",
+    "windowMonths": 108,
+    "officialTurningPointsInUnusedWindow": 0,
+    "missEvaluation": "평가 불가 — 미사용 구간 공식 NBER 전환점 0건(사건 수 부족). 분모 0.",
+    "matched": null,
+    "denominator_turning_points": 0,
+    "eventsInWindowA": 18,
+    "falseAlarms": 18,
+    "denominator_false_alarm_months": 108,
+    "falseAlarmRate": {
+     "numerator": 18,
+     "denominator": 108,
+     "pointPct": 16.667,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 10.187,
+     "highPct": 25.056
+    },
+    "eventList": [
+     {
+      "month": "2017-08",
+      "dir": "up",
+      "signalMonth": "2017-07"
+     },
+     {
+      "month": "2017-10",
+      "dir": "down",
+      "signalMonth": "2017-09"
+     },
+     {
+      "month": "2017-12",
+      "dir": "up",
+      "signalMonth": "2017-11"
+     },
+     {
+      "month": "2018-05",
+      "dir": "down",
+      "signalMonth": "2018-04"
+     },
+     {
+      "month": "2018-09",
+      "dir": "up",
+      "signalMonth": "2018-08"
+     },
+     {
+      "month": "2019-04",
+      "dir": "down",
+      "signalMonth": "2019-03"
+     },
+     {
+      "month": "2021-06",
+      "dir": "down",
+      "signalMonth": "2021-05"
+     },
+     {
+      "month": "2021-10",
+      "dir": "up",
+      "signalMonth": "2021-09"
+     },
+     {
+      "month": "2022-09",
+      "dir": "down",
+      "signalMonth": "2022-08"
+     },
+     {
+      "month": "2022-11",
+      "dir": "up",
+      "signalMonth": "2022-10"
+     },
+     {
+      "month": "2023-02",
+      "dir": "down",
+      "signalMonth": "2023-01"
+     },
+     {
+      "month": "2023-11",
+      "dir": "up",
+      "signalMonth": "2023-10"
+     },
+     {
+      "month": "2024-01",
+      "dir": "down",
+      "signalMonth": "2023-12"
+     },
+     {
+      "month": "2024-07",
+      "dir": "up",
+      "signalMonth": "2024-06"
+     },
+     {
+      "month": "2024-11",
+      "dir": "down",
+      "signalMonth": "2024-10"
+     },
+     {
+      "month": "2025-02",
+      "dir": "up",
+      "signalMonth": "2025-01"
+     },
+     {
+      "month": "2025-07",
+      "dir": "down",
+      "signalMonth": "2025-06"
+     },
+     {
+      "month": "2026-02",
+      "dir": "up",
+      "signalMonth": "2026-01"
+     }
+    ]
+   },
+   "US-BASE__A1": {
+    "model": "US-BASE",
+    "eventDefinition": "A1 참고(2개월 확인 제거)",
+    "minRunMonths": 1,
+    "grade_label": "[실측-당시값]",
+    "windowMonths": 108,
+    "officialTurningPointsInUnusedWindow": 0,
+    "missEvaluation": "평가 불가 — 미사용 구간 공식 NBER 전환점 0건(사건 수 부족). 분모 0.",
+    "matched": null,
+    "denominator_turning_points": 0,
+    "eventsInWindowA": 20,
+    "falseAlarms": 20,
+    "denominator_false_alarm_months": 108,
+    "falseAlarmRate": {
+     "numerator": 20,
+     "denominator": 108,
+     "pointPct": 18.519,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 11.694,
+     "highPct": 27.141
+    },
+    "eventList": [
+     {
+      "month": "2017-03",
+      "dir": "up",
+      "signalMonth": "2017-03"
+     },
+     {
+      "month": "2017-04",
+      "dir": "down",
+      "signalMonth": "2017-04"
+     },
+     {
+      "month": "2017-07",
+      "dir": "up",
+      "signalMonth": "2017-07"
+     },
+     {
+      "month": "2017-09",
+      "dir": "down",
+      "signalMonth": "2017-09"
+     },
+     {
+      "month": "2017-11",
+      "dir": "up",
+      "signalMonth": "2017-11"
+     },
+     {
+      "month": "2018-04",
+      "dir": "down",
+      "signalMonth": "2018-04"
+     },
+     {
+      "month": "2018-08",
+      "dir": "up",
+      "signalMonth": "2018-08"
+     },
+     {
+      "month": "2019-03",
+      "dir": "down",
+      "signalMonth": "2019-03"
+     },
+     {
+      "month": "2021-05",
+      "dir": "down",
+      "signalMonth": "2021-05"
+     },
+     {
+      "month": "2021-09",
+      "dir": "up",
+      "signalMonth": "2021-09"
+     },
+     {
+      "month": "2022-08",
+      "dir": "down",
+      "signalMonth": "2022-08"
+     },
+     {
+      "month": "2022-10",
+      "dir": "up",
+      "signalMonth": "2022-10"
+     },
+     {
+      "month": "2023-01",
+      "dir": "down",
+      "signalMonth": "2023-01"
+     },
+     {
+      "month": "2023-10",
+      "dir": "up",
+      "signalMonth": "2023-10"
+     },
+     {
+      "month": "2023-12",
+      "dir": "down",
+      "signalMonth": "2023-12"
+     },
+     {
+      "month": "2024-06",
+      "dir": "up",
+      "signalMonth": "2024-06"
+     },
+     {
+      "month": "2024-10",
+      "dir": "down",
+      "signalMonth": "2024-10"
+     },
+     {
+      "month": "2025-01",
+      "dir": "up",
+      "signalMonth": "2025-01"
+     },
+     {
+      "month": "2025-06",
+      "dir": "down",
+      "signalMonth": "2025-06"
+     },
+     {
+      "month": "2026-01",
+      "dir": "up",
+      "signalMonth": "2026-01"
+     }
+    ]
+   },
+   "US-C1": {
+    "model": "US-C1",
+    "eventDefinition": "표준_A2(등록 정의)",
+    "minRunMonths": 2,
+    "grade_label": "[실측-당시값]",
+    "windowMonths": 108,
+    "officialTurningPointsInUnusedWindow": 0,
+    "missEvaluation": "평가 불가 — 미사용 구간 공식 NBER 전환점 0건(사건 수 부족). 분모 0.",
+    "matched": null,
+    "denominator_turning_points": 0,
+    "eventsInWindowA": 13,
+    "falseAlarms": 13,
+    "denominator_false_alarm_months": 108,
+    "falseAlarmRate": {
+     "numerator": 13,
+     "denominator": 108,
+     "pointPct": 12.037,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 6.567,
+     "highPct": 19.704
+    },
+    "eventList": [
+     {
+      "month": "2017-07",
+      "dir": "down",
+      "signalMonth": "2017-06"
+     },
+     {
+      "month": "2018-01",
+      "dir": "up",
+      "signalMonth": "2017-12"
+     },
+     {
+      "month": "2018-05",
+      "dir": "down",
+      "signalMonth": "2018-04"
+     },
+     {
+      "month": "2018-08",
+      "dir": "up",
+      "signalMonth": "2018-07"
+     },
+     {
+      "month": "2018-12",
+      "dir": "down",
+      "signalMonth": "2018-11"
+     },
+     {
+      "month": "2021-08",
+      "dir": "down",
+      "signalMonth": "2021-07"
+     },
+     {
+      "month": "2021-12",
+      "dir": "up",
+      "signalMonth": "2021-11"
+     },
+     {
+      "month": "2022-08",
+      "dir": "down",
+      "signalMonth": "2022-07"
+     },
+     {
+      "month": "2023-11",
+      "dir": "up",
+      "signalMonth": "2023-10"
+     },
+     {
+      "month": "2024-02",
+      "dir": "down",
+      "signalMonth": "2024-01"
+     },
+     {
+      "month": "2025-02",
+      "dir": "up",
+      "signalMonth": "2025-01"
+     },
+     {
+      "month": "2025-07",
+      "dir": "down",
+      "signalMonth": "2025-06"
+     },
+     {
+      "month": "2025-11",
+      "dir": "up",
+      "signalMonth": "2025-10"
+     }
+    ]
+   },
+   "US-C1__A1": {
+    "model": "US-C1",
+    "eventDefinition": "A1 참고(2개월 확인 제거)",
+    "minRunMonths": 1,
+    "grade_label": "[실측-당시값]",
+    "windowMonths": 108,
+    "officialTurningPointsInUnusedWindow": 0,
+    "missEvaluation": "평가 불가 — 미사용 구간 공식 NBER 전환점 0건(사건 수 부족). 분모 0.",
+    "matched": null,
+    "denominator_turning_points": 0,
+    "eventsInWindowA": 20,
+    "falseAlarms": 20,
+    "denominator_false_alarm_months": 108,
+    "falseAlarmRate": {
+     "numerator": 20,
+     "denominator": 108,
+     "pointPct": 18.519,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 11.694,
+     "highPct": 27.141
+    },
+    "eventList": [
+     {
+      "month": "2017-06",
+      "dir": "down",
+      "signalMonth": "2017-06"
+     },
+     {
+      "month": "2017-12",
+      "dir": "up",
+      "signalMonth": "2017-12"
+     },
+     {
+      "month": "2018-04",
+      "dir": "down",
+      "signalMonth": "2018-04"
+     },
+     {
+      "month": "2018-07",
+      "dir": "up",
+      "signalMonth": "2018-07"
+     },
+     {
+      "month": "2018-11",
+      "dir": "down",
+      "signalMonth": "2018-11"
+     },
+     {
+      "month": "2019-06",
+      "dir": "up",
+      "signalMonth": "2019-06"
+     },
+     {
+      "month": "2019-07",
+      "dir": "down",
+      "signalMonth": "2019-07"
+     },
+     {
+      "month": "2019-09",
+      "dir": "up",
+      "signalMonth": "2019-09"
+     },
+     {
+      "month": "2019-10",
+      "dir": "down",
+      "signalMonth": "2019-10"
+     },
+     {
+      "month": "2021-07",
+      "dir": "down",
+      "signalMonth": "2021-07"
+     },
+     {
+      "month": "2021-11",
+      "dir": "up",
+      "signalMonth": "2021-11"
+     },
+     {
+      "month": "2022-07",
+      "dir": "down",
+      "signalMonth": "2022-07"
+     },
+     {
+      "month": "2023-10",
+      "dir": "up",
+      "signalMonth": "2023-10"
+     },
+     {
+      "month": "2024-01",
+      "dir": "down",
+      "signalMonth": "2024-01"
+     },
+     {
+      "month": "2025-01",
+      "dir": "up",
+      "signalMonth": "2025-01"
+     },
+     {
+      "month": "2025-06",
+      "dir": "down",
+      "signalMonth": "2025-06"
+     },
+     {
+      "month": "2025-10",
+      "dir": "up",
+      "signalMonth": "2025-10"
+     },
+     {
+      "month": "2025-12",
+      "dir": "down",
+      "signalMonth": "2025-12"
+     },
+     {
+      "month": "2026-01",
+      "dir": "up",
+      "signalMonth": "2026-01"
+     },
+     {
+      "month": "2026-11",
+      "dir": "down",
+      "signalMonth": "2026-11"
+     }
+    ]
+   },
+   "US-C2": {
+    "model": "US-C2",
+    "eventDefinition": "표준_A2(등록 정의)",
+    "minRunMonths": 2,
+    "grade_label": "[실측-당시값]",
+    "windowMonths": 108,
+    "officialTurningPointsInUnusedWindow": 0,
+    "missEvaluation": "평가 불가 — 미사용 구간 공식 NBER 전환점 0건(사건 수 부족). 분모 0.",
+    "matched": null,
+    "denominator_turning_points": 0,
+    "eventsInWindowA": 13,
+    "falseAlarms": 13,
+    "denominator_false_alarm_months": 108,
+    "falseAlarmRate": {
+     "numerator": 13,
+     "denominator": 108,
+     "pointPct": 12.037,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 6.567,
+     "highPct": 19.704
+    },
+    "eventList": [
+     {
+      "month": "2017-05",
+      "dir": "down",
+      "signalMonth": "2017-04"
+     },
+     {
+      "month": "2018-01",
+      "dir": "up",
+      "signalMonth": "2017-12"
+     },
+     {
+      "month": "2018-12",
+      "dir": "down",
+      "signalMonth": "2018-11"
+     },
+     {
+      "month": "2019-06",
+      "dir": "up",
+      "signalMonth": "2019-05"
+     },
+     {
+      "month": "2019-08",
+      "dir": "down",
+      "signalMonth": "2019-07"
+     },
+     {
+      "month": "2021-08",
+      "dir": "down",
+      "signalMonth": "2021-07"
+     },
+     {
+      "month": "2021-10",
+      "dir": "up",
+      "signalMonth": "2021-09"
+     },
+     {
+      "month": "2022-09",
+      "dir": "down",
+      "signalMonth": "2022-08"
+     },
+     {
+      "month": "2023-11",
+      "dir": "up",
+      "signalMonth": "2023-10"
+     },
+     {
+      "month": "2024-08",
+      "dir": "down",
+      "signalMonth": "2024-07"
+     },
+     {
+      "month": "2025-02",
+      "dir": "up",
+      "signalMonth": "2025-01"
+     },
+     {
+      "month": "2025-07",
+      "dir": "down",
+      "signalMonth": "2025-06"
+     },
+     {
+      "month": "2025-11",
+      "dir": "up",
+      "signalMonth": "2025-10"
+     }
+    ]
+   },
+   "US-C2__A1": {
+    "model": "US-C2",
+    "eventDefinition": "A1 참고(2개월 확인 제거)",
+    "minRunMonths": 1,
+    "grade_label": "[실측-당시값]",
+    "windowMonths": 108,
+    "officialTurningPointsInUnusedWindow": 0,
+    "missEvaluation": "평가 불가 — 미사용 구간 공식 NBER 전환점 0건(사건 수 부족). 분모 0.",
+    "matched": null,
+    "denominator_turning_points": 0,
+    "eventsInWindowA": 21,
+    "falseAlarms": 21,
+    "denominator_false_alarm_months": 108,
+    "falseAlarmRate": {
+     "numerator": 21,
+     "denominator": 108,
+     "pointPct": 19.444,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 12.458,
+     "highPct": 28.174
+    },
+    "eventList": [
+     {
+      "month": "2017-04",
+      "dir": "down",
+      "signalMonth": "2017-04"
+     },
+     {
+      "month": "2017-12",
+      "dir": "up",
+      "signalMonth": "2017-12"
+     },
+     {
+      "month": "2018-02",
+      "dir": "down",
+      "signalMonth": "2018-02"
+     },
+     {
+      "month": "2018-03",
+      "dir": "up",
+      "signalMonth": "2018-03"
+     },
+     {
+      "month": "2018-04",
+      "dir": "down",
+      "signalMonth": "2018-04"
+     },
+     {
+      "month": "2018-05",
+      "dir": "up",
+      "signalMonth": "2018-05"
+     },
+     {
+      "month": "2018-11",
+      "dir": "down",
+      "signalMonth": "2018-11"
+     },
+     {
+      "month": "2019-05",
+      "dir": "up",
+      "signalMonth": "2019-05"
+     },
+     {
+      "month": "2019-07",
+      "dir": "down",
+      "signalMonth": "2019-07"
+     },
+     {
+      "month": "2019-09",
+      "dir": "up",
+      "signalMonth": "2019-09"
+     },
+     {
+      "month": "2019-10",
+      "dir": "down",
+      "signalMonth": "2019-10"
+     },
+     {
+      "month": "2021-07",
+      "dir": "down",
+      "signalMonth": "2021-07"
+     },
+     {
+      "month": "2021-09",
+      "dir": "up",
+      "signalMonth": "2021-09"
+     },
+     {
+      "month": "2022-08",
+      "dir": "down",
+      "signalMonth": "2022-08"
+     },
+     {
+      "month": "2023-10",
+      "dir": "up",
+      "signalMonth": "2023-10"
+     },
+     {
+      "month": "2024-07",
+      "dir": "down",
+      "signalMonth": "2024-07"
+     },
+     {
+      "month": "2025-01",
+      "dir": "up",
+      "signalMonth": "2025-01"
+     },
+     {
+      "month": "2025-06",
+      "dir": "down",
+      "signalMonth": "2025-06"
+     },
+     {
+      "month": "2025-10",
+      "dir": "up",
+      "signalMonth": "2025-10"
+     },
+     {
+      "month": "2025-12",
+      "dir": "down",
+      "signalMonth": "2025-12"
+     },
+     {
+      "month": "2026-01",
+      "dir": "up",
+      "signalMonth": "2026-01"
+     }
+    ]
+   },
+   "US-EWS1": {
+    "model": "US-EWS1",
+    "eventDefinition": "EWS1_A1(2개월 확인 없음)",
+    "minRunMonths": 1,
+    "grade_label": "[실측-당시값]",
+    "windowMonths": 108,
+    "officialTurningPointsInUnusedWindow": 0,
+    "missEvaluation": "평가 불가 — 미사용 구간 공식 NBER 전환점 0건(사건 수 부족). 분모 0.",
+    "matched": null,
+    "denominator_turning_points": 0,
+    "eventsInWindowA": 20,
+    "falseAlarms": 20,
+    "denominator_false_alarm_months": 108,
+    "falseAlarmRate": {
+     "numerator": 20,
+     "denominator": 108,
+     "pointPct": 18.519,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 11.694,
+     "highPct": 27.141
+    },
+    "eventList": [
+     {
+      "month": "2017-06",
+      "dir": "down",
+      "signalMonth": "2017-06"
+     },
+     {
+      "month": "2017-12",
+      "dir": "up",
+      "signalMonth": "2017-12"
+     },
+     {
+      "month": "2018-04",
+      "dir": "down",
+      "signalMonth": "2018-04"
+     },
+     {
+      "month": "2018-07",
+      "dir": "up",
+      "signalMonth": "2018-07"
+     },
+     {
+      "month": "2018-11",
+      "dir": "down",
+      "signalMonth": "2018-11"
+     },
+     {
+      "month": "2019-06",
+      "dir": "up",
+      "signalMonth": "2019-06"
+     },
+     {
+      "month": "2019-07",
+      "dir": "down",
+      "signalMonth": "2019-07"
+     },
+     {
+      "month": "2019-09",
+      "dir": "up",
+      "signalMonth": "2019-09"
+     },
+     {
+      "month": "2019-10",
+      "dir": "down",
+      "signalMonth": "2019-10"
+     },
+     {
+      "month": "2021-07",
+      "dir": "down",
+      "signalMonth": "2021-07"
+     },
+     {
+      "month": "2021-11",
+      "dir": "up",
+      "signalMonth": "2021-11"
+     },
+     {
+      "month": "2022-07",
+      "dir": "down",
+      "signalMonth": "2022-07"
+     },
+     {
+      "month": "2023-10",
+      "dir": "up",
+      "signalMonth": "2023-10"
+     },
+     {
+      "month": "2024-01",
+      "dir": "down",
+      "signalMonth": "2024-01"
+     },
+     {
+      "month": "2025-01",
+      "dir": "up",
+      "signalMonth": "2025-01"
+     },
+     {
+      "month": "2025-06",
+      "dir": "down",
+      "signalMonth": "2025-06"
+     },
+     {
+      "month": "2025-10",
+      "dir": "up",
+      "signalMonth": "2025-10"
+     },
+     {
+      "month": "2025-12",
+      "dir": "down",
+      "signalMonth": "2025-12"
+     },
+     {
+      "month": "2026-01",
+      "dir": "up",
+      "signalMonth": "2026-01"
+     },
+     {
+      "month": "2026-11",
+      "dir": "down",
+      "signalMonth": "2026-11"
+     }
+    ]
+   }
+  }
+ },
+ "windowB": {
+  "start": "2000-01",
+  "end": "2010-12",
+  "months": 132,
+  "allMonthsStart": "1992-01",
+  "grade_label": "[참고-개정치/in-sample]",
+  "note": "개정치 스냅숏(2026-12) · as-of 공표일 게이트 없음 · 주 분모(120개월·2020)와 물리 분리 · 90점/인증 근거 아님.",
+  "labels": [
+   {
+    "month": "2001-03",
+    "type": "peak",
+    "dir": "down",
+    "status": "confirmed"
+   },
+   {
+    "month": "2001-11",
+    "type": "trough",
+    "dir": "up",
+    "status": "confirmed"
+   },
+   {
+    "month": "2007-12",
+    "type": "peak",
+    "dir": "down",
+    "status": "confirmed"
+   },
+   {
+    "month": "2009-06",
+    "type": "trough",
+    "dir": "up",
+    "status": "confirmed"
+   }
+  ],
+  "models": {
+   "US-V31": {
+    "model": "US-V31",
+    "eventDefinition": "표준_A2(등록 정의)",
+    "minRunMonths": 2,
+    "window": {
+     "start": "2000-01",
+     "end": "2010-12",
+     "months": 132,
+     "allMonthsStart": "1992-01"
+    },
+    "grade_label": "[참고-개정치/in-sample]",
+    "denominator_turning_points": 4,
+    "matched": 2,
+    "missed": 2,
+    "matchedRate": {
+     "numerator": 2,
+     "denominator": 4,
+     "pointPct": 50,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 6.759,
+     "highPct": 93.241
+    },
+    "matchedDetails": [
+     {
+      "label": "2001-11",
+      "type": "trough",
+      "dir": "up",
+      "eventMonth": "2002-02",
+      "signalMonth": "2002-01",
+      "diffMonths": 3
+     },
+     {
+      "label": "2009-06",
+      "type": "trough",
+      "dir": "up",
+      "eventMonth": "2009-08",
+      "signalMonth": "2009-07",
+      "diffMonths": 2
+     }
+    ],
+    "missedLabels": [
+     {
+      "month": "2001-03",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     },
+     {
+      "month": "2007-12",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     }
+    ],
+    "eventsTotal": 14,
+    "falseAlarms": 12,
+    "denominator_false_alarm_months": 132,
+    "falseAlarmRate": {
+     "numerator": 12,
+     "denominator": 132,
+     "pointPct": 9.091,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 4.786,
+     "highPct": 15.342
+    },
+    "eventList": [
+     {
+      "month": "2000-03",
+      "dir": "down",
+      "signalMonth": "2000-02"
+     },
+     {
+      "month": "2000-05",
+      "dir": "up",
+      "signalMonth": "2000-04"
+     },
+     {
+      "month": "2000-07",
+      "dir": "down",
+      "signalMonth": "2000-06"
+     },
+     {
+      "month": "2002-02",
+      "dir": "up",
+      "signalMonth": "2002-01"
+     },
+     {
+      "month": "2002-05",
+      "dir": "down",
+      "signalMonth": "2002-04"
+     },
+     {
+      "month": "2002-07",
+      "dir": "up",
+      "signalMonth": "2002-06"
+     },
+     {
+      "month": "2002-10",
+      "dir": "down",
+      "signalMonth": "2002-09"
+     },
+     {
+      "month": "2003-08",
+      "dir": "up",
+      "signalMonth": "2003-07"
+     },
+     {
+      "month": "2005-10",
+      "dir": "down",
+      "signalMonth": "2005-09"
+     },
+     {
+      "month": "2005-12",
+      "dir": "up",
+      "signalMonth": "2005-11"
+     },
+     {
+      "month": "2006-06",
+      "dir": "down",
+      "signalMonth": "2006-05"
+     },
+     {
+      "month": "2007-03",
+      "dir": "up",
+      "signalMonth": "2007-02"
+     },
+     {
+      "month": "2007-08",
+      "dir": "down",
+      "signalMonth": "2007-07"
+     },
+     {
+      "month": "2009-08",
+      "dir": "up",
+      "signalMonth": "2009-07"
+     }
+    ]
+   },
+   "US-V31__A1": {
+    "model": "US-V31",
+    "eventDefinition": "A1 참고(2개월 확인 제거)",
+    "minRunMonths": 1,
+    "window": {
+     "start": "2000-01",
+     "end": "2010-12",
+     "months": 132,
+     "allMonthsStart": "1992-01"
+    },
+    "grade_label": "[참고-개정치/in-sample]",
+    "denominator_turning_points": 4,
+    "matched": 2,
+    "missed": 2,
+    "matchedRate": {
+     "numerator": 2,
+     "denominator": 4,
+     "pointPct": 50,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 6.759,
+     "highPct": 93.241
+    },
+    "matchedDetails": [
+     {
+      "label": "2001-11",
+      "type": "trough",
+      "dir": "up",
+      "eventMonth": "2002-01",
+      "signalMonth": "2002-01",
+      "diffMonths": 2
+     },
+     {
+      "label": "2009-06",
+      "type": "trough",
+      "dir": "up",
+      "eventMonth": "2009-07",
+      "signalMonth": "2009-07",
+      "diffMonths": 1
+     }
+    ],
+    "missedLabels": [
+     {
+      "month": "2001-03",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     },
+     {
+      "month": "2007-12",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     }
+    ],
+    "eventsTotal": 16,
+    "falseAlarms": 14,
+    "denominator_false_alarm_months": 132,
+    "falseAlarmRate": {
+     "numerator": 14,
+     "denominator": 132,
+     "pointPct": 10.606,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 5.921,
+     "highPct": 17.155
+    },
+    "eventList": [
+     {
+      "month": "2000-02",
+      "dir": "down",
+      "signalMonth": "2000-02"
+     },
+     {
+      "month": "2000-04",
+      "dir": "up",
+      "signalMonth": "2000-04"
+     },
+     {
+      "month": "2000-06",
+      "dir": "down",
+      "signalMonth": "2000-06"
+     },
+     {
+      "month": "2002-01",
+      "dir": "up",
+      "signalMonth": "2002-01"
+     },
+     {
+      "month": "2002-04",
+      "dir": "down",
+      "signalMonth": "2002-04"
+     },
+     {
+      "month": "2002-06",
+      "dir": "up",
+      "signalMonth": "2002-06"
+     },
+     {
+      "month": "2002-09",
+      "dir": "down",
+      "signalMonth": "2002-09"
+     },
+     {
+      "month": "2003-07",
+      "dir": "up",
+      "signalMonth": "2003-07"
+     },
+     {
+      "month": "2005-09",
+      "dir": "down",
+      "signalMonth": "2005-09"
+     },
+     {
+      "month": "2005-11",
+      "dir": "up",
+      "signalMonth": "2005-11"
+     },
+     {
+      "month": "2006-05",
+      "dir": "down",
+      "signalMonth": "2006-05"
+     },
+     {
+      "month": "2006-08",
+      "dir": "up",
+      "signalMonth": "2006-08"
+     },
+     {
+      "month": "2006-09",
+      "dir": "down",
+      "signalMonth": "2006-09"
+     },
+     {
+      "month": "2007-02",
+      "dir": "up",
+      "signalMonth": "2007-02"
+     },
+     {
+      "month": "2007-07",
+      "dir": "down",
+      "signalMonth": "2007-07"
+     },
+     {
+      "month": "2009-07",
+      "dir": "up",
+      "signalMonth": "2009-07"
+     }
+    ]
+   },
+   "US-BASE": {
+    "model": "US-BASE",
+    "eventDefinition": "표준_A2(등록 정의)",
+    "minRunMonths": 2,
+    "window": {
+     "start": "2000-01",
+     "end": "2010-12",
+     "months": 132,
+     "allMonthsStart": "1992-01"
+    },
+    "grade_label": "[참고-개정치/in-sample]",
+    "denominator_turning_points": 4,
+    "matched": 1,
+    "missed": 3,
+    "matchedRate": {
+     "numerator": 1,
+     "denominator": 4,
+     "pointPct": 25,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 0.631,
+     "highPct": 80.588
+    },
+    "matchedDetails": [
+     {
+      "label": "2009-06",
+      "type": "trough",
+      "dir": "up",
+      "eventMonth": "2009-09",
+      "signalMonth": "2009-08",
+      "diffMonths": 3
+     }
+    ],
+    "missedLabels": [
+     {
+      "month": "2001-03",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     },
+     {
+      "month": "2001-11",
+      "type": "trough",
+      "dir": "up",
+      "status": "confirmed"
+     },
+     {
+      "month": "2007-12",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     }
+    ],
+    "eventsTotal": 13,
+    "falseAlarms": 12,
+    "denominator_false_alarm_months": 132,
+    "falseAlarmRate": {
+     "numerator": 12,
+     "denominator": 132,
+     "pointPct": 9.091,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 4.786,
+     "highPct": 15.342
+    },
+    "eventList": [
+     {
+      "month": "2000-05",
+      "dir": "up",
+      "signalMonth": "2000-04"
+     },
+     {
+      "month": "2000-07",
+      "dir": "down",
+      "signalMonth": "2000-06"
+     },
+     {
+      "month": "2002-04",
+      "dir": "up",
+      "signalMonth": "2002-03"
+     },
+     {
+      "month": "2002-09",
+      "dir": "down",
+      "signalMonth": "2002-08"
+     },
+     {
+      "month": "2003-12",
+      "dir": "up",
+      "signalMonth": "2003-11"
+     },
+     {
+      "month": "2004-04",
+      "dir": "down",
+      "signalMonth": "2004-03"
+     },
+     {
+      "month": "2004-10",
+      "dir": "up",
+      "signalMonth": "2004-09"
+     },
+     {
+      "month": "2005-06",
+      "dir": "down",
+      "signalMonth": "2005-05"
+     },
+     {
+      "month": "2006-01",
+      "dir": "up",
+      "signalMonth": "2005-12"
+     },
+     {
+      "month": "2006-04",
+      "dir": "down",
+      "signalMonth": "2006-03"
+     },
+     {
+      "month": "2007-01",
+      "dir": "up",
+      "signalMonth": "2006-12"
+     },
+     {
+      "month": "2007-08",
+      "dir": "down",
+      "signalMonth": "2007-07"
+     },
+     {
+      "month": "2009-09",
+      "dir": "up",
+      "signalMonth": "2009-08"
+     }
+    ]
+   },
+   "US-BASE__A1": {
+    "model": "US-BASE",
+    "eventDefinition": "A1 참고(2개월 확인 제거)",
+    "minRunMonths": 1,
+    "window": {
+     "start": "2000-01",
+     "end": "2010-12",
+     "months": 132,
+     "allMonthsStart": "1992-01"
+    },
+    "grade_label": "[참고-개정치/in-sample]",
+    "denominator_turning_points": 4,
+    "matched": 1,
+    "missed": 3,
+    "matchedRate": {
+     "numerator": 1,
+     "denominator": 4,
+     "pointPct": 25,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 0.631,
+     "highPct": 80.588
+    },
+    "matchedDetails": [
+     {
+      "label": "2009-06",
+      "type": "trough",
+      "dir": "up",
+      "eventMonth": "2009-08",
+      "signalMonth": "2009-08",
+      "diffMonths": 2
+     }
+    ],
+    "missedLabels": [
+     {
+      "month": "2001-03",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     },
+     {
+      "month": "2001-11",
+      "type": "trough",
+      "dir": "up",
+      "status": "confirmed"
+     },
+     {
+      "month": "2007-12",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     }
+    ],
+    "eventsTotal": 13,
+    "falseAlarms": 12,
+    "denominator_false_alarm_months": 132,
+    "falseAlarmRate": {
+     "numerator": 12,
+     "denominator": 132,
+     "pointPct": 9.091,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 4.786,
+     "highPct": 15.342
+    },
+    "eventList": [
+     {
+      "month": "2000-04",
+      "dir": "up",
+      "signalMonth": "2000-04"
+     },
+     {
+      "month": "2000-06",
+      "dir": "down",
+      "signalMonth": "2000-06"
+     },
+     {
+      "month": "2002-03",
+      "dir": "up",
+      "signalMonth": "2002-03"
+     },
+     {
+      "month": "2002-08",
+      "dir": "down",
+      "signalMonth": "2002-08"
+     },
+     {
+      "month": "2003-11",
+      "dir": "up",
+      "signalMonth": "2003-11"
+     },
+     {
+      "month": "2004-03",
+      "dir": "down",
+      "signalMonth": "2004-03"
+     },
+     {
+      "month": "2004-09",
+      "dir": "up",
+      "signalMonth": "2004-09"
+     },
+     {
+      "month": "2005-05",
+      "dir": "down",
+      "signalMonth": "2005-05"
+     },
+     {
+      "month": "2005-12",
+      "dir": "up",
+      "signalMonth": "2005-12"
+     },
+     {
+      "month": "2006-03",
+      "dir": "down",
+      "signalMonth": "2006-03"
+     },
+     {
+      "month": "2006-12",
+      "dir": "up",
+      "signalMonth": "2006-12"
+     },
+     {
+      "month": "2007-07",
+      "dir": "down",
+      "signalMonth": "2007-07"
+     },
+     {
+      "month": "2009-08",
+      "dir": "up",
+      "signalMonth": "2009-08"
+     }
+    ]
+   },
+   "US-C1": {
+    "model": "US-C1",
+    "eventDefinition": "표준_A2(등록 정의)",
+    "minRunMonths": 2,
+    "window": {
+     "start": "2000-01",
+     "end": "2010-12",
+     "months": 132,
+     "allMonthsStart": "1992-01"
+    },
+    "grade_label": "[참고-개정치/in-sample]",
+    "denominator_turning_points": 4,
+    "matched": 1,
+    "missed": 3,
+    "matchedRate": {
+     "numerator": 1,
+     "denominator": 4,
+     "pointPct": 25,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 0.631,
+     "highPct": 80.588
+    },
+    "matchedDetails": [
+     {
+      "label": "2009-06",
+      "type": "trough",
+      "dir": "up",
+      "eventMonth": "2009-07",
+      "signalMonth": "2009-06",
+      "diffMonths": 1
+     }
+    ],
+    "missedLabels": [
+     {
+      "month": "2001-03",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     },
+     {
+      "month": "2001-11",
+      "type": "trough",
+      "dir": "up",
+      "status": "confirmed"
+     },
+     {
+      "month": "2007-12",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     }
+    ],
+    "eventsTotal": 12,
+    "falseAlarms": 11,
+    "denominator_false_alarm_months": 132,
+    "falseAlarmRate": {
+     "numerator": 11,
+     "denominator": 132,
+     "pointPct": 8.333,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 4.233,
+     "highPct": 14.421
+    },
+    "eventList": [
+     {
+      "month": "2000-03",
+      "dir": "down",
+      "signalMonth": "2000-02"
+     },
+     {
+      "month": "2002-07",
+      "dir": "up",
+      "signalMonth": "2002-06"
+     },
+     {
+      "month": "2002-10",
+      "dir": "down",
+      "signalMonth": "2002-09"
+     },
+     {
+      "month": "2003-08",
+      "dir": "up",
+      "signalMonth": "2003-07"
+     },
+     {
+      "month": "2004-07",
+      "dir": "down",
+      "signalMonth": "2004-06"
+     },
+     {
+      "month": "2004-10",
+      "dir": "up",
+      "signalMonth": "2004-09"
+     },
+     {
+      "month": "2005-10",
+      "dir": "down",
+      "signalMonth": "2005-09"
+     },
+     {
+      "month": "2006-01",
+      "dir": "up",
+      "signalMonth": "2005-12"
+     },
+     {
+      "month": "2006-05",
+      "dir": "down",
+      "signalMonth": "2006-04"
+     },
+     {
+      "month": "2007-03",
+      "dir": "up",
+      "signalMonth": "2007-02"
+     },
+     {
+      "month": "2007-07",
+      "dir": "down",
+      "signalMonth": "2007-06"
+     },
+     {
+      "month": "2009-07",
+      "dir": "up",
+      "signalMonth": "2009-06"
+     }
+    ]
+   },
+   "US-C1__A1": {
+    "model": "US-C1",
+    "eventDefinition": "A1 참고(2개월 확인 제거)",
+    "minRunMonths": 1,
+    "window": {
+     "start": "2000-01",
+     "end": "2010-12",
+     "months": 132,
+     "allMonthsStart": "1992-01"
+    },
+    "grade_label": "[참고-개정치/in-sample]",
+    "denominator_turning_points": 4,
+    "matched": 1,
+    "missed": 3,
+    "matchedRate": {
+     "numerator": 1,
+     "denominator": 4,
+     "pointPct": 25,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 0.631,
+     "highPct": 80.588
+    },
+    "matchedDetails": [
+     {
+      "label": "2009-06",
+      "type": "trough",
+      "dir": "up",
+      "eventMonth": "2009-06",
+      "signalMonth": "2009-06",
+      "diffMonths": 0
+     }
+    ],
+    "missedLabels": [
+     {
+      "month": "2001-03",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     },
+     {
+      "month": "2001-11",
+      "type": "trough",
+      "dir": "up",
+      "status": "confirmed"
+     },
+     {
+      "month": "2007-12",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     }
+    ],
+    "eventsTotal": 18,
+    "falseAlarms": 17,
+    "denominator_false_alarm_months": 132,
+    "falseAlarmRate": {
+     "numerator": 17,
+     "denominator": 132,
+     "pointPct": 12.879,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 7.685,
+     "highPct": 19.818
+    },
+    "eventList": [
+     {
+      "month": "2000-02",
+      "dir": "down",
+      "signalMonth": "2000-02"
+     },
+     {
+      "month": "2002-03",
+      "dir": "up",
+      "signalMonth": "2002-03"
+     },
+     {
+      "month": "2002-04",
+      "dir": "down",
+      "signalMonth": "2002-04"
+     },
+     {
+      "month": "2002-06",
+      "dir": "up",
+      "signalMonth": "2002-06"
+     },
+     {
+      "month": "2002-09",
+      "dir": "down",
+      "signalMonth": "2002-09"
+     },
+     {
+      "month": "2003-01",
+      "dir": "up",
+      "signalMonth": "2003-01"
+     },
+     {
+      "month": "2003-02",
+      "dir": "down",
+      "signalMonth": "2003-02"
+     },
+     {
+      "month": "2003-07",
+      "dir": "up",
+      "signalMonth": "2003-07"
+     },
+     {
+      "month": "2004-06",
+      "dir": "down",
+      "signalMonth": "2004-06"
+     },
+     {
+      "month": "2004-09",
+      "dir": "up",
+      "signalMonth": "2004-09"
+     },
+     {
+      "month": "2005-05",
+      "dir": "down",
+      "signalMonth": "2005-05"
+     },
+     {
+      "month": "2005-06",
+      "dir": "up",
+      "signalMonth": "2005-06"
+     },
+     {
+      "month": "2005-09",
+      "dir": "down",
+      "signalMonth": "2005-09"
+     },
+     {
+      "month": "2005-12",
+      "dir": "up",
+      "signalMonth": "2005-12"
+     },
+     {
+      "month": "2006-04",
+      "dir": "down",
+      "signalMonth": "2006-04"
+     },
+     {
+      "month": "2007-02",
+      "dir": "up",
+      "signalMonth": "2007-02"
+     },
+     {
+      "month": "2007-06",
+      "dir": "down",
+      "signalMonth": "2007-06"
+     },
+     {
+      "month": "2009-06",
+      "dir": "up",
+      "signalMonth": "2009-06"
+     }
+    ]
+   },
+   "US-C2": {
+    "model": "US-C2",
+    "eventDefinition": "표준_A2(등록 정의)",
+    "minRunMonths": 2,
+    "window": {
+     "start": "2000-01",
+     "end": "2010-12",
+     "months": 132,
+     "allMonthsStart": "1992-01"
+    },
+    "grade_label": "[참고-개정치/in-sample]",
+    "denominator_turning_points": 4,
+    "matched": 1,
+    "missed": 3,
+    "matchedRate": {
+     "numerator": 1,
+     "denominator": 4,
+     "pointPct": 25,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 0.631,
+     "highPct": 80.588
+    },
+    "matchedDetails": [
+     {
+      "label": "2009-06",
+      "type": "trough",
+      "dir": "up",
+      "eventMonth": "2009-07",
+      "signalMonth": "2009-06",
+      "diffMonths": 1
+     }
+    ],
+    "missedLabels": [
+     {
+      "month": "2001-03",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     },
+     {
+      "month": "2001-11",
+      "type": "trough",
+      "dir": "up",
+      "status": "confirmed"
+     },
+     {
+      "month": "2007-12",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     }
+    ],
+    "eventsTotal": 14,
+    "falseAlarms": 13,
+    "denominator_false_alarm_months": 132,
+    "falseAlarmRate": {
+     "numerator": 13,
+     "denominator": 132,
+     "pointPct": 9.848,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 5.349,
+     "highPct": 16.252
+    },
+    "eventList": [
+     {
+      "month": "2000-03",
+      "dir": "down",
+      "signalMonth": "2000-02"
+     },
+     {
+      "month": "2000-05",
+      "dir": "up",
+      "signalMonth": "2000-04"
+     },
+     {
+      "month": "2000-07",
+      "dir": "down",
+      "signalMonth": "2000-06"
+     },
+     {
+      "month": "2002-07",
+      "dir": "up",
+      "signalMonth": "2002-06"
+     },
+     {
+      "month": "2002-10",
+      "dir": "down",
+      "signalMonth": "2002-09"
+     },
+     {
+      "month": "2003-08",
+      "dir": "up",
+      "signalMonth": "2003-07"
+     },
+     {
+      "month": "2004-07",
+      "dir": "down",
+      "signalMonth": "2004-06"
+     },
+     {
+      "month": "2004-10",
+      "dir": "up",
+      "signalMonth": "2004-09"
+     },
+     {
+      "month": "2005-06",
+      "dir": "down",
+      "signalMonth": "2005-05"
+     },
+     {
+      "month": "2006-01",
+      "dir": "up",
+      "signalMonth": "2005-12"
+     },
+     {
+      "month": "2006-05",
+      "dir": "down",
+      "signalMonth": "2006-04"
+     },
+     {
+      "month": "2007-01",
+      "dir": "up",
+      "signalMonth": "2006-12"
+     },
+     {
+      "month": "2007-08",
+      "dir": "down",
+      "signalMonth": "2007-07"
+     },
+     {
+      "month": "2009-07",
+      "dir": "up",
+      "signalMonth": "2009-06"
+     }
+    ]
+   },
+   "US-C2__A1": {
+    "model": "US-C2",
+    "eventDefinition": "A1 참고(2개월 확인 제거)",
+    "minRunMonths": 1,
+    "window": {
+     "start": "2000-01",
+     "end": "2010-12",
+     "months": 132,
+     "allMonthsStart": "1992-01"
+    },
+    "grade_label": "[참고-개정치/in-sample]",
+    "denominator_turning_points": 4,
+    "matched": 1,
+    "missed": 3,
+    "matchedRate": {
+     "numerator": 1,
+     "denominator": 4,
+     "pointPct": 25,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 0.631,
+     "highPct": 80.588
+    },
+    "matchedDetails": [
+     {
+      "label": "2009-06",
+      "type": "trough",
+      "dir": "up",
+      "eventMonth": "2009-06",
+      "signalMonth": "2009-06",
+      "diffMonths": 0
+     }
+    ],
+    "missedLabels": [
+     {
+      "month": "2001-03",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     },
+     {
+      "month": "2001-11",
+      "type": "trough",
+      "dir": "up",
+      "status": "confirmed"
+     },
+     {
+      "month": "2007-12",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     }
+    ],
+    "eventsTotal": 22,
+    "falseAlarms": 21,
+    "denominator_false_alarm_months": 132,
+    "falseAlarmRate": {
+     "numerator": 21,
+     "denominator": 132,
+     "pointPct": 15.909,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 10.126,
+     "highPct": 23.285
+    },
+    "eventList": [
+     {
+      "month": "2000-02",
+      "dir": "down",
+      "signalMonth": "2000-02"
+     },
+     {
+      "month": "2000-04",
+      "dir": "up",
+      "signalMonth": "2000-04"
+     },
+     {
+      "month": "2000-06",
+      "dir": "down",
+      "signalMonth": "2000-06"
+     },
+     {
+      "month": "2002-03",
+      "dir": "up",
+      "signalMonth": "2002-03"
+     },
+     {
+      "month": "2002-04",
+      "dir": "down",
+      "signalMonth": "2002-04"
+     },
+     {
+      "month": "2002-06",
+      "dir": "up",
+      "signalMonth": "2002-06"
+     },
+     {
+      "month": "2002-09",
+      "dir": "down",
+      "signalMonth": "2002-09"
+     },
+     {
+      "month": "2003-01",
+      "dir": "up",
+      "signalMonth": "2003-01"
+     },
+     {
+      "month": "2003-02",
+      "dir": "down",
+      "signalMonth": "2003-02"
+     },
+     {
+      "month": "2003-07",
+      "dir": "up",
+      "signalMonth": "2003-07"
+     },
+     {
+      "month": "2003-10",
+      "dir": "down",
+      "signalMonth": "2003-10"
+     },
+     {
+      "month": "2003-11",
+      "dir": "up",
+      "signalMonth": "2003-11"
+     },
+     {
+      "month": "2004-06",
+      "dir": "down",
+      "signalMonth": "2004-06"
+     },
+     {
+      "month": "2004-09",
+      "dir": "up",
+      "signalMonth": "2004-09"
+     },
+     {
+      "month": "2005-05",
+      "dir": "down",
+      "signalMonth": "2005-05"
+     },
+     {
+      "month": "2005-08",
+      "dir": "up",
+      "signalMonth": "2005-08"
+     },
+     {
+      "month": "2005-09",
+      "dir": "down",
+      "signalMonth": "2005-09"
+     },
+     {
+      "month": "2005-12",
+      "dir": "up",
+      "signalMonth": "2005-12"
+     },
+     {
+      "month": "2006-04",
+      "dir": "down",
+      "signalMonth": "2006-04"
+     },
+     {
+      "month": "2006-12",
+      "dir": "up",
+      "signalMonth": "2006-12"
+     },
+     {
+      "month": "2007-07",
+      "dir": "down",
+      "signalMonth": "2007-07"
+     },
+     {
+      "month": "2009-06",
+      "dir": "up",
+      "signalMonth": "2009-06"
+     }
+    ]
+   },
+   "US-EWS1": {
+    "model": "US-EWS1",
+    "eventDefinition": "EWS1_A1(2개월 확인 없음)",
+    "minRunMonths": 1,
+    "window": {
+     "start": "2000-01",
+     "end": "2010-12",
+     "months": 132,
+     "allMonthsStart": "1992-01"
+    },
+    "grade_label": "[참고-개정치/in-sample]",
+    "denominator_turning_points": 4,
+    "matched": 1,
+    "missed": 3,
+    "matchedRate": {
+     "numerator": 1,
+     "denominator": 4,
+     "pointPct": 25,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 0.631,
+     "highPct": 80.588
+    },
+    "matchedDetails": [
+     {
+      "label": "2009-06",
+      "type": "trough",
+      "dir": "up",
+      "eventMonth": "2009-06",
+      "signalMonth": "2009-06",
+      "diffMonths": 0
+     }
+    ],
+    "missedLabels": [
+     {
+      "month": "2001-03",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     },
+     {
+      "month": "2001-11",
+      "type": "trough",
+      "dir": "up",
+      "status": "confirmed"
+     },
+     {
+      "month": "2007-12",
+      "type": "peak",
+      "dir": "down",
+      "status": "confirmed"
+     }
+    ],
+    "eventsTotal": 18,
+    "falseAlarms": 17,
+    "denominator_false_alarm_months": 132,
+    "falseAlarmRate": {
+     "numerator": 17,
+     "denominator": 132,
+     "pointPct": 12.879,
+     "method": "Clopper-Pearson 95%",
+     "lowPct": 7.685,
+     "highPct": 19.818
+    },
+    "eventList": [
+     {
+      "month": "2000-02",
+      "dir": "down",
+      "signalMonth": "2000-02"
+     },
+     {
+      "month": "2002-03",
+      "dir": "up",
+      "signalMonth": "2002-03"
+     },
+     {
+      "month": "2002-04",
+      "dir": "down",
+      "signalMonth": "2002-04"
+     },
+     {
+      "month": "2002-06",
+      "dir": "up",
+      "signalMonth": "2002-06"
+     },
+     {
+      "month": "2002-09",
+      "dir": "down",
+      "signalMonth": "2002-09"
+     },
+     {
+      "month": "2003-01",
+      "dir": "up",
+      "signalMonth": "2003-01"
+     },
+     {
+      "month": "2003-02",
+      "dir": "down",
+      "signalMonth": "2003-02"
+     },
+     {
+      "month": "2003-07",
+      "dir": "up",
+      "signalMonth": "2003-07"
+     },
+     {
+      "month": "2004-06",
+      "dir": "down",
+      "signalMonth": "2004-06"
+     },
+     {
+      "month": "2004-09",
+      "dir": "up",
+      "signalMonth": "2004-09"
+     },
+     {
+      "month": "2005-05",
+      "dir": "down",
+      "signalMonth": "2005-05"
+     },
+     {
+      "month": "2005-06",
+      "dir": "up",
+      "signalMonth": "2005-06"
+     },
+     {
+      "month": "2005-09",
+      "dir": "down",
+      "signalMonth": "2005-09"
+     },
+     {
+      "month": "2005-12",
+      "dir": "up",
+      "signalMonth": "2005-12"
+     },
+     {
+      "month": "2006-04",
+      "dir": "down",
+      "signalMonth": "2006-04"
+     },
+     {
+      "month": "2007-02",
+      "dir": "up",
+      "signalMonth": "2007-02"
+     },
+     {
+      "month": "2007-06",
+      "dir": "down",
+      "signalMonth": "2007-06"
+     },
+     {
+      "month": "2009-06",
+      "dir": "up",
+      "signalMonth": "2009-06"
+     }
+    ]
+   }
+  },
+  "passRule": {
+   "rule": "창 B(4 공식 전환점)에서 matched(EWS1) > max(matched 기존4표준) AND falseAlarms(EWS1) < min(falseAlarms 기존4표준) 동시 성립 → PASS",
+   "ews1Matched": 1,
+   "maxExistingMatched": 2,
+   "ews1FalseAlarms": 17,
+   "minExistingFalseAlarms": 11,
+   "missImproved": false,
+   "falseAlarmImproved": false,
+   "pass": false
+  }
+ },
+ "conclusion": "조기경보는 연구용, 사계절은 경기 요약용으로 남긴다 — 미사용 as-published 구간 공식 전환점 0건(사건 수 부족)이고, 별도 검증 창 B 에서 US-EWS1 이 미탐·오경보를 동시에 개선하지 못했다. (창 B 판정 FAIL)"
+}

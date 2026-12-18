@@ -1,0 +1,543 @@
+{
+ "schema": "audit-v37-us-2020-cause-split/v1",
+ "deterministic": true,
+ "preregistration": "docs/r37-research-preregistration.md",
+ "grade_labels": [
+  "[실측-당시값]",
+  "[참고-개정치]",
+  "[잠정치]",
+  "[합성-스트레스]",
+  "[확인불가]"
+ ],
+ "window": {
+  "start": "2019-11",
+  "end": "2020-10",
+  "months": 12
+ },
+ "definitions": {
+  "rawFlipMonth": "발표 시차 반사실(used=null) A1 방향 전환 중 라벨에 가장 가까운 같은 방향 전환 달 — 신호 자체",
+  "a1Month": "as-published A1 방향 전환(as-published, A2 미적용) — 발표 시차까지 반영",
+  "a2Month": "as-published A2 확인일(방향+2개월)",
+  "cause1": "① 신호 자체 없음/때늦음 — rawFlipMonth null 또는 |d_raw| > 3",
+  "cause2": "② 발표 시차 — |d_raw| ≤ 3 인데 |d_a1| > 3. lag = a1Month − rawFlipMonth",
+  "cause3": "③ A2 2개월 확인 — |d_a1| ≤ 3 인데 |d_a2| > 3. a2Delay = a2Month − a1Month",
+  "primaryCause": "1→2→3 순서에서 처음 창(±3)을 벗어나게 한 원인. 뒤 단계도 기여하면 contributingCauses 에 적는다."
+ },
+ "turningPoints": [
+  {
+   "labelMonth": "2020-02",
+   "labelType": "peak",
+   "dir": "down"
+  },
+  {
+   "labelMonth": "2020-04",
+   "labelType": "trough",
+   "dir": "up"
+  }
+ ],
+ "cases": [
+  {
+   "model": "US-V31",
+   "role": "existing_4models",
+   "labelMonth": "2020-02",
+   "labelType": "peak",
+   "labelDir": "down",
+   "rawFlipMonth": "2018-11",
+   "rawFlipSignalMonth": "2018-11",
+   "d_raw": -15,
+   "a1Month": "2018-12",
+   "d_a1": -14,
+   "a2Month": "2019-01",
+   "d_a2": -13,
+   "rawInWindow": false,
+   "a1InWindow": false,
+   "a2InWindow": false,
+   "matched": false,
+   "primaryCause": "①_signal_absent_or_late",
+   "contributingCauses": [
+    "①"
+   ],
+   "lagMonths": 1,
+   "a2DelayMonths": 1,
+   "a2AfterA1": true,
+   "a2Note": null,
+   "windowMissByStage": {
+    "raw": 12,
+    "a1": 11,
+    "a2": 10
+   },
+   "missBeyondMonths": 12,
+   "asPublishedDirectionAtLabel": "down",
+   "asPublishedGAtLabel": -0.445,
+   "confirmedSeasonNearby": [
+    {
+     "m": "2020-06",
+     "from": "autumn",
+     "to": "winter",
+     "diffMonths": 4
+    },
+    {
+     "m": "2020-09",
+     "from": "winter",
+     "to": "summer",
+     "diffMonths": 7
+    },
+    {
+     "m": "2020-12",
+     "from": "summer",
+     "to": "spring",
+     "diffMonths": 10
+    }
+   ],
+   "note": "3원인 분리는 g 방향 A1/A2 기준. 확정 국면(confirmedSeason)은 strong 조건을 추가로 요구하므로 보조 각주로만 적는다."
+  },
+  {
+   "model": "US-V31",
+   "role": "existing_4models",
+   "labelMonth": "2020-04",
+   "labelType": "trough",
+   "labelDir": "up",
+   "rawFlipMonth": "2020-07",
+   "rawFlipSignalMonth": "2020-07",
+   "d_raw": 3,
+   "a1Month": "2020-08",
+   "d_a1": 4,
+   "a2Month": "2020-09",
+   "d_a2": 5,
+   "rawInWindow": true,
+   "a1InWindow": false,
+   "a2InWindow": false,
+   "matched": false,
+   "primaryCause": "②_publication_lag",
+   "contributingCauses": [
+    "②",
+    "③"
+   ],
+   "lagMonths": 1,
+   "a2DelayMonths": 1,
+   "a2AfterA1": true,
+   "a2Note": null,
+   "windowMissByStage": {
+    "raw": 0,
+    "a1": 1,
+    "a2": 2
+   },
+   "missBeyondMonths": 1,
+   "asPublishedDirectionAtLabel": "down",
+   "asPublishedGAtLabel": -3,
+   "confirmedSeasonNearby": [
+    {
+     "m": "2020-06",
+     "from": "autumn",
+     "to": "winter",
+     "diffMonths": 2
+    },
+    {
+     "m": "2020-09",
+     "from": "winter",
+     "to": "summer",
+     "diffMonths": 5
+    },
+    {
+     "m": "2020-12",
+     "from": "summer",
+     "to": "spring",
+     "diffMonths": 8
+    }
+   ],
+   "note": "3원인 분리는 g 방향 A1/A2 기준. 확정 국면(confirmedSeason)은 strong 조건을 추가로 요구하므로 보조 각주로만 적는다."
+  },
+  {
+   "model": "US-BASE",
+   "role": "existing_4models",
+   "labelMonth": "2020-02",
+   "labelType": "peak",
+   "labelDir": "down",
+   "rawFlipMonth": "2019-02",
+   "rawFlipSignalMonth": "2019-02",
+   "d_raw": -12,
+   "a1Month": "2019-03",
+   "d_a1": -11,
+   "a2Month": "2019-04",
+   "d_a2": -10,
+   "rawInWindow": false,
+   "a1InWindow": false,
+   "a2InWindow": false,
+   "matched": false,
+   "primaryCause": "①_signal_absent_or_late",
+   "contributingCauses": [
+    "①"
+   ],
+   "lagMonths": 1,
+   "a2DelayMonths": 1,
+   "a2AfterA1": true,
+   "a2Note": null,
+   "windowMissByStage": {
+    "raw": 9,
+    "a1": 8,
+    "a2": 7
+   },
+   "missBeyondMonths": 9,
+   "asPublishedDirectionAtLabel": "down",
+   "asPublishedGAtLabel": 0.074,
+   "confirmedSeasonNearby": [
+    {
+     "m": "2020-09",
+     "from": "winter",
+     "to": "summer",
+     "diffMonths": 7
+    },
+    {
+     "m": "2020-12",
+     "from": "summer",
+     "to": "spring",
+     "diffMonths": 10
+    }
+   ],
+   "note": "3원인 분리는 g 방향 A1/A2 기준. 확정 국면(confirmedSeason)은 strong 조건을 추가로 요구하므로 보조 각주로만 적는다."
+  },
+  {
+   "model": "US-BASE",
+   "role": "existing_4models",
+   "labelMonth": "2020-04",
+   "labelType": "trough",
+   "labelDir": "up",
+   "rawFlipMonth": "2020-07",
+   "rawFlipSignalMonth": "2020-07",
+   "d_raw": 3,
+   "a1Month": "2020-08",
+   "d_a1": 4,
+   "a2Month": "2020-09",
+   "d_a2": 5,
+   "rawInWindow": true,
+   "a1InWindow": false,
+   "a2InWindow": false,
+   "matched": false,
+   "primaryCause": "②_publication_lag",
+   "contributingCauses": [
+    "②",
+    "③"
+   ],
+   "lagMonths": 1,
+   "a2DelayMonths": 1,
+   "a2AfterA1": true,
+   "a2Note": null,
+   "windowMissByStage": {
+    "raw": 0,
+    "a1": 1,
+    "a2": 2
+   },
+   "missBeyondMonths": 1,
+   "asPublishedDirectionAtLabel": "down",
+   "asPublishedGAtLabel": -3,
+   "confirmedSeasonNearby": [
+    {
+     "m": "2020-09",
+     "from": "winter",
+     "to": "summer",
+     "diffMonths": 5
+    },
+    {
+     "m": "2020-12",
+     "from": "summer",
+     "to": "spring",
+     "diffMonths": 8
+    }
+   ],
+   "note": "3원인 분리는 g 방향 A1/A2 기준. 확정 국면(confirmedSeason)은 strong 조건을 추가로 요구하므로 보조 각주로만 적는다."
+  },
+  {
+   "model": "US-C1",
+   "role": "existing_4models",
+   "labelMonth": "2020-02",
+   "labelType": "peak",
+   "labelDir": "down",
+   "rawFlipMonth": "2019-10",
+   "rawFlipSignalMonth": "2019-10",
+   "d_raw": -4,
+   "a1Month": "2019-10",
+   "d_a1": -4,
+   "a2Month": "2018-12",
+   "d_a2": -14,
+   "rawInWindow": false,
+   "a1InWindow": false,
+   "a2InWindow": false,
+   "matched": false,
+   "primaryCause": "①_signal_absent_or_late",
+   "contributingCauses": [
+    "①"
+   ],
+   "lagMonths": 0,
+   "a2DelayMonths": null,
+   "a2AfterA1": false,
+   "a2Note": "A2 확정 사건이 이 A1 전환 뒤에 없다 — 직전 A2 확정이 계속 유효(a2Delay 미계산).",
+   "windowMissByStage": {
+    "raw": 1,
+    "a1": 1,
+    "a2": 11
+   },
+   "missBeyondMonths": 1,
+   "asPublishedDirectionAtLabel": "down",
+   "asPublishedGAtLabel": -0.322,
+   "confirmedSeasonNearby": [
+    {
+     "m": "2020-06",
+     "from": "autumn",
+     "to": "winter",
+     "diffMonths": 4
+    },
+    {
+     "m": "2020-09",
+     "from": "winter",
+     "to": "summer",
+     "diffMonths": 7
+    },
+    {
+     "m": "2020-12",
+     "from": "summer",
+     "to": "spring",
+     "diffMonths": 10
+    }
+   ],
+   "note": "3원인 분리는 g 방향 A1/A2 기준. 확정 국면(confirmedSeason)은 strong 조건을 추가로 요구하므로 보조 각주로만 적는다."
+  },
+  {
+   "model": "US-C1",
+   "role": "existing_4models",
+   "labelMonth": "2020-04",
+   "labelType": "trough",
+   "labelDir": "up",
+   "rawFlipMonth": "2020-07",
+   "rawFlipSignalMonth": "2020-07",
+   "d_raw": 3,
+   "a1Month": "2020-07",
+   "d_a1": 3,
+   "a2Month": "2020-08",
+   "d_a2": 4,
+   "rawInWindow": true,
+   "a1InWindow": true,
+   "a2InWindow": false,
+   "matched": false,
+   "primaryCause": "③_A2_confirmation",
+   "contributingCauses": [
+    "③"
+   ],
+   "lagMonths": 0,
+   "a2DelayMonths": 1,
+   "a2AfterA1": true,
+   "a2Note": null,
+   "windowMissByStage": {
+    "raw": 0,
+    "a1": 0,
+    "a2": 1
+   },
+   "missBeyondMonths": 1,
+   "asPublishedDirectionAtLabel": "down",
+   "asPublishedGAtLabel": -3,
+   "confirmedSeasonNearby": [
+    {
+     "m": "2020-06",
+     "from": "autumn",
+     "to": "winter",
+     "diffMonths": 2
+    },
+    {
+     "m": "2020-09",
+     "from": "winter",
+     "to": "summer",
+     "diffMonths": 5
+    },
+    {
+     "m": "2020-12",
+     "from": "summer",
+     "to": "spring",
+     "diffMonths": 8
+    }
+   ],
+   "note": "3원인 분리는 g 방향 A1/A2 기준. 확정 국면(confirmedSeason)은 strong 조건을 추가로 요구하므로 보조 각주로만 적는다."
+  },
+  {
+   "model": "US-C2",
+   "role": "existing_4models",
+   "labelMonth": "2020-02",
+   "labelType": "peak",
+   "labelDir": "down",
+   "rawFlipMonth": "2019-10",
+   "rawFlipSignalMonth": "2019-10",
+   "d_raw": -4,
+   "a1Month": "2019-10",
+   "d_a1": -4,
+   "a2Month": "2019-08",
+   "d_a2": -6,
+   "rawInWindow": false,
+   "a1InWindow": false,
+   "a2InWindow": false,
+   "matched": false,
+   "primaryCause": "①_signal_absent_or_late",
+   "contributingCauses": [
+    "①"
+   ],
+   "lagMonths": 0,
+   "a2DelayMonths": null,
+   "a2AfterA1": false,
+   "a2Note": "A2 확정 사건이 이 A1 전환 뒤에 없다 — 직전 A2 확정이 계속 유효(a2Delay 미계산).",
+   "windowMissByStage": {
+    "raw": 1,
+    "a1": 1,
+    "a2": 3
+   },
+   "missBeyondMonths": 1,
+   "asPublishedDirectionAtLabel": "down",
+   "asPublishedGAtLabel": -0.514,
+   "confirmedSeasonNearby": [
+    {
+     "m": "2020-06",
+     "from": "autumn",
+     "to": "winter",
+     "diffMonths": 4
+    },
+    {
+     "m": "2020-09",
+     "from": "winter",
+     "to": "summer",
+     "diffMonths": 7
+    },
+    {
+     "m": "2020-12",
+     "from": "summer",
+     "to": "spring",
+     "diffMonths": 10
+    }
+   ],
+   "note": "3원인 분리는 g 방향 A1/A2 기준. 확정 국면(confirmedSeason)은 strong 조건을 추가로 요구하므로 보조 각주로만 적는다."
+  },
+  {
+   "model": "US-C2",
+   "role": "existing_4models",
+   "labelMonth": "2020-04",
+   "labelType": "trough",
+   "labelDir": "up",
+   "rawFlipMonth": "2020-07",
+   "rawFlipSignalMonth": "2020-07",
+   "d_raw": 3,
+   "a1Month": "2020-07",
+   "d_a1": 3,
+   "a2Month": "2020-08",
+   "d_a2": 4,
+   "rawInWindow": true,
+   "a1InWindow": true,
+   "a2InWindow": false,
+   "matched": false,
+   "primaryCause": "③_A2_confirmation",
+   "contributingCauses": [
+    "③"
+   ],
+   "lagMonths": 0,
+   "a2DelayMonths": 1,
+   "a2AfterA1": true,
+   "a2Note": null,
+   "windowMissByStage": {
+    "raw": 0,
+    "a1": 0,
+    "a2": 1
+   },
+   "missBeyondMonths": 1,
+   "asPublishedDirectionAtLabel": "down",
+   "asPublishedGAtLabel": -3,
+   "confirmedSeasonNearby": [
+    {
+     "m": "2020-06",
+     "from": "autumn",
+     "to": "winter",
+     "diffMonths": 2
+    },
+    {
+     "m": "2020-09",
+     "from": "winter",
+     "to": "summer",
+     "diffMonths": 5
+    },
+    {
+     "m": "2020-12",
+     "from": "summer",
+     "to": "spring",
+     "diffMonths": 8
+    }
+   ],
+   "note": "3원인 분리는 g 방향 A1/A2 기준. 확정 국면(confirmedSeason)은 strong 조건을 추가로 요구하므로 보조 각주로만 적는다."
+  },
+  {
+   "model": "US-EWS1",
+   "role": "EWS1_reference(원인 분석 참고 — 합격 판정 미사용)",
+   "labelMonth": "2020-02",
+   "labelType": "peak",
+   "labelDir": "down",
+   "rawFlipMonth": "2019-10",
+   "rawFlipSignalMonth": "2019-10",
+   "d_raw": -4,
+   "a1Month": "2019-10",
+   "d_a1": -4,
+   "a2Month": null,
+   "d_a2": null,
+   "rawInWindow": false,
+   "a1InWindow": false,
+   "a2InWindow": null,
+   "matched": false,
+   "primaryCause": "①_signal_absent_or_late",
+   "contributingCauses": [
+    "①"
+   ],
+   "lagMonths": 0,
+   "a2DelayMonths": null,
+   "a2AfterA1": false,
+   "a2Note": "US-EWS1 은 A2 규칙 없음(원인 분석 참고).",
+   "windowMissByStage": {
+    "raw": 1,
+    "a1": 1,
+    "a2": null
+   },
+   "missBeyondMonths": 1,
+   "asPublishedDirectionAtLabel": "down",
+   "asPublishedGAtLabel": -0.322,
+   "confirmedSeasonNearby": [],
+   "note": "A2 규칙이 없는 후보라 ①/② 만 분리. 이 값은 원인 분석 참고이며 US-EWS1 합격 판정에 쓰지 않는다."
+  },
+  {
+   "model": "US-EWS1",
+   "role": "EWS1_reference(원인 분석 참고 — 합격 판정 미사용)",
+   "labelMonth": "2020-04",
+   "labelType": "trough",
+   "labelDir": "up",
+   "rawFlipMonth": "2020-07",
+   "rawFlipSignalMonth": "2020-07",
+   "d_raw": 3,
+   "a1Month": "2020-07",
+   "d_a1": 3,
+   "a2Month": null,
+   "d_a2": null,
+   "rawInWindow": true,
+   "a1InWindow": true,
+   "a2InWindow": null,
+   "matched": true,
+   "primaryCause": "matched(EWS1 A1)",
+   "contributingCauses": [],
+   "lagMonths": 0,
+   "a2DelayMonths": null,
+   "a2AfterA1": false,
+   "a2Note": "US-EWS1 은 A2 규칙 없음(원인 분석 참고).",
+   "windowMissByStage": {
+    "raw": 0,
+    "a1": 0,
+    "a2": null
+   },
+   "missBeyondMonths": 0,
+   "asPublishedDirectionAtLabel": "down",
+   "asPublishedGAtLabel": -3,
+   "confirmedSeasonNearby": [],
+   "note": "A2 규칙이 없는 후보라 ①/② 만 분리. 이 값은 원인 분석 참고이며 US-EWS1 합격 판정에 쓰지 않는다."
+  }
+ ],
+ "supplementary": {
+  "note": "엔진 confirmedSeason(확정 국면)은 strong 조건(경기·물가 문턱 동시 초과 등)까지 요구하므로 3원인에 합산하지 않고 각 case.confirmedSeasonNearby 에 보조로 남긴다."
+ }
+}
