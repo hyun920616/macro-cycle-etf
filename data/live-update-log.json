@@ -15,7 +15,7 @@
   "builtAt": "2026-12-16T10:36:50.484Z",
   "note": "38R 계산 시점 스냅숏(기록 기준선). 이후 갱신은 지정 워크플로가 entries 에 잇는다."
  },
- "updatedAt": "2026-12-18T01:11:41.913Z",
+ "updatedAt": "2026-12-18T01:23:59.121Z",
  "entries": [
   {
    "seq": 0,
@@ -235,6 +235,61 @@
      "file": "app/cycle-data.js",
      "sha256Before": "eec2ae4fb3af0b83060d3d6f9b69dfbbdcb877e07bec1feb51e929725fdb3ee1",
      "sha256After": "ba65892d30963153f2e5ec4faad3a7f3632eb85f2092194d2cd627574be14d3d"
+    }
+   ],
+   "note": "지정 갱신 워크플로(update-data) 실행 — 라이브 산출물 diff 로그. data/backtest.json 만 38R·39R 잠금 검증 대상이다."
+  },
+  {
+   "seq": 4,
+   "at": "2026-12-18T01:23:59.121Z",
+   "workflow": "update-data",
+   "workflowFile": ".github/workflows/update-data.yml",
+   "event": "workflow_dispatch",
+   "actor": "hyun920616",
+   "triggeredBy": "hyun920616",
+   "executor": "update-data (https://github.com/hyun920616/macro-cycle-etf) run 50199899280#1 · actor hyun920616 · 커밋 주체 github-actions[bot]",
+   "commit": "b420d40d33546844ce34a4f623e6384d57187615",
+   "runId": "50199899280",
+   "runAttempt": "1",
+   "ref": "refs/heads/main",
+   "builtAtBefore": "2026-12-18T01:08:07.129Z",
+   "builtAtAfter": "2026-12-18T01:20:34.282Z",
+   "changed": [
+    "app/backtest-data.js",
+    "app/cycle-data.js",
+    "data/backtest.json",
+    "data/cycle.json"
+   ],
+   "files": [
+    {
+     "file": "data/backtest.json",
+     "sha256Before": "bb5d4f28459ef19e7a97c3f5e41903f75eded23d54df0eb6fd22b23f3dd49d37",
+     "sha256After": "74b38c107ea96221bc9e9ebcd59bf710601fe91a3198777e038f1d131bbb5643"
+    },
+    {
+     "file": "app/backtest-data.js",
+     "sha256Before": "0de584e1c2d21af0b1a86de8ad2962ffd7883436157cf9f11fc2f9a0e4105469",
+     "sha256After": "465ca332d6fbdd89171798804f51e837a0f8affad8de0623ba3d8173535c5384"
+    },
+    {
+     "file": "app/engine.bundle.js",
+     "sha256Before": "391ca5d515960109fa8b65095c2a51d736e6b21fc832e916ef62e4d72d5deec0",
+     "sha256After": "391ca5d515960109fa8b65095c2a51d736e6b21fc832e916ef62e4d72d5deec0"
+    },
+    {
+     "file": "app/fixtures.js",
+     "sha256Before": "e4971fcb6a345cd69829112444e5019812ad5939aa17e311e9c9bfd8708d0e31",
+     "sha256After": "e4971fcb6a345cd69829112444e5019812ad5939aa17e311e9c9bfd8708d0e31"
+    },
+    {
+     "file": "data/cycle.json",
+     "sha256Before": "43c91963a1cf3ded9342dd712ede7810af1dc5451ffa9e01e6b35e14314eb9dd",
+     "sha256After": "b6c5d2cb0468ce0cad0dbaf6f87724e5e9e74c6206259597511497f1cbc61667"
+    },
+    {
+     "file": "app/cycle-data.js",
+     "sha256Before": "ba65892d30963153f2e5ec4faad3a7f3632eb85f2092194d2cd627574be14d3d",
+     "sha256After": "fc40cf8f11f1325b623f31fd8fd292f282c415ed1802cc85894c2c6bea38567b"
     }
    ],
    "note": "지정 갱신 워크플로(update-data) 실행 — 라이브 산출물 diff 로그. data/backtest.json 만 38R·39R 잠금 검증 대상이다."
