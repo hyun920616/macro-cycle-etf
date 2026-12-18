@@ -1,11 +1,11 @@
 {
  "kind": "roadmap-90-p0-evidence",
  "version": 1,
- "generatedAt": "2026-12-18T01:11:54.395Z",
+ "generatedAt": "2026-12-18T01:17:03.190Z",
  "passed": true,
- "codeCommit": "063578aac1be9adacf9c1aa001bed3178a1a0894",
+ "codeCommit": "d89c81f5fdbbfadacb8f45c1abb7f9eb31d58749",
  "tools": {
-  "node": "v22.23.5",
+  "node": "v22.14.0",
   "platform": "linux"
  },
  "data": {
@@ -24,7 +24,7 @@
    "tools/record_shadow_month.mjs": "c7eb3bd7afdbfdd4a924459a1782ebc5ab5db1cba6eeb7c0c7774c5f748c3548",
    "tools/r36_shadow_log.mjs": "1b0ac3f8bcffb2f2738492e1f8782bf4d42d96ba17b0361b69e4708942a61940",
    "tools/r39_kr_c1_shadow_log.mjs": "014f8392c2d748fed5bb4a936aac56b7f7e596959ac5a8f1d8fcb9fd1f52d5e1",
-   "tools/build_cycle.mjs": "a0bf655030d919a41aaa58e7c0f22a45dbb47292f668d390f1b6fd873270c74e",
+   "tools/build_cycle.mjs": "863f267cd567d657275b4c19bd767c48c6208eda1b91bd9c841e2fbb872f6531",
    "engine/cycle.js": "1324fd797f28510a7b8fabbb20500fb1240a4e1b5101ea4070c91128fc02322d",
    "data/market-calendars.json": "5b11ac2644dc0135d8b24aa4a73de0c52e6fcecf9b02130316162f206f06a437"
   },

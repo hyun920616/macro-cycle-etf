@@ -19,6 +19,7 @@ import { pathToFileURL } from 'node:url';
 import { buildUsRows, buildKrRows, summarize, phasePoint, DEFENSIVE_GUIDE, CYCLE_PARAMS, rollingZ, realSideCheck } from '../engine/cycle.js';
 import { CYCLE_PARAMS_V26, buildUsRowsV26, buildKrRowsV26, seasonWeights } from '../engine/cycle.js';
 import { krRateMonthly, spreadMap } from './lib/kr-rates.mjs';
+import { kosisFallbackKr } from './lib/kosis-fallback.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CACHE = path.join(ROOT, 'tools', '.cache', 'cycle');
@@ -308,6 +309,7 @@ async function main() {
   let krV26 = null;
   let krRatesMeta = null;
   let krInflation = null;
+  let kosisFailed = null;
   let prev = null;
   try {
     prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
@@ -325,6 +327,7 @@ async function main() {
       /* 로드맵 90 0단계 — 근원 CPI 가 없을 때 헤드라인 CPI 로 대체하지 않는다.
        *  대체하면 물가축(I)이 '근원'이 아니게 되어 판정 근거가 바뀐다(기준 완화). I 결측 → 새 국면 확정 금지. */
       console.warn(`  KOSIS 근원 CPI 실패(${e.message}) — 헤드라인 CPI 로 대체하지 않는다(근원 입력 없음 → I 결측·새 확정 금지)`);
+      kosisFailed = e.message;
       return null;
     });
     let longRateRows = [];
@@ -513,9 +516,27 @@ async function main() {
     }
   }
 
+  /* KOSIS 근원 CPI 연결 실패(타임아웃·차단)는 우리 수집 코드의 결함이 아니라 외부 네트워크 문제다.
+   *  사용자 승인(2026-12-18) B안 — 근원 입력이 없으니 **새 국면을 확정하지 않고**,
+   *  직전 커밋된 data/cycle.json 의 한국 축(값·시리즈·확정 상태)을 그대로 유지한다(헤드라인 CPI 대체·값 생성 없음).
+   *  미국 축·시세는 이 실패와 무관하게 정상 갱신된다. 규칙·문구는 tools/lib/kosis-fallback.mjs 에 있다. */
+  if (kosisFailed) {
+    const fb = kosisFallbackKr(prev);
+    if (!fb) {
+      console.error('\nKOSIS 근원 CPI 연결 실패 + 직전 data/cycle.json 에 한국 축이 없다 — 기존 파일을 그대로 둔다');
+      process.exit(1);
+    }
+    krRows = fb.rows ?? krRows;
+    krSummary = fb.current;
+    krLatest = fb.latest ?? krLatest;
+    krReference = fb.reference ?? krReference;
+    krInflation = fb.inflation;
+    krSource = fb.source;
+    console.warn('  → KOSIS 연결 실패: 한국 축은 직전 data/cycle.json 값 유지(새 확정 없음), 미국 축·시세는 갱신');
+  }
+
   /* 앱에 넘길 최근 구간만 남긴다(파일 크기·전송량). */
   const trim = (rows) => (rows ? rows.slice(-60).map(stripRow) : null);
-
   const data = {
     meta: {
       builtAt: new Date().toISOString(),
