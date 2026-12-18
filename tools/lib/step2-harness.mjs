@@ -25,6 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { classifySides, confirmSeasons, rollingZ } from '../../engine/cycle.js';
+import { selectAsOf } from './vintage-select.mjs';
 import { validateRecord, validateRecords, summarize as summarizeFindings, indexSeries, loadContract } from './data-contract-1b.mjs';
 import {
   loadSnapshot,
@@ -125,20 +126,27 @@ const ceilSlaMonths = (days) => (days == null ? null : Math.max(0, Math.ceil(Num
  *  - US: firstReleaseByMonth[L] ≤ 컷오프 (공표일 실측)
  *  - KR: 공표일 실측이 없으므로 lagMonths(계약 SLA 최대 개월수)를 보수적으로 적용 → L ≤ M − lag
  */
-export function pickAsOf({ monthlyMap, releaseMap, decisionMonth, cutoffDate, lagMonths = 0, maxBackMonths = 12 }) {
-  const mi = monthIndex(decisionMonth);
-  for (let back = Math.max(0, lagMonths); back <= maxBackMonths; back += 1) {
-    const L = monthKeyOf(mi - back);
-    const v = monthlyMap.get(L);
-    if (v == null || !Number.isFinite(v)) continue;
-    if (releaseMap && releaseMap.size) {
-      const rel = releaseMap.get(L);
-      if (!rel) continue; // 공표일 실측이 없는 달은 '알 수 있었다'고 주장하지 않는다
-      if (rel > cutoffDate) continue; // 아직 공표 전 — 누설 금지
-    }
-    return { obsMonth: L, gapMonths: back, value: v, firstAvailableAt: releaseMap?.get(L) ?? null };
-  }
-  return null;
+export function pickAsOf({ monthlyMap, releaseMap, decisionMonth, cutoffDate, lagMonths = 0, maxBackMonths = 12, carryMaxMonths = null, publishLagSlaDays = 0, transform = null, releaseTimeVerified = true, releaseTimeEt = '08:30', valueRule = 'any' }) {
+  /* v35 — 선택 로직은 tools/lib/vintage-select.mjs 의 selectAsOf 하나로 통일했다.
+   * 여기서는 기존 호출부(2단계) 호환을 위해 반환 형태만 old pickAsOf 로 되돌린다.
+   * 계약 carryMaxMonths 를 넘기면(v35 부터는 contractGate 도 selectAsOf 를 직접 부른다) 한도도 적용된다. */
+  const rec = selectAsOf(
+    { id: null, values: monthlyMap, releases: releaseMap?.size ? releaseMap : null, verified: true, sourceHash: null },
+    cutoffDate,
+    {
+      decisionMonth,
+      carryMaxMonths: carryMaxMonths == null ? Number.POSITIVE_INFINITY : carryMaxMonths,
+      publishLagSlaDays,
+      minBackMonths: lagMonths,
+      transform,
+      maxBackMonths,
+      releaseTimeVerified,
+      releaseTimeEt,
+      valueRule,
+    },
+  );
+  if (rec.status !== 'ok') return null;
+  return { obsMonth: rec.observationMonth, gapMonths: rec.gapMonths, value: rec.value, firstAvailableAt: rec.releaseDate };
 }
 
 export function buildRecord({ spec, rec, fetchedAt, quality = 'revised' }) {
@@ -195,24 +203,30 @@ export function contractGate({ root, snapshot, contract, months, cutoffs, releas
       const cut = cutoffs.get(mk);
       let cutoffDate = cut.isoDate;
       if (cutoffShiftDays) cutoffDate = new Date(new Date(`${cutoffDate}T00:00:00Z`).getTime() + cutoffShiftDays * 86400000).toISOString().slice(0, 10);
-      const rec = pickAsOf({ monthlyMap: monthly.get(id), releaseMap: rel, decisionMonth: mk, cutoffDate, lagMonths });
-      if (!rec) {
-        perMonth.set(mk, null);
-        events.push({ code: 'NO_PUBLISHED_VALUE', seriesId: id, m: mk, note: '그 달 컷오프에 공개된 값이 없다' });
-        continue;
-      }
-      if (cutoffShiftDays) shiftedChoices.push({ id, m: mk, obsMonth: rec.obsMonth });
-      const record = buildRecord({ spec, rec: { ...rec, decisionMonth: mk }, fetchedAt });
-      const findings = validateRecord(contract, record, { now: fetchedAt });
-      const carryHit = findings.find((f) => f.code === 'CONTRACT_CARRY_EXCEEDED');
-      const hardErrors = findings.filter((f) => f.severity === 'error' && f.code !== 'CONTRACT_CARRY_EXCEEDED');
-      if (hardErrors.length) {
-        const err = new Error(`1B 계약 위반으로 실행을 멈춘다: ${hardErrors.map((f) => f.message).join(' / ')}`);
-        err.findings = hardErrors;
-        throw err;
-      }
-      if (carryHit) {
-        events.push({ code: 'CONTRACT_CARRY_EXCEEDED', seriesId: id, m: mk, obsMonth: rec.obsMonth, carriedMonths: record.carriedMonths, limit: spec.carryMaxMonths, action: onCarryExceeded === 'abort' ? 'abort' : 'drop_to_missing' });
+      /* v35 — pickAsOf 대신 selectAsOf(series, cutoff, policy)로 계약 이월 한도까지 한 번에 검사한다. */
+      const sel = selectAsOf(
+        { id, values: monthly.get(id), releases: rel?.size ? rel : null, verified: true, sourceHash: null },
+        cutoffDate,
+        {
+          decisionMonth: mk,
+          carryMaxMonths: spec.carryMaxMonths ?? 0,
+          publishLagSlaDays: spec.publishLagSlaDays ?? 0,
+          minBackMonths: lagMonths,
+          transform: null,
+          maxBackMonths: 12,
+          releaseTimeVerified: true,
+          releaseTimeEt: '08:30',
+          valueRule: 'any',
+        },
+      );
+      if (sel.status === 'carry_exceeded') {
+        const rej = [...sel.rejectedObservations].reverse().find((r) => r.reason === 'CARRY_EXCEEDED') ?? {};
+        const carryHit = {
+          code: 'CONTRACT_CARRY_EXCEEDED',
+          severity: 'error',
+          message: `${id}: 직전 값 ${sel.carryMonths}개월 사용 > 한도 ${spec.carryMaxMonths}개월`,
+        };
+        events.push({ code: 'CONTRACT_CARRY_EXCEEDED', seriesId: id, m: mk, obsMonth: rej.observationMonth ?? null, carriedMonths: sel.carryMonths, limit: spec.carryMaxMonths, action: onCarryExceeded === 'abort' ? 'abort' : 'drop_to_missing' });
         if (onCarryExceeded === 'abort') {
           const err = new Error(`직전 값 한도 초과로 실행을 멈춘다(U-7): ${carryHit.message}`);
           err.findings = [carryHit];
@@ -221,11 +235,26 @@ export function contractGate({ root, snapshot, contract, months, cutoffs, releas
         perMonth.set(mk, null);
         continue;
       }
+      if (sel.status !== 'ok') {
+        perMonth.set(mk, null);
+        events.push({ code: 'NO_PUBLISHED_VALUE', seriesId: id, m: mk, note: `그 달 컷오프에 공개된 값이 없다(${sel.missingReason ?? sel.status})` });
+        continue;
+      }
+      const rec = { obsMonth: sel.observationMonth, gapMonths: sel.gapMonths, value: sel.value, firstAvailableAt: sel.releaseDate, carriedMonths: sel.carryMonths };
+      if (cutoffShiftDays) shiftedChoices.push({ id, m: mk, obsMonth: rec.obsMonth });
+      const record = buildRecord({ spec, rec: { ...rec, decisionMonth: mk }, fetchedAt });
+      const findings = validateRecord(contract, record, { now: fetchedAt });
+      const hardErrors = findings.filter((f) => f.severity === 'error' && f.code !== 'CONTRACT_CARRY_EXCEEDED');
+      if (hardErrors.length) {
+        const err = new Error(`1B 계약 위반으로 실행을 멈춘다: ${hardErrors.map((f) => f.message).join(' / ')}`);
+        err.findings = hardErrors;
+        throw err;
+      }
       perMonth.set(mk, {
         obsMonth: rec.obsMonth,
         value: rec.value,
         gapMonths: rec.gapMonths,
-        carriedMonths: record.carriedMonths,
+        carriedMonths: sel.carryMonths,
         firstAvailableAt: rec.firstAvailableAt,
       });
       accepted.push(record);

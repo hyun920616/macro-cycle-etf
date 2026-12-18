@@ -1,0 +1,307 @@
+TAP version 13
+# Subtest: I1-1 ZIP 원본 해시가 고정값과 같고, CPILFESL 2025-10 공란 행이 실제로 있다
+not ok 1 - I1-1 ZIP 원본 해시가 고정값과 같고, CPILFESL 2025-10 공란 행이 실제로 있다
+  ---
+  duration_ms: 0.58563
+  location: '/workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:42:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'CFNAIMA3')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:44:71)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.start (node:internal/test_runner/test:877:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: I1-2 공란은 0 으로 파싱하지 않고 결측·이상으로 분리한다(원인: Number("")=0)
+not ok 2 - I1-2 공란은 0 으로 파싱하지 않고 결측·이상으로 분리한다(원인: Number("")=0)
+  ---
+  duration_ms: 21.407409
+  location: '/workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:54:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    2025-10 근원 CPI 는 행 자체가 값으로 세워지지 않는다(결측 유지)
+    + actual - expected
+    
+    + {
+    +   date: '2025-10-01',
+    +   month: '2025-10',
+    +   releaseDate: '2025-12-18',
+    +   value: 0
+    + }
+    - undefined
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  actual:
+    date: '2025-10-01'
+    month: '2025-10'
+    value: 0
+    releaseDate: '2025-12-18'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:58:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: I1-3 보유 ZIP 전체 전수 검사: 공란/./음수/날짜 오류/중복 관측월/발표일 역전 수치
+not ok 3 - I1-3 보유 ZIP 전체 전수 검사: 공란/./음수/날짜 오류/중복 관측월/발표일 역전 수치
+  ---
+  duration_ms: 3.90076
+  location: '/workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:68:1'
+  failureType: 'testCodeFailure'
+  error: 'zipScan 전수 검사 결과가 산출물에 있다'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:70:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: I1-4 최초 공표값 확보율 — CPILFESL 119/120(99.2%), 120/120 이 아니다
+not ok 4 - I1-4 최초 공표값 확보율 — CPILFESL 119/120(99.2%), 120/120 이 아니다
+  ---
+  duration_ms: 0.95228
+  location: '/workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:89:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    undefined !== 119
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 119
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:92:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: I1-5 asPublishedUsablePct 는 Object.values(숫자) 버그 없이 실제 분자/분모를 낸다
+not ok 5 - I1-5 asPublishedUsablePct 는 Object.values(숫자) 버그 없이 실제 분자/분모를 낸다
+  ---
+  duration_ms: 1.223409
+  location: '/workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:104:1'
+  failureType: 'testCodeFailure'
+  error: 'INDPRO usable 분자/분모'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:107:12)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: I1-6 120개월 중 9개월 결측 → 92.5%, 전부 결측 → 0%, 출처 미검증 → 미검증
+not ok 6 - I1-6 120개월 중 9개월 결측 → 92.5%, 전부 결측 → 0%, 출처 미검증 → 미검증
+  ---
+  duration_ms: 0.16528
+  location: '/workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:117:1'
+  failureType: 'testCodeFailure'
+  error: 'tools/lib/vintage-select.mjs 가 있어야 한다(selectAsOf·measureCoverage)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:118:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: I1-7 2025년 9월 CPI 는 10월 24일 이전에 선택 불가, 10월 근원 CPI 는 실제 결측
+not ok 7 - I1-7 2025년 9월 CPI 는 10월 24일 이전에 선택 불가, 10월 근원 CPI 는 실제 결측
+  ---
+  duration_ms: 0.1129
+  location: '/workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:171:1'
+  failureType: 'testCodeFailure'
+  error: 'vintage-select 모듈'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:172:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: I1-8 selectAsOf 반환 필드: 관측월·발표시각·선택된 판·값·이월·상태·결측 사유·원천 해시
+not ok 8 - I1-8 selectAsOf 반환 필드: 관측월·발표시각·선택된 판·값·이월·상태·결측 사유·원천 해시
+  ---
+  duration_ms: 0.15313
+  location: '/workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:208:1'
+  failureType: 'testCodeFailure'
+  error: 'vintage-select 모듈'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:209:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: I1-9 경계값: 발표일 당일(시각 모름)은 쓰지 않고 전일은 쓴다 — 시각 확인 시 당일 허용
+not ok 9 - I1-9 경계값: 발표일 당일(시각 모름)은 쓰지 않고 전일은 쓴다 — 시각 확인 시 당일 허용
+  ---
+  duration_ms: 0.32972
+  location: '/workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:232:1'
+  failureType: 'testCodeFailure'
+  error: 'vintage-select 모듈'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:233:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: I1-10 이월 한도 경계: 딱 맞는 달은 허용, 1개월 초과는 모형·가용률 양쪽에서 제외
+not ok 10 - I1-10 이월 한도 경계: 딱 맞는 달은 허용, 1개월 초과는 모형·가용률 양쪽에서 제외
+  ---
+  duration_ms: 0.36338
+  location: '/workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:256:1'
+  failureType: 'testCodeFailure'
+  error: 'vintage-select 모듈'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:257:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: I1-11 변환 의존 입력: 관측월 값이 있어도 L-3·L-6 이 없거나 미공표면 그 관측월을 쓰지 않는다
+not ok 11 - I1-11 변환 의존 입력: 관측월 값이 있어도 L-3·L-6 이 없거나 미공표면 그 관측월을 쓰지 않는다
+  ---
+  duration_ms: 0.18308
+  location: '/workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:288:1'
+  failureType: 'testCodeFailure'
+  error: 'vintage-select 모듈'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:289:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: I1-12 NFCI·T10Y3M 당시 값은 미검증으로 표시하고, 경보 끈 별도 진단을 낸다
+not ok 12 - I1-12 NFCI·T10Y3M 당시 값은 미검증으로 표시하고, 경보 끈 별도 진단을 낸다
+  ---
+  duration_ms: 1.82058
+  location: '/workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:324:1'
+  failureType: 'testCodeFailure'
+  error: 'gateAsPublished 블록'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:326:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: I1-13 ③ 후보별 전체 필수 입력·워밍업·경보 충족 판단월 비율 — 분모 120, 경보는 미검증
+not ok 13 - I1-13 ③ 후보별 전체 필수 입력·워밍업·경보 충족 판단월 비율 — 분모 120, 경보는 미검증
+  ---
+  duration_ms: 0.64791
+  location: '/workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:343:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'US-BASE')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:346:34)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: I1-14 "100% 정상" 같은 과장 표기가 산출물에 없다
+not ok 14 - I1-14 "100% 정상" 같은 과장 표기가 산출물에 없다
+  ---
+  duration_ms: 0.68508
+  location: '/workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:357:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'pct')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/projects/macro-cycle-pwa/tests/roadmap90-v35-item1.test.js:363:24)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 0
+# fail 14
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 138.618502
