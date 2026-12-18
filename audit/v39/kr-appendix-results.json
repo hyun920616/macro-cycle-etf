@@ -12,17 +12,17 @@
  "historical_diagnosis": "이미 본 2017-09 정점·2020-05 저점 사례를 당시 발표자료로 다시 보는 과거 진단(hindsight diagnosis)이다 — 독립 검증이 아니다.",
  "data": {
   "file": "data/r39-kr-appendix-vintage-inputs.json",
-  "sha256": "f35208cd847db10ff42c7f7c4a130c432ef88016f955924b0aaa283e1fd901c9",
+  "sha256": "8dc9e25a16a603ba00004714007a8f65735b270e235ccfba4b3f5175b19ede3b",
   "editions": {
-   "sa": 53,
+   "sa": 54,
    "emp": 29
   },
   "as_published_only": true,
   "revised_ecos_used": false,
   "appendix": {
-   "saEditions": 53,
-   "retailEditionsExtracted": 53,
-   "gongEditionsExtracted": 53,
+   "saEditions": 54,
+   "retailEditionsExtracted": 54,
+   "gongEditionsExtracted": 54,
    "retailMonthsPerEdition": [
     25
    ],
@@ -37,6 +37,20 @@
     62,
     70
    ],
+   "gongPageRange": [
+    43,
+    51
+   ],
+   "retailFirstMonthByBase": {
+    "2005": "2010-04",
+    "2010": "2011-01",
+    "2015": "2016-01"
+   },
+   "gongFirstMonthByBase": {
+    "2005": "2010-04",
+    "2010": "2011-01",
+    "2015": "2016-01"
+   },
    "retailBodyOverlapMismatchEditions": [
     "2013-12",
     "2017-12",
@@ -89,13 +103,27 @@
      "note": "12월 판 본문 표에 분기 열(4/4p)이 함께 인쇄되어 v38 본문 최근 3개월 파서가 가장 오래된 월 자리에 분기 평균을 넣은 경우 — v39 는 부록 ②-1 총지수를 사용한다."
     }
    ],
-   "empAppendixNote": "고용동향 부록에는 표 11(30개월)보다 긴 월별 취업자 표가 없다 — 고용은 v38 과 같이 표 11 계절조정 취업자(30개월)를 그대로 쓴다."
+   "empAppendixNote": "고용동향 부록에는 표 11(30개월)보다 긴 월별 취업자 표가 없다 — 고용은 v38 과 같이 표 11 계절조정 취업자(30개월)를 그대로 쓴다.",
+   "supplement2013_01": {
+    "reason": "기존 82개 판에서 2010=100 기준연도 부록의 최초 판이 2013-11 판(2011-11 시작)이었다. 2013-01 판(2013-02-28 발표)을 보강하면 2010=100 부록이 2011-01(106.9)부터 시작한다 — 2011-01~2011-10 10개월이 새로 채워진다.",
+    "editionsBefore": 82,
+    "editionsAfter": 83
+   }
   },
   "lineage": {
    "body_tables_source": "data/r38-kr-vintage-inputs.json",
    "body_tables_source_sha256": "d026335a3713e6398ffe028bddfb0cb3aa91b46315b0f9a4028543a76faad677",
    "appendix_script": "v39_extract_appendix.py (scratch /workspace/tmp/kr-vintage, PyMuPDF 2.1 + pypdf 6.21.4)",
-   "v38_untouched": true
+   "v38_untouched": true,
+   "supplement_2013_01": {
+    "script": "v39_supplement_2013_01.py (scratch /workspace/tmp/kr-vintage, PyMuPDF 2.1 + pypdf 6.21.4)",
+    "listNo": "272021",
+    "seq": "1",
+    "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=272021&seq=1",
+    "sha256": "c1ab373959ad49f59e9a479f62994fb5af4f75d33bb17605f92a19367ae55b2b",
+    "downloadedFrom": "https://mods.go.kr/boardDownload.es?bid=216&list_no=272021&seq=1",
+    "verifiedAgainst": "https://mods.go.kr/board.es?act=view&bid=216&list_no=272021&mid=a10301050100"
+   }
   }
  },
  "windows": [
@@ -1474,12 +1502,12 @@
    "cutoff": "2017-05-31",
    "krD1": {
     "status": "computed",
-    "g": -0.4266,
+    "g": -0.4596,
     "reason": null
    },
    "coincidentZ": {
     "status": "computed",
-    "g": 1.1235,
+    "g": 1.1305,
     "reason": null
    },
    "coincidentDiff": {
@@ -1501,19 +1529,19 @@
    "blocks": {
     "b1p": {
      "status": "computed",
-     "g": -2.3666,
+     "g": -2.4818,
      "reason": null,
-     "priorValid": 62,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 72,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b1b": {
      "status": "computed",
-     "g": 1.6739,
+     "g": 1.7177,
      "reason": null,
-     "priorValid": 62,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 72,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b2": {
      "status": "computed",
@@ -1536,12 +1564,12 @@
    "cutoff": "2017-06-30",
    "krD1": {
     "status": "computed",
-    "g": -0.9639,
+    "g": -0.9728,
     "reason": null
    },
    "coincidentZ": {
     "status": "computed",
-    "g": 0.8032,
+    "g": 0.8298,
     "reason": null
    },
    "coincidentDiff": {
@@ -1563,19 +1591,19 @@
    "blocks": {
     "b1p": {
      "status": "computed",
-     "g": -0.48,
+     "g": -0.5131,
      "reason": null,
-     "priorValid": 63,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 73,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b1b": {
      "status": "computed",
-     "g": -0.6968,
+     "g": -0.6823,
      "reason": null,
-     "priorValid": 63,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 73,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b2": {
      "status": "computed",
@@ -1598,12 +1626,12 @@
    "cutoff": "2017-07-28",
    "krD1": {
     "status": "computed",
-    "g": -1.2085,
+    "g": -1.2274,
     "reason": null
    },
    "coincidentZ": {
     "status": "computed",
-    "g": 0.4896,
+    "g": 0.535,
     "reason": null
    },
    "coincidentDiff": {
@@ -1625,19 +1653,19 @@
    "blocks": {
     "b1p": {
      "status": "computed",
-     "g": -1.1384,
+     "g": -1.2021,
      "reason": null,
-     "priorValid": 64,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 74,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b1b": {
      "status": "computed",
-     "g": -0.0188,
+     "g": 0.0031,
      "reason": null,
-     "priorValid": 64,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 74,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b2": {
      "status": "computed",
@@ -1660,12 +1688,12 @@
    "cutoff": "2017-08-31",
    "krD1": {
     "status": "computed",
-    "g": -0.0332,
+    "g": -0.0185,
     "reason": null
    },
    "coincidentZ": {
     "status": "computed",
-    "g": 0.6372,
+    "g": 0.6735,
     "reason": null
    },
    "coincidentDiff": {
@@ -1687,19 +1715,19 @@
    "blocks": {
     "b1p": {
      "status": "computed",
-     "g": 0.7798,
+     "g": 0.8017,
      "reason": null,
-     "priorValid": 65,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 75,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b1b": {
      "status": "computed",
-     "g": -0.2002,
+     "g": -0.1805,
      "reason": null,
-     "priorValid": 65,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 75,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b2": {
      "status": "computed",
@@ -1722,12 +1750,12 @@
    "cutoff": "2017-09-29",
    "krD1": {
     "status": "computed",
-    "g": 0.2261,
+    "g": 0.2403,
     "reason": null
    },
    "coincidentZ": {
     "status": "computed",
-    "g": 0.7859,
+    "g": 0.8129,
     "reason": null
    },
    "coincidentDiff": {
@@ -1749,19 +1777,19 @@
    "blocks": {
     "b1p": {
      "status": "computed",
-     "g": 0.7262,
+     "g": 0.7467,
      "reason": null,
-     "priorValid": 66,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 76,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b1b": {
      "status": "computed",
-     "g": -0.152,
+     "g": -0.1321,
      "reason": null,
-     "priorValid": 66,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 76,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b2": {
      "status": "computed",
@@ -1784,12 +1812,12 @@
    "cutoff": "2017-10-31",
    "krD1": {
     "status": "computed",
-    "g": 0.6583,
+    "g": 0.6767,
     "reason": null
    },
    "coincidentZ": {
     "status": "computed",
-    "g": 0.9329,
+    "g": 0.9507,
     "reason": null
    },
    "coincidentDiff": {
@@ -1811,19 +1839,19 @@
    "blocks": {
     "b1p": {
      "status": "computed",
-     "g": 0.77,
+     "g": 0.7929,
      "reason": null,
-     "priorValid": 67,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 77,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b1b": {
      "status": "computed",
-     "g": 0.9144,
+     "g": 0.9455,
      "reason": null,
-     "priorValid": 67,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 77,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b2": {
      "status": "computed",
@@ -1846,12 +1874,12 @@
    "cutoff": "2017-11-30",
    "krD1": {
     "status": "computed",
-    "g": -0.466,
+    "g": -0.4735,
     "reason": null
    },
    "coincidentZ": {
     "status": "computed",
-    "g": 0.3053,
+    "g": 0.3621,
     "reason": null
    },
    "coincidentDiff": {
@@ -1873,19 +1901,19 @@
    "blocks": {
     "b1p": {
      "status": "computed",
-     "g": -0.4927,
+     "g": -0.523,
      "reason": null,
-     "priorValid": 68,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 78,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b1b": {
      "status": "computed",
-     "g": -0.7591,
+     "g": -0.7436,
      "reason": null,
-     "priorValid": 68,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 78,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b2": {
      "status": "computed",
@@ -1908,12 +1936,12 @@
    "cutoff": "2017-12-28",
    "krD1": {
     "status": "computed",
-    "g": 0.5271,
+    "g": 0.5278,
     "reason": null
    },
    "coincidentZ": {
     "status": "computed",
-    "g": 0.148,
+    "g": 0.2143,
     "reason": null
    },
    "coincidentDiff": {
@@ -1935,19 +1963,19 @@
    "blocks": {
     "b1p": {
      "status": "computed",
-     "g": -0.5761,
+     "g": -0.6104,
      "reason": null,
-     "priorValid": 69,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 79,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b1b": {
      "status": "computed",
-     "g": 2.7227,
+     "g": 2.7708,
      "reason": null,
-     "priorValid": 69,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 79,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b2": {
      "status": "computed",
@@ -1970,12 +1998,12 @@
    "cutoff": "2018-01-31",
    "krD1": {
     "status": "computed",
-    "g": -0.6974,
+    "g": -0.7169,
     "reason": null
    },
    "coincidentZ": {
     "status": "computed",
-    "g": -0.3204,
+    "g": -0.2249,
     "reason": null
    },
    "coincidentDiff": {
@@ -1997,19 +2025,19 @@
    "blocks": {
     "b1p": {
      "status": "computed",
-     "g": -1.0651,
+     "g": -1.1203,
      "reason": null,
-     "priorValid": 70,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 80,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b1b": {
      "status": "computed",
-     "g": -1.2188,
+     "g": -1.2101,
      "reason": null,
-     "priorValid": 70,
-     "earliest": "2012-02",
-     "earliestRaw": "2011-11"
+     "priorValid": 80,
+     "earliest": "2011-04",
+     "earliestRaw": "2011-01"
     },
     "b2": {
      "status": "computed",

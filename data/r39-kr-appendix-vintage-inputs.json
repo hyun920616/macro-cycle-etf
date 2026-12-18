@@ -1,7 +1,7 @@
 {
  "schema": "r39-kr-appendix-vintage-inputs/v1",
  "preregistration": "docs/r39-kr-appendix-preregistration.md",
- "note": "국가데이터처(통계청) 월별 산업활동동향(bid=216)·고용동향(bid=210) 보도자료 PDF 82개 판의 as-published 이중 전사 입력(v38 본문 표 + v39 부록 소매판매 ②-1·광공업 ②). 최신 ECOS 개정치(K-Rev) 없음. 각 판의 published·pressTime·sha256·쪽 동반.",
+ "note": "국가데이터처(통계청) 월별 산업활동동향(bid=216)·고용동향(bid=210) 보도자료 PDF 83개 판(기존 82개 판 + v39 보강 2013-01 판 1개 = 산업활동동향 54판·고용동향 29판)의 as-published 이중 전사 입력(v38 본문 표 + v39 부록 소매판매 ②-1·광공업 ②). 최신 ECOS 개정치(K-Rev) 없음. 각 판의 published·pressTime·sha256·쪽 동반.",
  "publisher": "국가데이터처(통계청)",
  "boards": {
   "sa": {
@@ -13,21 +13,30 @@
    "base": "https://mods.go.kr/boardDownload.es?bid=210"
   }
  },
- "extraction": "PyMuPDF 2.1 + pypdf 6.21.4 (fitz.get_text / pypdf extract_text) 이중 전사 — 같은 칸 값이 일치한 월만 수록. 본문 표는 v38 전사 그대로(무수정), 부록 표는 v39 부록 추출기(v39_extract_appendix.py, 스크래치)로 다시 이중 전사.",
+ "extraction": "PyMuPDF 2.1 + pypdf 6.21.4 (fitz.get_text / pypdf extract_text) 이중 전사 — 같은 칸 값이 일치한 월만 수록. 본문 표는 v38 전사 그대로(무수정) + 보강 2013-01 판은 같은 v38 파서로 이중 전사, 부록 표는 v39 부록 추출기(v39_extract_appendix.py, 스크래치)로 다시 이중 전사(2013-01 판 포함).",
  "lineage": {
   "body_tables_source": "data/r38-kr-vintage-inputs.json",
   "body_tables_source_sha256": "d026335a3713e6398ffe028bddfb0cb3aa91b46315b0f9a4028543a76faad677",
   "appendix_script": "v39_extract_appendix.py (scratch /workspace/tmp/kr-vintage, PyMuPDF 2.1 + pypdf 6.21.4)",
-  "v38_untouched": true
+  "v38_untouched": true,
+  "supplement_2013_01": {
+   "script": "v39_supplement_2013_01.py (scratch /workspace/tmp/kr-vintage, PyMuPDF 2.1 + pypdf 6.21.4)",
+   "listNo": "272021",
+   "seq": "1",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=272021&seq=1",
+   "sha256": "c1ab373959ad49f59e9a479f62994fb5af4f75d33bb17605f92a19367ae55b2b",
+   "downloadedFrom": "https://mods.go.kr/boardDownload.es?bid=216&list_no=272021&seq=1",
+   "verifiedAgainst": "https://mods.go.kr/board.es?act=view&bid=216&list_no=272021&mid=a10301050100"
+  }
  },
  "counts": {
-  "sa": 53,
+  "sa": 54,
   "emp": 29
  },
  "appendixSummary": {
-  "saEditions": 53,
-  "retailEditionsExtracted": 53,
-  "gongEditionsExtracted": 53,
+  "saEditions": 54,
+  "retailEditionsExtracted": 54,
+  "gongEditionsExtracted": 54,
   "retailMonthsPerEdition": [
    25
   ],
@@ -42,6 +51,20 @@
    62,
    70
   ],
+  "gongPageRange": [
+   43,
+   51
+  ],
+  "retailFirstMonthByBase": {
+   "2005": "2010-04",
+   "2010": "2011-01",
+   "2015": "2016-01"
+  },
+  "gongFirstMonthByBase": {
+   "2005": "2010-04",
+   "2010": "2011-01",
+   "2015": "2016-01"
+  },
   "retailBodyOverlapMismatchEditions": [
    "2013-12",
    "2017-12",
@@ -94,7 +117,12 @@
     "note": "12월 판 본문 표에 분기 열(4/4p)이 함께 인쇄되어 v38 본문 최근 3개월 파서가 가장 오래된 월 자리에 분기 평균을 넣은 경우 — v39 는 부록 ②-1 총지수를 사용한다."
    }
   ],
-  "empAppendixNote": "고용동향 부록에는 표 11(30개월)보다 긴 월별 취업자 표가 없다 — 고용은 v38 과 같이 표 11 계절조정 취업자(30개월)를 그대로 쓴다."
+  "empAppendixNote": "고용동향 부록에는 표 11(30개월)보다 긴 월별 취업자 표가 없다 — 고용은 v38 과 같이 표 11 계절조정 취업자(30개월)를 그대로 쓴다.",
+  "supplement2013_01": {
+   "reason": "기존 82개 판에서 2010=100 기준연도 부록의 최초 판이 2013-11 판(2011-11 시작)이었다. 2013-01 판(2013-02-28 발표)을 보강하면 2010=100 부록이 2011-01(106.9)부터 시작한다 — 2011-01~2011-10 10개월이 새로 채워진다.",
+   "editionsBefore": 82,
+   "editionsAfter": 83
+  }
  },
  "verification": {
   "edition2013_11": {
@@ -220,6 +248,54 @@
     "officialBoardTitle": "2017년 11월 산업활동동향",
     "officialBoardDate": "2017-12-28"
    }
+  },
+  "edition2013_01": {
+   "surveyMonth": "2013-01",
+   "listNo": "272021",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=272021&seq=1",
+   "sha256": "c1ab373959ad49f59e9a479f62994fb5af4f75d33bb17605f92a19367ae55b2b",
+   "pages": 85,
+   "published": "2013-02-28",
+   "pressTime": "2013-02-28 08:00",
+   "pressTimeBasis": "cover",
+   "officialViewUrl": "https://mods.go.kr/board.es?act=view&bid=216&list_no=272021&mid=a10301050100",
+   "officialBoardTitle": "2013년 1월 산업활동동향",
+   "officialBoardDate": "2013-02-28",
+   "pdfPage": 62,
+   "printedPage": "- 58 -",
+   "note": "지시서의 URL 앵커(#page=60)는 PDF 60쪽(인쇄 −56−)의 ①-1 불변지수(원계열)이고, ②-1 계절조정 총지수 표는 PDF 62쪽(인쇄 −58−)에 있다. 2011-01 = 106.9.",
+   "table": "소매판매액지수 ②-1 지수(계절조정) 총지수",
+   "baseYear": 2010,
+   "firstMonth": "2011-01",
+   "firstValue": 106.9,
+   "lastMonth": "2013-01",
+   "lastValue": 106.4,
+   "n": 25,
+   "dualAgree": true,
+   "disagree": [],
+   "gong": {
+    "table": "② 계절조정지수, 증감률 — 광공업 지수",
+    "pdfPage": 43,
+    "printedPage": "- 39 -",
+    "baseYear": 2010,
+    "firstMonth": "2011-01",
+    "firstValue": 106.0,
+    "lastMonth": "2013-01",
+    "lastValue": 108.1,
+    "n": 25,
+    "dualAgree": true,
+    "disagree": []
+   },
+   "cycle": {
+    "fitzPage": 74,
+    "baseYear": 2010,
+    "n": 41,
+    "dualAgree": true,
+    "firstMonth": "2009-08",
+    "lastMonth": "2012-12",
+    "disagree": []
+   },
+   "verified": true
   }
  },
  "editions": [
@@ -2047,6 +2123,214 @@
      },
      "first": "2010-04",
      "last": "2012-04",
+     "disagree": [],
+     "fitzOnly": [],
+     "pypdfOnly": [],
+     "v38OverlapMismatch": {},
+     "v38OverlapN": 25
+    }
+   }
+  },
+  {
+   "kind": "sa",
+   "surveyMonth": "2013-01",
+   "published": "2013-02-28",
+   "pressTime": "2013-02-28 08:00",
+   "pressTimeBasis": "cover",
+   "cutoffDate": "2013-02-28",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=272021&seq=1",
+   "listNo": "272021",
+   "sha256": "c1ab373959ad49f59e9a479f62994fb5af4f75d33bb17605f92a19367ae55b2b",
+   "pages": 85,
+   "source": "v39_supplement_2013_01",
+   "baseYearCycle": 2010,
+   "baseYearGong": 2010,
+   "baseYearRetail": 2010,
+   "tables": {
+    "cycle": {
+     "fitzPage": 74,
+     "dualAgree": true,
+     "n": 41,
+     "months": {
+      "2009-08": 98.3,
+      "2009-09": 98.6,
+      "2009-10": 99.2,
+      "2009-11": 99.6,
+      "2009-12": 99.7,
+      "2010-01": 99.9,
+      "2010-02": 100.2,
+      "2010-03": 100.5,
+      "2010-04": 100.8,
+      "2010-05": 101.1,
+      "2010-06": 101.2,
+      "2010-07": 101.4,
+      "2010-08": 101.1,
+      "2010-09": 100.7,
+      "2010-10": 100.2,
+      "2010-11": 100.2,
+      "2010-12": 100.6,
+      "2011-01": 101.4,
+      "2011-02": 101.1,
+      "2011-03": 101.1,
+      "2011-04": 100.7,
+      "2011-05": 100.9,
+      "2011-06": 101.1,
+      "2011-07": 101.2,
+      "2011-08": 101.4,
+      "2011-09": 101.0,
+      "2011-10": 101.0,
+      "2011-11": 100.6,
+      "2011-12": 100.5,
+      "2012-01": 100.2,
+      "2012-02": 100.5,
+      "2012-03": 100.2,
+      "2012-04": 100.0,
+      "2012-05": 99.7,
+      "2012-06": 99.7,
+      "2012-07": 99.8,
+      "2012-08": 99.3,
+      "2012-09": 99.3,
+      "2012-10": 98.9,
+      "2012-11": 99.1,
+      "2012-12": 99.2
+     },
+     "disagree": []
+    },
+    "gong": {
+     "fitzPage": 43,
+     "dualAgree": true,
+     "n": 25,
+     "months": {
+      "2011-01": 106.0,
+      "2011-02": 103.7,
+      "2011-03": 105.5,
+      "2011-04": 104.1,
+      "2011-05": 104.9,
+      "2011-06": 106.5,
+      "2011-07": 106.7,
+      "2011-08": 106.3,
+      "2011-09": 106.7,
+      "2011-10": 106.5,
+      "2011-11": 105.7,
+      "2011-12": 105.4,
+      "2012-01": 107.8,
+      "2012-02": 109.0,
+      "2012-03": 106.2,
+      "2012-04": 106.7,
+      "2012-05": 108.0,
+      "2012-06": 106.9,
+      "2012-07": 106.1,
+      "2012-08": 103.6,
+      "2012-09": 104.8,
+      "2012-10": 105.8,
+      "2012-11": 108.0,
+      "2012-12": 109.7,
+      "2013-01": 108.1
+     },
+     "disagree": []
+    },
+    "retail": {
+     "fitzPage": 30,
+     "dualAgree": true,
+     "n": 3,
+     "months": {
+      "2012-11": 108.2,
+      "2012-12": 108.6,
+      "2013-01": 106.4
+     }
+    }
+   },
+   "appendix": {
+    "retail": {
+     "table": "소매판매액지수 ②-1 지수(계절조정) 총지수",
+     "fitzPage": 62,
+     "pypdfPage": 62,
+     "printedPage": "- 58 -",
+     "baseYear": 2010,
+     "rowsFitz": 25,
+     "rowsPypdf": 25,
+     "common": 25,
+     "dualAgree": true,
+     "n": 25,
+     "months": {
+      "2011-01": 106.9,
+      "2011-02": 100.5,
+      "2011-03": 103.4,
+      "2011-04": 104.0,
+      "2011-05": 104.0,
+      "2011-06": 105.2,
+      "2011-07": 105.0,
+      "2011-08": 105.5,
+      "2011-09": 104.3,
+      "2011-10": 105.7,
+      "2011-11": 104.2,
+      "2011-12": 104.7,
+      "2012-01": 106.1,
+      "2012-02": 106.8,
+      "2012-03": 104.8,
+      "2012-04": 105.7,
+      "2012-05": 106.6,
+      "2012-06": 106.2,
+      "2012-07": 108.6,
+      "2012-08": 106.4,
+      "2012-09": 107.5,
+      "2012-10": 106.9,
+      "2012-11": 108.2,
+      "2012-12": 108.6,
+      "2013-01": 106.4
+     },
+     "provisionalMonths": [
+      "2012-12",
+      "2013-01"
+     ],
+     "first": "2011-01",
+     "last": "2013-01",
+     "disagree": [],
+     "fitzOnly": [],
+     "pypdfOnly": [],
+     "bodyOverlapMismatch": {},
+     "bodyOverlapN": 3
+    },
+    "gong": {
+     "table": "② 계절조정지수, 증감률 — 광공업 지수",
+     "fitzPage": 43,
+     "pypdfPage": 43,
+     "printedPage": "- 39 -",
+     "baseYear": 2010,
+     "rowsFitz": 25,
+     "rowsPypdf": 25,
+     "common": 25,
+     "dualAgree": true,
+     "n": 25,
+     "months": {
+      "2011-01": 106.0,
+      "2011-02": 103.7,
+      "2011-03": 105.5,
+      "2011-04": 104.1,
+      "2011-05": 104.9,
+      "2011-06": 106.5,
+      "2011-07": 106.7,
+      "2011-08": 106.3,
+      "2011-09": 106.7,
+      "2011-10": 106.5,
+      "2011-11": 105.7,
+      "2011-12": 105.4,
+      "2012-01": 107.8,
+      "2012-02": 109.0,
+      "2012-03": 106.2,
+      "2012-04": 106.7,
+      "2012-05": 108.0,
+      "2012-06": 106.9,
+      "2012-07": 106.1,
+      "2012-08": 103.6,
+      "2012-09": 104.8,
+      "2012-10": 105.8,
+      "2012-11": 108.0,
+      "2012-12": 109.7,
+      "2013-01": 108.1
+     },
+     "first": "2011-01",
+     "last": "2013-01",
      "disagree": [],
      "fitzOnly": [],
      "pypdfOnly": [],

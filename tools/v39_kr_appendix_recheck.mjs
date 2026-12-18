@@ -779,6 +779,7 @@ export function runAll({ write = true, inputObj = null } = {}) {
         'audit/v39/kr-appendix-results.csv': { ...files['audit/v39/kr-appendix-results.csv'], rows: results.length },
       },
       keyFacts: {
+        edition2013_01: input.verification.edition2013_01,
         edition2013_11: input.verification.edition2013_11,
         edition2018_01: input.verification.edition2018_01,
         flat2017_12: {

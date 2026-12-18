@@ -4,15 +4,15 @@
  "preregistration": "docs/r39-kr-appendix-preregistration.md",
  "data": {
   "file": "data/r39-kr-appendix-vintage-inputs.json",
-  "sha256": "f35208cd847db10ff42c7f7c4a130c432ef88016f955924b0aaa283e1fd901c9",
+  "sha256": "8dc9e25a16a603ba00004714007a8f65735b270e235ccfba4b3f5175b19ede3b",
   "editions": {
-   "sa": 53,
+   "sa": 54,
    "emp": 29
   },
   "appendix": {
-   "saEditions": 53,
-   "retailEditionsExtracted": 53,
-   "gongEditionsExtracted": 53,
+   "saEditions": 54,
+   "retailEditionsExtracted": 54,
+   "gongEditionsExtracted": 54,
    "retailMonthsPerEdition": [
     25
    ],
@@ -27,6 +27,20 @@
     62,
     70
    ],
+   "gongPageRange": [
+    43,
+    51
+   ],
+   "retailFirstMonthByBase": {
+    "2005": "2010-04",
+    "2010": "2011-01",
+    "2015": "2016-01"
+   },
+   "gongFirstMonthByBase": {
+    "2005": "2010-04",
+    "2010": "2011-01",
+    "2015": "2016-01"
+   },
    "retailBodyOverlapMismatchEditions": [
     "2013-12",
     "2017-12",
@@ -79,13 +93,27 @@
      "note": "12월 판 본문 표에 분기 열(4/4p)이 함께 인쇄되어 v38 본문 최근 3개월 파서가 가장 오래된 월 자리에 분기 평균을 넣은 경우 — v39 는 부록 ②-1 총지수를 사용한다."
     }
    ],
-   "empAppendixNote": "고용동향 부록에는 표 11(30개월)보다 긴 월별 취업자 표가 없다 — 고용은 v38 과 같이 표 11 계절조정 취업자(30개월)를 그대로 쓴다."
+   "empAppendixNote": "고용동향 부록에는 표 11(30개월)보다 긴 월별 취업자 표가 없다 — 고용은 v38 과 같이 표 11 계절조정 취업자(30개월)를 그대로 쓴다.",
+   "supplement2013_01": {
+    "reason": "기존 82개 판에서 2010=100 기준연도 부록의 최초 판이 2013-11 판(2011-11 시작)이었다. 2013-01 판(2013-02-28 발표)을 보강하면 2010=100 부록이 2011-01(106.9)부터 시작한다 — 2011-01~2011-10 10개월이 새로 채워진다.",
+    "editionsBefore": 82,
+    "editionsAfter": 83
+   }
   },
   "lineage": {
    "body_tables_source": "data/r38-kr-vintage-inputs.json",
    "body_tables_source_sha256": "d026335a3713e6398ffe028bddfb0cb3aa91b46315b0f9a4028543a76faad677",
    "appendix_script": "v39_extract_appendix.py (scratch /workspace/tmp/kr-vintage, PyMuPDF 2.1 + pypdf 6.21.4)",
-   "v38_untouched": true
+   "v38_untouched": true,
+   "supplement_2013_01": {
+    "script": "v39_supplement_2013_01.py (scratch /workspace/tmp/kr-vintage, PyMuPDF 2.1 + pypdf 6.21.4)",
+    "listNo": "272021",
+    "seq": "1",
+    "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=272021&seq=1",
+    "sha256": "c1ab373959ad49f59e9a479f62994fb5af4f75d33bb17605f92a19367ae55b2b",
+    "downloadedFrom": "https://mods.go.kr/boardDownload.es?bid=216&list_no=272021&seq=1",
+    "verifiedAgainst": "https://mods.go.kr/board.es?act=view&bid=216&list_no=272021&mid=a10301050100"
+   }
   }
  },
  "files": {
@@ -95,8 +123,8 @@
    "rows": 180
   },
   "audit/v39/kr-appendix-computability.csv": {
-   "bytes": 7501,
-   "sha256": "77d618b42c684bbf6cd400afbad583fbab54650fb87f314604ecad039d04f858",
+   "bytes": 7506,
+   "sha256": "68e728e144dc85e03fae96ab1ea66bd5253e0b1104830e382edb3de994b29202",
    "rows": 20
   },
   "audit/v39/kr-appendix-results.csv": {
@@ -105,11 +133,59 @@
    "rows": 16
   },
   "audit/v39/kr-appendix-results.json": {
-   "bytes": 65722,
-   "sha256": "d3b8dc899659e2484ffdec6a0ec5a83cd40b34577bc1ab628106e3ccfcc98771"
+   "bytes": 66869,
+   "sha256": "d451788a688b5d5ef2674eaa84e6d03933293f9ea62b07bbcaa0c7565c2753ce"
   }
  },
  "keyFacts": {
+  "edition2013_01": {
+   "surveyMonth": "2013-01",
+   "listNo": "272021",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=272021&seq=1",
+   "sha256": "c1ab373959ad49f59e9a479f62994fb5af4f75d33bb17605f92a19367ae55b2b",
+   "pages": 85,
+   "published": "2013-02-28",
+   "pressTime": "2013-02-28 08:00",
+   "pressTimeBasis": "cover",
+   "officialViewUrl": "https://mods.go.kr/board.es?act=view&bid=216&list_no=272021&mid=a10301050100",
+   "officialBoardTitle": "2013년 1월 산업활동동향",
+   "officialBoardDate": "2013-02-28",
+   "pdfPage": 62,
+   "printedPage": "- 58 -",
+   "note": "지시서의 URL 앵커(#page=60)는 PDF 60쪽(인쇄 −56−)의 ①-1 불변지수(원계열)이고, ②-1 계절조정 총지수 표는 PDF 62쪽(인쇄 −58−)에 있다. 2011-01 = 106.9.",
+   "table": "소매판매액지수 ②-1 지수(계절조정) 총지수",
+   "baseYear": 2010,
+   "firstMonth": "2011-01",
+   "firstValue": 106.9,
+   "lastMonth": "2013-01",
+   "lastValue": 106.4,
+   "n": 25,
+   "dualAgree": true,
+   "disagree": [],
+   "gong": {
+    "table": "② 계절조정지수, 증감률 — 광공업 지수",
+    "pdfPage": 43,
+    "printedPage": "- 39 -",
+    "baseYear": 2010,
+    "firstMonth": "2011-01",
+    "firstValue": 106,
+    "lastMonth": "2013-01",
+    "lastValue": 108.1,
+    "n": 25,
+    "dualAgree": true,
+    "disagree": []
+   },
+   "cycle": {
+    "fitzPage": 74,
+    "baseYear": 2010,
+    "n": 41,
+    "dualAgree": true,
+    "firstMonth": "2009-08",
+    "lastMonth": "2012-12",
+    "disagree": []
+   },
+   "verified": true
+  },
   "edition2013_11": {
    "surveyMonth": "2013-11",
    "listNo": "310893",
@@ -235,12 +311,12 @@
   "audit/v38/kr-vintage-results.json": "e0b92f0ddc6e4e4d009aedf64b025eab86f1516863dd45e938b00780c2104765",
   "audit/v38/kr-vintage-manifest.json": "a917985edd528cc2c8a41fb89e826556c0635d458137642b2b80ad2bf6938367",
   "tools/v38_kr_vintage_recheck.mjs": "2a836bf13bcfc56b4870a414228d37df471c7a5e826f57b7a10311ffd923ec3c",
-  "tests/roadmap90-v38.test.js": "c2c8a639be97c8494f2f74a014c989f3b91b4a67db6e218321b31e9d141324b9",
+  "tests/roadmap90-v38.test.js": "044d0d7718a66f6168fd78bea6a497c5dc61752cc7cade98a40c7ba88ca71338",
   "docs/r38-kr-vintage-report.md": "617973a290a842ce6ea0166e1f6b97a240d7d82be9d80a666ce24333494d9922",
   "docs/r38-kr-vintage-preregistration.md": "9df39b3a2327c19a1c93a82b491b6094e32b59e8b640c217f800cace731120fc",
   "data/r38-kr-vintage-inputs.json": "d026335a3713e6398ffe028bddfb0cb3aa91b46315b0f9a4028543a76faad677",
-  "data/backtest.json": "74b38c107ea96221bc9e9ebcd59bf710601fe91a3198777e038f1d131bbb5643",
-  "data/cycle.json": "b6c5d2cb0468ce0cad0dbaf6f87724e5e9e74c6206259597511497f1cbc61667",
+  "data/backtest.json": "80de2a1f996280c355b1f081c1d37aa7c569cc912637b655f299d79abf081d06",
+  "data/cycle.json": "c530098dc0539db8159c0a51f2fa3a7bb87171f4f3550881a0e5a052b4b2cda7",
   "data/data-contract-1b.json": "864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50",
   "data/market-calendars.json": "5b11ac2644dc0135d8b24aa4a73de0c52e6fcecf9b02130316162f206f06a437",
   "data/r36-shadow-log.json": "9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11",

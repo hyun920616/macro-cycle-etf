@@ -76,13 +76,13 @@ test('V39-1 사전 등록 문서가 평가 전 커밋으로 존재한다 (부록
   if (impl >= 0) assert.ok(impl < pre, '구현 커밋(feat(v39))은 사전 등록 커밋보다 뒤(로그상 위)여야 한다');
 });
 
-test('V39-2 부록 이중 전사 입력 무결성: 53판 소매 ②-1·광공업 ② 25개월·불일치 0, 필수 두 판·보합 원문 확인', () => {
+test('V39-2 부록 이중 전사 입력 무결성: 54판 소매 ②-1·광공업 ② 25개월·불일치 0, 필수 두 판·보합 원문 확인', () => {
   const data = readJson('data/r39-kr-appendix-vintage-inputs.json');
   assert.equal(data.schema, 'r39-kr-appendix-vintage-inputs/v1');
   assert.equal(data.preregistration, 'docs/r39-kr-appendix-preregistration.md');
   const sa = data.editions.filter((e) => e.kind === 'sa');
   const emp = data.editions.filter((e) => e.kind === 'emp');
-  assert.equal(sa.length, 53);
+  assert.equal(sa.length, 54);
   assert.equal(emp.length, 29);
   assert.equal(new Set(sa.map((e) => e.surveyMonth)).size, sa.length);
   for (const e of sa) {
@@ -111,8 +111,8 @@ test('V39-2 부록 이중 전사 입력 무결성: 53판 소매 ②-1·광공업
   }
   // 최신 ECOS 개정치 없음
   assert.ok(!JSON.stringify(data).toLowerCase().includes('"ecos'));
-  assert.equal(data.appendixSummary.retailEditionsExtracted, 53);
-  assert.equal(data.appendixSummary.gongEditionsExtracted, 53);
+  assert.equal(data.appendixSummary.retailEditionsExtracted, 54);
+  assert.equal(data.appendixSummary.gongEditionsExtracted, 54);
   assert.equal(data.appendixSummary.retailDisagreeTotal, 0);
   assert.equal(data.appendixSummary.gongDisagreeTotal, 0);
 
@@ -331,16 +331,18 @@ test('V39-5 회귀② 부록으로 2017 창 이력 60개월 회복, 2020 창(201
   const input = readJson('data/r39-kr-appendix-vintage-inputs.json');
   const data = tool.buildData(input);
 
-  // 2017-06 슬롯: 소매 부록으로 2011-11 부터 → priorValid 63 → 계산 가능
+  // 2017-06 슬롯: 소매 부록으로 2011-01(보강 2013-01 판) 부터 → priorValid 73 → 계산 가능
   const b1b = tool.computeBlockAt({ slot: '2017-06', kind: 'sa', table: 'retail', transform: 'level3m', data });
   assert.equal(b1b.status, 'computed');
   assert.ok(Number.isFinite(b1b.g));
-  assert.equal(b1b.detail.earliestRawMonth, '2011-11');
-  assert.equal(b1b.detail.earliestRecordedEdition, '2013-11');
+  assert.equal(b1b.detail.earliestRawMonth, '2011-01');
+  assert.equal(b1b.detail.earliestRecordedEdition, '2013-01');
   assert.equal(b1b.detail.earliestRecordedPage, 62);
-  assert.equal(b1b.detail.firstValidTransformMonth, '2012-02');
-  assert.equal(b1b.detail.priorValid, 63);
+  assert.equal(b1b.detail.firstValidTransformMonth, '2011-04');
+  assert.equal(b1b.detail.priorValid, 73);
   assert.ok(b1b.detail.priorValid >= 60);
+  const b1bBeat = tool.computeBlockAt({ slot: '2017-06', kind: 'sa', table: 'retail', transform: 'level3m', data });
+  assert.equal(b1bBeat.detail.earliestRecordedEdition, '2013-01');
 
   // 2020-02 슬롯: 2015=100 은 2016-01 부록 시작 → level3m 2016-04 → priorValid 45 < 60 → HISTORY_LT_60, g null
   const b1b2020 = tool.computeBlockAt({ slot: '2020-02', kind: 'sa', table: 'retail', transform: 'level3m', data });
@@ -393,14 +395,14 @@ test('V39-6 회귀③ 창 밖 +4개월 확인은 "확인 없음"이 아니라 "�
   assert.equal(tool.classifyLabelStatus({ computableCount: 7, sameDirEvalCount: 1, nearOutside: null, definition: 'A2' }), '적중');
   assert.equal(tool.classifyLabelStatus({ computableCount: 7, sameDirEvalCount: 0, nearOutside: { diff: 4 }, definition: 'A1' }), '미탐');
 
-  // 실제 데이터: 2017 정점창 동행지수 z-level A1 첫 하락 신호는 창 밖 +4개월(2018-01, G=−0.3204)
+  // 실제 데이터: 2017 정점창 동행지수 z-level A1 첫 하락 신호는 창 밖 +4개월(2018-01, G=−0.2249)
   const out = tool.runAll({ write: false });
   const peakZA1 = out.resultsOut.results.find((r) => r.window_id === 'peak-2017' && r.model === '동행지수 z-level' && r.definition === 'A1');
   assert.equal(peakZA1.status, '미탐');
   assert.equal(peakZA1.outside_window_confirmed, true);
   assert.equal(peakZA1.outside_window.diffMonths, 4);
   assert.equal(peakZA1.outside_window.releaseMonth, '2018-01');
-  assert.equal(out.perDecision['2018-01'].coincidentZ.g, -0.3204);
+  assert.equal(out.perDecision['2018-01'].coincidentZ.g, -0.2249);
   assert.ok(peakZA1.note.includes('+4개월'));
   const md = readText('tools/v39_kr_appendix_recheck.mjs');
   assert.ok(md.includes("'확인 없음'이 아니라 '확인은 됐으나 미탐'"));
@@ -604,12 +606,151 @@ test('V39-9 산출물 재현성·행 수·보고서 존재', () => {
   assert.equal(manifest.schema, 'audit-v39-kr-appendix-manifest/v1');
   assert.equal(manifest.data.sha256, sha('data/r39-kr-appendix-vintage-inputs.json'));
   for (const [rel, info] of Object.entries(manifest.files)) assert.equal(sha(rel), info.sha256, `manifest 해시 ${rel}`);
+  assert.equal(manifest.keyFacts.edition2013_01.listNo, '272021');
+  assert.equal(manifest.keyFacts.edition2013_01.firstMonth, '2011-01');
+  assert.equal(manifest.keyFacts.edition2013_01.firstValue, 106.9);
   assert.equal(manifest.keyFacts.edition2013_11.firstMonth, '2011-11');
   assert.equal(manifest.keyFacts.edition2018_01.targetValue, 104.6);
   assert.equal(manifest.keyFacts.flat2017_12.diffValue, 0);
   // 보고서
   const md = readText('docs/r39-kr-appendix-report.md');
-  for (const kw of ['node tools/v39_kr_appendix_recheck.mjs', '2011-11', '104.6', '2018-03-02', '보합', '0.0p', 'hold_0.0_carry_over', 'strict_lt0', '검증 불가', '과거 진단']) assert.ok(md.includes(kw), `보고서 문구 ${kw}`);
+  for (const kw of ['node tools/v39_kr_appendix_recheck.mjs', '2011-01', '106.9', '272021', '2011-11', '104.6', '2018-03-02', '보합', '0.0p', 'hold_0.0_carry_over', 'strict_lt0', '검증 불가', '과거 진단', '83개 판', '수집한 발표본']) assert.ok(md.includes(kw), `보고서 문구 ${kw}`);
+});
+
+test('V39-11 2013-01 판 보강 무결성: list_no=272021 PDF 62쪽 ②-1 2011-01=106.9 이중 전사·83개 판 재계산', () => {
+  const data = readJson('data/r39-kr-appendix-vintage-inputs.json');
+  const e = data.editions.find((x) => x.kind === 'sa' && x.surveyMonth === '2013-01');
+  assert.ok(e, '2013-01 판이 포함되어야 한다');
+  // 판 메타데이터
+  assert.equal(e.listNo, '272021');
+  assert.equal(e.url, 'https://mods.go.kr/boardDownload.es?bid=216&list_no=272021&seq=1');
+  assert.equal(e.published, '2013-02-28');
+  assert.equal(e.pressTime, '2013-02-28 08:00');
+  assert.equal(e.pressTimeBasis, 'cover');
+  assert.equal(e.pages, 85);
+  assert.equal(e.sha256, 'c1ab373959ad49f59e9a479f62994fb5af4f75d33bb17605f92a19367ae55b2b');
+  assert.equal(e.baseYearRetail, 2010);
+  assert.equal(e.baseYearGong, 2010);
+  assert.equal(e.baseYearCycle, 2010);
+  // 부록 ②-1 소매판매 (2010=100, 계절조정) 총지수 — PDF 62쪽(−58−), 2011-01=106.9
+  const r = e.appendix.retail;
+  assert.equal(r.fitzPage, 62);
+  assert.equal(r.pypdfPage, 62);
+  assert.equal(r.printedPage, '- 58 -');
+  assert.equal(r.baseYear, 2010);
+  assert.equal(r.n, 25);
+  assert.equal(r.first, '2011-01');
+  assert.equal(r.last, '2013-01');
+  assert.equal(r.months['2011-01'], 106.9);
+  assert.equal(r.months['2011-11'], 104.2);
+  assert.equal(r.months['2012-01'], 106.1);
+  assert.equal(r.months['2013-01'], 106.4);
+  assert.equal(r.dualAgree, true);
+  assert.deepEqual(r.disagree, []);
+  assert.deepEqual(r.fitzOnly, []);
+  assert.deepEqual(r.pypdfOnly, []);
+  assert.deepEqual(r.provisionalMonths, ['2012-12', '2013-01']);
+  assert.deepEqual(r.bodyOverlapMismatch, {});
+  assert.equal(r.bodyOverlapN, 3);
+  // 부록 ② 광공업 지수 — PDF 43쪽(−39−), 2011-01=106.0 .. 2013-01=108.1
+  const g = e.appendix.gong;
+  assert.equal(g.fitzPage, 43);
+  assert.equal(g.printedPage, '- 39 -');
+  assert.equal(g.baseYear, 2010);
+  assert.equal(g.n, 25);
+  assert.equal(g.first, '2011-01');
+  assert.equal(g.months['2011-01'], 106.0);
+  assert.equal(g.last, '2013-01');
+  assert.equal(g.months['2013-01'], 108.1);
+  assert.equal(g.dualAgree, true);
+  assert.deepEqual(g.disagree, []);
+  // 본문 경기종합지수 표(동행지수 순환변동치) — PDF 74쪽(−70−), 2009-08..2012-12 41개월
+  const c = e.tables.cycle;
+  assert.equal(c.fitzPage, 74);
+  assert.equal(c.dualAgree, true);
+  assert.equal(c.n, 41);
+  assert.equal(Object.keys(c.months).sort()[0], '2009-08');
+  assert.equal(Object.keys(c.months).sort().at(-1), '2012-12');
+  assert.equal(c.months['2010-05'], 101.1);
+  assert.equal(c.months['2009-08'], 98.3); // 동행지수 순환변동치 2009-08 = 98.3 (지수 93.7 아님)
+  assert.equal(c.months['2012-12'], 99.2);
+  assert.deepEqual(c.disagree, []);
+  // 2010=100 기존 최초 판 2013-11 의 cycle 표(2010-06~)와 겹치는 월 값 일치
+  const cyc1311 = data.editions.find((x) => x.kind === 'sa' && x.surveyMonth === '2013-11').tables.cycle.months;
+  for (const m of ['2010-06', '2011-01', '2012-12']) assert.equal(c.months[m], cyc1311[m], `cycle 겹침 일치 ${m}`);
+  // 검증 블록
+  const v = data.verification.edition2013_01;
+  assert.equal(v.listNo, '272021');
+  assert.equal(v.sha256, e.sha256);
+  assert.equal(v.pages, 85);
+  assert.equal(v.published, '2013-02-28');
+  assert.equal(v.pressTime, '2013-02-28 08:00');
+  assert.equal(v.officialBoardTitle, '2013년 1월 산업활동동향');
+  assert.equal(v.officialBoardDate, '2013-02-28');
+  assert.ok(v.officialViewUrl.includes('list_no=272021'));
+  assert.equal(v.pdfPage, 62);
+  assert.equal(v.printedPage, '- 58 -');
+  assert.equal(v.baseYear, 2010);
+  assert.equal(v.firstMonth, '2011-01');
+  assert.equal(v.firstValue, 106.9);
+  assert.equal(v.lastMonth, '2013-01');
+  assert.equal(v.lastValue, 106.4);
+  assert.equal(v.n, 25);
+  assert.equal(v.dualAgree, true);
+  assert.deepEqual(v.disagree, []);
+  assert.equal(v.verified, true);
+  assert.equal(v.gong.firstMonth, '2011-01');
+  assert.equal(v.gong.firstValue, 106.0);
+  assert.equal(v.cycle.firstMonth, '2009-08');
+  assert.equal(v.cycle.lastMonth, '2012-12');
+  assert.equal(v.cycle.n, 41);
+  // 판 수·요약(82 + 보강 1 = 83개 판)
+  assert.deepEqual(data.counts, { sa: 54, emp: 29 });
+  assert.equal(data.editions.length, 83);
+  assert.equal(data.appendixSummary.saEditions, 54);
+  assert.equal(data.appendixSummary.retailEditionsExtracted, 54);
+  assert.equal(data.appendixSummary.gongEditionsExtracted, 54);
+  assert.equal(data.appendixSummary.retailFirstMonthByBase['2010'], '2011-01');
+  assert.equal(data.appendixSummary.retailFirstMonthByBase['2015'], '2016-01');
+  assert.equal(data.appendixSummary.retailDisagreeTotal, 0);
+  assert.equal(data.appendixSummary.gongDisagreeTotal, 0);
+  assert.equal(data.appendixSummary.supplement2013_01.editionsBefore, 82);
+  assert.equal(data.appendixSummary.supplement2013_01.editionsAfter, 83);
+  // 보강 전 2010=100 최초 판 2013-11 과 겹치는 15개월(2011-11~2013-01)은 2013-01 외 14개월 일치, 2013-01 만 잠정치 개정(106.4→106.5)
+  const e1311 = data.editions.find((x) => x.kind === 'sa' && x.surveyMonth === '2013-11');
+  const overlap = Object.keys(r.months).filter((m) => e1311.appendix.retail.months[m] != null);
+  assert.equal(overlap.length, 15);
+  for (const m of overlap) {
+    if (m === '2013-01') assert.notEqual(r.months[m], e1311.appendix.retail.months[m]);
+    else assert.equal(r.months[m], e1311.appendix.retail.months[m], `겹침 일치 ${m}`);
+  }
+  // 보강으로 2017 정점창 이력이 10개월 길어짐 (2011-01 원자료 → level3m 2011-04 → priorValid 72~80)
+  const toolOut = tool.runAll({ write: false });
+  assert.equal(toolOut.perDecision['2017-05'].blocks.b1b.detail.earliestRawMonth, '2011-01');
+  assert.equal(toolOut.perDecision['2017-05'].blocks.b1b.detail.priorValid, 72);
+  assert.equal(toolOut.perDecision['2018-01'].blocks.b1b.detail.priorValid, 80);
+  assert.equal(toolOut.perDecision['2017-05'].coincidentZ.detail.earliestRawMonth, '2009-08');
+  assert.equal(toolOut.perDecision['2017-05'].coincidentZ.detail.priorValid, 92);
+  assert.equal(toolOut.perDecision['2017-12'].coincidentZ.g, 0.2143);
+  // 결과 상태(판정)는 보강 전후로 같다
+  const j = readJson('audit/v39/kr-appendix-results.json');
+  const kr2017 = j.results.find((x) => x.window_id === 'peak-2017' && x.model === 'KR-D1' && x.definition === 'A2');
+  assert.equal(kr2017.status, '미탐');
+  assert.equal(kr2017.false_alarms, 1);
+  assert.equal(kr2017.evaluable_decision_months, 7);
+  const cz2017 = j.results.find((x) => x.window_id === 'peak-2017' && x.model === '동행지수 z-level' && x.definition === 'A2');
+  assert.equal(cz2017.status, '미탐');
+  assert.equal(cz2017.false_alarms, 0);
+  assert.equal(j.superiority_conclusion.includes('검증 불가'), true);
+  // manifest
+  const manifest = readJson('audit/v39/kr-appendix-manifest.json');
+  assert.equal(manifest.data.sha256, sha('data/r39-kr-appendix-vintage-inputs.json'));
+  assert.equal(manifest.data.editions.sa, 54);
+  assert.equal(manifest.data.editions.emp, 29);
+  assert.equal(manifest.keyFacts.edition2013_01.listNo, '272021');
+  assert.equal(manifest.keyFacts.edition2013_01.sha256, 'c1ab373959ad49f59e9a479f62994fb5af4f75d33bb17605f92a19367ae55b2b');
+  assert.equal(manifest.keyFacts.edition2013_01.pdfPage, 62);
+  assert.equal(manifest.keyFacts.edition2013_01.firstValue, 106.9);
 });
 
 test('V39-10 보호 대상 diff 0: v38 원본·실전 자산·동결 원장·계약·앱·v37 스크립트·v36/v37 감사물 불변', () => {
