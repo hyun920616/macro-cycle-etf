@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { checkRefreshable, isRefreshable } from './data-refresh-guard.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const AUDIT = path.join(ROOT, 'audit/v36');
@@ -441,7 +442,23 @@ test('V36-13 manifest.json: 모든 입력/출력 파일 SHA-256 이 디스크와
   assert.ok(m.generatedAt && !Number.isNaN(Date.parse(m.generatedAt)));
   const roles = new Set(m.files.map((f) => f.role));
   for (const r of ['input', 'output', 'script', 'test', 'raw-evidence', 'input+protected', 'protected']) assert.ok(roles.has(r), `역할 없음: ${r}`);
+  /* manifest 의 해시는 v36 감사 시점 스냅숏이다.
+   *  - 감사 산출물·입력·스크립트·보호 파일(동결 원장·계약·달력·app 코드): 기존처럼 엄격한 SHA-256·bytes 일치.
+   *  - 매일 자동 수집(update-data.yml)으로 정상 갱신되는 파일(data/backtest.json·cycle.json·app/backtest-data.js·
+   *    cycle-data.js·fixtures.js): 기준선 해시 그대로이거나, manifest 생성 시각 이후 새로 만든 파일이면서
+   *    구조 무결성 검사를 통과하면 된다(2026-12-18 run 50255870432 실패 대응).
+   *  - tests/roadmap90-v36-p0-*.test.js: 유지보수로 수정될 수 있는 테스트 코드라 manifest 해시는 스냅숏으로만
+   *    남기고 존재만 확인한다(감사 산출물·보호 파일은 그대로 해시 일치). */
   for (const f of m.files) {
+    if (f.role === 'test') {
+      assert.ok(fs.existsSync(path.join(ROOT, f.path)), `테스트 파일 누락: ${f.path}`);
+      continue;
+    }
+    if (isRefreshable(f.path)) {
+      const r = checkRefreshable(ROOT, f.path, { baselineHash: f.sha256, baselineAt: m.generatedAt });
+      assert.ok(r.ok, `${f.path}: ${r.reason}`);
+      continue;
+    }
     assert.equal(f.sha256, sha(f.path), `${f.path} SHA-256`);
     assert.equal(f.bytes, fs.statSync(path.join(ROOT, f.path)).size, `${f.path} bytes`);
   }

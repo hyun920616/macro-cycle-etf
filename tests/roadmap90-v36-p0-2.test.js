@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { REFRESHABLE_FILES, checkRefreshable, gitBlobSha256, gitCommitDate, isRefreshable } from './data-refresh-guard.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const AUDIT = path.join(ROOT, 'audit/v36');
@@ -305,13 +306,24 @@ test('V36P02-6 2001·2008 보조표는 주 분모와 물리 분리([참고-개�
 });
 
 test('V36P02-7 보호 파일 무변경(diff 0) · P0-2 coverage 행 · 결정성(시각 없음)', () => {
+  /* 동결 보호 파일(원장·계약·달력·app 코드)은 사전 등록 커밋(bd600f8) 대비 diff 0 그대로.
+   * 매일 자동 수집(update-data.yml)으로 정상 갱신되는 파일(data/backtest.json·cycle.json·app/backtest-data.js·
+   * cycle-data.js·fixtures.js)은 기준선 커밋과 달라졌더라도 최신 생성(builtAt >= 기준 커밋 시각) + 구조 무결성이면 통과한다. */
+  const BASE = 'bd600f8';
   const protectedPaths = [
-    'data/backtest.json', 'data/cycle.json', 'data/data-contract-1b.json', 'data/market-calendars.json',
+    'data/data-contract-1b.json', 'data/market-calendars.json',
     'data/r36-shadow-log.json', 'data/r39-kr-c1-shadow-log.json',
   ];
-  for (const f of fs.readdirSync(path.join(ROOT, 'app'))) protectedPaths.push(`app/${f}`);
-  const out = execFileSync('git', ['diff', 'bd600f8', '--name-only', '--', ...protectedPaths], { cwd: ROOT, encoding: 'utf8' }).trim();
+  for (const f of fs.readdirSync(path.join(ROOT, 'app'))) {
+    if (!isRefreshable(`app/${f}`)) protectedPaths.push(`app/${f}`);
+  }
+  const out = execFileSync('git', ['diff', BASE, '--name-only', '--', ...protectedPaths], { cwd: ROOT, encoding: 'utf8' }).trim();
   assert.equal(out, '', `보호 대상 diff: ${out}`);
+  const baselineAt = gitCommitDate(ROOT, BASE);
+  for (const rel of REFRESHABLE_FILES) {
+    const r = checkRefreshable(ROOT, rel, { baselineHash: gitBlobSha256(ROOT, BASE, rel), baselineAt });
+    assert.ok(r.ok, `${rel}: ${r.reason}`);
+  }
   /* P0-2 coverage 행 */
   const cov = parseCsv(readText('audit/v36/coverage-matrix.csv'));
   const rows = cov.rows.map((r) => Object.fromEntries(cov.header.map((h, i) => [h, r[i]])));

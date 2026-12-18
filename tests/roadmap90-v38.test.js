@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { checkRefreshable } from './data-refresh-guard.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
@@ -20,9 +21,16 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 
 const tool = await import('../tools/v38_kr_vintage_recheck.mjs');
 
-const PROTECTED_BASELINE = {
+/* 매일 자동 수집(update-data.yml)으로 정상 갱신되는 라이브 파일 — 기준선 스냅숏 해시 그대로이거나,
+ * 기준선 시각 이후 새로 만든 파일(meta.builtAt >= baseline) + 구조 무결성이면 통과한다(2026-12-18 run 50255870432 대응).
+ * 기준선 시각 = v36 감사 manifest 생성 시각(두 파일의 고정 해시가 기록된 시점). */
+const REFRESHABLE_BASELINE = {
   'data/backtest.json': '74b38c107ea96221bc9e9ebcd59bf710601fe91a3198777e038f1d131bbb5643',
   'data/cycle.json': 'b6c5d2cb0468ce0cad0dbaf6f87724e5e9e74c6206259597511497f1cbc61667',
+};
+const REFRESHABLE_BASELINE_AT = '2026-12-18T06:54:25.436Z';
+
+const PROTECTED_BASELINE = {
   'data/data-contract-1b.json': '864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50',
   'data/market-calendars.json': '5b11ac2644dc0135d8b24aa4a73de0c52e6fcecf9b02130316162f206f06a437',
   'data/r36-shadow-log.json': '9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11',
@@ -306,6 +314,10 @@ test('V38-8 산출 파일 재현성: --print 와 커밋 JSON 이 일치하고 �
 test('V38-9 보호 대상 diff 0: 실전 자산·동결 원장·계약·앱·기존 v36/v37 감사물·v37 스크립트 불변', () => {
   for (const [rel, base] of Object.entries(PROTECTED_BASELINE)) {
     assert.equal(sha(rel), base, `보호 대상 변경됨: ${rel}`);
+  }
+  for (const [rel, base] of Object.entries(REFRESHABLE_BASELINE)) {
+    const r = checkRefreshable(ROOT, rel, { baselineHash: base, baselineAt: REFRESHABLE_BASELINE_AT });
+    assert.ok(r.ok, `${rel}: ${r.reason}`);
   }
   assert.ok(fs.existsSync(path.join(ROOT, 'tools/v37_two_tables.mjs')));
   // v38 은 audit/v38/ 와 data/r38-kr-vintage-inputs.json 만 새로 만든다

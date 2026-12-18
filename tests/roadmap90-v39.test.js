@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { checkRefreshable } from './data-refresh-guard.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
@@ -29,13 +30,12 @@ const PROTECTED_BASELINE = {
   'audit/v38/kr-vintage-results.json': 'e0b92f0ddc6e4e4d009aedf64b025eab86f1516863dd45e938b00780c2104765',
   'audit/v38/kr-vintage-manifest.json': 'a917985edd528cc2c8a41fb89e826556c0635d458137642b2b80ad2bf6938367',
   'tools/v38_kr_vintage_recheck.mjs': '2a836bf13bcfc56b4870a414228d37df471c7a5e826f57b7a10311ffd923ec3c',
-  'tests/roadmap90-v38.test.js': 'c2c8a639be97c8494f2f74a014c989f3b91b4a67db6e218321b31e9d141324b9',
+  // v38 테스트 코드 — 2026-12-18 자동 수집 대응(V38-9 라이브 데이터 완화)으로 갱신된 판의 해시(재고정).
+  'tests/roadmap90-v38.test.js': '044d0d7718a66f6168fd78bea6a497c5dc61752cc7cade98a40c7ba88ca71338',
   'docs/r38-kr-vintage-report.md': '617973a290a842ce6ea0166e1f6b97a240d7d82be9d80a666ce24333494d9922',
   'docs/r38-kr-vintage-preregistration.md': '9df39b3a2327c19a1c93a82b491b6094e32b59e8b640c217f800cace731120fc',
   'data/r38-kr-vintage-inputs.json': 'd026335a3713e6398ffe028bddfb0cb3aa91b46315b0f9a4028543a76faad677',
-  // 보호 대상
-  'data/backtest.json': '74b38c107ea96221bc9e9ebcd59bf710601fe91a3198777e038f1d131bbb5643',
-  'data/cycle.json': 'b6c5d2cb0468ce0cad0dbaf6f87724e5e9e74c6206259597511497f1cbc61667',
+  // 보호 대상(동결 원장·계약·달력·앱 코드·감사물)
   'data/data-contract-1b.json': '864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50',
   'data/market-calendars.json': '5b11ac2644dc0135d8b24aa4a73de0c52e6fcecf9b02130316162f206f06a437',
   'data/r36-shadow-log.json': '9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11',
@@ -50,6 +50,15 @@ const PROTECTED_BASELINE = {
   'audit/v36/p0-3-kr-representativeness-matrix.csv': '7b02301a4553844a2f08812d4e8e62e6592754466722e4777a729f4faab47039',
   'audit/v36/manifest.json': '23223fb0525e506e0ba3f0febf6a968c8e2379aff7e5c2a1abc51db7310c8da7',
 };
+
+/* 매일 자동 수집(update-data.yml)으로 정상 갱신되는 라이브 파일 — 기준선 스냅숏 해시 그대로이거나,
+ * 기준선 시각 이후 새로 만든 파일(meta.builtAt >= baseline) + 구조 무결성이면 통과한다(2026-12-18 run 50255870432 대응).
+ * 기준선 시각 = v36 감사 manifest 생성 시각(두 파일의 고정 해시가 기록된 시점). */
+const REFRESHABLE_BASELINE = {
+  'data/backtest.json': '74b38c107ea96221bc9e9ebcd59bf710601fe91a3198777e038f1d131bbb5643',
+  'data/cycle.json': 'b6c5d2cb0468ce0cad0dbaf6f87724e5e9e74c6206259597511497f1cbc61667',
+};
+const REFRESHABLE_BASELINE_AT = '2026-12-18T06:54:25.436Z';
 
 test('V39-1 사전 등록 문서가 평가 전 커밋으로 존재한다 (부록 ②-1·지연 공개·보합 두 규칙·보호 대상 명시)', () => {
   const md = readText('docs/r39-kr-appendix-preregistration.md');
@@ -606,6 +615,10 @@ test('V39-9 산출물 재현성·행 수·보고서 존재', () => {
 test('V39-10 보호 대상 diff 0: v38 원본·실전 자산·동결 원장·계약·앱·v37 스크립트·v36/v37 감사물 불변', () => {
   for (const [rel, base] of Object.entries(PROTECTED_BASELINE)) {
     assert.equal(sha(rel), base, `보호 대상 변경됨: ${rel}`);
+  }
+  for (const [rel, base] of Object.entries(REFRESHABLE_BASELINE)) {
+    const r = checkRefreshable(ROOT, rel, { baselineHash: base, baselineAt: REFRESHABLE_BASELINE_AT });
+    assert.ok(r.ok, `${rel}: ${r.reason}`);
   }
   assert.ok(fs.existsSync(path.join(ROOT, 'tools/v38_kr_vintage_recheck.mjs')));
   assert.ok(fs.existsSync(path.join(ROOT, 'tools/v37_two_tables.mjs')));
