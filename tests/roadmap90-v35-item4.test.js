@@ -539,5 +539,5 @@ test('v35-4⑧ 실제 원장·달력·1번 탭 실전 파일 해시 불변(실�
   assert.equal(sha256(path.join(ROOT, 'data', 'r36-shadow-log.json')), REAL_R36_SHA);
   assert.equal(sha256(path.join(ROOT, 'data', 'r39-kr-c1-shadow-log.json')), REAL_R39_SHA);
   assert.equal(sha256(path.join(ROOT, 'data', 'market-calendars.json')), '5b11ac2644dc0135d8b24aa4a73de0c52e6fcecf9b02130316162f206f06a437');
-  assert.equal(sha256(path.join(ROOT, 'app', 'app.js')), '7e911f1aed2ea5109df1f18ec03ea3ecfe928b37a53d023711ee4750bcf673e2');
+  assert.equal(sha256(path.join(ROOT, 'app', 'app.js')), '29ad44f1a30a3ed2d3826b5bf340d8de3be7eb05c13495bcd390953019f39029');
 });

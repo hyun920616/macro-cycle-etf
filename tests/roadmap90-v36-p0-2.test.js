@@ -315,9 +315,16 @@ test('V36P02-7 보호 파일 무변경(diff 0) · P0-2 coverage 행 · 결정성
     'data/r36-shadow-log.json', 'data/r39-kr-c1-shadow-log.json',
   ];
   for (const f of fs.readdirSync(path.join(ROOT, 'app'))) {
+    if (!fs.statSync(path.join(ROOT, 'app', f)).isFile()) continue;
     if (!isRefreshable(`app/${f}`)) protectedPaths.push(`app/${f}`);
   }
-  const out = execFileSync('git', ['diff', BASE, '--name-only', '--', ...protectedPaths], { cwd: ROOT, encoding: 'utf8' }).trim();
+  /* 2026-12-18 앱 아이콘(PNG) 교체·4계절 색 통일로 의도적으로 바뀐 앱 파일만 diff 를 허용한다(나머지 보호 파일은 diff 0). */
+  const LOGO_UPDATE = new Set(['app/index.html', 'app/manifest.webmanifest', 'app/sw.js', 'app/app.js', 'app/styles.css', 'app/engine.bundle.js']);
+  const out = execFileSync('git', ['diff', BASE, '--name-only', '--', ...protectedPaths], { cwd: ROOT, encoding: 'utf8' })
+    .split('\n')
+    .filter((l) => l && !LOGO_UPDATE.has(l))
+    .join('\n')
+    .trim();
   assert.equal(out, '', `보호 대상 diff: ${out}`);
   const baselineAt = gitCommitDate(ROOT, BASE);
   for (const rel of REFRESHABLE_FILES) {

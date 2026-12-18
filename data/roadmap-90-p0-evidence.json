@@ -25,7 +25,7 @@
    "tools/r36_shadow_log.mjs": "809fccc57bc70fcd40e0423a639076bf1c5ed810604e108ed33a73744b4e545c",
    "tools/r39_kr_c1_shadow_log.mjs": "4dd2de68597fc227991fbb43eb81f7e58a9d81e368b1169d24f188adad927e8c",
    "tools/build_cycle.mjs": "863f267cd567d657275b4c19bd767c48c6208eda1b91bd9c841e2fbb872f6531",
-   "engine/cycle.js": "1324fd797f28510a7b8fabbb20500fb1240a4e1b5101ea4070c91128fc02322d",
+   "engine/cycle.js": "fdf65b81ed1873b3480d0b37e857a18e0f0c208c625816311a7c6e27dc029246",
    "data/market-calendars.json": "5b11ac2644dc0135d8b24aa4a73de0c52e6fcecf9b02130316162f206f06a437"
   },
   "note": "P0 규칙을 구현한 파일 해시 — 하나라도 바뀌면 이 증빙은 낡은 것이므로 기록기가 거부한다."

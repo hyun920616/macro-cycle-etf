@@ -1402,10 +1402,11 @@ details.opt summary { font-size: 12.5px; }
   --radius-sm: 12px;
   --shadow: 0 1px 2px rgba(27, 42, 34, 0.04), 0 18px 34px -28px rgba(27, 42, 34, 0.3);
 
-  /* 4계절 토큰 — 엔진·앱 SEASON_HEX(fill/ink)와 같은 색 계열 */
-  --s-spring: #4a9d6b; --s-spring-ink: #2f6f4a; --s-spring-soft: #e3f1e7; --s-spring-on: #ffffff;
-  --s-summer: #d99b1e; --s-summer-ink: #8a5a00; --s-summer-soft: #faedc9; --s-summer-on: #3d2b00;
-  --s-autumn: #c8552e; --s-autumn-ink: #9c3a1c; --s-autumn-soft: #f8e2da; --s-autumn-on: #ffffff;
+  /* 4계절 토큰 — 엔진·앱 SEASON_HEX(fill/ink)와 같은 색 계열.
+     2026-12-18 앱 아이콘(4계절 시계방향 순환) 색 통일: 봄 핑크 · 여름 초록 · 가을 갈색 · 겨울 파랑 */
+  --s-spring: #d96b90; --s-spring-ink: #a33f64; --s-spring-soft: #fbe6ee; --s-spring-on: #ffffff;
+  --s-summer: #3d9a65; --s-summer-ink: #276e46; --s-summer-soft: #e1f3e9; --s-summer-on: #ffffff;
+  --s-autumn: #a86b3a; --s-autumn-ink: #7a4a24; --s-autumn-soft: #f5e9df; --s-autumn-on: #ffffff;
   --s-winter: #3b6e9c; --s-winter-ink: #2c5a84; --s-winter-soft: #dfeaf4; --s-winter-on: #ffffff;
   --season: var(--forest);
   --season-ink: var(--forest-deep);

@@ -54,7 +54,7 @@ const PROTECTED = [
   'data/market-calendars.json',
   'data/roadmap-90-p0-evidence.json',
 ];
-const PROTECTED_APP = fs.readdirSync(path.join(ROOT, 'app')).map((f) => `app/${f}`);
+const PROTECTED_APP = fs.readdirSync(path.join(ROOT, 'app')).filter((f) => fs.statSync(path.join(ROOT, 'app', f)).isFile()).map((f) => `app/${f}`);
 
 /* ------------------------------------------------------------------ *
  * 1. 후보군 정의(§5 상한·계약 시리즈)

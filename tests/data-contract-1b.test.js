@@ -379,12 +379,12 @@ test('실저장소 검사기가 오류 0으로 통과한다(CLI 종료코드 0)'
 test('검사기는 보호 대상 파일을 읽거나 쓰지 않는다(diff 0)', () => {
   const protectedFiles = ['data/cycle.json', 'data/backtest.json', 'data/r36-shadow-log.json', 'data/r39-kr-c1-shadow-log.json', 'data/market-calendars.json', 'data/roadmap-90-p0-evidence.json'];
   const before = protectedFiles.map((p) => [p, fs.statSync(path.join(ROOT, p)).mtimeMs, sha(p)]);
-  const appBefore = fs.readdirSync(path.join(ROOT, 'app')).sort().map((f) => [f, sha(`app/${f}`)]);
+  const appBefore = fs.readdirSync(path.join(ROOT, 'app')).filter((f) => fs.statSync(path.join(ROOT, 'app', f)).isFile()).sort().map((f) => [f, sha(`app/${f}`)]);
   runContractCheck({ root: ROOT });
   execFileSync(process.execPath, ['tools/check_data_contract_1b.mjs'], { cwd: ROOT, encoding: 'utf8' });
   const after = protectedFiles.map((p) => [p, fs.statSync(path.join(ROOT, p)).mtimeMs, sha(p)]);
   assert.deepEqual(after, before, '보호 대상 파일의 해시·mtime 이 바뀌면 안 된다');
-  const appAfter = fs.readdirSync(path.join(ROOT, 'app')).sort().map((f) => [f, sha(`app/${f}`)]);
+  const appAfter = fs.readdirSync(path.join(ROOT, 'app')).filter((f) => fs.statSync(path.join(ROOT, 'app', f)).isFile()).sort().map((f) => [f, sha(`app/${f}`)]);
   assert.deepEqual(appAfter, appBefore, 'app/ 이 바뀌면 안 된다');
 });
 

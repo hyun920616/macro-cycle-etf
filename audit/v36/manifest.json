@@ -298,8 +298,8 @@
   {
    "path": "engine/cycle.js",
    "role": "script",
-   "sha256": "1324fd797f28510a7b8fabbb20500fb1240a4e1b5101ea4070c91128fc02322d",
-   "bytes": 73199
+   "sha256": "fdf65b81ed1873b3480d0b37e857a18e0f0c208c625816311a7c6e27dc029246",
+   "bytes": 73237
   },
   {
    "path": "engine/portfolio.js",
@@ -418,8 +418,8 @@
   {
    "path": "app/app.js",
    "role": "protected",
-   "sha256": "7e911f1aed2ea5109df1f18ec03ea3ecfe928b37a53d023711ee4750bcf673e2",
-   "bytes": 195371
+   "sha256": "29ad44f1a30a3ed2d3826b5bf340d8de3be7eb05c13495bcd390953019f39029",
+   "bytes": 195404
   },
   {
    "path": "app/backtest-data.js",
@@ -436,8 +436,8 @@
   {
    "path": "app/engine.bundle.js",
    "role": "protected",
-   "sha256": "391ca5d515960109fa8b65095c2a51d736e6b21fc832e916ef62e4d72d5deec0",
-   "bytes": 219529
+   "sha256": "7359f4757f752ffebe4b9159b858d7d0728f9ba6d3dff0f55762de9913acc4c8",
+   "bytes": 219567
   },
   {
    "path": "app/fixtures.js",
@@ -448,26 +448,26 @@
   {
    "path": "app/index.html",
    "role": "protected",
-   "sha256": "9d871ff26d9b4271f93ebb6c942b1917cef84e8030cc8c1161a94bff0b63b948",
-   "bytes": 3407
+   "sha256": "0300a363b2b80031b96e9cb11002666769669e3d2ba845803b580e9c95c02169",
+   "bytes": 3354
   },
   {
    "path": "app/manifest.webmanifest",
    "role": "protected",
-   "sha256": "57f5072779f4a00fce0c93d753ffc0bf4f81fcc0e0a3f459e9f41931f80b546b",
-   "bytes": 844
+   "sha256": "dbd826d2e5af5f3ba48122852cecee8d6dfc900fe831c95b95618bdb5cf1d2ee",
+   "bytes": 924
   },
   {
    "path": "app/styles.css",
    "role": "protected",
-   "sha256": "48518da87dc3e692800c2c17b8bc03f6d094a4c7c10c3a0b799e3fbe0f97a433",
-   "bytes": 79341
+   "sha256": "3b86de4f71b42c9732a4a12eb5b59dd86028217b8aac4e8a7815bc745ddc93b0",
+   "bytes": 79475
   },
   {
    "path": "app/sw.js",
    "role": "protected",
-   "sha256": "efb1affeaefbb9fffe0e9e2f401c69605d1d128d1131647a29c5aea0063e93a7",
-   "bytes": 7219
+   "sha256": "2c4b470cd164771ed2aee95cf4fd8f010a292eee53b280fb419ba1803e86e6ad",
+   "bytes": 7401
   },
   {
    "path": "data/cycle.json",

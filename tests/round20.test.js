@@ -32,12 +32,12 @@ test('20-④ 헤더에는 회전 버튼이 없다 — 기기를 돌리면 저절
 });
 
 test('20-④ 배포 캐시는 v31(40R에서 올림)', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v34';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v35';"));
 });
 
 /* ---------------- ① 사계절 색 ---------------- */
 
-const WANT = { spring: '#4a9d6b', summer: '#d99b1e', autumn: '#c8552e', winter: '#3b6e9c' };
+const WANT = { spring: '#d96b90', summer: '#3d9a65', autumn: '#a86b3a', winter: '#3b6e9c' };
 
 function appPalette() {
   const m = /var SEASON_HEX = \{([\s\S]*?)\n  \};/.exec(app);

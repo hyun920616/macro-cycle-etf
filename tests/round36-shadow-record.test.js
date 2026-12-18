@@ -398,11 +398,13 @@ test('36R-보완⑦ 실전 전략·비중·앱 UI·서비스워커·엔진 불�
      (1번 탭 불변은 tests/round40-p0.test.js ⑧ 골든 해시 + golden-excel 테스트가 잠근다.)
      로드맵90 4단계 — 2번 탭 맨 위 '검증 등급' 카드(.cy-grade) 스타일만 styles.css 에 더했다(1번 탭 규칙 무변경). */
   const R40_CYCLE_TAB = ['app/app.js', 'app/engine.bundle.js', 'engine/cycle.js', 'app/styles.css'];
+  /* 2026-12-18 앱 아이콘(PNG) 교체로 의도적으로 바뀐 파일(로고·매니페스트·서비스워커 캐시 목록)만 추가 허용. */
+  const LOGO_UPDATE = ['app/index.html', 'app/manifest.webmanifest'];
   let changed = null;
   try {
     changed = execSync('git diff --name-only 6eb053b -- app sw.js engine', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })
       .toString().split('\n').filter(Boolean)
-      .filter((f) => !LIVE_DATA_BUNDLES.includes(f) && f !== 'app/sw.js' && !R40_CYCLE_TAB.includes(f));
+      .filter((f) => !LIVE_DATA_BUNDLES.includes(f) && f !== 'app/sw.js' && !R40_CYCLE_TAB.includes(f) && !LOGO_UPDATE.includes(f));
   } catch { changed = null; }
   if (changed) assert.deepEqual(changed, [], `실전 경로가 바뀌었다: ${changed.join(', ')}`);
   /* 1번 탭 실전 엔진 파일은 36R 기준(6eb053b) 이후 한 번도 바뀌지 않았다. */
@@ -414,7 +416,8 @@ test('36R-보완⑦ 실전 전략·비중·앱 UI·서비스워커·엔진 불�
     if (e && e.code === 'ERR_ASSERTION') throw e;
   }
   try {
-    const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/const CACHE = 'macro-cycle-v\d+';/, "const CACHE = 'macro-cycle-vN';").trim();
+    /* 2026-12-18 앱 아이콘(PNG) 교체로 ASSETS 에 추가된 ./icons/*.png 항목만 빼고 비교한다. */
+    const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/const CACHE = 'macro-cycle-v\d+';/, "const CACHE = 'macro-cycle-vN';").replace(/, '\.\/icons\/icon-\d+\.png'/g, '').trim();
     const swNow = strip(read('app/sw.js'));
     const swBase = strip(execSync('git show 6eb053b:app/sw.js', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString());
     assert.equal(swNow, swBase, 'sw.js 는 주석·캐시 버전만 바뀌고 로직은 36R 기준 그대로');

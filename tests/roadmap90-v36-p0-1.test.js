@@ -478,7 +478,7 @@ test('V36-13 manifest.json: 모든 입력/출력 파일 SHA-256 이 디스크와
   /* 보호 파일 */
   const protectedPaths = m.files.filter((f) => f.role.includes('protected')).map((f) => f.path);
   for (const p of ['data/backtest.json', 'data/cycle.json', 'data/r36-shadow-log.json', 'data/r39-kr-c1-shadow-log.json', 'data/data-contract-1b.json', 'data/market-calendars.json', 'app/app.js', 'app/engine.bundle.js', 'app/index.html']) assert.ok(protectedPaths.includes(p), `보호 대상 누락: ${p}`);
-  assert.equal(protectedPaths.filter((p) => p.startsWith('app/')).length, fs.readdirSync(path.join(ROOT, 'app')).length);
+  assert.equal(protectedPaths.filter((p) => p.startsWith('app/')).length, fs.readdirSync(path.join(ROOT, 'app')).filter((n) => fs.statSync(path.join(ROOT, 'app', n)).isFile()).length);
   assert.deepEqual(m.protectedBriefMapping.absentInRepo.sort(), ['data/shadow-ledger-36r.json', 'data/shadow-ledger-39r.json']);
   assert.equal(sha('data/data-contract-1b.json'), '864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50');
 });

@@ -300,15 +300,16 @@
     return base;
   }
 
-  /* 20라운드 — 사계절 색 한 벌. 봄=새싹 그린 · 여름=선샤인 골드 · 가을=테라코타 · 겨울=딥 아이스 블루.
+  /* 20라운드 — 사계절 색 한 벌. 2026-12-18 앱 아이콘(4계절 시계방향 순환)과 통일:
+     봄=핑크 · 여름=초록 · 가을=갈색 · 겨울=파랑.
      fill 은 4분면 원호·12개월 막대처럼 색면, ink 는 흰 배경 글자(대비 3:1 이상)에 쓴다.
      fill 은 엔진(engine/cycle.js SEASONS.color)과 같은 값을 쓴다 — tests/round20.test.js 가 둘을 맞춰 본다.
      1번 오늘의 판단·2번 경기 사이클·3번 시뮬레이션이 모두 이 표 하나를 본다. */
   var SEASON_HEX = {
-    spring: { fill: '#4a9d6b', ink: '#3f7a55', ko: '봄', en: 'Early' },
-    summer: { fill: '#d99b1e', ink: '#b87f12', ko: '여름', en: 'Mid' },
-    autumn: { fill: '#c8552e', ink: '#b54a26', ko: '가을', en: 'Late' },
-    winter: { fill: '#3b6e9c', ink: '#3b6e9c', ko: '겨울', en: 'Winter' },
+    spring: { fill: '#d96b90', ink: '#a33f64', ko: '봄', en: 'Early' },
+    summer: { fill: '#3d9a65', ink: '#276e46', ko: '여름', en: 'Mid' },
+    autumn: { fill: '#a86b3a', ink: '#7a4a24', ko: '가을', en: 'Late' },
+    winter: { fill: '#3b6e9c', ink: '#2c5a84', ko: '겨울', en: 'Winter' },
   };
   var SEASON_BY_KO = { '봄': 'spring', '여름': 'summer', '가을': 'autumn', '겨울': 'winter' };
   function seasonKey(word) {

@@ -43,7 +43,7 @@ const PROTECTED = [
   'data/market-calendars.json',
   'data/roadmap-90-p0-evidence.json',
 ];
-const PROTECTED_APP = fs.readdirSync(path.join(ROOT, 'app')).map((f) => `app/${f}`);
+const PROTECTED_APP = fs.readdirSync(path.join(ROOT, 'app')).filter((f) => fs.statSync(path.join(ROOT, 'app', f)).isFile()).map((f) => `app/${f}`);
 
 /* ---------- 합성 시계열 도구 ---------- */
 const mkRows = (gValues, { i = 1.2, start = '2016-12', season = null, status = 'confirmed' } = {}) => {

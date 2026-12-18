@@ -2237,13 +2237,13 @@ const CYCLE_PARAMS = {
   },
 };
 
-/* 20라운드 — 사계절 색을 한눈에 구분되는 팔레트로 통일한다(봄=새싹 그린 · 여름=선샤인 골드 ·
-   가을=테라코타 · 겨울=딥 아이스 블루). 화면 글자용(조금 진한 톤)은 app/app.js SEASON_HEX.ink 가 맡고,
-   여기 color 는 원호·막대 같은 색면에 쓰는 값이다. 두 표는 tests/seasons.test.js 가 맞춰 본다. */
+/* 20라운드 — 사계절 색을 한눈에 구분되는 팔레트로 통일한다. 2026-12-18 앱 아이콘(4계절 시계방향 순환)과
+   통일: 봄=핑크 · 여름=초록 · 가을=갈색 · 겨울=아이스 블루. 화면 글자용(조금 진한 톤)은 app/app.js SEASON_HEX.ink 가 맡고,
+   여기 color 는 원호·막대 같은 색면에 쓰는 값이다. 두 표는 tests/round20.test.js 가 맞춰 본다. */
 const SEASONS = {
-  spring: { ko: '봄', en: 'Early', grade: '회복', icon: '🌱', color: '#4a9d6b', phase: 'Early (회복)' },
-  summer: { ko: '여름', en: 'Mid', grade: '확장', icon: '☀️', color: '#d99b1e', phase: 'Mid (확장)' },
-  autumn: { ko: '가을', en: 'Late', grade: '둔화', icon: '🍂', color: '#c8552e', phase: 'Late (둔화)' },
+  spring: { ko: '봄', en: 'Early', grade: '회복', icon: '🌱', color: '#d96b90', phase: 'Early (회복)' },
+  summer: { ko: '여름', en: 'Mid', grade: '확장', icon: '☀️', color: '#3d9a65', phase: 'Mid (확장)' },
+  autumn: { ko: '가을', en: 'Late', grade: '둔화', icon: '🍂', color: '#a86b3a', phase: 'Late (둔화)' },
   /* 40R 합의 B-1 ⑥ — '겨울 = 침체 = Recession' 표기를 끊었다.
    *  이 4계절은 경기·물가 위치의 이름일 뿐 공식 경기침체(NBER) 판정이 아니다.
    *  비경계일 화면에 'Recession·침체'를 노출하면 실제 침체 판정으로 오해된다. */
