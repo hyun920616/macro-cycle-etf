@@ -1,0 +1,1846 @@
+{
+ "schema": "roadmap-90-kr-vintage-sources/v1",
+ "surveyMonths": [
+  "2017-03",
+  "2017-04",
+  "2017-05",
+  "2017-06",
+  "2017-07",
+  "2017-08",
+  "2017-09",
+  "2017-10",
+  "2017-11",
+  "2017-12",
+  "2019-11",
+  "2019-12",
+  "2020-01",
+  "2020-02",
+  "2020-03",
+  "2020-04",
+  "2020-05",
+  "2020-06",
+  "2020-07",
+  "2020-08"
+ ],
+ "scope": {
+  "turningPoints": {
+   "peak": "2017-09",
+   "trough": "2020-05"
+  },
+  "windowRule": "전환점 전후 ±3개월 + level3m 변환 준비 구간(3개월 선행)",
+  "surveyMonths": [
+   "2017-03",
+   "2017-04",
+   "2017-05",
+   "2017-06",
+   "2017-07",
+   "2017-08",
+   "2017-09",
+   "2017-10",
+   "2017-11",
+   "2017-12",
+   "2019-11",
+   "2019-12",
+   "2020-01",
+   "2020-02",
+   "2020-03",
+   "2020-04",
+   "2020-05",
+   "2020-06",
+   "2020-07",
+   "2020-08"
+  ],
+  "series": [
+   "KR-B1p",
+   "KR-B1b",
+   "KR-B2"
+  ]
+ },
+ "tracks": {
+  "Partial Vintage": "당시 발표 판(보도자료 PDF)에서 복원한 값. 발표 시점·판·페이지·해시를 함께 기록. 먼저 발표된 기준연도 판(2010=100 등)을 유지하며 다른 기준연도 개편판과 섞지 않는다.",
+  "K-Rev": "현행 개정치(ECOS 2020=100 / 천명). 평가용 참고 트랙이며 당시 값 검증이 아니다.",
+  "K-Live": "2027-01~ 전진 스냅숏 수집 예정. 아직 0개월."
+ },
+ "sources": {
+  "sa-2017-04-28-360291": {
+   "id": "sa-2017-04-28-360291",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2017년 3월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=360291&seq=1",
+   "listNo": 360291,
+   "seq": 1,
+   "format": "PDF",
+   "published": "2017-04-28",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2017-03",
+   "baseYear": 2010,
+   "pages": 94,
+   "bytes": 2395956,
+   "sha256": "51290eb51b7d151b1ba4d747516d1fd21341af19d7a558dd9045555c2633f650",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 51,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2017-05-31-360920": {
+   "id": "sa-2017-05-31-360920",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2017년 4월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=360920&seq=2",
+   "listNo": 360920,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2017-05-31",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2017-04",
+   "baseYear": 2010,
+   "pages": 90,
+   "bytes": 2273687,
+   "sha256": "f4c12886c2cb4d937130060b483809d5676e0d1354b1af0873903d23e64803d2",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2017-06-30-361354": {
+   "id": "sa-2017-06-30-361354",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2017년 5월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=361354&seq=2",
+   "listNo": 361354,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2017-06-30",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2017-05",
+   "baseYear": 2010,
+   "pages": 90,
+   "bytes": 2299503,
+   "sha256": "938c73aaba8f89b62095d5a7a1158be3332595b0d1ac7b5174931dab6a2e8bbc",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2017-07-28-361901": {
+   "id": "sa-2017-07-28-361901",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2017년 6월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=361901&seq=2",
+   "listNo": 361901,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2017-07-28",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2017-06",
+   "baseYear": 2010,
+   "pages": 94,
+   "bytes": 2388463,
+   "sha256": "21903b682a609795dc85e4dfb2d897d8f2171ef620bf616ce165682597b90f57",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 51,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2017-08-31-362645": {
+   "id": "sa-2017-08-31-362645",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2017년 7월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=362645&seq=2",
+   "listNo": 362645,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2017-08-31",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2017-07",
+   "baseYear": 2010,
+   "pages": 90,
+   "bytes": 2294866,
+   "sha256": "c049f23f379d609a137309b9cc271d47f088f55a8ec4e262e682cbdbfa0d5e19",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2017-09-29-363488": {
+   "id": "sa-2017-09-29-363488",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2017년 8월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=363488&seq=2",
+   "listNo": 363488,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2017-09-29",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2017-08",
+   "baseYear": 2010,
+   "pages": 90,
+   "bytes": 2304238,
+   "sha256": "765e42e3c692257a8cfdfdad6f5e66d96b30a0e335521d8f38a4f171d4f23ab0",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2017-10-31-364128": {
+   "id": "sa-2017-10-31-364128",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2017년 9월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=364128&seq=2",
+   "listNo": 364128,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2017-10-31",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2017-09",
+   "baseYear": 2010,
+   "pages": 94,
+   "bytes": 1386813,
+   "sha256": "cef3282fe56f45e2df72f7d0acf0e11964b072fac8f06d95b2bfa9c8c2c3bdd9",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 51,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2017-11-30-364998": {
+   "id": "sa-2017-11-30-364998",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2017년 10월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=364998&seq=2",
+   "listNo": 364998,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2017-11-30",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2017-10",
+   "baseYear": 2010,
+   "pages": 90,
+   "bytes": 2357949,
+   "sha256": "ac1c744cf0294fb2bd9ee1d8fffae77b13a3a97b3f1403cb3fb6050cdd351071",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2017-12-28-365457": {
+   "id": "sa-2017-12-28-365457",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2017년 11월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=365457&seq=2",
+   "listNo": 365457,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2017-12-28",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2017-11",
+   "baseYear": 2010,
+   "pages": 90,
+   "bytes": 2081766,
+   "sha256": "b5497bdb46e8ae2c8ac90b0eb6456fba8cb0624e0ee2aded4f2fc4a9082aa2a8",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2018-01-31-366115": {
+   "id": "sa-2018-01-31-366115",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2017년 12월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=366115&seq=2",
+   "listNo": 366115,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2018-01-31",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2017-12",
+   "baseYear": 2010,
+   "pages": 94,
+   "bytes": 2146276,
+   "sha256": "dbab5385d81bc8491300057d77e95512f41a1f5f94e2976224a4576c448eb7c6",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 51,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2018-03-02-366455": {
+   "id": "sa-2018-03-02-366455",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2018년 1월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=366455&seq=2",
+   "listNo": 366455,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2018-03-02",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2018-01",
+   "baseYear": 2015,
+   "pages": 88,
+   "bytes": 2103699,
+   "sha256": "49211e016709ef8c8fe0c6897d1130f5a1a64e1e20e760995028701a276b4e33",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2019-12-30-379655": {
+   "id": "sa-2019-12-30-379655",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2019년 11월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=379655&seq=2",
+   "listNo": 379655,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2019-12-30",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2019-11",
+   "baseYear": 2015,
+   "pages": 88,
+   "bytes": 5387763,
+   "sha256": "4a214ea2d302d3584aac693849c33161b8806d6b068e8efd9126d24e0263f047",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2020-01-31-380445": {
+   "id": "sa-2020-01-31-380445",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2019년 12월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=380445&seq=2",
+   "listNo": 380445,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2020-01-31",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2019-12",
+   "baseYear": 2015,
+   "pages": 92,
+   "bytes": 6034017,
+   "sha256": "563b799036878c16f16ec59a0c113ac79b93692d68fc1b0d811fbbfb8cc4620f",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 51,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2020-02-28-380930": {
+   "id": "sa-2020-02-28-380930",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2020년 1월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=380930&seq=4",
+   "listNo": 380930,
+   "seq": 4,
+   "format": "PDF",
+   "published": "2020-02-28",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2020-01",
+   "baseYear": 2015,
+   "pages": 90,
+   "bytes": 2411924,
+   "sha256": "cb86ed43db78272e265e7c7b369a3ebe1e5901c94afc4f5b0de1598c16bc2e3b",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   },
+   "note": "2020-02-28 자료는 게시판 첨부 seq=4(\"참고자료\") PDF를 사용(seq=2는 삭제 안내, seq=5는 HWP)"
+  },
+  "sa-2020-03-31-381441": {
+   "id": "sa-2020-03-31-381441",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2020년 2월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=381441&seq=2",
+   "listNo": 381441,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2020-03-31",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2020-02",
+   "baseYear": 2015,
+   "pages": 88,
+   "bytes": 2296889,
+   "sha256": "c9463076db08486ec6302f67a973019100d77647825de6c7f9bbd125d1a67106",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2020-04-29-382011": {
+   "id": "sa-2020-04-29-382011",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2020년 3월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=382011&seq=2",
+   "listNo": 382011,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2020-04-29",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2020-03",
+   "baseYear": 2015,
+   "pages": 92,
+   "bytes": 2081390,
+   "sha256": "a21068cdb05da8247ce967ec2a637b0d2e601672de3d174b3551dcf9214c7761",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 51,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2020-05-29-382712": {
+   "id": "sa-2020-05-29-382712",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2020년 4월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=382712&seq=2",
+   "listNo": 382712,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2020-05-29",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2020-04",
+   "baseYear": 2015,
+   "pages": 88,
+   "bytes": 2004737,
+   "sha256": "358b92b5f5575c8ae349a15881b1e2d536ecf083bbb543f3d2d8e5c277889b94",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2020-06-30-383475": {
+   "id": "sa-2020-06-30-383475",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2020년 5월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=383475&seq=2",
+   "listNo": 383475,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2020-06-30",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2020-05",
+   "baseYear": 2015,
+   "pages": 88,
+   "bytes": 2036389,
+   "sha256": "74998deb202f99b10e0a8730745b4d11de83f48656040446f2d2e05f5b741e97",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2020-07-31-384204": {
+   "id": "sa-2020-07-31-384204",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2020년 6월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=384204&seq=2",
+   "listNo": 384204,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2020-07-31",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2020-06",
+   "baseYear": 2015,
+   "pages": 92,
+   "bytes": 2078424,
+   "sha256": "dbc290bbbdc69b35b9e83fdf8087fcff8740e834cfd37f9cee80b86165f941d9",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 51,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2020-08-31-384736": {
+   "id": "sa-2020-08-31-384736",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2020년 7월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=384736&seq=2",
+   "listNo": 384736,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2020-08-31",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2020-07",
+   "baseYear": 2015,
+   "pages": 88,
+   "bytes": 2374702,
+   "sha256": "edd9c39a25429987f0f1626a2eef00aaf143a78cf63c4e939c1534d991aa5e25",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "sa-2020-09-29-385393": {
+   "id": "sa-2020-09-29-385393",
+   "kind": "산업활동동향 보도자료",
+   "publisher": "국가데이터처(통계청)",
+   "title": "2020년 8월 산업활동동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=385393&seq=2",
+   "listNo": 385393,
+   "seq": 2,
+   "format": "PDF",
+   "published": "2020-09-29",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2020-08",
+   "baseYear": 2015,
+   "pages": 88,
+   "bytes": 2377294,
+   "sha256": "bb9ce5213878b09c58c088d859e592175b4e73999691d7ac9eadab79b4e4ea9b",
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   },
+   "note": "기관 게시 원문 PDF"
+  },
+  "emp-2017-09-13-363042": {
+   "id": "emp-2017-09-13-363042",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 8월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=363042&seq=3",
+   "format": "PDF",
+   "published": "2017-09-13",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2017-08",
+   "pages": 61,
+   "bytes": 1113936,
+   "sha256": "e78f8f1b958ad6a9179439bedfca0a30d5b31b7ff04618de780d4e0c09804924",
+   "extractedPages": {
+    "table": 11
+   }
+  },
+  "emp-2017-10-18-363732": {
+   "id": "emp-2017-10-18-363732",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 9월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=363732&seq=1",
+   "format": "PDF",
+   "published": "2017-10-18",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2017-09",
+   "pages": 61,
+   "bytes": 1143307,
+   "sha256": "0bb4c0fe1b2b773e541b35720e6e25d3704a4521f6151a8727789a76eb8d4846",
+   "extractedPages": {
+    "table": 11
+   }
+  },
+  "emp-2017-11-15-364645": {
+   "id": "emp-2017-11-15-364645",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 10월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=364645&seq=3",
+   "format": "PDF",
+   "published": "2017-11-15",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2017-10",
+   "pages": 61,
+   "bytes": 1120191,
+   "sha256": "8e820352b1cd18654cb1589740dda2ddfeaf79afd10dd260d54eecef5e5106c8",
+   "extractedPages": {
+    "table": 11
+   }
+  },
+  "emp-2017-12-13-365185": {
+   "id": "emp-2017-12-13-365185",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2017년 11월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=365185&seq=1",
+   "format": "PDF",
+   "published": "2017-12-13",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2017-11",
+   "pages": 61,
+   "bytes": 1116275,
+   "sha256": "e04a8928151316d7a11f84fbc9f7e9ba4d7d8b0fa38cd36cc4f6b70cbc6da96d",
+   "extractedPages": {
+    "table": 11
+   }
+  },
+  "emp-2020-06-10-382910": {
+   "id": "emp-2020-06-10-382910",
+   "kind": "고용동향 보도자료",
+   "publisher": "통계청(국가데이터처)",
+   "title": "2020년 5월 고용동향",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=382910&seq=1",
+   "format": "PDF",
+   "published": "2020-06-10",
+   "releaseTime": "08:00 KST",
+   "observationMonth": "2020-05",
+   "pages": 73,
+   "bytes": 1568872,
+   "sha256": "4a89e7a976d74f216ab3bf608b65f9d5477a23b8e3393ebe83d403cfc9019fcd",
+   "extractedPages": {
+    "table": 11
+   }
+  },
+  "comp-mods-composite-index": {
+   "id": "comp-mods-composite-index",
+   "kind": "공식 경기종합지수 구성 안내",
+   "publisher": "국가데이터처",
+   "url": "https://www.mods.go.kr/menu.es?mid=a20202010000",
+   "retrieved": "2026-12-18",
+   "sha256": "8ffa0579e46df4db8f27666aeb64ab3d63c0e7cabad063579f1febd3bb38139e",
+   "format": "HTML",
+   "coincident": [
+    "Index of industrial production",
+    "Index of services",
+    "Value of construction completed",
+    "Index of retail sales",
+    "Non-agricultural employment size",
+    "Domestic shipment index",
+    "Imports"
+   ],
+   "leading": [
+    "Inventory cycle indicator",
+    "Economic sentiment index",
+    "Value of construction orders received",
+    "Domestic Machinery Shipment index",
+    "Export and import price index",
+    "KOSPI",
+    "Term spread"
+   ],
+   "lagging": [
+    "Number of employed persons",
+    "Index of producer's inventory of finished goods",
+    "Change rate of the consumer price index",
+    "Value of consumer goods imports (real)",
+    "Yields on commercial paper"
+   ],
+   "coincidentKo": [
+    "광공업생산지수",
+    "서비스업생산지수",
+    "건설기성액",
+    "소매판매액지수",
+    "비농림어업취업자수",
+    "국내출하지수",
+    "수입액"
+   ],
+   "leadingKo": [
+    "재고순환지표",
+    "경제심리지수",
+    "건설수주액",
+    "기계류내수출하지수",
+    "수출입물가비율",
+    "코스피",
+    "장단기금리차"
+   ],
+   "laggingKo": [
+    "취업자수",
+    "제조업 재고지수",
+    "소비자물가지수 상승률",
+    "소비재 수입액(실질)",
+    "회사채 유통수익률"
+   ],
+   "quote": "Coincident composite index (7): Index of industrial production, Index of services, Value of construction completed, Index of retail sales, Non agricultural employment size, Domestic shipment index, Imports / Leading composite index (7): Inventory cycle indicator, Economic sentiment index, Value of construction orders received, Domestic Machinery Shipment index, Export and import price index, KOSPI, Term spread / Lagging composite index (5): Number of employed persons, Index of producer's inventory of finished goods, Change rate of the consumer price index, Value of consumer goods imports (real), Yields on commercial paper"
+  }
+ },
+ "releases": {
+  "sa-2017-04-28-360291": {
+   "sourceId": "sa-2017-04-28-360291",
+   "observationMonth": "2017-03",
+   "baseYear": 2010,
+   "published": "2017-04-28",
+   "reported": {
+    "2017-01": {
+     "gongMomPct": 2.8,
+     "retailMomPct": -2.1,
+     "retailIndex": 118.1,
+     "gongIndex": 113.8
+    },
+    "2017-02": {
+     "gongMomPct": -3.3,
+     "retailMomPct": 3.2,
+     "retailIndex": 121.9,
+     "gongIndex": 110.0
+    },
+    "2017-03": {
+     "gongMomPct": 1.0,
+     "retailMomPct": 0.0,
+     "retailIndex": 121.9,
+     "gongIndex": 111.1
+    },
+    "2016-12": {
+     "gongIndex": 110.7,
+     "gongMomPct": -0.4
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "2.8",
+     "-3.3",
+     "1.0"
+    ],
+    "retailLast3": [
+     "-2.1",
+     "3.2",
+     "0.0"
+    ],
+    "retailIndexLast3": [
+     118.1,
+     121.9,
+     121.9
+    ]
+   }
+  },
+  "sa-2017-05-31-360920": {
+   "sourceId": "sa-2017-05-31-360920",
+   "observationMonth": "2017-04",
+   "baseYear": 2010,
+   "published": "2017-05-31",
+   "reported": {
+    "2017-02": {
+     "gongMomPct": -3.3,
+     "retailMomPct": 3.2,
+     "retailIndex": 121.9,
+     "gongIndex": 110.0
+    },
+    "2017-03": {
+     "gongMomPct": 1.2,
+     "retailMomPct": -0.1,
+     "retailIndex": 121.8,
+     "gongIndex": 111.3
+    },
+    "2017-04": {
+     "gongMomPct": -2.2,
+     "retailMomPct": 0.7,
+     "retailIndex": 122.6,
+     "gongIndex": 108.8
+    },
+    "2016-12": {
+     "gongIndex": 110.7,
+     "gongMomPct": -0.4
+    },
+    "2017-01": {
+     "gongIndex": 113.8,
+     "gongMomPct": 2.8
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "-3.3",
+     "1.2",
+     "-2.2"
+    ],
+    "retailLast3": [
+     "3.2",
+     "-0.1",
+     "0.7"
+    ],
+    "retailIndexLast3": [
+     121.9,
+     121.8,
+     122.6
+    ]
+   }
+  },
+  "sa-2017-06-30-361354": {
+   "sourceId": "sa-2017-06-30-361354",
+   "observationMonth": "2017-05",
+   "baseYear": 2010,
+   "published": "2017-06-30",
+   "reported": {
+    "2017-03": {
+     "gongMomPct": 1.3,
+     "retailMomPct": -0.3,
+     "retailIndex": 121.5,
+     "gongIndex": 111.4
+    },
+    "2017-04": {
+     "gongMomPct": -2.2,
+     "retailMomPct": 0.7,
+     "retailIndex": 122.3,
+     "gongIndex": 108.9
+    },
+    "2017-05": {
+     "gongMomPct": 0.2,
+     "retailMomPct": -0.9,
+     "retailIndex": 121.2,
+     "gongIndex": 109.1
+    },
+    "2017-01": {
+     "gongIndex": 113.8,
+     "gongMomPct": 2.8
+    },
+    "2017-02": {
+     "gongIndex": 110.0,
+     "gongMomPct": -3.3
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "1.3",
+     "-2.2",
+     "0.2"
+    ],
+    "retailLast3": [
+     "-0.3",
+     "0.7",
+     "-0.9"
+    ],
+    "retailIndexLast3": [
+     121.5,
+     122.3,
+     121.2
+    ]
+   }
+  },
+  "sa-2017-07-28-361901": {
+   "sourceId": "sa-2017-07-28-361901",
+   "observationMonth": "2017-06",
+   "baseYear": 2010,
+   "published": "2017-07-28",
+   "reported": {
+    "2017-04": {
+     "gongMomPct": -2.2,
+     "retailMomPct": 0.7,
+     "retailIndex": 122.3,
+     "gongIndex": 109.0
+    },
+    "2017-05": {
+     "gongMomPct": 0.2,
+     "retailMomPct": -1.1,
+     "retailIndex": 121.0,
+     "gongIndex": 109.2
+    },
+    "2017-06": {
+     "gongMomPct": -0.2,
+     "retailMomPct": 1.1,
+     "retailIndex": 122.3,
+     "gongIndex": 109.0
+    },
+    "2017-01": {
+     "gongIndex": 113.8,
+     "gongMomPct": 2.8
+    },
+    "2017-02": {
+     "gongIndex": 110.0,
+     "gongMomPct": -3.3
+    },
+    "2017-03": {
+     "gongIndex": 111.4,
+     "gongMomPct": 1.3
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "-2.2",
+     "0.2",
+     "-0.2"
+    ],
+    "retailLast3": [
+     "0.7",
+     "-1.1",
+     "1.1"
+    ],
+    "retailIndexLast3": [
+     122.3,
+     121.0,
+     122.3
+    ]
+   }
+  },
+  "sa-2017-08-31-362645": {
+   "sourceId": "sa-2017-08-31-362645",
+   "observationMonth": "2017-07",
+   "baseYear": 2010,
+   "published": "2017-08-31",
+   "reported": {
+    "2017-05": {
+     "gongMomPct": 0.3,
+     "retailMomPct": -1.1,
+     "retailIndex": 121.0,
+     "gongIndex": 109.3
+    },
+    "2017-06": {
+     "gongMomPct": -0.5,
+     "retailMomPct": 1.2,
+     "retailIndex": 122.5,
+     "gongIndex": 108.8
+    },
+    "2017-07": {
+     "gongMomPct": 1.9,
+     "retailMomPct": 0.2,
+     "retailIndex": 122.7,
+     "gongIndex": 110.9
+    },
+    "2017-02": {
+     "gongIndex": 110.0,
+     "gongMomPct": -3.3
+    },
+    "2017-03": {
+     "gongIndex": 111.4,
+     "gongMomPct": 1.3
+    },
+    "2017-04": {
+     "gongIndex": 109.0,
+     "gongMomPct": -2.2
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "0.3",
+     "-0.5",
+     "1.9"
+    ],
+    "retailLast3": [
+     "-1.1",
+     "1.2",
+     "0.2"
+    ],
+    "retailIndexLast3": [
+     121.0,
+     122.5,
+     122.7
+    ]
+   }
+  },
+  "sa-2017-09-29-363488": {
+   "sourceId": "sa-2017-09-29-363488",
+   "observationMonth": "2017-08",
+   "baseYear": 2010,
+   "published": "2017-09-29",
+   "reported": {
+    "2017-06": {
+     "gongMomPct": -0.4,
+     "retailMomPct": 1.3,
+     "retailIndex": 122.6,
+     "gongIndex": 108.9
+    },
+    "2017-07": {
+     "gongMomPct": 1.7,
+     "retailMomPct": 0.1,
+     "retailIndex": 122.7,
+     "gongIndex": 110.7
+    },
+    "2017-08": {
+     "gongMomPct": 0.4,
+     "retailMomPct": -1.0,
+     "retailIndex": 121.5,
+     "gongIndex": 111.1
+    },
+    "2017-03": {
+     "gongIndex": 111.4,
+     "gongMomPct": 1.3
+    },
+    "2017-04": {
+     "gongIndex": 109.0,
+     "gongMomPct": -2.2
+    },
+    "2017-05": {
+     "gongIndex": 109.3,
+     "gongMomPct": 0.3
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "-0.4",
+     "1.7",
+     "0.4"
+    ],
+    "retailLast3": [
+     "1.3",
+     "0.1",
+     "-1.0"
+    ],
+    "retailIndexLast3": [
+     122.6,
+     122.7,
+     121.5
+    ]
+   }
+  },
+  "sa-2017-10-31-364128": {
+   "sourceId": "sa-2017-10-31-364128",
+   "observationMonth": "2017-09",
+   "baseYear": 2010,
+   "published": "2017-10-31",
+   "reported": {
+    "2017-07": {
+     "gongMomPct": 1.6,
+     "retailMomPct": 0.2,
+     "retailIndex": 122.8,
+     "gongIndex": 110.6
+    },
+    "2017-08": {
+     "gongMomPct": 0.1,
+     "retailMomPct": -0.9,
+     "retailIndex": 121.7,
+     "gongIndex": 110.7
+    },
+    "2017-09": {
+     "gongMomPct": 0.1,
+     "retailMomPct": 3.1,
+     "retailIndex": 125.5,
+     "gongIndex": 110.8
+    },
+    "2017-04": {
+     "gongIndex": 109.0,
+     "gongMomPct": -2.2
+    },
+    "2017-05": {
+     "gongIndex": 109.3,
+     "gongMomPct": 0.3
+    },
+    "2017-06": {
+     "gongIndex": 108.9,
+     "gongMomPct": -0.4
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "1.6",
+     "0.1",
+     "0.1"
+    ],
+    "retailLast3": [
+     "0.2",
+     "-0.9",
+     "3.1"
+    ],
+    "retailIndexLast3": [
+     122.8,
+     121.7,
+     125.5
+    ]
+   }
+  },
+  "sa-2017-11-30-364998": {
+   "sourceId": "sa-2017-11-30-364998",
+   "observationMonth": "2017-10",
+   "baseYear": 2010,
+   "published": "2017-11-30",
+   "reported": {
+    "2017-08": {
+     "gongMomPct": 0.1,
+     "retailMomPct": -0.8,
+     "retailIndex": 121.8,
+     "gongIndex": 110.7
+    },
+    "2017-09": {
+     "gongMomPct": 0.2,
+     "retailMomPct": 3.1,
+     "retailIndex": 125.6,
+     "gongIndex": 110.9
+    },
+    "2017-10": {
+     "gongMomPct": -1.1,
+     "retailMomPct": -2.9,
+     "retailIndex": 122.0,
+     "gongIndex": 109.7
+    },
+    "2017-05": {
+     "gongIndex": 109.3,
+     "gongMomPct": 0.3
+    },
+    "2017-06": {
+     "gongIndex": 108.9,
+     "gongMomPct": -0.4
+    },
+    "2017-07": {
+     "gongIndex": 110.6,
+     "gongMomPct": 1.6
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "0.1",
+     "0.2",
+     "-1.1"
+    ],
+    "retailLast3": [
+     "-0.8",
+     "3.1",
+     "-2.9"
+    ],
+    "retailIndexLast3": [
+     121.8,
+     125.6,
+     122.0
+    ]
+   }
+  },
+  "sa-2017-12-28-365457": {
+   "sourceId": "sa-2017-12-28-365457",
+   "observationMonth": "2017-11",
+   "baseYear": 2010,
+   "published": "2017-12-28",
+   "reported": {
+    "2017-09": {
+     "gongMomPct": 0.4,
+     "retailMomPct": 3.1,
+     "retailIndex": 125.6,
+     "gongIndex": 111.1
+    },
+    "2017-10": {
+     "gongMomPct": -1.5,
+     "retailMomPct": -2.9,
+     "retailIndex": 122.0,
+     "gongIndex": 109.4
+    },
+    "2017-11": {
+     "gongMomPct": 0.2,
+     "retailMomPct": 5.6,
+     "retailIndex": 128.8,
+     "gongIndex": 109.6
+    },
+    "2017-06": {
+     "gongIndex": 108.9,
+     "gongMomPct": -0.4
+    },
+    "2017-07": {
+     "gongIndex": 110.6,
+     "gongMomPct": 1.6
+    },
+    "2017-08": {
+     "gongIndex": 110.7,
+     "gongMomPct": 0.1
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "0.4",
+     "-1.5",
+     "0.2"
+    ],
+    "retailLast3": [
+     "3.1",
+     "-2.9",
+     "5.6"
+    ],
+    "retailIndexLast3": [
+     125.6,
+     122.0,
+     128.8
+    ]
+   }
+  },
+  "sa-2018-01-31-366115": {
+   "sourceId": "sa-2018-01-31-366115",
+   "observationMonth": "2017-12",
+   "baseYear": 2010,
+   "published": "2018-01-31",
+   "reported": {
+    "2017-10": {
+     "gongMomPct": -1.6,
+     "retailMomPct": -2.9,
+     "retailIndex": 124.9,
+     "gongIndex": 109.3
+    },
+    "2017-11": {
+     "gongMomPct": 0.2,
+     "retailMomPct": 5.7,
+     "retailIndex": 128.9,
+     "gongIndex": 109.5
+    },
+    "2017-12": {
+     "gongMomPct": -0.5,
+     "retailMomPct": -4.0,
+     "retailIndex": 123.7,
+     "gongIndex": 108.9
+    },
+    "2017-07": {
+     "gongIndex": 110.6,
+     "gongMomPct": 1.6
+    },
+    "2017-08": {
+     "gongIndex": 110.7,
+     "gongMomPct": 0.1
+    },
+    "2017-09": {
+     "gongIndex": 111.1,
+     "gongMomPct": 0.4
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "-1.6",
+     "0.2",
+     "-0.5"
+    ],
+    "retailLast3": [
+     "-2.9",
+     "5.7",
+     "-4.0"
+    ],
+    "retailIndexLast3": [
+     124.9,
+     128.9,
+     123.7
+    ]
+   }
+  },
+  "sa-2018-03-02-366455": {
+   "sourceId": "sa-2018-03-02-366455",
+   "observationMonth": "2018-01",
+   "baseYear": 2015,
+   "published": "2018-03-02",
+   "reported": {
+    "2017-11": {
+     "gongMomPct": -1.2,
+     "retailMomPct": 4.8,
+     "retailIndex": 109.6,
+     "gongIndex": 104.2
+    },
+    "2017-12": {
+     "gongMomPct": -1.7,
+     "retailMomPct": -2.6,
+     "retailIndex": 106.7,
+     "gongIndex": 102.4
+    },
+    "2018-01": {
+     "gongMomPct": 1.0,
+     "retailMomPct": 1.7,
+     "retailIndex": 108.5,
+     "gongIndex": 103.4
+    },
+    "2017-08": {
+     "gongIndex": 104.7,
+     "gongMomPct": -0.2
+    },
+    "2017-09": {
+     "gongIndex": 105.0,
+     "gongMomPct": 0.3
+    },
+    "2017-10": {
+     "gongIndex": 105.5,
+     "gongMomPct": 0.5
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "-1.2",
+     "-1.7",
+     "1.0"
+    ],
+    "retailLast3": [
+     "4.8",
+     "-2.6",
+     "1.7"
+    ],
+    "retailIndexLast3": [
+     109.6,
+     106.7,
+     108.5
+    ]
+   }
+  },
+  "sa-2019-12-30-379655": {
+   "sourceId": "sa-2019-12-30-379655",
+   "observationMonth": "2019-11",
+   "baseYear": 2015,
+   "published": "2019-12-30",
+   "reported": {
+    "2019-09": {
+     "gongMomPct": 2.3,
+     "retailMomPct": -2.3,
+     "retailIndex": 112.8,
+     "gongIndex": 107.6
+    },
+    "2019-10": {
+     "gongMomPct": -1.6,
+     "retailMomPct": -0.4,
+     "retailIndex": 112.3,
+     "gongIndex": 105.9
+    },
+    "2019-11": {
+     "gongMomPct": -0.5,
+     "retailMomPct": 3.0,
+     "retailIndex": 115.7,
+     "gongIndex": 105.4
+    },
+    "2019-08": {
+     "gongIndex": 105.2,
+     "gongMomPct": -1.8
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "2.3",
+     "-1.6",
+     "-0.5"
+    ],
+    "retailLast3": [
+     "-2.3",
+     "-0.4",
+     "3.0"
+    ],
+    "retailIndexLast3": [
+     112.8,
+     112.3,
+     115.7
+    ]
+   }
+  },
+  "sa-2020-01-31-380445": {
+   "sourceId": "sa-2020-01-31-380445",
+   "observationMonth": "2019-12",
+   "baseYear": 2015,
+   "published": "2020-01-31",
+   "reported": {
+    "2019-10": {
+     "gongMomPct": -1.5,
+     "retailMomPct": -0.5,
+     "retailIndex": 114.6,
+     "gongIndex": 106.0
+    },
+    "2019-11": {
+     "gongMomPct": -0.5,
+     "retailMomPct": 3.1,
+     "retailIndex": 115.7,
+     "gongIndex": 105.5
+    },
+    "2019-12": {
+     "gongMomPct": 3.5,
+     "retailMomPct": 0.3,
+     "retailIndex": 116.0,
+     "gongIndex": 109.2
+    },
+    "2019-09": {
+     "gongIndex": 107.6,
+     "gongMomPct": 2.3
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "-1.5",
+     "-0.5",
+     "3.5"
+    ],
+    "retailLast3": [
+     "-0.5",
+     "3.1",
+     "0.3"
+    ],
+    "retailIndexLast3": [
+     114.6,
+     115.7,
+     116.0
+    ]
+   }
+  },
+  "sa-2020-02-28-380930": {
+   "sourceId": "sa-2020-02-28-380930",
+   "observationMonth": "2020-01",
+   "baseYear": 2015,
+   "published": "2020-02-28",
+   "reported": {
+    "2019-11": {
+     "gongMomPct": 0.5,
+     "retailMomPct": 1.8,
+     "retailIndex": 115.5,
+     "gongIndex": 107.4
+    },
+    "2019-12": {
+     "gongMomPct": 3.7,
+     "retailMomPct": 0.6,
+     "retailIndex": 116.2,
+     "gongIndex": 111.4
+    },
+    "2020-01": {
+     "gongMomPct": -1.3,
+     "retailMomPct": -3.1,
+     "retailIndex": 112.6,
+     "gongIndex": 110.0
+    },
+    "2019-10": {
+     "gongIndex": 106.9,
+     "gongMomPct": -1.0
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "0.5",
+     "3.7",
+     "-1.3"
+    ],
+    "retailLast3": [
+     "1.8",
+     "0.6",
+     "-3.1"
+    ],
+    "retailIndexLast3": [
+     115.5,
+     116.2,
+     112.6
+    ]
+   }
+  },
+  "sa-2020-03-31-381441": {
+   "sourceId": "sa-2020-03-31-381441",
+   "observationMonth": "2020-02",
+   "baseYear": 2015,
+   "published": "2020-03-31",
+   "reported": {
+    "2019-12": {
+     "gongMomPct": 3.6,
+     "retailMomPct": 0.6,
+     "retailIndex": 116.2,
+     "gongIndex": 111.3
+    },
+    "2020-01": {
+     "gongMomPct": -1.3,
+     "retailMomPct": -3.1,
+     "retailIndex": 112.6,
+     "gongIndex": 109.8
+    },
+    "2020-02": {
+     "gongMomPct": -3.8,
+     "retailMomPct": -6.0,
+     "retailIndex": 105.9,
+     "gongIndex": 105.6
+    },
+    "2019-09": {
+     "gongIndex": 108.0,
+     "gongMomPct": 1.7
+    },
+    "2019-10": {
+     "gongIndex": 106.9,
+     "gongMomPct": -1.0
+    },
+    "2019-11": {
+     "gongIndex": 107.4,
+     "gongMomPct": 0.5
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "3.6",
+     "-1.3",
+     "-3.8"
+    ],
+    "retailLast3": [
+     "0.6",
+     "-3.1",
+     "-6.0"
+    ],
+    "retailIndexLast3": [
+     116.2,
+     112.6,
+     105.9
+    ]
+   }
+  },
+  "sa-2020-04-29-382011": {
+   "sourceId": "sa-2020-04-29-382011",
+   "observationMonth": "2020-03",
+   "baseYear": 2015,
+   "published": "2020-04-29",
+   "reported": {
+    "2020-01": {
+     "gongMomPct": -1.5,
+     "retailMomPct": -3.1,
+     "retailIndex": 112.6
+    },
+    "2020-02": {
+     "gongMomPct": -3.8,
+     "retailMomPct": -6.0,
+     "retailIndex": 105.8,
+     "gongIndex": 105.4
+    },
+    "2020-03": {
+     "gongMomPct": 4.6,
+     "retailMomPct": -1.0,
+     "retailIndex": 104.7,
+     "gongIndex": 110.2
+    },
+    "2019-10": {
+     "gongIndex": 106.9,
+     "gongMomPct": -1.0
+    },
+    "2019-11": {
+     "gongIndex": 107.4,
+     "gongMomPct": 0.5
+    },
+    "2019-12": {
+     "gongIndex": 111.3,
+     "gongMomPct": 3.6
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "-1.5",
+     "-3.8",
+     "4.6"
+    ],
+    "retailLast3": [
+     "-3.1",
+     "-6.0",
+     "-1.0"
+    ],
+    "retailIndexLast3": [
+     112.6,
+     105.8,
+     104.7
+    ]
+   }
+  },
+  "sa-2020-05-29-382712": {
+   "sourceId": "sa-2020-05-29-382712",
+   "observationMonth": "2020-04",
+   "baseYear": 2015,
+   "published": "2020-05-29",
+   "reported": {
+    "2020-02": {
+     "gongMomPct": -3.7,
+     "retailMomPct": -6.0,
+     "retailIndex": 105.8,
+     "gongIndex": 105.5
+    },
+    "2020-03": {
+     "gongMomPct": 4.7,
+     "retailMomPct": -1.0,
+     "retailIndex": 104.7,
+     "gongIndex": 110.5
+    },
+    "2020-04": {
+     "gongMomPct": -6.0,
+     "retailMomPct": 5.3,
+     "retailIndex": 110.3,
+     "gongIndex": 103.9
+    },
+    "2019-11": {
+     "gongIndex": 107.4,
+     "gongMomPct": 0.5
+    },
+    "2019-12": {
+     "gongIndex": 111.3,
+     "gongMomPct": 3.6
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "-3.7",
+     "4.7",
+     "-6.0"
+    ],
+    "retailLast3": [
+     "-6.0",
+     "-1.0",
+     "5.3"
+    ],
+    "retailIndexLast3": [
+     105.8,
+     104.7,
+     110.3
+    ]
+   }
+  },
+  "sa-2020-06-30-383475": {
+   "sourceId": "sa-2020-06-30-383475",
+   "observationMonth": "2020-05",
+   "baseYear": 2015,
+   "published": "2020-06-30",
+   "reported": {
+    "2020-03": {
+     "gongMomPct": 4.9,
+     "retailMomPct": -0.9,
+     "retailIndex": 104.8,
+     "gongIndex": 110.7
+    },
+    "2020-04": {
+     "gongMomPct": -6.7,
+     "retailMomPct": 5.3,
+     "retailIndex": 110.4,
+     "gongIndex": 103.3
+    },
+    "2020-05": {
+     "gongMomPct": -6.7,
+     "retailMomPct": 4.6,
+     "retailIndex": 115.5,
+     "gongIndex": 96.4
+    },
+    "2019-12": {
+     "gongIndex": 111.3,
+     "gongMomPct": 3.6
+    },
+    "2020-02": {
+     "gongIndex": 105.5,
+     "gongMomPct": -3.7
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "4.9",
+     "-6.7",
+     "-6.7"
+    ],
+    "retailLast3": [
+     "-0.9",
+     "5.3",
+     "4.6"
+    ],
+    "retailIndexLast3": [
+     104.8,
+     110.4,
+     115.5
+    ]
+   }
+  },
+  "sa-2020-07-31-384204": {
+   "sourceId": "sa-2020-07-31-384204",
+   "observationMonth": "2020-06",
+   "baseYear": 2015,
+   "published": "2020-07-31",
+   "reported": {
+    "2020-04": {
+     "gongMomPct": -6.6,
+     "retailMomPct": 5.3,
+     "retailIndex": 110.4,
+     "gongIndex": 103.4
+    },
+    "2020-05": {
+     "gongMomPct": -7.0,
+     "retailMomPct": 4.5,
+     "retailIndex": 115.4,
+     "gongIndex": 96.2
+    },
+    "2020-06": {
+     "gongMomPct": 7.2,
+     "retailMomPct": 2.4,
+     "retailIndex": 118.2,
+     "gongIndex": 103.1
+    },
+    "2020-02": {
+     "gongIndex": 105.5,
+     "gongMomPct": -3.7
+    },
+    "2020-03": {
+     "gongIndex": 110.7,
+     "gongMomPct": 4.9
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "-6.6",
+     "-7.0",
+     "7.2"
+    ],
+    "retailLast3": [
+     "5.3",
+     "4.5",
+     "2.4"
+    ],
+    "retailIndexLast3": [
+     110.4,
+     115.4,
+     118.2
+    ]
+   }
+  },
+  "sa-2020-08-31-384736": {
+   "sourceId": "sa-2020-08-31-384736",
+   "observationMonth": "2020-07",
+   "baseYear": 2015,
+   "published": "2020-08-31",
+   "reported": {
+    "2020-05": {
+     "gongMomPct": -7.0,
+     "retailMomPct": 4.6,
+     "retailIndex": 115.5,
+     "gongIndex": 96.2
+    },
+    "2020-06": {
+     "gongMomPct": 7.2,
+     "retailMomPct": 2.3,
+     "retailIndex": 118.2,
+     "gongIndex": 103.1
+    },
+    "2020-07": {
+     "gongMomPct": 1.6,
+     "retailMomPct": -6.0,
+     "retailIndex": 111.1,
+     "gongIndex": 104.8
+    },
+    "2020-04": {
+     "gongIndex": 103.4,
+     "gongMomPct": -6.6
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "-7.0",
+     "7.2",
+     "1.6"
+    ],
+    "retailLast3": [
+     "4.6",
+     "2.3",
+     "-6.0"
+    ],
+    "retailIndexLast3": [
+     115.5,
+     118.2,
+     111.1
+    ]
+   }
+  },
+  "sa-2020-09-29-385393": {
+   "sourceId": "sa-2020-09-29-385393",
+   "observationMonth": "2020-08",
+   "baseYear": 2015,
+   "published": "2020-09-29",
+   "reported": {
+    "2020-06": {
+     "gongMomPct": 7.1,
+     "retailMomPct": 2.3,
+     "retailIndex": 118.2,
+     "gongIndex": 103.0
+    },
+    "2020-07": {
+     "gongMomPct": 1.9,
+     "retailMomPct": -6.0,
+     "retailIndex": 111.1,
+     "gongIndex": 105.0
+    },
+    "2020-08": {
+     "gongMomPct": -0.7,
+     "retailMomPct": 3.0,
+     "retailIndex": 114.4,
+     "gongIndex": 104.3
+    },
+    "2020-05": {
+     "gongIndex": 96.2,
+     "gongMomPct": -7.0
+    }
+   },
+   "rawSummary": {
+    "gongLast3": [
+     "7.1",
+     "1.9",
+     "-0.7"
+    ],
+    "retailLast3": [
+     "2.3",
+     "-6.0",
+     "3.0"
+    ],
+    "retailIndexLast3": [
+     118.2,
+     111.1,
+     114.4
+    ]
+   }
+  }
+ },
+ "employment": {
+  "2017-08": {
+   "sourceId": "emp-2017-09-13-363042",
+   "published": "2017-09-13",
+   "page": 11,
+   "rawThousand": 26740,
+   "saThousand": 26553,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "rawNote": "원계열",
+   "saNote": "계절조정계열"
+  },
+  "2017-09": {
+   "sourceId": "emp-2017-10-18-363732",
+   "published": "2017-10-18",
+   "page": 11,
+   "rawThousand": 26844,
+   "saThousand": 26599,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "rawNote": "원계열",
+   "saNote": "계절조정계열",
+   "heldAtNextRelease": {
+    "published": "2017-11-15",
+    "sourceId": "emp-2017-11-15-364645",
+    "page": 11,
+    "saThousand": 26599,
+    "note": "다음 달 보도자료(2017-10월분) 표의 2017-09 계절조정 값이 26,599로 동일(수정 없음)"
+   }
+  },
+  "2017-10": {
+   "sourceId": "emp-2017-11-15-364645",
+   "published": "2017-11-15",
+   "page": 11,
+   "rawThousand": 26855,
+   "saThousand": 26593,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "rawNote": "원계열",
+   "saNote": "계절조정계열"
+  },
+  "2017-11": {
+   "sourceId": "emp-2017-12-13-365185",
+   "published": "2017-12-13",
+   "page": 11,
+   "rawThousand": 26845,
+   "saThousand": 26629,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "rawNote": "원계열",
+   "saNote": "계절조정계열"
+  },
+  "2020-05": {
+   "sourceId": "emp-2020-06-10-382910",
+   "published": "2020-06-10",
+   "page": 11,
+   "rawThousand": 26930,
+   "saThousand": 26657,
+   "unit": "천명",
+   "seasonalAdjustment": "계절조정",
+   "rawNote": "원계열",
+   "saNote": "계절조정계열"
+  }
+ }
+}

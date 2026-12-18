@@ -1,0 +1,7141 @@
+{
+ "schema": "roadmap-90-kr-vintage-probe/v1",
+ "window": {
+  "start": "2016-12",
+  "end": "2026-11",
+  "months": 120
+ },
+ "surveyMonths": [
+  "2017-03",
+  "2017-04",
+  "2017-05",
+  "2017-06",
+  "2017-07",
+  "2017-08",
+  "2017-09",
+  "2017-10",
+  "2017-11",
+  "2017-12",
+  "2019-11",
+  "2019-12",
+  "2020-01",
+  "2020-02",
+  "2020-03",
+  "2020-04",
+  "2020-05",
+  "2020-06",
+  "2020-07",
+  "2020-08"
+ ],
+ "tracks": {
+  "Partial Vintage": "당시 발표 판(보도자료 PDF)에서 복원한 값. 발표 시점·판·페이지·해시를 함께 기록. 먼저 발표된 기준연도 판(2010=100 등)을 유지하며 다른 기준연도 개편판과 섞지 않는다.",
+  "K-Rev": "현행 개정치(ECOS 2020=100 / 천명). 평가용 참고 트랙이며 당시 값 검증이 아니다.",
+  "K-Live": "2027-01~ 전진 스냅숏 수집 예정. 아직 0개월."
+ },
+ "scope": {
+  "turningPoints": {
+   "peak": "2017-09",
+   "trough": "2020-05"
+  },
+  "windowRule": "전환점 전후 ±3개월 + level3m 변환 준비 구간(3개월 선행)",
+  "surveyMonths": [
+   "2017-03",
+   "2017-04",
+   "2017-05",
+   "2017-06",
+   "2017-07",
+   "2017-08",
+   "2017-09",
+   "2017-10",
+   "2017-11",
+   "2017-12",
+   "2019-11",
+   "2019-12",
+   "2020-01",
+   "2020-02",
+   "2020-03",
+   "2020-04",
+   "2020-05",
+   "2020-06",
+   "2020-07",
+   "2020-08"
+  ],
+  "series": [
+   "KR-B1p",
+   "KR-B1b",
+   "KR-B2"
+  ]
+ },
+ "coverage": {
+  "perSeries": {
+   "KR-B1p": {
+    "series": "KR-B1p",
+    "label": "광공업생산지수(계절조정)",
+    "surveyMonths": 20,
+    "partialVintageRestored": {
+     "numerator": 20,
+     "denominator": 20,
+     "pct": 100
+    },
+    "restoredMonths": [
+     "2017-03",
+     "2017-04",
+     "2017-05",
+     "2017-06",
+     "2017-07",
+     "2017-08",
+     "2017-09",
+     "2017-10",
+     "2017-11",
+     "2017-12",
+     "2019-11",
+     "2019-12",
+     "2020-01",
+     "2020-02",
+     "2020-03",
+     "2020-04",
+     "2020-05",
+     "2020-06",
+     "2020-07",
+     "2020-08"
+    ],
+    "missingMonths": {
+     "count": 0,
+     "list": [],
+     "status": "미확정"
+    },
+    "transformReadyMonths": {
+     "count": 14,
+     "list": [
+      "2017-06",
+      "2017-07",
+      "2017-08",
+      "2017-09",
+      "2017-10",
+      "2017-11",
+      "2017-12",
+      "2020-02",
+      "2020-03",
+      "2020-04",
+      "2020-05",
+      "2020-06",
+      "2020-07",
+      "2020-08"
+     ],
+     "denominator": 20,
+     "fraction": {
+      "numerator": 14,
+      "denominator": 20,
+      "pct": 70
+     }
+    },
+    "kRevAvailable": {
+     "numerator": 20,
+     "denominator": 20,
+     "pct": 100
+    },
+    "kLiveAvailable": {
+     "numerator": 0,
+     "denominator": 20,
+     "pct": 0
+    },
+    "evaluationWindowPartialVintage": {
+     "numerator": 20,
+     "denominator": 120,
+     "pct": 16.7
+    },
+    "evaluationWindowKRev": {
+     "numerator": 119,
+     "denominator": 120,
+     "pct": 99.2
+    }
+   },
+   "KR-B1b": {
+    "series": "KR-B1b",
+    "label": "소매판매액지수(계절조정)",
+    "surveyMonths": 20,
+    "partialVintageRestored": {
+     "numerator": 20,
+     "denominator": 20,
+     "pct": 100
+    },
+    "restoredMonths": [
+     "2017-03",
+     "2017-04",
+     "2017-05",
+     "2017-06",
+     "2017-07",
+     "2017-08",
+     "2017-09",
+     "2017-10",
+     "2017-11",
+     "2017-12",
+     "2019-11",
+     "2019-12",
+     "2020-01",
+     "2020-02",
+     "2020-03",
+     "2020-04",
+     "2020-05",
+     "2020-06",
+     "2020-07",
+     "2020-08"
+    ],
+    "missingMonths": {
+     "count": 0,
+     "list": [],
+     "status": "미확정"
+    },
+    "transformReadyMonths": {
+     "count": 14,
+     "list": [
+      "2017-06",
+      "2017-07",
+      "2017-08",
+      "2017-09",
+      "2017-10",
+      "2017-11",
+      "2017-12",
+      "2020-02",
+      "2020-03",
+      "2020-04",
+      "2020-05",
+      "2020-06",
+      "2020-07",
+      "2020-08"
+     ],
+     "denominator": 20,
+     "fraction": {
+      "numerator": 14,
+      "denominator": 20,
+      "pct": 70
+     }
+    },
+    "kRevAvailable": {
+     "numerator": 20,
+     "denominator": 20,
+     "pct": 100
+    },
+    "kLiveAvailable": {
+     "numerator": 0,
+     "denominator": 20,
+     "pct": 0
+    },
+    "evaluationWindowPartialVintage": {
+     "numerator": 20,
+     "denominator": 120,
+     "pct": 16.7
+    },
+    "evaluationWindowKRev": {
+     "numerator": 119,
+     "denominator": 120,
+     "pct": 99.2
+    }
+   },
+   "KR-B2": {
+    "series": "KR-B2",
+    "label": "취업자 수(계절조정)",
+    "surveyMonths": 20,
+    "partialVintageRestored": {
+     "numerator": 5,
+     "denominator": 20,
+     "pct": 25
+    },
+    "restoredMonths": [
+     "2017-08",
+     "2017-09",
+     "2017-10",
+     "2017-11",
+     "2020-05"
+    ],
+    "missingMonths": {
+     "count": 15,
+     "list": [
+      "2017-03",
+      "2017-04",
+      "2017-05",
+      "2017-06",
+      "2017-07",
+      "2017-12",
+      "2019-11",
+      "2019-12",
+      "2020-01",
+      "2020-02",
+      "2020-03",
+      "2020-04",
+      "2020-06",
+      "2020-07",
+      "2020-08"
+     ],
+     "status": "미확정"
+    },
+    "transformReadyMonths": {
+     "count": 1,
+     "list": [
+      "2017-11"
+     ],
+     "denominator": 20,
+     "fraction": {
+      "numerator": 1,
+      "denominator": 20,
+      "pct": 5
+     }
+    },
+    "kRevAvailable": {
+     "numerator": 20,
+     "denominator": 20,
+     "pct": 100
+    },
+    "kLiveAvailable": {
+     "numerator": 0,
+     "denominator": 20,
+     "pct": 0
+    },
+    "evaluationWindowPartialVintage": {
+     "numerator": 5,
+     "denominator": 120,
+     "pct": 4.2
+    },
+    "evaluationWindowKRev": {
+     "numerator": 120,
+     "denominator": 120,
+     "pct": 100
+    }
+   }
+  },
+  "krD1": {
+   "label": "KR-D1 (광공업생산 0.40 + 소매판매 0.30 + 취업자 0.30)",
+   "requiredSeries": [
+    "KR-B1p",
+    "KR-B1b",
+    "KR-B2"
+   ],
+   "partialVintageTransformReady": {
+    "count": 1,
+    "list": [
+     "2017-11"
+    ],
+    "denominator": 20,
+    "fraction": {
+     "numerator": 1,
+     "denominator": 20,
+     "pct": 5
+    }
+   },
+   "status": "미검증(조사월 20개 중 최초 공표값 조합으로 level3m 계산 가능한 달 1개[2017-11]뿐 — 단일 판단시점 빈티지 재생·전 기간 검증 불가)",
+   "firstPrintCombinationOnly": true,
+   "note": "후보·가중치·잠긴 계약은 변경하지 않았다. 위 준비 개월은 서로 다른 발표 판의 최초 공표값을 모은 조합이며 한 판단시점에 알 수 있던 단일 빈티지 재생이 아니다. K-Rev 120개월 창의 KR-D1 참고 결과는 data/roadmap-90-kr3-comparison.json 에 그대로 있다."
+  },
+  "tracks": {
+   "Partial Vintage": "조사월 20개 안에서만 복원. 표본 창 밖으로 외삽하지 않는다.",
+   "K-Rev": "현행 개정치 — 참고 트랙이며 당시 값 검증이 아니다.",
+   "K-Live": "2027-01~ 전진 스냅숏 수집 예정(0개월)."
+  }
+ },
+ "compositionCheck": {
+  "sourceId": "comp-mods-composite-index",
+  "sourceUrl": "https://www.mods.go.kr/menu.es?mid=a20202010000",
+  "sourceSha256": "8ffa0579e46df4db8f27666aeb64ab3d63c0e7cabad063579f1febd3bb38139e",
+  "retrieved": "2026-12-18",
+  "reportClaimKo": "광공업생산·소매·고용이 선행지수에 직접 포함된다",
+  "official": {
+   "coincident": [
+    "Index of industrial production",
+    "Index of services",
+    "Value of construction completed",
+    "Index of retail sales",
+    "Non-agricultural employment size",
+    "Domestic shipment index",
+    "Imports"
+   ],
+   "leading": [
+    "Inventory cycle indicator",
+    "Economic sentiment index",
+    "Value of construction orders received",
+    "Domestic Machinery Shipment index",
+    "Export and import price index",
+    "KOSPI",
+    "Term spread"
+   ],
+   "lagging": [
+    "Number of employed persons",
+    "Index of producer's inventory of finished goods",
+    "Change rate of the consumer price index",
+    "Value of consumer goods imports (real)",
+    "Yields on commercial paper"
+   ],
+   "coincidentKo": [
+    "광공업생산지수",
+    "서비스업생산지수",
+    "건설기성액",
+    "소매판매액지수",
+    "비농림어업취업자수",
+    "국내출하지수",
+    "수입액"
+   ],
+   "leadingKo": [
+    "재고순환지표",
+    "경제심리지수",
+    "건설수주액",
+    "기계류내수출하지수",
+    "수출입물가비율",
+    "코스피",
+    "장단기금리차"
+   ],
+   "laggingKo": [
+    "취업자수",
+    "제조업 재고지수",
+    "소비자물가지수 상승률",
+    "소비재 수입액(실질)",
+    "회사채 유통수익률"
+   ]
+  },
+  "classification": {
+   "광공업생산": {
+    "officialEn": "Index of industrial production",
+    "group": "동행(Coincident)",
+    "inLeadingDirectly": false
+   },
+   "소매판매": {
+    "officialEn": "Index of retail sales",
+    "group": "동행(Coincident)",
+    "inLeadingDirectly": false
+   },
+   "취업자": {
+    "officialEn": "Number of employed persons",
+    "group": "후행(Lagging)",
+    "inLeadingDirectly": false,
+    "note": "동행에는 비농림어업취업자수(Non-agricultural employment size)가 있고, 후행의 취업자 수(Number of employed persons)와는 다른 항목이다."
+   }
+  },
+  "leadingContains": {
+   "industrialProduction": false,
+   "retailSales": false,
+   "employedPersons": false
+  },
+  "coincidentContains": {
+   "industrialProduction": true,
+   "retailSales": true,
+   "nonAgriculturalEmployment": true
+  },
+  "laggingContains": {
+   "employedPersons": true
+  },
+  "verdict": "오기(WRONG) — 공식 선행종합지수 7개 구성에 광공업생산·소매판매·취업자(취업자 수)는 직접 포함되지 않는다. 광공업생산·소매판매·비농림어업취업자수는 동행, 취업자 수는 후행 구성이다.",
+  "compositionVsSignalNote": "위 판정은 공식 구성(분류) 대조다. 실제 신호 중복은 구성과 별개로 signalOverlapDiagnostic 에서 따로 측정한다(분류가 다르다고 신호가 독립적이라는 뜻이 아니다).",
+  "lockedObjects": {
+   "candidatesFile": "data/roadmap-90-step2-candidates.json",
+   "candidatesSha256": "a1e1c36e227aee8047391c9cfed3c21b16c4445db9e05c6b5213a00fdc8376ad",
+   "contractFile": "data/data-contract-1b.json",
+   "contractSha256": "864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50",
+   "changed": false,
+   "note": "후보 정의·가중치·잠긴 계약 파일은 읽기만 했고 해시는 수정 전 기준값과 같아야 한다."
+  }
+ },
+ "turningPoints": {
+  "2017-09": {
+   "KR-B1p": {
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2017-09",
+    "cutoffs": [
+     {
+      "status": "NOT_YET_RELEASED",
+      "series": "KR-B1p",
+      "seriesLabel": "광공업생산지수(계절조정)",
+      "observationMonth": "2017-09",
+      "cutoffDate": "2017-10-30",
+      "value": null,
+      "index": null,
+      "momPct": null,
+      "rawValue": null,
+      "baseYear": null,
+      "published": null,
+      "sourceId": null,
+      "edition": null,
+      "editionLabel": null,
+      "pages": null,
+      "missingReason": "NOT_YET_RELEASED",
+      "note": "절단일까지 공표된 판이 없다(이후 공표값을 앞당겨 쓰지 않는다)."
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1p",
+      "seriesLabel": "광공업생산지수(계절조정)",
+      "observationMonth": "2017-09",
+      "cutoffDate": "2017-10-31",
+      "index": 110.8,
+      "momPct": 0.1,
+      "rawValue": null,
+      "unit": "2010=100",
+      "baseYear": 2010,
+      "seasonalAdjustment": "계절조정",
+      "published": "2017-10-31",
+      "sourceId": "sa-2017-10-31-364128",
+      "edition": "FIRST_RELEASE",
+      "editionLabel": "최초 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 51
+      },
+      "missingReason": null,
+      "note": "최초 공표 판"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1p",
+      "seriesLabel": "광공업생산지수(계절조정)",
+      "observationMonth": "2017-09",
+      "cutoffDate": "2017-11-29",
+      "index": 110.8,
+      "momPct": 0.1,
+      "rawValue": null,
+      "unit": "2010=100",
+      "baseYear": 2010,
+      "seasonalAdjustment": "계절조정",
+      "published": "2017-10-31",
+      "sourceId": "sa-2017-10-31-364128",
+      "edition": "FIRST_RELEASE",
+      "editionLabel": "최초 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 51
+      },
+      "missingReason": null,
+      "note": "최초 공표 판"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1p",
+      "seriesLabel": "광공업생산지수(계절조정)",
+      "observationMonth": "2017-09",
+      "cutoffDate": "2017-11-30",
+      "index": 110.9,
+      "momPct": 0.2,
+      "rawValue": null,
+      "unit": "2010=100",
+      "baseYear": 2010,
+      "seasonalAdjustment": "계절조정",
+      "published": "2017-11-30",
+      "sourceId": "sa-2017-11-30-364998",
+      "edition": "REVISED",
+      "editionLabel": "개정 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "missingReason": null,
+      "note": "이후 판에서 갱신된 값(같은 기준연도)"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1p",
+      "seriesLabel": "광공업생산지수(계절조정)",
+      "observationMonth": "2017-09",
+      "cutoffDate": "2017-12-27",
+      "index": 110.9,
+      "momPct": 0.2,
+      "rawValue": null,
+      "unit": "2010=100",
+      "baseYear": 2010,
+      "seasonalAdjustment": "계절조정",
+      "published": "2017-11-30",
+      "sourceId": "sa-2017-11-30-364998",
+      "edition": "REVISED",
+      "editionLabel": "개정 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "missingReason": null,
+      "note": "이후 판에서 갱신된 값(같은 기준연도)"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1p",
+      "seriesLabel": "광공업생산지수(계절조정)",
+      "observationMonth": "2017-09",
+      "cutoffDate": "2017-12-28",
+      "index": 111.1,
+      "momPct": 0.4,
+      "rawValue": null,
+      "unit": "2010=100",
+      "baseYear": 2010,
+      "seasonalAdjustment": "계절조정",
+      "published": "2017-12-28",
+      "sourceId": "sa-2017-12-28-365457",
+      "edition": "REVISED",
+      "editionLabel": "개정 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "missingReason": null,
+      "note": "이후 판에서 갱신된 값(같은 기준연도)"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1p",
+      "seriesLabel": "광공업생산지수(계절조정)",
+      "observationMonth": "2017-09",
+      "cutoffDate": "2018-01-31",
+      "index": 111.1,
+      "momPct": 0.4,
+      "rawValue": null,
+      "unit": "2010=100",
+      "baseYear": 2010,
+      "seasonalAdjustment": "계절조정",
+      "published": "2018-01-31",
+      "sourceId": "sa-2018-01-31-366115",
+      "edition": "REVISED",
+      "editionLabel": "개정 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 51
+      },
+      "missingReason": null,
+      "note": "이후 판에서 갱신된 값(같은 기준연도)"
+     }
+    ],
+    "kRev": {
+     "value": 98.7,
+     "unit": "2020=100",
+     "note": "현행 ECOS 개정치 — 당시 값 검증 아님"
+    }
+   },
+   "KR-B1b": {
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2017-09",
+    "cutoffs": [
+     {
+      "status": "NOT_YET_RELEASED",
+      "series": "KR-B1b",
+      "seriesLabel": "소매판매액지수(계절조정)",
+      "observationMonth": "2017-09",
+      "cutoffDate": "2017-10-30",
+      "value": null,
+      "index": null,
+      "momPct": null,
+      "rawValue": null,
+      "baseYear": null,
+      "published": null,
+      "sourceId": null,
+      "edition": null,
+      "editionLabel": null,
+      "pages": null,
+      "missingReason": "NOT_YET_RELEASED",
+      "note": "절단일까지 공표된 판이 없다(이후 공표값을 앞당겨 쓰지 않는다)."
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1b",
+      "seriesLabel": "소매판매액지수(계절조정)",
+      "observationMonth": "2017-09",
+      "cutoffDate": "2017-10-31",
+      "index": 125.5,
+      "momPct": 3.1,
+      "rawValue": null,
+      "unit": "2010=100",
+      "baseYear": 2010,
+      "seasonalAdjustment": "계절조정",
+      "published": "2017-10-31",
+      "sourceId": "sa-2017-10-31-364128",
+      "edition": "FIRST_RELEASE",
+      "editionLabel": "최초 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "missingReason": null,
+      "note": "최초 공표 판"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1b",
+      "seriesLabel": "소매판매액지수(계절조정)",
+      "observationMonth": "2017-09",
+      "cutoffDate": "2017-11-30",
+      "index": 125.6,
+      "momPct": 3.1,
+      "rawValue": null,
+      "unit": "2010=100",
+      "baseYear": 2010,
+      "seasonalAdjustment": "계절조정",
+      "published": "2017-11-30",
+      "sourceId": "sa-2017-11-30-364998",
+      "edition": "REVISED",
+      "editionLabel": "개정 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "missingReason": null,
+      "note": "이후 판에서 갱신된 값(같은 기준연도)"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1b",
+      "seriesLabel": "소매판매액지수(계절조정)",
+      "observationMonth": "2017-09",
+      "cutoffDate": "2017-12-28",
+      "index": 125.6,
+      "momPct": 3.1,
+      "rawValue": null,
+      "unit": "2010=100",
+      "baseYear": 2010,
+      "seasonalAdjustment": "계절조정",
+      "published": "2017-12-28",
+      "sourceId": "sa-2017-12-28-365457",
+      "edition": "REVISED",
+      "editionLabel": "개정 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "missingReason": null,
+      "note": "이후 판에서 갱신된 값(같은 기준연도)"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1b",
+      "seriesLabel": "소매판매액지수(계절조정)",
+      "observationMonth": "2017-09",
+      "cutoffDate": "2018-01-31",
+      "index": 125.6,
+      "momPct": 3.1,
+      "rawValue": null,
+      "unit": "2010=100",
+      "baseYear": 2010,
+      "seasonalAdjustment": "계절조정",
+      "published": "2017-12-28",
+      "sourceId": "sa-2017-12-28-365457",
+      "edition": "REVISED",
+      "editionLabel": "개정 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "missingReason": null,
+      "note": "이후 판에서 갱신된 값(같은 기준연도)"
+     }
+    ],
+    "kRev": {
+     "value": 95.3,
+     "unit": "2020=100",
+     "note": "현행 ECOS 개정치 — 당시 값 검증 아님"
+    }
+   },
+   "KR-B2": {
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2017-09",
+    "cutoffs": [
+     {
+      "status": "NOT_YET_RELEASED",
+      "series": "KR-B2",
+      "seriesLabel": "취업자 수(계절조정)",
+      "observationMonth": "2017-09",
+      "cutoffDate": "2017-10-17",
+      "value": null,
+      "index": null,
+      "momPct": null,
+      "rawValue": null,
+      "baseYear": null,
+      "published": null,
+      "sourceId": null,
+      "edition": null,
+      "editionLabel": null,
+      "pages": null,
+      "missingReason": "NOT_YET_RELEASED",
+      "note": "절단일까지 공표된 판이 없다(이후 공표값을 앞당겨 쓰지 않는다)."
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B2",
+      "seriesLabel": "취업자 수(계절조정)",
+      "observationMonth": "2017-09",
+      "cutoffDate": "2017-10-18",
+      "value": 26599,
+      "index": null,
+      "momPct": null,
+      "rawValue": 26844,
+      "unit": "천명",
+      "baseYear": null,
+      "seasonalAdjustment": "계절조정",
+      "published": "2017-10-18",
+      "sourceId": "emp-2017-10-18-363732",
+      "edition": "FIRST_RELEASE",
+      "editionLabel": "최초 공표",
+      "pages": {
+       "summary": 11,
+       "index": 11
+      },
+      "missingReason": null,
+      "note": "최초 공표 판"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B2",
+      "seriesLabel": "취업자 수(계절조정)",
+      "observationMonth": "2017-09",
+      "cutoffDate": "2017-11-14",
+      "value": 26599,
+      "index": null,
+      "momPct": null,
+      "rawValue": 26844,
+      "unit": "천명",
+      "baseYear": null,
+      "seasonalAdjustment": "계절조정",
+      "published": "2017-10-18",
+      "sourceId": "emp-2017-10-18-363732",
+      "edition": "FIRST_RELEASE",
+      "editionLabel": "최초 공표",
+      "pages": {
+       "summary": 11,
+       "index": 11
+      },
+      "missingReason": null,
+      "note": "최초 공표 판"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B2",
+      "seriesLabel": "취업자 수(계절조정)",
+      "observationMonth": "2017-09",
+      "cutoffDate": "2017-11-15",
+      "value": 26599,
+      "index": null,
+      "momPct": null,
+      "rawValue": 26844,
+      "unit": "천명",
+      "baseYear": null,
+      "seasonalAdjustment": "계절조정",
+      "published": "2017-10-18",
+      "sourceId": "emp-2017-10-18-363732",
+      "edition": "FIRST_RELEASE",
+      "editionLabel": "최초 공표",
+      "pages": {
+       "summary": 11,
+       "index": 11
+      },
+      "missingReason": null,
+      "note": "최초 공표 판"
+     }
+    ],
+    "kRev": {
+     "value": 26780,
+     "unit": "천명",
+     "note": "현행 ECOS 개정치 — 당시 값 검증 아님"
+    }
+   }
+  },
+  "2020-05": {
+   "KR-B1p": {
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2020-05",
+    "cutoffs": [
+     {
+      "status": "NOT_YET_RELEASED",
+      "series": "KR-B1p",
+      "seriesLabel": "광공업생산지수(계절조정)",
+      "observationMonth": "2020-05",
+      "cutoffDate": "2020-06-29",
+      "value": null,
+      "index": null,
+      "momPct": null,
+      "rawValue": null,
+      "baseYear": null,
+      "published": null,
+      "sourceId": null,
+      "edition": null,
+      "editionLabel": null,
+      "pages": null,
+      "missingReason": "NOT_YET_RELEASED",
+      "note": "절단일까지 공표된 판이 없다(이후 공표값을 앞당겨 쓰지 않는다)."
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1p",
+      "seriesLabel": "광공업생산지수(계절조정)",
+      "observationMonth": "2020-05",
+      "cutoffDate": "2020-06-30",
+      "index": 96.4,
+      "momPct": -6.7,
+      "rawValue": null,
+      "unit": "2015=100",
+      "baseYear": 2015,
+      "seasonalAdjustment": "계절조정",
+      "published": "2020-06-30",
+      "sourceId": "sa-2020-06-30-383475",
+      "edition": "FIRST_RELEASE",
+      "editionLabel": "최초 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "missingReason": null,
+      "note": "최초 공표 판"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1p",
+      "seriesLabel": "광공업생산지수(계절조정)",
+      "observationMonth": "2020-05",
+      "cutoffDate": "2020-07-30",
+      "index": 96.4,
+      "momPct": -6.7,
+      "rawValue": null,
+      "unit": "2015=100",
+      "baseYear": 2015,
+      "seasonalAdjustment": "계절조정",
+      "published": "2020-06-30",
+      "sourceId": "sa-2020-06-30-383475",
+      "edition": "FIRST_RELEASE",
+      "editionLabel": "최초 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "missingReason": null,
+      "note": "최초 공표 판"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1p",
+      "seriesLabel": "광공업생산지수(계절조정)",
+      "observationMonth": "2020-05",
+      "cutoffDate": "2020-07-31",
+      "index": 96.2,
+      "momPct": -7,
+      "rawValue": null,
+      "unit": "2015=100",
+      "baseYear": 2015,
+      "seasonalAdjustment": "계절조정",
+      "published": "2020-07-31",
+      "sourceId": "sa-2020-07-31-384204",
+      "edition": "REVISED",
+      "editionLabel": "개정 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 51
+      },
+      "missingReason": null,
+      "note": "이후 판에서 갱신된 값(같은 기준연도)"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1p",
+      "seriesLabel": "광공업생산지수(계절조정)",
+      "observationMonth": "2020-05",
+      "cutoffDate": "2020-08-31",
+      "index": 96.2,
+      "momPct": -7,
+      "rawValue": null,
+      "unit": "2015=100",
+      "baseYear": 2015,
+      "seasonalAdjustment": "계절조정",
+      "published": "2020-08-31",
+      "sourceId": "sa-2020-08-31-384736",
+      "edition": "REVISED",
+      "editionLabel": "개정 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "missingReason": null,
+      "note": "이후 판에서 갱신된 값(같은 기준연도)"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1p",
+      "seriesLabel": "광공업생산지수(계절조정)",
+      "observationMonth": "2020-05",
+      "cutoffDate": "2020-09-29",
+      "index": 96.2,
+      "momPct": -7,
+      "rawValue": null,
+      "unit": "2015=100",
+      "baseYear": 2015,
+      "seasonalAdjustment": "계절조정",
+      "published": "2020-09-29",
+      "sourceId": "sa-2020-09-29-385393",
+      "edition": "REVISED",
+      "editionLabel": "개정 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "missingReason": null,
+      "note": "이후 판에서 갱신된 값(같은 기준연도)"
+     }
+    ],
+    "kRev": {
+     "value": 90.8,
+     "unit": "2020=100",
+     "note": "현행 ECOS 개정치 — 당시 값 검증 아님"
+    }
+   },
+   "KR-B1b": {
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2020-05",
+    "cutoffs": [
+     {
+      "status": "NOT_YET_RELEASED",
+      "series": "KR-B1b",
+      "seriesLabel": "소매판매액지수(계절조정)",
+      "observationMonth": "2020-05",
+      "cutoffDate": "2020-06-29",
+      "value": null,
+      "index": null,
+      "momPct": null,
+      "rawValue": null,
+      "baseYear": null,
+      "published": null,
+      "sourceId": null,
+      "edition": null,
+      "editionLabel": null,
+      "pages": null,
+      "missingReason": "NOT_YET_RELEASED",
+      "note": "절단일까지 공표된 판이 없다(이후 공표값을 앞당겨 쓰지 않는다)."
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1b",
+      "seriesLabel": "소매판매액지수(계절조정)",
+      "observationMonth": "2020-05",
+      "cutoffDate": "2020-06-30",
+      "index": 115.5,
+      "momPct": 4.6,
+      "rawValue": null,
+      "unit": "2015=100",
+      "baseYear": 2015,
+      "seasonalAdjustment": "계절조정",
+      "published": "2020-06-30",
+      "sourceId": "sa-2020-06-30-383475",
+      "edition": "FIRST_RELEASE",
+      "editionLabel": "최초 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "missingReason": null,
+      "note": "최초 공표 판"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1b",
+      "seriesLabel": "소매판매액지수(계절조정)",
+      "observationMonth": "2020-05",
+      "cutoffDate": "2020-07-30",
+      "index": 115.5,
+      "momPct": 4.6,
+      "rawValue": null,
+      "unit": "2015=100",
+      "baseYear": 2015,
+      "seasonalAdjustment": "계절조정",
+      "published": "2020-06-30",
+      "sourceId": "sa-2020-06-30-383475",
+      "edition": "FIRST_RELEASE",
+      "editionLabel": "최초 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "missingReason": null,
+      "note": "최초 공표 판"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1b",
+      "seriesLabel": "소매판매액지수(계절조정)",
+      "observationMonth": "2020-05",
+      "cutoffDate": "2020-07-31",
+      "index": 115.4,
+      "momPct": 4.5,
+      "rawValue": null,
+      "unit": "2015=100",
+      "baseYear": 2015,
+      "seasonalAdjustment": "계절조정",
+      "published": "2020-07-31",
+      "sourceId": "sa-2020-07-31-384204",
+      "edition": "REVISED",
+      "editionLabel": "개정 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "missingReason": null,
+      "note": "이후 판에서 갱신된 값(같은 기준연도)"
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B1b",
+      "seriesLabel": "소매판매액지수(계절조정)",
+      "observationMonth": "2020-05",
+      "cutoffDate": "2020-08-31",
+      "index": 115.5,
+      "momPct": 4.6,
+      "rawValue": null,
+      "unit": "2015=100",
+      "baseYear": 2015,
+      "seasonalAdjustment": "계절조정",
+      "published": "2020-08-31",
+      "sourceId": "sa-2020-08-31-384736",
+      "edition": "REVISED",
+      "editionLabel": "개정 공표(잠정치 p)",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "missingReason": null,
+      "note": "이후 판에서 갱신된 값(같은 기준연도)"
+     }
+    ],
+    "kRev": {
+     "value": 101.4,
+     "unit": "2020=100",
+     "note": "현행 ECOS 개정치 — 당시 값 검증 아님"
+    }
+   },
+   "KR-B2": {
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2020-05",
+    "cutoffs": [
+     {
+      "status": "NOT_YET_RELEASED",
+      "series": "KR-B2",
+      "seriesLabel": "취업자 수(계절조정)",
+      "observationMonth": "2020-05",
+      "cutoffDate": "2020-06-09",
+      "value": null,
+      "index": null,
+      "momPct": null,
+      "rawValue": null,
+      "baseYear": null,
+      "published": null,
+      "sourceId": null,
+      "edition": null,
+      "editionLabel": null,
+      "pages": null,
+      "missingReason": "NOT_YET_RELEASED",
+      "note": "절단일까지 공표된 판이 없다(이후 공표값을 앞당겨 쓰지 않는다)."
+     },
+     {
+      "status": "AVAILABLE",
+      "series": "KR-B2",
+      "seriesLabel": "취업자 수(계절조정)",
+      "observationMonth": "2020-05",
+      "cutoffDate": "2020-06-10",
+      "value": 26657,
+      "index": null,
+      "momPct": null,
+      "rawValue": 26930,
+      "unit": "천명",
+      "baseYear": null,
+      "seasonalAdjustment": "계절조정",
+      "published": "2020-06-10",
+      "sourceId": "emp-2020-06-10-382910",
+      "edition": "FIRST_RELEASE",
+      "editionLabel": "최초 공표",
+      "pages": {
+       "summary": 11,
+       "index": 11
+      },
+      "missingReason": null,
+      "note": "최초 공표 판"
+     }
+    ],
+    "kRev": {
+     "value": 26634,
+     "unit": "천명",
+     "note": "현행 ECOS 개정치 — 당시 값 검증 아님"
+    }
+   }
+  }
+ },
+ "cells": {
+  "KR-B1p": {
+   "2017-03": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2017-03",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 111.1,
+     "momPct": 1,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-04-28",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-04-28-360291",
+      "pages": {
+       "summary": 11,
+       "index": 51
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.51"
+     },
+     "revisions": [
+      {
+       "published": "2017-05-31",
+       "sourceId": "sa-2017-05-31-360920",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 111.3,
+       "momPct": 1.2,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      },
+      {
+       "published": "2017-06-30",
+       "sourceId": "sa-2017-06-30-361354",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 111.4,
+       "momPct": 1.3,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-04-28",
+       "sourceId": "sa-2017-04-28-360291",
+       "observationMonth": "2017-03",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 111.1,
+       "momPct": 1,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-05-31",
+       "sourceId": "sa-2017-05-31-360920",
+       "observationMonth": "2017-04",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 111.3,
+       "momPct": 1.2,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-06-30",
+       "sourceId": "sa-2017-06-30-361354",
+       "observationMonth": "2017-05",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 111.4,
+       "momPct": 1.3,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-07-28",
+       "sourceId": "sa-2017-07-28-361901",
+       "observationMonth": "2017-06",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 111.4,
+       "momPct": 1.3,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-08-31",
+       "sourceId": "sa-2017-08-31-362645",
+       "observationMonth": "2017-07",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 111.4,
+       "momPct": 1.3,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-09-29",
+       "sourceId": "sa-2017-09-29-363488",
+       "observationMonth": "2017-08",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 111.4,
+       "momPct": 1.3,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 100.5,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-04": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2017-04",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 108.8,
+     "momPct": -2.2,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-05-31",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-05-31-360920",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.47"
+     },
+     "revisions": [
+      {
+       "published": "2017-06-30",
+       "sourceId": "sa-2017-06-30-361354",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 108.9,
+       "momPct": -2.2,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      },
+      {
+       "published": "2017-07-28",
+       "sourceId": "sa-2017-07-28-361901",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 109,
+       "momPct": -2.2,
+       "pages": {
+        "summary": 11,
+        "index": 51
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-05-31",
+       "sourceId": "sa-2017-05-31-360920",
+       "observationMonth": "2017-04",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 108.8,
+       "momPct": -2.2,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-06-30",
+       "sourceId": "sa-2017-06-30-361354",
+       "observationMonth": "2017-05",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 108.9,
+       "momPct": -2.2,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-07-28",
+       "sourceId": "sa-2017-07-28-361901",
+       "observationMonth": "2017-06",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 109,
+       "momPct": -2.2,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-08-31",
+       "sourceId": "sa-2017-08-31-362645",
+       "observationMonth": "2017-07",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 109,
+       "momPct": -2.2,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-09-29",
+       "sourceId": "sa-2017-09-29-363488",
+       "observationMonth": "2017-08",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 109,
+       "momPct": -2.2,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-10-31",
+       "sourceId": "sa-2017-10-31-364128",
+       "observationMonth": "2017-09",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 109,
+       "momPct": -2.2,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 98.6,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-05": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2017-05",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 109.1,
+     "momPct": 0.2,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-06-30",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-06-30-361354",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.47"
+     },
+     "revisions": [
+      {
+       "published": "2017-07-28",
+       "sourceId": "sa-2017-07-28-361901",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 109.2,
+       "momPct": 0.2,
+       "pages": {
+        "summary": 11,
+        "index": 51
+       }
+      },
+      {
+       "published": "2017-08-31",
+       "sourceId": "sa-2017-08-31-362645",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 109.3,
+       "momPct": 0.3,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-06-30",
+       "sourceId": "sa-2017-06-30-361354",
+       "observationMonth": "2017-05",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 109.1,
+       "momPct": 0.2,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-07-28",
+       "sourceId": "sa-2017-07-28-361901",
+       "observationMonth": "2017-06",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 109.2,
+       "momPct": 0.2,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-08-31",
+       "sourceId": "sa-2017-08-31-362645",
+       "observationMonth": "2017-07",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 109.3,
+       "momPct": 0.3,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-09-29",
+       "sourceId": "sa-2017-09-29-363488",
+       "observationMonth": "2017-08",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 109.3,
+       "momPct": 0.3,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-10-31",
+       "sourceId": "sa-2017-10-31-364128",
+       "observationMonth": "2017-09",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 109.3,
+       "momPct": 0.3,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-11-30",
+       "sourceId": "sa-2017-11-30-364998",
+       "observationMonth": "2017-10",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 109.3,
+       "momPct": 0.3,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 99,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-06": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2017-06",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 109,
+     "momPct": -0.2,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-07-28",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-07-28-361901",
+      "pages": {
+       "summary": 11,
+       "index": 51
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.51"
+     },
+     "revisions": [
+      {
+       "published": "2017-08-31",
+       "sourceId": "sa-2017-08-31-362645",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 108.8,
+       "momPct": -0.5,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      },
+      {
+       "published": "2017-09-29",
+       "sourceId": "sa-2017-09-29-363488",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 108.9,
+       "momPct": -0.4,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-07-28",
+       "sourceId": "sa-2017-07-28-361901",
+       "observationMonth": "2017-06",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 109,
+       "momPct": -0.2,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-08-31",
+       "sourceId": "sa-2017-08-31-362645",
+       "observationMonth": "2017-07",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 108.8,
+       "momPct": -0.5,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-09-29",
+       "sourceId": "sa-2017-09-29-363488",
+       "observationMonth": "2017-08",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 108.9,
+       "momPct": -0.4,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-10-31",
+       "sourceId": "sa-2017-10-31-364128",
+       "observationMonth": "2017-09",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 108.9,
+       "momPct": -0.4,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-11-30",
+       "sourceId": "sa-2017-11-30-364998",
+       "observationMonth": "2017-10",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 108.9,
+       "momPct": -0.4,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-12-28",
+       "sourceId": "sa-2017-12-28-365457",
+       "observationMonth": "2017-11",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 108.9,
+       "momPct": -0.4,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 97.2,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-07": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2017-07",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 110.9,
+     "momPct": 1.9,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-08-31",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-08-31-362645",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.47"
+     },
+     "revisions": [
+      {
+       "published": "2017-09-29",
+       "sourceId": "sa-2017-09-29-363488",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 110.7,
+       "momPct": 1.7,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      },
+      {
+       "published": "2017-10-31",
+       "sourceId": "sa-2017-10-31-364128",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 110.6,
+       "momPct": 1.6,
+       "pages": {
+        "summary": 11,
+        "index": 51
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-08-31",
+       "sourceId": "sa-2017-08-31-362645",
+       "observationMonth": "2017-07",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 110.9,
+       "momPct": 1.9,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-09-29",
+       "sourceId": "sa-2017-09-29-363488",
+       "observationMonth": "2017-08",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 110.7,
+       "momPct": 1.7,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-10-31",
+       "sourceId": "sa-2017-10-31-364128",
+       "observationMonth": "2017-09",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 110.6,
+       "momPct": 1.6,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-11-30",
+       "sourceId": "sa-2017-11-30-364998",
+       "observationMonth": "2017-10",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 110.6,
+       "momPct": 1.6,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-12-28",
+       "sourceId": "sa-2017-12-28-365457",
+       "observationMonth": "2017-11",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 110.6,
+       "momPct": 1.6,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2018-01-31",
+       "sourceId": "sa-2018-01-31-366115",
+       "observationMonth": "2017-12",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 110.6,
+       "momPct": 1.6,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 98.2,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-08": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2017-08",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 111.1,
+     "momPct": 0.4,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-09-29",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-09-29-363488",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.47"
+     },
+     "revisions": [
+      {
+       "published": "2017-10-31",
+       "sourceId": "sa-2017-10-31-364128",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 110.7,
+       "momPct": 0.1,
+       "pages": {
+        "summary": 11,
+        "index": 51
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-09-29",
+       "sourceId": "sa-2017-09-29-363488",
+       "observationMonth": "2017-08",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 111.1,
+       "momPct": 0.4,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-10-31",
+       "sourceId": "sa-2017-10-31-364128",
+       "observationMonth": "2017-09",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 110.7,
+       "momPct": 0.1,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-11-30",
+       "sourceId": "sa-2017-11-30-364998",
+       "observationMonth": "2017-10",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 110.7,
+       "momPct": 0.1,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-12-28",
+       "sourceId": "sa-2017-12-28-365457",
+       "observationMonth": "2017-11",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 110.7,
+       "momPct": 0.1,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2018-01-31",
+       "sourceId": "sa-2018-01-31-366115",
+       "observationMonth": "2017-12",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 110.7,
+       "momPct": 0.1,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [
+      {
+       "published": "2018-03-02",
+       "sourceId": "sa-2018-03-02-366455",
+       "observationMonth": "2018-01",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 104.7,
+       "momPct": -0.2,
+       "momPage": 11,
+       "indexPage": 47
+      }
+     ],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 98,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-09": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2017-09",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 110.8,
+     "momPct": 0.1,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-10-31",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-10-31-364128",
+      "pages": {
+       "summary": 11,
+       "index": 51
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.51"
+     },
+     "revisions": [
+      {
+       "published": "2017-11-30",
+       "sourceId": "sa-2017-11-30-364998",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 110.9,
+       "momPct": 0.2,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      },
+      {
+       "published": "2017-12-28",
+       "sourceId": "sa-2017-12-28-365457",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 111.1,
+       "momPct": 0.4,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-10-31",
+       "sourceId": "sa-2017-10-31-364128",
+       "observationMonth": "2017-09",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 110.8,
+       "momPct": 0.1,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-11-30",
+       "sourceId": "sa-2017-11-30-364998",
+       "observationMonth": "2017-10",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 110.9,
+       "momPct": 0.2,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-12-28",
+       "sourceId": "sa-2017-12-28-365457",
+       "observationMonth": "2017-11",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 111.1,
+       "momPct": 0.4,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2018-01-31",
+       "sourceId": "sa-2018-01-31-366115",
+       "observationMonth": "2017-12",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 111.1,
+       "momPct": 0.4,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [
+      {
+       "published": "2018-03-02",
+       "sourceId": "sa-2018-03-02-366455",
+       "observationMonth": "2018-01",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 105,
+       "momPct": 0.3,
+       "momPage": 11,
+       "indexPage": 47
+      }
+     ],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 98.7,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-10": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2017-10",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 109.7,
+     "momPct": -1.1,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-11-30",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-11-30-364998",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.47"
+     },
+     "revisions": [
+      {
+       "published": "2017-12-28",
+       "sourceId": "sa-2017-12-28-365457",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 109.4,
+       "momPct": -1.5,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      },
+      {
+       "published": "2018-01-31",
+       "sourceId": "sa-2018-01-31-366115",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 109.3,
+       "momPct": -1.6,
+       "pages": {
+        "summary": 11,
+        "index": 51
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-11-30",
+       "sourceId": "sa-2017-11-30-364998",
+       "observationMonth": "2017-10",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 109.7,
+       "momPct": -1.1,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-12-28",
+       "sourceId": "sa-2017-12-28-365457",
+       "observationMonth": "2017-11",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 109.4,
+       "momPct": -1.5,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2018-01-31",
+       "sourceId": "sa-2018-01-31-366115",
+       "observationMonth": "2017-12",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 109.3,
+       "momPct": -1.6,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [
+      {
+       "published": "2018-03-02",
+       "sourceId": "sa-2018-03-02-366455",
+       "observationMonth": "2018-01",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 105.5,
+       "momPct": 0.5,
+       "momPage": 11,
+       "indexPage": 47
+      }
+     ],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 99.1,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-11": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2017-11",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 109.6,
+     "momPct": 0.2,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-12-28",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-12-28-365457",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.47"
+     },
+     "revisions": [
+      {
+       "published": "2018-01-31",
+       "sourceId": "sa-2018-01-31-366115",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 109.5,
+       "momPct": 0.2,
+       "pages": {
+        "summary": 11,
+        "index": 51
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-12-28",
+       "sourceId": "sa-2017-12-28-365457",
+       "observationMonth": "2017-11",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 109.6,
+       "momPct": 0.2,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2018-01-31",
+       "sourceId": "sa-2018-01-31-366115",
+       "observationMonth": "2017-12",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 109.5,
+       "momPct": 0.2,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [
+      {
+       "published": "2018-03-02",
+       "sourceId": "sa-2018-03-02-366455",
+       "observationMonth": "2018-01",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 104.2,
+       "momPct": -1.2,
+       "momPage": 11,
+       "indexPage": 47
+      }
+     ],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 99.4,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-12": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2017-12",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 108.9,
+     "momPct": -0.5,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2018-01-31",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2018-01-31-366115",
+      "pages": {
+       "summary": 11,
+       "index": 51
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.51"
+     },
+     "revisions": [],
+     "reports": [
+      {
+       "published": "2018-01-31",
+       "sourceId": "sa-2018-01-31-366115",
+       "observationMonth": "2017-12",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 108.9,
+       "momPct": -0.5,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [
+      {
+       "published": "2018-03-02",
+       "sourceId": "sa-2018-03-02-366455",
+       "observationMonth": "2018-01",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 102.4,
+       "momPct": -1.7,
+       "momPage": 11,
+       "indexPage": 47
+      }
+     ],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 97.2,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2019-11": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2019-11",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 105.4,
+     "momPct": -0.5,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2019-12-30",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2019-12-30-379655",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.47"
+     },
+     "revisions": [
+      {
+       "published": "2020-01-31",
+       "sourceId": "sa-2020-01-31-380445",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 105.5,
+       "momPct": -0.5,
+       "pages": {
+        "summary": 11,
+        "index": 51
+       }
+      },
+      {
+       "published": "2020-02-28",
+       "sourceId": "sa-2020-02-28-380930",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 107.4,
+       "momPct": 0.5,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2019-12-30",
+       "sourceId": "sa-2019-12-30-379655",
+       "observationMonth": "2019-11",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 105.4,
+       "momPct": -0.5,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-01-31",
+       "sourceId": "sa-2020-01-31-380445",
+       "observationMonth": "2019-12",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 105.5,
+       "momPct": -0.5,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-02-28",
+       "sourceId": "sa-2020-02-28-380930",
+       "observationMonth": "2020-01",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 107.4,
+       "momPct": 0.5,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-03-31",
+       "sourceId": "sa-2020-03-31-381441",
+       "observationMonth": "2020-02",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 107.4,
+       "momPct": 0.5,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-04-29",
+       "sourceId": "sa-2020-04-29-382011",
+       "observationMonth": "2020-03",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 107.4,
+       "momPct": 0.5,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-05-29",
+       "sourceId": "sa-2020-05-29-382712",
+       "observationMonth": "2020-04",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 107.4,
+       "momPct": 0.5,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 101.7,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2019-12": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2019-12",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 109.2,
+     "momPct": 3.5,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-01-31",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-01-31-380445",
+      "pages": {
+       "summary": 11,
+       "index": 51
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.51"
+     },
+     "revisions": [
+      {
+       "published": "2020-02-28",
+       "sourceId": "sa-2020-02-28-380930",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 111.4,
+       "momPct": 3.7,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      },
+      {
+       "published": "2020-03-31",
+       "sourceId": "sa-2020-03-31-381441",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 111.3,
+       "momPct": 3.6,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2020-01-31",
+       "sourceId": "sa-2020-01-31-380445",
+       "observationMonth": "2019-12",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 109.2,
+       "momPct": 3.5,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-02-28",
+       "sourceId": "sa-2020-02-28-380930",
+       "observationMonth": "2020-01",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 111.4,
+       "momPct": 3.7,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-03-31",
+       "sourceId": "sa-2020-03-31-381441",
+       "observationMonth": "2020-02",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 111.3,
+       "momPct": 3.6,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-04-29",
+       "sourceId": "sa-2020-04-29-382011",
+       "observationMonth": "2020-03",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 111.3,
+       "momPct": 3.6,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-05-29",
+       "sourceId": "sa-2020-05-29-382712",
+       "observationMonth": "2020-04",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 111.3,
+       "momPct": 3.6,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-06-30",
+       "sourceId": "sa-2020-06-30-383475",
+       "observationMonth": "2020-05",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 111.3,
+       "momPct": 3.6,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 103.9,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-01": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2020-01",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 110,
+     "momPct": -1.3,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-02-28",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-02-28-380930",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.47"
+     },
+     "revisions": [
+      {
+       "published": "2020-03-31",
+       "sourceId": "sa-2020-03-31-381441",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 109.8,
+       "momPct": -1.3,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      },
+      {
+       "published": "2020-04-29",
+       "sourceId": "sa-2020-04-29-382011",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": null,
+       "momPct": -1.5,
+       "pages": {
+        "summary": 11,
+        "index": 51
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2020-02-28",
+       "sourceId": "sa-2020-02-28-380930",
+       "observationMonth": "2020-01",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 110,
+       "momPct": -1.3,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-03-31",
+       "sourceId": "sa-2020-03-31-381441",
+       "observationMonth": "2020-02",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 109.8,
+       "momPct": -1.3,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-04-29",
+       "sourceId": "sa-2020-04-29-382011",
+       "observationMonth": "2020-03",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": null,
+       "momPct": -1.5,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 100.4,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-02": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2020-02",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 105.6,
+     "momPct": -3.8,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-03-31",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-03-31-381441",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.47"
+     },
+     "revisions": [
+      {
+       "published": "2020-04-29",
+       "sourceId": "sa-2020-04-29-382011",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 105.4,
+       "momPct": -3.8,
+       "pages": {
+        "summary": 11,
+        "index": 51
+       }
+      },
+      {
+       "published": "2020-05-29",
+       "sourceId": "sa-2020-05-29-382712",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 105.5,
+       "momPct": -3.7,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2020-03-31",
+       "sourceId": "sa-2020-03-31-381441",
+       "observationMonth": "2020-02",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 105.6,
+       "momPct": -3.8,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-04-29",
+       "sourceId": "sa-2020-04-29-382011",
+       "observationMonth": "2020-03",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 105.4,
+       "momPct": -3.8,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-05-29",
+       "sourceId": "sa-2020-05-29-382712",
+       "observationMonth": "2020-04",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 105.5,
+       "momPct": -3.7,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-06-30",
+       "sourceId": "sa-2020-06-30-383475",
+       "observationMonth": "2020-05",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 105.5,
+       "momPct": -3.7,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-07-31",
+       "sourceId": "sa-2020-07-31-384204",
+       "observationMonth": "2020-06",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 105.5,
+       "momPct": -3.7,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 96.8,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-03": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2020-03",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 110.2,
+     "momPct": 4.6,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-04-29",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-04-29-382011",
+      "pages": {
+       "summary": 11,
+       "index": 51
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.51"
+     },
+     "revisions": [
+      {
+       "published": "2020-05-29",
+       "sourceId": "sa-2020-05-29-382712",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 110.5,
+       "momPct": 4.7,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      },
+      {
+       "published": "2020-06-30",
+       "sourceId": "sa-2020-06-30-383475",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 110.7,
+       "momPct": 4.9,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2020-04-29",
+       "sourceId": "sa-2020-04-29-382011",
+       "observationMonth": "2020-03",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 110.2,
+       "momPct": 4.6,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-05-29",
+       "sourceId": "sa-2020-05-29-382712",
+       "observationMonth": "2020-04",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 110.5,
+       "momPct": 4.7,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-06-30",
+       "sourceId": "sa-2020-06-30-383475",
+       "observationMonth": "2020-05",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 110.7,
+       "momPct": 4.9,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-07-31",
+       "sourceId": "sa-2020-07-31-384204",
+       "observationMonth": "2020-06",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 110.7,
+       "momPct": 4.9,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 101.3,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-04": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2020-04",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 103.9,
+     "momPct": -6,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-05-29",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-05-29-382712",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.47"
+     },
+     "revisions": [
+      {
+       "published": "2020-06-30",
+       "sourceId": "sa-2020-06-30-383475",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 103.3,
+       "momPct": -6.7,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      },
+      {
+       "published": "2020-07-31",
+       "sourceId": "sa-2020-07-31-384204",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 103.4,
+       "momPct": -6.6,
+       "pages": {
+        "summary": 11,
+        "index": 51
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2020-05-29",
+       "sourceId": "sa-2020-05-29-382712",
+       "observationMonth": "2020-04",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 103.9,
+       "momPct": -6,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-06-30",
+       "sourceId": "sa-2020-06-30-383475",
+       "observationMonth": "2020-05",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 103.3,
+       "momPct": -6.7,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-07-31",
+       "sourceId": "sa-2020-07-31-384204",
+       "observationMonth": "2020-06",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 103.4,
+       "momPct": -6.6,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-08-31",
+       "sourceId": "sa-2020-08-31-384736",
+       "observationMonth": "2020-07",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 103.4,
+       "momPct": -6.6,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 98,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-05": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2020-05",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 96.4,
+     "momPct": -6.7,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-06-30",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-06-30-383475",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.47"
+     },
+     "revisions": [
+      {
+       "published": "2020-07-31",
+       "sourceId": "sa-2020-07-31-384204",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 96.2,
+       "momPct": -7,
+       "pages": {
+        "summary": 11,
+        "index": 51
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2020-06-30",
+       "sourceId": "sa-2020-06-30-383475",
+       "observationMonth": "2020-05",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 96.4,
+       "momPct": -6.7,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-07-31",
+       "sourceId": "sa-2020-07-31-384204",
+       "observationMonth": "2020-06",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 96.2,
+       "momPct": -7,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-08-31",
+       "sourceId": "sa-2020-08-31-384736",
+       "observationMonth": "2020-07",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 96.2,
+       "momPct": -7,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-09-29",
+       "sourceId": "sa-2020-09-29-385393",
+       "observationMonth": "2020-08",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 96.2,
+       "momPct": -7,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 90.8,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-06": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2020-06",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 103.1,
+     "momPct": 7.2,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-07-31",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-07-31-384204",
+      "pages": {
+       "summary": 11,
+       "index": 51
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.51"
+     },
+     "revisions": [
+      {
+       "published": "2020-09-29",
+       "sourceId": "sa-2020-09-29-385393",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 103,
+       "momPct": 7.1,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2020-07-31",
+       "sourceId": "sa-2020-07-31-384204",
+       "observationMonth": "2020-06",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 103.1,
+       "momPct": 7.2,
+       "momPage": 11,
+       "indexPage": 51,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-08-31",
+       "sourceId": "sa-2020-08-31-384736",
+       "observationMonth": "2020-07",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 103.1,
+       "momPct": 7.2,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-09-29",
+       "sourceId": "sa-2020-09-29-385393",
+       "observationMonth": "2020-08",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 103,
+       "momPct": 7.1,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 96.8,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-07": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2020-07",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 104.8,
+     "momPct": 1.6,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-08-31",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-08-31-384736",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.47"
+     },
+     "revisions": [
+      {
+       "published": "2020-09-29",
+       "sourceId": "sa-2020-09-29-385393",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 105,
+       "momPct": 1.9,
+       "pages": {
+        "summary": 11,
+        "index": 47
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2020-08-31",
+       "sourceId": "sa-2020-08-31-384736",
+       "observationMonth": "2020-07",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 104.8,
+       "momPct": 1.6,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-09-29",
+       "sourceId": "sa-2020-09-29-385393",
+       "observationMonth": "2020-08",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 105,
+       "momPct": 1.9,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 98.7,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-08": {
+    "series": "KR-B1p",
+    "seriesLabel": "광공업생산지수(계절조정)",
+    "observationMonth": "2020-08",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 104.3,
+     "momPct": -0.7,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-09-29",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-09-29-385393",
+      "pages": {
+       "summary": 11,
+       "index": 47
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.47"
+     },
+     "revisions": [],
+     "reports": [
+      {
+       "published": "2020-09-29",
+       "sourceId": "sa-2020-09-29-385393",
+       "observationMonth": "2020-08",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 104.3,
+       "momPct": -0.7,
+       "momPage": 11,
+       "indexPage": 47,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 99.8,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y033_AB00_2_201301_202612.json",
+     "sourceHash": "98d92a21b7461498b41d9ccadf318c81f1651fefbf23710f069ac3a0b9d4ebd8",
+     "fetchedAt": "2026-12-17T13:20:47.014Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   }
+  },
+  "KR-B1b": {
+   "2017-03": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2017-03",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 121.9,
+     "momPct": 0,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-04-28",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-04-28-360291",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [
+      {
+       "published": "2017-05-31",
+       "sourceId": "sa-2017-05-31-360920",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 121.8,
+       "momPct": -0.1,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      },
+      {
+       "published": "2017-06-30",
+       "sourceId": "sa-2017-06-30-361354",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 121.5,
+       "momPct": -0.3,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-04-28",
+       "sourceId": "sa-2017-04-28-360291",
+       "observationMonth": "2017-03",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 121.9,
+       "momPct": 0,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-05-31",
+       "sourceId": "sa-2017-05-31-360920",
+       "observationMonth": "2017-04",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 121.8,
+       "momPct": -0.1,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-06-30",
+       "sourceId": "sa-2017-06-30-361354",
+       "observationMonth": "2017-05",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 121.5,
+       "momPct": -0.3,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 92.6,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-04": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2017-04",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 122.6,
+     "momPct": 0.7,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-05-31",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-05-31-360920",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [
+      {
+       "published": "2017-06-30",
+       "sourceId": "sa-2017-06-30-361354",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 122.3,
+       "momPct": 0.7,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-05-31",
+       "sourceId": "sa-2017-05-31-360920",
+       "observationMonth": "2017-04",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 122.6,
+       "momPct": 0.7,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-06-30",
+       "sourceId": "sa-2017-06-30-361354",
+       "observationMonth": "2017-05",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 122.3,
+       "momPct": 0.7,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-07-28",
+       "sourceId": "sa-2017-07-28-361901",
+       "observationMonth": "2017-06",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 122.3,
+       "momPct": 0.7,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 93.2,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-05": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2017-05",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 121.2,
+     "momPct": -0.9,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-06-30",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-06-30-361354",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [
+      {
+       "published": "2017-07-28",
+       "sourceId": "sa-2017-07-28-361901",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 121,
+       "momPct": -1.1,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-06-30",
+       "sourceId": "sa-2017-06-30-361354",
+       "observationMonth": "2017-05",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 121.2,
+       "momPct": -0.9,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-07-28",
+       "sourceId": "sa-2017-07-28-361901",
+       "observationMonth": "2017-06",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 121,
+       "momPct": -1.1,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-08-31",
+       "sourceId": "sa-2017-08-31-362645",
+       "observationMonth": "2017-07",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 121,
+       "momPct": -1.1,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 93.2,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-06": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2017-06",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 122.3,
+     "momPct": 1.1,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-07-28",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-07-28-361901",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [
+      {
+       "published": "2017-08-31",
+       "sourceId": "sa-2017-08-31-362645",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 122.5,
+       "momPct": 1.2,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      },
+      {
+       "published": "2017-09-29",
+       "sourceId": "sa-2017-09-29-363488",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 122.6,
+       "momPct": 1.3,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-07-28",
+       "sourceId": "sa-2017-07-28-361901",
+       "observationMonth": "2017-06",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 122.3,
+       "momPct": 1.1,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-08-31",
+       "sourceId": "sa-2017-08-31-362645",
+       "observationMonth": "2017-07",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 122.5,
+       "momPct": 1.2,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-09-29",
+       "sourceId": "sa-2017-09-29-363488",
+       "observationMonth": "2017-08",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 122.6,
+       "momPct": 1.3,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 94,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-07": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2017-07",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 122.7,
+     "momPct": 0.2,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-08-31",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-08-31-362645",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [
+      {
+       "published": "2017-09-29",
+       "sourceId": "sa-2017-09-29-363488",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 122.7,
+       "momPct": 0.1,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      },
+      {
+       "published": "2017-10-31",
+       "sourceId": "sa-2017-10-31-364128",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 122.8,
+       "momPct": 0.2,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-08-31",
+       "sourceId": "sa-2017-08-31-362645",
+       "observationMonth": "2017-07",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 122.7,
+       "momPct": 0.2,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-09-29",
+       "sourceId": "sa-2017-09-29-363488",
+       "observationMonth": "2017-08",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 122.7,
+       "momPct": 0.1,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-10-31",
+       "sourceId": "sa-2017-10-31-364128",
+       "observationMonth": "2017-09",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 122.8,
+       "momPct": 0.2,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 93.2,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-08": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2017-08",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 121.5,
+     "momPct": -1,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-09-29",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-09-29-363488",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [
+      {
+       "published": "2017-10-31",
+       "sourceId": "sa-2017-10-31-364128",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 121.7,
+       "momPct": -0.9,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      },
+      {
+       "published": "2017-11-30",
+       "sourceId": "sa-2017-11-30-364998",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 121.8,
+       "momPct": -0.8,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-09-29",
+       "sourceId": "sa-2017-09-29-363488",
+       "observationMonth": "2017-08",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 121.5,
+       "momPct": -1,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-10-31",
+       "sourceId": "sa-2017-10-31-364128",
+       "observationMonth": "2017-09",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 121.7,
+       "momPct": -0.9,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-11-30",
+       "sourceId": "sa-2017-11-30-364998",
+       "observationMonth": "2017-10",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 121.8,
+       "momPct": -0.8,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 92.9,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-09": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2017-09",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 125.5,
+     "momPct": 3.1,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-10-31",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-10-31-364128",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [
+      {
+       "published": "2017-11-30",
+       "sourceId": "sa-2017-11-30-364998",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 125.6,
+       "momPct": 3.1,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-10-31",
+       "sourceId": "sa-2017-10-31-364128",
+       "observationMonth": "2017-09",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 125.5,
+       "momPct": 3.1,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-11-30",
+       "sourceId": "sa-2017-11-30-364998",
+       "observationMonth": "2017-10",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 125.6,
+       "momPct": 3.1,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-12-28",
+       "sourceId": "sa-2017-12-28-365457",
+       "observationMonth": "2017-11",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 125.6,
+       "momPct": 3.1,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 95.3,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-10": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2017-10",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 122,
+     "momPct": -2.9,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-11-30",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-11-30-364998",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [
+      {
+       "published": "2018-01-31",
+       "sourceId": "sa-2018-01-31-366115",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 124.9,
+       "momPct": -2.9,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-11-30",
+       "sourceId": "sa-2017-11-30-364998",
+       "observationMonth": "2017-10",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 122,
+       "momPct": -2.9,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2017-12-28",
+       "sourceId": "sa-2017-12-28-365457",
+       "observationMonth": "2017-11",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 122,
+       "momPct": -2.9,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2018-01-31",
+       "sourceId": "sa-2018-01-31-366115",
+       "observationMonth": "2017-12",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 124.9,
+       "momPct": -2.9,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 94.1,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-11": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2017-11",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 128.8,
+     "momPct": 5.6,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2017-12-28",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2017-12-28-365457",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [
+      {
+       "published": "2018-01-31",
+       "sourceId": "sa-2018-01-31-366115",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100",
+       "index": 128.9,
+       "momPct": 5.7,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-12-28",
+       "sourceId": "sa-2017-12-28-365457",
+       "observationMonth": "2017-11",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 128.8,
+       "momPct": 5.6,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      },
+      {
+       "published": "2018-01-31",
+       "sourceId": "sa-2018-01-31-366115",
+       "observationMonth": "2017-12",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": false,
+       "index": 128.9,
+       "momPct": 5.7,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [
+      {
+       "published": "2018-03-02",
+       "sourceId": "sa-2018-03-02-366455",
+       "observationMonth": "2018-01",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 109.6,
+       "momPct": 4.8,
+       "momPage": 11,
+       "indexPage": 34
+      }
+     ],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 97.7,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-12": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2017-12",
+    "unit": "2010=100",
+    "baseYear": 2010,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 123.7,
+     "momPct": -4,
+     "unit": "2010=100",
+     "baseYear": 2010,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2018-01-31",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2018-01-31-366115",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [],
+     "reports": [
+      {
+       "published": "2018-01-31",
+       "sourceId": "sa-2018-01-31-366115",
+       "observationMonth": "2017-12",
+       "baseYear": 2010,
+       "isFirstEditionOfMonth": true,
+       "index": 123.7,
+       "momPct": -4,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2010=100"
+      }
+     ],
+     "crossBaseEditions": [
+      {
+       "published": "2018-03-02",
+       "sourceId": "sa-2018-03-02-366455",
+       "observationMonth": "2018-01",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 106.7,
+       "momPct": -2.6,
+       "momPage": 11,
+       "indexPage": 34
+      }
+     ],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 95.6,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2019-11": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2019-11",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 115.7,
+     "momPct": 3,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2019-12-30",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2019-12-30-379655",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [
+      {
+       "published": "2020-01-31",
+       "sourceId": "sa-2020-01-31-380445",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 115.7,
+       "momPct": 3.1,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      },
+      {
+       "published": "2020-02-28",
+       "sourceId": "sa-2020-02-28-380930",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 115.5,
+       "momPct": 1.8,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2019-12-30",
+       "sourceId": "sa-2019-12-30-379655",
+       "observationMonth": "2019-11",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 115.7,
+       "momPct": 3,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-01-31",
+       "sourceId": "sa-2020-01-31-380445",
+       "observationMonth": "2019-12",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 115.7,
+       "momPct": 3.1,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-02-28",
+       "sourceId": "sa-2020-02-28-380930",
+       "observationMonth": "2020-01",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 115.5,
+       "momPct": 1.8,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 102.9,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2019-12": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2019-12",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 116,
+     "momPct": 0.3,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-01-31",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-01-31-380445",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [
+      {
+       "published": "2020-02-28",
+       "sourceId": "sa-2020-02-28-380930",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 116.2,
+       "momPct": 0.6,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2020-01-31",
+       "sourceId": "sa-2020-01-31-380445",
+       "observationMonth": "2019-12",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 116,
+       "momPct": 0.3,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-02-28",
+       "sourceId": "sa-2020-02-28-380930",
+       "observationMonth": "2020-01",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 116.2,
+       "momPct": 0.6,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-03-31",
+       "sourceId": "sa-2020-03-31-381441",
+       "observationMonth": "2020-02",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 116.2,
+       "momPct": 0.6,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 103.9,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-01": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2020-01",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 112.6,
+     "momPct": -3.1,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-02-28",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-02-28-380930",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [],
+     "reports": [
+      {
+       "published": "2020-02-28",
+       "sourceId": "sa-2020-02-28-380930",
+       "observationMonth": "2020-01",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 112.6,
+       "momPct": -3.1,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-03-31",
+       "sourceId": "sa-2020-03-31-381441",
+       "observationMonth": "2020-02",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 112.6,
+       "momPct": -3.1,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-04-29",
+       "sourceId": "sa-2020-04-29-382011",
+       "observationMonth": "2020-03",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 112.6,
+       "momPct": -3.1,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 100.8,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-02": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2020-02",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 105.9,
+     "momPct": -6,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-03-31",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-03-31-381441",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [
+      {
+       "published": "2020-04-29",
+       "sourceId": "sa-2020-04-29-382011",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 105.8,
+       "momPct": -6,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2020-03-31",
+       "sourceId": "sa-2020-03-31-381441",
+       "observationMonth": "2020-02",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 105.9,
+       "momPct": -6,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-04-29",
+       "sourceId": "sa-2020-04-29-382011",
+       "observationMonth": "2020-03",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 105.8,
+       "momPct": -6,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-05-29",
+       "sourceId": "sa-2020-05-29-382712",
+       "observationMonth": "2020-04",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 105.8,
+       "momPct": -6,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 95.5,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-03": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2020-03",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 104.7,
+     "momPct": -1,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-04-29",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-04-29-382011",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [
+      {
+       "published": "2020-06-30",
+       "sourceId": "sa-2020-06-30-383475",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 104.8,
+       "momPct": -0.9,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2020-04-29",
+       "sourceId": "sa-2020-04-29-382011",
+       "observationMonth": "2020-03",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 104.7,
+       "momPct": -1,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-05-29",
+       "sourceId": "sa-2020-05-29-382712",
+       "observationMonth": "2020-04",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 104.7,
+       "momPct": -1,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-06-30",
+       "sourceId": "sa-2020-06-30-383475",
+       "observationMonth": "2020-05",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 104.8,
+       "momPct": -0.9,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 93.9,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-04": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2020-04",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 110.3,
+     "momPct": 5.3,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-05-29",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-05-29-382712",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [
+      {
+       "published": "2020-06-30",
+       "sourceId": "sa-2020-06-30-383475",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 110.4,
+       "momPct": 5.3,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2020-05-29",
+       "sourceId": "sa-2020-05-29-382712",
+       "observationMonth": "2020-04",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 110.3,
+       "momPct": 5.3,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-06-30",
+       "sourceId": "sa-2020-06-30-383475",
+       "observationMonth": "2020-05",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 110.4,
+       "momPct": 5.3,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-07-31",
+       "sourceId": "sa-2020-07-31-384204",
+       "observationMonth": "2020-06",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 110.4,
+       "momPct": 5.3,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 96.9,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-05": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2020-05",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 115.5,
+     "momPct": 4.6,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-06-30",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-06-30-383475",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [
+      {
+       "published": "2020-07-31",
+       "sourceId": "sa-2020-07-31-384204",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 115.4,
+       "momPct": 4.5,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      },
+      {
+       "published": "2020-08-31",
+       "sourceId": "sa-2020-08-31-384736",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 115.5,
+       "momPct": 4.6,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2020-06-30",
+       "sourceId": "sa-2020-06-30-383475",
+       "observationMonth": "2020-05",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 115.5,
+       "momPct": 4.6,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-07-31",
+       "sourceId": "sa-2020-07-31-384204",
+       "observationMonth": "2020-06",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 115.4,
+       "momPct": 4.5,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-08-31",
+       "sourceId": "sa-2020-08-31-384736",
+       "observationMonth": "2020-07",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 115.5,
+       "momPct": 4.6,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 101.4,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-06": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2020-06",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 118.2,
+     "momPct": 2.4,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-07-31",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-07-31-384204",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [
+      {
+       "published": "2020-08-31",
+       "sourceId": "sa-2020-08-31-384736",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100",
+       "index": 118.2,
+       "momPct": 2.3,
+       "pages": {
+        "summary": 11,
+        "index": 34
+       }
+      }
+     ],
+     "reports": [
+      {
+       "published": "2020-07-31",
+       "sourceId": "sa-2020-07-31-384204",
+       "observationMonth": "2020-06",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 118.2,
+       "momPct": 2.4,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-08-31",
+       "sourceId": "sa-2020-08-31-384736",
+       "observationMonth": "2020-07",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 118.2,
+       "momPct": 2.3,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-09-29",
+       "sourceId": "sa-2020-09-29-385393",
+       "observationMonth": "2020-08",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 118.2,
+       "momPct": 2.3,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 103.5,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-07": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2020-07",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 111.1,
+     "momPct": -6,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-08-31",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-08-31-384736",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [],
+     "reports": [
+      {
+       "published": "2020-08-31",
+       "sourceId": "sa-2020-08-31-384736",
+       "observationMonth": "2020-07",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 111.1,
+       "momPct": -6,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      },
+      {
+       "published": "2020-09-29",
+       "sourceId": "sa-2020-09-29-385393",
+       "observationMonth": "2020-08",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": false,
+       "index": 111.1,
+       "momPct": -6,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "REVISED",
+       "editionLabel": "개정 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 98.7,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-08": {
+    "series": "KR-B1b",
+    "seriesLabel": "소매판매액지수(계절조정)",
+    "observationMonth": "2020-08",
+    "unit": "2015=100",
+    "baseYear": 2015,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 114.4,
+     "momPct": 3,
+     "unit": "2015=100",
+     "baseYear": 2015,
+     "seasonalAdjustment": "계절조정",
+     "firstRelease": {
+      "published": "2020-09-29",
+      "edition": "최초 공표(잠정치 p)",
+      "sourceId": "sa-2020-09-29-385393",
+      "pages": {
+       "summary": 11,
+       "index": 34
+      },
+      "note": "전월비 표: 요약 p.11 / 지수 표: p.34"
+     },
+     "revisions": [],
+     "reports": [
+      {
+       "published": "2020-09-29",
+       "sourceId": "sa-2020-09-29-385393",
+       "observationMonth": "2020-08",
+       "baseYear": 2015,
+       "isFirstEditionOfMonth": true,
+       "index": 114.4,
+       "momPct": 3,
+       "momPage": 11,
+       "indexPage": 34,
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표(잠정치 p)",
+       "baseEdition": "2015=100"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "가격·증감률(momPct)은 모델 지수 원값(value) 자리에 넣지 않는다. 같은 기준연도 판 안에서만 개정 이력을 잇는다."
+    },
+    "K-Rev": {
+     "value": 101.5,
+     "unit": "2020=100",
+     "baseYear": 2020,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y100_G0_T3_201301_202612.json",
+     "sourceHash": "ef844c022f72d7b13e6b8c9c8949669c1791284b8d8e723516dc3e598dd42736",
+     "fetchedAt": "2026-12-17T13:20:55.396Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   }
+  },
+  "KR-B2": {
+   "2017-03": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2017-03",
+    "unit": null,
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "미확정",
+     "value": null,
+     "momPct": null,
+     "unit": null,
+     "baseYear": null,
+     "firstRelease": null,
+     "revisions": [],
+     "reports": [],
+     "crossBaseEditions": [],
+     "note": "이번 조사에서 해당 월 고용동향 원문을 복원하지 못했다(추정·대체 없음)."
+    },
+    "K-Rev": {
+     "value": 26710,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-04": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2017-04",
+    "unit": null,
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "미확정",
+     "value": null,
+     "momPct": null,
+     "unit": null,
+     "baseYear": null,
+     "firstRelease": null,
+     "revisions": [],
+     "reports": [],
+     "crossBaseEditions": [],
+     "note": "이번 조사에서 해당 월 고용동향 원문을 복원하지 못했다(추정·대체 없음)."
+    },
+    "K-Rev": {
+     "value": 26698,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-05": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2017-05",
+    "unit": null,
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "미확정",
+     "value": null,
+     "momPct": null,
+     "unit": null,
+     "baseYear": null,
+     "firstRelease": null,
+     "revisions": [],
+     "reports": [],
+     "crossBaseEditions": [],
+     "note": "이번 조사에서 해당 월 고용동향 원문을 복원하지 못했다(추정·대체 없음)."
+    },
+    "K-Rev": {
+     "value": 26717,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-06": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2017-06",
+    "unit": null,
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "미확정",
+     "value": null,
+     "momPct": null,
+     "unit": null,
+     "baseYear": null,
+     "firstRelease": null,
+     "revisions": [],
+     "reports": [],
+     "crossBaseEditions": [],
+     "note": "이번 조사에서 해당 월 고용동향 원문을 복원하지 못했다(추정·대체 없음)."
+    },
+    "K-Rev": {
+     "value": 26705,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-07": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2017-07",
+    "unit": null,
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "미확정",
+     "value": null,
+     "momPct": null,
+     "unit": null,
+     "baseYear": null,
+     "firstRelease": null,
+     "revisions": [],
+     "reports": [],
+     "crossBaseEditions": [],
+     "note": "이번 조사에서 해당 월 고용동향 원문을 복원하지 못했다(추정·대체 없음)."
+    },
+    "K-Rev": {
+     "value": 26741,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-08": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2017-08",
+    "unit": "천명",
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 26553,
+     "momPct": null,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "rawValue": 26740,
+     "firstRelease": {
+      "published": "2017-09-13",
+      "edition": "최초 공표",
+      "sourceId": "emp-2017-09-13-363042",
+      "pages": {
+       "summary": 11,
+       "index": 11
+      },
+      "note": "고용동향 보도자료 p.11 경제활동인구 구성 표(취업자 계절조정계열 26,553천명, 원계열 26,740천명)"
+     },
+     "revisions": [
+      {
+       "status": "K_REV_NET_DIFFERENCE_ONLY",
+       "note": "현행 K-Rev(26720) − 최초 공표(26553) = 167천명. 단계별 개정 시점은 이번 조사에서 미확정."
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-09-13",
+       "sourceId": "emp-2017-09-13-363042",
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표",
+       "value": 26553,
+       "rawValue": 26740,
+       "page": 11,
+       "unit": "천명",
+       "seasonalAdjustment": "계절조정"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "최초 공표 이후 다음 달 판본에서 값 유지(2017-09)는 확인했다. 그 뒤 계절조정 재추정 등으로 달라진 단계별 시점은 미확정이며 K-Rev와의 순차이만 기록한다."
+    },
+    "K-Rev": {
+     "value": 26720,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-09": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2017-09",
+    "unit": "천명",
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 26599,
+     "momPct": null,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "rawValue": 26844,
+     "firstRelease": {
+      "published": "2017-10-18",
+      "edition": "최초 공표",
+      "sourceId": "emp-2017-10-18-363732",
+      "pages": {
+       "summary": 11,
+       "index": 11
+      },
+      "note": "고용동향 보도자료 p.11 경제활동인구 구성 표(취업자 계절조정계열 26,599천명, 원계열 26,844천명)"
+     },
+     "revisions": [
+      {
+       "published": "2017-11-15",
+       "sourceId": "emp-2017-11-15-364645",
+       "page": 11,
+       "saThousand": 26599,
+       "note": "다음 달 보도자료(2017-10월분) 표의 2017-09 계절조정 값이 26,599로 동일(수정 없음)",
+       "status": "NO_CHANGE"
+      },
+      {
+       "status": "K_REV_NET_DIFFERENCE_ONLY",
+       "note": "현행 K-Rev(26780) − 최초 공표(26599) = 181천명. 단계별 개정 시점은 이번 조사에서 미확정."
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-10-18",
+       "sourceId": "emp-2017-10-18-363732",
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표",
+       "value": 26599,
+       "rawValue": 26844,
+       "page": 11,
+       "unit": "천명",
+       "seasonalAdjustment": "계절조정"
+      },
+      {
+       "published": "2017-11-15",
+       "sourceId": "emp-2017-11-15-364645",
+       "edition": "NEXT_RELEASE_CHECK",
+       "editionLabel": "다음 달 보도자료 확인(같은 값)",
+       "value": 26599,
+       "rawValue": null,
+       "page": 11,
+       "unit": "천명",
+       "seasonalAdjustment": "계절조정"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "최초 공표 이후 다음 달 판본에서 값 유지(2017-09)는 확인했다. 그 뒤 계절조정 재추정 등으로 달라진 단계별 시점은 미확정이며 K-Rev와의 순차이만 기록한다."
+    },
+    "K-Rev": {
+     "value": 26780,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-10": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2017-10",
+    "unit": "천명",
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 26593,
+     "momPct": null,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "rawValue": 26855,
+     "firstRelease": {
+      "published": "2017-11-15",
+      "edition": "최초 공표",
+      "sourceId": "emp-2017-11-15-364645",
+      "pages": {
+       "summary": 11,
+       "index": 11
+      },
+      "note": "고용동향 보도자료 p.11 경제활동인구 구성 표(취업자 계절조정계열 26,593천명, 원계열 26,855천명)"
+     },
+     "revisions": [
+      {
+       "status": "K_REV_NET_DIFFERENCE_ONLY",
+       "note": "현행 K-Rev(26790) − 최초 공표(26593) = 197천명. 단계별 개정 시점은 이번 조사에서 미확정."
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-11-15",
+       "sourceId": "emp-2017-11-15-364645",
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표",
+       "value": 26593,
+       "rawValue": 26855,
+       "page": 11,
+       "unit": "천명",
+       "seasonalAdjustment": "계절조정"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "최초 공표 이후 다음 달 판본에서 값 유지(2017-09)는 확인했다. 그 뒤 계절조정 재추정 등으로 달라진 단계별 시점은 미확정이며 K-Rev와의 순차이만 기록한다."
+    },
+    "K-Rev": {
+     "value": 26790,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-11": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2017-11",
+    "unit": "천명",
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 26629,
+     "momPct": null,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "rawValue": 26845,
+     "firstRelease": {
+      "published": "2017-12-13",
+      "edition": "최초 공표",
+      "sourceId": "emp-2017-12-13-365185",
+      "pages": {
+       "summary": 11,
+       "index": 11
+      },
+      "note": "고용동향 보도자료 p.11 경제활동인구 구성 표(취업자 계절조정계열 26,629천명, 원계열 26,845천명)"
+     },
+     "revisions": [
+      {
+       "status": "K_REV_NET_DIFFERENCE_ONLY",
+       "note": "현행 K-Rev(26792) − 최초 공표(26629) = 163천명. 단계별 개정 시점은 이번 조사에서 미확정."
+      }
+     ],
+     "reports": [
+      {
+       "published": "2017-12-13",
+       "sourceId": "emp-2017-12-13-365185",
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표",
+       "value": 26629,
+       "rawValue": 26845,
+       "page": 11,
+       "unit": "천명",
+       "seasonalAdjustment": "계절조정"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "최초 공표 이후 다음 달 판본에서 값 유지(2017-09)는 확인했다. 그 뒤 계절조정 재추정 등으로 달라진 단계별 시점은 미확정이며 K-Rev와의 순차이만 기록한다."
+    },
+    "K-Rev": {
+     "value": 26792,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2017-12": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2017-12",
+    "unit": null,
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "미확정",
+     "value": null,
+     "momPct": null,
+     "unit": null,
+     "baseYear": null,
+     "firstRelease": null,
+     "revisions": [],
+     "reports": [],
+     "crossBaseEditions": [],
+     "note": "이번 조사에서 해당 월 고용동향 원문을 복원하지 못했다(추정·대체 없음)."
+    },
+    "K-Rev": {
+     "value": 26856,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2019-11": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2019-11",
+    "unit": null,
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "미확정",
+     "value": null,
+     "momPct": null,
+     "unit": null,
+     "baseYear": null,
+     "firstRelease": null,
+     "revisions": [],
+     "reports": [],
+     "crossBaseEditions": [],
+     "note": "이번 조사에서 해당 월 고용동향 원문을 복원하지 못했다(추정·대체 없음)."
+    },
+    "K-Rev": {
+     "value": 27289,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2019-12": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2019-12",
+    "unit": null,
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "미확정",
+     "value": null,
+     "momPct": null,
+     "unit": null,
+     "baseYear": null,
+     "firstRelease": null,
+     "revisions": [],
+     "reports": [],
+     "crossBaseEditions": [],
+     "note": "이번 조사에서 해당 월 고용동향 원문을 복원하지 못했다(추정·대체 없음)."
+    },
+    "K-Rev": {
+     "value": 27450,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-01": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2020-01",
+    "unit": null,
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "미확정",
+     "value": null,
+     "momPct": null,
+     "unit": null,
+     "baseYear": null,
+     "firstRelease": null,
+     "revisions": [],
+     "reports": [],
+     "crossBaseEditions": [],
+     "note": "이번 조사에서 해당 월 고용동향 원문을 복원하지 못했다(추정·대체 없음)."
+    },
+    "K-Rev": {
+     "value": 27538,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-02": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2020-02",
+    "unit": null,
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "미확정",
+     "value": null,
+     "momPct": null,
+     "unit": null,
+     "baseYear": null,
+     "firstRelease": null,
+     "revisions": [],
+     "reports": [],
+     "crossBaseEditions": [],
+     "note": "이번 조사에서 해당 월 고용동향 원문을 복원하지 못했다(추정·대체 없음)."
+    },
+    "K-Rev": {
+     "value": 27468,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-03": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2020-03",
+    "unit": null,
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "미확정",
+     "value": null,
+     "momPct": null,
+     "unit": null,
+     "baseYear": null,
+     "firstRelease": null,
+     "revisions": [],
+     "reports": [],
+     "crossBaseEditions": [],
+     "note": "이번 조사에서 해당 월 고용동향 원문을 복원하지 못했다(추정·대체 없음)."
+    },
+    "K-Rev": {
+     "value": 26831,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-04": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2020-04",
+    "unit": null,
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "미확정",
+     "value": null,
+     "momPct": null,
+     "unit": null,
+     "baseYear": null,
+     "firstRelease": null,
+     "revisions": [],
+     "reports": [],
+     "crossBaseEditions": [],
+     "note": "이번 조사에서 해당 월 고용동향 원문을 복원하지 못했다(추정·대체 없음)."
+    },
+    "K-Rev": {
+     "value": 26538,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-05": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2020-05",
+    "unit": "천명",
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "PARTIAL_VINTAGE_RESTORED",
+     "value": 26657,
+     "momPct": null,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "rawValue": 26930,
+     "firstRelease": {
+      "published": "2020-06-10",
+      "edition": "최초 공표",
+      "sourceId": "emp-2020-06-10-382910",
+      "pages": {
+       "summary": 11,
+       "index": 11
+      },
+      "note": "고용동향 보도자료 p.11 경제활동인구 구성 표(취업자 계절조정계열 26,657천명, 원계열 26,930천명)"
+     },
+     "revisions": [
+      {
+       "status": "K_REV_NET_DIFFERENCE_ONLY",
+       "note": "현행 K-Rev(26634) − 최초 공표(26657) = -23천명. 단계별 개정 시점은 이번 조사에서 미확정."
+      }
+     ],
+     "reports": [
+      {
+       "published": "2020-06-10",
+       "sourceId": "emp-2020-06-10-382910",
+       "edition": "FIRST_RELEASE",
+       "editionLabel": "최초 공표",
+       "value": 26657,
+       "rawValue": 26930,
+       "page": 11,
+       "unit": "천명",
+       "seasonalAdjustment": "계절조정"
+      }
+     ],
+     "crossBaseEditions": [],
+     "note": "최초 공표 이후 다음 달 판본에서 값 유지(2017-09)는 확인했다. 그 뒤 계절조정 재추정 등으로 달라진 단계별 시점은 미확정이며 K-Rev와의 순차이만 기록한다."
+    },
+    "K-Rev": {
+     "value": 26634,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-06": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2020-06",
+    "unit": null,
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "미확정",
+     "value": null,
+     "momPct": null,
+     "unit": null,
+     "baseYear": null,
+     "firstRelease": null,
+     "revisions": [],
+     "reports": [],
+     "crossBaseEditions": [],
+     "note": "이번 조사에서 해당 월 고용동향 원문을 복원하지 못했다(추정·대체 없음)."
+    },
+    "K-Rev": {
+     "value": 26719,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-07": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2020-07",
+    "unit": null,
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "미확정",
+     "value": null,
+     "momPct": null,
+     "unit": null,
+     "baseYear": null,
+     "firstRelease": null,
+     "revisions": [],
+     "reports": [],
+     "crossBaseEditions": [],
+     "note": "이번 조사에서 해당 월 고용동향 원문을 복원하지 못했다(추정·대체 없음)."
+    },
+    "K-Rev": {
+     "value": 26794,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   },
+   "2020-08": {
+    "series": "KR-B2",
+    "seriesLabel": "취업자 수(계절조정)",
+    "observationMonth": "2020-08",
+    "unit": null,
+    "baseYear": null,
+    "seasonalAdjustment": "계절조정",
+    "Partial Vintage": {
+     "status": "미확정",
+     "value": null,
+     "momPct": null,
+     "unit": null,
+     "baseYear": null,
+     "firstRelease": null,
+     "revisions": [],
+     "reports": [],
+     "crossBaseEditions": [],
+     "note": "이번 조사에서 해당 월 고용동향 원문을 복원하지 못했다(추정·대체 없음)."
+    },
+    "K-Rev": {
+     "value": 26870,
+     "unit": "천명",
+     "baseYear": null,
+     "seasonalAdjustment": "계절조정",
+     "sourceFile": "data/macro-kr3-series/901Y027_I61BA_I28B_201301_202612.json",
+     "sourceHash": "a1f5ba18449289f588d83ec058102bf3ed3ff38f5fc2cd0bc6bd890dee39c5a2",
+     "fetchedAt": "2026-12-17T13:21:04.135Z"
+    },
+    "K-Live": {
+     "status": "미확정",
+     "value": null,
+     "reason": "NOT_COLLECTED_FUTURE",
+     "plannedStart": "2027-01",
+     "note": "K-Live 전진 스냅숏은 2027-01부터 수집 예정 — 아직 없음(외삽·대체 없음)"
+    }
+   }
+  }
+ },
+ "sourceRegister": {
+  "sa-2017-04-28-360291": {
+   "id": "sa-2017-04-28-360291",
+   "kind": "산업활동동향 보도자료",
+   "title": "2017년 3월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=360291&seq=1",
+   "published": "2017-04-28",
+   "observationMonth": "2017-03",
+   "baseYear": 2010,
+   "format": "PDF",
+   "sha256": "51290eb51b7d151b1ba4d747516d1fd21341af19d7a558dd9045555c2633f650",
+   "bytes": 2395956,
+   "pages": 94,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 51,
+    "retail": 34
+   }
+  },
+  "sa-2017-05-31-360920": {
+   "id": "sa-2017-05-31-360920",
+   "kind": "산업활동동향 보도자료",
+   "title": "2017년 4월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=360920&seq=2",
+   "published": "2017-05-31",
+   "observationMonth": "2017-04",
+   "baseYear": 2010,
+   "format": "PDF",
+   "sha256": "f4c12886c2cb4d937130060b483809d5676e0d1354b1af0873903d23e64803d2",
+   "bytes": 2273687,
+   "pages": 90,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   }
+  },
+  "sa-2017-06-30-361354": {
+   "id": "sa-2017-06-30-361354",
+   "kind": "산업활동동향 보도자료",
+   "title": "2017년 5월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=361354&seq=2",
+   "published": "2017-06-30",
+   "observationMonth": "2017-05",
+   "baseYear": 2010,
+   "format": "PDF",
+   "sha256": "938c73aaba8f89b62095d5a7a1158be3332595b0d1ac7b5174931dab6a2e8bbc",
+   "bytes": 2299503,
+   "pages": 90,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   }
+  },
+  "sa-2017-07-28-361901": {
+   "id": "sa-2017-07-28-361901",
+   "kind": "산업활동동향 보도자료",
+   "title": "2017년 6월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=361901&seq=2",
+   "published": "2017-07-28",
+   "observationMonth": "2017-06",
+   "baseYear": 2010,
+   "format": "PDF",
+   "sha256": "21903b682a609795dc85e4dfb2d897d8f2171ef620bf616ce165682597b90f57",
+   "bytes": 2388463,
+   "pages": 94,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 51,
+    "retail": 34
+   }
+  },
+  "sa-2017-08-31-362645": {
+   "id": "sa-2017-08-31-362645",
+   "kind": "산업활동동향 보도자료",
+   "title": "2017년 7월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=362645&seq=2",
+   "published": "2017-08-31",
+   "observationMonth": "2017-07",
+   "baseYear": 2010,
+   "format": "PDF",
+   "sha256": "c049f23f379d609a137309b9cc271d47f088f55a8ec4e262e682cbdbfa0d5e19",
+   "bytes": 2294866,
+   "pages": 90,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   }
+  },
+  "sa-2017-09-29-363488": {
+   "id": "sa-2017-09-29-363488",
+   "kind": "산업활동동향 보도자료",
+   "title": "2017년 8월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=363488&seq=2",
+   "published": "2017-09-29",
+   "observationMonth": "2017-08",
+   "baseYear": 2010,
+   "format": "PDF",
+   "sha256": "765e42e3c692257a8cfdfdad6f5e66d96b30a0e335521d8f38a4f171d4f23ab0",
+   "bytes": 2304238,
+   "pages": 90,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   }
+  },
+  "sa-2017-10-31-364128": {
+   "id": "sa-2017-10-31-364128",
+   "kind": "산업활동동향 보도자료",
+   "title": "2017년 9월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=364128&seq=2",
+   "published": "2017-10-31",
+   "observationMonth": "2017-09",
+   "baseYear": 2010,
+   "format": "PDF",
+   "sha256": "cef3282fe56f45e2df72f7d0acf0e11964b072fac8f06d95b2bfa9c8c2c3bdd9",
+   "bytes": 1386813,
+   "pages": 94,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 51,
+    "retail": 34
+   }
+  },
+  "sa-2017-11-30-364998": {
+   "id": "sa-2017-11-30-364998",
+   "kind": "산업활동동향 보도자료",
+   "title": "2017년 10월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=364998&seq=2",
+   "published": "2017-11-30",
+   "observationMonth": "2017-10",
+   "baseYear": 2010,
+   "format": "PDF",
+   "sha256": "ac1c744cf0294fb2bd9ee1d8fffae77b13a3a97b3f1403cb3fb6050cdd351071",
+   "bytes": 2357949,
+   "pages": 90,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   }
+  },
+  "sa-2017-12-28-365457": {
+   "id": "sa-2017-12-28-365457",
+   "kind": "산업활동동향 보도자료",
+   "title": "2017년 11월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=365457&seq=2",
+   "published": "2017-12-28",
+   "observationMonth": "2017-11",
+   "baseYear": 2010,
+   "format": "PDF",
+   "sha256": "b5497bdb46e8ae2c8ac90b0eb6456fba8cb0624e0ee2aded4f2fc4a9082aa2a8",
+   "bytes": 2081766,
+   "pages": 90,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   }
+  },
+  "sa-2018-01-31-366115": {
+   "id": "sa-2018-01-31-366115",
+   "kind": "산업활동동향 보도자료",
+   "title": "2017년 12월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=366115&seq=2",
+   "published": "2018-01-31",
+   "observationMonth": "2017-12",
+   "baseYear": 2010,
+   "format": "PDF",
+   "sha256": "dbab5385d81bc8491300057d77e95512f41a1f5f94e2976224a4576c448eb7c6",
+   "bytes": 2146276,
+   "pages": 94,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 51,
+    "retail": 34
+   }
+  },
+  "sa-2018-03-02-366455": {
+   "id": "sa-2018-03-02-366455",
+   "kind": "산업활동동향 보도자료",
+   "title": "2018년 1월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=366455&seq=2",
+   "published": "2018-03-02",
+   "observationMonth": "2018-01",
+   "baseYear": 2015,
+   "format": "PDF",
+   "sha256": "49211e016709ef8c8fe0c6897d1130f5a1a64e1e20e760995028701a276b4e33",
+   "bytes": 2103699,
+   "pages": 88,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   }
+  },
+  "sa-2019-12-30-379655": {
+   "id": "sa-2019-12-30-379655",
+   "kind": "산업활동동향 보도자료",
+   "title": "2019년 11월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=379655&seq=2",
+   "published": "2019-12-30",
+   "observationMonth": "2019-11",
+   "baseYear": 2015,
+   "format": "PDF",
+   "sha256": "4a214ea2d302d3584aac693849c33161b8806d6b068e8efd9126d24e0263f047",
+   "bytes": 5387763,
+   "pages": 88,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   }
+  },
+  "sa-2020-01-31-380445": {
+   "id": "sa-2020-01-31-380445",
+   "kind": "산업활동동향 보도자료",
+   "title": "2019년 12월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=380445&seq=2",
+   "published": "2020-01-31",
+   "observationMonth": "2019-12",
+   "baseYear": 2015,
+   "format": "PDF",
+   "sha256": "563b799036878c16f16ec59a0c113ac79b93692d68fc1b0d811fbbfb8cc4620f",
+   "bytes": 6034017,
+   "pages": 92,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 51,
+    "retail": 34
+   }
+  },
+  "sa-2020-02-28-380930": {
+   "id": "sa-2020-02-28-380930",
+   "kind": "산업활동동향 보도자료",
+   "title": "2020년 1월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=380930&seq=4",
+   "published": "2020-02-28",
+   "observationMonth": "2020-01",
+   "baseYear": 2015,
+   "format": "PDF",
+   "sha256": "cb86ed43db78272e265e7c7b369a3ebe1e5901c94afc4f5b0de1598c16bc2e3b",
+   "bytes": 2411924,
+   "pages": 90,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   }
+  },
+  "sa-2020-03-31-381441": {
+   "id": "sa-2020-03-31-381441",
+   "kind": "산업활동동향 보도자료",
+   "title": "2020년 2월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=381441&seq=2",
+   "published": "2020-03-31",
+   "observationMonth": "2020-02",
+   "baseYear": 2015,
+   "format": "PDF",
+   "sha256": "c9463076db08486ec6302f67a973019100d77647825de6c7f9bbd125d1a67106",
+   "bytes": 2296889,
+   "pages": 88,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   }
+  },
+  "sa-2020-04-29-382011": {
+   "id": "sa-2020-04-29-382011",
+   "kind": "산업활동동향 보도자료",
+   "title": "2020년 3월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=382011&seq=2",
+   "published": "2020-04-29",
+   "observationMonth": "2020-03",
+   "baseYear": 2015,
+   "format": "PDF",
+   "sha256": "a21068cdb05da8247ce967ec2a637b0d2e601672de3d174b3551dcf9214c7761",
+   "bytes": 2081390,
+   "pages": 92,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 51,
+    "retail": 34
+   }
+  },
+  "sa-2020-05-29-382712": {
+   "id": "sa-2020-05-29-382712",
+   "kind": "산업활동동향 보도자료",
+   "title": "2020년 4월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=382712&seq=2",
+   "published": "2020-05-29",
+   "observationMonth": "2020-04",
+   "baseYear": 2015,
+   "format": "PDF",
+   "sha256": "358b92b5f5575c8ae349a15881b1e2d536ecf083bbb543f3d2d8e5c277889b94",
+   "bytes": 2004737,
+   "pages": 88,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   }
+  },
+  "sa-2020-06-30-383475": {
+   "id": "sa-2020-06-30-383475",
+   "kind": "산업활동동향 보도자료",
+   "title": "2020년 5월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=383475&seq=2",
+   "published": "2020-06-30",
+   "observationMonth": "2020-05",
+   "baseYear": 2015,
+   "format": "PDF",
+   "sha256": "74998deb202f99b10e0a8730745b4d11de83f48656040446f2d2e05f5b741e97",
+   "bytes": 2036389,
+   "pages": 88,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   }
+  },
+  "sa-2020-07-31-384204": {
+   "id": "sa-2020-07-31-384204",
+   "kind": "산업활동동향 보도자료",
+   "title": "2020년 6월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=384204&seq=2",
+   "published": "2020-07-31",
+   "observationMonth": "2020-06",
+   "baseYear": 2015,
+   "format": "PDF",
+   "sha256": "dbc290bbbdc69b35b9e83fdf8087fcff8740e834cfd37f9cee80b86165f941d9",
+   "bytes": 2078424,
+   "pages": 92,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 51,
+    "retail": 34
+   }
+  },
+  "sa-2020-08-31-384736": {
+   "id": "sa-2020-08-31-384736",
+   "kind": "산업활동동향 보도자료",
+   "title": "2020년 7월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=384736&seq=2",
+   "published": "2020-08-31",
+   "observationMonth": "2020-07",
+   "baseYear": 2015,
+   "format": "PDF",
+   "sha256": "edd9c39a25429987f0f1626a2eef00aaf143a78cf63c4e939c1534d991aa5e25",
+   "bytes": 2374702,
+   "pages": 88,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   }
+  },
+  "sa-2020-09-29-385393": {
+   "id": "sa-2020-09-29-385393",
+   "kind": "산업활동동향 보도자료",
+   "title": "2020년 8월 산업활동동향",
+   "publisher": "국가데이터처(통계청)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=216&list_no=385393&seq=2",
+   "published": "2020-09-29",
+   "observationMonth": "2020-08",
+   "baseYear": 2015,
+   "format": "PDF",
+   "sha256": "bb9ce5213878b09c58c088d859e592175b4e73999691d7ac9eadab79b4e4ea9b",
+   "bytes": 2377294,
+   "pages": 88,
+   "extractedPages": {
+    "summary": 11,
+    "gongIndex": 47,
+    "retail": 34
+   }
+  },
+  "emp-2017-09-13-363042": {
+   "id": "emp-2017-09-13-363042",
+   "kind": "고용동향 보도자료",
+   "title": "2017년 8월 고용동향",
+   "publisher": "통계청(국가데이터처)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=363042&seq=3",
+   "published": "2017-09-13",
+   "observationMonth": "2017-08",
+   "baseYear": null,
+   "format": "PDF",
+   "sha256": "e78f8f1b958ad6a9179439bedfca0a30d5b31b7ff04618de780d4e0c09804924",
+   "bytes": 1113936,
+   "pages": 61,
+   "extractedPages": {
+    "table": 11
+   }
+  },
+  "emp-2017-10-18-363732": {
+   "id": "emp-2017-10-18-363732",
+   "kind": "고용동향 보도자료",
+   "title": "2017년 9월 고용동향",
+   "publisher": "통계청(국가데이터처)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=363732&seq=1",
+   "published": "2017-10-18",
+   "observationMonth": "2017-09",
+   "baseYear": null,
+   "format": "PDF",
+   "sha256": "0bb4c0fe1b2b773e541b35720e6e25d3704a4521f6151a8727789a76eb8d4846",
+   "bytes": 1143307,
+   "pages": 61,
+   "extractedPages": {
+    "table": 11
+   }
+  },
+  "emp-2017-11-15-364645": {
+   "id": "emp-2017-11-15-364645",
+   "kind": "고용동향 보도자료",
+   "title": "2017년 10월 고용동향",
+   "publisher": "통계청(국가데이터처)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=364645&seq=3",
+   "published": "2017-11-15",
+   "observationMonth": "2017-10",
+   "baseYear": null,
+   "format": "PDF",
+   "sha256": "8e820352b1cd18654cb1589740dda2ddfeaf79afd10dd260d54eecef5e5106c8",
+   "bytes": 1120191,
+   "pages": 61,
+   "extractedPages": {
+    "table": 11
+   }
+  },
+  "emp-2017-12-13-365185": {
+   "id": "emp-2017-12-13-365185",
+   "kind": "고용동향 보도자료",
+   "title": "2017년 11월 고용동향",
+   "publisher": "통계청(국가데이터처)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=365185&seq=1",
+   "published": "2017-12-13",
+   "observationMonth": "2017-11",
+   "baseYear": null,
+   "format": "PDF",
+   "sha256": "e04a8928151316d7a11f84fbc9f7e9ba4d7d8b0fa38cd36cc4f6b70cbc6da96d",
+   "bytes": 1116275,
+   "pages": 61,
+   "extractedPages": {
+    "table": 11
+   }
+  },
+  "emp-2020-06-10-382910": {
+   "id": "emp-2020-06-10-382910",
+   "kind": "고용동향 보도자료",
+   "title": "2020년 5월 고용동향",
+   "publisher": "통계청(국가데이터처)",
+   "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=382910&seq=1",
+   "published": "2020-06-10",
+   "observationMonth": "2020-05",
+   "baseYear": null,
+   "format": "PDF",
+   "sha256": "4a89e7a976d74f216ab3bf608b65f9d5477a23b8e3393ebe83d403cfc9019fcd",
+   "bytes": 1568872,
+   "pages": 73,
+   "extractedPages": {
+    "table": 11
+   }
+  },
+  "comp-mods-composite-index": {
+   "id": "comp-mods-composite-index",
+   "kind": "공식 경기종합지수 구성 안내",
+   "publisher": "국가데이터처",
+   "url": "https://www.mods.go.kr/menu.es?mid=a20202010000",
+   "published": null,
+   "observationMonth": null,
+   "baseYear": null,
+   "format": "HTML",
+   "sha256": "8ffa0579e46df4db8f27666aeb64ab3d63c0e7cabad063579f1febd3bb38139e",
+   "bytes": null,
+   "pages": null,
+   "extractedPages": null
+  }
+ },
+ "integrity": {
+  "sourceHashLengthsOk": true,
+  "everyCellReportHasKnownSource": true,
+  "noEstimatedFill": true,
+  "note": "복원하지 못한 칸은 값 null·미확정으로 둔다. K-Rev 값을 Partial Vintage 자리에 복사하지 않는다."
+ },
+ "signalOverlapDiagnostic": {
+  "status": "K-REV_DIAGNOSTIC_ONLY",
+  "track": "K-Rev(현행 개정치) 기준 — Partial Vintage 검증 아님, 모델·가중치 변경 없음",
+  "method": "두 계열의 3개월 로그 변화(%) 상관계수와 부호 일치율. 선행지수는 ECOS 901Y067/I16E 선행지수순환변동치.",
+  "window": {
+   "start": "2016-12",
+   "end": "2026-10",
+   "months": 119
+  },
+  "perSeries": {
+   "KR-B1p": {
+    "label": "광공업생산지수(계절조정)",
+    "pearsonWithLeading3m": 0.312,
+    "directionAgree": {
+     "numerator": 64,
+     "denominator": 119,
+     "pct": 53.8
+    },
+    "monthsUsed": 119
+   },
+   "KR-B1b": {
+    "label": "소매판매액지수(계절조정)",
+    "pearsonWithLeading3m": 0.02,
+    "directionAgree": {
+     "numerator": 57,
+     "denominator": 119,
+     "pct": 47.9
+    },
+    "monthsUsed": 119
+   },
+   "KR-B2": {
+    "label": "취업자 수(계절조정)",
+    "pearsonWithLeading3m": 0.142,
+    "directionAgree": {
+     "numerator": 59,
+     "denominator": 119,
+     "pct": 49.6
+    },
+    "monthsUsed": 119
+   }
+  }
+ }
+}
