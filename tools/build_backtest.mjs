@@ -17,6 +17,10 @@
  *   A) 장 마감 전에 받은 당일 미완성 봉은 버리고 직전 확정 종가까지만 쓴다.
  *   B) 임시 파일에 먼저 쓰고 구조 검증을 통과할 때만 data/backtest.json 을 교체한다.
  *      실패하면 기존 파일과 meta.builtAt 을 그대로 두고 종료코드 1로 끝난다(워크플로가 커밋하지 않는다).
+ *   C) FRED 안전장치(2026-12-19, tools/lib/fred-fallback.mjs): FRED 가 HTTP 403·타임아웃으로 막히면
+ *      직전 data/backtest.json 의 거시지표(macro·filters·indicatorsAuto·profitFallback)를 그대로 유지하고
+ *      새로 받은 Yahoo Finance 주식·ETF 종가는 정상 반영한다(meta.fredSource·meta.freshness.fredFallback 기록).
+ *      직전 파일에 폴백할 값이 없는 시리즈가 실패하거나 Yahoo 시장 자료가 실패하면 기존처럼 중단한다.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,7 +35,14 @@ import {
   writeBacktestAtomic,
 } from './lib/backtest-guard.mjs';
 import { buildMonthlySignals, FILTER_THRESHOLDS } from '../engine/filters.js';
-import { computeIndicators, validateIndicators } from './lib/indicators.mjs';
+import { computeIndicators } from './lib/indicators.mjs';
+import {
+  collectFredSeries,
+  mergeIndicatorsWithFallback,
+  validateMergedIndicators,
+  buildFredSourceMeta,
+  buildFreshnessFred,
+} from './lib/fred-fallback.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CACHE = path.join(ROOT, 'tools', '.cache', 'backtest');
@@ -310,18 +321,22 @@ function splice(dates, aRows, bRows, switchDate, scaleA = 1, scaleB = 1) {
  *  27라운드: 본 빌드(main)와 --indicators-only 가 **같은 코드**로 만들도록 떼어 냈다.
  *  us-9·us-10 은 tools/lib/indicators.mjs 의 monthlyBasis() 로 전월 말 정렬된다.
  */
-function makeIndicatorsBlock({ series, todayISO, builtAt }) {
+function makeIndicatorsBlock({ series, todayISO, builtAt, prevBlock = null, failedIndicatorIds = [] }) {
   const pick = {};
   for (const id of ['GDPC1', 'UNRATE', 'PAYEMS', 'CPILFESL', 'DFEDTARU', 'DFEDTARL', 'T10Y2Y', 'BAMLH0A0HYM2']) {
     pick[id] = series[id] || [];
   }
-  const list = computeIndicators({ series: pick, collectedAt: todayISO });
-  const probs = validateIndicators(list, todayISO);
+  const fresh = computeIndicators({ series: pick, collectedAt: todayISO });
+  /* FRED 가 막힌 지표만 직전 data/backtest.json 의 같은 항목으로 바꿔 끼운다(새 값 계산·대체 없음). */
+  const list = mergeIndicatorsWithFallback(fresh, prevBlock, failedIndicatorIds);
+  const probs = validateMergedIndicators(list, todayISO);
   if (probs.length) throw new Error(probs.slice(0, 3).join(' / '));
+  const fallbackIndicators = list.filter((i) => i.fallback).map((i) => i.id);
   return {
     builtAt,
     collectedAt: todayISO,
     method: 'FRED 공개 CSV(무료·무키)의 마지막 관측치. ISM 3종은 공식 API 가 없어 수동 입력을 유지한다.',
+    ...(fallbackIndicators.length ? { fallbackIndicators } : {}),
     indicators: list,
     sources: [
       { name: 'FRED GDPC1', desc: '실질 GDP(분기) → 전기 대비 연율' },
@@ -378,6 +393,14 @@ async function main() {
   const accountsFixture = JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures', 'accounts.json'), 'utf8'));
   const acct = (id) => accountsFixture.accounts.find((a) => a.id === id);
 
+  /* B·C) 검증과 FRED 폴백에 쓸 직전 data/backtest.json — 시장(Yahoo) 자료를 받기 전에 먼저 읽어 둔다. */
+  let prevBefore = null;
+  try {
+    prevBefore = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+  } catch (e) {
+    prevBefore = null;
+  }
+
   console.log('1) 시장 데이터');
   const US_SYMBOLS = ['SPY', 'VOO', 'XLK', 'XLY', 'XLI', 'XLF', 'XLV', 'XLP', 'XLU', 'SGOV', 'SHY', 'IEF', 'TLT', 'GLD'];
   const KR_SYMBOLS = [
@@ -419,10 +442,39 @@ async function main() {
     /* 23라운드 ② (합의 C — CPATAX A안) — 미국 전체 세후 기업이익(분기). 1번 탭 이익축 폴백. */
     'CPATAX',
   ];
-  const macroRaw = {};
-  for (const id of fredIds) macroRaw[id] = parseFred(await fred(id));
+  /*
+   * 2026-12-19 FRED 안전장치 — fredgraph.csv 가 HTTP 403·타임아웃으로 막히면 즉시 죽지 않고,
+   *  직전 data/backtest.json 에 저장돼 있던 거시지표 블록(macro·filters·indicatorsAuto·profitFallback)을 그대로 유지한다.
+   *  새로 받은 Yahoo Finance 주식·ETF 종가(data.accounts)는 정상 반영된다.
+   *  직전 파일에 폴백할 값이 없는 시리즈가 실패하면 기존처럼 중단한다(tools/lib/fred-fallback.mjs).
+   */
+  const fredFetch = await collectFredSeries({
+    ids: fredIds,
+    fetchSeries: async (id) => parseFred(await fred(id)),
+    prev: prevBefore,
+    onFail: (f) =>
+      console.warn(
+        `  FRED ${f.series} 실패(${f.reason})${f.skipped ? ' [같은 실패로 재시도 생략]' : ''} — 직전 data/backtest.json 값 유지(${f.blocks.join(', ') || '사용처 없음'})`,
+      ),
+  });
+  const macroRaw = fredFetch.series;
+  const macroFallbackUsed = fredFetch.macroFallback;
+  const filtersFallbackUsed = fredFetch.filtersFallback;
+  const profitFallbackUsed = fredFetch.profitFallback;
+  const failedIndicatorIds = fredFetch.failedIndicatorIds;
+  if (fredFetch.failed.length) {
+    console.warn(`  FRED 폴백 사용: ${fredFetch.failed.map((f) => f.series).join(', ')} — 실패 사유 ${fredFetch.failed[0].reason}`);
+  }
 
   /* ---------------- 국면 신호: M월은 M-1월까지의 값만 ---------------- */
+  let macroBlock;
+  let oasProxyMeta;
+  if (macroFallbackUsed) {
+    macroBlock = prevBefore && prevBefore.macro;
+    oasProxyMeta = (prevBefore && prevBefore.meta && prevBefore.meta.oasProxy) || null;
+    if (!macroBlock) throw new Error('FRED 국면 지표 실패 + 직전 data/backtest.json 에 macro 블록이 없다');
+    console.warn('  국면·거시(macro·oasProxy)는 직전 data/backtest.json 값 유지 — 새로 받은 시장 종가는 정상 반영');
+  } else {
   const indpro = monthlyLast(macroRaw.INDPRO);
   const unrate = monthlyLast(macroRaw.UNRATE);
   const oas = monthlyLast(macroRaw.BAMLH0A0HYM2);
@@ -554,6 +606,31 @@ async function main() {
     }
   }
 
+  /* D4′ — 실측/추정 구간을 세어 두고 화면·문서가 같은 숫자를 쓰게 한다. */
+  const measured = macroTrace.filter((r) => r.oasSource === 'fred');
+  oasProxyMeta = {
+    ...oasProxy,
+    label: '참고 시나리오(역추정·look-ahead 포함)',
+    measuredLabel: '실측',
+    measuredMonths: measured.length,
+    measuredFrom: measured.length ? measured[0].month : null,
+    measuredTo: measured.length ? measured[measured.length - 1].month : null,
+    estimatedMonths: macroTrace.filter((r) => r.oasSource === 'nfci-proxy').length,
+    estimatedFrom: '2004-01',
+    estimatedTo: '2023-12',
+    lookAhead: true,
+    note:
+      '2004-01~2023-12 OAS 는 NFCI 역추정치입니다(추정 계수를 2023년 이후 실제값과 겹치는 창으로 구해 look-ahead 가 포함됩니다). 실제 OAS 가 있는 달은 덮어쓰지 않습니다 — 그 달은 실측입니다.',
+    refit,
+  };
+  macroBlock = {
+    months: Object.keys(seasons).sort(),
+    seasons,
+    trace: macroTrace,
+    gaps: macroTrace.filter((r) => r.dataGap).map((r) => ({ month: r.month, gap: r.dataGap, season: r.season, seasonSource: r.seasonSource })),
+  };
+  }
+
   /* ---------------- 계좌별 시계열 ---------------- */
   const common = (account) => ({
     id: account.id,
@@ -651,27 +728,10 @@ async function main() {
   const krClock = clockText('KR');
   const usClock = clockText('US');
 
-  /* D4′ — 실측/추정 구간을 세어 두고 화면·문서가 같은 숫자를 쓰게 한다. */
-  const measured = macroTrace.filter((r) => r.oasSource === 'fred');
-  const oasProxyMeta = {
-    ...oasProxy,
-    label: '참고 시나리오(역추정·look-ahead 포함)',
-    measuredLabel: '실측',
-    measuredMonths: measured.length,
-    measuredFrom: measured.length ? measured[0].month : null,
-    measuredTo: measured.length ? measured[measured.length - 1].month : null,
-    estimatedMonths: macroTrace.filter((r) => r.oasSource === 'nfci-proxy').length,
-    estimatedFrom: '2004-01',
-    estimatedTo: '2023-12',
-    lookAhead: true,
-    note:
-      '2004-01~2023-12 OAS 는 NFCI 역추정치입니다(추정 계수를 2023년 이후 실제값과 겹치는 창으로 구해 look-ahead 가 포함됩니다). 실제 OAS 가 있는 달은 덮어쓰지 않습니다 — 그 달은 실측입니다.',
-    refit,
-  };
-
   const data = {
     meta: {
       builtAt,
+      fredSource: buildFredSourceMeta({ failed: fredFetch.failed }),
       disclaimer: '실제 운용 실적이 아니라, 지금 규칙을 과거에 돌려본 모의실험입니다.',
       sources: [
         {
@@ -740,6 +800,7 @@ async function main() {
         builtAtLocal: { KR: krClock.time, US: usClock.time },
         droppedBars,
         repairedBars,
+        fredFallback: buildFreshnessFred(fredFetch.failed),
         note: '수집·검증이 실패하면 이전 파일과 builtAt 을 유지한다(임시 파일에 쓰고 검증을 통과할 때만 교체).',
       },
       splices: {
@@ -750,12 +811,7 @@ async function main() {
         'kospi-isa': { '423160': `153130(단기채권) → 423160 ${market['423160.KS'].first} 전환` },
       },
     },
-    macro: {
-      months: Object.keys(seasons).sort(),
-      seasons,
-      trace: macroTrace,
-      gaps: macroTrace.filter((r) => r.dataGap).map((r) => ({ month: r.month, gap: r.dataGap, season: r.season, seasonSource: r.seasonSource })),
-    },
+    macro: macroBlock,
     accounts: {
       'us-direct': {
         ...common(usDirect),
@@ -810,13 +866,7 @@ async function main() {
     Object.assign(a.prices, a.indexPrices);
   }
 
-  /* B) 검증에 실패해도 '이전 값'을 유지할 수 있도록 기존 파일을 먼저 읽어 둔다. */
-  let prevBefore = null;
-  try {
-    prevBefore = JSON.parse(fs.readFileSync(OUT, 'utf8'));
-  } catch (e) {
-    prevBefore = null;
-  }
+  /* B) 검증에 실패해도 '이전 값'을 유지할 수 있도록 기존 파일(prevBefore)을 위에서 이미 읽어 두었다. */
 
   /* ---------------- 18라운드 ①C6 ③C8 — 월말 신호(미리 계산해 두고 앱은 상한만 적용) ---------------- */
   /* 환율(KRW=X)도 계좌별로 붙인다 — 시뮬레이션의 이중 게이트(USD·KRW)에 쓴다. */
@@ -825,7 +875,12 @@ async function main() {
   }
 
   let filtersBlock = null;
-  try {
+  if (filtersFallbackUsed) {
+    /* FRED 신호 시리즈 일부 실패 — 월별 신호는 직전 data/backtest.json 값을 그대로 유지한다(새로 계산하지 않음). */
+    filtersBlock = (prevBefore && prevBefore.filters) || null;
+    if (!filtersBlock) throw new Error('FRED 필터 신호 실패 + 직전 data/backtest.json 에 filters 블록이 없다');
+    console.warn('  18라운드 필터 신호: FRED 일부 실패 — 직전 data/backtest.json filters 값 유지');
+  } else try {
     const fredSignal = {
       dgs10: macroRaw.DGS10 || [],
       ic4wsa: macroRaw.IC4WSA || [],
@@ -870,8 +925,18 @@ async function main() {
   const todayISO = NOW.toISOString().slice(0, 10);
   let indicatorsBlock = null;
   try {
-    indicatorsBlock = makeIndicatorsBlock({ series: macroRaw, todayISO, builtAt });
-    console.log(`  indicators: ${indicatorsBlock.indicators.filter((i) => !i.failed).length}/7 자동 수집 — ${indicatorsBlock.indicators.filter((i) => !i.failed).map((i) => `${i.id} ${i.current}(${i.obsDate})`).join(' · ')}`);
+    indicatorsBlock = makeIndicatorsBlock({
+      series: macroRaw,
+      todayISO,
+      builtAt,
+      prevBlock: prevBefore && prevBefore.indicatorsAuto,
+      failedIndicatorIds,
+    });
+    console.log(
+      `  indicators: ${indicatorsBlock.indicators.filter((i) => !i.failed).length}/7 ` +
+        (failedIndicatorIds.length ? `(폴백 ${failedIndicatorIds.join(', ')}) ` : '') +
+        `자동 수집 — ${indicatorsBlock.indicators.filter((i) => !i.failed).map((i) => `${i.id} ${i.current}(${i.obsDate})${i.fallback ? ' [직전 값]' : ''}`).join(' · ')}`,
+    );
   } catch (e) {
     console.warn(`  10지표 자동 수집 실패(${e.message}) — 이전 값 유지`);
     indicatorsBlock = (prevBefore && prevBefore.indicatorsAuto) || null;
@@ -879,7 +944,10 @@ async function main() {
   if (indicatorsBlock) data.indicatorsAuto = indicatorsBlock;
 
   /* 23라운드 ② — 이익축 폴백(FRED CPATAX). 수집에 실패하면 이전 파일의 값을 그대로 둔다. */
-  try {
+  if (profitFallbackUsed && prevBefore && prevBefore.profitFallback) {
+    data.profitFallback = prevBefore.profitFallback;
+    console.warn(`  profitFallback(CPATAX): FRED 일부 실패 — 직전 data/backtest.json 값 유지(${data.profitFallback.m} · score ${data.profitFallback.score})`);
+  } else try {
     const fb = buildProfitFallback(macroRaw.CPATAX || [], { now: NOW, delayMonths: 2 });
     if (!fb) throw new Error('CPATAX 에서 쓸 수 있는 분기가 없다');
     data.profitFallback = fb;
@@ -939,7 +1007,7 @@ async function main() {
 
   // 시즌 분포 확인(투명성)
   const dist = {};
-  for (const s of Object.values(seasons)) dist[s] = (dist[s] || 0) + 1;
+  for (const s of Object.values(macroBlock.seasons || {})) dist[s] = (dist[s] || 0) + 1;
   console.log('  국면 월 수:', dist);
 
   // 브라우저용 번들도 함께 갱신(있으면)

@@ -7,6 +7,9 @@
  *  - 기존 '오늘의 판단'·'간이 전략 시뮬레이션' 데이터(data/backtest.json)는 건드리지 않는다.
  *  - 인증키는 코드에 넣지 않는다. ECOS_API_KEY · KOSIS_API_KEY 환경변수로만 받는다(없으면 한국 축은 이전 값 유지/생략).
  *  - 계산은 engine/cycle.js 가 한다. 이 스크립트는 수집·정렬·저장만.
+ *  - 2026-12-19 FRED 안전장치: FRED 가 HTTP 403·타임아웃으로 막히면 직전 data/cycle.json 의
+ *    미국(us) 블록과 미국 의존 v26 블록을 그대로 유지하고 meta.usSource={live:false, reason} 을 남긴다.
+ *    (한국 축은 ECOS·KOSIS 로 계속 갱신 · tools/lib/fred-fallback.mjs · kosis-fallback.mjs 와 같은 원칙)
  *
  * 사용
  *   ECOS_API_KEY=... KOSIS_API_KEY=... node tools/build_cycle.mjs            # 캐시 있으면 재사용
@@ -20,6 +23,7 @@ import { buildUsRows, buildKrRows, summarize, phasePoint, DEFENSIVE_GUIDE, CYCLE
 import { CYCLE_PARAMS_V26, buildUsRowsV26, buildKrRowsV26, seasonWeights } from '../engine/cycle.js';
 import { krRateMonthly, spreadMap } from './lib/kr-rates.mjs';
 import { kosisFallbackKr } from './lib/kosis-fallback.mjs';
+import { fredFallbackUs } from './lib/fred-fallback.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CACHE = path.join(ROOT, 'tools', '.cache', 'cycle');
@@ -182,6 +186,9 @@ function monthsRange(from, to) {
 
 const round = (x, d = 2) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 10 ** d) / 10 ** d);
 
+/** 앱에 넘길 최근 구간만 남긴다(파일 크기·전송량). */
+const trim = (rows) => (rows ? rows.slice(-60).map(stripRow) : null);
+
 /** Map 에서 관측된 마지막 달과 값. */
 function lastOf(map) {
   if (!map || !map.size) return null;
@@ -228,7 +235,18 @@ function inflationAt(map, mk) {
 /* ---------------- 본체 ---------------- */
 
 async function main() {
+  let prev = null;
+  try {
+    prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+  } catch {
+    prev = null;
+  }
+
   console.log('1) 미국 3축 원자료 (FRED)');
+  let usBlock = null;
+  let usCtx = null;
+  let usSource = { live: true, note: 'FRED 공개 CSV 실시간 수집 정상' };
+  try {
   const [cfnai, claims, coreCpiUs, dfii5, dff, nfci, t10y3m, corePceUs, t5yifr, dgs2, indpro, rrsfs, dexkous] = [
     await fred('CFNAIMA3'),
     await fred('IC4WSA'),
@@ -299,6 +317,55 @@ async function main() {
   console.log(
     `  미국 v26(섀도우): ${usSummaryV26?.asOf} · ${usSummaryV26?.label} · G ${usSummaryV26?.g} · I ${usSummaryV26?.i} · 계절 ${usSeasonV26 ? Object.entries(usSeasonV26).map(([k, v]) => `${k} ${v}`).join(' ') : '—'}`,
   );
+  usBlock = {
+    months: usMonths,
+    current: usSummary,
+    phase: phasePoint(usSummary),
+    rows: trim(usRows),
+    latest: {
+      cfnai: lastOf(usCfnai),
+      claims: lastOf(usClaims),
+      nfci: lastOf(usNfci),
+      dfii5: lastOf(usDfii5),
+      dff: lastOf(usDff),
+      t10y3m: lastOf(usT10y3m),
+      coreCpi: inflationAt(usCore, usSummary.asOf),
+      corePce: inflationAt(usCorePce, usSummary.asOf),
+      t5yifr: lastOf(usT5yifr),
+      dgs2: lastOf(usDgs2),
+    },
+    /* 22라운드 ③ — 무투표 확인 카드(산업생산·실질 소매판매). 국면 점수·투표 미반영. */
+    confirm: {
+      indpro: { ...realSideCheck(usIndpro, { asOf: usSummary.asOf }), name: '산업생산', unit: '지수(2017=100)', source: 'FRED INDPRO' },
+      rrsfs: { ...realSideCheck(usRrsfs, { asOf: usSummary.asOf }), name: '실질 소매판매', unit: '백만 달러(연율)', source: 'FRED RRSFS' },
+      scope: '22라운드 합의 E — 국면 점수·투표에는 넣지 않고 실물 폭만 보여 주는 확인용입니다.',
+    },
+    /* 로드맵 90 0단계 — 미국 CPI/PCE 한쪽 결측도 가용 축·출처·확정 가능 여부를 값으로 남긴다. */
+    inflationCoverage: {
+      axes: usSummary?.inflation?.availableAxes ?? [],
+      source: usSummary?.inflation?.source ?? null,
+      singleSource: Boolean(usSummary?.inflation?.singleSource),
+      confirmable: Boolean(usSummary?.inflation?.confirmable),
+      blockedReason: usSummary?.inflation?.blockedReason ?? null,
+      note: '22R D — 근원 CPI·근원 PCE 동일 비중. 한쪽이 결측이면 그 지표만 쓰고(기준 완화 없음·단일 축 표시), 둘 다 없으면 I 결측으로 새 국면 확정 불가.',
+    },
+    recent: usRows.slice(-13).map((r) => ({ m: r.m, season: r.season, raw: r.rawSeason, status: r.status })),
+  };
+  usCtx = { usRows, usRowsV26, usSummaryV26, usSeasonV26, usUsdkrw };
+  } catch (e) {
+    /* 2026-12-19 FRED 안전장치 — FRED 가 막히면 직전 data/cycle.json 의 미국 축을 그대로 유지한다.
+     *  값을 만들지 않고 새 국면을 확정하지도 않는다. 한국 축·시세는 정상 갱신. */
+    const fb = fredFallbackUs(prev, e);
+    if (!fb) {
+      console.error('\nFRED 수집 실패 + 직전 data/cycle.json 에 미국 축이 없다 — 기존 파일을 그대로 둔다');
+      process.exit(1);
+    }
+    usBlock = fb.us;
+    usSource = fb.source;
+    usCtx = null;
+    console.warn(`  FRED 실패(${usSource.reason}) — 미국 축은 직전 data/cycle.json 값 유지(새 확정 없음), v26 도 직전 블록 유지. 한국 축·시세는 정상 갱신`);
+    console.warn(`  → 미국 현재: ${usBlock.current?.asOf} · ${usBlock.current?.label}(${usBlock.current?.statusLabel}) · G ${usBlock.current?.g} · I ${usBlock.current?.i}`);
+  }
 
   console.log('2) 한국 3축 원자료 (ECOS·KOSIS)');
   let krSummary = null;
@@ -310,12 +377,6 @@ async function main() {
   let krRatesMeta = null;
   let krInflation = null;
   let kosisFailed = null;
-  let prev = null;
-  try {
-    prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
-  } catch {
-    prev = null;
-  }
   try {
     const [leading, baseRate, cpiTotal, exportsV] = [
       await ecos('901Y067', 'I16E'),
@@ -402,7 +463,9 @@ async function main() {
 
     /* 29라운드 — v26 G_kr 4요소용: 회사채3년 AA-·국고채3년(2006~) 백필 + 원/달러.
      *  백필은 tools/lib/kr-rates.mjs(연도 캐시). 키가 있으면 월평균, 없으면 sample 키 월말값이다. */
-    try {
+    if (!usCtx) {
+      console.warn('  v26 한국 섀도우: FRED 미국 축 폴백 중 — 직전 data/cycle.json 의 v26 블록 유지(새 계산 생략)');
+    } else try {
       const corp3 = await krRateMonthly({ item: '010300000', key: ECOS_KEY, refresh: REFRESH });
       const gov3 = await krRateMonthly({ item: '010200000', key: ECOS_KEY, refresh: REFRESH });
       const krSpread = spreadMap(corp3, gov3);
@@ -413,7 +476,7 @@ async function main() {
         source: '한국은행 ECOS 817Y002/010300000(회사채 3년 AA-) − 010200000(국고채 3년)',
         note: '스프레드는 표시·경보용입니다. 29라운드 합의 D③ — 임계 1.2/1.8%p 와 비중 반영은 30라운드 검증 전까지 보류.',
       };
-      const usGMap = new Map(usRowsV26.filter((r) => r.g != null).map((r) => [r.m, r.g]));
+      const usGMap = new Map(usCtx.usRowsV26.filter((r) => r.g != null).map((r) => [r.m, r.g]));
       const lastKr = krSummary?.asOf || lastKrMonth;
       const v26Months = monthsRange('2006-01', lastKr);
       const v26Rows = buildKrRowsV26({
@@ -424,7 +487,7 @@ async function main() {
         baseRate: norm(baseRate),
         longRate: norm(longRateRows),
         usG: usGMap,
-        usdkrw: usUsdkrw,
+        usdkrw: usCtx.usUsdkrw,
         krCreditSpread: krSpread,
       });
       const v26Summary = summarize(v26Rows, { label: '한국' });
@@ -535,8 +598,7 @@ async function main() {
     console.warn('  → KOSIS 연결 실패: 한국 축은 직전 data/cycle.json 값 유지(새 확정 없음), 미국 축·시세는 갱신');
   }
 
-  /* 앱에 넘길 최근 구간만 남긴다(파일 크기·전송량). */
-  const trim = (rows) => (rows ? rows.slice(-60).map(stripRow) : null);
+  /* 앱에 넘길 최근 구간만 남긴다(파일 크기·전송량). — trim 은 모듈 상단에 있다. */
   const data = {
     meta: {
       builtAt: new Date().toISOString(),
@@ -565,6 +627,7 @@ async function main() {
         kr: krSource?.stats || [],
       },
       krSource,
+      usSource,
       lagNote:
         '월별 지표는 발표 시차가 있습니다(CFNAI 3~4주, 근원 CPI 약 2주, 근원 PCE 약 4주, ECOS·KOSIS 2~4주). 화면에는 국면을 정하는 G·I 와 게이트용 R·NFCI·T10Y3M 의 기준월을 각각 따로 표시합니다.',
       limitations: [
@@ -583,40 +646,7 @@ async function main() {
         '29라운드 — 회사채 3년 AA-·국고채 3년 백필은 ECOS 817Y002 일별입니다. 수집 방식(월평균/월말)은 v26.inputs.krRates 에 적습니다(sample 키는 호출당 10건 제한으로 월말값).',
       ],
     },
-    us: {
-      months: usMonths,
-      current: usSummary,
-      phase: phasePoint(usSummary),
-      rows: trim(usRows),
-      latest: {
-        cfnai: lastOf(usCfnai),
-        claims: lastOf(usClaims),
-        nfci: lastOf(usNfci),
-        dfii5: lastOf(usDfii5),
-        dff: lastOf(usDff),
-        t10y3m: lastOf(usT10y3m),
-        coreCpi: inflationAt(usCore, usSummary.asOf),
-        corePce: inflationAt(usCorePce, usSummary.asOf),
-        t5yifr: lastOf(usT5yifr),
-        dgs2: lastOf(usDgs2),
-      },
-      /* 22라운드 ③ — 무투표 확인 카드(산업생산·실질 소매판매). 국면 점수·투표 미반영. */
-      confirm: {
-        indpro: { ...realSideCheck(usIndpro, { asOf: usSummary.asOf }), name: '산업생산', unit: '지수(2017=100)', source: 'FRED INDPRO' },
-        rrsfs: { ...realSideCheck(usRrsfs, { asOf: usSummary.asOf }), name: '실질 소매판매', unit: '백만 달러(연율)', source: 'FRED RRSFS' },
-        scope: '22라운드 합의 E — 국면 점수·투표에는 넣지 않고 실물 폭만 보여 주는 확인용입니다.',
-      },
-      /* 로드맵 90 0단계 — 미국 CPI/PCE 한쪽 결측도 가용 축·출처·확정 가능 여부를 값으로 남긴다. */
-      inflationCoverage: {
-        axes: usSummary?.inflation?.availableAxes ?? [],
-        source: usSummary?.inflation?.source ?? null,
-        singleSource: Boolean(usSummary?.inflation?.singleSource),
-        confirmable: Boolean(usSummary?.inflation?.confirmable),
-        blockedReason: usSummary?.inflation?.blockedReason ?? null,
-        note: '22R D — 근원 CPI·근원 PCE 동일 비중. 한쪽이 결측이면 그 지표만 쓰고(기준 완화 없음·단일 축 표시), 둘 다 없으면 I 결측으로 새 국면 확정 불가.',
-      },
-      recent: usRows.slice(-13).map((r) => ({ m: r.m, season: r.season, raw: r.rawSeason, status: r.status })),
-    },
+    us: usBlock,
     kr: krSummary
       ? {
           current: krSummary,
@@ -628,8 +658,11 @@ async function main() {
           live: Boolean(krSource?.live),
         }
       : null,
-    /* 29라운드 — v26 통합 엔진 섀도우(실전 미적용). 30라운드 승격 심사 자료. */
-    v26: buildV26Block({ usRows, usRowsV26, usSummaryV26, usSeasonV26, krRows, krV26, krRatesMeta, usdkrw: usUsdkrw }),
+    /* 29라운드 — v26 통합 엔진 섀도우(실전 미적용). 30라운드 승격 심사 자료.
+     *  2026-12-19 — FRED 미국 축 폴백 중에는 직전 v26 블록을 그대로 유지한다(미국 의존). */
+    v26: usCtx
+      ? buildV26Block({ usRows: usCtx.usRows, usRowsV26: usCtx.usRowsV26, usSummaryV26: usCtx.usSummaryV26, usSeasonV26: usCtx.usSeasonV26, krRows, krV26, krRatesMeta, usdkrw: usCtx.usUsdkrw })
+      : (prev && prev.v26) || null,
     guide: {
       band: 'clamp(0.25 × 목표비중, 2%p, 5%p)',
       autumn: DEFENSIVE_GUIDE.autumn,
