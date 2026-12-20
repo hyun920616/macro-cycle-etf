@@ -45,8 +45,11 @@
    같은 날 문구 정정: 한국 계좌의 '자동 수집 대상 아님·수동 입력' 안내를 자동 9 + 수출 수동 1 로 바꿈 — 캐시 v34.
    앱 아이콘 교체: 4계절 기하학 PNG 로고(icon-192·icon-512, any/maskable)를 PWA 아이콘으로 적용 — 캐시 v35.
    같은 날 색 범례 수정: '최근 12개월 흐름' 범례의 옛 색 이모지(🟢 봄 · 🟡 여름 · 🟠 가을 · 🔵 겨울)를
-     막대와 같은 계절 색 점(CSS var --s-spring·summer·autumn·winter)으로 교체 — 캐시 v36. */
-const CACHE = 'macro-cycle-v36';
+     막대와 같은 계절 색 점(CSS var --s-spring·summer·autumn·winter)으로 교체 — 캐시 v36.
+   45R K-④ 실행 UX: 오늘의 판단 탭 최상단 '30초 판단' 카드(실행 비중 1줄 + 근거 3줄 + 정적 벤치마크 대비 1줄) →
+     바로 아래 '1분 매수 주문표'(신규 현금 매수 전용·매도 컬럼 없음) → 간이 전략 시뮬레이션 탭 최상단
+     '내 전략 vs 정적 벤치마크'(3계좌 IRR·TWR·MDD vs 4계절 단순평균 고정 A) — 실전 엔진·비중 계산식 불변 — 캐시 v37. */
+const CACHE = 'macro-cycle-v37';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];

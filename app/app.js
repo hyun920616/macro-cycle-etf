@@ -37,6 +37,8 @@
       asOf: todayISO(),
       contrib: {},
       bt: {},
+      /* 45R K-④ — 월별 실행 비중 스냅숏(지난달 대비 변경 여부 판단용, 이 기기에만 저장). */
+      monthSnapshots: {},
     };
   }
 
@@ -546,6 +548,377 @@
     );
   }
 
+  /* ---------------- 45R K-④ 실행 UX — 30초 판단 · 1분 매수 주문표 · 정적 벤치마크 비교 ----------------
+   * 표시 전용 레이어다. 실전 엔진(legacy-excel)과 목표 비중·주문 계산식, 게이트 결과는 하나도 바꾸지 않고
+   * 이미 계산된 model / data/backtest.json 결과를 읽어서 보여 주기만 한다. */
+
+  /* 계좌 기본 설정(화면의 시뮬레이션 토글과 무관) — 적립식 · 기본 월 납입액 · 계좌 시작연도 · C6 ON. */
+  function canonicalBtCfg(a) {
+    var amount = a.currency === 'USD' ? 1000 : 100;
+    return {
+      mode: 'dca',
+      dcaAmount: amount,
+      lumpAmount: a.currency === 'USD' ? 10000 : 1000,
+      amount: amount,
+      startYear: Number(String(a.start).slice(0, 4)),
+      pause: false,
+      c6: true,
+      c7: false,
+      c7v: 'B',
+    };
+  }
+
+  var BENCH_CACHE = { key: null, byAccount: {} };
+
+  /* 계좌별 '내 전략 vs 정적 벤치마크(A)' 요약 — backtest.json 실데이터를 같은 조건으로 다시 계산한다.
+     정적 벤치마크(A)는 엔진이 runBacktest 안에서 staticMix(targetsBySeason)(4계절 단순평균 고정)으로 돌린
+     결과(res.headline.bench)를 그대로 쓴다(같은 날짜·금액·비용·세금·환율). 더미 숫자 없음. */
+  function canonicalBench(id) {
+    if (!MCB || !MCB.accounts || !MCB.accounts[id]) return null;
+    var key = String((MCB.meta && MCB.meta.builtAt) || '');
+    if (BENCH_CACHE.key !== key) BENCH_CACHE = { key: key, byAccount: {} };
+    if (BENCH_CACHE.byAccount[id] !== undefined) return BENCH_CACHE.byAccount[id];
+    var a = MCB.accounts[id];
+    var res = null;
+    try {
+      res = runBtCore(id, canonicalBtCfg(a), { withStarts: false });
+    } catch (e) {
+      res = null;
+    }
+    if (!res || !res.headline || !res.headline.bench) {
+      BENCH_CACHE.byAccount[id] = null;
+      return null;
+    }
+    var h = res.headline;
+    var b = h.bench;
+    var out = {
+      id: id,
+      name: accountLabel(a),
+      start: res.meta.start,
+      end: res.meta.end,
+      years: res.meta.years,
+      mode: res.meta.mode,
+      amount: res.meta.amount,
+      currency: res.meta.currency,
+      c6: true,
+      strategy: { irr: h.irr, twr: h.twrAnnual, mdd: h.mdd ? h.mdd.pct : null },
+      bench: { irr: b.irr, twr: b.twrAnnual, mdd: b.mdd ? b.mdd.pct : null },
+      mix: res.meta.benchmarkMix || {},
+      costBps: res.meta.costBps,
+      taxRate: res.meta.taxRate,
+      annualCap: res.meta.annualCap,
+    };
+    BENCH_CACHE.byAccount[id] = out;
+    return out;
+  }
+
+  function execWeightsMap(m) {
+    var out = {};
+    (m.gates.rows || []).forEach(function (r) { out[r.etf] = Number(r.execPct) || 0; });
+    return out;
+  }
+
+  /* 이번 달 실행 비중을 verdictMonth 키로 이 기기에 기록한다. 다음 달에는 이 기록이 '지난달 비중'이 된다.
+     실전 계산에는 쓰지 않고, 아래 표시용 변경 비교에만 쓴다. */
+  function saveMonthSnapshot(account) {
+    var month = verdictMonth();
+    state.monthSnapshots = state.monthSnapshots || {};
+    var list = state.monthSnapshots[account.id] || (state.monthSnapshots[account.id] = []);
+    var weights = execWeightsMap(model);
+    var sig = JSON.stringify(weights) + '|' + model.regime.label + '|' + model.decision.stage;
+    var cur = list.filter(function (x) { return x && x.month === month; })[0];
+    if (!cur) {
+      list.push({ month: month, at: todayISO(), regime: model.regime.label, stage: model.decision.stage, weights: weights, sig: sig });
+      if (list.length > 24) list.splice(0, list.length - 24);
+      saveState();
+    } else if (cur.sig !== sig) {
+      cur.at = todayISO();
+      cur.regime = model.regime.label;
+      cur.stage = model.decision.stage;
+      cur.weights = weights;
+      cur.sig = sig;
+      saveState();
+    }
+    return list;
+  }
+
+  /* 지난달 대비 변경 여부 — 이 기기에 저장된 지난달 스냅숏이 있으면 그것을, 첫 사용이면 엑셀 스냅숏(golden, 2026-11-30)을
+     '지난 기록'으로 놓고 실행 비중을 비교한다. 국면·단계 변화도 함께 본다. */
+  function weightChangeInfo(account) {
+    var m = model;
+    var month = verdictMonth();
+    var list = saveMonthSnapshot(account);
+    var prevSnap = list
+      .filter(function (x) { return x && x.month && x.month < month; })
+      .sort(function (a, b) { return a.month < b.month ? 1 : -1; })[0] || null;
+    var golden = F.golden && F.golden[account.id] ? F.golden[account.id] : null;
+    var baseline = null;
+    var baseLabel = null;
+    if (prevSnap && prevSnap.weights) {
+      baseline = prevSnap.weights;
+      baseLabel = prevSnap.month + ' 기록';
+    } else if (golden && golden.v3Control && golden.v3Control.targets) {
+      baseline = {};
+      golden.v3Control.targets.forEach(function (t) {
+        baseline[String(t.etf).split(/\s+/)[0]] = Number(t.execPct) || 0;
+      });
+      baseLabel = (F.golden.asOf || '지난') + ' 스냅숏';
+    }
+    var band = Number((account.limits && account.limits.bandPp) || 1);
+    var threshold = Math.max(0.5, band / 2);
+    var rows = m.gates.rows.map(function (r) {
+      var cur = Number(r.execPct) || 0;
+      var base = baseline && baseline[r.etf] != null ? Number(baseline[r.etf]) : null;
+      return {
+        etf: r.etf,
+        role: r.role,
+        mode: r.mode,
+        verdict: r.verdict,
+        constrained: Boolean(r.constrained),
+        cur: cur,
+        base: base,
+        diff: base == null ? null : cur - base,
+      };
+    });
+    var diffs = rows
+      .filter(function (r) { return r.diff != null; })
+      .sort(function (a, b) { return Math.abs(b.diff) - Math.abs(a.diff); });
+    var movers = diffs.filter(function (r) { return Math.abs(r.diff) >= threshold; });
+    var frozen = rows.some(function (r) { return r.mode === 'frozen'; });
+    var totalExec = rows.reduce(function (s, r) { return s + r.cur; }, 0);
+    var priorStage = (prevSnap && prevSnap.stage) || m.decision.priorStage || null;
+    var priorRegime =
+      (prevSnap && prevSnap.regime) ||
+      (golden && golden.stateLog && golden.stateLog.regime) ||
+      null;
+    var stageChanged = Boolean(priorStage && m.decision.stage && priorStage !== m.decision.stage);
+    var regimeChanged = Boolean(m.decision.regimeChanged);
+    var weightChanged = movers.length > 0;
+    return {
+      hasBaseline: Boolean(baseline),
+      baseLabel: baseLabel,
+      band: band,
+      threshold: threshold,
+      rows: rows,
+      diffs: diffs,
+      movers: movers,
+      maxAbs: diffs.length ? Math.abs(diffs[0].diff) : 0,
+      frozen: frozen,
+      totalExec: totalExec,
+      priorStage: priorStage,
+      priorRegime: priorRegime,
+      stageChanged: stageChanged,
+      regimeChanged: regimeChanged,
+      weightChanged: weightChanged,
+      changed: Boolean(regimeChanged || stageChanged || weightChanged),
+      constrainedMovers: movers.filter(function (r) { return r.constrained; }).length,
+    };
+  }
+
+  function changeReasonHtml(ch) {
+    if (!ch.hasBaseline) {
+      if (!ch.changed) return '직전 상태와 국면·단계가 모두 같아 <b>변경 없음</b> — 같은 비중으로 적립을 이어가세요.';
+      return '직전 상태 대비 ' + (ch.stageChanged ? '단계 ' + esc(ch.priorStage || '—') + ' → ' + esc(model.decision.stage) : '국면·단계') + ' 변경이 있습니다.';
+    }
+    var baseTxt = esc(ch.baseLabel);
+    if (!ch.changed) {
+      return (
+        '지난 기록(' + baseTxt + ')과 <b>같아 바꿀 것이 없습니다</b> — 가장 큰 차이 ' + ch.maxAbs.toFixed(1) +
+        '%p(변경 기준 ' + ch.threshold.toFixed(1) + '%p 안). 같은 비중으로 적립하세요.'
+      );
+    }
+    var parts = [];
+    if (ch.frozen) {
+      parts.push('<b>WATCH(매매 보류)</b> — 실행 목표를 현재 비중에 고정해 신규 확대 없음');
+      if (ch.stageChanged) parts.push('단계 ' + esc(ch.priorStage || '—') + ' → ' + esc(model.decision.stage));
+    } else {
+      if (ch.regimeChanged) parts.push('국면 변경(' + esc(ch.priorRegime || '—') + ' → ' + esc(model.regime.label) + ')');
+      if (ch.stageChanged) parts.push('단계 ' + esc(ch.priorStage || '—') + ' → ' + esc(model.decision.stage));
+      if (ch.movers.length) {
+        var show = ch.movers
+          .slice(0, 3)
+          .map(function (r) {
+            return esc(r.etf) + ' ' + r.base.toFixed(1) + '→' + r.cur.toFixed(1) + '%(' + signed(r.diff, 1).replace('-', '−') + '%p)';
+          })
+          .join(' · ');
+        parts.push(show + (ch.movers.length > 3 ? ' 외 ' + (ch.movers.length - 3) + '종목' : ''));
+      }
+      if (ch.constrainedMovers) {
+        parts.push('신호 게이트 CAUTION ' + ch.constrainedMovers + '종목 축소 → ' + esc(model.account.cashPark) + ' 대기자금으로 이동');
+      }
+    }
+    if (!parts.length) parts.push('지표·가격 갱신으로 목표 비중이 조정됨');
+    return '지난 기록(' + baseTxt + ') 대비 <b>비중 변경</b> — ' + parts.join(' · ');
+  }
+
+  /* 2번 탭(한·미 경기 사이클)의 지금 위치를 한 줄로 요약한다(표시용, 1번 판정과 섞지 않음). */
+  function cycleFlowLine() {
+    var out = [];
+    if (MCC && MCC.us && MCC.us.current) {
+      var wu = cySeasonWeights(MCC.us.current);
+      var du = cyDisplay(MCC.us.current, wu);
+      if (du) {
+        out.push('미국 ' + esc(du.label) + '(' + esc(du.badge || du.topLabel + ' ' + Number(du.topPct).toFixed(1) + '%') + ')');
+      }
+    }
+    if (MCC && MCC.kr && MCC.kr.current) {
+      var wk = cySeasonWeights(MCC.kr.current);
+      var dk = cyDisplay(MCC.kr.current, wk);
+      if (dk) {
+        out.push('한국 ' + esc(dk.label) + '(' + esc(dk.grade || '—') + (dk.topPct != null ? ' ' + Number(dk.topPct).toFixed(1) + '%' : '') + ')');
+      }
+    }
+    return out.join(' · ');
+  }
+
+  /* ① 30초 판단 카드 — 이번 달 실행 비중 1줄 + 근거 3줄 + 정적 벤치마크 대비 1줄. */
+  function quick30Html() {
+    var m = model;
+    var account = accountDef();
+    var ch = weightChangeInfo(account);
+    var season = regimeSeasonWord(m.regime);
+    var grade = String(m.regime.label).replace(/^[^()]*/, '').replace(/[()]/g, '');
+    var title = season + (grade ? '(' + grade + ')' : '') + ' 국면';
+    var rows = m.gates.rows;
+    var roleKeys = ['CORE', 'CYCLE', 'DEFENSE', 'TACTICAL', 'OVERLAY'];
+    var byRole = {};
+    rows.forEach(function (r) { byRole[r.role] = (byRole[r.role] || 0) + (Number(r.execPct) || 0); });
+    var roleLine = roleKeys
+      .filter(function (k) { return byRole[k] != null; })
+      .map(function (k) { return k + ' ' + (byRole[k] || 0).toFixed(1) + '%'; })
+      .join(' · ');
+    var top3 = rows
+      .slice()
+      .sort(function (a, b) { return (Number(b.execPct) || 0) - (Number(a.execPct) || 0); })
+      .slice(0, 3)
+      .map(function (r) { return esc(r.etf) + ' ' + pct(r.execPct, 1); })
+      .join(' · ');
+    var frozenEmpty = ch.frozen && ch.totalExec < 0.05;
+    var weightHtml = frozenEmpty
+      ? '<b>WATCH</b> — 이번 달 신규 확대 보류(실행 목표는 ' + (hasHoldings(account) ? '보유 비중 유지' : '현재 비중 0% 고정') + ')'
+      : '이번 달 실행 비중 — ' + esc(roleLine) + '<span class="q30-dim">상위 ' + top3 + '</span>';
+
+    /* 근거 ① 데이터 기준일·신선도 (미국/한국 기준일) */
+    var usA = MCB && MCB.accounts && MCB.accounts['us-direct'];
+    var krA = MCB && MCB.accounts && MCB.accounts['kospi-isa'];
+    var q = m.dataQuality.quality;
+    var qWord = q === 'HIGH' ? '좋음' : q === 'MEDIUM' ? '보통(일부 지표 오래됨)' : q === 'LOW' ? '낮음(판단 신뢰 주의)' : String(q || '—');
+    var dqRows = (m.dataQuality && m.dataQuality.rows) || [];
+    var watchN = dqRows.filter(function (r) { return r.status === 'WATCH'; }).length;
+    var staleN = dqRows.filter(function (r) { return r.status === 'STALE' || r.status === 'DATE INPUT'; }).length;
+    var fresh = freshNotice();
+    var dataLine =
+      '가격 기준일 미국 <b>' + esc(usA ? usA.end : '—') + '</b> · 한국 <b>' + esc(krA ? krA.end : '—') + '</b> · 판정 기준월 <b>' + esc(verdictMonth()) + '</b> · 지표 신선도 <b>' + esc(qWord) + '</b>' +
+      (watchN ? ' (' + watchN + '개 허용일 경과)' : '') +
+      (staleN ? ' (' + staleN + '개 오래됨)' : '') +
+      (fresh ? ' · ' + esc(fresh.text) : '');
+
+    /* 근거 ② 한·미 경기 흐름 + 1번 판정 축 */
+    var flow = cycleFlowLine();
+    var axes = (m.macro.axisTable || [])
+      .map(function (a) { return esc(a.label) + ' ' + (a.available ? signed(a.score, 0) : '—'); })
+      .join(' · ');
+    var flowHtml =
+      (flow ? flow + ' <span class="q30-dim">(2번 탭 기준)</span>' : '2번 탭 경기 데이터 없음') +
+      (axes ? ' · 1번 판정 축: ' + axes : '');
+
+    /* 정적 벤치마크(4계절 단순평균) 대비 성과 1줄 */
+    var bench = canonicalBench(account.id);
+    var benchHtml = '';
+    if (bench && bench.strategy.twr != null && bench.bench.twr != null) {
+      var s = bench.strategy;
+      var b = bench.bench;
+      var dTwr = s.twr - b.twr;
+      var dMdd = s.mdd == null || b.mdd == null ? null : s.mdd - b.mdd;
+      benchHtml =
+        '<p class="q30-bench"><span class="q30-bench-t">정적 벤치마크 대비</span> ' +
+        'TWR <b>' + pct1(s.twr) + '</b> vs ' + pct1(b.twr) + ' (' + signed(dTwr, 1).replace('-', '−') + '%p)' +
+        (dMdd == null ? '' : ' · MDD <b>' + pct1(s.mdd) + '</b> vs ' + pct1(b.mdd) + ' (' + (dMdd >= 0 ? '낙폭 ' + Math.abs(dMdd).toFixed(1) + '%p 작음' : '낙폭 ' + Math.abs(dMdd).toFixed(1) + '%p 큼') + ')') +
+        ' · IRR ' + pct1(s.irr) + ' vs ' + pct1(b.irr) +
+        '<span class="q30-bench-n">4계절 단순평균 고정(벤치마크 A) · ' + esc(String(bench.start).slice(0, 7)) + '~' + esc(bench.end) + ' · 세금·환율 반영 적립 시뮬레이션</span></p>';
+    }
+
+    var badge = ch.changed
+      ? '<span class="q30-badge changed">비중 변경</span>'
+      : '<span class="q30-badge same">지난달과 동일</span>';
+    return (
+      '<div class="q30-inner">' +
+      '<div class="q30-head"><div><div class="q30-eyebrow">30초 판단</div><h2 class="q30-title">' + esc(title) + '</h2></div>' + badge + '</div>' +
+      '<p class="q30-weight">' + weightHtml + '</p>' +
+      '<ul class="q30-why">' +
+      '<li><span class="q30-k">데이터</span><span>' + dataLine + '</span></li>' +
+      '<li><span class="q30-k">한·미 경기</span><span>' + flowHtml + '</span></li>' +
+      '<li><span class="q30-k">변동 사유</span><span>' + changeReasonHtml(ch) + '</span></li>' +
+      '</ul>' +
+      benchHtml +
+      '</div>'
+    );
+  }
+
+  function btMixList(mix) {
+    return Object.keys(mix || {})
+      .sort(function (x, y) { return mix[y] - mix[x]; })
+      .map(function (k) { return '<span>' + esc(k) + ' <b>' + Number(mix[k]).toFixed(2).replace(/\.?0+$/, '') + '%</b></span>'; })
+      .join('');
+  }
+
+  function btCompareBlock(c) {
+    var s = c.strategy;
+    var b = c.bench;
+    var maxTwr = Math.max(Math.abs(Number(s.twr) || 0), Math.abs(Number(b.twr) || 0), 1);
+    var wS = Math.max(4, Math.min(100, ((Number(s.twr) || 0) / maxTwr) * 100));
+    var wB = Math.max(4, Math.min(100, ((Number(b.twr) || 0) / maxTwr) * 100));
+    var amtTxt = c.currency === 'USD' ? '$' + Number(c.amount).toLocaleString('en-US') : Math.round(Number(c.amount) / 10000).toLocaleString('ko-KR') + '만원';
+    var dTwr = s.twr == null || b.twr == null ? null : s.twr - b.twr;
+    var dMdd = s.mdd == null || b.mdd == null ? null : s.mdd - b.mdd;
+    var delta = [];
+    if (dTwr != null) delta.push('TWR ' + signed(dTwr, 1).replace('-', '−') + '%p');
+    if (dMdd != null) delta.push(dMdd >= 0 ? '낙폭 ' + Math.abs(dMdd).toFixed(1) + '%p 작음' : '낙폭 ' + Math.abs(dMdd).toFixed(1) + '%p 큼');
+    return (
+      '<div class="vs-acct" data-account="' + esc(c.id) + '">' +
+      '<div class="vs-top"><b>' + esc(c.name) + '</b><span>' + esc(c.start) + ' ~ ' + esc(c.end) + ' (' + Number(c.years).toFixed(1) + '년) · 적립식 월 ' + esc(amtTxt) + ' · C6 ON</span></div>' +
+      '<div class="vs-row vs-strategy"><span class="vs-k">내 전략 (세금·환율 반영)</span><span class="vs-track"><i style="width:' + wS.toFixed(1) + '%"></i></span><span class="vs-v">' + pct1(s.twr) + '</span></div>' +
+      '<div class="vs-row vs-bench"><span class="vs-k">4계절 고정 평균 (벤치마크 A)</span><span class="vs-track"><i style="width:' + wB.toFixed(1) + '%"></i></span><span class="vs-v">' + pct1(b.twr) + '</span></div>' +
+      '<p class="vs-metrics"><span>IRR <b>' + pct1(s.irr) + '</b> vs <b>' + pct1(b.irr) + '</b></span><span>MDD <b>' + pct1(s.mdd) + '</b> vs <b>' + pct1(b.mdd) + '</b></span>' +
+      (delta.length ? '<span class="vs-delta">' + esc(delta.join(' · ')) + '</span>' : '') +
+      '</p>' +
+      '<details class="vs-details"><summary>정적 벤치마크 A 고정 비중 보기</summary><div class="vs-mix">' + btMixList(c.mix) + '</div></details>' +
+      '</div>'
+    );
+  }
+
+  /* ③ 내 전략 vs 정적 벤치마크 — 간이 전략 시뮬레이션 탭 최상단 1화면 비교 카드. */
+  function btCompareCard() {
+    if (!MCB || !MCB.accounts) return '';
+    var ids = ['us-direct', 'us-isa', 'kospi-isa'];
+    var got = {};
+    var cards = ids
+      .map(function (id) {
+        var c = canonicalBench(id);
+        if (!c) return '';
+        got[id] = c;
+        return btCompareBlock(c);
+      })
+      .join('');
+    if (!cards) return '';
+    var us = got['us-direct'];
+    var isa = got['us-isa'];
+    var kr = got['kospi-isa'];
+    var taxPct = us && us.taxRate ? Math.round(us.taxRate * 100) + '%' : '—';
+    var capTxt = isa && isa.annualCap ? Math.round(isa.annualCap / 10000).toLocaleString('ko-KR') + '만원' : '—';
+    return (
+      '<section class="card bt-vs" id="bt-vs">' +
+      '<h2>내 전략 vs 정적 벤치마크</h2>' +
+      '<p class="hint">계좌별 <b>세금·환율 반영 성과</b>를 <b>4계절 단순평균 고정(정적 벤치마크 A)</b>과 나란히 비교합니다. 내 전략 = 1번 탭 국면 규칙 + C6 4계층 위험 상한. 막대는 전략 자체 연평균 수익률(TWR), 아래 숫자는 내 돈 기준 연평균(IRR)·최대낙폭(MDD)이며 <b>앞이 내 전략, 뒤가 정적 벤치마크 A</b>입니다.</p>' +
+      '<div class="vs-list">' + cards + '</div>' +
+      '<p class="note">계산 근거 — <b>data/backtest.json</b> 실데이터를 각 계좌 기본 설정(적립식 · 기본 월 납입액 · 계좌 시작일 · C6 4계층 위험 상한 ON)으로 다시 계산했습니다. 전략과 정적 벤치마크에 같은 날짜·같은 금액·같은 거래비용·세금·환율을 적용했고, 정적 벤치마크는 위험 상한 없이 4계절 평균 비중을 고정해 적립한 결과입니다(더미 숫자 아님).</p>' +
+      '<p class="note">세금·환율 — <b>미국 직투</b>: 달러 그대로 · 매도 실현차익 ' + esc(taxPct) + ' 과세 · 거래비용 ' + esc(String(us ? us.costBps : '—')) + 'bp / ' +
+      '<b>미국 ISA(가정)</b>: 기초자산 달러 수익을 원/달러(KRW)로 원화 환산 · ISA 과세이연(연 납입한도 ' + esc(capTxt) + ') · 거래비용 ' + esc(String(isa ? isa.costBps : '—')) + 'bp / ' +
+      '<b>한국 ISA(가정)</b>: 원화 그대로 · ISA 과세이연(연 납입한도 ' + esc(capTxt) + ') · 거래비용 ' + esc(String(kr ? kr.costBps : '—')) + 'bp. 배당은 수정종가 재투자(원천징수 미반영)입니다.</p>' +
+      '</section>'
+    );
+  }
+
   function renderHero() {
     var m = model;
     var quality = m.dataQuality.quality;
@@ -838,6 +1211,18 @@
     return cur === 'USD' ? '$' + Number(v).toFixed(2) : Math.round(v).toLocaleString('ko-KR') + '원';
   }
 
+  /** 1분 매수 주문표의 종목 표시명 — 미국 직투는 티커, ISA 두 계좌는 상품명(앞의 종목코드는 아래 줄에). */
+  function etfDisplayName(key) {
+    var a = accountDef();
+    var e = (a.etfs || []).filter(function (x) { return x.key === key; })[0];
+    if (!e) return key;
+    if (a.id === 'us-direct') return key;
+    var nm = String(e.name || key);
+    var code = String(key);
+    if (nm.indexOf(code) === 0) nm = nm.slice(code.length).trim();
+    return nm || key;
+  }
+
   function contribRows() {
     var m = model;
     var account = accountDef();
@@ -867,18 +1252,20 @@
     return { disp: disp, amount: disp * unit, unit: unit };
   }
 
+  /* 45R K-④ ② 1분 매수 주문표 — 기존 적립금 배분 계산(planContribution)을 그대로 쓰되,
+     팔지 않고 이번 달 신규 현금만 목표 비중(execPct)에 맞춰 매수하는 매수 전용 표로 보여 준다(매도 컬럼 없음). */
   function contributionResultHtml() {
     var account = accountDef();
     var c = contribAmount(account);
     var lot = account.currency === 'USD' ? 0 : 1;
     var plan = MCE.portfolio.planContribution({ rows: contribRows(), amount: c.amount, lotSize: lot });
-    var locked = model.decision.buyLocked || model.decision.stage === 'WATCH';
+    var buyLocked = Boolean(model.decision.buyLocked);
+    var frozen = model.gates.rows.some(function (r) { return r.mode === 'frozen'; });
     var cur = account.currency;
     var coreOpt = coreOption(account);
     var buys = plan.buys
       .map(function (b) {
         var usCore = isUsCore(account, b.etf);
-        var label = usCore ? '' : b.etf;
         var pick = '';
         if (usCore) {
           var opts = coreOptionList()
@@ -886,13 +1273,17 @@
             .join('');
           pick = '<select class="core-pick" data-core="1" aria-label="CORE 매수 티커">' + opts + '</select>';
         }
+        var sub = [];
+        if (!usCore) sub.push(esc(b.etf));
+        if (etfDesc(b.etf)) sub.push(esc(etfDesc(b.etf)));
+        sub.push((usCore ? 'CORE' : esc(b.role)) + ' · 목표 ' + pct(b.targetPct));
         return (
-          '<li' + (usCore ? ' class="contrib-core"' : '') + '><span class="name">' + esc(label) + pick + '</span>' +
-          '<span class="desc">' + (etfDesc(b.etf) ? '<span class="etf-desc">' + esc(etfDesc(b.etf)) + '</span>' : '') +
-          (usCore ? 'CORE' : esc(b.role)) + ' · 목표 ' + pct(b.targetPct) + '</span>' +
-          '<span class="amount plus"><b>' + esc(money(b.amount)) + '</b>' +
-          '<span class="sub">' + (lot ? Math.round(b.qty) + '주' : Math.round(b.qty * 1000) / 1000 + '주') +
-          ' × ' + esc(priceText(b.price, cur)) + '</span></span></li>'
+          '<tr' + (usCore ? ' class="contrib-core"' : '') + '>' +
+          '<td class="bs-name"><span class="name">' + esc(etfDisplayName(b.etf)) + '</span>' + pick +
+          '<span class="bs-sub">' + sub.join(' · ') + '</span></td>' +
+          '<td class="bs-qty">' + (lot ? Math.round(b.qty) + '주' : Math.round(b.qty * 1000) / 1000 + '주') + '</td>' +
+          '<td class="bs-amt">' + esc(money(b.amount)) + '<span class="bs-sub">× ' + esc(priceText(b.price, cur)) + '</span></td>' +
+          '</tr>'
         );
       })
       .join('');
@@ -900,30 +1291,42 @@
     var srcNote = account.id === 'us-direct' && coreOpt
       ? 'VOO ' + priceText(669.79, 'USD') + ' / VTI ' + priceText(359.4, 'USD') + ' (2026-11-27 종가, Yahoo Finance 일별)'
       : esc(asOf) + ' 종가 (Yahoo Finance 일별)';
+    var emptyMsg;
+    if (plan.buys.length) emptyMsg = '';
+    else if (!(c.amount > 0)) emptyMsg = '<p class="note">이번 달 신규 현금을 입력하면 어느 종목을 몇 주·얼마씩 살지 바로 계산합니다.</p>';
+    else if (frozen) emptyMsg = '<p class="note warn">이번 달은 <b>WATCH(매매 보류)</b>라 실행 목표가 현재 비중에 고정되어 있습니다 — 신규 확대 매수 없음. 보유 비중은 그대로 유지합니다.</p>';
+    else emptyMsg = '<p class="note">넣을 금액이 없거나 목표를 이미 채웠습니다.</p>';
+    var table = plan.buys.length
+      ? '<div class="bs-tbl-wrap"><table class="tbl bs-tbl"><thead><tr><th>종목</th><th>수량</th><th>금액</th></tr></thead><tbody>' + buys + '</tbody></table></div>'
+      : '';
     return (
-      (locked ? '<p class="note warn">지금은 매매를 멈춘 상태라 실제로 사지는 않아요. 계획만 보여드립니다.</p>' : '') +
-      (plan.buys.length ? '<ul class="list contrib-list">' + buys + '</ul>' : '<p class="note">넣을 금액이 없거나 목표를 이미 채웠습니다.</p>') +
-      '<p class="note">넣은 돈 ' + esc(money(plan.invested)) + ' · 남는 현금 ' + esc(money(plan.remainingCash)) +
+      (buyLocked ? '<p class="note warn">지금은 매매 전 5문항·급락장 가이드로 매수·비중확대를 잠근 상태입니다 — 실제로 사지는 않고 계획만 보여드립니다.</p>' : '') +
+      table +
+      emptyMsg +
+      '<p class="note bs-sum">넣은 돈 ' + esc(money(plan.invested)) + ' · 남는 현금 ' + esc(money(plan.remainingCash)) +
       ' · 목표에서 벗어난 정도 ' + plan.preDeviation.toFixed(1) + '%p → ' + plan.postDeviation.toFixed(1) + '%p' + tip(TIPS.contrib) + '</p>' +
-      '<p class="note">예시 기준가 — ' + srcNote + '. ' +
+      '<p class="note">매도 주문 없음 — 팔지 않고 이번 달 신규 현금만 배분합니다. 예시 기준가 — ' + srcNote + '. ' +
       (lot
-        ? '수량은 1주 단위 정수 매수 기준이라 잔여 현금이 남을 수 있고, 실제 주문 수량과 다를 수 있습니다.'
-        : '수량은 소수점 매수 가정이라 실제 주문 수량과 다를 수 있습니다.') +
+        ? '수량은 1주 단위 정수 매수 기준이라 잔여 현금이 남을 수 있고, 수수료·세금·환율은 빼고 계산했으니 실제 주문 수량·금액과 다를 수 있습니다.'
+        : '수량은 소수점 매수 가정이라 실제 주문 수량과 다를 수 있고, 수수료·세금은 빼고 계산했습니다.') +
+      ' 입력한 금액은 이 기기에 저장됩니다.' +
       '</p>'
     );
   }
 
-  function sectionContribution() {
+  function buySheetHtml() {
     var account = accountDef();
     var c = contribAmount(account);
+    var saved = state.contrib[account.id] != null;
     return (
-      '<section class="card sec-contrib"><h2>이번 달 배분(예시)' + tip(TIPS.contrib) + '</h2>' +
-      '<p class="hint">이번 달에 넣을 돈을 넣으면, <b>팔지 않고</b> 목표 비중에 가장 가까워지는 매수를 계산합니다. 실제 주문이 아니라 <b>계획 예시</b>입니다.</p>' +
-      '<div class="contrib-input">' +
-      '<span>매달</span>' +
+      '<section class="card sec-contrib buy-sheet"><h2>1분 매수 주문표' + tip(TIPS.contrib) + '</h2>' +
+      '<p class="hint">팔지 않고 <b>이번 달 신규 현금(월급 등)</b>만 넣어 목표 비중에 맞춰 어느 종목을 몇 주·얼마씩 살지 계산합니다(매수 전용 · 매도 없음). 실제 주문이 아니라 <b>계획 예시</b>입니다.</p>' +
+      '<div class="contrib-input bs-budget">' +
+      '<label for="contrib-amount">이번 달 신규 현금</label>' +
       (account.currency === 'USD' ? '<span class="cur">$</span>' : '') +
       '<input id="contrib-amount" type="number" min="0" step="' + (account.currency === 'USD' ? '100' : '10') + '" value="' + esc(String(c.disp)) + '" inputmode="numeric" />' +
       (account.currency === 'USD' ? '' : '<span class="cur">만원</span>') +
+      '<span class="bs-saved">' + (saved ? '저장된 값' : '기본값') + '</span>' +
       '</div>' +
       '<div id="contrib-result">' + contributionResultHtml() + '</div>' +
       '</section>'
@@ -2084,6 +2487,7 @@
     document.getElementById('hero').hidden = true;
     document.getElementById('sections').hidden = true;
     document.getElementById('backtest').hidden = true;
+    hideExecUx();
     el.hidden = false;
     if (!MCC || !MCC.us || !MCC.us.current) {
       el.innerHTML = '<div class="card"><h2>경기 사이클 데이터가 없어요</h2><p class="note">tools/build_cycle.mjs 를 실행해 data/cycle.json 을 만들어 주세요.</p></div>';
@@ -2167,12 +2571,12 @@
     var wide = !!(window.matchMedia && window.matchMedia('(min-width: 768px)').matches);
     var banner = cycleCombineBanner();
     if (!wide) {
-      return banner + sectionAxes() + sectionRegimeMix() + sectionOrders() + sectionContribution() + sectionChecks() + sectionStopList() + sectionData() + sectionGlossary();
+      return banner + sectionAxes() + sectionRegimeMix() + sectionOrders() + sectionChecks() + sectionStopList() + sectionData() + sectionGlossary();
     }
     return (
       banner +
       '<div class="sec-cols">' +
-      '<div class="sec-col">' + sectionAxes() + sectionRegimeMix() + sectionContribution() + '</div>' +
+      '<div class="sec-col">' + sectionAxes() + sectionRegimeMix() + '</div>' +
       '<div class="sec-col">' + sectionOrders() + sectionChecks() + '</div>' +
       '</div>' +
       sectionStopList() +
@@ -2181,11 +2585,29 @@
     );
   }
 
+  function hideExecUx() {
+    var q30 = document.getElementById('quick30');
+    if (q30) q30.hidden = true;
+    var bs = document.getElementById('buy-sheet');
+    if (bs) bs.hidden = true;
+  }
+
   function renderToday() {
     document.getElementById('hero').hidden = false;
     document.getElementById('backtest').hidden = true;
     document.getElementById('cycle').hidden = true;
     document.getElementById('sections').hidden = false;
+    /* 45R K-④ — 최상단 30초 판단 카드 → 바로 아래 1분 매수 주문표 → 기존 상세 히어로·섹션 */
+    var q30 = document.getElementById('quick30');
+    if (q30) {
+      q30.hidden = false;
+      q30.innerHTML = quick30Html();
+    }
+    var bs = document.getElementById('buy-sheet');
+    if (bs) {
+      bs.hidden = false;
+      bs.innerHTML = buySheetHtml();
+    }
     renderHero();
     document.getElementById('sections').innerHTML = sectionsHtml();
   }
@@ -2238,9 +2660,13 @@
   }
 
   function runBt(id, opts) {
+    return runBtCore(id, btCfg(id), opts);
+  }
+
+  /* 45R K-④ — 같은 계산을 화면 설정과 무관한 '계좌 기본 설정'으로 돌리기 위한 분리(계산식 불변). */
+  function runBtCore(id, cfg, opts) {
     opts = opts || {};
     var a = MCB.accounts[id];
-    var cfg = btCfg(id);
     var unit = a.currency === 'USD' ? 1 : 10000;
     var amount = Math.max(0, Number(cfg.amount) || 0) * unit;
     var start = Math.max(Number(a.start.slice(0, 4)), Number(cfg.startYear) || 0);
@@ -2913,6 +3339,7 @@
     document.getElementById('hero').hidden = true;
     document.getElementById('sections').hidden = true;
     document.getElementById('cycle').hidden = true;
+    hideExecUx();
     el.hidden = false;
     if (!MCB) {
       el.innerHTML = '<div class="card"><h2>백테스트 데이터가 없어요</h2><p class="note">tools/build_backtest.mjs 를 실행해 data/backtest.json 을 만들어 주세요.</p></div>';
@@ -2931,6 +3358,7 @@
       '<p class="bt-notice-t">모의실험입니다 — 실제 운용 실적이 아닙니다</p>' +
       '<p class="bt-notice-s">실제 앱의 <b>10지표 4축 판단이 아니라 <b>INDPRO · UNRATE · HY OAS</b> 3지표 간이 규칙</b>이며, <b>사후 수정된 과거 지표</b>를 썼고(ALFRED 실시간 빈티지 미재현), <b>한국 계좌도 미국 신호</b>를 적용했습니다. 18라운드 C6·C7 은 이 규칙 위에 얹은 리스크 상한입니다.</p>' +
       '</div>' +
+      btCompareCard() +
       '<div class="card bt-controls">' +
       '<div class="seg" role="group" aria-label="투자 방식">' +
       '<button data-bt="dca" class="' + (cfg.mode === 'dca' ? 'on' : '') + '">적립식</button>' +
@@ -3041,6 +3469,7 @@
       var el = document.getElementById(id);
       if (el) el.hidden = true;
     });
+    hideExecUx();
     var box = document.getElementById('sections');
     if (!box) return;
     box.hidden = false;
@@ -3230,6 +3659,8 @@
     state.view = view;
     saveState();
     render();
+    /* 45R K-④ — 각 탭의 최상단 카드(30초 판단 · 내 전략 vs 정적 벤치마크)부터 보이도록 맨 위로 올린다. */
+    try { window.scrollTo(0, 0); } catch (err) { /* noop */ }
   });
 
   document.getElementById('tabs').addEventListener('click', function (e) {
@@ -3255,8 +3686,9 @@
   document.getElementById('sections').addEventListener('click', handleAct);
   document.getElementById('hero').addEventListener('click', handleAct);
 
-  /* C3 — 주문(배분) 화면에서 CORE 를 VOO/VTI 중 무엇으로 살지 고른다. */
-  document.getElementById('sections').addEventListener('change', function (e) {
+  /* C3 — 주문(배분) 화면에서 CORE 를 VOO/VTI 중 무엇으로 살지 고른다.
+     (45R K-④부터 배분 계산기는 #sections 밖 #buy-sheet 로 올라갔다 — 두 곳 모두에서 받는다.) */
+  function onCoreChange(e) {
     var t = e.target;
     if (!t || !t.dataset || t.dataset.core == null) return;
     state.core = state.core || {};
@@ -3264,7 +3696,10 @@
     saveState();
     compute();
     render();
-  });
+  }
+  document.getElementById('sections').addEventListener('change', onCoreChange);
+  var buySheetBox = document.getElementById('buy-sheet');
+  if (buySheetBox) buySheetBox.addEventListener('change', onCoreChange);
 
   /* C3 — 보유 입력에서 티커를 바꾸면 그 티커의 자동 기준가로 채운다. */
   sheet.addEventListener('change', function (e) {
@@ -3279,7 +3714,7 @@
     }
   });
 
-  document.getElementById('sections').addEventListener('input', function (e) {
+  function onContribInput(e) {
     if (e.target.id !== 'contrib-amount') return;
     var val = Number(e.target.value);
     if (!isFinite(val) || val < 0) {
@@ -3290,7 +3725,11 @@
     saveState();
     var box = document.getElementById('contrib-result');
     if (box) box.innerHTML = contributionResultHtml();
-  });
+    var saved = document.querySelector('.bs-saved');
+    if (saved) saved.textContent = '저장된 값';
+  }
+  document.getElementById('sections').addEventListener('input', onContribInput);
+  if (buySheetBox) buySheetBox.addEventListener('input', onContribInput);
 
   document.getElementById('backtest').addEventListener('click', function (e) {
     var b = e.target.closest('[data-bt]');
@@ -3475,6 +3914,8 @@
     model: function () { return model; },
     state: function () { return state; },
     freshNotice: freshNotice,
+    canonicalBench: canonicalBench,
+    weightChangeInfo: weightChangeInfo,
   };
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

@@ -1693,3 +1693,115 @@ body {
   .role-banner .role { padding: 4px 6px; font-size: 10.5px; }
   .hero .regime-row .season { font-size: 30px; }
 }
+
+/* =====================================================================
+   45R K-④ 실행 UX (캐시 v37) — ① 30초 판단 · ② 1분 매수 주문표 · ③ 내 전략 vs 정적 벤치마크
+   기존 Stone & Forest 톤(#f3f4f0 배경 · 흰 카드 · --forest 딥그린 · --warn 테라코타)을 그대로 쓴다.
+   ===================================================================== */
+
+/* ---------- ① 30초 판단 카드 (오늘의 판단 탭 최상단) ---------- */
+.quick30 {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 22px 22px 20px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.quick30::before {
+  content: '';
+  position: absolute; left: 0; right: 0; top: 0; height: 5px; z-index: 0;
+  background: linear-gradient(90deg, var(--forest) 0%, color-mix(in srgb, var(--forest) 58%, #fff) 68%, color-mix(in srgb, var(--forest) 26%, #fff) 100%);
+}
+.quick30 > * { position: relative; z-index: 1; }
+.q30-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.q30-eyebrow { font-size: 11.5px; letter-spacing: 0.12em; font-weight: 800; color: var(--forest); }
+.q30-title { font-size: 24px; font-weight: 800; letter-spacing: -0.028em; line-height: 1.2; margin: 3px 0 0; color: var(--ink); }
+.q30-badge {
+  flex: 0 0 auto; margin-top: 2px; font-size: 12px; font-weight: 700;
+  padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+}
+.q30-badge.same { background: var(--forest-soft); color: #1f5a3f; }
+.q30-badge.changed { background: var(--warn-soft); color: #8a452d; }
+.q30-weight { margin: 10px 0 0; font-size: 13.5px; font-weight: 650; color: var(--ink); line-height: 1.5; }
+.q30-dim { display: block; font-weight: 500; font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+.q30-why { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.q30-why li { display: flex; gap: 8px; font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+.q30-why li > span:last-child { min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; word-break: keep-all; }
+.q30-k { flex: 0 0 64px; font-weight: 700; color: var(--ink); font-size: 12px; letter-spacing: -0.01em; white-space: nowrap; }
+.q30-why b { color: var(--ink); }
+.q30-bench {
+  margin: 12px 0 0; padding: 10px 12px; border-radius: 12px;
+  background: var(--forest-soft); color: var(--forest-deep);
+  font-size: 12.5px; line-height: 1.55;
+}
+.q30-bench b { color: var(--forest-deep); }
+.q30-bench-t { font-weight: 800; }
+.q30-bench-n { display: block; margin-top: 3px; font-size: 11px; color: color-mix(in srgb, var(--forest-deep) 72%, #6b6f66); }
+
+/* ---------- ② 1분 매수 주문표 (30초 판단 바로 아래) ---------- */
+#buy-sheet[hidden], .quick30[hidden] { display: none; }
+.buy-sheet .bs-budget { margin: 2px 0 10px; }
+.buy-sheet .bs-budget label { font-weight: 700; color: var(--ink); }
+.bs-saved { font-size: 11px; color: var(--ink-3); background: var(--bg-2); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.bs-tbl-wrap { margin-top: 4px; }
+.bs-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.bs-tbl th {
+  text-align: left; font-size: 11.5px; font-weight: 700; color: var(--ink-3);
+  padding: 6px 4px; border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+.bs-tbl th:nth-child(2), .bs-tbl td.bs-qty { width: 58px; text-align: right; }
+.bs-tbl th:nth-child(3), .bs-tbl td.bs-amt { width: 94px; text-align: right; }
+.bs-tbl td { padding: 9px 4px; border-top: 1px solid var(--line-soft, var(--line)); vertical-align: top; font-size: 13px; }
+.bs-tbl tbody tr:first-child td { border-top: 0; }
+.bs-tbl tbody tr:hover { background: transparent; }
+.bs-name { min-width: 0; }
+.bs-name .name { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; }
+.bs-name .core-pick { margin-left: 5px; }
+.bs-name .bs-sub, .bs-amt .bs-sub { display: block; font-size: 11px; color: var(--ink-3); font-weight: 500; line-height: 1.35; margin-top: 2px; overflow-wrap: anywhere; }
+.bs-qty { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.bs-amt { font-variant-numeric: tabular-nums; font-weight: 750; color: var(--forest); white-space: nowrap; }
+.bs-amt .bs-sub { color: var(--ink-3); font-weight: 500; }
+.bs-tbl tbody tr.contrib-core .bs-name .name { color: var(--forest-deep); }
+
+/* ---------- ③ 내 전략 vs 정적 벤치마크 (간이 전략 시뮬레이션 탭 최상단) ---------- */
+.bt-vs { padding: 20px 18px 18px; }
+.bt-vs > h2 { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 4px; }
+.vs-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 0; }
+.vs-acct { background: var(--surface-2); border: 1px solid var(--line-soft, var(--line)); border-radius: 14px; padding: 12px 12px 10px; min-width: 0; }
+.vs-top { display: flex; flex-direction: column; gap: 1px; margin-bottom: 8px; }
+.vs-top b { font-size: 14px; font-weight: 800; color: var(--ink); }
+.vs-top span { font-size: 11px; color: var(--ink-3); }
+.vs-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.vs-k { flex: 0 0 118px; font-size: 11.5px; font-weight: 650; color: var(--ink-2); line-height: 1.35; word-break: keep-all; }
+.vs-track { flex: 1 1 auto; min-width: 32px; height: 9px; border-radius: 999px; background: #e6e8e1; overflow: hidden; }
+.vs-track i { display: block; height: 100%; border-radius: 999px; }
+.vs-strategy .vs-track i { background: var(--forest); }
+.vs-bench .vs-track i { background: #8f9a92; }
+.vs-v { flex: 0 0 48px; text-align: right; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+.vs-strategy .vs-v { color: var(--forest-deep); }
+.vs-metrics { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 6px 0 0; font-size: 11.5px; color: var(--ink-2); line-height: 1.5; }
+.vs-metrics b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.vs-delta { color: var(--ink-2); font-weight: 650; }
+.vs-details { margin-top: 6px; }
+.vs-details summary { font-size: 11.5px; color: var(--ink-2); font-weight: 700; cursor: pointer; }
+.vs-mix { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-size: 11px; color: var(--ink-3); }
+.vs-mix b { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bt-vs .note { font-size: 11.5px; line-height: 1.6; }
+
+@media (min-width: 768px) {
+  .quick30 { padding: 26px 26px 22px; }
+  .q30-title { font-size: 28px; }
+  .bs-tbl th:nth-child(2), .bs-tbl td.bs-qty { width: 84px; }
+  .bs-tbl th:nth-child(3), .bs-tbl td.bs-amt { width: 132px; }
+  .bt-vs { padding: 22px 22px 20px; }
+  .vs-k { flex-basis: 144px; font-size: 12px; }
+  .vs-v { flex-basis: 56px; font-size: 14px; }
+}
+
+@media (min-width: 980px) {
+  .vs-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+  .vs-k { flex-basis: 108px; }
+}
