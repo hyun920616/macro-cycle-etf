@@ -64,7 +64,7 @@ test('22-④ 중복 요약(25-11 → 26-10) 제거 · 판정·다른 표는 손�
 });
 
 test('22-⑤ 배포 캐시는 v31(40R에서 올림)', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v37';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v38';"));
   assert.ok(!sw.includes('macro-cycle-v18'), '이전 캐시 이름이 남지 않는다');
   assert.ok(!sw.includes('macro-cycle-v19'), 'v20 으로 올렸다');
 });

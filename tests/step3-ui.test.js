@@ -92,3 +92,9 @@ test('배포 설정: app/ 상대경로 + .nojekyll + 배포 문서', () => {
   assert.ok(read('app/sw.js').includes("'./index.html'"));
   assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'deploy.md')));
 });
+
+test('① 상단 화면 탭 3개는 모바일에서도 한 줄(줄바꿈 금지·좁은 폭 글자 축소)', () => {
+  assert.match(css, /@media \(max-width: 767px\) \{\s*\.views \{ flex-wrap: nowrap;/, '모바일에서 탭 줄바꿈 금지');
+  assert.ok(!/\.views button:last-child \{ grid-column/.test(css), '3번째 탭만 다음 줄로 내리는 옛 규칙이 없다');
+  assert.match(css, /@media \(max-width: 430px\) \{\s*\.views button \{[^}]*font-size: 11px/, '360~430px 탭 글자 축소');
+});

@@ -107,6 +107,6 @@ test('23-⑤ 두 히어로는 같은 카드 규칙을 쓰고 한국은 눈썹줄
 });
 
 test('23-⑤ 배포 캐시는 v31(40R에서 올림)', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v37';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v38';"));
   assert.ok(!sw.includes('macro-cycle-v19'), '이전 캐시 이름이 남지 않는다');
 });

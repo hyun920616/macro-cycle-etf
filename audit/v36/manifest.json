@@ -460,14 +460,14 @@
   {
    "path": "app/styles.css",
    "role": "protected",
-   "sha256": "b23d5e384b5ea6223133ffa31aaa21d3c93bacc332deefc4cea82af6c9a0e922",
-   "bytes": 87120
+   "sha256": "41458381edec77c3704ed44b4746bd7ca1e4c1e00822af8964a4d7d263bd653b",
+   "bytes": 87272
   },
   {
    "path": "app/sw.js",
    "role": "protected",
-   "sha256": "2b9b7333da57c652fd1cdbcb49666f361496a511b3e8c74d93c96c3a8fa1beed",
-   "bytes": 8102
+   "sha256": "ce47eebc86a8514dd9c5f4d7bf7e6b1c90b6ac87c0e21ffbd7a578666ab6b352",
+   "bytes": 8394
   },
   {
    "path": "data/cycle.json",

@@ -42,13 +42,13 @@ const PROTECTED_BASELINE = {
   'data/r39-kr-c1-shadow-log.json': '190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21',
   'app/index.html': '95c34746f4f5af70ada8a4f5fcb8b90a78f3a53eaded1013060b8dc1feb3cd8e',
   'app/app.js': '89de0753c9adf235a5bf670d5087bc9bc5b377c97d246b3cdc2399985660d706',
-  'app/sw.js': '2b9b7333da57c652fd1cdbcb49666f361496a511b3e8c74d93c96c3a8fa1beed',
-  'app/styles.css': 'b23d5e384b5ea6223133ffa31aaa21d3c93bacc332deefc4cea82af6c9a0e922',
+  'app/sw.js': 'ce47eebc86a8514dd9c5f4d7bf7e6b1c90b6ac87c0e21ffbd7a578666ab6b352',
+  'app/styles.css': '41458381edec77c3704ed44b4746bd7ca1e4c1e00822af8964a4d7d263bd653b',
   'app/manifest.webmanifest': 'dbd826d2e5af5f3ba48122852cecee8d6dfc900fe831c95b95618bdb5cf1d2ee',
   'tools/v37_two_tables.mjs': '64c81565d4636b1badc2c4033a231cd3a762cf0b9cb1ef25dba039ffb428ce0b',
   'audit/v37/kr-d1-vs-coincident.json': 'db7e20c897c13e4fc333d6c600b017668bec836107d5cd9f847f2f7d4b758540',
   'audit/v36/p0-3-kr-representativeness-matrix.csv': '7b02301a4553844a2f08812d4e8e62e6592754466722e4777a729f4faab47039',
-  'audit/v36/manifest.json': '8541347d61e23e5d6f793ee39f405c632674cf5f11f3e878924defc516f47739',
+  'audit/v36/manifest.json': '22f8c22d4680596a6b1023fb30a2b919c7a2b7401c9aae71fc507406aba52d19',
 };
 
 /* 매일 자동 수집(update-data.yml)으로 정상 갱신되는 라이브 파일 — 기준선 스냅숏 해시 그대로이거나,

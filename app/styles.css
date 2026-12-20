@@ -969,15 +969,10 @@ details.opt summary { font-size: 12.5px; }
   .cy-svg { max-width: 420px; }
 }
 
-/* 화면 선택 탭 3개 — 모바일에서는 3칸 그리드로(두 줄로 깨져 보이지 않게) */
+/* 화면 선택 탭 3개 — 모바일에서도 줄바꿈 없이 한 줄에 나란히(360px 폭까지) */
 @media (max-width: 767px) {
-  .views {
-    display: grid; grid-template-columns: 1fr 1fr; width: 100%;
-    gap: 4px; padding: 4px; border: 0; border-radius: 16px; background: #e9eae4;
-  }
-  .views button { font-size: 12.5px; padding: 8px 6px; border-radius: 12px; white-space: nowrap; }
-  .views button:last-child { grid-column: 1 / -1; font-size: 12px; }
-  .views button[aria-selected="true"] { box-shadow: 0 1px 3px rgba(0,0,0,0.10); }
+  .views { flex-wrap: nowrap; width: 100%; justify-content: space-between; gap: 0; }
+  .views button { flex: 0 1 auto; min-width: 0; }
 }
 .cy-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
 .cy-dot.us { background: #1b1d1a; }
@@ -1670,16 +1665,23 @@ body {
 
 @media (max-width: 767px) {
   .tabs { margin-bottom: 8px; }
-  .views { gap: 0; }
-  .views button { flex: 0 1 auto; font-size: 12.5px; padding: 8px 9px 10px; }
+  .views { flex-wrap: nowrap; width: 100%; justify-content: space-between; gap: 0; }
+  .views button { flex: 0 1 auto; min-width: 0; font-size: 12.5px; padding: 8px 6px 10px; }
   .views button[aria-selected="true"]::after { left: 7px; right: 7px; }
   .role-banner { margin: -4px 0 12px; }
   .role-banner .role { padding: 5px 7px; }
   .hero .regime-row .season { font-size: 32px; }
 }
 
+/* 360~430px 폭: 세 탭이 한 줄에 들어가도록 글자·좌우 여백을 줄인다(문구는 그대로) */
 @media (max-width: 430px) {
-  .views button { font-size: 12px; padding: 7px 7px 10px; }
+  .views button { font-size: 11px; letter-spacing: -0.02em; padding: 7px 3px 10px; }
+  .views button[aria-selected="true"]::after { left: 4px; right: 4px; }
+}
+
+/* 320~359px 초소형 폭 안전 여백 */
+@media (max-width: 359px) {
+  .views button { font-size: 9.5px; padding: 7px 2px 10px; }
 }
 
 /* 가로 회전(높이가 낮은 화면)에서는 위계를 그대로 두고 여백만 줄인다 */

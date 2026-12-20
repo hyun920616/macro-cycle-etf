@@ -48,8 +48,10 @@
      막대와 같은 계절 색 점(CSS var --s-spring·summer·autumn·winter)으로 교체 — 캐시 v36.
    45R K-④ 실행 UX: 오늘의 판단 탭 최상단 '30초 판단' 카드(실행 비중 1줄 + 근거 3줄 + 정적 벤치마크 대비 1줄) →
      바로 아래 '1분 매수 주문표'(신규 현금 매수 전용·매도 컬럼 없음) → 간이 전략 시뮬레이션 탭 최상단
-     '내 전략 vs 정적 벤치마크'(3계좌 IRR·TWR·MDD vs 4계절 단순평균 고정 A) — 실전 엔진·비중 계산식 불변 — 캐시 v37. */
-const CACHE = 'macro-cycle-v37';
+     '내 전략 vs 정적 벤치마크'(3계좌 IRR·TWR·MDD vs 4계절 단순평균 고정 A) — 실전 엔진·비중 계산식 불변 — 캐시 v37.
+   상단 화면 탭 3개('오늘의 판단'·'한·미 경기 사이클'·'간이 전략 시뮬레이션(가정 결과)')가 360~390px 모바일에서도
+     두 줄로 꺾이지 않고 한 줄에 나란히 들어가게 탭 바 레이아웃만 수정(문구·계산 불변) — 캐시 v38. */
+const CACHE = 'macro-cycle-v38';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];
