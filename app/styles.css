@@ -1807,3 +1807,38 @@ body {
   .vs-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
   .vs-k { flex-basis: 108px; }
 }
+
+/* =====================================================================
+   v39 — 상단 메뉴 순서 재배치(화면 선택 #views → 역할 안내 #roles → 계좌 선택 #tabs)
+   2번 '한·미 경기 사이클'은 계좌 구분 없이 한·미 거시를 함께 보여 주므로 #tabs 를 숨긴다([hidden]).
+   ===================================================================== */
+
+/* 새 순서에 맞춘 위아래 간격: 헤더 → 화면 선택 → (역할 안내) → 계좌 선택 → 본문 */
+.views { margin: 0 0 10px; }
+.role-banner { margin: -4px 0 10px; }
+.tabs { margin: 0 0 8px; }
+
+/* 2번 탭에서 계좌 선택이 숨겨져도 역할 안내 아래 본문 간격이 자연스럽도록 */
+#tabs[hidden] { display: none !important; }
+
+/* 30초 판단 카드의 짧은 종목명이 '금액티/브'처럼 단어 중간에서 끊기지 않게 */
+.q30-dim { word-break: keep-all; overflow-wrap: anywhere; }
+
+@media (min-width: 768px) {
+  .views { margin-bottom: 12px; }
+  .role-banner { margin: -6px 0 12px; }
+  .tabs { margin-bottom: 11px; }
+}
+@media (min-width: 1180px) {
+  .tabs { margin-bottom: 12px; }
+}
+@media (max-width: 767px) {
+  .views { margin-bottom: 10px; }
+  .role-banner { margin: -4px 0 10px; }
+  .tabs { margin-bottom: 8px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .views { margin-bottom: 8px; }
+  .role-banner { margin: 0 0 8px; }
+  .tabs { margin-bottom: 6px; }
+}

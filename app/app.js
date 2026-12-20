@@ -738,13 +738,13 @@
         var show = ch.movers
           .slice(0, 3)
           .map(function (r) {
-            return esc(r.etf) + ' ' + r.base.toFixed(1) + '→' + r.cur.toFixed(1) + '%(' + signed(r.diff, 1).replace('-', '−') + '%p)';
+            return esc(etfShortName(r.etf)) + ' ' + r.base.toFixed(1) + '→' + r.cur.toFixed(1) + '%(' + signed(r.diff, 1).replace('-', '−') + '%p)';
           })
           .join(' · ');
         parts.push(show + (ch.movers.length > 3 ? ' 외 ' + (ch.movers.length - 3) + '종목' : ''));
       }
       if (ch.constrainedMovers) {
-        parts.push('신호 게이트 CAUTION ' + ch.constrainedMovers + '종목 축소 → ' + esc(model.account.cashPark) + ' 대기자금으로 이동');
+        parts.push('신호 게이트 CAUTION ' + ch.constrainedMovers + '종목 축소 → ' + esc(etfShortName(model.account.cashPark)) + ' 대기자금으로 이동');
       }
     }
     if (!parts.length) parts.push('지표·가격 갱신으로 목표 비중이 조정됨');
@@ -791,7 +791,7 @@
       .slice()
       .sort(function (a, b) { return (Number(b.execPct) || 0) - (Number(a.execPct) || 0); })
       .slice(0, 3)
-      .map(function (r) { return esc(r.etf) + ' ' + pct(r.execPct, 1); })
+      .map(function (r) { return esc(etfShortName(r.etf)) + ' ' + pct(r.execPct, 1); })
       .join(' · ');
     var frozenEmpty = ch.frozen && ch.totalExec < 0.05;
     var weightHtml = frozenEmpty
@@ -1220,6 +1220,28 @@
     var nm = String(e.name || key);
     var code = String(key);
     if (nm.indexOf(code) === 0) nm = nm.slice(code.length).trim();
+    return nm || key;
+  }
+
+  /** 30초 판단 카드(상위·변동 사유·대기자금)용 짧은 종목명 — 숫자 종목코드는 메타데이터 상품명을 줄여
+   *  한눈에 알아보게 한다(379800 → 미국S&P500, 0048J0 → 미국머니마켓, 423160 → KOFR금리).
+   *  미국 직투는 영문 티커(VOO/VTI·XLK·SGOV …)를 그대로 쓴다. */
+  function etfShortName(key) {
+    var a = accountDef();
+    if (!a || a.id === 'us-direct') return key;
+    var e = (a.etfs || []).filter(function (x) { return x.key === key; })[0];
+    if (!e) return key;
+    var nm = String(e.name || key);
+    var code = String(key);
+    if (nm.indexOf(code) === 0) nm = nm.slice(code.length).trim();
+    /* 브랜드 접두어(KODEX)는 빼되 'KODEX 200'처럼 그것이 이름인 상품은 유지한다. */
+    if (/^KODEX\s+/.test(nm) && !/^KODEX\s+\d+$/.test(nm)) nm = nm.replace(/^KODEX\s+/, '');
+    /* 미국S&P500+섹터명 → 미국+섹터명 (미국S&P500 자체는 그대로) */
+    nm = nm.replace(/^미국S&P500(?=.)/, '미국');
+    /* 장식 수식어 정리: (합성)·(H), 길면 붙어 있는 '액티브' (금액티브는 이름의 일부라 유지) */
+    nm = nm.replace(/\(합성\)|\(H\)/g, '');
+    if (/액티브$/.test(nm) && nm.replace(/액티브$/, '').length >= 3) nm = nm.replace(/액티브$/, '');
+    nm = nm.replace(/\s+/g, ' ').trim();
     return nm || key;
   }
 
@@ -3455,6 +3477,9 @@
     Array.prototype.forEach.call(document.querySelectorAll('#views button'), function (b) {
       b.setAttribute('aria-selected', String(b.dataset.view === view));
     });
+    /* 39: 2번 '한·미 경기 사이클'은 계좌 구분 없이 한·미 거시를 함께 보여 주므로 계좌 선택 탭을 숨긴다. */
+    var tabsEl = document.getElementById('tabs');
+    if (tabsEl) tabsEl.hidden = view === 'cycle';
     Array.prototype.forEach.call(document.querySelectorAll('#roles .role'), function (el) {
       el.classList.toggle('on', el.getAttribute('data-role') === view);
     });
