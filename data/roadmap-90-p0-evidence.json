@@ -1,17 +1,17 @@
 {
  "kind": "roadmap-90-p0-evidence",
  "version": 1,
- "generatedAt": "2026-12-19T22:34:48.678Z",
+ "generatedAt": "2026-12-20T08:10:30.240Z",
  "passed": true,
- "codeCommit": "6002fd75883352d3c3b33fc28cc0fd2e9b5d027e",
+ "codeCommit": "339f975207e682b40b54b04db60411c2df864e78",
  "tools": {
   "node": "v22.24.0",
   "platform": "linux"
  },
  "data": {
   "file": "data/backtest.json",
-  "sha256": "f04c0728bd78cdd057ddd043ba0ae08ce5ce00d621d1e75eed52a80d11ee902c",
-  "builtAt": "2026-12-19T22:26:42.349Z"
+  "sha256": "2cb207a542b6dc46d90fd0358dccbefd9f2c715321eda55956f129908ad9cbba",
+  "builtAt": "2026-12-20T08:08:28.241Z"
  },
  "code": {
   "files": {
