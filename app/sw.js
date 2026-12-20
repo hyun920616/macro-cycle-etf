@@ -53,8 +53,11 @@
      두 줄로 꺾이지 않고 한 줄에 나란히 들어가게 탭 바 레이아웃만 수정(문구·계산 불변) — 캐시 v38.
    상단 메뉴 순서 재배치: 화면 선택(#views) → 역할 안내(#roles) → 계좌 선택(#tabs) 순으로 바꾸고,
      2번 '한·미 경기 사이클' 탭에서는 계좌 선택(#tabs)을 숨김 · 30초 판단 카드의 '상위·변동 사유·대기자금'에
-     숫자 종목코드 대신 짧은 종목명(미국S&P500·미국머니마켓·금액티브·KODEX 200 등) 표시(계산·비중 불변) — 캐시 v39. */
-const CACHE = 'macro-cycle-v39';
+     숫자 종목코드 대신 짧은 종목명(미국S&P500·미국머니마켓·금액티브·KODEX 200 등) 표시(계산·비중 불변) — 캐시 v39.
+   상단 계좌 선택(#tabs)은 1번 '오늘의 판단' 탭에서만 표시하고 2번 '한·미 경기 사이클'·3번 '간이 전략 시뮬레이션'에서는 숨김.
+     3번 시뮬레이션 상세 컨트롤(.bt-controls) 안에 작은 계좌 선택기(btAccountPicker, data-bt-account)를 두어
+     계좌별 상세 차트·수치 전환(tab 변경)을 유지(모의실험 고지·계산식·비중 불변) — 캐시 v40. */
+const CACHE = 'macro-cycle-v40';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];

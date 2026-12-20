@@ -1842,3 +1842,14 @@ body {
   .role-banner { margin: 0 0 8px; }
   .tabs { margin-bottom: 6px; }
 }
+
+/* =====================================================================
+   v40 — 상단 계좌 선택(#tabs)은 1번 '오늘의 판단'에서만 보인다.
+   3번 간이 전략 시뮬레이션의 상세 컨트롤(.bt-controls) 안에 작은 계좌 선택기(.bt-acct-pick)를 둔다.
+   ===================================================================== */
+.bt-acct-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 12px; }
+.bt-acct-label { font-size: 12px; font-weight: 700; color: var(--faint); letter-spacing: 0.01em; word-break: keep-all; }
+.bt-acct-pick .seg { margin-bottom: 0; }
+@media (max-width: 430px) {
+  .bt-acct-pick .seg button { padding: 6px 11px; font-size: 12px; }
+}

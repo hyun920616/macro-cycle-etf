@@ -3356,6 +3356,26 @@
     );
   }
 
+  /* v40 — 상단 계좌 선택(#tabs)은 1번 '오늘의 판단'에서만 보이므로,
+   *  3번 시뮬레이션의 상세 컨트롤 안에서는 이 작은 선택기로 계좌(tab)를 바꾼다. */
+  function btAccountPicker() {
+    var opts = [
+      ['us-direct', '미국 직투'],
+      ['us-isa', '미국 ISA'],
+      ['kospi-isa', '한국 ISA'],
+    ];
+    return (
+      '<div class="bt-acct-pick" role="group" aria-label="상세 시뮬레이션 계좌 선택">' +
+      '<span class="bt-acct-label">계좌별 상세</span>' +
+      '<div class="seg">' +
+      opts.map(function (o) {
+        var on = tab === o[0];
+        return '<button type="button" data-bt-account="' + esc(o[0]) + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + String(on) + '">' + esc(o[1]) + '</button>';
+      }).join('') +
+      '</div></div>'
+    );
+  }
+
   function renderBacktest() {
     var el = document.getElementById('backtest');
     document.getElementById('hero').hidden = true;
@@ -3382,6 +3402,7 @@
       '</div>' +
       btCompareCard() +
       '<div class="card bt-controls">' +
+      btAccountPicker() +
       '<div class="seg" role="group" aria-label="투자 방식">' +
       '<button data-bt="dca" class="' + (cfg.mode === 'dca' ? 'on' : '') + '">적립식</button>' +
       '<button data-bt="lump" class="' + (cfg.mode === 'lump' ? 'on' : '') + '">일시불</button>' +
@@ -3477,9 +3498,11 @@
     Array.prototype.forEach.call(document.querySelectorAll('#views button'), function (b) {
       b.setAttribute('aria-selected', String(b.dataset.view === view));
     });
-    /* 39: 2번 '한·미 경기 사이클'은 계좌 구분 없이 한·미 거시를 함께 보여 주므로 계좌 선택 탭을 숨긴다. */
+    /* v40: 상단 계좌 선택(#tabs)은 1번 '오늘의 판단'에서만 보인다.
+     *  2번 '한·미 경기 사이클'은 한·미 거시 공통, 3번 '간이 전략 시뮬레이션'은 #bt-vs 3계좌 비교 +
+     *  상세 컨트롤 안의 계좌 선택기(btAccountPicker)로 충분하다. */
     var tabsEl = document.getElementById('tabs');
-    if (tabsEl) tabsEl.hidden = view === 'cycle';
+    if (tabsEl) tabsEl.hidden = view !== 'today';
     Array.prototype.forEach.call(document.querySelectorAll('#roles .role'), function (el) {
       el.classList.toggle('on', el.getAttribute('data-role') === view);
     });
@@ -3757,6 +3780,15 @@
   if (buySheetBox) buySheetBox.addEventListener('input', onContribInput);
 
   document.getElementById('backtest').addEventListener('click', function (e) {
+    var accBtn = e.target.closest('[data-bt-account]');
+    if (accBtn) {
+      tab = accBtn.dataset.btAccount;
+      state.account = tab;
+      saveState();
+      compute();
+      render();
+      return;
+    }
     var b = e.target.closest('[data-bt]');
     if (!b) return;
     var cfg = btCfg(tab);

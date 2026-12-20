@@ -34,7 +34,7 @@ const fnBody = (name) => {
 /* ---------------- 0. 배포 캐시 v37 ---------------- */
 
 test('45K④-0 배포 캐시 v37 · 이번 변경 설명', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v39';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v40';"));
   assert.ok(sw.includes('45R K-④'));
   assert.ok(sw.includes('30초 판단') && sw.includes('1분 매수 주문표') && sw.includes('내 전략 vs 정적 벤치마크'));
 });

@@ -204,7 +204,7 @@ test('28-F 0.26% 차이는 "데이터 기준일 차이로 추정"까지만 — �
 /* ---------------- 배포 규칙 ---------------- */
 
 test('28R 캐시 버전 갱신 · 문서 3종', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v39'"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v40'"));
   assert.ok(sw.includes('28R(P2 백테스트·연구 5자 만장일치 A~F)'));
   assert.ok(read('README.md').includes('28라운드는 P2 백테스트·연구 5자 만장일치 A~F'));
   assert.ok(read('docs/cycle-model.md').includes('## 28라운드 — P2 백테스트·연구 5자 만장일치(A~F) 반영'));
