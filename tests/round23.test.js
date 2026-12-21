@@ -68,10 +68,18 @@ test('23-② 한국도 다음 트리거·최근 12개월 막대·색 범례를 �
   assert.ok(krHero.includes('<b>다음 트리거</b>') && krHero.includes('esc(kc.trigger)'), '한국 트리거');
   assert.ok(krHero.includes('cyHistory(kr.rows)'), '한국 12개월 막대');
   assert.ok(app.includes('cy-hist-y') && app.includes('cy-hist-legend'), '년월 라벨·색 범례(공용 함수)');
-  const krRows = data.kr.rows.slice(-12).map((r) => r.m);
+  /* 한국도 최신월 기준 연속 12개월 — 날짜를 박지 않고 실제 데이터로 확인 */
+  const krAll = data.kr.rows.map((r) => r.m);
+  const krRows = krAll.slice(-12);
   assert.equal(krRows.length, 12);
-  assert.equal(krRows[0], '2025-11');
-  assert.equal(krRows[11], '2026-10');
+  assert.equal(krRows[11], krAll[krAll.length - 1], '창 끝 = 한국 최신월');
+  const toIndex = (m) => {
+    const [y, mo] = m.split('-').map(Number);
+    return y * 12 + (mo - 1);
+  };
+  for (let i = 1; i < krRows.length; i += 1) {
+    assert.equal(toIndex(krRows[i]), toIndex(krRows[i - 1]) + 1, `${krRows[i - 1]} → ${krRows[i]} 연속`);
+  }
 });
 
 /* ---------------- ③ 중복 정리 ---------------- */

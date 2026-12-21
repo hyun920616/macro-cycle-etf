@@ -271,7 +271,12 @@ test('18-⑥ D11: 한국 선행지수 3개월 모멘텀·국고3Y 스프레드�
   assert.ok(ref.lead.mom3 != null, '3개월 모멘텀');
   assert.ok(ref.spread.spreadPp != null, '국고3Y−기준금리');
   assert.ok(ref.rows.length >= 6, '최근 6개월 표');
-  assert.ok(ref.rows.some((r) => r.m === '2026-11' && r.spread != null), '2026-11 스프레드(기준금리 3.25 인상 반영)도 실린다');
+  /* 특정 월을 박지 않고 — 표 안에서 기준금리가 있던 가장 최근 달에 국고3Y−기준금리 스프레드가 실린다 */
+  const spreadRow = [...ref.rows].reverse().find((r) => r.spread != null);
+  assert.ok(spreadRow, '기준금리·국고3Y가 있는 달의 스프레드가 실린다');
+  assert.ok(spreadRow.base != null && spreadRow.y3 != null, `스프레드 재료 (${spreadRow.m})`);
+  assert.ok(Math.abs(spreadRow.spread - (spreadRow.y3 - spreadRow.base)) < 0.011, `스프레드 = 국고3Y − 기준금리 (${spreadRow.m})`);
+  assert.equal(ref.spread.m, spreadRow.m, 'reference.spread 는 최신 스프레드 달');
   assert.ok(ref.scope.includes('그대로 두었습니다'), '판정식 불변 표기');
   assert.ok(app.includes('참고 · 판정 미반영'));
   assert.ok(app.includes('function cyRefCard'));

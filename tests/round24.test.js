@@ -60,12 +60,25 @@ test('24-② 두 지표의 3M−6M 방향이 다르면 확정 유보(conflict)',
 test('24-② data/cycle.json — 근원 PCE·기대인플레가 실려 있고 현재 물가가 두 지표로 계산됐다', () => {
   const cur = data.us.current;
   assert.ok(cur.inflation, 'inflation 블록');
-  assert.ok(cur.parts.pi3Pce != null && cur.parts.pi6Pce != null, '근원 PCE 3M·6M SAAR');
+  /* PCEPILFE 는 CPILFESL 보다 발표가 한 달 늦게 올 수 있다(2026-12 확인: CPI 는 2026-11, PCE 는 2026-10).
+     그래서 3M·6M SAAR 은 '현재월'이 아니라 가장 최근 corePce 관측월 행에서 확인한다. */
+  assert.ok(data.us.latest.corePce && data.us.latest.corePce.m, '최신 근원 PCE 관측월');
+  const pceMonth = data.us.latest.corePce.m;
+  const pceRow = data.us.rows.find((r) => r.m === pceMonth);
+  assert.ok(pceRow, `근원 PCE 관측월 행(${pceMonth})`);
+  assert.ok(pceRow.parts && pceRow.parts.pi3Pce != null && pceRow.parts.pi6Pce != null, `근원 PCE 3M·6M SAAR (${pceMonth})`);
+  const pceRows = data.us.rows.filter((r) => r.parts && r.parts.pi3Pce != null && r.parts.pi6Pce != null);
+  assert.ok(pceRows.length > 0, '근원 PCE 3M·6M 이 채워진 행이 있다');
+  assert.equal(pceRows[pceRows.length - 1].m, pceMonth, '가장 최근 근원 PCE 3M·6M 행 = 최신 관측월');
   assert.ok(cur.parts.iCpi != null || cur.parts.iPce != null, '최소 한 지표의 I');
+  /* 현재월 근원 PCE 가 아직 안 나왔으면(발표 시차) 남아 있는 지표만으로 I 를 계산한다 */
+  if (cur.parts.pi3Pce == null || cur.parts.pi6Pce == null) {
+    assert.equal(cur.parts.iPce, null, 'PCE 결측 월의 PCE I 는 null');
+    assert.equal(cur.inflation.source, 'cpi', 'PCE 결측 월은 근원 CPI 단독');
+  }
   assert.equal(cur.inflation.weights.coreCpi, 0.5);
   assert.equal(cur.inflation.weights.corePce, 0.5);
   assert.equal(typeof cur.inflationConflict, 'boolean', '방향 불일치 여부를 값으로 남긴다');
-  assert.ok(data.us.latest.corePce && data.us.latest.corePce.m, '최신 근원 PCE 관측월');
   const src = (data.meta.sources.us || []).map((s) => s.name).join(' ');
   assert.ok(src.includes('PCEPILFE'), '출처에 근원 PCE');
   assert.ok(src.includes('T5YIFR'), '출처에 5Y5Y 기대인플레');

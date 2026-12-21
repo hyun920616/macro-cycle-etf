@@ -55,12 +55,30 @@ test('22-④ 중복 요약(25-11 → 26-10) 제거 · 판정·다른 표는 손�
   assert.ok(app.includes('var near = cyNearSeason(r);'), '막대 색 규칙은 그대로');
   assert.ok(app.includes('data-season="'), '색 데이터 속성 유지');
   assert.ok(app.includes('cy-hist-legend'), '색 범례 유지');
-  /* 데이터의 최근 12개월이 곧 라벨 12개 — 첫 달·1월에 연도 줄이 붙는 모양인지 값으로 확인 */
-  const last = data.us.rows.slice(-12).map((r) => r.m);
-  assert.equal(last[0], '2025-11');
-  assert.equal(last[11], '2026-10');
+  /* 데이터의 최근 12개월이 곧 라벨 12개 — 날짜를 박아 두지 않고 실제 데이터로 연속성·연도 줄 규칙을 확인
+     (미국 최신월이 2026-10 → 2026-11 로 넘어가며 창이 한 달씩 밀려도 깨지지 않는다.) */
+  const rows = data.us.rows;
+  const last = rows.slice(-12).map((r) => r.m);
+  assert.equal(last.length, 12, '최근 12개월 창');
+  assert.equal(last[11], rows[rows.length - 1].m, '창 끝 = 데이터 최신월');
+  const toIndex = (m) => {
+    const [y, mo] = m.split('-').map(Number);
+    return y * 12 + (mo - 1);
+  };
+  for (let i = 0; i < last.length; i += 1) {
+    assert.match(last[i], /^\d{4}-(0[1-9]|1[0-2])$/, `월 표기 ${last[i]}`);
+    if (i > 0) assert.equal(toIndex(last[i]), toIndex(last[i - 1]) + 1, `${last[i - 1]} → ${last[i]} 연속`);
+  }
+  /* 연도 줄 = 첫 칸 + 창 안의 모든 1월. 실데이터의 시작·끝 해로 기대값을 계산해 대조한다. */
   const yearCells = last.filter((m, i) => i === 0 || m.slice(5) === '01');
-  assert.deepEqual(yearCells, ['2025-11', '2026-01'], '연도가 붙는 칸은 두 개');
+  const years = [...new Set(last.map((m) => m.slice(0, 4)))];
+  assert.ok(years.length === 1 || years.length === 2, '12개월 창은 해가 최대 한 번 바뀐다');
+  if (years.length === 2) {
+    assert.deepEqual(yearCells, [last[0], `${years[1]}-01`], '해가 바뀌는 1월에 두 번째 연도 줄');
+  } else {
+    assert.equal(last[0].slice(5), '01', '한 해 안에 12개월이 다 들면 1월이 시작');
+    assert.deepEqual(yearCells, [last[0]], '첫 칸(1월)만 연도 줄');
+  }
 });
 
 test('22-⑤ 배포 캐시는 v31(40R에서 올림)', () => {
