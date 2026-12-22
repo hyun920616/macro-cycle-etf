@@ -1,0 +1,855 @@
+{
+ "schema": "strategy-compare-summary/v1",
+ "meta": {
+  "generatedAt": "2026-12-22T13:26:10.118Z",
+  "dataBuiltAt": "2026-12-19T22:26:42.349Z",
+  "dataEndDate": "2026-12-18",
+  "source": "tmp/bt631/bt_core45_out.json",
+  "taxNote": "수정 세금 기준 — 잔여 미실현손익 22% 청산세 + 세후 XIRR",
+  "amounts": {
+   "us-direct": 1000,
+   "us-isa": 1000000,
+   "kospi-isa": 1000000
+  },
+  "windows": {
+   "full": {
+    "start": "2004-11-18",
+    "end": "2026-12-18",
+    "note": "3계좌 통합 · 한국 ISA는 2017-10-17 합류"
+   },
+   "y2017": {
+    "start": "2017-10-17",
+    "end": "2026-12-18",
+    "note": "3계좌 공통기간"
+   }
+  }
+ },
+ "presets": {
+  "l0": {
+   "label": "오리지널 4계절",
+   "short": "오리지널 4계절",
+   "combo": "L0",
+   "accounts": {
+    "us-direct": "L0",
+    "us-isa": "L0",
+    "kospi-isa": "L0"
+   },
+   "rule": "3계좌 모두 L0(국면 혼합 4계절) · 밴드 ±1%p · C6 ON · 기존 앱 그대로(기본값)"
+  },
+  "dual-k75-c45": {
+   "label": "① Dual-K75 (Core45)",
+   "short": "① Dual-K75",
+   "combo": "Dual-K75_Core45",
+   "accounts": {
+    "us-direct": "A_B5",
+    "us-isa": "A_B5",
+    "kospi-isa": "K75_Core45"
+   },
+   "rule": "미국 직투·미국 ISA A_B5(4계절 평균 고정 · ±5%p · C6 OFF) · 한국 ISA K75_Core45(L0 + C6 ON · CYCLE 35% 상한 · 주식 75% 상한·비주식 25% · 코어 45% 하한 사수 · ±1%p)"
+  },
+  "def10-k75-c45": {
+   "label": "③ Def10-K75 (Core45)",
+   "short": "③ Def10-K75",
+   "combo": "Def10-K75_Core45",
+   "accounts": {
+    "us-direct": "A_B5_Def10",
+    "us-isa": "A_B5",
+    "kospi-isa": "K75_Core45"
+   },
+   "rule": "미국 직투 Def10(코어 45.00% · 섹터 7종 24.75% · SGOV 8.50% · IEF 10.00% · TLT 3.00% · GLD 8.75% · ±5%p · C6 OFF) · 미국 ISA A_B5 · 한국 ISA K75_Core45(①과 동일)"
+  }
+ },
+ "integrated": {
+  "L0": {
+   "full": {
+    "label": "full 2004-11-18~2026-12-18 (kospi-isa 2017-10-17 합류)",
+    "window": {
+     "start": "2004-11-18",
+     "end": "2026-12-18"
+    },
+    "years": 22.08,
+    "observations": 266,
+    "contributed": 685904800,
+    "value": 2566405419,
+    "afterTax": 2520758216,
+    "afterTaxMultiple": 3.675,
+    "liquidationTax": 45647203,
+    "realizedTax": 159881393,
+    "cagr": 10.23,
+    "xirr": 11.57,
+    "xirrAfterTax": 11.43,
+    "mdd": {
+     "pct": -21.3,
+     "peakDate": "2026-06-04",
+     "troughDate": "2026-11-20",
+     "recoveryMonths": null,
+     "recovered": false,
+     "precise": -21.35
+    },
+    "calmar": 0.48,
+    "calmarAfterTax": 0.537,
+    "avgEquityPct": 79.1,
+    "vol": 11.1,
+    "sharpe": 0.92,
+    "turnover": 228.5,
+    "worst3y": 9.1,
+    "worst5y": 30.9,
+    "endDrawdownPct": -17.2,
+    "ongoingUnderwater": {
+     "peakDate": "2026-06-04",
+     "months": 6.5,
+     "depthPct": -21.3
+    },
+    "subperiods": {
+     "2004~09": {
+      "start": "2004-11-18",
+      "end": "2009-12-31",
+      "years": 5.12,
+      "twrAnnual": 4.76,
+      "mddPct": -14.5,
+      "mddPeak": "2008-10-07",
+      "mddTrough": "2008-10-30",
+      "mddRecovered": false
+     },
+     "2010~19": {
+      "start": "2010-01-04",
+      "end": "2019-12-31",
+      "years": 9.99,
+      "twrAnnual": 11.13,
+      "mddPct": -16.8,
+      "mddPeak": "2018-09-10",
+      "mddTrough": "2018-12-24",
+      "mddRecovered": true
+     },
+     "2020~26": {
+      "start": "2020-01-02",
+      "end": "2026-12-18",
+      "years": 6.96,
+      "twrAnnual": 12.75,
+      "mddPct": -21.3,
+      "mddPeak": "2026-06-04",
+      "mddTrough": "2026-11-20",
+      "mddRecovered": false
+     }
+    }
+   },
+   "y2017": {
+    "label": "2017-10-17~2026-12-18 3계좌 공통",
+    "window": {
+     "start": "2017-10-17",
+     "end": "2026-12-18"
+    },
+    "years": 9.17,
+    "observations": 111,
+    "contributed": 361967250,
+    "value": 690357136,
+    "afterTax": 681486381,
+    "afterTaxMultiple": 1.883,
+    "liquidationTax": 8870755,
+    "realizedTax": 17558203,
+    "cagr": 11.97,
+    "xirr": 13.81,
+    "xirrAfterTax": 13.54,
+    "mdd": {
+     "pct": -26,
+     "peakDate": "2026-06-18",
+     "troughDate": "2026-11-20",
+     "recoveryMonths": null,
+     "recovered": false,
+     "precise": -25.96
+    },
+    "calmar": 0.46,
+    "calmarAfterTax": 0.521,
+    "avgEquityPct": 80.5,
+    "vol": 13.2,
+    "sharpe": 0.89,
+    "turnover": 254.7,
+    "worst3y": 17.2,
+    "worst5y": 36.7,
+    "endDrawdownPct": -22.3,
+    "ongoingUnderwater": {
+     "peakDate": "2026-06-18",
+     "months": 6,
+     "depthPct": -26
+    },
+    "subperiods": {
+     "2004~09": null,
+     "2010~19": {
+      "start": "2017-10-17",
+      "end": "2019-12-31",
+      "years": 2.2,
+      "twrAnnual": 6.89,
+      "mddPct": -15,
+      "mddPeak": "2018-10-03",
+      "mddTrough": "2018-12-24",
+      "mddRecovered": true
+     },
+     "2020~26": {
+      "start": "2020-01-02",
+      "end": "2026-12-18",
+      "years": 6.96,
+      "twrAnnual": 13.58,
+      "mddPct": -26,
+      "mddPeak": "2026-06-18",
+      "mddTrough": "2026-11-20",
+      "mddRecovered": false
+     }
+    }
+   }
+  },
+  "Dual-K75_Core45": {
+   "full": {
+    "label": "full 2004-11-18~2026-12-18 (kospi-isa 2017-10-17 합류)",
+    "window": {
+     "start": "2004-11-18",
+     "end": "2026-12-18"
+    },
+    "years": 22.08,
+    "observations": 266,
+    "contributed": 685904800,
+    "value": 2969902989,
+    "afterTax": 2741824365,
+    "afterTaxMultiple": 3.997,
+    "liquidationTax": 228078624,
+    "realizedTax": 9165763,
+    "cagr": 11.03,
+    "xirr": 12.71,
+    "xirrAfterTax": 12.09,
+    "mdd": {
+     "pct": -22.9,
+     "peakDate": "2020-02-21",
+     "troughDate": "2020-03-23",
+     "recoveryMonths": 4.9,
+     "recovered": true,
+     "precise": -22.86
+    },
+    "calmar": 0.482,
+    "calmarAfterTax": 0.528,
+    "avgEquityPct": 80.8,
+    "vol": 10.9,
+    "sharpe": 1,
+    "turnover": 12.2,
+    "worst3y": 10.1,
+    "worst5y": 26.2,
+    "endDrawdownPct": -16,
+    "ongoingUnderwater": {
+     "peakDate": "2026-06-30",
+     "months": 5.6,
+     "depthPct": -20.1
+    },
+    "subperiods": {
+     "2004~09": {
+      "start": "2004-11-18",
+      "end": "2009-12-31",
+      "years": 5.12,
+      "twrAnnual": 4.23,
+      "mddPct": -16,
+      "mddPeak": "2008-10-07",
+      "mddTrough": "2009-03-11",
+      "mddRecovered": false
+     },
+     "2010~19": {
+      "start": "2010-01-04",
+      "end": "2019-12-31",
+      "years": 9.99,
+      "twrAnnual": 11.91,
+      "mddPct": -14.2,
+      "mddPeak": "2018-10-03",
+      "mddTrough": "2018-12-24",
+      "mddRecovered": true
+     },
+     "2020~26": {
+      "start": "2020-01-02",
+      "end": "2026-12-18",
+      "years": 6.96,
+      "twrAnnual": 14.57,
+      "mddPct": -22.9,
+      "mddPeak": "2020-02-21",
+      "mddTrough": "2020-03-23",
+      "mddRecovered": true
+     }
+    }
+   },
+   "y2017": {
+    "label": "2017-10-17~2026-12-18 3계좌 공통",
+    "window": {
+     "start": "2017-10-17",
+     "end": "2026-12-18"
+    },
+    "years": 9.17,
+    "observations": 111,
+    "contributed": 361967250,
+    "value": 708836358,
+    "afterTax": 682826246,
+    "afterTaxMultiple": 1.886,
+    "liquidationTax": 26010113,
+    "realizedTax": 0,
+    "cagr": 12.74,
+    "xirr": 14.36,
+    "xirrAfterTax": 13.58,
+    "mdd": {
+     "pct": -23.2,
+     "peakDate": "2026-06-18",
+     "troughDate": "2026-11-20",
+     "recoveryMonths": null,
+     "recovered": false,
+     "precise": -23.2
+    },
+    "calmar": 0.549,
+    "calmarAfterTax": 0.585,
+    "avgEquityPct": 78.1,
+    "vol": 12.4,
+    "sharpe": 1.01,
+    "turnover": 61.2,
+    "worst3y": 22.6,
+    "worst5y": 48.3,
+    "endDrawdownPct": -19.9,
+    "ongoingUnderwater": {
+     "peakDate": "2026-06-18",
+     "months": 6,
+     "depthPct": -23.2
+    },
+    "subperiods": {
+     "2004~09": null,
+     "2010~19": {
+      "start": "2017-10-17",
+      "end": "2019-12-31",
+      "years": 2.2,
+      "twrAnnual": 7.95,
+      "mddPct": -12.3,
+      "mddPeak": "2018-10-03",
+      "mddTrough": "2018-12-24",
+      "mddRecovered": true
+     },
+     "2020~26": {
+      "start": "2020-01-02",
+      "end": "2026-12-18",
+      "years": 6.96,
+      "twrAnnual": 14.23,
+      "mddPct": -23.2,
+      "mddPeak": "2026-06-18",
+      "mddTrough": "2026-11-20",
+      "mddRecovered": false
+     }
+    }
+   }
+  },
+  "Def10-K75_Core45": {
+   "full": {
+    "label": "full 2004-11-18~2026-12-18 (kospi-isa 2017-10-17 합류)",
+    "window": {
+     "start": "2004-11-18",
+     "end": "2026-12-18"
+    },
+    "years": 22.08,
+    "observations": 266,
+    "contributed": 685904800,
+    "value": 2836509804,
+    "afterTax": 2646302552,
+    "afterTaxMultiple": 3.858,
+    "liquidationTax": 190207252,
+    "realizedTax": 18686917,
+    "cagr": 10.79,
+    "xirr": 12.35,
+    "xirrAfterTax": 11.81,
+    "mdd": {
+     "pct": -21.2,
+     "peakDate": "2020-02-21",
+     "troughDate": "2020-03-23",
+     "recoveryMonths": 4.8,
+     "recovered": true,
+     "precise": -21.22
+    },
+    "calmar": 0.509,
+    "calmarAfterTax": 0.557,
+    "avgEquityPct": 76.5,
+    "vol": 10.6,
+    "sharpe": 1.01,
+    "turnover": 13.3,
+    "worst3y": 12.8,
+    "worst5y": 28.9,
+    "endDrawdownPct": -15.9,
+    "ongoingUnderwater": {
+     "peakDate": "2026-06-30",
+     "months": 5.6,
+     "depthPct": -19.8
+    },
+    "subperiods": {
+     "2004~09": {
+      "start": "2004-11-18",
+      "end": "2009-12-31",
+      "years": 5.12,
+      "twrAnnual": 4.61,
+      "mddPct": -15,
+      "mddPeak": "2008-10-07",
+      "mddTrough": "2009-05-07",
+      "mddRecovered": false
+     },
+     "2010~19": {
+      "start": "2010-01-04",
+      "end": "2019-12-31",
+      "years": 9.99,
+      "twrAnnual": 11.4,
+      "mddPct": -13.2,
+      "mddPeak": "2018-10-03",
+      "mddTrough": "2018-12-24",
+      "mddRecovered": true
+     },
+     "2020~26": {
+      "start": "2020-01-02",
+      "end": "2026-12-18",
+      "years": 6.96,
+      "twrAnnual": 14.23,
+      "mddPct": -21.2,
+      "mddPeak": "2020-02-21",
+      "mddTrough": "2020-03-23",
+      "mddRecovered": true
+     }
+    }
+   },
+   "y2017": {
+    "label": "2017-10-17~2026-12-18 3계좌 공통",
+    "window": {
+     "start": "2017-10-17",
+     "end": "2026-12-18"
+    },
+    "years": 9.17,
+    "observations": 111,
+    "contributed": 361967250,
+    "value": 696451066,
+    "afterTax": 673165719,
+    "afterTaxMultiple": 1.86,
+    "liquidationTax": 23285347,
+    "realizedTax": 0,
+    "cagr": 12.38,
+    "xirr": 13.99,
+    "xirrAfterTax": 13.28,
+    "mdd": {
+     "pct": -23.2,
+     "peakDate": "2026-06-18",
+     "troughDate": "2026-11-20",
+     "recoveryMonths": null,
+     "recovered": false,
+     "precise": -23.23
+    },
+    "calmar": 0.534,
+    "calmarAfterTax": 0.572,
+    "avgEquityPct": 74.3,
+    "vol": 12,
+    "sharpe": 1.02,
+    "turnover": 62,
+    "worst3y": 22.2,
+    "worst5y": 46.5,
+    "endDrawdownPct": -20.1,
+    "ongoingUnderwater": {
+     "peakDate": "2026-06-18",
+     "months": 6,
+     "depthPct": -23.2
+    },
+    "subperiods": {
+     "2004~09": null,
+     "2010~19": {
+      "start": "2017-10-17",
+      "end": "2019-12-31",
+      "years": 2.2,
+      "twrAnnual": 7.61,
+      "mddPct": -11.5,
+      "mddPeak": "2018-10-03",
+      "mddTrough": "2018-12-24",
+      "mddRecovered": true
+     },
+     "2020~26": {
+      "start": "2020-01-02",
+      "end": "2026-12-18",
+      "years": 6.96,
+      "twrAnnual": 13.86,
+      "mddPct": -23.2,
+      "mddPeak": "2026-06-18",
+      "mddTrough": "2026-11-20",
+      "mddRecovered": false
+     }
+    }
+   }
+  }
+ },
+ "perAccount": {
+  "us-direct": {
+   "L0": {
+    "account": "us-direct",
+    "window": {
+     "start": "2004-11-18",
+     "end": "2026-12-18"
+    },
+    "years": 22.081,
+    "observations": 266,
+    "contributed": 266000,
+    "value": 825672,
+    "afterTax": 791576,
+    "afterTaxMultiple": 2.976,
+    "liquidationTax": 34096,
+    "unrealizedGain": 154980,
+    "realizedTax": 137513,
+    "cagr": 8.41,
+    "xirr": 9.22,
+    "xirrAfterTax": 8.91,
+    "mdd": -31.7,
+    "mddPrecise": -31.67,
+    "mddPeak": "2007-10-09",
+    "mddTrough": "2009-03-09",
+    "recoveryMonths": 30.2,
+    "recovered": true,
+    "calmar": 0.265,
+    "calmarAfterTax": 0.281,
+    "avgEquityPct": 79.4,
+    "turnover": 231.2,
+    "worst3y": -13,
+    "worst5y": 13.3,
+    "endDrawdownPct": -6,
+    "ongoingUnderwater": {
+     "peakDate": "2026-08-13",
+     "months": 4.2,
+     "depthPct": -10.6
+    },
+    "stockCapLog": null
+   },
+   "A_B5": {
+    "account": "us-direct",
+    "window": {
+     "start": "2004-11-18",
+     "end": "2026-12-18"
+    },
+    "years": 22.081,
+    "observations": 266,
+    "contributed": 266000,
+    "value": 1067980,
+    "afterTax": 897620,
+    "afterTaxMultiple": 3.375,
+    "liquidationTax": 170360,
+    "unrealizedGain": 774366,
+    "realizedTax": 7883,
+    "cagr": 9.83,
+    "xirr": 11.14,
+    "xirrAfterTax": 9.85,
+    "mdd": -42.1,
+    "mddPrecise": -42.14,
+    "mddPeak": "2007-10-12",
+    "mddTrough": "2009-03-09",
+    "recoveryMonths": 39,
+    "recovered": true,
+    "calmar": 0.233,
+    "calmarAfterTax": 0.234,
+    "avgEquityPct": 80.2,
+    "turnover": 4.6,
+    "worst3y": -24.8,
+    "worst5y": 11.2,
+    "endDrawdownPct": -5.5,
+    "ongoingUnderwater": {
+     "peakDate": "2026-08-13",
+     "months": 4.2,
+     "depthPct": -9.6
+    },
+    "stockCapLog": null
+   },
+   "A_B5_Def10": {
+    "account": "us-direct",
+    "window": {
+     "start": "2004-11-18",
+     "end": "2026-12-18"
+    },
+    "years": 22.081,
+    "observations": 266,
+    "contributed": 266000,
+    "value": 968344,
+    "afterTax": 826271,
+    "afterTaxMultiple": 3.106,
+    "liquidationTax": 142073,
+    "unrealizedGain": 645786,
+    "realizedTax": 16073,
+    "cagr": 9.34,
+    "xirr": 10.42,
+    "xirrAfterTax": 9.23,
+    "mdd": -36.2,
+    "mddPrecise": -36.17,
+    "mddPeak": "2007-10-31",
+    "mddTrough": "2009-03-09",
+    "recoveryMonths": 36.1,
+    "recovered": true,
+    "calmar": 0.258,
+    "calmarAfterTax": 0.255,
+    "avgEquityPct": 70.8,
+    "turnover": 6.3,
+    "worst3y": -18.5,
+    "worst5y": 17,
+    "endDrawdownPct": -4.9,
+    "ongoingUnderwater": {
+     "peakDate": "2026-08-13",
+     "months": 4.2,
+     "depthPct": -8.6
+    },
+    "stockCapLog": null
+   }
+  },
+  "us-isa": {
+   "L0": {
+    "account": "us-isa",
+    "window": {
+     "start": "2004-11-18",
+     "end": "2026-12-18"
+    },
+    "years": 22.081,
+    "observations": 266,
+    "contributed": 266000000,
+    "value": 1217988301,
+    "afterTax": 1217988301,
+    "afterTaxMultiple": 4.579,
+    "liquidationTax": 0,
+    "unrealizedGain": 146267097,
+    "realizedTax": 0,
+    "cagr": 10.71,
+    "xirr": 12.11,
+    "xirrAfterTax": 12.11,
+    "mdd": -19.7,
+    "mddPrecise": -19.72,
+    "mddPeak": "2026-06-30",
+    "mddTrough": "2026-11-20",
+    "recoveryMonths": null,
+    "recovered": false,
+    "calmar": 0.544,
+    "calmarAfterTax": 0.615,
+    "avgEquityPct": 79.1,
+    "turnover": 239.1,
+    "worst3y": 11.8,
+    "worst5y": 29.2,
+    "endDrawdownPct": -15.2,
+    "ongoingUnderwater": {
+     "peakDate": "2026-06-30",
+     "months": 5.6,
+     "depthPct": -19.7
+    },
+    "stockCapLog": null
+   },
+   "A_B5": {
+    "account": "us-isa",
+    "window": {
+     "start": "2004-11-18",
+     "end": "2026-12-18"
+    },
+    "years": 22.081,
+    "observations": 266,
+    "contributed": 266000000,
+    "value": 1315255893,
+    "afterTax": 1315255893,
+    "afterTaxMultiple": 4.945,
+    "liquidationTax": 0,
+    "unrealizedGain": 954344083,
+    "realizedTax": 0,
+    "cagr": 11.05,
+    "xirr": 12.67,
+    "xirrAfterTax": 12.67,
+    "mdd": -23.2,
+    "mddPrecise": -23.16,
+    "mddPeak": "2020-02-21",
+    "mddTrough": "2020-03-23",
+    "recoveryMonths": 4.9,
+    "recovered": true,
+    "calmar": 0.476,
+    "calmarAfterTax": 0.546,
+    "avgEquityPct": 80.3,
+    "turnover": 5.9,
+    "worst3y": 8.9,
+    "worst5y": 25.3,
+    "endDrawdownPct": -14.4,
+    "ongoingUnderwater": {
+     "peakDate": "2026-06-30",
+     "months": 5.6,
+     "depthPct": -18.7
+    },
+    "stockCapLog": null
+   }
+  },
+  "kospi-isa": {
+   "L0": {
+    "account": "kospi-isa",
+    "window": {
+     "start": "2017-10-17",
+     "end": "2026-12-18"
+    },
+    "years": 9.169,
+    "observations": 111,
+    "contributed": 111000000,
+    "value": 243007886,
+    "afterTax": 243007886,
+    "afterTaxMultiple": 2.189,
+    "liquidationTax": 0,
+    "unrealizedGain": 22070202,
+    "realizedTax": 0,
+    "cagr": 10.32,
+    "xirr": 16.4,
+    "xirrAfterTax": 16.4,
+    "mdd": -36.7,
+    "mddPrecise": -36.73,
+    "mddPeak": "2026-06-18",
+    "mddTrough": "2026-11-23",
+    "recoveryMonths": null,
+    "recovered": false,
+    "calmar": 0.281,
+    "calmarAfterTax": 0.447,
+    "avgEquityPct": 84.4,
+    "turnover": 257,
+    "worst3y": -9.4,
+    "worst5y": -4.8,
+    "endDrawdownPct": -32.8,
+    "ongoingUnderwater": {
+     "peakDate": "2026-06-18",
+     "months": 6,
+     "depthPct": -36.7
+    },
+    "stockCapLog": null
+   },
+   "K75_Core45": {
+    "account": "kospi-isa",
+    "window": {
+     "start": "2017-10-17",
+     "end": "2026-12-18"
+    },
+    "years": 9.169,
+    "observations": 111,
+    "contributed": 111000000,
+    "value": 224835298,
+    "afterTax": 224835298,
+    "afterTaxMultiple": 2.026,
+    "liquidationTax": 0,
+    "unrealizedGain": 29487050,
+    "realizedTax": 0,
+    "cagr": 9.44,
+    "xirr": 14.8,
+    "xirrAfterTax": 14.8,
+    "mdd": -33.8,
+    "mddPrecise": -33.81,
+    "mddPeak": "2026-06-18",
+    "mddTrough": "2026-11-23",
+    "recoveryMonths": null,
+    "recovered": false,
+    "calmar": 0.279,
+    "calmarAfterTax": 0.438,
+    "avgEquityPct": 74.3,
+    "turnover": 186.6,
+    "worst3y": -6.8,
+    "worst5y": -2.2,
+    "endDrawdownPct": -29.9,
+    "ongoingUnderwater": {
+     "peakDate": "2026-06-18",
+     "months": 6,
+     "depthPct": -33.8
+    },
+    "stockCapLog": {
+     "capPct": 75,
+     "checks": 111,
+     "triggered": 44,
+     "maxStockBeforePct": 76.72670489421793
+    }
+   }
+  }
+ },
+ "core45Check": {
+  "targetLog": {
+   "months": 111,
+   "minCore": 45,
+   "maxStock": 75,
+   "minNonStock": 25,
+   "allPass": true,
+   "violationCounts": {
+    "coreBelow45": 0,
+    "stockAbove75": 0,
+    "nonStockBelow25": 0,
+    "sumOff100": 0
+   },
+   "floorAppliedMonths": [
+    {
+     "month": "2020-03",
+     "season": "winter",
+     "c6cap": 30,
+     "coreBefore": 28.72,
+     "shortfall": 16.28,
+     "coreAfter": 45,
+     "stockAfter": 64.34,
+     "nonStockAfter": 35.66,
+     "kofr": 22.45,
+     "bond": 13.21
+    },
+    {
+     "month": "2020-04",
+     "season": "winter",
+     "c6cap": 30,
+     "coreBefore": 28.72,
+     "shortfall": 16.28,
+     "coreAfter": 45,
+     "stockAfter": 64.34,
+     "nonStockAfter": 35.66,
+     "kofr": 22.45,
+     "bond": 13.21
+    },
+    {
+     "month": "2021-01",
+     "season": "spring",
+     "c6cap": 65,
+     "coreBefore": 40.17,
+     "shortfall": 4.83,
+     "coreAfter": 45,
+     "stockAfter": 75,
+     "nonStockAfter": 25,
+     "kofr": 12.5,
+     "bond": 12.5
+    },
+    {
+     "month": "2021-02",
+     "season": "spring",
+     "c6cap": 65,
+     "coreBefore": 40.17,
+     "shortfall": 4.83,
+     "coreAfter": 45,
+     "stockAfter": 75,
+     "nonStockAfter": 25,
+     "kofr": 12.5,
+     "bond": 12.5
+    },
+    {
+     "month": "2026-10",
+     "season": "summer",
+     "c6cap": 65,
+     "coreBefore": 38.86,
+     "shortfall": 6.14,
+     "coreAfter": 45,
+     "stockAfter": 75,
+     "nonStockAfter": 25,
+     "kofr": 12.5,
+     "bond": 12.5
+    },
+    {
+     "month": "2026-11",
+     "season": "summer",
+     "c6cap": 65,
+     "coreBefore": 38.86,
+     "shortfall": 6.14,
+     "coreAfter": 45,
+     "stockAfter": 75,
+     "nonStockAfter": 25,
+     "kofr": 12.5,
+     "bond": 12.5
+    },
+    {
+     "month": "2026-12",
+     "season": null,
+     "c6cap": 65,
+     "coreBefore": 38.86,
+     "shortfall": 6.14,
+     "coreAfter": 45,
+     "stockAfter": 75,
+     "nonStockAfter": 25,
+     "kofr": 12.5,
+     "bond": 12.5
+    }
+   ]
+  }
+ }
+}

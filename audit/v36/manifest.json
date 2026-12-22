@@ -418,8 +418,8 @@
   {
    "path": "app/app.js",
    "role": "protected",
-   "sha256": "1b83ca134c701819b45afd1344ff704521d335a4b4aee56974452bc735d1d039",
-   "bytes": 222030
+   "sha256": "5a6420861651f8cfa0b92bbd174fd9276def164d9f013a94d040dbb7a0c073d0",
+   "bytes": 281105
   },
   {
    "path": "app/backtest-data.js",
@@ -448,8 +448,8 @@
   {
    "path": "app/index.html",
    "role": "protected",
-   "sha256": "d416b287d2f14fc2061283b16e199738151b2218be9e375e638c0e9116af0400",
-   "bytes": 3613
+   "sha256": "d34d2ccf641d5ddb98f52e1bb84502d8e853691d98ec8524c1f97c9c6bd9ef8f",
+   "bytes": 3821
   },
   {
    "path": "app/manifest.webmanifest",
@@ -460,14 +460,14 @@
   {
    "path": "app/styles.css",
    "role": "protected",
-   "sha256": "e435724205fec0ab244c9743396085dfb2fc41025bc73476133ddff10ea388b5",
-   "bytes": 89433
+   "sha256": "8f806a132222df3b5b328f8e66346ad14a663f5b5a5e1265ef4a3e11b3297b6e",
+   "bytes": 95306
   },
   {
    "path": "app/sw.js",
    "role": "protected",
-   "sha256": "7ad547f6fa7be1a7fd0bd29145327d10c7b0b7368d62007d51e518c782a55697",
-   "bytes": 9263
+   "sha256": "1ce653a597946ff83c2e6a09f8e5db276ee711df84b3cca78cf0c8bfb85c92e3",
+   "bytes": 9936
   },
   {
    "path": "data/cycle.json",

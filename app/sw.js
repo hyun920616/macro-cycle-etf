@@ -56,8 +56,13 @@
      숫자 종목코드 대신 짧은 종목명(미국S&P500·미국머니마켓·금액티브·KODEX 200 등) 표시(계산·비중 불변) — 캐시 v39.
    상단 계좌 선택(#tabs)은 1번 '오늘의 판단' 탭에서만 표시하고 2번 '한·미 경기 사이클'·3번 '간이 전략 시뮬레이션'에서는 숨김.
      3번 시뮬레이션 상세 컨트롤(.bt-controls) 안에 작은 계좌 선택기(btAccountPicker, data-bt-account)를 두어
-     계좌별 상세 차트·수치 전환(tab 변경)을 유지(모의실험 고지·계산식·비중 불변) — 캐시 v40. */
-const CACHE = 'macro-cycle-v40';
+     계좌별 상세 차트·수치 전환(tab 변경)을 유지(모의실험 고지·계산식·비중 불변) — 캐시 v40.
+   2026-12-22 전략 프리셋 선택기: 오늘의 판단 상단 #strategy-bar 에서 오리지널 4계절(기본값) · ① Dual-K75 (Core45) ·
+     ③ Def10-K75 (Core45) 3개 프리셋을 고르면 30초 판단 카드·1분 매수 주문표(밴드 ±5%p/±1%p·매수/매도)·
+     방어 상태(K75_Core45 코어 45% 사수·주식 75% 상한)가 즉시 연동 미리보기로 바뀐다. 선택은 분리된
+     localStorage 키(mcpwa.strategyPreset.v1)에 저장. 간이 전략 시뮬레이션 탭에는 3전략 실측(수정 세금 기준,
+     bt_core45_out.json) 비교 카드 추가 — 기본값 l0 에서는 기존 계산·화면 100% 동일 — 캐시 v41. */
+const CACHE = 'macro-cycle-v41';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];

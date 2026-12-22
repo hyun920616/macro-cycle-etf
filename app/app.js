@@ -15,6 +15,57 @@
   var tab = state.account || 'us-direct';
   var view = state.view || 'today';
 
+  /* ---------------- 전략 프리셋 (2026-12-22) ----------------
+   * 3개 프리셋: l0(오리지널 4계절·기본값) / dual-k75-c45(① Dual-K75 (Core45)) / def10-k75-c45(③ Def10-K75 (Core45)).
+   * 기본값 l0 에서는 기존 1번 탭 계산(legacy-excel·C6 ON·1%p 밴드)을 그대로 둔다.
+   * 선택은 본 저장소(mcpwa.v1)와 분리된 localStorage 키(PRESET_STORE)에 저장한다. */
+  var PRESET_STORE = 'mcpwa.strategyPreset.v1';
+  var PRESET_DEFAULT = 'l0';
+  var STRATEGY_PRESETS = [
+    {
+      id: 'l0',
+      label: '오리지널 4계절',
+      short: '오리지널 4계절',
+      badge: '기본값',
+      summary: '<b>오리지널 4계절</b> — 3계좌 모두 L0 1%p · C6 ON · 기존 앱 그대로',
+    },
+    {
+      id: 'dual-k75-c45',
+      label: '① Dual-K75 (Core45)',
+      short: '① Dual-K75',
+      badge: 'Core45 적용 · 전환 전 미리보기',
+      summary: '<b>① Dual-K75 (Core45)</b> — 미국 직투 A_B5(±5%p·C6 OFF) · 미국 ISA A_B5(±5%p·C6 OFF) · 한국 ISA K75_Core45(±1%p·C6 ON·코어 45% 사수·주식 75% 상한)',
+    },
+    {
+      id: 'def10-k75-c45',
+      label: '③ Def10-K75 (Core45)',
+      short: '③ Def10-K75',
+      badge: 'Core45 적용 · 전환 전 미리보기',
+      summary: '<b>③ Def10-K75 (Core45)</b> — 미국 직투 Def10(±5%p·C6 OFF) · 미국 ISA A_B5(±5%p·C6 OFF) · 한국 ISA K75_Core45(±1%p·C6 ON·코어 45% 사수·주식 75% 상한)',
+    },
+  ];
+
+  function presetById(id) {
+    for (var i = 0; i < STRATEGY_PRESETS.length; i += 1) if (STRATEGY_PRESETS[i].id === id) return STRATEGY_PRESETS[i];
+    return STRATEGY_PRESETS[0];
+  }
+  function loadStrategyPreset() {
+    try {
+      var raw = localStorage.getItem(PRESET_STORE);
+      return STRATEGY_PRESETS.some(function (p) { return p.id === raw; }) ? raw : PRESET_DEFAULT;
+    } catch (e) {
+      return PRESET_DEFAULT;
+    }
+  }
+  function saveStrategyPreset(id) {
+    try {
+      localStorage.setItem(PRESET_STORE, id);
+    } catch (e) {
+      /* 저장이 막힌 환경에서도 화면 선택은 유지한다. */
+    }
+  }
+  var strategyPreset = loadStrategyPreset();
+
   /* ---------------- 저장 ---------------- */
   function todayISO() {
     var d = new Date();
@@ -771,8 +822,628 @@
     return out.join(' · ');
   }
 
+  /* ---------------- 전략 프리셋 계산 (순수 함수) ----------------
+   * 수식 출처: tmp/bt631/bt_core45.mjs (2026-12-22 K75_Core45·A_B5·A_B5_Def10 실측 하네스) 그대로.
+   * 이 구간은 화면·저장소에 기대지 않는다 — 단위 테스트가 그대로 떼어 내 검증한다. */
+  /* ---- STRATEGY-PRESET-CORE-START ---- */
+  var PRESET_STRATEGY_META = {
+    L0: { name: 'L0', label: 'L0 (오리지널 4계절)', bandPp: 1, c6: true, fixed: false, rule: 'L0 국면 혼합 · 1%p 밴드 · C6 ON' },
+    A_B5: { name: 'A_B5', label: 'A_B5 (4계절 평균 고정)', bandPp: 5, c6: false, fixed: true, rule: '4계절 평균 고정 · ±5%p 밴드 · C6 OFF' },
+    A_B5_Def10: { name: 'A_B5_Def10', label: 'A_B5_Def10 (Def10)', bandPp: 5, c6: false, fixed: true, rule: '코어 45% · 섹터 24.75% · SGOV 8.5% · IEF 10% · TLT 3% · GLD 8.75% · ±5%p · C6 OFF' },
+    K75_Core45: { name: 'K75_Core45', label: 'K75_Core45', bandPp: 1, c6: true, fixed: false, rule: 'L0 기반 + C6 ON · CYCLE 35% 상한 · 주식 75% 상한·비주식 25% · 코어 069500 하한 45% 사수 · ±1%p' },
+  };
+  var PRESET_ACCOUNT_STRATEGY = {
+    'l0': { 'us-direct': 'L0', 'us-isa': 'L0', 'kospi-isa': 'L0' },
+    'dual-k75-c45': { 'us-direct': 'A_B5', 'us-isa': 'A_B5', 'kospi-isa': 'K75_Core45' },
+    'def10-k75-c45': { 'us-direct': 'A_B5_Def10', 'us-isa': 'A_B5', 'kospi-isa': 'K75_Core45' },
+  };
+  var PRESET_EQUITY_KEYS = {
+    'us-direct': ['VOO/VTI', 'XLK', 'XLY', 'XLI', 'XLF', 'XLV', 'XLP', 'XLU'],
+    'us-isa': ['379800', '463680', '453660', '200030', '453650', '453640', '453630', '463640'],
+    'kospi-isa': ['069500', '091160', '266390', '091180', '091170', '102970', '117680', '266420', '266410', '279530'],
+  };
+  var PRESET_KOSPI_STOCK_KEYS = PRESET_EQUITY_KEYS['kospi-isa'];
+  var PRESET_KOSPI_NONSTOCK_KEYS = ['423160', '114260'];
+  var PRESET_KOSPI_CORE_KEY = '069500';
+  var PRESET_SEASONS = ['winter', 'spring', 'summer', 'autumn'];
+
+  function presetRound(x, d) {
+    if (x == null || !isFinite(x)) return null;
+    var p = Math.pow(10, d == null ? 6 : d);
+    return Math.round(x * p) / p;
+  }
+  function presetAccountStrategy(presetId, accountId) {
+    var m = PRESET_ACCOUNT_STRATEGY[presetId] || PRESET_ACCOUNT_STRATEGY[PRESET_DEFAULT];
+    return m[accountId] || 'L0';
+  }
+  function presetAccountBand(presetId, accountId) {
+    var st = presetAccountStrategy(presetId, accountId);
+    return (PRESET_STRATEGY_META[st] || PRESET_STRATEGY_META.L0).bandPp;
+  }
+  /** 4계절 단순평균 고정 비중 — bt_core45 의 staticMix(BT.accounts[id].targetsBySeason) 와 같은 식. */
+  function presetStaticMix(targetsBySeason, keys) {
+    var out = {};
+    var total = 0;
+    for (var i = 0; i < keys.length; i += 1) {
+      var k = keys[i];
+      var s = 0;
+      for (var j = 0; j < PRESET_SEASONS.length; j += 1) {
+        var row = targetsBySeason && targetsBySeason[PRESET_SEASONS[j]];
+        s += (row && Number(row[k])) || 0;
+      }
+      out[k] = s / PRESET_SEASONS.length;
+      total += out[k];
+    }
+    if (total > 0) for (var n = 0; n < keys.length; n += 1) out[keys[n]] = (out[keys[n]] / total) * 100;
+    return out;
+  }
+  /** A_B5_Def10 — bt_core45 의 Def10 공식 그대로: 코어 45 · 섹터 7종 합 24.75(4계절 평균 섹터 비율로 배분) · SGOV 8.5 · IEF 10 · TLT 3 · GLD 8.75, 잔차는 XLK. */
+  function presetDef10Mix(staticA) {
+    var sectors = ['XLK', 'XLY', 'XLI', 'XLF', 'XLV', 'XLP', 'XLU'];
+    var secSum = 0;
+    for (var i = 0; i < sectors.length; i += 1) secSum += Number(staticA[sectors[i]]) || 0;
+    var d = { 'VOO/VTI': 45.0, SGOV: 8.5, IEF: 10.0, TLT: 3.0, GLD: 8.75 };
+    for (var j = 0; j < sectors.length; j += 1) {
+      var k = sectors[j];
+      d[k] = ((Number(staticA[k]) || 0) * 24.75) / (secSum || 1);
+    }
+    var rest = 0;
+    for (var key in d) rest += d[key];
+    d.XLK += 100 - rest;
+    var out = {};
+    for (var k2 in d) out[k2] = presetRound(d[k2], 6);
+    return out;
+  }
+  /** C6 4계층 위험자산 상한 — 판정 기준월 이하에서 가장 최근 월말 신호의 cap. */
+  function presetLatestFilterCap(months, verdictMonth) {
+    if (!months || !months.length) return { cap: 100, month: null, c: null };
+    var pick = null;
+    for (var i = 0; i < months.length; i += 1) {
+      var m = months[i];
+      if (!m) continue;
+      if (verdictMonth && m.m > verdictMonth) continue;
+      if (!pick || m.m >= pick.m) pick = m;
+    }
+    if (!pick) pick = months[months.length - 1];
+    return { cap: Number(pick.cap) || 100, month: pick.m || null, c: pick.c == null ? null : pick.c };
+  }
+  /** K75_Core45 변환 — bt_core45 실행 순서 그대로:
+   *  C6 상한 → CYCLE 35% 상한 → 총주식 75% 상한(비주식 KOFR/국고채 12.5+12.5) → 코어 45% 하한 사수(부족분만큼 코어 외 주식 비례 축소). */
+  function presetK75Core45Transform(input) {
+    var base = input.baseWeights || {};
+    var stockKeys = input.stockKeys || PRESET_KOSPI_STOCK_KEYS;
+    var nonStockKeys = input.nonStockKeys || PRESET_KOSPI_NONSTOCK_KEYS;
+    var coreKey = input.coreKey || PRESET_KOSPI_CORE_KEY;
+    var cap = input.c6Cap == null ? 100 : Number(input.c6Cap);
+    var t = {};
+    for (var k in base) t[k] = Number(base[k]) || 0;
+    var info = {
+      c6Cap: cap, c6Applied: false, cycleCapPct: 35, cycleCapped: false,
+      stockCapPct: 75, stockCapApplied: false, coreFloorPct: 45, coreFloorApplied: false,
+      coreBefore: null, stockBefore: null, shortfall: 0, floorScale: null,
+      coreAfter: null, stockAfter: null, nonStockAfter: null, kofr: null, bond: null,
+    };
+    /* 1) C6 상한 — 위험자산(CORE·CYCLE)만 자르고 줄인 만큼 방어자산에 비례 배분 */
+    if (cap < 100 && typeof input.applyRiskyCap === 'function') {
+      t = input.applyRiskyCap(input.riskyCapAccount, t, cap);
+      info.c6Applied = true;
+    }
+    /* 2) CYCLE 상한 35% */
+    if (typeof input.enforceCycleCap === 'function') {
+      var cyc = input.enforceCycleCap(t, { roles: input.roles || {}, capPct: 35 });
+      t = cyc.targets;
+      info.cycleCapped = Boolean(cyc.capped);
+    }
+    /* 3) 총 주식(코어+CYCLE+방어주식 3종) 75% 상한 — 코어 유지, 코어 외 주식 비례 축소, 비주식 KOFR 12.5·국고채 12.5 */
+    var stockBefore = 0;
+    for (var s1 = 0; s1 < stockKeys.length; s1 += 1) stockBefore += Number(t[stockKeys[s1]]) || 0;
+    info.stockBefore = presetRound(stockBefore, 4);
+    if (stockBefore > 75 + 1e-9) {
+      info.stockCapApplied = true;
+      var core = Number(t[coreKey]) || 0;
+      var others = stockKeys.filter(function (x) { return x !== coreKey; });
+      var otherSum = 0;
+      for (var s2 = 0; s2 < others.length; s2 += 1) otherSum += Number(t[others[s2]]) || 0;
+      var targetOther = Math.max(0, 75 - core);
+      var scale = otherSum > 1e-9 ? Math.min(1, targetOther / otherSum) : 0;
+      for (var s3 = 0; s3 < others.length; s3 += 1) t[others[s3]] = (Number(t[others[s3]]) || 0) * scale;
+      t[nonStockKeys[0]] = 12.5; /* KOFR */
+      t[nonStockKeys[1]] = 12.5; /* 국고채 3년 */
+    }
+    /* 4) 코어 45% 하한 사수 — 부족분만큼 코어 외 주식 비례 축소(총 주식·비주식 합계 유지) */
+    var coreBefore = Number(t[coreKey]) || 0;
+    info.coreBefore = presetRound(coreBefore, 4);
+    if (coreBefore < 45 - 1e-9) {
+      info.coreFloorApplied = true;
+      var need = 45 - coreBefore;
+      var others2 = stockKeys.filter(function (x) { return x !== coreKey; });
+      var otherSum2 = 0;
+      for (var s4 = 0; s4 < others2.length; s4 += 1) otherSum2 += Number(t[others2[s4]]) || 0;
+      if (otherSum2 >= need - 1e-9) {
+        var sc = (otherSum2 - need) / otherSum2;
+        info.floorScale = presetRound(sc, 4);
+        info.shortfall = presetRound(need, 4);
+        for (var s5 = 0; s5 < others2.length; s5 += 1) t[others2[s5]] = (Number(t[others2[s5]]) || 0) * sc;
+      } else {
+        /* 코어 외 주식이 부족하면 나머지는 비주식에서 가져온다(bt_core45 와 같은 순서). */
+        info.shortfall = presetRound(otherSum2, 4);
+        for (var s6 = 0; s6 < others2.length; s6 += 1) t[others2[s6]] = 0;
+        var fromNon = need - otherSum2;
+        var nsSum = 0;
+        for (var s7 = 0; s7 < nonStockKeys.length; s7 += 1) nsSum += Number(t[nonStockKeys[s7]]) || 0;
+        if (nsSum > 1e-9) {
+          var nsScale = Math.max(0, (nsSum - fromNon) / nsSum);
+          for (var s8 = 0; s8 < nonStockKeys.length; s8 += 1) t[nonStockKeys[s8]] = (Number(t[nonStockKeys[s8]]) || 0) * nsScale;
+        }
+        info.floorScale = null;
+      }
+      t[coreKey] = 45;
+    }
+    var stockAfter = 0;
+    for (var s9 = 0; s9 < stockKeys.length; s9 += 1) stockAfter += Number(t[stockKeys[s9]]) || 0;
+    var nonAfter = 0;
+    for (var s10 = 0; s10 < nonStockKeys.length; s10 += 1) nonAfter += Number(t[nonStockKeys[s10]]) || 0;
+    info.coreAfter = presetRound(Number(t[coreKey]) || 0, 4);
+    info.stockAfter = presetRound(stockAfter, 4);
+    info.nonStockAfter = presetRound(nonAfter, 4);
+    info.kofr = presetRound(Number(t[nonStockKeys[0]]) || 0, 4);
+    info.bond = presetRound(Number(t[nonStockKeys[1]]) || 0, 4);
+    return { weights: t, info: info };
+  }
+  /** 계좌 하나의 프리셋 목표 비중. l0Weights 는 K75_Core45 의 L0 기반(국면 혼합 전략 비중). */
+  function presetComputeTargets(opts) {
+    var presetId = opts.presetId;
+    var accountId = opts.accountId;
+    var strategy = presetAccountStrategy(presetId, accountId);
+    var meta = PRESET_STRATEGY_META[strategy] || PRESET_STRATEGY_META.L0;
+    var acc = opts.mcb && opts.mcb.accounts ? opts.mcb.accounts[accountId] : null;
+    var keys = acc ? acc.keys : Object.keys(opts.l0Weights || {});
+    var weights = {};
+    var k75 = null;
+    if (strategy === 'L0') {
+      for (var k0 in (opts.l0Weights || {})) weights[k0] = Number(opts.l0Weights[k0]) || 0;
+    } else if (strategy === 'A_B5') {
+      weights = presetStaticMix(acc ? acc.targetsBySeason : null, keys);
+    } else if (strategy === 'A_B5_Def10') {
+      weights = presetDef10Mix(presetStaticMix(acc ? acc.targetsBySeason : null, keys));
+    } else if (strategy === 'K75_Core45') {
+      var months = opts.mcb && opts.mcb.filters && opts.mcb.filters.accounts && opts.mcb.filters.accounts[accountId]
+        ? opts.mcb.filters.accounts[accountId].months : null;
+      var capInfo = presetLatestFilterCap(months, opts.verdictMonth);
+      var res = presetK75Core45Transform({
+        baseWeights: opts.l0Weights,
+        roles: acc ? acc.roles : {},
+        riskyCapAccount: acc,
+        applyRiskyCap: opts.mce && opts.mce.filters ? opts.mce.filters.applyRiskyCap : null,
+        enforceCycleCap: opts.mce && opts.mce.portfolio ? opts.mce.portfolio.enforceCycleCap : null,
+        c6Cap: capInfo.cap,
+      });
+      weights = res.weights;
+      k75 = res.info;
+      k75.filterMonth = capInfo.month;
+    }
+    return { presetId: presetId, accountId: accountId, strategy: strategy, meta: meta, weights: weights, bandPp: meta.bandPp, c6: meta.c6, k75: k75 };
+  }
+  /** 주문표 계산 — 밴드를 넘은 종목은 목표까지 매수/매도, 밴드 안이면 이번 달 신규 현금만 목표 비율대로 매수. */
+  function presetBuildOrderPlan(opts) {
+    var weights = opts.weights || {};
+    var rows = opts.rows || [];
+    var bandPp = Number(opts.bandPp) || 1;
+    var contribution = Math.max(0, Number(opts.contribution) || 0);
+    var cash = Math.max(0, Number(opts.cash) || 0) + Math.max(0, Number(opts.addCash) || 0);
+    var lotSize = Number(opts.lotSize) || 0;
+    var unit = lotSize > 0 ? lotSize : 0.0001;
+    var heldTotal = 0;
+    for (var i = 0; i < rows.length; i += 1) heldTotal += Number(rows[i].heldValue) || 0;
+    var totalBefore = heldTotal + cash;
+    var totalAfter = totalBefore + contribution;
+    var empty = totalBefore <= 0;
+    var floorQty = function (wantValue, price) {
+      if (!(price > 0) || !(wantValue > 0)) return 0;
+      return Math.floor(wantValue / price / unit + 1e-9) * unit;
+    };
+    var out = [];
+    for (var j = 0; j < rows.length; j += 1) {
+      var r = rows[j];
+      var targetPct = Number(weights[r.etf]) || 0;
+      var heldValue = Number(r.heldValue) || 0;
+      var heldQty = Number(r.heldQty) || 0;
+      var price = Number(r.price) || 0;
+      var currentPct = totalBefore > 0 ? (heldValue / totalBefore) * 100 : 0;
+      var diffPp = targetPct - currentPct;
+      var desiredValue = (totalAfter * targetPct) / 100;
+      var deltaValue = desiredValue - heldValue;
+      var side = '유지';
+      var qty = 0;
+      var amount = 0;
+      var reason = '';
+      var diffTxt = (diffPp >= 0 ? '+' : '−') + Math.abs(diffPp).toFixed(1) + '%p';
+      if (empty) {
+        if (targetPct > 0 && contribution > 0) {
+          qty = floorQty(desiredValue, price);
+          if (qty > 0) {
+            side = '매수';
+            amount = qty * price;
+            reason = '첫 매수 — 목표 ' + targetPct.toFixed(1) + '% × 신규 현금';
+          } else {
+            reason = '첫 매수 대상 — 배분액이 1단위 미만';
+          }
+        } else if (targetPct > 0) {
+          reason = '목표 ' + targetPct.toFixed(1) + '% — 신규 현금을 넣으면 매수';
+        } else {
+          reason = '목표 0% — 주문 없음';
+        }
+      } else if (Math.abs(diffPp) >= bandPp - 1e-9) {
+        if (deltaValue > 0) {
+          qty = floorQty(deltaValue, price);
+          if (qty > 0) {
+            side = '매수';
+            amount = qty * price;
+            reason = '목표 ' + targetPct.toFixed(1) + '% vs 현재 ' + currentPct.toFixed(1) + '% → ' + diffTxt + ' (밴드 ±' + bandPp + '%p 초과)';
+          } else {
+            reason = '밴드 초과이지만 1단위 미만 — 주문 없음';
+          }
+        } else if (deltaValue < 0) {
+          qty = Math.min(heldQty, floorQty(-deltaValue, price));
+          if (qty > 0) {
+            side = '매도';
+            amount = qty * price;
+            reason = '목표 ' + targetPct.toFixed(1) + '% vs 현재 ' + currentPct.toFixed(1) + '% → ' + diffTxt + ' (밴드 ±' + bandPp + '%p 초과)';
+          } else {
+            reason = '밴드 초과이지만 보유·1단위 미만 — 주문 없음';
+          }
+        } else {
+          reason = '밴드 초과이지만 차이 없음 — 유지';
+        }
+      } else {
+        var newCashBuy = contribution * (targetPct / 100);
+        if (newCashBuy > 0 && totalAfter > 0) {
+          qty = floorQty(newCashBuy, price);
+          if (qty > 0) {
+            side = '매수';
+            amount = qty * price;
+            reason = '밴드 ±' + bandPp + '%p 안(' + diffTxt + ') — 신규 현금을 목표 비율대로 매수';
+          } else {
+            reason = '밴드 ±' + bandPp + '%p 안 — 배분액이 1단위 미만';
+          }
+        } else {
+          reason = '밴드 ±' + bandPp + '%p 안(' + diffTxt + ') — 유지';
+        }
+      }
+      out.push({
+        etf: r.etf, name: r.name || r.etf, role: r.role, price: price,
+        targetPct: targetPct, currentPct: currentPct, diffPp: diffPp,
+        heldQty: heldQty, heldValue: heldValue, desiredValue: desiredValue, deltaValue: deltaValue,
+        side: side, qty: presetRound(qty, 4), amount: presetRound(amount, 2), reason: reason,
+      });
+    }
+    /* 현금 한도 — 매수 합계가 (현금+신규 현금+매도 대금)을 넘으면 매수를 비례 축소한다. */
+    var sellTotal = 0;
+    var buyTotal = 0;
+    for (var a = 0; a < out.length; a += 1) {
+      if (out[a].side === '매도') sellTotal += out[a].amount;
+      if (out[a].side === '매수') buyTotal += out[a].amount;
+    }
+    var available = cash + contribution + sellTotal;
+    var cashLimited = false;
+    if (buyTotal > available + 1e-6 && buyTotal > 0) {
+      cashLimited = true;
+      var scale2 = Math.max(0, available / buyTotal);
+      for (var b = 0; b < out.length; b += 1) {
+        var row = out[b];
+        if (row.side !== '매수') continue;
+        var q2 = floorQty(row.amount * scale2, row.price);
+        if (q2 > 0) {
+          row.qty = presetRound(q2, 4);
+          row.amount = presetRound(q2 * row.price, 2);
+          row.reason += ' · 현금 한도에 맞춰 축소';
+        } else {
+          row.side = '유지';
+          row.qty = 0;
+          row.amount = 0;
+          row.reason = '현금 한도로 매수 보류';
+        }
+      }
+    }
+    var finalBuy = 0, finalSell = 0, buyCount = 0, sellCount = 0, keepCount = 0;
+    /* 남은 현금(신규 현금 + 매도 대금 − 지금까지 매수)은 목표에 못 미친 종목의 부족 비율대로 매수한다.
+     * 밴드 안이라 유지로 남은 작은 비중 종목도 현금이 있으면 이 단계에서 목표까지 채워진다(현금 방치 금지). */
+    var spentBuy = 0, gotSell = 0;
+    for (var e = 0; e < out.length; e += 1) {
+      if (out[e].side === '매수') spentBuy += out[e].amount;
+      if (out[e].side === '매도') gotSell += out[e].amount;
+    }
+    var leftCash = cash + contribution + gotSell - spentBuy;
+    if (leftCash > 1e-6 && totalAfter > 0) {
+      var deficits = [];
+      var defSum = 0;
+      for (var f = 0; f < out.length; f += 1) {
+        var rr = out[f];
+        if (!(rr.targetPct > 0)) continue;
+        var postVal = rr.heldValue + (rr.side === '매수' ? rr.amount : rr.side === '매도' ? -rr.amount : 0);
+        var wantVal = (totalAfter * rr.targetPct) / 100;
+        var defVal = Math.max(0, wantVal - postVal);
+        if (defVal > 1e-9) { deficits.push({ row: rr, def: defVal }); defSum += defVal; }
+      }
+      if (defSum > 1e-6) {
+        var defScale = Math.min(1, leftCash / defSum);
+        for (var g = 0; g < deficits.length; g += 1) {
+          var dr = deficits[g].row;
+          var addWant = deficits[g].def * defScale;
+          var addQty = floorQty(addWant, dr.price);
+          if (!(addQty > 0)) continue;
+          var addAmt = addQty * dr.price;
+          if (dr.side === '매수') {
+            dr.qty = presetRound(dr.qty + addQty, 4);
+            dr.amount = presetRound(dr.amount + addAmt, 2);
+          } else if (dr.side === '유지') {
+            dr.side = '매수';
+            dr.qty = presetRound(addQty, 4);
+            dr.amount = presetRound(addAmt, 2);
+            dr.reason = '밴드 ±' + bandPp + '%p 안(' + (dr.diffPp >= 0 ? '+' : '−') + Math.abs(dr.diffPp).toFixed(1) + '%p) — 남은 현금(신규 현금·매도 대금)을 부족 비율대로 매수 · 현재 ' + dr.currentPct.toFixed(1) + '% → 목표 ' + dr.targetPct.toFixed(1) + '%';
+          }
+        }
+      }
+    }
+    /* 정수주 계좌(한국 ISA)는 남은 현금으로 살 수 있는 가장 부족한 종목을 1주씩 더 산다(planContribution 과 같은 방식). */
+    if (lotSize > 0) {
+      for (var n = 0; n < 100; n += 1) {
+        var buyNow = 0, sellNow = 0;
+        for (var x1 = 0; x1 < out.length; x1 += 1) {
+          if (out[x1].side === '매수') buyNow += out[x1].amount;
+          if (out[x1].side === '매도') sellNow += out[x1].amount;
+        }
+        var remain = cash + contribution + sellNow - buyNow;
+        var pickRow = null, pickGap = 0.01;
+        for (var x2 = 0; x2 < out.length; x2 += 1) {
+          var qr = out[x2];
+          if (!(qr.targetPct > 0) || !(qr.price > 0) || qr.side === '매도') continue;
+          var one = qr.price * lotSize;
+          if (one > remain + 1e-6) continue;
+          var pvNow = qr.heldValue + (qr.side === '매수' ? qr.amount : 0);
+          var gapPct = (((totalAfter * qr.targetPct) / 100 - pvNow) / totalAfter) * 100;
+          if (gapPct > pickGap) { pickGap = gapPct; pickRow = qr; }
+        }
+        if (!pickRow) break;
+        var addOne = pickRow.price * lotSize;
+        if (pickRow.side === '매수') {
+          pickRow.qty = presetRound(pickRow.qty + lotSize, 4);
+          pickRow.amount = presetRound(pickRow.amount + addOne, 2);
+        } else {
+          pickRow.side = '매수';
+          pickRow.qty = presetRound(lotSize, 4);
+          pickRow.amount = presetRound(addOne, 2);
+          pickRow.reason = '밴드 ±' + bandPp + '%p 안(' + (pickRow.diffPp >= 0 ? '+' : '−') + Math.abs(pickRow.diffPp).toFixed(1) + '%p) — 남은 현금으로 가장 부족한 종목 1주 추가 매수 · 현재 ' + pickRow.currentPct.toFixed(1) + '% → 목표 ' + pickRow.targetPct.toFixed(1) + '%';
+        }
+      }
+    }
+    for (var c = 0; c < out.length; c += 1) {
+      if (out[c].side === '매수') { finalBuy += out[c].amount; buyCount += 1; }
+      else if (out[c].side === '매도') { finalSell += out[c].amount; sellCount += 1; }
+      else keepCount += 1;
+    }
+    var devRows = out.filter(function (x) { return Math.abs(x.diffPp) >= bandPp - 1e-9; });
+    var maxAbs = 0;
+    for (var d = 0; d < out.length; d += 1) if (Math.abs(out[d].diffPp) > maxAbs) maxAbs = Math.abs(out[d].diffPp);
+    return {
+      rows: out, bandPp: bandPp, empty: empty,
+      totalBefore: presetRound(totalBefore, 2), totalAfter: presetRound(totalAfter, 2),
+      contribution: contribution, cash: cash,
+      buyCount: buyCount, sellCount: sellCount, keepCount: keepCount,
+      buyTotal: presetRound(finalBuy, 2), sellTotal: presetRound(finalSell, 2), cashLimited: cashLimited,
+      rebal: { needed: !empty && devRows.length > 0, count: devRows.length, maxAbs: maxAbs },
+    };
+  }
+  /** 전략 규칙 문구 — 화면 표기용. */
+  function presetRuleText(strategy) {
+    var meta = PRESET_STRATEGY_META[strategy] || PRESET_STRATEGY_META.L0;
+    if (strategy === 'K75_Core45') {
+      return 'K75_Core45 — L0 기반 · C6 ON · CYCLE 35% 상한 · 주식 75% 상한·비주식 25%(KOFR 12.5%+국고채3년 12.5%) · 코어 45% 하한 사수(CORE 069500) · ±1%p 밴드';
+    }
+    if (strategy === 'A_B5') return 'A_B5 — 4계절 평균 고정 · ±5%p 밴드 · C6 OFF';
+    if (strategy === 'A_B5_Def10') return 'Def10 — 코어 45% · 섹터 7종 24.75% · SGOV 8.5% · IEF 10% · TLT 3% · GLD 8.75% · ±5%p 밴드 · C6 OFF';
+    return meta.rule;
+  }
+  /* ---- STRATEGY-PRESET-CORE-END ---- */
+
+  /* ---- STRATEGY-COMPARE-DATA-START ---- */
+  var STRATEGY_COMPARE = {"schema":"strategy-compare-summary/v1","meta":{"generatedAt":"2026-12-22T13:26:10.118Z","dataBuiltAt":"2026-12-19T22:26:42.349Z","dataEndDate":"2026-12-18","source":"tmp/bt631/bt_core45_out.json","taxNote":"수정 세금 기준 — 잔여 미실현손익 22% 청산세 + 세후 XIRR","amounts":{"us-direct":1000,"us-isa":1000000,"kospi-isa":1000000},"windows":{"full":{"start":"2004-11-18","end":"2026-12-18","note":"3계좌 통합 · 한국 ISA는 2017-10-17 합류"},"y2017":{"start":"2017-10-17","end":"2026-12-18","note":"3계좌 공통기간"}}},"presets":{"l0":{"label":"오리지널 4계절","short":"오리지널 4계절","combo":"L0","accounts":{"us-direct":"L0","us-isa":"L0","kospi-isa":"L0"},"rule":"3계좌 모두 L0(국면 혼합 4계절) · 밴드 ±1%p · C6 ON · 기존 앱 그대로(기본값)"},"dual-k75-c45":{"label":"① Dual-K75 (Core45)","short":"① Dual-K75","combo":"Dual-K75_Core45","accounts":{"us-direct":"A_B5","us-isa":"A_B5","kospi-isa":"K75_Core45"},"rule":"미국 직투·미국 ISA A_B5(4계절 평균 고정 · ±5%p · C6 OFF) · 한국 ISA K75_Core45(L0 + C6 ON · CYCLE 35% 상한 · 주식 75% 상한·비주식 25% · 코어 45% 하한 사수 · ±1%p)"},"def10-k75-c45":{"label":"③ Def10-K75 (Core45)","short":"③ Def10-K75","combo":"Def10-K75_Core45","accounts":{"us-direct":"A_B5_Def10","us-isa":"A_B5","kospi-isa":"K75_Core45"},"rule":"미국 직투 Def10(코어 45.00% · 섹터 7종 24.75% · SGOV 8.50% · IEF 10.00% · TLT 3.00% · GLD 8.75% · ±5%p · C6 OFF) · 미국 ISA A_B5 · 한국 ISA K75_Core45(①과 동일)"}},"integrated":{"L0":{"full":{"label":"full 2004-11-18~2026-12-18 (kospi-isa 2017-10-17 합류)","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.08,"observations":266,"contributed":685904800,"value":2566405419,"afterTax":2520758216,"afterTaxMultiple":3.675,"liquidationTax":45647203,"realizedTax":159881393,"cagr":10.23,"xirr":11.57,"xirrAfterTax":11.43,"mdd":{"pct":-21.3,"peakDate":"2026-06-04","troughDate":"2026-11-20","recoveryMonths":null,"recovered":false,"precise":-21.35},"calmar":0.48,"calmarAfterTax":0.537,"avgEquityPct":79.1,"vol":11.1,"sharpe":0.92,"turnover":228.5,"worst3y":9.1,"worst5y":30.9,"endDrawdownPct":-17.2,"ongoingUnderwater":{"peakDate":"2026-06-04","months":6.5,"depthPct":-21.3},"subperiods":{"2004~09":{"start":"2004-11-18","end":"2009-12-31","years":5.12,"twrAnnual":4.76,"mddPct":-14.5,"mddPeak":"2008-10-07","mddTrough":"2008-10-30","mddRecovered":false},"2010~19":{"start":"2010-01-04","end":"2019-12-31","years":9.99,"twrAnnual":11.13,"mddPct":-16.8,"mddPeak":"2018-09-10","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":12.75,"mddPct":-21.3,"mddPeak":"2026-06-04","mddTrough":"2026-11-20","mddRecovered":false}}},"y2017":{"label":"2017-10-17~2026-12-18 3계좌 공통","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.17,"observations":111,"contributed":361967250,"value":690357136,"afterTax":681486381,"afterTaxMultiple":1.883,"liquidationTax":8870755,"realizedTax":17558203,"cagr":11.97,"xirr":13.81,"xirrAfterTax":13.54,"mdd":{"pct":-26,"peakDate":"2026-06-18","troughDate":"2026-11-20","recoveryMonths":null,"recovered":false,"precise":-25.96},"calmar":0.46,"calmarAfterTax":0.521,"avgEquityPct":80.5,"vol":13.2,"sharpe":0.89,"turnover":254.7,"worst3y":17.2,"worst5y":36.7,"endDrawdownPct":-22.3,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-26},"subperiods":{"2004~09":null,"2010~19":{"start":"2017-10-17","end":"2019-12-31","years":2.2,"twrAnnual":6.89,"mddPct":-15,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":13.58,"mddPct":-26,"mddPeak":"2026-06-18","mddTrough":"2026-11-20","mddRecovered":false}}}},"Dual-K75_Core45":{"full":{"label":"full 2004-11-18~2026-12-18 (kospi-isa 2017-10-17 합류)","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.08,"observations":266,"contributed":685904800,"value":2969902989,"afterTax":2741824365,"afterTaxMultiple":3.997,"liquidationTax":228078624,"realizedTax":9165763,"cagr":11.03,"xirr":12.71,"xirrAfterTax":12.09,"mdd":{"pct":-22.9,"peakDate":"2020-02-21","troughDate":"2020-03-23","recoveryMonths":4.9,"recovered":true,"precise":-22.86},"calmar":0.482,"calmarAfterTax":0.528,"avgEquityPct":80.8,"vol":10.9,"sharpe":1,"turnover":12.2,"worst3y":10.1,"worst5y":26.2,"endDrawdownPct":-16,"ongoingUnderwater":{"peakDate":"2026-06-30","months":5.6,"depthPct":-20.1},"subperiods":{"2004~09":{"start":"2004-11-18","end":"2009-12-31","years":5.12,"twrAnnual":4.23,"mddPct":-16,"mddPeak":"2008-10-07","mddTrough":"2009-03-11","mddRecovered":false},"2010~19":{"start":"2010-01-04","end":"2019-12-31","years":9.99,"twrAnnual":11.91,"mddPct":-14.2,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":14.57,"mddPct":-22.9,"mddPeak":"2020-02-21","mddTrough":"2020-03-23","mddRecovered":true}}},"y2017":{"label":"2017-10-17~2026-12-18 3계좌 공통","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.17,"observations":111,"contributed":361967250,"value":708836358,"afterTax":682826246,"afterTaxMultiple":1.886,"liquidationTax":26010113,"realizedTax":0,"cagr":12.74,"xirr":14.36,"xirrAfterTax":13.58,"mdd":{"pct":-23.2,"peakDate":"2026-06-18","troughDate":"2026-11-20","recoveryMonths":null,"recovered":false,"precise":-23.2},"calmar":0.549,"calmarAfterTax":0.585,"avgEquityPct":78.1,"vol":12.4,"sharpe":1.01,"turnover":61.2,"worst3y":22.6,"worst5y":48.3,"endDrawdownPct":-19.9,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-23.2},"subperiods":{"2004~09":null,"2010~19":{"start":"2017-10-17","end":"2019-12-31","years":2.2,"twrAnnual":7.95,"mddPct":-12.3,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":14.23,"mddPct":-23.2,"mddPeak":"2026-06-18","mddTrough":"2026-11-20","mddRecovered":false}}}},"Def10-K75_Core45":{"full":{"label":"full 2004-11-18~2026-12-18 (kospi-isa 2017-10-17 합류)","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.08,"observations":266,"contributed":685904800,"value":2836509804,"afterTax":2646302552,"afterTaxMultiple":3.858,"liquidationTax":190207252,"realizedTax":18686917,"cagr":10.79,"xirr":12.35,"xirrAfterTax":11.81,"mdd":{"pct":-21.2,"peakDate":"2020-02-21","troughDate":"2020-03-23","recoveryMonths":4.8,"recovered":true,"precise":-21.22},"calmar":0.509,"calmarAfterTax":0.557,"avgEquityPct":76.5,"vol":10.6,"sharpe":1.01,"turnover":13.3,"worst3y":12.8,"worst5y":28.9,"endDrawdownPct":-15.9,"ongoingUnderwater":{"peakDate":"2026-06-30","months":5.6,"depthPct":-19.8},"subperiods":{"2004~09":{"start":"2004-11-18","end":"2009-12-31","years":5.12,"twrAnnual":4.61,"mddPct":-15,"mddPeak":"2008-10-07","mddTrough":"2009-05-07","mddRecovered":false},"2010~19":{"start":"2010-01-04","end":"2019-12-31","years":9.99,"twrAnnual":11.4,"mddPct":-13.2,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":14.23,"mddPct":-21.2,"mddPeak":"2020-02-21","mddTrough":"2020-03-23","mddRecovered":true}}},"y2017":{"label":"2017-10-17~2026-12-18 3계좌 공통","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.17,"observations":111,"contributed":361967250,"value":696451066,"afterTax":673165719,"afterTaxMultiple":1.86,"liquidationTax":23285347,"realizedTax":0,"cagr":12.38,"xirr":13.99,"xirrAfterTax":13.28,"mdd":{"pct":-23.2,"peakDate":"2026-06-18","troughDate":"2026-11-20","recoveryMonths":null,"recovered":false,"precise":-23.23},"calmar":0.534,"calmarAfterTax":0.572,"avgEquityPct":74.3,"vol":12,"sharpe":1.02,"turnover":62,"worst3y":22.2,"worst5y":46.5,"endDrawdownPct":-20.1,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-23.2},"subperiods":{"2004~09":null,"2010~19":{"start":"2017-10-17","end":"2019-12-31","years":2.2,"twrAnnual":7.61,"mddPct":-11.5,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":13.86,"mddPct":-23.2,"mddPeak":"2026-06-18","mddTrough":"2026-11-20","mddRecovered":false}}}}},"perAccount":{"us-direct":{"L0":{"account":"us-direct","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.081,"observations":266,"contributed":266000,"value":825672,"afterTax":791576,"afterTaxMultiple":2.976,"liquidationTax":34096,"unrealizedGain":154980,"realizedTax":137513,"cagr":8.41,"xirr":9.22,"xirrAfterTax":8.91,"mdd":-31.7,"mddPrecise":-31.67,"mddPeak":"2007-10-09","mddTrough":"2009-03-09","recoveryMonths":30.2,"recovered":true,"calmar":0.265,"calmarAfterTax":0.281,"avgEquityPct":79.4,"turnover":231.2,"worst3y":-13,"worst5y":13.3,"endDrawdownPct":-6,"ongoingUnderwater":{"peakDate":"2026-08-13","months":4.2,"depthPct":-10.6},"stockCapLog":null},"A_B5":{"account":"us-direct","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.081,"observations":266,"contributed":266000,"value":1067980,"afterTax":897620,"afterTaxMultiple":3.375,"liquidationTax":170360,"unrealizedGain":774366,"realizedTax":7883,"cagr":9.83,"xirr":11.14,"xirrAfterTax":9.85,"mdd":-42.1,"mddPrecise":-42.14,"mddPeak":"2007-10-12","mddTrough":"2009-03-09","recoveryMonths":39,"recovered":true,"calmar":0.233,"calmarAfterTax":0.234,"avgEquityPct":80.2,"turnover":4.6,"worst3y":-24.8,"worst5y":11.2,"endDrawdownPct":-5.5,"ongoingUnderwater":{"peakDate":"2026-08-13","months":4.2,"depthPct":-9.6},"stockCapLog":null},"A_B5_Def10":{"account":"us-direct","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.081,"observations":266,"contributed":266000,"value":968344,"afterTax":826271,"afterTaxMultiple":3.106,"liquidationTax":142073,"unrealizedGain":645786,"realizedTax":16073,"cagr":9.34,"xirr":10.42,"xirrAfterTax":9.23,"mdd":-36.2,"mddPrecise":-36.17,"mddPeak":"2007-10-31","mddTrough":"2009-03-09","recoveryMonths":36.1,"recovered":true,"calmar":0.258,"calmarAfterTax":0.255,"avgEquityPct":70.8,"turnover":6.3,"worst3y":-18.5,"worst5y":17,"endDrawdownPct":-4.9,"ongoingUnderwater":{"peakDate":"2026-08-13","months":4.2,"depthPct":-8.6},"stockCapLog":null}},"us-isa":{"L0":{"account":"us-isa","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.081,"observations":266,"contributed":266000000,"value":1217988301,"afterTax":1217988301,"afterTaxMultiple":4.579,"liquidationTax":0,"unrealizedGain":146267097,"realizedTax":0,"cagr":10.71,"xirr":12.11,"xirrAfterTax":12.11,"mdd":-19.7,"mddPrecise":-19.72,"mddPeak":"2026-06-30","mddTrough":"2026-11-20","recoveryMonths":null,"recovered":false,"calmar":0.544,"calmarAfterTax":0.615,"avgEquityPct":79.1,"turnover":239.1,"worst3y":11.8,"worst5y":29.2,"endDrawdownPct":-15.2,"ongoingUnderwater":{"peakDate":"2026-06-30","months":5.6,"depthPct":-19.7},"stockCapLog":null},"A_B5":{"account":"us-isa","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.081,"observations":266,"contributed":266000000,"value":1315255893,"afterTax":1315255893,"afterTaxMultiple":4.945,"liquidationTax":0,"unrealizedGain":954344083,"realizedTax":0,"cagr":11.05,"xirr":12.67,"xirrAfterTax":12.67,"mdd":-23.2,"mddPrecise":-23.16,"mddPeak":"2020-02-21","mddTrough":"2020-03-23","recoveryMonths":4.9,"recovered":true,"calmar":0.476,"calmarAfterTax":0.546,"avgEquityPct":80.3,"turnover":5.9,"worst3y":8.9,"worst5y":25.3,"endDrawdownPct":-14.4,"ongoingUnderwater":{"peakDate":"2026-06-30","months":5.6,"depthPct":-18.7},"stockCapLog":null}},"kospi-isa":{"L0":{"account":"kospi-isa","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.169,"observations":111,"contributed":111000000,"value":243007886,"afterTax":243007886,"afterTaxMultiple":2.189,"liquidationTax":0,"unrealizedGain":22070202,"realizedTax":0,"cagr":10.32,"xirr":16.4,"xirrAfterTax":16.4,"mdd":-36.7,"mddPrecise":-36.73,"mddPeak":"2026-06-18","mddTrough":"2026-11-23","recoveryMonths":null,"recovered":false,"calmar":0.281,"calmarAfterTax":0.447,"avgEquityPct":84.4,"turnover":257,"worst3y":-9.4,"worst5y":-4.8,"endDrawdownPct":-32.8,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-36.7},"stockCapLog":null},"K75_Core45":{"account":"kospi-isa","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.169,"observations":111,"contributed":111000000,"value":224835298,"afterTax":224835298,"afterTaxMultiple":2.026,"liquidationTax":0,"unrealizedGain":29487050,"realizedTax":0,"cagr":9.44,"xirr":14.8,"xirrAfterTax":14.8,"mdd":-33.8,"mddPrecise":-33.81,"mddPeak":"2026-06-18","mddTrough":"2026-11-23","recoveryMonths":null,"recovered":false,"calmar":0.279,"calmarAfterTax":0.438,"avgEquityPct":74.3,"turnover":186.6,"worst3y":-6.8,"worst5y":-2.2,"endDrawdownPct":-29.9,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-33.8},"stockCapLog":{"capPct":75,"checks":111,"triggered":44,"maxStockBeforePct":76.72670489421793}}}},"core45Check":{"targetLog":{"months":111,"minCore":45,"maxStock":75,"minNonStock":25,"allPass":true,"violationCounts":{"coreBelow45":0,"stockAbove75":0,"nonStockBelow25":0,"sumOff100":0},"floorAppliedMonths":[{"month":"2020-03","season":"winter","c6cap":30,"coreBefore":28.72,"shortfall":16.28,"coreAfter":45,"stockAfter":64.34,"nonStockAfter":35.66,"kofr":22.45,"bond":13.21},{"month":"2020-04","season":"winter","c6cap":30,"coreBefore":28.72,"shortfall":16.28,"coreAfter":45,"stockAfter":64.34,"nonStockAfter":35.66,"kofr":22.45,"bond":13.21},{"month":"2021-01","season":"spring","c6cap":65,"coreBefore":40.17,"shortfall":4.83,"coreAfter":45,"stockAfter":75,"nonStockAfter":25,"kofr":12.5,"bond":12.5},{"month":"2021-02","season":"spring","c6cap":65,"coreBefore":40.17,"shortfall":4.83,"coreAfter":45,"stockAfter":75,"nonStockAfter":25,"kofr":12.5,"bond":12.5},{"month":"2026-10","season":"summer","c6cap":65,"coreBefore":38.86,"shortfall":6.14,"coreAfter":45,"stockAfter":75,"nonStockAfter":25,"kofr":12.5,"bond":12.5},{"month":"2026-11","season":"summer","c6cap":65,"coreBefore":38.86,"shortfall":6.14,"coreAfter":45,"stockAfter":75,"nonStockAfter":25,"kofr":12.5,"bond":12.5},{"month":"2026-12","season":null,"c6cap":65,"coreBefore":38.86,"shortfall":6.14,"coreAfter":45,"stockAfter":75,"nonStockAfter":25,"kofr":12.5,"bond":12.5}]}}};
+  /* ---- STRATEGY-COMPARE-DATA-END ---- */
+
+  function currentPresetDef() {
+    return presetById(strategyPreset);
+  }
+  function presetPreviewActive() {
+    return strategyPreset !== PRESET_DEFAULT;
+  }
+  function presetRowsFor(account) {
+    var h = holdingsFor(account);
+    var savedPrice = (state.accounts[account.id] && state.accounts[account.id].price) || {};
+    return account.etfs.map(function (etf) {
+      var x = h[etf.key] || { qty: 0, price: 0 };
+      var price = Number(x.price) || 0;
+      if (isUsCore(account, etf.key) && savedPrice[etf.key] == null) {
+        var opt = coreOption(account);
+        if (opt) price = opt.price;
+      }
+      var qty = Number(x.qty) || 0;
+      return { etf: etf.key, name: etfDisplayName(etf.key), role: etf.role, price: price, heldQty: qty, heldValue: qty * price };
+    });
+  }
+  /* 현재 계좌의 프리셋 미리보기 뷰 — 기본값(l0)이면 null(기존 L0 화면 그대로). */
+  function presetView() {
+    if (!presetPreviewActive()) return null;
+    var account = accountDef();
+    if (!account || !MCB) return null;
+    var preset = currentPresetDef();
+    var l0Weights = {};
+    (model.gates.rows || []).forEach(function (r) { l0Weights[r.etf] = Number(r.strategyPct) || 0; });
+    var targets = presetComputeTargets({
+      presetId: preset.id, accountId: account.id, mcb: MCB,
+      verdictMonth: verdictMonth(), l0Weights: l0Weights, mce: MCE,
+    });
+    var h = holdingsFor(account);
+    var c = contribAmount(account);
+    var rows = presetRowsFor(account);
+    var plan = presetBuildOrderPlan({
+      weights: targets.weights, rows: rows, bandPp: targets.bandPp,
+      contribution: c.amount, cash: h.cash, addCash: h.addCash,
+      lotSize: account.currency === 'USD' ? 0 : 1,
+    });
+    var byRole = {};
+    plan.rows.forEach(function (r) { byRole[r.role] = (byRole[r.role] || 0) + r.targetPct; });
+    var eqKeys = PRESET_EQUITY_KEYS[account.id] || [];
+    var stockPct = 0;
+    eqKeys.forEach(function (k) { stockPct += Number(targets.weights[k]) || 0; });
+    return {
+      preset: preset, account: account, strategy: targets.strategy, meta: targets.meta,
+      ruleText: presetRuleText(targets.strategy), bandPp: targets.bandPp, c6: targets.c6,
+      weights: targets.weights, k75: targets.k75, byRole: byRole, stockPct: presetRound(stockPct, 4), nonStockPct: presetRound(100 - stockPct, 4),
+      plan: plan, contrib: c,
+    };
+  }
+  function presetMeasured(accountId) {
+    if (!STRATEGY_COMPARE || !STRATEGY_COMPARE.perAccount) return null;
+    var st = presetAccountStrategy(strategyPreset, accountId);
+    var a = STRATEGY_COMPARE.perAccount[accountId];
+    return a && a[st] ? { strat: st, data: a[st] } : null;
+  }
+  function strategyBarHtml() {
+    var p = currentPresetDef();
+    var isDef = p.id === PRESET_DEFAULT;
+    var btns = STRATEGY_PRESETS.map(function (x) {
+      var on = x.id === p.id;
+      return '<button type="button" class="sp-btn' + (on ? ' on' : '') + '" data-preset="' + esc(x.id) + '" aria-pressed="' + String(on) + '">' + esc(x.short) + '</button>';
+    }).join('');
+    var acc = accountDef();
+    var accStrat = presetAccountStrategy(p.id, acc ? acc.id : tab);
+    return (
+      '<div class="sp-head"><span class="sp-eyebrow">전략 선택</span>' +
+      '<span class="sp-badge' + (isDef ? '' : ' on') + '">' + esc(p.badge) + '</span></div>' +
+      '<div class="sp-tabs" role="group" aria-label="전략 프리셋 선택">' + btns + '</div>' +
+      '<p class="sp-summary">' + p.summary +
+      (isDef ? '' : ' <button type="button" class="sp-reset" data-preset="' + PRESET_DEFAULT + '">기본값으로</button>') +
+      '</p>' +
+      (isDef ? '' : '<p class="sp-acc">지금 보는 계좌 ' + esc(acc ? accountLabel(acc) : '') + ' 적용: <b>' + esc(PRESET_STRATEGY_META[accStrat].label) + '</b> — ' + esc(presetRuleText(accStrat)) + '</p>')
+    );
+  }
+  function presetQuick30Html(pv) {
+    var m = model;
+    var season = regimeSeasonWord(m.regime);
+    var grade = String(m.regime.label).replace(/^[^()]*/, '').replace(/[()]/g, '');
+    var title = season + (grade ? '(' + grade + ')' : '') + ' 국면';
+    var roleKeys = ['CORE', 'CYCLE', 'DEFENSE', 'TACTICAL', 'OVERLAY'];
+    var roleLine = roleKeys
+      .filter(function (k) { return pv.byRole[k] != null && pv.byRole[k] > 0.0001; })
+      .map(function (k) { return k + ' ' + pct(pv.byRole[k], 1); })
+      .join(' · ');
+    var top3 = pv.plan.rows
+      .slice()
+      .sort(function (a, b) { return b.targetPct - a.targetPct; })
+      .slice(0, 3)
+      .map(function (r) { return esc(etfShortName(r.etf)) + ' ' + pct(r.targetPct, 1); })
+      .join(' · ');
+    var pl = pv.plan;
+    var rebalText;
+    if (pl.empty) {
+      rebalText = '<b>보유 없음</b> — 신규 현금 ' + esc(money(pv.contrib.amount)) + '로 첫 매수 ' + pl.buyCount + '종목 (밴드 ±' + pv.bandPp + '%p)';
+    } else if (pl.rebal.needed) {
+      rebalText = '<b>리밸런싱 필요</b> — 밴드 ±' + pv.bandPp + '%p 초과 ' + pl.rebal.count + '종목 (매수 ' + pl.buyCount + ' · 매도 ' + pl.sellCount + ')';
+    } else {
+      rebalText = '밴드 ±' + pv.bandPp + '%p 안 — <b>리밸런싱 불필요</b> (최대 차이 ' + pl.rebal.maxAbs.toFixed(1) + '%p)';
+    }
+    var defenseText;
+    if (pv.strategy === 'K75_Core45' && pv.k75) {
+      var k = pv.k75;
+      var coreOk = k.coreAfter >= 45 - 1e-6;
+      var stockOk = k.stockAfter <= 75 + 1e-6;
+      var nonOk = k.nonStockAfter >= 25 - 1e-6;
+      defenseText =
+        '<b>K75_Core45 — 코어 45% 사수 · 주식 75% 상한 적용</b>' +
+        (k.coreFloorApplied ? ' · 이번 달 코어 45% 하한 <b>발동</b>' : ' · 이번 달 코어 하한 여유') +
+        (k.stockCapApplied ? ' · 주식 75% 상한 <b>발동</b>' : ' · 주식 상한 여유') +
+        ' (C6 상한 ' + esc(String(k.c6Cap)) + '% · CYCLE 35% 상한 ' + (k.cycleCapped ? '발동' : '여유') + ')' +
+        '<span class="q30-dim">코어 ' + pct(k.coreAfter, 1) + ' ≥ 45% ' + (coreOk ? '✓' : '✗') +
+        ' · 주식 ' + pct(k.stockAfter, 1) + ' ≤ 75% ' + (stockOk ? '✓' : '✗') +
+        ' · 안전자산 ' + pct(k.nonStockAfter, 1) + ' ≥ 25% ' + (nonOk ? '✓' : '✗') +
+        ' (KOFR ' + pct(k.kofr, 1) + ' + 국고채3년 ' + pct(k.bond, 1) + ')</span>';
+    } else if (pv.strategy === 'A_B5' || pv.strategy === 'A_B5_Def10') {
+      defenseText = '<b>' + esc(pv.meta.label) + '</b> — ' + esc(pv.ruleText) + '<span class="q30-dim">고정 비중 · C6 OFF(규칙상 미적용) · 밴드 ±' + pv.bandPp + '%p</span>';
+    } else {
+      defenseText = esc(pv.ruleText);
+    }
+    var bench = presetMeasured(pv.account.id);
+    var benchHtml = '';
+    if (bench && bench.data) {
+      var d = bench.data;
+      var cur = pv.account.currency;
+      benchHtml =
+        '<p class="q30-bench"><span class="q30-bench-t">전략 실측 (수정 세금)</span> ' +
+        esc(pv.preset.label) + ' · 이 계좌 ' + esc(bench.strat) + ' — TWR <b>' + pct1(d.cagr) + '</b> · 세후 XIRR <b>' + pct1(d.xirrAfterTax) + '</b> · MDD <b>' + pct1(d.mdd) + '</b> · 세후 최종 <b>' + esc(btMoneyCompact(d.afterTax, cur)) + '</b>' +
+        '<span class="q30-bench-n">' + esc(d.window.start) + '~' + esc(d.window.end) + ' · 잔여 미실현손익 22% 청산세 반영 · bt_core45_out.json 실측</span></p>';
+    }
+    return (
+      '<div class="q30-inner q30-preset">' +
+      '<div class="q30-head"><div><div class="q30-eyebrow">30초 판단 · 미리보기</div><h2 class="q30-title">' + esc(title) + '</h2></div>' +
+      '<span class="q30-badge preset">' + esc(pv.preset.badge) + '</span></div>' +
+      '<p class="q30-weight">전략 목표 비중 — ' + esc(roleLine) +
+      '<span class="q30-dim">주식 비중 <b>' + pct(pv.stockPct, 1) + '</b> (비주식 ' + pct(pv.nonStockPct, 1) + ') · 상위 ' + top3 + '</span></p>' +
+      '<ul class="q30-why">' +
+      '<li><span class="q30-k">전략</span><span>' + esc(pv.preset.label) + ' — 이 계좌 <b>' + esc(pv.meta.label) + '</b> · 밴드 ±' + pv.bandPp + '%p · C6 ' + (pv.c6 ? 'ON' : 'OFF') + '</span></li>' +
+      '<li><span class="q30-k">리밸런싱</span><span>' + rebalText + '</span></li>' +
+      '<li><span class="q30-k">방어 상태</span><span>' + defenseText + '</span></li>' +
+      '</ul>' +
+      benchHtml +
+      '</div>'
+    );
+  }
+  function presetSideTag(side) {
+    var cls = side === '매수' ? 'buy' : side === '매도' ? 'sell' : 'keep';
+    return '<span class="po-side ' + cls + '">' + esc(side) + '</span>';
+  }
+  function presetOrderRowHtml(r) {
+    var qtyTxt = r.side === '유지' ? '—' : (Math.round(r.qty * 10000) / 10000).toLocaleString('ko-KR') + '주';
+    var amtTxt = r.side === '유지' ? '—' : money(r.amount);
+    return (
+      '<div class="po-row po-' + (r.side === '매수' ? 'buy' : r.side === '매도' ? 'sell' : 'keep') + '">' +
+      '<div class="po-top"><span class="po-name">' + esc(etfDisplayName(r.etf)) +
+      '<span class="po-sub">' + esc(r.etf) + ' · ' + esc(r.role) + ' · 목표 ' + pct(r.targetPct, 1) + ' · 현재 ' + pct(r.currentPct, 1) + '</span></span>' +
+      presetSideTag(r.side) +
+      '<span class="po-nums"><b>' + esc(qtyTxt) + '</b><em>' + esc(amtTxt) + '</em></span></div>' +
+      '<p class="po-why">' + esc(r.reason) + '</p></div>'
+    );
+  }
+  function presetContributionHtml() {
+    var pv = presetView();
+    if (!pv) return '';
+    var pl = pv.plan;
+    var active = pl.rows.filter(function (r) { return r.side !== '유지'; }).sort(function (a, b) { return b.amount - a.amount; });
+    var keep = pl.rows.filter(function (r) { return r.side === '유지'; });
+    var activeHtml = active.length
+      ? active.map(function (r) { return presetOrderRowHtml(r); }).join('')
+      : '<p class="note">이번 달은 밴드를 넘는 종목이 없고 넣을 신규 현금도 없어 주문이 없습니다.</p>';
+    var keepHtml = keep.length
+      ? '<details class="po-keep"><summary>유지 ' + keep.length + '종목 보기 (밴드 ±' + pv.bandPp + '%p 안)</summary>' + keep.map(function (r) { return presetOrderRowHtml(r); }).join('') + '</details>'
+      : '';
+    var sumLine =
+      '매수 <b>' + pl.buyCount + '종목 ' + esc(money(pl.buyTotal)) + '</b> · 매도 <b>' + pl.sellCount + '종목 ' + esc(money(pl.sellTotal)) + '</b>' +
+      (pl.cashLimited ? ' · 현금 한도로 매수 축소' : '') +
+      '<span class="q30-dim">신규 현금 ' + esc(money(pl.contribution)) + ' · 투입 후 총평가 ' + esc(money(pl.totalAfter)) + ' · 밴드 ±' + pv.bandPp + '%p · ' + esc(pv.preset.label) + ' / ' + esc(pv.strategy) + '</span>';
+    return (
+      '<p class="note warn po-note"><b>' + esc(pv.preset.badge) + '</b> — ' + esc(presetRuleText(pv.strategy)) + ' · 밴드를 넘은 종목은 목표까지 매수/매도, 밴드 안이면 신규 현금만 목표 비율대로 매수합니다.</p>' +
+      '<div class="po-sum">' + sumLine + '</div>' +
+      '<div class="po-list">' + activeHtml + '</div>' + keepHtml +
+      '<p class="note">' + (pl.empty ? '계좌가 비어 있어 신규 현금을 목표 비율대로 첫 매수하는 계획입니다. ' : '현재 보유·현금(입력값)과 신규 현금을 합쳐 계산했습니다. ') +
+      '수수료·세금·환율은 빼고 계산한 계획 예시라 실제 주문 수량·금액과 다를 수 있습니다. 입력한 신규 현금은 이 기기에 저장됩니다.</p>'
+    );
+  }
+
   /* ① 30초 판단 카드 — 이번 달 실행 비중 1줄 + 근거 3줄 + 정적 벤치마크 대비 1줄. */
   function quick30Html() {
+    if (presetPreviewActive()) {
+      var pv = presetView();
+      if (pv) return presetQuick30Html(pv);
+    }
     var m = model;
     var account = accountDef();
     var ch = weightChangeInfo(account);
@@ -982,7 +1653,11 @@
         stateBits.map(function (s) { return '<span class="state-pill warn">' + esc(s) + '</span>'; }).join('') +
         '<span class="hero-states-note">판정의 전제가 다 채워지지 않았다는 뜻입니다 — 숨기지 않고 그대로 적습니다.</span></p>'
       : '';
+    var presetHeroNote = presetPreviewActive()
+      ? '<p class="note warn hero-preset-note"><b>' + esc(currentPresetDef().label) + ' 미리보기 중</b> — 위 30초 판단·1분 매수 주문표는 이 전략 기준입니다. 아래 상세(국면·축·게이트·섹션)는 오리지널 4계절 기준 그대로입니다 — 전략 선택기에서 기본값으로 돌아가면 미리보기가 꺼집니다.</p>'
+      : '';
     var html =
+      presetHeroNote +
       '<div class="verdict ' + v.tone + '">' +
       '<div class="eyebrow">오늘의 판단' + tip(TIPS.verdict) + '</div>' +
       '<h2 class="verdict-line">' + esc(v.line) + '</h2>' +
@@ -1277,6 +1952,7 @@
   /* 45R K-④ ② 1분 매수 주문표 — 기존 적립금 배분 계산(planContribution)을 그대로 쓰되,
      팔지 않고 이번 달 신규 현금만 목표 비중(execPct)에 맞춰 매수하는 매수 전용 표로 보여 준다(매도 컬럼 없음). */
   function contributionResultHtml() {
+    if (presetPreviewActive()) return presetContributionHtml();
     var account = accountDef();
     var c = contribAmount(account);
     var lot = account.currency === 'USD' ? 0 : 1;
@@ -1343,6 +2019,7 @@
     return (
       '<section class="card sec-contrib buy-sheet"><h2>1분 매수 주문표' + tip(TIPS.contrib) + '</h2>' +
       '<p class="hint">팔지 않고 <b>이번 달 신규 현금(월급 등)</b>만 넣어 목표 비중에 맞춰 어느 종목을 몇 주·얼마씩 살지 계산합니다(매수 전용 · 매도 없음). 실제 주문이 아니라 <b>계획 예시</b>입니다.</p>' +
+      (presetPreviewActive() ? '<p class="hint">지금은 <b>' + esc(currentPresetDef().label) + '</b> 미리보기 — 밴드 ±' + presetAccountBand(strategyPreset, tab) + '%p를 넘으면 매도도 표시합니다.</p>' : '') +
       '<div class="contrib-input bs-budget">' +
       '<label for="contrib-amount">이번 달 신규 현금</label>' +
       (account.currency === 'USD' ? '<span class="cur">$</span>' : '') +
@@ -2608,6 +3285,8 @@
   }
 
   function hideExecUx() {
+    var sb = document.getElementById('strategy-bar');
+    if (sb) sb.hidden = true;
     var q30 = document.getElementById('quick30');
     if (q30) q30.hidden = true;
     var bs = document.getElementById('buy-sheet');
@@ -2619,6 +3298,12 @@
     document.getElementById('backtest').hidden = true;
     document.getElementById('cycle').hidden = true;
     document.getElementById('sections').hidden = false;
+    /* 2026-12-22 — 전략 선택기(오리지널 4계절 · ① Dual-K75 (Core45) · ③ Def10-K75 (Core45)) → 30초 판단 → 1분 매수 주문표 */
+    var sb = document.getElementById('strategy-bar');
+    if (sb) {
+      sb.hidden = false;
+      sb.innerHTML = strategyBarHtml();
+    }
     /* 45R K-④ — 최상단 30초 판단 카드 → 바로 아래 1분 매수 주문표 → 기존 상세 히어로·섹션 */
     var q30 = document.getElementById('quick30');
     if (q30) {
@@ -3376,6 +4061,82 @@
     );
   }
 
+  /* 2026-12-22 — 간이 전략 시뮬레이션 탭의 3전략 비교 카드.
+   * bt_core45_out.json 실측(수정 세금: 잔여 미실현손익 22% 청산세 + 세후 XIRR) 요약을 보여 준다.
+   * 선택은 오늘의 판단 탭 전략 선택기와 같은 localStorage 키(strategyPreset)를 쓴다. */
+  function btPresetCompareCard() {
+    if (!STRATEGY_COMPARE) return '';
+    var ids = ['l0', 'dual-k75-c45', 'def10-k75-c45'];
+    var curId = strategyPreset;
+    var btns = ids.map(function (id) {
+      var p = presetById(id);
+      var on = id === curId;
+      return '<button type="button" class="sp-btn' + (on ? ' on' : '') + '" data-bt-preset="' + esc(id) + '" aria-pressed="' + String(on) + '">' + esc(p.short) + '</button>';
+    }).join('');
+    var sel = STRATEGY_COMPARE.presets[curId] || STRATEGY_COMPARE.presets.l0;
+    var combo = STRATEGY_COMPARE.integrated[sel.combo];
+    var full = combo.full;
+    var y = combo.y2017;
+    var tiles =
+      '<div class="bt-tiles bt-preset-tiles">' +
+      '<div class="bt-tile"><span class="k">통합 TWR (전 기간)</span><b class="v">' + pct1(full.cagr) + '</b></div>' +
+      '<div class="bt-tile"><span class="k">세후 XIRR (전 기간)</span><b class="v">' + pct1(full.xirrAfterTax) + '</b></div>' +
+      '<div class="bt-tile"><span class="k">MDD (전 기간)</span><b class="v down">' + pct1(full.mdd.pct) + '</b></div>' +
+      '<div class="bt-tile"><span class="k">세후 최종자산</span><b class="v">' + esc(wonShort(full.afterTax)) + '</b><span class="s">×' + Number(full.afterTaxMultiple).toFixed(2) + '</span></div>' +
+      '</div>';
+    var yLine =
+      '<p class="bt-preset-y17"><b>공통기간 2017-10-17~2026-12-18</b> — TWR <b>' + pct1(y.cagr) + '</b> · 세후 XIRR <b>' + pct1(y.xirrAfterTax) + '</b> · MDD <b>' + pct1(y.mdd.pct) + '</b> · 세후 최종 <b>' + esc(wonShort(y.afterTax)) + '</b> (×' + Number(y.afterTaxMultiple).toFixed(2) + ')</p>';
+    var acctRows = ['us-direct', 'us-isa', 'kospi-isa'].map(function (id) {
+      var st = sel.accounts[id];
+      var d = STRATEGY_COMPARE.perAccount[id] && STRATEGY_COMPARE.perAccount[id][st];
+      if (!d) return '';
+      var nm = id === 'us-direct' ? '미국 직투' : id === 'us-isa' ? '미국 ISA(가정)' : '한국 ISA(가정)';
+      var cur = id === 'us-direct' ? 'USD' : 'KRW';
+      return (
+        '<tr' + (id === tab ? ' class="on"' : '') + '><td>' + esc(nm) + '<span class="dim"> ' + esc(st) + '</span></td>' +
+        '<td>' + esc(d.window.start) + '~' + esc(d.window.end) + '</td>' +
+        '<td>' + pct1(d.cagr) + '</td><td>' + pct1(d.xirrAfterTax) + '</td><td>' + pct1(d.mdd) + '</td>' +
+        '<td>' + esc(btMoneyCompact(d.afterTax, cur)) + '</td></tr>'
+      );
+    }).join('');
+    var cmpRows = ids.map(function (id) {
+      var p = STRATEGY_COMPARE.presets[id];
+      var c = STRATEGY_COMPARE.integrated[p.combo];
+      var on = id === curId;
+      return (
+        '<tr' + (on ? ' class="on"' : '') + '><td>' + esc(p.label) + (on ? ' <span class="tag ok">선택</span>' : '') + '</td>' +
+        '<td>' + pct1(c.full.cagr) + '</td><td>' + pct1(c.full.xirrAfterTax) + '</td><td>' + pct1(c.full.mdd.pct) + '</td>' +
+        '<td>' + esc(wonShort(c.full.afterTax)) + ' <span class="dim">×' + Number(c.full.afterTaxMultiple).toFixed(2) + '</span></td></tr>'
+      );
+    }).join('');
+    var yCmp = ids.map(function (id) {
+      var p = STRATEGY_COMPARE.presets[id];
+      var c = STRATEGY_COMPARE.integrated[p.combo].y2017;
+      return '<b>' + esc(p.label) + '</b> 세후 XIRR ' + pct1(c.xirrAfterTax) + ' · MDD ' + pct1(c.mdd.pct) + ' · TWR ' + pct1(c.cagr);
+    }).join(' / ');
+    var tc = STRATEGY_COMPARE.core45Check.targetLog;
+    var floorMonths = (tc.floorAppliedMonths || []).map(function (m) { return m.month; }).join(', ');
+    var k75line =
+      'K75_Core45 목표 검증 — ' + tc.months + '개월 · 최저 CORE ' + tc.minCore + '% · 최대 총주식 ' + tc.maxStock + '% · 최소 비주식 ' + tc.minNonStock + '% · 전부 통과 ' + (tc.allPass ? '✓' : '✗') +
+      ' · 코어 45% 하한 발동 ' + (tc.floorAppliedMonths || []).length + '개월 (' + floorMonths + ')';
+    return (
+      '<section class="card bt-preset" id="bt-preset-compare">' +
+      '<h2>3전략 비교 — 수정 세금 기준 실측</h2>' +
+      '<p class="hint">전략을 고르면 그 전략의 3계좌 통합·계좌별 실측 성과를 보여줍니다. 수치는 bt_core45_out.json 실측(종료 2026-12-18)이며, <b>잔여 미실현손익 22% 청산세</b>와 <b>세후 XIRR</b> 기준입니다. 아래 계좌별 상세 시뮬레이터·차트는 현재 데이터·기존 세금 기준(실현차익만)의 오리지널 4계절 계산입니다.</p>' +
+      '<div class="sp-tabs bt-preset-tabs" role="group" aria-label="시뮬레이션 전략 선택">' + btns + '</div>' +
+      '<p class="bt-preset-rule"><b>' + esc(sel.label) + '</b> — ' + esc(sel.rule) + '</p>' +
+      tiles + yLine +
+      '<div class="tbl-wrap"><table class="tbl bt-preset-tbl"><thead><tr><th>계좌 (전략)</th><th>기간</th><th>TWR</th><th>세후 XIRR</th><th>MDD</th><th>세후 최종</th></tr></thead><tbody>' + acctRows + '</tbody></table></div>' +
+      '<p class="hint tbl-scroll-note">표를 옆으로 넘기면 전체 열이 보입니다 →</p>' +
+      '<h3 class="bt-preset-h3">3전략 한눈에 — 3계좌 통합 (원화)</h3>' +
+      '<div class="tbl-wrap"><table class="tbl bt-preset-tbl bt-preset-tbl-cmp"><thead><tr><th>전략</th><th>TWR</th><th>세후 XIRR</th><th>MDD</th><th>세후 최종</th></tr></thead><tbody>' + cmpRows + '</tbody></table></div>' +
+      '<p class="note bt-preset-ycmp"><b>공통기간 2017-10-17~2026-12-18</b> — ' + yCmp + '</p>' +
+      '<p class="note">' + esc(k75line) + '</p>' +
+      '<p class="note">기준 — ' + esc(STRATEGY_COMPARE.meta.taxNote) + ' · 데이터 ' + esc(String(STRATEGY_COMPARE.meta.dataBuiltAt).slice(0, 10)) + ' 빌드(종료 ' + esc(STRATEGY_COMPARE.meta.dataEndDate) + ') · 실측 ' + esc(String(STRATEGY_COMPARE.meta.generatedAt).slice(0, 10)) + '. 전 기간은 2004-11-18~2026-12-18(한국 ISA 2017-10-17 합류), 공통기간은 2017-10-17~2026-12-18입니다.</p>' +
+      '</section>'
+    );
+  }
+
   function renderBacktest() {
     var el = document.getElementById('backtest');
     document.getElementById('hero').hidden = true;
@@ -3401,6 +4162,7 @@
       '<p class="bt-notice-s">실제 앱의 <b>10지표 4축 판단이 아니라 <b>INDPRO · UNRATE · HY OAS</b> 3지표 간이 규칙</b>이며, <b>사후 수정된 과거 지표</b>를 썼고(ALFRED 실시간 빈티지 미재현), <b>한국 계좌도 미국 신호</b>를 적용했습니다. 18라운드 C6·C7 은 이 규칙 위에 얹은 리스크 상한입니다.</p>' +
       '</div>' +
       btCompareCard() +
+      btPresetCompareCard() +
       '<div class="card bt-controls">' +
       btAccountPicker() +
       '<div class="seg" role="group" aria-label="투자 방식">' +
@@ -3779,7 +4541,34 @@
   document.getElementById('sections').addEventListener('input', onContribInput);
   if (buySheetBox) buySheetBox.addEventListener('input', onContribInput);
 
+  /* 2026-12-22 — 전략 프리셋 선택(오리지널 4계절 · ① Dual-K75 (Core45) · ③ Def10-K75 (Core45)).
+   * 선택은 분리된 localStorage 키에 저장하고, 오늘의 판단(30초 판단·1분 매수 주문표·방어 상태)과
+   * 간이 전략 시뮬레이션(3전략 비교 카드)을 즉시 다시 그린다. */
+  function setStrategyPreset(id) {
+    if (!STRATEGY_PRESETS.some(function (p) { return p.id === id; })) return;
+    strategyPreset = id;
+    saveStrategyPreset(id);
+    render();
+    if (typeof toast === 'function') {
+      var p = presetById(id);
+      toast(p.id === PRESET_DEFAULT ? '기본값 — 오리지널 4계절로 돌아왔습니다.' : p.label + ' 미리보기로 전환했습니다.');
+    }
+  }
+  var strategyBarEl = document.getElementById('strategy-bar');
+  if (strategyBarEl) {
+    strategyBarEl.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-preset]');
+      if (!b) return;
+      setStrategyPreset(b.getAttribute('data-preset'));
+    });
+  }
+
   document.getElementById('backtest').addEventListener('click', function (e) {
+    var preBtn = e.target.closest('[data-bt-preset]');
+    if (preBtn) {
+      setStrategyPreset(preBtn.getAttribute('data-bt-preset'));
+      return;
+    }
     var accBtn = e.target.closest('[data-bt-account]');
     if (accBtn) {
       tab = accBtn.dataset.btAccount;
@@ -3973,6 +4762,10 @@
     freshNotice: freshNotice,
     canonicalBench: canonicalBench,
     weightChangeInfo: weightChangeInfo,
+    strategyPreset: function () { return strategyPreset; },
+    setStrategyPreset: setStrategyPreset,
+    presetView: presetView,
+    btPresetCompareCard: btPresetCompareCard,
   };
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

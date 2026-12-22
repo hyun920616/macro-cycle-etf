@@ -1853,3 +1853,85 @@ body {
 @media (max-width: 430px) {
   .bt-acct-pick .seg button { padding: 6px 11px; font-size: 12px; }
 }
+
+/* =====================================================================
+   v41 — 전략 프리셋 선택기(오리지널 4계절 · ① Dual-K75 (Core45) · ③ Def10-K75 (Core45))
+   · 오늘의 판단 상단 #strategy-bar · 30초 판단/1분 매수 주문표 미리보기 · 시뮬레이션 탭 3전략 비교 카드
+   ===================================================================== */
+.strategy-bar {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow); padding: 14px 16px 12px; margin-bottom: 14px;
+}
+.strategy-bar[hidden] { display: none !important; }
+.sp-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.sp-eyebrow { font-size: 11px; letter-spacing: 0.12em; font-weight: 800; color: var(--forest); }
+.sp-badge { font-size: 11px; font-weight: 700; color: #1f5a3f; background: var(--forest-soft); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.sp-badge.on { color: #8a452d; background: var(--warn-soft); white-space: normal; text-align: right; }
+.sp-tabs { display: flex; gap: 4px; background: #e9eae4; border-radius: 999px; padding: 3px; max-width: 100%; }
+.sp-btn {
+  flex: 1 1 0; min-width: 0; border: 0; background: transparent; border-radius: 999px;
+  padding: 8px 4px; font: inherit; font-size: 12px; font-weight: 650; color: var(--ink-2);
+  cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em;
+}
+.sp-btn.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.1); font-weight: 800; }
+.sp-btn:active { transform: scale(0.98); }
+.sp-summary { margin: 9px 0 0; font-size: 12px; color: var(--ink-2); line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.sp-summary b { color: var(--ink); }
+.sp-reset { font: inherit; font-size: 11px; font-weight: 700; color: var(--forest-deep); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; cursor: pointer; margin-left: 4px; }
+.sp-acc { margin: 4px 0 0; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.sp-acc b { color: var(--ink-2); }
+
+.q30-badge.preset { background: var(--warn-soft); color: #8a452d; white-space: nowrap; text-align: right; line-height: 1.35; }
+.q30-preset .q30-head { flex-wrap: wrap; }
+.q30-preset .q30-eyebrow { white-space: nowrap; }
+
+/* 미리보기 1분 주문표 */
+.po-note { margin: 0 0 10px; }
+.po-sum { font-size: 12.5px; font-weight: 650; color: var(--ink); line-height: 1.5; margin: 0 0 8px; }
+.po-list { display: flex; flex-direction: column; gap: 6px; }
+.po-row { border: 1px solid var(--line-soft, var(--line)); border-radius: 12px; padding: 9px 11px 8px; background: var(--surface-2); min-width: 0; }
+.po-row.po-buy { border-left: 3px solid var(--forest); }
+.po-row.po-sell { border-left: 3px solid var(--warn); }
+.po-top { display: flex; align-items: baseline; gap: 4px 6px; flex-wrap: wrap; }
+.po-name { font-weight: 750; font-size: 13px; color: var(--ink); min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.po-sub { display: block; font-size: 10.5px; font-weight: 500; color: var(--ink-3); margin-top: 1px; }
+.po-side { flex: 0 0 auto; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 8px; }
+.po-side.buy { color: #1f5a3f; background: var(--forest-soft); }
+.po-side.sell { color: #8a452d; background: var(--warn-soft); }
+.po-side.keep { color: var(--ink-3); background: var(--bg-2); }
+.po-nums { margin-left: auto; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.po-nums b { font-size: 13px; color: var(--ink); }
+.po-nums em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--forest); margin-left: 6px; }
+.po-row.po-sell .po-nums em { color: #8a452d; }
+.po-row.po-keep .po-nums b, .po-row.po-keep .po-nums em { color: var(--ink-3); }
+.po-why { margin: 4px 0 0; font-size: 11.5px; color: var(--ink-2); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.po-keep { margin-top: 8px; }
+.po-keep summary { font-size: 11.5px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+.po-keep .po-row { margin-top: 6px; }
+
+/* 간이 전략 시뮬레이션 — 3전략 비교 카드 */
+.bt-preset > h2 { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 4px; }
+.bt-preset .bt-preset-tabs { margin: 10px 0 8px; }
+.bt-preset-rule { margin: 0 0 10px; font-size: 12px; color: var(--ink-2); line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.bt-preset-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 8px 0 6px; }
+.bt-preset-tiles .bt-tile { flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; }
+.bt-preset-tiles .bt-tile .k { min-width: 0; }
+.bt-preset-y17 { margin: 4px 0 8px; font-size: 12px; color: var(--ink-2); line-height: 1.55; }
+.bt-preset-tbl { font-variant-numeric: tabular-nums; font-size: 12px; }
+.bt-preset-tbl th, .bt-preset-tbl td { white-space: nowrap; padding: 6px 5px; }
+.bt-preset-tbl th:first-child, .bt-preset-tbl td:first-child { white-space: normal; min-width: 118px; }
+.bt-preset-ycmp { font-size: 12px; line-height: 1.6; }
+.bt-preset .tbl-scroll-note { margin: 4px 0 0; }
+.bt-preset-tbl tr.on td { background: var(--forest-soft); }
+.bt-preset-h3 { font-size: 13px; font-weight: 800; margin: 14px 0 4px; color: var(--ink); }
+
+@media (min-width: 768px) {
+  .bt-preset-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .strategy-bar { padding: 16px 20px 14px; }
+}
+@media (max-width: 430px) {
+  .strategy-bar { padding: 12px 11px 10px; }
+  .sp-btn { font-size: 10.5px; padding: 8px 2px; }
+  .quick30 { padding: 18px 16px 16px; }
+  .q30-badge.preset { font-size: 11px; padding: 4px 8px; }
+}
