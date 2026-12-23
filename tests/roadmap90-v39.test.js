@@ -30,8 +30,8 @@ const PROTECTED_BASELINE = {
   'audit/v38/kr-vintage-results.json': 'e0b92f0ddc6e4e4d009aedf64b025eab86f1516863dd45e938b00780c2104765',
   'audit/v38/kr-vintage-manifest.json': 'a917985edd528cc2c8a41fb89e826556c0635d458137642b2b80ad2bf6938367',
   'tools/v38_kr_vintage_recheck.mjs': '2a836bf13bcfc56b4870a414228d37df471c7a5e826f57b7a10311ffd923ec3c',
-  // v38 테스트 코드 — 2026-12-18 자동 수집 대응(V38-9 라이브 데이터 완화)으로 갱신된 판의 해시(재고정).
-  'tests/roadmap90-v38.test.js': 'd88693ae558ba1e27ecbc7e84da998fcbd8e1eded744acd840a447ca6f408ea0',
+  // v38 테스트 코드 — 2026-12-18 자동 수집 대응(V38-9 라이브 데이터 완화) · 2026-12-23 git log 개수 제한(-50) 제거로 갱신된 판의 해시(재고정).
+  'tests/roadmap90-v38.test.js': '90188fc7e4538a2b891129ccbdf9a736bd1d8d606334863fee42df1a1c78b306',
   'docs/r38-kr-vintage-report.md': '617973a290a842ce6ea0166e1f6b97a240d7d82be9d80a666ce24333494d9922',
   'docs/r38-kr-vintage-preregistration.md': '9df39b3a2327c19a1c93a82b491b6094e32b59e8b640c217f800cace731120fc',
   'data/r38-kr-vintage-inputs.json': 'd026335a3713e6398ffe028bddfb0cb3aa91b46315b0f9a4028543a76faad677',
@@ -69,7 +69,7 @@ test('V39-1 사전 등록 문서가 평가 전 커밋으로 존재한다 (부록
     '확인은 됐으나 미탐', '[잠정치]', 'SHA-256', 'tools/v39_kr_appendix_recheck.mjs', 'tests/roadmap90-v39.test.js',
     'audit/v38/*', 'tools/v38_kr_vintage_recheck.mjs', 'data/r38-kr-vintage-inputs.json',
   ]) assert.ok(md.includes(kw), `사전 등록 문구 누락: ${kw}`);
-  const log = execFileSync('git', ['log', '--format=%H %s', '-60'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
+  const log = execFileSync('git', ['log', '--format=%H %s'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
   const pre = log.findIndex((l) => l.includes('docs(v39): 한국 부록(소매판매 ②-1) 복원 및 2017·2020 재검증 사전 등록'));
   assert.ok(pre >= 0, 'v39 사전 등록 커밋이 git 로그에 있어야 한다');
   const impl = log.findIndex((l) => l.includes('feat(v39):'));

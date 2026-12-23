@@ -32,7 +32,7 @@ test('V37-1 사전 등록 문서: 실측 전 커밋 · 2020 재사용 금지 · 
   ]) {
     assert.ok(md.includes(kw), `사전 등록 문구 누락: ${kw}`);
   }
-  const log = execFileSync('git', ['log', '--format=%H %s', '-30'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
+  const log = execFileSync('git', ['log', '--format=%H %s'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
   const pre = log.findIndex((l) => l.includes('docs(v37): 43R 사전 등록'));
   const impl = log.findIndex((l) => l.includes('feat(v37): 43R'));
   assert.ok(pre >= 0, '사전 등록 커밋(v37)이 로그에 있어야 한다');

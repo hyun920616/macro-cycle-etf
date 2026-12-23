@@ -47,7 +47,7 @@ test('V36P03-1 사전 등록 문서: 실측 전 커밋 · Flip Rate 상한 분�
     assert.ok(md.includes(kw), `사전 등록 문구 누락: ${kw}`);
   }
   /* 사전 등록 커밋이 구현 파일보다 먼저다(로컬 커밋 순서) */
-  const log = execFileSync('git', ['log', '--format=%H %s', '-30'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
+  const log = execFileSync('git', ['log', '--format=%H %s'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
   const pre = log.findIndex((l) => l.includes('docs(v36): 42R P0-3 사전 등록'));
   const impl = log.findIndex((l) => l.includes('feat(v36): 42R P0-3'));
   assert.ok(pre >= 0, '사전 등록 커밋이 로그에 있어야 한다');

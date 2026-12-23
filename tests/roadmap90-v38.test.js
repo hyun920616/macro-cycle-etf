@@ -50,7 +50,7 @@ test('V38-1 사전 등록 문서가 평가 전 커밋으로 존재한다 (KR-D2 
     '확인은 됐으나 미탐', 'BASE_YEAR_MIXED', '[잠정치]', 'SHA-256', '발표 시각',
     'tools/v37_two_tables.mjs', 'tools/v38_kr_vintage_recheck.mjs', 'tests/roadmap90-v38.test.js',
   ]) assert.ok(md.includes(kw), `사전 등록 문구 누락: ${kw}`);
-  const log = execFileSync('git', ['log', '--format=%H %s', '-50'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
+  const log = execFileSync('git', ['log', '--format=%H %s'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
   const pre = log.findIndex((l) => l.includes('docs(v38): 한국 경기 전환점 당시 발표자료 재검증 사전 등록'));
   assert.ok(pre >= 0, '사전 등록 커밋이 git 로그에 있어야 한다');
   const impl = log.findIndex((l) => l.includes('feat(v38):'));
