@@ -36,7 +36,7 @@ const PROTECTED_BASELINE = {
   'data/r36-shadow-log.json': '9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11',
   'data/r39-kr-c1-shadow-log.json': '190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21',
   'app/index.html': 'd34d2ccf641d5ddb98f52e1bb84502d8e853691d98ec8524c1f97c9c6bd9ef8f',
-  'app/app.js': '5a6420861651f8cfa0b92bbd174fd9276def164d9f013a94d040dbb7a0c073d0',
+  'app/app.js': '7c9409a7083257d22aab79216ccf490b4322ea422add071133f63ef828274644',
   'tools/v37_two_tables.mjs': '64c81565d4636b1badc2c4033a231cd3a762cf0b9cb1ef25dba039ffb428ce0b',
   'audit/v37/kr-d1-vs-coincident.json': 'db7e20c897c13e4fc333d6c600b017668bec836107d5cd9f847f2f7d4b758540',
   'audit/v36/p0-3-kr-representativeness-matrix.csv': '7b02301a4553844a2f08812d4e8e62e6592754466722e4777a729f4faab47039',

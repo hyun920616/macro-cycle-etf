@@ -111,7 +111,7 @@ const out = {
       short: '오리지널 4계절',
       combo: 'L0',
       accounts: { 'us-direct': 'L0', 'us-isa': 'L0', 'kospi-isa': 'L0' },
-      rule: '3계좌 모두 L0(국면 혼합 4계절) · 밴드 ±1%p · C6 ON · 기존 앱 그대로(기본값)',
+      rule: '3계좌 모두 L0(국면 혼합 4계절) · 밴드 ±1%p · C6 ON · 기존 앱 그대로(초기 기본값)',
     },
     'dual-k75-c45': {
       label: '① Dual-K75 (Core45)',

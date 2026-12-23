@@ -8,6 +8,8 @@
  *  - 주문표: 밴드 ±5%p/±1%p 초과 시 매수·매도, 밴드 안이면 신규 현금만 목표 비율대로 매수, 현금 한도 축소
  *  - 화면 연동: 기본값 l0 은 기존 quick30Html/contributionResultHtml 경로 그대로, 프리셋 선택 시 미리보기 전환
  *  - 간이 전략 시뮬레이션 탭 3전략 비교 카드(bt_core45_out.json 실측 요약과 일치)
+ *  - 2026-12-23 사용자 기본 전략 저장(mcpwa.strategyDefault.v1): '기본값으로 설정'·'기본값으로 돌아가기'·
+ *    기본값 적용 중/미리보기 중 배지·미저장/잘못된 값이면 l0 폴백·새로고침 뒤 기본 전략 복원
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -69,13 +71,19 @@ test('SP-1 프리셋은 3개뿐 — 오리지널 4계절(기본값) · ① Dual-
   assert.ok(!app.includes('ISA-L0-K75'), '② ISA-L0-K75 는 제외');
   assert.ok(!app.includes('② ISA-L0'), '② ISA-L0 라벨 없음');
   assert.ok(!app.includes('현행 L0'), '표시 이름은 오리지널 4계절로 통일');
-  assert.ok(presetsBlock.includes("badge: '기본값'"), '기본값 배지');
-  const coreBadges = (presetsBlock.match(/badge: 'Core45 적용 · 전환 전 미리보기'/g) || []).length;
-  assert.equal(coreBadges, 2, 'Core45 적용 · 전환 전 미리보기 배지 2개');
+  assert.ok(presetsBlock.includes("badge: '오리지널'"), '오리지널 설명 배지');
+  const coreBadges = (presetsBlock.match(/badge: 'Core45 적용'/g) || []).length;
+  assert.equal(coreBadges, 2, 'Core45 적용 배지 2개');
   assert.ok(app.includes("var PRESET_STORE = 'mcpwa.strategyPreset.v1';"), '분리된 localStorage 키');
-  assert.ok(app.includes("var PRESET_DEFAULT = 'l0';"), '기본값 l0');
+  assert.ok(app.includes("var PRESET_DEFAULT_STORE = 'mcpwa.strategyDefault.v1';"), '저장된 기본 전략 localStorage 키');
+  assert.ok(app.includes("var PRESET_DEFAULT = 'l0';"), '초기 기본값 l0');
+  assert.ok(app.includes('var defaultStrategyPreset = loadDefaultStrategyPreset();'), '저장된 기본 전략 불러오기');
+  assert.ok(app.includes('function loadDefaultStrategyPreset()') && app.includes('function saveDefaultStrategyPreset(id)'), '기본 전략 불러오기·저장');
   assert.ok(app.includes('var strategyPreset = loadStrategyPreset();'), '저장된 선택 불러오기');
   assert.ok(app.includes('function saveStrategyPreset(id)'), '선택 저장');
+  const storeBlock = app.slice(app.indexOf('/* ---- STRATEGY-PRESET-STORE-START ---- */'), app.indexOf('/* ---- STRATEGY-PRESET-STORE-END ---- */'));
+  assert.equal((storeBlock.match(/return STRATEGY_PRESETS\.some\(function \(p\) \{ return p\.id === raw; \}\) \? raw : defaultStrategyPreset;/g) || []).length, 1, '보기 선택이 비면 하드코딩 l0 대신 저장된 기본 전략');
+  assert.equal((storeBlock.match(/return STRATEGY_PRESETS\.some\(function \(p\) \{ return p\.id === raw; \}\) \? raw : PRESET_DEFAULT;/g) || []).length, 1, '기본 전략 저장값이 없으면 PRESET_DEFAULT(l0)');
   assert.ok(app.includes('aria-pressed='), '버튼 상태 표시');
 });
 
@@ -314,10 +322,14 @@ test('SP-16 전략 선택기 배치·연동 — #strategy-bar 가 #quick30 위, 
   assert.ok(sb > -1 && sb < q, '#strategy-bar 가 30초 판단 카드 위');
   const bar = app.slice(app.indexOf('function strategyBarHtml() {'), app.indexOf('function presetQuick30Html('));
   assert.ok(bar.includes('data-preset=') && bar.includes('aria-pressed='));
-  assert.ok(bar.includes('sp-badge') && bar.includes('기본값으로'));
+  assert.ok(bar.includes('sp-badge') && bar.includes('기본값으로 설정') && bar.includes('기본값으로 돌아가기'));
+  assert.ok(bar.includes('data-set-default='), '기본값으로 설정 버튼');
+  assert.ok(bar.includes('presetStatusText') && bar.includes('defaultStrategyPreset'), '저장된 기본 전략 기준 배지·버튼');
   assert.ok(bar.includes('sp-summary'), '계좌별 요약 한 줄');
-  assert.ok(app.includes("strategyBarEl.addEventListener('click'") && app.includes('function setStrategyPreset(id)'));
+  assert.ok(app.includes("strategyBarEl.addEventListener('click'") && app.includes('[data-set-default]') && app.includes('function setDefaultStrategyPreset(id)') && app.includes('function setStrategyPreset(id)'));
   assert.match(app, /function setStrategyPreset\(id\) \{[\s\S]{0,400}saveStrategyPreset\(id\);[\s\S]{0,120}render\(\);/);
+  assert.match(app, /function setDefaultStrategyPreset\(id\) \{[\s\S]{0,400}saveDefaultStrategyPreset\(id\);[\s\S]{0,200}saveStrategyPreset\(id\);[\s\S]{0,120}render\(\);/);
+  assert.ok(app.includes('defaultStrategyPreset: function () { return defaultStrategyPreset; }') && app.includes('setDefaultStrategyPreset: setDefaultStrategyPreset'), '검증 API 노출');
   assert.ok(app.includes("[data-bt-preset]") && app.includes('data-bt-preset='));
   const rb = app.slice(app.indexOf('function renderBacktest() {'), app.indexOf('function btAmountProblem('));
   assert.ok(rb.indexOf('btCompareCard()') < rb.indexOf('btPresetCompareCard()') && rb.indexOf('btPresetCompareCard()') < rb.indexOf('card bt-controls'));
@@ -343,7 +355,7 @@ test('SP-17 30초 판단·주문표 미리보기 문구 — 목표 비중·주�
 });
 
 test('SP-18 스타일 — 전략 선택기·미리보기 주문표·3전략 비교 카드 클래스와 모바일 보정', () => {
-  for (const s of ['.strategy-bar {', '.sp-tabs {', '.sp-btn {', '.sp-btn.on {', '.sp-badge {', '.sp-summary {', '.sp-reset {', '.po-row {', '.po-side.buy {', '.po-side.sell {', '.po-why {', '.bt-preset > h2 {', '.bt-preset-tbl {']) {
+  for (const s of ['.strategy-bar {', '.sp-tabs {', '.sp-btn {', '.sp-btn.on {', '.sp-btn.is-default {', '.sp-badge {', '.sp-summary {', '.sp-reset {', '.sp-set-default {', '.sp-pin {', '.po-row {', '.po-side.buy {', '.po-side.sell {', '.po-why {', '.bt-preset > h2 {', '.bt-preset-tbl {']) {
     assert.ok(css.includes(s), s);
   }
   assert.match(css, /@media \(max-width: 430px\) \{[\s\S]{0,400}\.sp-btn \{ font-size: 10\.5px/);
@@ -401,10 +413,11 @@ test('SP-20 STRATEGY_COMPARE 내장 요약 = audit/core45/strategy-compare-summa
   }
 });
 
-test('SP-21 서비스워커 캐시 v41 · 2026-12-22 전략 프리셋 설명', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v41';"));
+test('SP-21 서비스워커 캐시 v42 · 2026-12-22 전략 프리셋·2026-12-23 기본값 저장 설명', () => {
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v42';"));
   assert.ok(sw.includes('전략 프리셋 선택기') && sw.includes('오리지널 4계절') && sw.includes('① Dual-K75 (Core45)') && sw.includes('③ Def10-K75 (Core45)'));
   assert.ok(sw.includes('mcpwa.strategyPreset.v1'));
+  assert.ok(sw.includes('mcpwa.strategyDefault.v1') && sw.includes('기본값으로 설정') && sw.includes('기본값으로 돌아가기'));
   assert.ok(sw.includes('bt_core45_out.json'));
   /* 기존 45R K-④ 설명 유지 */
   assert.ok(sw.includes('45R K-④') && sw.includes('30초 판단') && sw.includes('1분 매수 주문표'));
@@ -418,4 +431,162 @@ test('SP-22 보호 경계 — 1번 탭 실전 엔진·계좌 배분·data/ 파�
   const appFiles = fs.readdirSync(path.join(ROOT, 'app')).filter((n) => fs.statSync(path.join(ROOT, 'app', n)).isFile());
   assert.ok(appFiles.includes('app.js') && appFiles.includes('strategy-presets.js') === false);
   assert.ok(sw.includes("const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];"));
+});
+
+/* ---------------- 7. 사용자 기본 전략 저장 (2026-12-23) ---------------- */
+
+const STORE_START = '/* ---- STRATEGY-PRESET-STORE-START ---- */';
+const STORE_END = '/* ---- STRATEGY-PRESET-STORE-END ---- */';
+
+function memStorage(initial = {}) {
+  const data = { ...initial };
+  return {
+    data,
+    getItem: (k) => (Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null),
+    setItem: (k, v) => { data[k] = String(v); },
+    removeItem: (k) => { delete data[k]; },
+  };
+}
+
+/* app.js 의 저장 블록 + setDefaultStrategyPreset/setStrategyPreset 소스를 그대로 떼어 내
+ * localStorage·render·toast 만 바꿔 끼워 실행한다. */
+function loadPresetHarness(storage, hooks = {}) {
+  const i = app.indexOf(STORE_START);
+  const j = app.indexOf(STORE_END);
+  assert.ok(i > -1 && j > i, 'STRATEGY-PRESET-STORE 마커가 app.js 에 있다');
+  const storeCode = app.slice(i + STORE_START.length, j);
+  const fnStart = app.indexOf('  function setDefaultStrategyPreset(id) {');
+  const fnEnd = app.indexOf("  var strategyBarEl = document.getElementById('strategy-bar');");
+  assert.ok(fnStart > -1 && fnEnd > fnStart, 'setDefaultStrategyPreset/setStrategyPreset 소스 위치');
+  const fnCode = app.slice(fnStart, fnEnd);
+  const factory = new Function(
+    'localStorage', 'render', 'toast',
+    storeCode + '\n' + fnCode + `
+    return {
+      PRESET_STORE: PRESET_STORE, PRESET_DEFAULT_STORE: PRESET_DEFAULT_STORE, PRESET_DEFAULT: PRESET_DEFAULT,
+      STRATEGY_PRESETS: STRATEGY_PRESETS, presetById: presetById,
+      loadDefaultStrategyPreset: loadDefaultStrategyPreset, saveDefaultStrategyPreset: saveDefaultStrategyPreset,
+      loadStrategyPreset: loadStrategyPreset, saveStrategyPreset: saveStrategyPreset,
+      setDefaultStrategyPreset: setDefaultStrategyPreset, setStrategyPreset: setStrategyPreset,
+      defaultStrategyPreset: function () { return defaultStrategyPreset; },
+      strategyPreset: function () { return strategyPreset; },
+    };`,
+  );
+  return factory(storage, hooks.render || function () {}, hooks.toast || function () {});
+}
+
+function renderStrategyBarFor(viewId, defaultId) {
+  const helpers = app.slice(
+    app.indexOf('  /* 저장된 기본 전략(사용자가'),
+    app.indexOf('  function presetRowsFor(account) {'),
+  );
+  const src = app.slice(app.indexOf('  function strategyBarHtml() {'), app.indexOf('  function presetQuick30Html(pv) {'));
+  assert.ok(src.includes('function strategyBarHtml()') && helpers.includes('function presetStatusText('), 'strategyBarHtml·상태 문구 소스');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const account = { id: 'us-direct', label: '미국 직투' };
+  const h = loadPresetHarness(memStorage({ 'mcpwa.strategyDefault.v1': defaultId, 'mcpwa.strategyPreset.v1': viewId }));
+  const fn = new Function(
+    'currentPresetDef', 'esc', 'accountDef', 'accountLabel', 'presetAccountStrategy', 'PRESET_STRATEGY_META', 'presetRuleText',
+    'STRATEGY_PRESETS', 'presetById', 'defaultStrategyPreset', 'PRESET_DEFAULT', 'tab',
+    helpers + '\n' + src + '\nreturn strategyBarHtml();',
+  );
+  return fn(
+    () => h.presetById(viewId), esc, () => account, () => account.label, CORE.presetAccountStrategy, CORE.PRESET_STRATEGY_META, CORE.presetRuleText,
+    h.STRATEGY_PRESETS, h.presetById, defaultId, h.PRESET_DEFAULT, 'us-direct',
+  );
+}
+
+test('SP-23 기본 전략 폴백 — 저장값이 없거나 잘못되면 l0(오리지널 4계절), 저장 키는 분리돼 있다', () => {
+  const h0 = loadPresetHarness(memStorage());
+  assert.equal(h0.PRESET_STORE, 'mcpwa.strategyPreset.v1');
+  assert.equal(h0.PRESET_DEFAULT_STORE, 'mcpwa.strategyDefault.v1');
+  assert.equal(h0.PRESET_DEFAULT, 'l0');
+  assert.equal(h0.defaultStrategyPreset(), 'l0');
+  assert.equal(h0.strategyPreset(), 'l0');
+  const hBad = loadPresetHarness(memStorage({ 'mcpwa.strategyDefault.v1': 'bogus', 'mcpwa.strategyPreset.v1': 'ISA-L0-K75' }));
+  assert.equal(hBad.defaultStrategyPreset(), 'l0');
+  assert.equal(hBad.strategyPreset(), 'l0');
+  const blocked = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
+  const hThrow = loadPresetHarness(blocked);
+  assert.equal(hThrow.defaultStrategyPreset(), 'l0');
+  assert.equal(hThrow.strategyPreset(), 'l0');
+});
+
+test("SP-24 setDefaultStrategyPreset('dual-k75-c45') — 기본 전략 저장 + 현재 보기 저장 + 다시 그리기·토스트", () => {
+  const storage = memStorage();
+  let renders = 0;
+  const toasts = [];
+  const h = loadPresetHarness(storage, { render() { renders += 1; }, toast(m) { toasts.push(m); } });
+  h.setDefaultStrategyPreset('dual-k75-c45');
+  assert.equal(storage.data['mcpwa.strategyDefault.v1'], 'dual-k75-c45');
+  assert.equal(storage.data['mcpwa.strategyPreset.v1'], 'dual-k75-c45');
+  assert.equal(h.defaultStrategyPreset(), 'dual-k75-c45');
+  assert.equal(h.strategyPreset(), 'dual-k75-c45');
+  assert.equal(renders, 1);
+  assert.deepEqual(toasts, ['기본 전략이 ① Dual-K75 (Core45)(으)로 저장됐습니다.']);
+  /* 잘못된 id 는 무시한다 */
+  h.setDefaultStrategyPreset('nope');
+  assert.equal(h.defaultStrategyPreset(), 'dual-k75-c45');
+  assert.equal(renders, 1);
+  /* 기본 전략은 그대로 두고 다른 프리셋으로 미리보기 전환 */
+  h.setStrategyPreset('def10-k75-c45');
+  assert.equal(h.strategyPreset(), 'def10-k75-c45');
+  assert.equal(h.defaultStrategyPreset(), 'dual-k75-c45');
+  assert.equal(storage.data['mcpwa.strategyDefault.v1'], 'dual-k75-c45');
+  assert.equal(toasts[1], '③ Def10-K75 (Core45) 미리보기로 전환했습니다.');
+  /* 기본 전략으로 돌아가기 */
+  h.setStrategyPreset('dual-k75-c45');
+  assert.equal(toasts[2], '기본값 — ① Dual-K75 (Core45)(으)로 돌아왔습니다.');
+});
+
+test('SP-25 새로고침 — 저장된 기본 전략을 다시 읽고, 보기 선택이 비었거나 잘못돼도 기본 전략으로 뜬다', () => {
+  const storage = memStorage();
+  const h = loadPresetHarness(storage);
+  h.setDefaultStrategyPreset('dual-k75-c45');
+  let re = loadPresetHarness(storage);
+  assert.equal(re.defaultStrategyPreset(), 'dual-k75-c45');
+  assert.equal(re.strategyPreset(), 'dual-k75-c45');
+  /* 다른 전략을 미리보기만 하고 새로고침 — 미리보기 선택은 남고 기본 전략은 바뀌지 않는다 */
+  re.setStrategyPreset('def10-k75-c45');
+  let re2 = loadPresetHarness(storage);
+  assert.equal(re2.defaultStrategyPreset(), 'dual-k75-c45');
+  assert.equal(re2.strategyPreset(), 'def10-k75-c45');
+  /* 보기 선택(PRESET_STORE)을 지우거나 잘못된 값으로 바꾸면 하드코딩 l0 이 아니라 저장된 기본 전략 */
+  storage.removeItem('mcpwa.strategyPreset.v1');
+  assert.equal(loadPresetHarness(storage).strategyPreset(), 'dual-k75-c45');
+  storage.setItem('mcpwa.strategyPreset.v1', 'bogus');
+  assert.equal(loadPresetHarness(storage).strategyPreset(), 'dual-k75-c45');
+  assert.equal(loadPresetHarness(memStorage()).strategyPreset(), 'l0');
+});
+
+test('SP-26 전략 선택기 렌더 — 미리보기일 때 설정·돌아가기, 기본값일 때 기본값 적용 중', () => {
+  /* State A — 기본 전략 ① Dual-K75, 지금 ③ Def10-K75 미리보기 */
+  const a = renderStrategyBarFor('def10-k75-c45', 'dual-k75-c45');
+  assert.ok(a.includes('sp-badge on">미리보기 중'), '미리보기 배지(on)');
+  assert.ok(a.includes('data-set-default="def10-k75-c45"') && a.includes('>기본값으로 설정</button>'));
+  assert.ok(a.includes('class="sp-reset" data-preset="dual-k75-c45"') && a.includes('>기본값으로 돌아가기</button>'), '돌아가기는 저장된 기본 전략(dual), l0 이 아니다');
+  assert.ok(!a.includes('class="sp-reset" data-preset="l0"'), '하드코딩 l0 로 돌아가지 않는다');
+  assert.ok(!a.includes('기본값 적용 중'), '미리보기 중에는 기본값 적용 중 배지 없음');
+  assert.ok(a.includes('sp-acc'), '미리보기 계좌 규칙 표시');
+  assert.ok(a.includes('sp-btn is-default') && a.includes('sp-pin'), '저장된 기본 전략 탭 표시');
+
+  /* State B — 기본 전략 ① Dual-K75, 지금도 ① Dual-K75 */
+  const b = renderStrategyBarFor('dual-k75-c45', 'dual-k75-c45');
+  assert.ok(b.includes('class="sp-badge">기본값 적용 중'), '기본값 배지');
+  assert.ok(!b.includes('sp-badge on'), '기본값일 때는 경고색 배지 아님');
+  assert.ok(!b.includes('sp-set-default') && !b.includes('sp-reset'), '기본값일 때는 설정·돌아가기 버튼 없음');
+  assert.ok(b.includes('sp-acc'), '기본 전략이 l0 이 아니면 계좌별 적용 규칙을 보여 준다');
+  assert.ok(b.includes('data-preset="dual-k75-c45" aria-pressed="true"'), '현재 탭 선택');
+  assert.ok(b.includes('sp-btn on is-default'), '선택 + 기본 표시');
+
+  /* State C — l0 가 기본 전략이고 l0 를 볼 때: 기존 화면 그대로 sp-acc 없음 */
+  const c = renderStrategyBarFor('l0', 'l0');
+  assert.ok(c.includes('class="sp-badge">기본값 적용 중'));
+  assert.ok(!c.includes('sp-set-default') && !c.includes('sp-reset'));
+  assert.ok(!c.includes('sp-acc'), 'l0 기본 화면은 예전과 같이 sp-acc 없음');
+
+  /* State D — l0 가 기본 전략인데 ① Dual-K75 미리보기: 돌아가기는 l0 */
+  const d = renderStrategyBarFor('dual-k75-c45', 'l0');
+  assert.ok(d.includes('class="sp-reset" data-preset="l0"'));
+  assert.ok(d.includes('data-set-default="dual-k75-c45"'));
 });

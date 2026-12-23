@@ -1877,7 +1877,11 @@ body {
 .sp-btn:active { transform: scale(0.98); }
 .sp-summary { margin: 9px 0 0; font-size: 12px; color: var(--ink-2); line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
 .sp-summary b { color: var(--ink); }
-.sp-reset { font: inherit; font-size: 11px; font-weight: 700; color: var(--forest-deep); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; cursor: pointer; margin-left: 4px; }
+.sp-reset { font: inherit; font-size: 11px; font-weight: 700; color: var(--forest-deep); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; cursor: pointer; margin-left: 4px; white-space: nowrap; }
+.sp-set-default { font: inherit; font-size: 11px; font-weight: 800; color: #fff; background: var(--forest); border: 1px solid var(--forest); border-radius: 999px; padding: 2px 9px; cursor: pointer; margin-left: 4px; white-space: nowrap; }
+.sp-set-default:active { transform: scale(0.98); }
+.sp-btn.is-default { color: var(--forest-deep); }
+.sp-pin { font-size: 9px; color: var(--forest-deep); vertical-align: 1px; }
 .sp-acc { margin: 4px 0 0; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
 .sp-acc b { color: var(--ink-2); }
 
@@ -1932,6 +1936,7 @@ body {
 @media (max-width: 430px) {
   .strategy-bar { padding: 12px 11px 10px; }
   .sp-btn { font-size: 10.5px; padding: 8px 2px; }
+  .sp-summary .sp-set-default, .sp-summary .sp-reset { font-size: 10.5px; padding: 2px 7px; }
   .quick30 { padding: 18px 16px 16px; }
   .q30-badge.preset { font-size: 11px; padding: 4px 8px; }
 }
