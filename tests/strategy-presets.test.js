@@ -658,8 +658,8 @@ test('SP-20b 실측 수치 대조 — ISA 만기세 반영·전 기간/공통기
   assert.equal(cmp.postIsaTaxGeneralDiffPct, -3.58);
 });
 
-test('SP-21 서비스워커 캐시 v43 · 2버튼·AllStatic-Def10-K75 기본·ISA 만기세·드리프트 설명', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v43';"));
+test('SP-21 서비스워커 캐시 v44 · 2버튼·AllStatic-Def10-K75 기본·ISA 만기세·드리프트 설명', () => {
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v44';"));
   assert.ok(sw.includes('AllStatic-Def10-K75') && sw.includes('① Dual-K75') && sw.includes('운영 버튼을 2개'));
   assert.ok(sw.includes('l0(오리지널 4계절)') && sw.includes('아카이브(비버튼)'));
   assert.ok(sw.includes('A_B5_K75') && sw.includes('51.25%') && sw.includes('38.98%') && sw.includes('79.43%') && sw.includes('20.52%'));
@@ -882,12 +882,13 @@ function renderCompareCardFor(viewId, defaultId) {
   const wonShort = (v) => (v >= 1e8 ? (v / 1e8).toFixed(1) + '억' : v >= 1e4 ? Math.round(v / 1e4).toLocaleString('ko-KR') + '만' : String(v));
   const btMoneyCompact = (v, cur) => (cur === 'USD' ? '$' + Math.round(v).toLocaleString('en-US') : wonShort(v));
   const fn = new Function(
-    'STRATEGY_COMPARE', 'STRATEGY_PRESETS', 'strategyPreset', 'defaultStrategyPreset', 'PRESET_DEFAULT', 'esc', 'pct1', 'wonShort', 'btMoneyCompact', 'tab',
+    'STRATEGY_COMPARE', 'STRATEGY_PRESETS', 'strategyPreset', 'defaultStrategyPreset', 'PRESET_DEFAULT', 'esc', 'pct1', 'wonShort', 'btMoneyCompact', 'tab', 'V44_COMPARE_SERIES',
     src + '\nreturn btPresetCompareCard();',
   );
-  return fn(STRATEGY_COMPARE, h.STRATEGY_PRESETS, viewId, defaultId, h.PRESET_DEFAULT, esc, pct1, wonShort, btMoneyCompact, 'us-direct');
+  return fn(STRATEGY_COMPARE, h.STRATEGY_PRESETS, viewId, defaultId, h.PRESET_DEFAULT, esc, pct1, wonShort, btMoneyCompact, 'us-direct', V44_COMPARE_SERIES);
 }
 const STRATEGY_COMPARE = readJSON('audit/core45/strategy-compare-summary.json');
+const V44_COMPARE_SERIES = readJSON('audit/core45/v44-compare-series.json');
 
 test('SP-27 전략 비교 카드 렌더 — AllStatic 기본 선택 시 수치·드리프트·L0 참고 행·아카이브/섀도우 각주, ① 선택 시 Dual 수치', () => {
   const a = renderCompareCardFor('allstatic-def10-k75', 'allstatic-def10-k75');

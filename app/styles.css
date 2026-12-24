@@ -1939,6 +1939,39 @@ body {
 .bt-preset-legacy { font-size: 10.5px; }
 .bt-preset-tbl-cmp th:first-child, .bt-preset-tbl-cmp td:first-child { min-width: 132px; }
 
+/* v44 — 6전술 비교 차트(올웨더·60/40·S&P 500 100% 벤치마크 추가) + 6전술 요약 비교표 */
+.v44-chart-box { margin-top: 6px; }
+.v44-ctrl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.v44-seg { margin-bottom: 0; max-width: 100%; }
+.v44-seg button { font-size: 11.5px; padding: 6px 10px; white-space: nowrap; }
+.v44-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 2px; }
+.v44-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink-3);
+  font: inherit; font-size: 11px; font-weight: 700; line-height: 1.2;
+  padding: 5px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+.v44-chip.on { color: var(--ink); border-color: #b7bcb0; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+.v44-chip:not(.on) { opacity: 0.72; }
+.v44-chip:not(.on) .v44-sw { opacity: 0.35; }
+.v44-chip .v44-sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+.v44-chip:active { transform: scale(0.98); }
+.v44-chart { width: 100%; height: auto; display: block; margin-top: 6px; }
+.v44-chart .v44-grid { stroke: #e3e5df; stroke-width: 1; }
+.v44-chart .v44-axis { font-size: 14px; fill: #7d8278; }
+.v44-chart .v44-line { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.v44-chart .v44-contrib { fill: none; stroke: #9a9e94; stroke-width: 1.6; stroke-dasharray: 5 4; }
+.v44-chart-note { margin: 4px 0 0; font-size: 11px; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.v44-tbl th:first-child, .v44-tbl td:first-child { min-width: 142px; }
+.v44-tbl .v44-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+.v44-tbl tr.v44-bench td { background: #fbfaf4; }
+.v44-tbl tr.v44-ref td { color: var(--ink-3); }
+.v44-tag-bench { background: #f3ecd9; color: #7a5a1c; }
+@media (max-width: 430px) {
+  .v44-seg button { font-size: 10.5px; padding: 6px 8px; }
+  .v44-chip { font-size: 10.5px; padding: 5px 7px; }
+}
+
 @media (min-width: 768px) {
   .bt-preset-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .strategy-bar { padding: 16px 20px 14px; }

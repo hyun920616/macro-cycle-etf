@@ -71,8 +71,13 @@
      한국 ISA A_B5_K75(4계절 평균 고정 · 계절 신호 미적용 · 코어 069500 51.25% 고정 · 주식 75% 상한 · 비주식 25% · ±5%p)
      추가 + 드리프트 주의(코어 최저 38.98% · 총주식 최대 79.43% · 비주식 최소 20.52%).
      전략 비교 카드: ISA 만기세 9.9%(일반형 계좌별 200만원 공제) 반영 실측 · L0 참고·미통과 행 · 아카이브 Def10-K75/섀도우 AllStatic-K75 각주.
-     1번 탭 전역을 활성 전략 기준으로 정리(히어로·이번 달 조정·용어 풀이·주문표 안내), L0 상세는 참고 표기 — 캐시 v43. */
-const CACHE = 'macro-cycle-v43';
+     1번 탭 전역을 활성 전략 기준으로 정리(히어로·이번 달 조정·용어 풀이·주문표 안내), L0 상세는 참고 표기 — 캐시 v43.
+   2026-12-24 v44 3번 탭 '전략 비교 — ISA 만기세 9.9% 반영 실측' 카드에 6전술 비교 차트(SVG, 외부 라이브러리 없음) 추가:
+     운영 2전술(AllStatic-Def10-K75 · ① Dual-K75) + L0 참고 + 벤치마크 3전술(올웨더[원자재 미포함 프록시 · 금 15%] · 60/40 · S&P 500 100%).
+     같은 3계좌 납입 스케줄·같은 세금 기준(미국 직투 22% · ISA 만기세 9.9% 일반형 계좌별 200만원 공제) · 전 기간(2004-11~2026-12)/공통기간(2017-10~2026-12) 토글 ·
+     평가액(억 원)·누적 수익률(TWR %)·낙폭(MDD %) 전환 · 6개 전술 칩 ON/OFF(기본 AllStatic-Def10-K75·① Dual-K75·올웨더·S&P 500 100%) ·
+     6전술 요약 비교표(TWR·세후 XIRR·MDD 전 기간·MDD 공통·세후 최종자산·연 회전율) · 프록시·세금 가정 주석. 내장 데이터는 audit/core45/v44-compare-series.json — 캐시 v44. */
+const CACHE = 'macro-cycle-v44';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];
