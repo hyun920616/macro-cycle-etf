@@ -64,8 +64,15 @@
      bt_core45_out.json) 비교 카드 추가 — 기본값 l0 에서는 기존 계산·화면 100% 동일 — 캐시 v41.
    2026-12-23 전략 기본값 저장: #strategy-bar 의 '기본값으로 설정'이 지금 보는 전략을 사용자의 기본 전략
      (mcpwa.strategyDefault.v1)으로 저장하고, '기본값으로 돌아가기'는 그 저장된 기본 전략으로 돌아간다
-     (저장값이 없으면 l0 오리지널 4계절). 배지는 '기본값 적용 중 / 미리보기 중' — 캐시 v42. */
-const CACHE = 'macro-cycle-v42';
+     (저장값이 없으면 l0 오리지널 4계절). 배지는 '기본값 적용 중 / 미리보기 중' — 캐시 v42.
+   2026-12-24 v43 AI 단톡방 만장일치 합의(A~D): #strategy-bar 운영 버튼을 2개(AllStatic-Def10-K75 완전고정 방어형 ·
+     ① Dual-K75 수익 우선형)로 줄이고 기본값을 AllStatic-Def10-K75로 변경. l0(오리지널 4계절)·옛 def10k75는 아카이브(비버튼)로
+     계산·정의 보존, 저장값 l0/def10k75/def10-k75-c45 → allstatic-def10-k75 · dual-k75-c45 → dual-k75 로 안전 이전.
+     한국 ISA A_B5_K75(4계절 평균 고정 · 계절 신호 미적용 · 코어 069500 51.25% 고정 · 주식 75% 상한 · 비주식 25% · ±5%p)
+     추가 + 드리프트 주의(코어 최저 38.98% · 총주식 최대 79.43% · 비주식 최소 20.52%).
+     전략 비교 카드: ISA 만기세 9.9%(일반형 계좌별 200만원 공제) 반영 실측 · L0 참고·미통과 행 · 아카이브 Def10-K75/섀도우 AllStatic-K75 각주.
+     1번 탭 전역을 활성 전략 기준으로 정리(히어로·이번 달 조정·용어 풀이·주문표 안내), L0 상세는 참고 표기 — 캐시 v43. */
+const CACHE = 'macro-cycle-v43';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];

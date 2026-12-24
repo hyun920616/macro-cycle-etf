@@ -32,7 +32,7 @@ test('20-④ 헤더에는 회전 버튼이 없다 — 기기를 돌리면 저절
 });
 
 test('20-④ 배포 캐시는 v31(40R에서 올림)', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v42';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v43';"));
 });
 
 /* ---------------- ① 사계절 색 ---------------- */

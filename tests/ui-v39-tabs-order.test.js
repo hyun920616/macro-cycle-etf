@@ -83,7 +83,7 @@ test('v40-3 계좌 선택기 스타일: .bt-acct-pick · .bt-acct-label', () => 
 });
 
 test('v40-4 서비스워커 캐시 v40 · 3번 탭 상단 계좌 숨김 설명', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v42';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v43';"));
   assert.ok(sw.includes("1번 '오늘의 판단' 탭에서만 표시"));
   assert.ok(sw.includes('btAccountPicker'));
 });
@@ -152,7 +152,7 @@ test('v39-6 etfShortName: 한국 ISA 숫자 코드 → 짧은 종목명 · 미�
 });
 
 test('v39-7 서비스워커 캐시 v40 · v39 변경 설명 유지', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v42';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v43';"));
   assert.ok(sw.includes('상단 메뉴 순서 재배치'));
   assert.ok(sw.includes('짧은 종목명'));
 });

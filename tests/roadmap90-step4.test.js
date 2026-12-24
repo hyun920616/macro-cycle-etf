@@ -158,7 +158,7 @@ test('4단계 ⑥ 문구·배지 스타일이 모바일에서 읽히게 정의�
 });
 
 test('4단계 ⑦ 서비스워커 캐시 버전을 올려 이미 설치된 폰에도 새 화면이 뜬다', () => {
-  assert.match(SW, /const CACHE = 'macro-cycle-v42';/, 'v36 → v37');
+  assert.match(SW, /const CACHE = 'macro-cycle-v43';/, 'v36 → v37');
   assert.ok(SW.includes('로드맵90 4단계'), '캐시 주석에 이번 변경');
 });
 

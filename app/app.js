@@ -15,47 +15,90 @@
   var tab = state.account || 'us-direct';
   var view = state.view || 'today';
 
-  /* ---------------- 전략 프리셋 (2026-12-22 / 2026-12-23 사용자 기본 전략 저장) ----------------
-   * 3개 프리셋: l0(오리지널 4계절·초기 기본값) / dual-k75-c45(① Dual-K75 (Core45)) / def10-k75-c45(③ Def10-K75 (Core45)).
-   * l0 에서는 기존 1번 탭 계산(legacy-excel·C6 ON·1%p 밴드)을 그대로 둔다.
+  /* ---------------- 전략 프리셋 v43 (2026-12-24 AI 단톡방 만장일치 합의 반영) ----------------
+   * 운영 버튼은 딱 2개: allstatic-def10-k75(AllStatic-Def10-K75 · 완전고정 방어형 · 기본값) /
+   * dual-k75(① Dual-K75 · 수익 우선형).
+   * l0(오리지널 4계절)와 옛 def10k75(③ Def10-K75 (Core45))는 운영 버튼에서 빼고
+   * ARCHIVED_STRATEGY_PRESETS 에 계산·정의를 그대로 보존한다(재현·O0 기준선·역사적 벤치마크용).
    * 현재 보는 선택은 PRESET_STORE, 사용자가 '기본값으로 설정'한 기본 전략은 PRESET_DEFAULT_STORE 에
-   * 따로 저장한다(둘 다 본 저장소 mcpwa.v1 과 분리). 저장된 기본 전략이 없거나 잘못되면 PRESET_DEFAULT(l0). */
+   * 따로 저장한다(둘 다 본 저장소 mcpwa.v1 과 분리).
+   * 저장된 기본 전략이 없거나 잘못되면 PRESET_DEFAULT(allstatic-def10-k75).
+   * 예전 저장값 l0 / def10k75 / def10-k75-c45 는 allstatic-def10-k75 로, dual-k75-c45 는 dual-k75 로
+   * 안전하게 이전한다(크래시 없음 · localStorage 가 막혀 있으면 기본값으로 폴백). */
   /* ---- STRATEGY-PRESET-STORE-START ---- */
   var PRESET_STORE = 'mcpwa.strategyPreset.v1';
   var PRESET_DEFAULT_STORE = 'mcpwa.strategyDefault.v1';
-  var PRESET_DEFAULT = 'l0';
+  var PRESET_DEFAULT = 'allstatic-def10-k75';
   var STRATEGY_PRESETS = [
     {
-      id: 'l0',
-      label: '오리지널 4계절',
-      short: '오리지널 4계절',
-      badge: '오리지널',
-      summary: '<b>오리지널 4계절</b> — 3계좌 모두 L0 1%p · C6 ON · 기존 앱 그대로',
+      id: 'allstatic-def10-k75',
+      label: 'AllStatic-Def10-K75',
+      short: 'AllStatic-Def10-K75',
+      badge: '완전고정 방어형',
+      summary: '<b>AllStatic-Def10-K75</b> (완전고정 방어형) — 미국 직투 Def10(±5%p·C6 OFF) · 미국 ISA A_B5(±5%p·C6 OFF) · 한국 ISA A_B5_K75(±5%p·C6 OFF·계절 신호 미적용·코어 51.25% 고정·주식 75% 상한·비주식 25%)',
     },
     {
-      id: 'dual-k75-c45',
-      label: '① Dual-K75 (Core45)',
+      id: 'dual-k75',
+      label: '① Dual-K75',
       short: '① Dual-K75',
-      badge: 'Core45 적용',
-      summary: '<b>① Dual-K75 (Core45)</b> — 미국 직투 A_B5(±5%p·C6 OFF) · 미국 ISA A_B5(±5%p·C6 OFF) · 한국 ISA K75_Core45(±1%p·C6 ON·코어 45% 사수·주식 75% 상한)',
-    },
-    {
-      id: 'def10-k75-c45',
-      label: '③ Def10-K75 (Core45)',
-      short: '③ Def10-K75',
-      badge: 'Core45 적용',
-      summary: '<b>③ Def10-K75 (Core45)</b> — 미국 직투 Def10(±5%p·C6 OFF) · 미국 ISA A_B5(±5%p·C6 OFF) · 한국 ISA K75_Core45(±1%p·C6 ON·코어 45% 사수·주식 75% 상한)',
+      badge: '수익 우선형',
+      summary: '<b>① Dual-K75</b> (수익 우선형) — 미국 직투 A_B5(±5%p·C6 OFF) · 미국 ISA A_B5(±5%p·C6 OFF) · 한국 ISA K75_Core45(±1%p·C6 ON·계절 신호 적용·코어 45% 사수·주식 75% 상한)',
     },
   ];
+  /* 운영 버튼 아님 — 계산·정의 보존용 아카이브. */
+  var ARCHIVED_STRATEGY_PRESETS = [
+    {
+      id: 'l0',
+      label: 'L0 (오리지널 4계절)',
+      short: 'L0 (참고·미통과)',
+      badge: '게이트 미통과 · 비교용',
+      archived: true,
+      legacy: true,
+      summary: '<b>L0 (오리지널 4계절)</b> — 3계좌 모두 L0 ±1%p · C6 ON · 역사적 벤치마크 참고용(실전 폐기)',
+      archiveNote: '2026-12-24 AI 단톡방 합의 — 실전 폐기, 12/31 O0 기준선·역사 벤치마크 비교용 보존(운영 버튼 아님).',
+    },
+    {
+      id: 'def10k75',
+      label: '③ Def10-K75 (Core45)',
+      short: '③ Def10-K75',
+      badge: '아카이브',
+      archived: true,
+      legacyIds: ['def10-k75-c45'],
+      summary: '<b>③ Def10-K75 (Core45)</b> — 미국 직투 Def10(±5%p·C6 OFF) · 미국 ISA A_B5(±5%p·C6 OFF) · 한국 ISA K75_Core45(±1%p·C6 ON·코어 45% 사수·주식 75% 상한)',
+      archiveNote: '2026-12-24 합의로 아카이브 — 실전 폐기·재현용 보존(운영 버튼 아님).',
+    },
+  ];
+  /* 예전 저장값 이전표 — l0·def10k75·def10-k75-c45 는 AllStatic-Def10-K75 로, dual-k75-c45 는 ① Dual-K75 로. */
+  var PRESET_ID_MIGRATION = {
+    'dual-k75-c45': 'dual-k75',
+    l0: 'allstatic-def10-k75',
+    def10k75: 'allstatic-def10-k75',
+    'def10-k75-c45': 'allstatic-def10-k75',
+    'allstatic-k75': 'allstatic-def10-k75',
+  };
 
   function presetById(id) {
     for (var i = 0; i < STRATEGY_PRESETS.length; i += 1) if (STRATEGY_PRESETS[i].id === id) return STRATEGY_PRESETS[i];
+    for (var a = 0; a < ARCHIVED_STRATEGY_PRESETS.length; a += 1) {
+      var ap = ARCHIVED_STRATEGY_PRESETS[a];
+      if (ap.id === id || (ap.legacyIds && ap.legacyIds.indexOf(id) > -1)) return ap;
+    }
+    for (var d = 0; d < STRATEGY_PRESETS.length; d += 1) if (STRATEGY_PRESETS[d].id === PRESET_DEFAULT) return STRATEGY_PRESETS[d];
     return STRATEGY_PRESETS[0];
+  }
+  function normalizePresetId(raw, fallback) {
+    if (raw == null || raw === '') return fallback;
+    if (PRESET_ID_MIGRATION[raw]) return PRESET_ID_MIGRATION[raw];
+    if (STRATEGY_PRESETS.some(function (p) { return p.id === raw; })) return raw;
+    if (ARCHIVED_STRATEGY_PRESETS.some(function (p) { return p.id === raw; })) return PRESET_DEFAULT;
+    return fallback;
   }
   function loadDefaultStrategyPreset() {
     try {
       var raw = localStorage.getItem(PRESET_DEFAULT_STORE);
-      return STRATEGY_PRESETS.some(function (p) { return p.id === raw; }) ? raw : PRESET_DEFAULT;
+      var norm = normalizePresetId(raw, PRESET_DEFAULT);
+      if (raw && norm !== raw) localStorage.setItem(PRESET_DEFAULT_STORE, norm);
+      return norm;
     } catch (e) {
       return PRESET_DEFAULT;
     }
@@ -71,7 +114,9 @@
   function loadStrategyPreset() {
     try {
       var raw = localStorage.getItem(PRESET_STORE);
-      return STRATEGY_PRESETS.some(function (p) { return p.id === raw; }) ? raw : defaultStrategyPreset;
+      var norm = normalizePresetId(raw, defaultStrategyPreset);
+      if (raw && norm !== raw) localStorage.setItem(PRESET_STORE, norm);
+      return norm;
     } catch (e) {
       return defaultStrategyPreset;
     }
@@ -459,7 +504,7 @@
     basis: '성장 축의 수준(높음/낮음)과 4개 축의 방향(개선/악화)을 함께 봅니다. 축이 많이 같은 방향이면 판단이 더 단단합니다.',
     axes: '성장·고용·신용·이익 4개 축을 −100~+100 점수로 봅니다. +는 개선, −는 악화입니다. 물가·금리는 배분을 바꾸지 않고 경고만 합니다.',
     interp: '±20점을 기준으로 양호/주의를, ±80점을 기준으로 아주 좋음/나쁨을 붙였습니다. −5점보다 낮으면 주의로 봅니다.',
-    orders: '이번 달 목표 비중과 지금 비중의 차이입니다. 1%포인트(밴드) 안이면 그대로 두고, 넘으면 목표 쪽으로 옮깁니다.',
+    orders: '이번 달 목표 비중과 지금 비중의 차이입니다. 밴드(전략마다 ±1%p 또는 ±5%p) 안이면 그대로 두고, 넘으면 목표 쪽으로 옮깁니다.',
     checks: '매수 전 안전점검은 "더 사도 되나"를, 위험 한도 점검은 "한도를 넘었나"를 확인합니다. 둘은 다릅니다.',
     stoplist: '충동 매매를 막는 5개 질문입니다. 하나라도 "예"면 오늘 매수·비중확대를 잠급니다(매도는 허용).',
     contrib: '이번 달에 넣을 돈을 어디에 얼마나 넣을지 계산합니다. 팔지 않고 사기만 해서 목표 비중에 가장 가깝게 만듭니다.',
@@ -843,20 +888,31 @@
   }
 
   /* ---------------- 전략 프리셋 계산 (순수 함수) ----------------
-   * 수식 출처: tmp/bt631/bt_core45.mjs (2026-12-22 K75_Core45·A_B5·A_B5_Def10 실측 하네스) 그대로.
+   * 수식 출처: tmp/bt631/bt_core45.mjs · bt_3acct_allstatic_k75.mjs (2026-12-24)
    * 이 구간은 화면·저장소에 기대지 않는다 — 단위 테스트가 그대로 떼어 내 검증한다. */
   /* ---- STRATEGY-PRESET-CORE-START ---- */
   var PRESET_STRATEGY_META = {
-    L0: { name: 'L0', label: 'L0 (오리지널 4계절)', bandPp: 1, c6: true, fixed: false, rule: 'L0 국면 혼합 · 1%p 밴드 · C6 ON' },
-    A_B5: { name: 'A_B5', label: 'A_B5 (4계절 평균 고정)', bandPp: 5, c6: false, fixed: true, rule: '4계절 평균 고정 · ±5%p 밴드 · C6 OFF' },
-    A_B5_Def10: { name: 'A_B5_Def10', label: 'A_B5_Def10 (Def10)', bandPp: 5, c6: false, fixed: true, rule: '코어 45% · 섹터 24.75% · SGOV 8.5% · IEF 10% · TLT 3% · GLD 8.75% · ±5%p · C6 OFF' },
-    K75_Core45: { name: 'K75_Core45', label: 'K75_Core45', bandPp: 1, c6: true, fixed: false, rule: 'L0 기반 + C6 ON · CYCLE 35% 상한 · 주식 75% 상한·비주식 25% · 코어 069500 하한 45% 사수 · ±1%p' },
+    L0: { name: 'L0', label: 'L0 (오리지널 4계절)', bandPp: 1, c6: true, fixed: false, rule: 'L0 국면 혼합 · ±1%p 밴드 · C6 ON' },
+    A_B5: { name: 'A_B5', label: 'A_B5 (4계절 평균 고정)', bandPp: 5, c6: false, fixed: true, rule: '4계절 평균 고정 · 계절 신호 미적용 · ±5%p 밴드 · C6 OFF' },
+    A_B5_Def10: { name: 'A_B5_Def10', label: 'A_B5_Def10 (Def10)', bandPp: 5, c6: false, fixed: true, rule: '코어 45% · 섹터 7종 24.75% · SGOV 8.5% · IEF 10% · TLT 3% · GLD 8.75% · ±5%p 밴드 · C6 OFF · 계절 신호 미적용' },
+    A_B5_K75: { name: 'A_B5_K75', label: 'A_B5_K75 (완전고정 방어형)', bandPp: 5, c6: false, fixed: true, rule: '4계절 평균 고정 · 계절 신호 미적용 · 주식 75% 상한·비주식 25% · 코어 069500 51.25% 고정 · ±5%p 밴드 · C6 OFF' },
+    K75_Core45: { name: 'K75_Core45', label: 'K75_Core45 (계절·C6)', bandPp: 1, c6: true, fixed: false, rule: 'L0 기반 + C6 ON · CYCLE 35% 상한 · 주식 75% 상한·비주식 25% · 코어 069500 하한 45% 사수 · ±1%p' },
   };
   var PRESET_ACCOUNT_STRATEGY = {
-    'l0': { 'us-direct': 'L0', 'us-isa': 'L0', 'kospi-isa': 'L0' },
-    'dual-k75-c45': { 'us-direct': 'A_B5', 'us-isa': 'A_B5', 'kospi-isa': 'K75_Core45' },
-    'def10-k75-c45': { 'us-direct': 'A_B5_Def10', 'us-isa': 'A_B5', 'kospi-isa': 'K75_Core45' },
+    'allstatic-def10-k75': { 'us-direct': 'A_B5_Def10', 'us-isa': 'A_B5', 'kospi-isa': 'A_B5_K75' },
+    'dual-k75': { 'us-direct': 'A_B5', 'us-isa': 'A_B5', 'kospi-isa': 'K75_Core45' },
   };
+  /* 운영 버튼 아님 — l0·옛 def10k75(③) 계산을 그대로 보존하는 아카이브 매핑. */
+  var ARCHIVED_PRESET_ACCOUNT_STRATEGY = {
+    'l0': { 'us-direct': 'L0', 'us-isa': 'L0', 'kospi-isa': 'L0' },
+    'def10k75': { 'us-direct': 'A_B5_Def10', 'us-isa': 'A_B5', 'kospi-isa': 'K75_Core45' },
+    'def10-k75-c45': { 'us-direct': 'A_B5_Def10', 'us-isa': 'A_B5', 'kospi-isa': 'K75_Core45' },
+    'dual-k75-c45': { 'us-direct': 'A_B5', 'us-isa': 'A_B5', 'kospi-isa': 'K75_Core45' },
+  };
+  /* 2026-12-24 보고서 §5-1 — A_B5_K75 목표는 고정, 실보유는 ±5%p 밴드 드리프트로 벌어진다(무관리형 아님). */
+  var PRESET_A_B5_K75_DRIFT_NOTE = '목표 코어 51.25% · 총주식 75% · 비주식 25% / ±5%p 밴드 드리프트로 과거 실보유 기준 코어 최저 38.98%(2026-11-25) · 총주식 최대 79.43%(2026-02-26) · 비주식 최소 20.52%(2026-02-26)까지 벌어질 수 있음 — 무관리형이 아닙니다.';
+  var PRESET_TARGET_DRIFT_NOTE = '주식 75% 상한·코어 45% 하한은 목표 비중 기준이며 실제 보유는 드리프트가 발생합니다.';
+  function presetDriftWarning() { return PRESET_A_B5_K75_DRIFT_NOTE; }
   var PRESET_EQUITY_KEYS = {
     'us-direct': ['VOO/VTI', 'XLK', 'XLY', 'XLI', 'XLF', 'XLV', 'XLP', 'XLU'],
     'us-isa': ['379800', '463680', '453660', '200030', '453650', '453640', '453630', '463640'],
@@ -873,7 +929,7 @@
     return Math.round(x * p) / p;
   }
   function presetAccountStrategy(presetId, accountId) {
-    var m = PRESET_ACCOUNT_STRATEGY[presetId] || PRESET_ACCOUNT_STRATEGY[PRESET_DEFAULT];
+    var m = PRESET_ACCOUNT_STRATEGY[presetId] || ARCHIVED_PRESET_ACCOUNT_STRATEGY[presetId] || PRESET_ACCOUNT_STRATEGY[PRESET_DEFAULT];
     return m[accountId] || 'L0';
   }
   function presetAccountBand(presetId, accountId) {
@@ -1026,6 +1082,17 @@
       weights = presetStaticMix(acc ? acc.targetsBySeason : null, keys);
     } else if (strategy === 'A_B5_Def10') {
       weights = presetDef10Mix(presetStaticMix(acc ? acc.targetsBySeason : null, keys));
+    } else if (strategy === 'A_B5_K75') {
+      /* 완전 고정형 — 4계절 평균 고정(A)에 K75 변환(주식 75% 상한 · 코어 45% 하한)만 적용, C6 없음. */
+      var staticK = presetStaticMix(acc ? acc.targetsBySeason : null, keys);
+      var resK = presetK75Core45Transform({
+        baseWeights: staticK,
+        roles: acc ? acc.roles : {},
+        enforceCycleCap: opts.mce && opts.mce.portfolio ? opts.mce.portfolio.enforceCycleCap : null,
+        c6Cap: 100,
+      });
+      weights = resK.weights;
+      k75 = resK.info;
     } else if (strategy === 'K75_Core45') {
       var months = opts.mcb && opts.mcb.filters && opts.mcb.filters.accounts && opts.mcb.filters.accounts[accountId]
         ? opts.mcb.filters.accounts[accountId].months : null;
@@ -1258,23 +1325,26 @@
   function presetRuleText(strategy) {
     var meta = PRESET_STRATEGY_META[strategy] || PRESET_STRATEGY_META.L0;
     if (strategy === 'K75_Core45') {
-      return 'K75_Core45 — L0 기반 · C6 ON · CYCLE 35% 상한 · 주식 75% 상한·비주식 25%(KOFR 12.5%+국고채3년 12.5%) · 코어 45% 하한 사수(CORE 069500) · ±1%p 밴드';
+      return meta.rule + ' (KOFR 12.5%+국고채3년 12.5%) · 계절 신호 적용 · ' + PRESET_TARGET_DRIFT_NOTE;
     }
-    if (strategy === 'A_B5') return 'A_B5 — 4계절 평균 고정 · ±5%p 밴드 · C6 OFF';
-    if (strategy === 'A_B5_Def10') return 'Def10 — 코어 45% · 섹터 7종 24.75% · SGOV 8.5% · IEF 10% · TLT 3% · GLD 8.75% · ±5%p 밴드 · C6 OFF';
+    if (strategy === 'A_B5_K75') {
+      return meta.rule + ' (KOFR 12.5%+국고채3년 12.5%) · ' + PRESET_TARGET_DRIFT_NOTE;
+    }
+    if (strategy === 'A_B5') return meta.rule;
+    if (strategy === 'A_B5_Def10') return meta.rule;
     return meta.rule;
   }
   /* ---- STRATEGY-PRESET-CORE-END ---- */
 
   /* ---- STRATEGY-COMPARE-DATA-START ---- */
-  var STRATEGY_COMPARE = {"schema":"strategy-compare-summary/v1","meta":{"generatedAt":"2026-12-22T13:26:10.118Z","dataBuiltAt":"2026-12-19T22:26:42.349Z","dataEndDate":"2026-12-18","source":"tmp/bt631/bt_core45_out.json","taxNote":"수정 세금 기준 — 잔여 미실현손익 22% 청산세 + 세후 XIRR","amounts":{"us-direct":1000,"us-isa":1000000,"kospi-isa":1000000},"windows":{"full":{"start":"2004-11-18","end":"2026-12-18","note":"3계좌 통합 · 한국 ISA는 2017-10-17 합류"},"y2017":{"start":"2017-10-17","end":"2026-12-18","note":"3계좌 공통기간"}}},"presets":{"l0":{"label":"오리지널 4계절","short":"오리지널 4계절","combo":"L0","accounts":{"us-direct":"L0","us-isa":"L0","kospi-isa":"L0"},"rule":"3계좌 모두 L0(국면 혼합 4계절) · 밴드 ±1%p · C6 ON · 기존 앱 그대로(초기 기본값)"},"dual-k75-c45":{"label":"① Dual-K75 (Core45)","short":"① Dual-K75","combo":"Dual-K75_Core45","accounts":{"us-direct":"A_B5","us-isa":"A_B5","kospi-isa":"K75_Core45"},"rule":"미국 직투·미국 ISA A_B5(4계절 평균 고정 · ±5%p · C6 OFF) · 한국 ISA K75_Core45(L0 + C6 ON · CYCLE 35% 상한 · 주식 75% 상한·비주식 25% · 코어 45% 하한 사수 · ±1%p)"},"def10-k75-c45":{"label":"③ Def10-K75 (Core45)","short":"③ Def10-K75","combo":"Def10-K75_Core45","accounts":{"us-direct":"A_B5_Def10","us-isa":"A_B5","kospi-isa":"K75_Core45"},"rule":"미국 직투 Def10(코어 45.00% · 섹터 7종 24.75% · SGOV 8.50% · IEF 10.00% · TLT 3.00% · GLD 8.75% · ±5%p · C6 OFF) · 미국 ISA A_B5 · 한국 ISA K75_Core45(①과 동일)"}},"integrated":{"L0":{"full":{"label":"full 2004-11-18~2026-12-18 (kospi-isa 2017-10-17 합류)","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.08,"observations":266,"contributed":685904800,"value":2566405419,"afterTax":2520758216,"afterTaxMultiple":3.675,"liquidationTax":45647203,"realizedTax":159881393,"cagr":10.23,"xirr":11.57,"xirrAfterTax":11.43,"mdd":{"pct":-21.3,"peakDate":"2026-06-04","troughDate":"2026-11-20","recoveryMonths":null,"recovered":false,"precise":-21.35},"calmar":0.48,"calmarAfterTax":0.537,"avgEquityPct":79.1,"vol":11.1,"sharpe":0.92,"turnover":228.5,"worst3y":9.1,"worst5y":30.9,"endDrawdownPct":-17.2,"ongoingUnderwater":{"peakDate":"2026-06-04","months":6.5,"depthPct":-21.3},"subperiods":{"2004~09":{"start":"2004-11-18","end":"2009-12-31","years":5.12,"twrAnnual":4.76,"mddPct":-14.5,"mddPeak":"2008-10-07","mddTrough":"2008-10-30","mddRecovered":false},"2010~19":{"start":"2010-01-04","end":"2019-12-31","years":9.99,"twrAnnual":11.13,"mddPct":-16.8,"mddPeak":"2018-09-10","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":12.75,"mddPct":-21.3,"mddPeak":"2026-06-04","mddTrough":"2026-11-20","mddRecovered":false}}},"y2017":{"label":"2017-10-17~2026-12-18 3계좌 공통","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.17,"observations":111,"contributed":361967250,"value":690357136,"afterTax":681486381,"afterTaxMultiple":1.883,"liquidationTax":8870755,"realizedTax":17558203,"cagr":11.97,"xirr":13.81,"xirrAfterTax":13.54,"mdd":{"pct":-26,"peakDate":"2026-06-18","troughDate":"2026-11-20","recoveryMonths":null,"recovered":false,"precise":-25.96},"calmar":0.46,"calmarAfterTax":0.521,"avgEquityPct":80.5,"vol":13.2,"sharpe":0.89,"turnover":254.7,"worst3y":17.2,"worst5y":36.7,"endDrawdownPct":-22.3,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-26},"subperiods":{"2004~09":null,"2010~19":{"start":"2017-10-17","end":"2019-12-31","years":2.2,"twrAnnual":6.89,"mddPct":-15,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":13.58,"mddPct":-26,"mddPeak":"2026-06-18","mddTrough":"2026-11-20","mddRecovered":false}}}},"Dual-K75_Core45":{"full":{"label":"full 2004-11-18~2026-12-18 (kospi-isa 2017-10-17 합류)","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.08,"observations":266,"contributed":685904800,"value":2969902989,"afterTax":2741824365,"afterTaxMultiple":3.997,"liquidationTax":228078624,"realizedTax":9165763,"cagr":11.03,"xirr":12.71,"xirrAfterTax":12.09,"mdd":{"pct":-22.9,"peakDate":"2020-02-21","troughDate":"2020-03-23","recoveryMonths":4.9,"recovered":true,"precise":-22.86},"calmar":0.482,"calmarAfterTax":0.528,"avgEquityPct":80.8,"vol":10.9,"sharpe":1,"turnover":12.2,"worst3y":10.1,"worst5y":26.2,"endDrawdownPct":-16,"ongoingUnderwater":{"peakDate":"2026-06-30","months":5.6,"depthPct":-20.1},"subperiods":{"2004~09":{"start":"2004-11-18","end":"2009-12-31","years":5.12,"twrAnnual":4.23,"mddPct":-16,"mddPeak":"2008-10-07","mddTrough":"2009-03-11","mddRecovered":false},"2010~19":{"start":"2010-01-04","end":"2019-12-31","years":9.99,"twrAnnual":11.91,"mddPct":-14.2,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":14.57,"mddPct":-22.9,"mddPeak":"2020-02-21","mddTrough":"2020-03-23","mddRecovered":true}}},"y2017":{"label":"2017-10-17~2026-12-18 3계좌 공통","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.17,"observations":111,"contributed":361967250,"value":708836358,"afterTax":682826246,"afterTaxMultiple":1.886,"liquidationTax":26010113,"realizedTax":0,"cagr":12.74,"xirr":14.36,"xirrAfterTax":13.58,"mdd":{"pct":-23.2,"peakDate":"2026-06-18","troughDate":"2026-11-20","recoveryMonths":null,"recovered":false,"precise":-23.2},"calmar":0.549,"calmarAfterTax":0.585,"avgEquityPct":78.1,"vol":12.4,"sharpe":1.01,"turnover":61.2,"worst3y":22.6,"worst5y":48.3,"endDrawdownPct":-19.9,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-23.2},"subperiods":{"2004~09":null,"2010~19":{"start":"2017-10-17","end":"2019-12-31","years":2.2,"twrAnnual":7.95,"mddPct":-12.3,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":14.23,"mddPct":-23.2,"mddPeak":"2026-06-18","mddTrough":"2026-11-20","mddRecovered":false}}}},"Def10-K75_Core45":{"full":{"label":"full 2004-11-18~2026-12-18 (kospi-isa 2017-10-17 합류)","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.08,"observations":266,"contributed":685904800,"value":2836509804,"afterTax":2646302552,"afterTaxMultiple":3.858,"liquidationTax":190207252,"realizedTax":18686917,"cagr":10.79,"xirr":12.35,"xirrAfterTax":11.81,"mdd":{"pct":-21.2,"peakDate":"2020-02-21","troughDate":"2020-03-23","recoveryMonths":4.8,"recovered":true,"precise":-21.22},"calmar":0.509,"calmarAfterTax":0.557,"avgEquityPct":76.5,"vol":10.6,"sharpe":1.01,"turnover":13.3,"worst3y":12.8,"worst5y":28.9,"endDrawdownPct":-15.9,"ongoingUnderwater":{"peakDate":"2026-06-30","months":5.6,"depthPct":-19.8},"subperiods":{"2004~09":{"start":"2004-11-18","end":"2009-12-31","years":5.12,"twrAnnual":4.61,"mddPct":-15,"mddPeak":"2008-10-07","mddTrough":"2009-05-07","mddRecovered":false},"2010~19":{"start":"2010-01-04","end":"2019-12-31","years":9.99,"twrAnnual":11.4,"mddPct":-13.2,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":14.23,"mddPct":-21.2,"mddPeak":"2020-02-21","mddTrough":"2020-03-23","mddRecovered":true}}},"y2017":{"label":"2017-10-17~2026-12-18 3계좌 공통","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.17,"observations":111,"contributed":361967250,"value":696451066,"afterTax":673165719,"afterTaxMultiple":1.86,"liquidationTax":23285347,"realizedTax":0,"cagr":12.38,"xirr":13.99,"xirrAfterTax":13.28,"mdd":{"pct":-23.2,"peakDate":"2026-06-18","troughDate":"2026-11-20","recoveryMonths":null,"recovered":false,"precise":-23.23},"calmar":0.534,"calmarAfterTax":0.572,"avgEquityPct":74.3,"vol":12,"sharpe":1.02,"turnover":62,"worst3y":22.2,"worst5y":46.5,"endDrawdownPct":-20.1,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-23.2},"subperiods":{"2004~09":null,"2010~19":{"start":"2017-10-17","end":"2019-12-31","years":2.2,"twrAnnual":7.61,"mddPct":-11.5,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":13.86,"mddPct":-23.2,"mddPeak":"2026-06-18","mddTrough":"2026-11-20","mddRecovered":false}}}}},"perAccount":{"us-direct":{"L0":{"account":"us-direct","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.081,"observations":266,"contributed":266000,"value":825672,"afterTax":791576,"afterTaxMultiple":2.976,"liquidationTax":34096,"unrealizedGain":154980,"realizedTax":137513,"cagr":8.41,"xirr":9.22,"xirrAfterTax":8.91,"mdd":-31.7,"mddPrecise":-31.67,"mddPeak":"2007-10-09","mddTrough":"2009-03-09","recoveryMonths":30.2,"recovered":true,"calmar":0.265,"calmarAfterTax":0.281,"avgEquityPct":79.4,"turnover":231.2,"worst3y":-13,"worst5y":13.3,"endDrawdownPct":-6,"ongoingUnderwater":{"peakDate":"2026-08-13","months":4.2,"depthPct":-10.6},"stockCapLog":null},"A_B5":{"account":"us-direct","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.081,"observations":266,"contributed":266000,"value":1067980,"afterTax":897620,"afterTaxMultiple":3.375,"liquidationTax":170360,"unrealizedGain":774366,"realizedTax":7883,"cagr":9.83,"xirr":11.14,"xirrAfterTax":9.85,"mdd":-42.1,"mddPrecise":-42.14,"mddPeak":"2007-10-12","mddTrough":"2009-03-09","recoveryMonths":39,"recovered":true,"calmar":0.233,"calmarAfterTax":0.234,"avgEquityPct":80.2,"turnover":4.6,"worst3y":-24.8,"worst5y":11.2,"endDrawdownPct":-5.5,"ongoingUnderwater":{"peakDate":"2026-08-13","months":4.2,"depthPct":-9.6},"stockCapLog":null},"A_B5_Def10":{"account":"us-direct","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.081,"observations":266,"contributed":266000,"value":968344,"afterTax":826271,"afterTaxMultiple":3.106,"liquidationTax":142073,"unrealizedGain":645786,"realizedTax":16073,"cagr":9.34,"xirr":10.42,"xirrAfterTax":9.23,"mdd":-36.2,"mddPrecise":-36.17,"mddPeak":"2007-10-31","mddTrough":"2009-03-09","recoveryMonths":36.1,"recovered":true,"calmar":0.258,"calmarAfterTax":0.255,"avgEquityPct":70.8,"turnover":6.3,"worst3y":-18.5,"worst5y":17,"endDrawdownPct":-4.9,"ongoingUnderwater":{"peakDate":"2026-08-13","months":4.2,"depthPct":-8.6},"stockCapLog":null}},"us-isa":{"L0":{"account":"us-isa","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.081,"observations":266,"contributed":266000000,"value":1217988301,"afterTax":1217988301,"afterTaxMultiple":4.579,"liquidationTax":0,"unrealizedGain":146267097,"realizedTax":0,"cagr":10.71,"xirr":12.11,"xirrAfterTax":12.11,"mdd":-19.7,"mddPrecise":-19.72,"mddPeak":"2026-06-30","mddTrough":"2026-11-20","recoveryMonths":null,"recovered":false,"calmar":0.544,"calmarAfterTax":0.615,"avgEquityPct":79.1,"turnover":239.1,"worst3y":11.8,"worst5y":29.2,"endDrawdownPct":-15.2,"ongoingUnderwater":{"peakDate":"2026-06-30","months":5.6,"depthPct":-19.7},"stockCapLog":null},"A_B5":{"account":"us-isa","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.081,"observations":266,"contributed":266000000,"value":1315255893,"afterTax":1315255893,"afterTaxMultiple":4.945,"liquidationTax":0,"unrealizedGain":954344083,"realizedTax":0,"cagr":11.05,"xirr":12.67,"xirrAfterTax":12.67,"mdd":-23.2,"mddPrecise":-23.16,"mddPeak":"2020-02-21","mddTrough":"2020-03-23","recoveryMonths":4.9,"recovered":true,"calmar":0.476,"calmarAfterTax":0.546,"avgEquityPct":80.3,"turnover":5.9,"worst3y":8.9,"worst5y":25.3,"endDrawdownPct":-14.4,"ongoingUnderwater":{"peakDate":"2026-06-30","months":5.6,"depthPct":-18.7},"stockCapLog":null}},"kospi-isa":{"L0":{"account":"kospi-isa","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.169,"observations":111,"contributed":111000000,"value":243007886,"afterTax":243007886,"afterTaxMultiple":2.189,"liquidationTax":0,"unrealizedGain":22070202,"realizedTax":0,"cagr":10.32,"xirr":16.4,"xirrAfterTax":16.4,"mdd":-36.7,"mddPrecise":-36.73,"mddPeak":"2026-06-18","mddTrough":"2026-11-23","recoveryMonths":null,"recovered":false,"calmar":0.281,"calmarAfterTax":0.447,"avgEquityPct":84.4,"turnover":257,"worst3y":-9.4,"worst5y":-4.8,"endDrawdownPct":-32.8,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-36.7},"stockCapLog":null},"K75_Core45":{"account":"kospi-isa","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.169,"observations":111,"contributed":111000000,"value":224835298,"afterTax":224835298,"afterTaxMultiple":2.026,"liquidationTax":0,"unrealizedGain":29487050,"realizedTax":0,"cagr":9.44,"xirr":14.8,"xirrAfterTax":14.8,"mdd":-33.8,"mddPrecise":-33.81,"mddPeak":"2026-06-18","mddTrough":"2026-11-23","recoveryMonths":null,"recovered":false,"calmar":0.279,"calmarAfterTax":0.438,"avgEquityPct":74.3,"turnover":186.6,"worst3y":-6.8,"worst5y":-2.2,"endDrawdownPct":-29.9,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-33.8},"stockCapLog":{"capPct":75,"checks":111,"triggered":44,"maxStockBeforePct":76.72670489421793}}}},"core45Check":{"targetLog":{"months":111,"minCore":45,"maxStock":75,"minNonStock":25,"allPass":true,"violationCounts":{"coreBelow45":0,"stockAbove75":0,"nonStockBelow25":0,"sumOff100":0},"floorAppliedMonths":[{"month":"2020-03","season":"winter","c6cap":30,"coreBefore":28.72,"shortfall":16.28,"coreAfter":45,"stockAfter":64.34,"nonStockAfter":35.66,"kofr":22.45,"bond":13.21},{"month":"2020-04","season":"winter","c6cap":30,"coreBefore":28.72,"shortfall":16.28,"coreAfter":45,"stockAfter":64.34,"nonStockAfter":35.66,"kofr":22.45,"bond":13.21},{"month":"2021-01","season":"spring","c6cap":65,"coreBefore":40.17,"shortfall":4.83,"coreAfter":45,"stockAfter":75,"nonStockAfter":25,"kofr":12.5,"bond":12.5},{"month":"2021-02","season":"spring","c6cap":65,"coreBefore":40.17,"shortfall":4.83,"coreAfter":45,"stockAfter":75,"nonStockAfter":25,"kofr":12.5,"bond":12.5},{"month":"2026-10","season":"summer","c6cap":65,"coreBefore":38.86,"shortfall":6.14,"coreAfter":45,"stockAfter":75,"nonStockAfter":25,"kofr":12.5,"bond":12.5},{"month":"2026-11","season":"summer","c6cap":65,"coreBefore":38.86,"shortfall":6.14,"coreAfter":45,"stockAfter":75,"nonStockAfter":25,"kofr":12.5,"bond":12.5},{"month":"2026-12","season":null,"c6cap":65,"coreBefore":38.86,"shortfall":6.14,"coreAfter":45,"stockAfter":75,"nonStockAfter":25,"kofr":12.5,"bond":12.5}]}}};
+  var STRATEGY_COMPARE = {"schema":"strategy-compare-summary/v2","meta":{"generatedAt":"2026-12-23T22:54:20.889Z","dataBuiltAt":"2026-12-19T22:26:42.349Z","dataEndDate":"2026-12-18","source":"tmp/bt631/bt_3acct_allstatic_k75_out.json","taxNote":"ISA 만기세 9.9% 반영(일반형 계좌별 200만원 공제) + 미국 직투 22% 수정 세금(실현차익 + 잔여 미실현손익 청산세) · 세후 XIRR","legacyTaxNote":"기존 엔진(bt_core45_out.json)은 ISA 만기세 전 기준이라 이 카드 수치와 다릅니다.","caveat":"ISA 1인 1계좌·총납입 1억원 한도 미반영 — 절대 금액보다 전략 간 상대 비교로만 해석하세요. ISA 만기세는 보수적 상한(배당·자본차익 구분 없이 순이익 전액 9.9%; 일반형 계좌당 200만원·서민형 400만원 공제, 서민형은 2계좌 합 39.6만원 절감). 표본은 22년 1개 경로입니다.","gateNote":"게이트: 전 기간 통합 |MDD| ≤ 22.90% · 한국 ISA |MDD| ≤ 35% · 연 회전율 ≤ 15.0%","amounts":{"us-direct":1000,"us-isa":1000000,"kospi-isa":1000000},"windows":{"full":{"start":"2004-11-18","end":"2026-12-18","note":"3계좌 통합 · 한국 ISA는 2017-10-17 합류"},"y2017":{"start":"2017-10-17","end":"2026-12-18","note":"3계좌 공통기간"}}},"presets":{"allstatic-def10-k75":{"label":"AllStatic-Def10-K75","short":"AllStatic-Def10-K75","badge":"완전고정 방어형","combo":"AllStatic-Def10-K75","accounts":{"us-direct":"A_B5_Def10","us-isa":"A_B5","kospi-isa":"A_B5_K75"},"rule":"미국 직투 Def10(코어 45.00% · 섹터 7종 24.75% · SGOV 8.50% · IEF 10.00% · TLT 3.00% · GLD 8.75% · ±5%p · C6 OFF) · 미국 ISA A_B5(4계절 평균 고정 · ±5%p · C6 OFF) · 한국 ISA A_B5_K75(4계절 평균 고정 · 계절 신호 미적용 · 코어 069500 51.25% 고정 · 주식 75% 상한·비주식 25% · ±5%p · C6 OFF)","gate":"PASS","gateText":"통과 — 전 기간 MDD −21.30% · 2017~ 공통 −22.82% 통과 · 연 회전율 7.2%","verified":true},"dual-k75":{"label":"① Dual-K75","short":"① Dual-K75","badge":"수익 우선형","combo":"Dual-K75_Core45","accounts":{"us-direct":"A_B5","us-isa":"A_B5","kospi-isa":"K75_Core45"},"rule":"미국 직투·미국 ISA A_B5(4계절 평균 고정 · ±5%p · C6 OFF) · 한국 ISA K75_Core45(L0 + C6 ON · CYCLE 35% 상한 · 주식 75% 상한·비주식 25% · 코어 45% 하한 사수 · ±1%p · 계절 신호 적용)","gate":"PASS","gateText":"통과 — 전 기간 MDD −22.86% · 연 회전율 12.2% (2017~ 공통 −23.20%는 참고)","verified":true},"l0":{"label":"L0 (오리지널 4계절)","short":"L0 (참고·미통과)","badge":"게이트 미통과 · 비교용","combo":"L0","accounts":{"us-direct":"L0","us-isa":"L0","kospi-isa":"L0"},"rule":"3계좌 모두 L0(국면 혼합 4계절) · 밴드 ±1%p · C6 ON · 역사적 벤치마크 참고용(실전 폐기)","gate":"FAIL","gateText":"FAIL — 한국 ISA MDD −36.73% · 연 회전율 228.5%","legacy":true,"archived":true}},"archived":{"def10k75":{"label":"③ Def10-K75 (Core45)","combo":"Def10-K75_Core45","accounts":{"us-direct":"A_B5_Def10","us-isa":"A_B5","kospi-isa":"K75_Core45"},"legacyIds":["def10-k75-c45","def10k75"],"note":"2026-12-24 합의로 아카이브 — 실전 폐기·재현용 보존(운영 버튼 아님)"}},"shadow":{"allstatic-k75":{"label":"AllStatic-K75","combo":"AllStatic-K75","accounts":{"us-direct":"A_B5","us-isa":"A_B5","kospi-isa":"A_B5_K75"},"gate":"FAIL","reason":"전 기간 MDD −22.94%로 감내선 −22.90%를 0.04%p 초과 — 운영 버튼 금지·섀도우 보존(차기 연구·재심사 후보)"}},"integrated":{"L0":{"full":{"label":"full 2004-11-18~2026-12-18 (kospi-isa 2017-10-17 합류)","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.08,"observations":266,"contributed":685904800,"value":2566405419,"afterTax":2520758216,"afterTaxMultiple":3.675,"preIsaTaxTakeHome":2520758216,"oldAfterTax":2401561960,"liquidationTax":45647203,"realizedTax":159881393,"cagr":10.23,"xirr":11.57,"xirrAfterTax":11.43,"xirrPreIsaTax":11.43,"postIsaTaxTakeHomeGeneral":2413838593,"postIsaTaxTakeHomeSeomin":2414234593,"xirrPostIsaTaxGeneral":11.09,"xirrPostIsaTaxSeomin":11.09,"postIsaTaxGeneralMultiple":3.519,"isaMaturityTaxGeneral":106919623,"isaMaturityTaxSeomin":106523623,"isaMaturityTaxSeominSaving":396000,"mdd":{"pct":-21.3,"peakDate":"2026-06-04","troughDate":"2026-11-20","recoveryMonths":null,"recovered":false,"precise":-21.35},"calmar":0.48,"calmarAfterTax":0.537,"avgEquityPct":79.1,"vol":11.1,"sharpe":0.92,"turnover":228.5,"turnoverAmount":38007529589,"worst3y":9.1,"worst5y":30.9,"endDrawdownPct":-17.2,"ongoingUnderwater":{"peakDate":"2026-06-04","months":6.5,"depthPct":-21.3},"subperiods":{"2004~09":{"start":"2004-11-18","end":"2009-12-31","years":5.12,"twrAnnual":4.76,"mddPct":-14.5,"mddPeak":"2008-10-07","mddTrough":"2008-10-30","mddRecovered":false},"2010~19":{"start":"2010-01-04","end":"2019-12-31","years":9.99,"twrAnnual":11.13,"mddPct":-16.8,"mddPeak":"2018-09-10","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":12.75,"mddPct":-21.3,"mddPeak":"2026-06-04","mddTrough":"2026-11-20","mddRecovered":false}}},"y2017":{"label":"2017-10-17~2026-12-18 3계좌 공통","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.17,"observations":111,"contributed":361967250,"value":690357136,"afterTax":681486381,"afterTaxMultiple":1.883,"preIsaTaxTakeHome":681486381,"oldAfterTax":670443557,"liquidationTax":8870755,"realizedTax":17558203,"cagr":11.97,"xirr":13.81,"xirrAfterTax":13.54,"xirrPreIsaTax":13.54,"postIsaTaxTakeHomeGeneral":659188210,"postIsaTaxTakeHomeSeomin":659584210,"xirrPostIsaTaxGeneral":12.84,"xirrPostIsaTaxSeomin":12.85,"postIsaTaxGeneralMultiple":1.821,"isaMaturityTaxGeneral":22298171,"isaMaturityTaxSeomin":21902171,"isaMaturityTaxSeominSaving":396000,"mdd":{"pct":-26,"peakDate":"2026-06-18","troughDate":"2026-11-20","recoveryMonths":null,"recovered":false,"precise":-25.96},"calmar":0.46,"calmarAfterTax":0.521,"avgEquityPct":80.5,"vol":13.2,"sharpe":0.89,"turnover":254.7,"turnoverAmount":6425854662,"worst3y":17.2,"worst5y":36.7,"endDrawdownPct":-22.3,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-26},"subperiods":{"2004~09":null,"2010~19":{"start":"2017-10-17","end":"2019-12-31","years":2.2,"twrAnnual":6.89,"mddPct":-15,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":13.58,"mddPct":-26,"mddPeak":"2026-06-18","mddTrough":"2026-11-20","mddRecovered":false}}}},"Dual-K75_Core45":{"full":{"label":"full 2004-11-18~2026-12-18 (kospi-isa 2017-10-17 합류)","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.08,"observations":266,"contributed":685904800,"value":2969902989,"afterTax":2741824365,"afterTaxMultiple":3.997,"preIsaTaxTakeHome":2741824365,"oldAfterTax":2733690968,"liquidationTax":228078624,"realizedTax":9165763,"cagr":11.03,"xirr":12.71,"xirrAfterTax":12.09,"xirrPreIsaTax":12.09,"postIsaTaxTakeHomeGeneral":2627074337,"postIsaTaxTakeHomeSeomin":2627470337,"xirrPostIsaTaxGeneral":11.75,"xirrPostIsaTaxSeomin":11.75,"postIsaTaxGeneralMultiple":3.83,"isaMaturityTaxGeneral":114750028,"isaMaturityTaxSeomin":114354028,"isaMaturityTaxSeominSaving":396000,"mdd":{"pct":-22.9,"peakDate":"2020-02-21","troughDate":"2020-03-23","recoveryMonths":4.9,"recovered":true,"precise":-22.86},"calmar":0.482,"calmarAfterTax":0.528,"avgEquityPct":80.8,"vol":10.9,"sharpe":1,"turnover":12.2,"turnoverAmount":2231477074,"worst3y":10.1,"worst5y":26.2,"endDrawdownPct":-16,"ongoingUnderwater":{"peakDate":"2026-06-30","months":5.6,"depthPct":-20.1},"subperiods":{"2004~09":{"start":"2004-11-18","end":"2009-12-31","years":5.12,"twrAnnual":4.23,"mddPct":-16,"mddPeak":"2008-10-07","mddTrough":"2009-03-11","mddRecovered":false},"2010~19":{"start":"2010-01-04","end":"2019-12-31","years":9.99,"twrAnnual":11.91,"mddPct":-14.2,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":14.57,"mddPct":-22.9,"mddPeak":"2020-02-21","mddTrough":"2020-03-23","mddRecovered":true}}},"y2017":{"label":"2017-10-17~2026-12-18 3계좌 공통","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.17,"observations":111,"contributed":361967250,"value":708836358,"afterTax":682826246,"afterTaxMultiple":1.886,"preIsaTaxTakeHome":682826246,"oldAfterTax":682858899,"liquidationTax":26010113,"realizedTax":0,"cagr":12.74,"xirr":14.36,"xirrAfterTax":13.58,"xirrPreIsaTax":13.58,"postIsaTaxTakeHomeGeneral":661427374,"postIsaTaxTakeHomeSeomin":661823374,"xirrPostIsaTaxGeneral":12.91,"xirrPostIsaTaxSeomin":12.93,"postIsaTaxGeneralMultiple":1.827,"isaMaturityTaxGeneral":21398872,"isaMaturityTaxSeomin":21002872,"isaMaturityTaxSeominSaving":396000,"mdd":{"pct":-23.2,"peakDate":"2026-06-18","troughDate":"2026-11-20","recoveryMonths":null,"recovered":false,"precise":-23.2},"calmar":0.549,"calmarAfterTax":0.585,"avgEquityPct":78.1,"vol":12.4,"sharpe":1.01,"turnover":61.2,"turnoverAmount":1601105685,"worst3y":22.6,"worst5y":48.3,"endDrawdownPct":-19.9,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-23.2},"subperiods":{"2004~09":null,"2010~19":{"start":"2017-10-17","end":"2019-12-31","years":2.2,"twrAnnual":7.95,"mddPct":-12.3,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":14.23,"mddPct":-23.2,"mddPeak":"2026-06-18","mddTrough":"2026-11-20","mddRecovered":false}}}},"Def10-K75_Core45":{"full":{"label":"full 2004-11-18~2026-12-18 (kospi-isa 2017-10-17 합류)","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.08,"observations":266,"contributed":685904800,"value":2836509804,"afterTax":2646302552,"afterTaxMultiple":3.858,"preIsaTaxTakeHome":2646302552,"oldAfterTax":2629644278,"liquidationTax":190207252,"realizedTax":18686917,"cagr":10.79,"xirr":12.35,"xirrAfterTax":11.81,"xirrPreIsaTax":11.81,"postIsaTaxTakeHomeGeneral":2531552524,"postIsaTaxTakeHomeSeomin":2531948524,"xirrPostIsaTaxGeneral":11.46,"xirrPostIsaTaxSeomin":11.46,"postIsaTaxGeneralMultiple":3.691,"isaMaturityTaxGeneral":114750028,"isaMaturityTaxSeomin":114354028,"isaMaturityTaxSeominSaving":396000,"mdd":{"pct":-21.2,"peakDate":"2020-02-21","troughDate":"2020-03-23","recoveryMonths":4.8,"recovered":true,"precise":-21.22},"calmar":0.509,"calmarAfterTax":0.557,"avgEquityPct":76.5,"vol":10.6,"sharpe":1.01,"turnover":13.3,"turnoverAmount":2336887691,"worst3y":12.8,"worst5y":28.9,"endDrawdownPct":-15.9,"ongoingUnderwater":{"peakDate":"2026-06-30","months":5.6,"depthPct":-19.8},"subperiods":{"2004~09":{"start":"2004-11-18","end":"2009-12-31","years":5.12,"twrAnnual":4.61,"mddPct":-15,"mddPeak":"2008-10-07","mddTrough":"2009-05-07","mddRecovered":false},"2010~19":{"start":"2010-01-04","end":"2019-12-31","years":9.99,"twrAnnual":11.4,"mddPct":-13.2,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":14.23,"mddPct":-21.2,"mddPeak":"2020-02-21","mddTrough":"2020-03-23","mddRecovered":true}}},"y2017":{"label":"2017-10-17~2026-12-18 3계좌 공통","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.17,"observations":111,"contributed":361967250,"value":696451066,"afterTax":673165719,"afterTaxMultiple":1.86,"preIsaTaxTakeHome":673165719,"oldAfterTax":673198373,"liquidationTax":23285347,"realizedTax":0,"cagr":12.38,"xirr":13.99,"xirrAfterTax":13.28,"xirrPreIsaTax":13.28,"postIsaTaxTakeHomeGeneral":651766847,"postIsaTaxTakeHomeSeomin":652162847,"xirrPostIsaTaxGeneral":12.6,"xirrPostIsaTaxSeomin":12.62,"postIsaTaxGeneralMultiple":1.801,"isaMaturityTaxGeneral":21398872,"isaMaturityTaxSeomin":21002872,"isaMaturityTaxSeominSaving":396000,"mdd":{"pct":-23.2,"peakDate":"2026-06-18","troughDate":"2026-11-20","recoveryMonths":null,"recovered":false,"precise":-23.23},"calmar":0.534,"calmarAfterTax":0.572,"avgEquityPct":74.3,"vol":12,"sharpe":1.02,"turnover":62,"turnoverAmount":1601105685,"worst3y":22.2,"worst5y":46.5,"endDrawdownPct":-20.1,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-23.2},"subperiods":{"2004~09":null,"2010~19":{"start":"2017-10-17","end":"2019-12-31","years":2.2,"twrAnnual":7.61,"mddPct":-11.5,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":13.86,"mddPct":-23.2,"mddPeak":"2026-06-18","mddTrough":"2026-11-20","mddRecovered":false}}}},"AllStatic-K75":{"full":{"label":"full 2004-11-18~2026-12-18 (kospi-isa 2017-10-17 합류)","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.08,"observations":266,"contributed":685904800,"value":2971598395,"afterTax":2743519771,"afterTaxMultiple":4,"preIsaTaxTakeHome":2743519771,"oldAfterTax":2735386373,"liquidationTax":228078624,"realizedTax":9165763,"cagr":11.04,"xirr":12.71,"xirrAfterTax":12.09,"xirrPreIsaTax":12.09,"postIsaTaxTakeHomeGeneral":2628601898,"postIsaTaxTakeHomeSeomin":2628997898,"xirrPostIsaTaxGeneral":11.76,"xirrPostIsaTaxSeomin":11.76,"postIsaTaxGeneralMultiple":3.832,"isaMaturityTaxGeneral":114917873,"isaMaturityTaxSeomin":114521873,"isaMaturityTaxSeominSaving":396000,"mdd":{"pct":-22.9,"peakDate":"2020-02-21","troughDate":"2020-03-23","recoveryMonths":4.9,"recovered":true,"precise":-22.94},"calmar":0.482,"calmarAfterTax":0.528,"avgEquityPct":80.7,"vol":10.9,"sharpe":1,"turnover":6.3,"turnoverAmount":1151673760,"worst3y":10.1,"worst5y":26.2,"endDrawdownPct":-15.9,"ongoingUnderwater":{"peakDate":"2026-06-30","months":5.6,"depthPct":-20},"subperiods":{"2004~09":{"start":"2004-11-18","end":"2009-12-31","years":5.12,"twrAnnual":4.23,"mddPct":-16,"mddPeak":"2008-10-07","mddTrough":"2009-03-11","mddRecovered":false},"2010~19":{"start":"2010-01-04","end":"2019-12-31","years":9.99,"twrAnnual":11.92,"mddPct":-14.2,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":14.57,"mddPct":-22.9,"mddPeak":"2020-02-21","mddTrough":"2020-03-23","mddRecovered":true}}},"y2017":{"label":"2017-10-17~2026-12-18 3계좌 공통","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.17,"observations":111,"contributed":361967250,"value":710531764,"afterTax":684521651,"afterTaxMultiple":1.891,"preIsaTaxTakeHome":684521651,"oldAfterTax":684554304,"liquidationTax":26010113,"realizedTax":0,"cagr":12.84,"xirr":14.41,"xirrAfterTax":13.63,"xirrPreIsaTax":13.63,"postIsaTaxTakeHomeGeneral":662954934,"postIsaTaxTakeHomeSeomin":663350934,"xirrPostIsaTaxGeneral":12.96,"xirrPostIsaTaxSeomin":12.97,"postIsaTaxGeneralMultiple":1.832,"isaMaturityTaxGeneral":21566717,"isaMaturityTaxSeomin":21170717,"isaMaturityTaxSeominSaving":396000,"mdd":{"pct":-23.2,"peakDate":"2020-02-19","troughDate":"2020-03-23","recoveryMonths":4.9,"recovered":true,"precise":-23.22},"calmar":0.553,"calmarAfterTax":0.588,"avgEquityPct":78,"vol":12.6,"sharpe":1,"turnover":19.9,"turnoverAmount":521302370,"worst3y":23.3,"worst5y":49.3,"endDrawdownPct":-19.7,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-22.8},"subperiods":{"2004~09":null,"2010~19":{"start":"2017-10-17","end":"2019-12-31","years":2.2,"twrAnnual":8.48,"mddPct":-12.3,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":14.18,"mddPct":-23.2,"mddPeak":"2020-02-19","mddTrough":"2020-03-23","mddRecovered":true}}}},"AllStatic-Def10-K75":{"full":{"label":"full 2004-11-18~2026-12-18 (kospi-isa 2017-10-17 합류)","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.08,"observations":266,"contributed":685904800,"value":2838205209,"afterTax":2647997957,"afterTaxMultiple":3.861,"preIsaTaxTakeHome":2647997957,"oldAfterTax":2631339684,"liquidationTax":190207252,"realizedTax":18686917,"cagr":10.79,"xirr":12.35,"xirrAfterTax":11.82,"xirrPreIsaTax":11.82,"postIsaTaxTakeHomeGeneral":2533080084,"postIsaTaxTakeHomeSeomin":2533476084,"xirrPostIsaTaxGeneral":11.47,"xirrPostIsaTaxSeomin":11.47,"postIsaTaxGeneralMultiple":3.693,"isaMaturityTaxGeneral":114917873,"isaMaturityTaxSeomin":114521873,"isaMaturityTaxSeominSaving":396000,"mdd":{"pct":-21.3,"peakDate":"2020-02-21","troughDate":"2020-03-23","recoveryMonths":4.8,"recovered":true,"precise":-21.3},"calmar":0.507,"calmarAfterTax":0.555,"avgEquityPct":76.5,"vol":10.6,"sharpe":1.01,"turnover":7.2,"turnoverAmount":1257084377,"worst3y":12.8,"worst5y":28.9,"endDrawdownPct":-15.8,"ongoingUnderwater":{"peakDate":"2026-06-30","months":5.6,"depthPct":-19.7},"subperiods":{"2004~09":{"start":"2004-11-18","end":"2009-12-31","years":5.12,"twrAnnual":4.61,"mddPct":-15,"mddPeak":"2008-10-07","mddTrough":"2009-05-07","mddRecovered":false},"2010~19":{"start":"2010-01-04","end":"2019-12-31","years":9.99,"twrAnnual":11.41,"mddPct":-13.2,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":14.23,"mddPct":-21.3,"mddPeak":"2020-02-21","mddTrough":"2020-03-23","mddRecovered":true}}},"y2017":{"label":"2017-10-17~2026-12-18 3계좌 공통","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.17,"observations":111,"contributed":361967250,"value":698146471,"afterTax":674861125,"afterTaxMultiple":1.864,"preIsaTaxTakeHome":674861125,"oldAfterTax":674893778,"liquidationTax":23285347,"realizedTax":0,"cagr":12.48,"xirr":14.04,"xirrAfterTax":13.33,"xirrPreIsaTax":13.33,"postIsaTaxTakeHomeGeneral":653294408,"postIsaTaxTakeHomeSeomin":653690408,"xirrPostIsaTaxGeneral":12.65,"xirrPostIsaTaxSeomin":12.67,"postIsaTaxGeneralMultiple":1.805,"isaMaturityTaxGeneral":21566717,"isaMaturityTaxSeomin":21170717,"isaMaturityTaxSeominSaving":396000,"mdd":{"pct":-22.8,"peakDate":"2026-06-18","troughDate":"2026-11-20","recoveryMonths":null,"recovered":false,"precise":-22.82},"calmar":0.547,"calmarAfterTax":0.585,"avgEquityPct":74.2,"vol":12.2,"sharpe":1.01,"turnover":20.2,"turnoverAmount":521302370,"worst3y":22.8,"worst5y":47.5,"endDrawdownPct":-19.8,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-22.8},"subperiods":{"2004~09":null,"2010~19":{"start":"2017-10-17","end":"2019-12-31","years":2.2,"twrAnnual":8.15,"mddPct":-11.5,"mddPeak":"2018-10-03","mddTrough":"2018-12-24","mddRecovered":true},"2020~26":{"start":"2020-01-02","end":"2026-12-18","years":6.96,"twrAnnual":13.81,"mddPct":-22.8,"mddPeak":"2026-06-18","mddTrough":"2026-11-20","mddRecovered":false}}}}},"perAccount":{"us-direct":{"L0":{"account":"us-direct","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.081,"observations":266,"contributed":266000,"value":825672,"afterTax":791576,"afterTaxMultiple":2.976,"oldAfterTax":702544,"liquidationTax":34096,"unrealizedGain":154980,"realizedTax":137513,"cagr":8.41,"xirr":9.22,"xirrAfterTax":8.91,"isaTaxGeneral":0,"postIsaTaxTakeHomeGeneral":791576,"mdd":-31.7,"mddPrecise":-31.67,"mddPeak":"2007-10-09","mddTrough":"2009-03-09","recoveryMonths":30.2,"recovered":true,"calmar":0.265,"calmarAfterTax":0.281,"avgEquityPct":79.4,"turnover":231.2,"worst3y":-13,"worst5y":13.3,"endDrawdownPct":-6,"ongoingUnderwater":{"peakDate":"2026-08-13","months":4.2,"depthPct":-10.6},"stockCapLog":null},"A_B5":{"account":"us-direct","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.081,"observations":266,"contributed":266000,"value":1067980,"afterTax":897620,"afterTaxMultiple":3.375,"oldAfterTax":891545,"liquidationTax":170360,"unrealizedGain":774366,"realizedTax":7883,"cagr":9.83,"xirr":11.14,"xirrAfterTax":9.85,"isaTaxGeneral":0,"postIsaTaxTakeHomeGeneral":897620,"mdd":-42.1,"mddPrecise":-42.14,"mddPeak":"2007-10-12","mddTrough":"2009-03-09","recoveryMonths":39,"recovered":true,"calmar":0.233,"calmarAfterTax":0.234,"avgEquityPct":80.2,"turnover":4.6,"worst3y":-24.8,"worst5y":11.2,"endDrawdownPct":-5.5,"ongoingUnderwater":{"peakDate":"2026-08-13","months":4.2,"depthPct":-9.6},"stockCapLog":null},"A_B5_Def10":{"account":"us-direct","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.081,"observations":266,"contributed":266000,"value":968344,"afterTax":826271,"afterTaxMultiple":3.106,"oldAfterTax":813828,"liquidationTax":142073,"unrealizedGain":645786,"realizedTax":16073,"cagr":9.34,"xirr":10.42,"xirrAfterTax":9.23,"isaTaxGeneral":0,"postIsaTaxTakeHomeGeneral":826271,"mdd":-36.2,"mddPrecise":-36.17,"mddPeak":"2007-10-31","mddTrough":"2009-03-09","recoveryMonths":36.1,"recovered":true,"calmar":0.258,"calmarAfterTax":0.255,"avgEquityPct":70.8,"turnover":6.3,"worst3y":-18.5,"worst5y":17,"endDrawdownPct":-4.9,"ongoingUnderwater":{"peakDate":"2026-08-13","months":4.2,"depthPct":-8.6},"stockCapLog":null}},"us-isa":{"L0":{"account":"us-isa","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.081,"observations":266,"contributed":266000000,"value":1217988301,"afterTax":1217988301,"afterTaxMultiple":4.579,"oldAfterTax":1217988301,"liquidationTax":0,"unrealizedGain":146267097,"realizedTax":0,"cagr":10.71,"xirr":12.11,"xirrAfterTax":12.11,"isaTaxGeneral":94048842,"postIsaTaxTakeHomeGeneral":1123939459,"mdd":-19.7,"mddPrecise":-19.72,"mddPeak":"2026-06-30","mddTrough":"2026-11-20","recoveryMonths":null,"recovered":false,"calmar":0.544,"calmarAfterTax":0.615,"avgEquityPct":79.1,"turnover":239.1,"worst3y":11.8,"worst5y":29.2,"endDrawdownPct":-15.2,"ongoingUnderwater":{"peakDate":"2026-06-30","months":5.6,"depthPct":-19.7},"stockCapLog":null},"A_B5":{"account":"us-isa","window":{"start":"2004-11-18","end":"2026-12-18"},"years":22.081,"observations":266,"contributed":266000000,"value":1315255893,"afterTax":1315255893,"afterTaxMultiple":4.945,"oldAfterTax":1315255893,"liquidationTax":0,"unrealizedGain":954344083,"realizedTax":0,"cagr":11.05,"xirr":12.67,"xirrAfterTax":12.67,"isaTaxGeneral":103678333,"postIsaTaxTakeHomeGeneral":1211577560,"mdd":-23.2,"mddPrecise":-23.16,"mddPeak":"2020-02-21","mddTrough":"2020-03-23","recoveryMonths":4.9,"recovered":true,"calmar":0.476,"calmarAfterTax":0.546,"avgEquityPct":80.3,"turnover":5.9,"worst3y":8.9,"worst5y":25.3,"endDrawdownPct":-14.4,"ongoingUnderwater":{"peakDate":"2026-06-30","months":5.6,"depthPct":-18.7},"stockCapLog":null}},"kospi-isa":{"L0":{"account":"kospi-isa","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.169,"observations":111,"contributed":111000000,"value":243007886,"afterTax":243007886,"afterTaxMultiple":2.189,"oldAfterTax":243007886,"liquidationTax":0,"unrealizedGain":22070202,"realizedTax":0,"cagr":10.32,"xirr":16.4,"xirrAfterTax":16.4,"isaTaxGeneral":12870781,"postIsaTaxTakeHomeGeneral":230137105,"mdd":-36.7,"mddPrecise":-36.73,"mddPeak":"2026-06-18","mddTrough":"2026-11-23","recoveryMonths":null,"recovered":false,"calmar":0.281,"calmarAfterTax":0.447,"avgEquityPct":84.4,"turnover":257,"worst3y":-9.4,"worst5y":-4.8,"endDrawdownPct":-32.8,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-36.7},"stockCapLog":null},"K75_Core45":{"account":"kospi-isa","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.169,"observations":111,"contributed":111000000,"value":224835298,"afterTax":224835298,"afterTaxMultiple":2.026,"oldAfterTax":224835298,"liquidationTax":0,"unrealizedGain":29487050,"realizedTax":0,"cagr":9.44,"xirr":14.8,"xirrAfterTax":14.8,"isaTaxGeneral":11071695,"postIsaTaxTakeHomeGeneral":213763603,"mdd":-33.8,"mddPrecise":-33.81,"mddPeak":"2026-06-18","mddTrough":"2026-11-23","recoveryMonths":null,"recovered":false,"calmar":0.279,"calmarAfterTax":0.438,"avgEquityPct":74.3,"turnover":186.6,"worst3y":-6.8,"worst5y":-2.2,"endDrawdownPct":-29.9,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-33.8},"stockCapLog":{"capPct":75,"checks":111,"triggered":44,"maxStockBeforePct":76.72670489421793}},"A_B5_K75":{"account":"kospi-isa","window":{"start":"2017-10-17","end":"2026-12-18"},"years":9.169,"observations":111,"contributed":111000000,"value":226530704,"afterTax":226530704,"afterTaxMultiple":2.041,"oldAfterTax":226530704,"liquidationTax":0,"unrealizedGain":69806809,"realizedTax":0,"cagr":9.76,"xirr":14.96,"xirrAfterTax":14.96,"isaTaxGeneral":11239540,"postIsaTaxTakeHomeGeneral":215291164,"mdd":-32.6,"mddPrecise":-32.55,"mddPeak":"2026-06-18","mddTrough":"2026-11-23","recoveryMonths":null,"recovered":false,"calmar":0.299,"calmarAfterTax":0.459,"avgEquityPct":74.5,"turnover":37.3,"worst3y":-6,"worst5y":0.2,"endDrawdownPct":-29.2,"ongoingUnderwater":{"peakDate":"2026-06-18","months":6,"depthPct":-32.6},"stockCapLog":{"capPct":75,"checks":111,"triggered":57,"maxStockBeforePct":77.90140811692027}}}},"gates":{"L0":{"fullMddPrecise":-21.35,"fullMddGate":-22.9,"fullPass229":true,"commonMddPrecise":-25.96,"commonPass229":false,"kospiIsaStrategy":"L0","kospiIsaMddPrecise":-36.73,"kospiIsaGate":-35,"kospiIsaPass35":false,"turnoverAnnualFull":228.5,"turnoverGate":15,"turnoverPass15":false,"turnoverAnnualCommon":254.7,"allPass":false},"Dual-K75_Core45":{"fullMddPrecise":-22.86,"fullMddGate":-22.9,"fullPass229":true,"commonMddPrecise":-23.2,"commonPass229":false,"kospiIsaStrategy":"K75_Core45","kospiIsaMddPrecise":-33.81,"kospiIsaGate":-35,"kospiIsaPass35":true,"turnoverAnnualFull":12.2,"turnoverGate":15,"turnoverPass15":true,"turnoverAnnualCommon":61.2,"allPass":true},"Def10-K75_Core45":{"fullMddPrecise":-21.22,"fullMddGate":-22.9,"fullPass229":true,"commonMddPrecise":-23.23,"commonPass229":false,"kospiIsaStrategy":"K75_Core45","kospiIsaMddPrecise":-33.81,"kospiIsaGate":-35,"kospiIsaPass35":true,"turnoverAnnualFull":13.3,"turnoverGate":15,"turnoverPass15":true,"turnoverAnnualCommon":62,"allPass":true},"AllStatic-K75":{"fullMddPrecise":-22.94,"fullMddGate":-22.9,"fullPass229":false,"commonMddPrecise":-23.22,"commonPass229":false,"kospiIsaStrategy":"A_B5_K75","kospiIsaMddPrecise":-32.55,"kospiIsaGate":-35,"kospiIsaPass35":true,"turnoverAnnualFull":6.3,"turnoverGate":15,"turnoverPass15":true,"turnoverAnnualCommon":19.9,"allPass":false},"AllStatic-Def10-K75":{"fullMddPrecise":-21.3,"fullMddGate":-22.9,"fullPass229":true,"commonMddPrecise":-22.82,"commonPass229":true,"kospiIsaStrategy":"A_B5_K75","kospiIsaMddPrecise":-32.55,"kospiIsaGate":-35,"kospiIsaPass35":true,"turnoverAnnualFull":7.2,"turnoverGate":15,"turnoverPass15":true,"turnoverAnnualCommon":20.2,"allPass":true}},"ruleChecks":{"K75_Core45":{"dailyActual":{"days":2222,"minCore":40.02,"minCoreDate":"2026-11-25","maxStock":78.53,"maxStockDate":"2026-05-29","minNonStock":21.42,"minNonStockDate":"2026-05-29","daysCoreBelow45":448,"daysStockAbove75":847,"daysNonBelow25":896},"stockCapTriggered":44,"stockCapSoldAmount":10817229,"trades":2605},"A_B5_K75":{"dailyActual":{"days":2222,"minCore":38.98,"minCoreDate":"2026-11-25","maxStock":79.43,"maxStockDate":"2026-02-26","minNonStock":20.52,"minNonStockDate":"2026-02-26","daysCoreBelow45":59,"daysStockAbove75":1000,"daysNonBelow25":1052},"stockCapTriggered":57,"stockCapSoldAmount":28003200,"trades":1497,"target":{"102970":1.4844,"114260":12.5,"117680":1.4844,"266390":2.1441,"266410":2.474,"266420":3.4635,"279530":3.2986,"423160":12.5,"069500":51.25,"091160":4.4531,"091180":2.309,"091170":2.6389}},"k75TargetLog":{"months":111,"minCore":45,"maxStock":75,"minNonStock":25,"allPass":true}},"comparisons":{"AllStatic-K75_vs_Dual-K75_Core45":{"full":{"preIsaTaxTakeHomeDiff":1695406,"postIsaTaxGeneralDiff":1527561,"postIsaTaxGeneralDiffPct":0.06,"postIsaTaxSeominDiff":1527561,"cagrDiffPp":0.01,"xirrPreIsaTaxDiffPp":0,"xirrPostIsaTaxGeneralDiffPp":0.01,"mddFullDiffPp":-0.08,"mddCommonDiffPp":-0.02,"turnoverDiffPp":-5.9,"feesDiffKRW":-1079804},"y2017":{"preIsaTaxTakeHomeDiff":1695405,"postIsaTaxGeneralDiff":1527560,"postIsaTaxGeneralDiffPct":0.23,"postIsaTaxSeominDiff":1527560,"cagrDiffPp":0.1,"xirrPreIsaTaxDiffPp":0.05,"xirrPostIsaTaxGeneralDiffPp":0.05,"mddFullDiffPp":-0.02,"mddCommonDiffPp":-0.02,"turnoverDiffPp":-41.3,"feesDiffKRW":-1079803}},"AllStatic-K75_vs_Def10-K75_Core45":{"full":{"preIsaTaxTakeHomeDiff":97217219,"postIsaTaxGeneralDiff":97049374,"postIsaTaxGeneralDiffPct":3.83,"postIsaTaxSeominDiff":97049374,"cagrDiffPp":0.25,"xirrPreIsaTaxDiffPp":0.28,"xirrPostIsaTaxGeneralDiffPp":0.3,"mddFullDiffPp":-1.72,"mddCommonDiffPp":0.01,"turnoverDiffPp":-7,"feesDiffKRW":-1185214},"y2017":{"preIsaTaxTakeHomeDiff":11355932,"postIsaTaxGeneralDiff":11188087,"postIsaTaxGeneralDiffPct":1.72,"postIsaTaxSeominDiff":11188087,"cagrDiffPp":0.46,"xirrPreIsaTaxDiffPp":0.35,"xirrPostIsaTaxGeneralDiffPp":0.36,"mddFullDiffPp":0.01,"mddCommonDiffPp":0.01,"turnoverDiffPp":-42.1,"feesDiffKRW":-1079803}},"AllStatic-Def10-K75_vs_Def10-K75_Core45":{"full":{"preIsaTaxTakeHomeDiff":1695405,"postIsaTaxGeneralDiff":1527560,"postIsaTaxGeneralDiffPct":0.06,"postIsaTaxSeominDiff":1527560,"cagrDiffPp":0,"xirrPreIsaTaxDiffPp":0.01,"xirrPostIsaTaxGeneralDiffPp":0.01,"mddFullDiffPp":-0.08,"mddCommonDiffPp":0.41,"turnoverDiffPp":-6.1,"feesDiffKRW":-1079803},"y2017":{"preIsaTaxTakeHomeDiff":1695406,"postIsaTaxGeneralDiff":1527561,"postIsaTaxGeneralDiffPct":0.23,"postIsaTaxSeominDiff":1527561,"cagrDiffPp":0.1,"xirrPreIsaTaxDiffPp":0.05,"xirrPostIsaTaxGeneralDiffPp":0.05,"mddFullDiffPp":0.41,"mddCommonDiffPp":0.41,"turnoverDiffPp":-41.8,"feesDiffKRW":-1079803}},"AllStatic-Def10-K75_vs_Dual-K75_Core45":{"full":{"preIsaTaxTakeHomeDiff":-93826408,"postIsaTaxGeneralDiff":-93994253,"postIsaTaxGeneralDiffPct":-3.58,"postIsaTaxSeominDiff":-93994253,"cagrDiffPp":-0.24,"xirrPreIsaTaxDiffPp":-0.27,"xirrPostIsaTaxGeneralDiffPp":-0.28,"mddFullDiffPp":1.56,"mddCommonDiffPp":0.38,"turnoverDiffPp":-5,"feesDiffKRW":-974393},"y2017":{"preIsaTaxTakeHomeDiff":-7965121,"postIsaTaxGeneralDiff":-8132966,"postIsaTaxGeneralDiffPct":-1.23,"postIsaTaxSeominDiff":-8132966,"cagrDiffPp":-0.26,"xirrPreIsaTaxDiffPp":-0.25,"xirrPostIsaTaxGeneralDiffPp":-0.26,"mddFullDiffPp":0.38,"mddCommonDiffPp":0.38,"turnoverDiffPp":-41,"feesDiffKRW":-1079803}},"AllStatic-Def10-K75_vs_AllStatic-K75":{"full":{"preIsaTaxTakeHomeDiff":-95521814,"postIsaTaxGeneralDiff":-95521814,"postIsaTaxGeneralDiffPct":-3.63,"postIsaTaxSeominDiff":-95521814,"cagrDiffPp":-0.25,"xirrPreIsaTaxDiffPp":-0.27,"xirrPostIsaTaxGeneralDiffPp":-0.29,"mddFullDiffPp":1.64,"mddCommonDiffPp":0.4,"turnoverDiffPp":0.9,"feesDiffKRW":105411},"y2017":{"preIsaTaxTakeHomeDiff":-9660526,"postIsaTaxGeneralDiff":-9660526,"postIsaTaxGeneralDiffPct":-1.46,"postIsaTaxSeominDiff":-9660526,"cagrDiffPp":-0.36,"xirrPreIsaTaxDiffPp":-0.3,"xirrPostIsaTaxGeneralDiffPp":-0.31,"mddFullDiffPp":0.4,"mddCommonDiffPp":0.4,"turnoverDiffPp":0.3,"feesDiffKRW":0}},"Def10-K75_Core45_vs_Dual-K75_Core45":{"full":{"preIsaTaxTakeHomeDiff":-95521813,"postIsaTaxGeneralDiff":-95521813,"postIsaTaxGeneralDiffPct":-3.64,"postIsaTaxSeominDiff":-95521813,"cagrDiffPp":-0.24,"xirrPreIsaTaxDiffPp":-0.28,"xirrPostIsaTaxGeneralDiffPp":-0.29,"mddFullDiffPp":1.64,"mddCommonDiffPp":-0.03,"turnoverDiffPp":1.1,"feesDiffKRW":105410},"y2017":{"preIsaTaxTakeHomeDiff":-9660527,"postIsaTaxGeneralDiff":-9660527,"postIsaTaxGeneralDiffPct":-1.46,"postIsaTaxSeominDiff":-9660527,"cagrDiffPp":-0.36,"xirrPreIsaTaxDiffPp":-0.3,"xirrPostIsaTaxGeneralDiffPp":-0.31,"mddFullDiffPp":-0.03,"mddCommonDiffPp":-0.03,"turnoverDiffPp":0.8,"feesDiffKRW":0}},"AllStatic-K75_vs_L0":{"full":{"preIsaTaxTakeHomeDiff":222761555,"postIsaTaxGeneralDiff":214763305,"postIsaTaxGeneralDiffPct":8.9,"postIsaTaxSeominDiff":214763305,"cagrDiffPp":0.81,"xirrPreIsaTaxDiffPp":0.66,"xirrPostIsaTaxGeneralDiffPp":0.67,"mddFullDiffPp":-1.59,"mddCommonDiffPp":2.74,"turnoverDiffPp":-222.2,"feesDiffKRW":-55779584},"y2017":{"preIsaTaxTakeHomeDiff":3035270,"postIsaTaxGeneralDiff":3766724,"postIsaTaxGeneralDiffPct":0.57,"postIsaTaxSeominDiff":3766724,"cagrDiffPp":0.87,"xirrPreIsaTaxDiffPp":0.09,"xirrPostIsaTaxGeneralDiffPp":0.12,"mddFullDiffPp":2.74,"mddCommonDiffPp":2.74,"turnoverDiffPp":-234.8,"feesDiffKRW":-7952356}}}};
   /* ---- STRATEGY-COMPARE-DATA-END ---- */
 
   function currentPresetDef() {
     return presetById(strategyPreset);
   }
   function presetPreviewActive() {
-    return strategyPreset !== PRESET_DEFAULT;
+    return STRATEGY_PRESETS.some(function (p) { return p.id === strategyPreset; });
   }
   /* 저장된 기본 전략(사용자가 '기본값으로 설정'한 전략)과 지금 보는 전략이 같은지. */
   function presetIsSavedDefault(id) {
@@ -1286,6 +1356,8 @@
   function presetBadgeText(p) {
     return (p.badge ? p.badge + ' · ' : '') + presetStatusText(p.id);
   }
+  /* 전략 선택기 아래에 늘 보이는 한국 ISA 드리프트 안내(2026-12-24 보고서 §5-1 실측 숫자). */
+  var PRESET_DRIFT_BRIEF = '한국 ISA 드리프트 주의 — 목표 코어 51.25% · 총주식 75% · 비주식 25% / 과거 실보유 ±5%p 밴드 드리프트 기준 코어 최저 38.98% · 총주식 최대 79.43% · 비주식 최소 20.52% — 목표 비중 기준이며 실제 보유는 드리프트가 납니다(무관리형 아님).';
   function presetRowsFor(account) {
     var h = holdingsFor(account);
     var savedPrice = (state.accounts[account.id] && state.accounts[account.id].price) || {};
@@ -1300,7 +1372,7 @@
       return { etf: etf.key, name: etfDisplayName(etf.key), role: etf.role, price: price, heldQty: qty, heldValue: qty * price };
     });
   }
-  /* 현재 계좌의 프리셋 미리보기 뷰 — 기본값(l0)이면 null(기존 L0 화면 그대로). */
+  /* 현재 계좌의 프리셋 뷰 — 운영 프리셋이면 항상 전략 기준 계산을 만든다(아카이브 l0 일 때만 null → 기존 L0 경로 보존). */
   function presetView() {
     if (!presetPreviewActive()) return null;
     var account = accountDef();
@@ -1338,6 +1410,18 @@
     var a = STRATEGY_COMPARE.perAccount[accountId];
     return a && a[st] ? { strat: st, data: a[st] } : null;
   }
+  /* 전략 실측 숫자에서 한국 ISA 드리프트 실측값을 꺼내 안내 문장을 만든다(표시 전용). */
+  function presetDriftNoteHtml() {
+    var rc = STRATEGY_COMPARE && STRATEGY_COMPARE.ruleChecks && STRATEGY_COMPARE.ruleChecks.A_B5_K75;
+    var d = rc && rc.dailyActual ? rc.dailyActual : null;
+    var minCore = d ? Number(d.minCore) : 38.98;
+    var maxStock = d ? Number(d.maxStock) : 79.43;
+    var minNon = d ? Number(d.minNonStock) : 20.52;
+    var minCoreDate = d && d.minCoreDate ? d.minCoreDate : '2026-11-25';
+    var maxStockDate = d && d.maxStockDate ? d.maxStockDate : '2026-02-26';
+    var minNonDate = d && d.minNonStockDate ? d.minNonStockDate : '2026-02-26';
+    return '<p class="note warn sp-drift"><b>한국 ISA 드리프트 주의</b> — 목표는 코어 <b>51.25%</b> · 총주식 <b>75%</b> · 비주식 <b>25%</b>지만 ±5%p 밴드 드리프트로 과거 실보유 기준 <b>코어 최저 ' + minCore.toFixed(2) + '%</b>(' + esc(minCoreDate) + ') · <b>총주식 최대 ' + maxStock.toFixed(2) + '%</b>(' + esc(maxStockDate) + ') · 비주식 최소 ' + minNon.toFixed(2) + '%(' + esc(minNonDate) + ')까지 벌어질 수 있습니다. 주식 75% 상한·코어 45% 하한은 목표 비중 기준이며 실제 보유는 드리프트가 납니다 — 무관리형이 아닙니다.</p>';
+  }
   function strategyBarHtml() {
     var p = currentPresetDef();
     var isDef = p.id === defaultStrategyPreset;
@@ -1351,24 +1435,27 @@
     }).join('');
     var acc = accountDef();
     var accStrat = presetAccountStrategy(p.id, acc ? acc.id : tab);
-    /* 기본 전략이 l0 이 아니면 지금이 기본값이어도 계좌별 적용 규칙을 보여 준다. */
-    var showAcc = !isDef || defaultStrategyPreset !== PRESET_DEFAULT;
     var actions = isDef ? '' :
       ' <button type="button" class="sp-set-default" data-set-default="' + esc(p.id) + '">기본값으로 설정</button>' +
       ' <button type="button" class="sp-reset" data-preset="' + esc(defaultStrategyPreset) + '" title="저장된 기본 전략: ' + esc(defP.label) + '">기본값으로 돌아가기</button>';
     return (
-      '<div class="sp-head"><span class="sp-eyebrow">전략 선택</span>' +
+      '<div class="sp-head"><span class="sp-eyebrow">전략 선택 · 운영 2개</span>' +
       '<span class="sp-badge' + (isDef ? '' : ' on') + '">' + esc(presetStatusText(p.id)) + '</span></div>' +
       '<div class="sp-tabs" role="group" aria-label="전략 프리셋 선택">' + btns + '</div>' +
       '<p class="sp-summary">' + p.summary + actions + '</p>' +
-      (showAcc ? '<p class="sp-acc">지금 보는 계좌 ' + esc(acc ? accountLabel(acc) : '') + ' 적용: <b>' + esc(PRESET_STRATEGY_META[accStrat].label) + '</b> — ' + esc(presetRuleText(accStrat)) + '</p>' : '')
+      '<p class="sp-acc">지금 보는 계좌 ' + esc(acc ? accountLabel(acc) : '') + ' 적용: <b>' + esc(PRESET_STRATEGY_META[accStrat].label) + '</b> — ' + esc(presetRuleText(accStrat)) + '</p>' +
+      (p.id === 'allstatic-def10-k75' ? '<p class="note warn sp-drift">' + esc(PRESET_DRIFT_BRIEF) + '</p>' : '')
     );
   }
   function presetQuick30Html(pv) {
     var m = model;
     var season = regimeSeasonWord(m.regime);
     var grade = String(m.regime.label).replace(/^[^()]*/, '').replace(/[()]/g, '');
-    var title = season + (grade ? '(' + grade + ')' : '') + ' 국면';
+    var fixed = Boolean(pv.meta && pv.meta.fixed);
+    /* 완전 고정형은 계절 신호를 쓰지 않는다 — 제목부터 '계절 신호 미적용'을 밝힌다. */
+    var title = fixed
+      ? (pv.strategy === 'A_B5_K75' ? '완전 고정형 · 계절 신호 미적용' : '고정 비중 · 계절 신호 미적용')
+      : season + (grade ? '(' + grade + ')' : '') + ' 국면 · 계절 신호 적용';
     var roleKeys = ['CORE', 'CYCLE', 'DEFENSE', 'TACTICAL', 'OVERLAY'];
     var roleLine = roleKeys
       .filter(function (k) { return pv.byRole[k] != null && pv.byRole[k] > 0.0001; })
@@ -1404,8 +1491,15 @@
         ' · 주식 ' + pct(k.stockAfter, 1) + ' ≤ 75% ' + (stockOk ? '✓' : '✗') +
         ' · 안전자산 ' + pct(k.nonStockAfter, 1) + ' ≥ 25% ' + (nonOk ? '✓' : '✗') +
         ' (KOFR ' + pct(k.kofr, 1) + ' + 국고채3년 ' + pct(k.bond, 1) + ')</span>';
+    } else if (pv.strategy === 'A_B5_K75') {
+      var dk = pv.k75 || {};
+      defenseText =
+        '<b>A_B5_K75 — 완전 고정형 · 계절 신호 미적용 · 코어 51.25% 고정 · 주식 75% 상한·비주식 25%</b>' +
+        ' (C6 OFF · 밴드 ±' + pv.bandPp + '%p)' +
+        '<span class="q30-dim">목표 코어 ' + pct(dk.coreAfter == null ? 51.25 : dk.coreAfter, 2) + ' · 총주식 ' + pct(dk.stockAfter == null ? 75 : dk.stockAfter, 2) + ' · 비주식 ' + pct(dk.nonStockAfter == null ? 25 : dk.nonStockAfter, 2) +
+        ' — 목표 비중 기준 · 실제 보유는 ±5%p 밴드 드리프트로 코어 최저 38.98% · 총주식 최대 79.43%까지 벌어질 수 있음(무관리형 아님)</span>';
     } else if (pv.strategy === 'A_B5' || pv.strategy === 'A_B5_Def10') {
-      defenseText = '<b>' + esc(pv.meta.label) + '</b> — ' + esc(pv.ruleText) + '<span class="q30-dim">고정 비중 · C6 OFF(규칙상 미적용) · 밴드 ±' + pv.bandPp + '%p</span>';
+      defenseText = '<b>' + esc(pv.meta.label) + '</b> — ' + esc(pv.ruleText) + '<span class="q30-dim">완전 고정형 · 계절 신호 미적용 · C6 OFF(규칙상 미적용) · 밴드 ±' + pv.bandPp + '%p</span>';
     } else {
       defenseText = esc(pv.ruleText);
     }
@@ -1414,22 +1508,27 @@
     if (bench && bench.data) {
       var d = bench.data;
       var cur = pv.account.currency;
+      var isIsa = pv.account.id !== 'us-direct';
+      var afterTake = d.postIsaTaxTakeHomeGeneral != null ? d.postIsaTaxTakeHomeGeneral : d.afterTax;
+      var xirrLabel = isIsa ? 'XIRR(ISA세 전)' : '세후 XIRR';
       benchHtml =
-        '<p class="q30-bench"><span class="q30-bench-t">전략 실측 (수정 세금)</span> ' +
-        esc(pv.preset.label) + ' · 이 계좌 ' + esc(bench.strat) + ' — TWR <b>' + pct1(d.cagr) + '</b> · 세후 XIRR <b>' + pct1(d.xirrAfterTax) + '</b> · MDD <b>' + pct1(d.mdd) + '</b> · 세후 최종 <b>' + esc(btMoneyCompact(d.afterTax, cur)) + '</b>' +
-        '<span class="q30-bench-n">' + esc(d.window.start) + '~' + esc(d.window.end) + ' · 잔여 미실현손익 22% 청산세 반영 · bt_core45_out.json 실측</span></p>';
+        '<p class="q30-bench"><span class="q30-bench-t">전략 실측 (' + (isIsa ? 'ISA 만기세 9.9% 반영' : '미국 직투 22% 수정 세금') + ')</span> ' +
+        esc(pv.preset.label) + ' · 이 계좌 ' + esc(bench.strat) + ' — TWR <b>' + pct1(d.cagr) + '</b> · ' + xirrLabel + ' <b>' + pct1(d.xirrAfterTax) + '</b> · MDD <b>' + pct1(d.mdd) + '</b> · 세후 최종 <b>' + esc(btMoneyCompact(afterTake, cur)) + '</b>' +
+        '<span class="q30-bench-n">' + esc(d.window.start) + '~' + esc(d.window.end) + ' · ISA 만기세 일반형(계좌별 200만원 공제) 반영 · 상대 비교용(1인 1계좌·납입한도 미반영) · bt_3acct_allstatic_k75_out.json 실측</span></p>';
     }
+    var driftHtml = pv.strategy === 'A_B5_K75' ? presetDriftNoteHtml() : '';
     return (
       '<div class="q30-inner q30-preset">' +
-      '<div class="q30-head"><div><div class="q30-eyebrow">30초 판단' + (presetIsSavedDefault(pv.preset.id) ? '' : ' · 미리보기') + '</div><h2 class="q30-title">' + esc(title) + '</h2></div>' +
+      '<div class="q30-head"><div><div class="q30-eyebrow">30초 판단 · ' + esc(pv.strategy) + (presetIsSavedDefault(pv.preset.id) ? '' : ' · 미리보기') + '</div><h2 class="q30-title">' + esc(title) + '</h2></div>' +
       '<span class="q30-badge preset">' + esc(presetBadgeText(pv.preset)) + '</span></div>' +
       '<p class="q30-weight">전략 목표 비중 — ' + esc(roleLine) +
       '<span class="q30-dim">주식 비중 <b>' + pct(pv.stockPct, 1) + '</b> (비주식 ' + pct(pv.nonStockPct, 1) + ') · 상위 ' + top3 + '</span></p>' +
       '<ul class="q30-why">' +
-      '<li><span class="q30-k">전략</span><span>' + esc(pv.preset.label) + ' — 이 계좌 <b>' + esc(pv.meta.label) + '</b> · 밴드 ±' + pv.bandPp + '%p · C6 ' + (pv.c6 ? 'ON' : 'OFF') + '</span></li>' +
+      '<li><span class="q30-k">전략</span><span>' + esc(pv.preset.label) + ' — 이 계좌 <b>' + esc(pv.meta.label) + '</b> · 밴드 ±' + pv.bandPp + '%p · C6 ' + (pv.c6 ? 'ON' : 'OFF') + ' · 계절 신호 ' + (fixed ? '미적용' : '적용') + '</span></li>' +
       '<li><span class="q30-k">리밸런싱</span><span>' + rebalText + '</span></li>' +
       '<li><span class="q30-k">방어 상태</span><span>' + defenseText + '</span></li>' +
       '</ul>' +
+      driftHtml +
       benchHtml +
       '</div>'
     );
@@ -1468,6 +1567,7 @@
       '<span class="q30-dim">신규 현금 ' + esc(money(pl.contribution)) + ' · 투입 후 총평가 ' + esc(money(pl.totalAfter)) + ' · 밴드 ±' + pv.bandPp + '%p · ' + esc(pv.preset.label) + ' / ' + esc(pv.strategy) + '</span>';
     return (
       '<p class="note warn po-note"><b>' + esc(presetBadgeText(pv.preset)) + '</b> — ' + esc(presetRuleText(pv.strategy)) + ' · 밴드를 넘은 종목은 목표까지 매수/매도, 밴드 안이면 신규 현금만 목표 비율대로 매수합니다.</p>' +
+      (pv.strategy === 'A_B5_K75' ? presetDriftNoteHtml() : '') +
       '<div class="po-sum">' + sumLine + '</div>' +
       '<div class="po-list">' + activeHtml + '</div>' + keepHtml +
       '<p class="note">' + (pl.empty ? '계좌가 비어 있어 신규 현금을 목표 비율대로 첫 매수하는 계획입니다. ' : '현재 보유·현금(입력값)과 신규 현금을 합쳐 계산했습니다. ') +
@@ -1617,6 +1717,7 @@
     return (
       '<section class="card bt-vs" id="bt-vs">' +
       '<h2>내 전략 vs 정적 벤치마크</h2>' +
+      '<p class="note ref-note"><b>참고 — 오리지널 4계절(L0) 기준</b> · 현재 기본 전략 AllStatic-Def10-K75 와 ① Dual-K75 의 실측 비교는 바로 아래 <b>전략 비교</b> 카드가 기준입니다. 이 카드는 L0(국면 규칙 + C6) 참고 계산입니다.</p>' +
       '<p class="hint">계좌별 <b>세금·환율 반영 성과</b>를 <b>4계절 단순평균 고정(정적 벤치마크 A)</b>과 나란히 비교합니다. 내 전략 = 1번 탭 국면 규칙 + C6 4계층 위험 상한. 막대는 전략 자체 연평균 수익률(TWR), 아래 숫자는 내 돈 기준 연평균(IRR)·최대낙폭(MDD)이며 <b>앞이 내 전략, 뒤가 정적 벤치마크 A</b>입니다.</p>' +
       '<div class="vs-list">' + cards + '</div>' +
       '<p class="note">계산 근거 — <b>data/backtest.json</b> 실데이터를 각 계좌 기본 설정(적립식 · 기본 월 납입액 · 계좌 시작일 · C6 4계층 위험 상한 ON)으로 다시 계산했습니다. 전략과 정적 벤치마크에 같은 날짜·같은 금액·같은 거래비용·세금·환율을 적용했고, 정적 벤치마크는 위험 상한 없이 4계절 평균 비중을 고정해 적립한 결과입니다(더미 숫자 아님).</p>' +
@@ -1630,7 +1731,18 @@
   function renderHero() {
     var m = model;
     var quality = m.dataQuality.quality;
+    var pv = presetPreviewActive() ? presetView() : null;
     var v = verdict();
+    /* 완전 고정형(계절 신호 미적용) 계좌는 오늘의 판단도 전략 기준으로 바꾼다. */
+    if (pv && pv.meta && pv.meta.fixed) {
+      if (pv.strategy === 'A_B5_K75') {
+        v = { line: '한국 ISA 완전 고정 — 계절 신호 미적용', sub: '코어 069500 51.25% 고정 · 총주식 75% 상한 · 비주식 25% · ±5%p 밴드 · C6 OFF', tone: 'info' };
+      } else if (pv.strategy === 'A_B5_Def10') {
+        v = { line: '미국 직투 완충형 고정 — 계절 신호 미적용', sub: 'Def10 코어 45% · 섹터 7종 24.75% · SGOV 8.5% · IEF 10% · TLT 3% · GLD 8.75% · ±5%p 밴드 · C6 OFF', tone: 'info' };
+      } else {
+        v = { line: '고정 비중 — 계절 신호 미적용', sub: '4계절 평균 고정 · ±5%p 밴드 · C6 OFF', tone: 'info' };
+      }
+    }
     /* 19라운드 P0-1 — '자동 7 + 수동 3' 하드코딩 제거. 지금 계좌의 지표에서 센다(한국 ISA는 자동 0 + 수동 10). */
     var autoCount = m.macro.indicators.filter(function (i) { return i.auto; }).length;
     var manualCount = m.macro.indicators.length - autoCount;
@@ -1690,20 +1802,27 @@
         stateBits.map(function (s) { return '<span class="state-pill warn">' + esc(s) + '</span>'; }).join('') +
         '<span class="hero-states-note">판정의 전제가 다 채워지지 않았다는 뜻입니다 — 숨기지 않고 그대로 적습니다.</span></p>'
       : '';
-    var presetHeroNote = presetPreviewActive()
-      ? '<p class="note warn hero-preset-note"><b>' + esc(currentPresetDef().label) + ' ' + esc(presetStatusText(strategyPreset)) + '</b> — 위 30초 판단·1분 매수 주문표는 이 전략 기준입니다. 아래 상세(국면·축·게이트·섹션)는 오리지널 4계절 기준 그대로입니다 — 전략 선택기에서 \'오리지널 4계절\'을 고르면 이 안내가 꺼집니다.</p>'
+    var fixedHero = Boolean(pv && pv.meta && pv.meta.fixed);
+    var presetHeroNote = presetPreviewActive() && pv
+      ? '<p class="note warn hero-preset-note"><b>' + esc(currentPresetDef().label) + ' · ' + esc(pv.meta.label) + ' · ' + esc(presetStatusText(strategyPreset)) + '</b> — 위 30초 판단·1분 매수 주문표·이번 달 조정은 이 전략 기준입니다. ' +
+        (fixedHero
+          ? '이 계좌는 <b>완전 고정형(계절 신호 미적용 · 밴드 ±' + pv.bandPp + '%p)</b>입니다. 아래 국면·축·점수·안전 규칙 상세는 <b>참고용 오리지널 4계절(L0)</b> 분석입니다.'
+          : '이 계좌는 <b>' + esc(pv.meta.label) + '</b>(L0 기반 계절 규칙 + C6 ON · 밴드 ±' + pv.bandPp + '%p)입니다. 아래 국면·축 상세는 L0 기준 참고 분석입니다.') +
+        '</p>'
       : '';
+    var heroEyebrow = '오늘의 판단' + (pv ? (fixedHero ? ' · 완전고정 방어형(계절 신호 미적용)' : ' · ' + esc(pv.strategy)) : '');
     var html =
       presetHeroNote +
       '<div class="verdict ' + v.tone + '">' +
-      '<div class="eyebrow">오늘의 판단' + tip(TIPS.verdict) + '</div>' +
+      '<div class="eyebrow">' + heroEyebrow + tip(TIPS.verdict) + '</div>' +
       '<h2 class="verdict-line">' + esc(v.line) + '</h2>' +
       '<p class="verdict-sub">' + esc(v.sub) + '</p>' +
       '</div>' +
       '<div class="summary-line">' + summary + '</div>' +
-      '<div class="regime regime-row">' +
+      '<div class="regime regime-row' + (fixedHero ? ' ref' : '') + '">' +
+      (fixedHero ? '<span class="ref-tag">L0 참고</span>' : '') +
       '<span class="season" style="color:' + seasonInk(m.regime.label) + '">' + esc(regimeSeasonWord(m.regime)) + '</span>' +
-      '<span class="regime-mid">' + esc(String(m.regime.label).replace(/^[^()]*/, '').replace(/[()]/g, '')) + ' 국면</span>' +
+      '<span class="regime-mid">' + esc(String(m.regime.label).replace(/^[^()]*/, '').replace(/[()]/g, '')) + ' 국면' + (fixedHero ? ' (계절 신호 미적용)' : '') + '</span>' +
       '<span class="fit">' + esc(fitText()) + tip(TIPS.fit) + '</span>' +
       '</div>' +
       scoreNote +
@@ -1723,7 +1842,7 @@
         : '') +
       /* 23라운드 ⑥ — 한국 계좌 판정의 입력이 무엇인지 숨기지 않고 적는다. */
       (m.macro.market === 'kr'
-        ? '<p class="hero-note"><b>판정 입력</b> — 이 판정은 <b>한국 10지표</b>(ECOS 자동 9 + 수출 수동 1)로 계산합니다. 미국 지표는 이 계좌 판정에 쓰지 않습니다 — 시뮬레이션의 한국 ISA 는 미국 신호를 쓴 <b>가정</b>이고, 2번 탭의 한국 3축(ECOS·KOSIS)은 <b>참고 표시(비중 미연결)</b>입니다.</p>'
+        ? '<p class="hero-note"><b>판정 입력</b> — 이 판정은 <b>한국 10지표</b>(ECOS 자동 9 + 수출 수동 1)로 계산합니다 (아래 국면·축은 L0 참고 분석). 미국 지표는 이 계좌 판정에 쓰지 않습니다 — 시뮬레이션의 한국 ISA 는 미국 신호를 쓴 <b>가정</b>이고, 2번 탭의 한국 3축(ECOS·KOSIS)은 <b>참고 표시(비중 미연결)</b>입니다.</p>'
         : '') +
       '<button class="row-link" data-act="holdings">' + (hasHoldings(accountDef()) ? '보유수량·현금 수정 →' : '보유수량·현금 입력하기 (선택) →') + '</button>';
     var heroBox = document.getElementById('hero');
@@ -1840,7 +1959,50 @@
     );
   }
 
+  /* 이번 달 조정 — 지금 고른 전략(① Dual-K75 / AllStatic-Def10-K75)의 목표 비중·밴드로 보여 준다.
+   * 아카이브 l0 경로(아래)는 계산 보존용으로만 남겼다. */
+  function sectionOrdersPresetHtml(pv) {
+    var pl = pv.plan;
+    var rows = pl.rows
+      .slice()
+      .sort(function (a, b) { return b.targetPct - a.targetPct; })
+      .map(function (r) {
+        var diff = r.diffPp;
+        var cls = diff > 0.05 ? 'plus' : diff < -0.05 ? 'minus' : '';
+        var right = pl.empty ? '목표 ' + pct(r.targetPct, 1) : r.side === '유지' ? '유지' : r.side + ' ' + (Math.round(r.qty * 10000) / 10000) + '주 · ' + money(r.amount);
+        return (
+          '<li><span class="name">' + esc(r.etf) + '</span>' +
+          '<span class="desc">' + (etfDesc(r.etf) ? '<span class="etf-desc">' + esc(etfDesc(r.etf)) + '</span>' : '') +
+          esc(r.role) + ' · 목표 ' + pct(r.targetPct, 1) + ' · 현재 ' + pct(r.currentPct, 1) + ' (' + (diff >= 0 ? '+' : '−') + Math.abs(diff).toFixed(1) + '%p)</span>' +
+          '<span class="amount ' + (pl.empty ? '' : cls) + '">' + esc(right) + '</span></li>'
+        );
+      })
+      .join('');
+    var orders = pl.rows.filter(function (r) { return r.side !== '유지'; });
+    var orderText = orders.length
+      ? orders
+          .slice(0, 6)
+          .map(function (r) { return esc(r.etf) + ' ' + r.side + ' ' + Math.abs(r.qty) + '주'; })
+          .join(' · ')
+      : '지금은 주문 없음';
+    return (
+      '<section class="card sec-orders"><h2>이번 달 조정' + tip(TIPS.orders) + ' <span class="ref-tag">' + esc(pv.preset.label) + '</span></h2>' +
+      '<p class="hint">지금 전략 <b>' + esc(pv.preset.label) + '</b> · 이 계좌 <b>' + esc(pv.meta.label) + '</b> — 밴드 ±' + pv.bandPp + '%p · C6 ' + (pv.c6 ? 'ON' : 'OFF') + ' · 계절 신호 ' + (pv.meta.fixed ? '미적용(완전 고정형)' : '적용') + '. ' + esc(pv.ruleText) + '</p>' +
+      (pv.strategy === 'A_B5_K75' ? presetDriftNoteHtml() : '') +
+      '<ul class="list">' + rows + '</ul>' +
+      (pl.empty ? '<p class="note">계좌가 비어 있어(보유·현금 0) 목표 비중만 보여줍니다. 보유수량과 현금을 입력하면 실제 차이와 주문 수량을 계산합니다.</p>' : '') +
+      '<p class="note">' + esc(orderText) +
+      ' · 신규 현금 ' + esc(money(pl.contribution)) + ' · 투입 후 총평가 ' + esc(money(pl.totalAfter)) + (pl.cashLimited ? ' · 현금 부족으로 매수 축소' : '') + '</p>' +
+      '<p class="note ref-note"><b>참고</b> — 오리지널 4계절(L0)의 국면 기반 조정 계산은 내부에 그대로 보존되어 있지만, 지금 화면의 목표 비중·주문은 전략 선택기에서 고른 전략 기준입니다.</p>' +
+      '<button class="row-link" data-act="holdings">보유수량·현금·평단 입력 →</button>' +
+      '</section>'
+    );
+  }
   function sectionOrders() {
+    if (presetPreviewActive()) {
+      var pv = presetView();
+      if (pv) return sectionOrdersPresetHtml(pv);
+    }
     var m = model;
     var empty = !(m.orders.total > 0);
     var rows = m.gates.rows
@@ -2053,10 +2215,16 @@
     var account = accountDef();
     var c = contribAmount(account);
     var saved = state.contrib[account.id] != null;
+    var presetOn = presetPreviewActive();
+    var accStrat = presetAccountStrategy(strategyPreset, account.id);
+    var accMeta = PRESET_STRATEGY_META[accStrat] || PRESET_STRATEGY_META.L0;
+    var intro = presetOn
+      ? '이번 달 <b>신규 현금(월급 등)</b>과 보유 현금을 합쳐 <b>' + esc(currentPresetDef().label) + '</b> 목표 비중에 맞추는 계획입니다. 밴드 ±' + accMeta.bandPp + '%p를 넘은 종목은 목표까지 <b>매수·매도</b>, 밴드 안이면 신규 현금만 목표 비율대로 배분합니다(실제 주문이 아니라 <b>계획 예시</b>).'
+      : '팔지 않고 <b>이번 달 신규 현금(월급 등)</b>만 넣어 목표 비중에 맞춰 어느 종목을 몇 주·얼마씩 살지 계산합니다(매수 전용 · 매도 없음). 실제 주문이 아니라 <b>계획 예시</b>입니다.';
     return (
       '<section class="card sec-contrib buy-sheet"><h2>1분 매수 주문표' + tip(TIPS.contrib) + '</h2>' +
-      '<p class="hint">팔지 않고 <b>이번 달 신규 현금(월급 등)</b>만 넣어 목표 비중에 맞춰 어느 종목을 몇 주·얼마씩 살지 계산합니다(매수 전용 · 매도 없음). 실제 주문이 아니라 <b>계획 예시</b>입니다.</p>' +
-      (presetPreviewActive() ? '<p class="hint">지금은 <b>' + esc(currentPresetDef().label) + '</b> ' + esc(presetStatusText(strategyPreset)) + ' — 밴드 ±' + presetAccountBand(strategyPreset, tab) + '%p를 넘으면 매도도 표시합니다.</p>' : '') +
+      '<p class="hint">' + intro + '</p>' +
+      (presetOn ? '<p class="hint">지금은 <b>' + esc(currentPresetDef().label) + '</b> ' + esc(presetStatusText(strategyPreset)) + ' · 이 계좌 <b>' + esc(accMeta.label) + '</b> — 밴드 ±' + accMeta.bandPp + '%p · C6 ' + (accMeta.c6 ? 'ON' : 'OFF') + ' · 계절 신호 ' + (accMeta.fixed ? '미적용(완전 고정형)' : '적용') + '.</p>' : '') +
       '<div class="contrib-input bs-budget">' +
       '<label for="contrib-amount">이번 달 신규 현금</label>' +
       (account.currency === 'USD' ? '<span class="cur">$</span>' : '') +
@@ -2213,13 +2381,18 @@
   }
 
   function sectionGlossary() {
+    var pv = presetPreviewActive() ? presetView() : null;
+    var bandLine = pv
+      ? '지금 전략은 ' + pv.preset.label + ' · 이 계좌 ' + pv.meta.label + ' — 밴드 ±' + pv.bandPp + '%p, C6 ' + (pv.c6 ? 'ON' : 'OFF') + ', 계절 신호 ' + (pv.meta.fixed ? '미적용(완전 고정형)' : '적용') + '. 밴드 안쪽 차이는 거래하지 않습니다(수수료·세금 아끼기).'
+      : '목표와 1%포인트 안쪽 차이는 거래하지 않습니다(수수료·세금 아끼기).';
     var items = [
-      ['국면(계절)', '겨울=경기 둔화·물가 안정, 봄=회복, 여름=확장, 가을=둔화. 이 4계절은 공식 경기침체(NBER) 판정이 아니며, "여름 88점"은 확률이 아니라 모델 안에서 얼마나 잘 맞는지 나타내는 상대 점수입니다.'],
+      ['국면(계절)', '겨울=경기 둔화·물가 안정, 봄=회복, 여름=확장, 가을=둔화. 이 4계절은 공식 경기침체(NBER) 판정이 아니며, "여름 88점"은 확률이 아니라 모델 안에서 얼마나 잘 맞는지 나타내는 상대 점수입니다. AllStatic-Def10-K75 는 이 계절 신호를 쓰지 않는 완전 고정형입니다.'],
       ['그대로 두기 / 관찰 / 일부 실행 / 실행', 'HOLD / WATCH / CONFIRM / IMPLEMENT. 관찰은 매매를 멈추고, 일부 실행은 목표 차이의 40%만 옮깁니다.'],
       ['CORE / CYCLE / DEFENSE', '중심축(시장 전체) / 경기에 따라 기우는 위성 / 둔화 때 충격을 줄이는 방어 자산.'],
       ['매수 전 안전점검', '"지금 더 사도 되나?"를 이익·추세·가격으로 한 번 더 검사하는 문입니다.'],
       ['위험 한도 점검', '한 상품에 너무 몰리지 않았는지, 중심축이 너무 얇지 않은지 보는 마지막 안전장치입니다.'],
-      ['밴드(1%포인트)', '목표와 1%포인트 안쪽 차이는 거래하지 않습니다(수수료·세금 아끼기).'],
+      ['밴드(전략별 ±%p)', bandLine],
+      ['C6 4계층 위험 필터', 'L0 기반 계절 전략(① Dual-K75 의 한국 ISA K75_Core45)에만 적용됩니다. 완전 고정형(AllStatic-Def10-K75 · 미국 계좌 A_B5)은 C6 OFF(규칙상 미적용)입니다.'],
       ['신선도', '지표가 최신인지 표시입니다. 신선 / 주의 / 오래됨 / 날짜없음.'],
       ['현금성 대기', '안전점검에 막힌 비중을 억지로 다른 ETF에 넣지 않고 잠시 쌓아 두는 자리(SGOV·KOFR 등)입니다.'],
       ['IRR / TWR', 'IRR은 내가 넣은 돈과 시점을 반영한 연평균(내 적립 수익률), TWR은 납입 영향을 뺀 전략 자체 수익률입니다.'],
@@ -3306,11 +3479,17 @@
   function sectionsHtml() {
     var wide = !!(window.matchMedia && window.matchMedia('(min-width: 768px)').matches);
     var banner = cycleCombineBanner();
+    var pv = presetPreviewActive() ? presetView() : null;
+    var activeLabel = pv ? pv.preset.label + ' · 이 계좌 ' + pv.meta.label : 'L0 (오리지널 4계절)';
+    var refNote = pv
+      ? '<p class="note ref-note"><b>참고 — 오리지널 4계절(L0) 분석</b> · 현재 전략 <b>' + esc(activeLabel) + '</b>' + (pv.meta.fixed ? '은 계절 신호를 쓰지 않는 완전 고정형입니다.' : '은 L0 기반 계절 규칙(C6 ON · ±1%p 밴드)입니다.') + ' 아래 4축·국면·안전 규칙 상세는 L0 분석(참고)이며, 목표 비중·주문은 위 30초 판단·1분 주문표·이번 달 조정이 기준입니다.</p>'
+      : '';
     if (!wide) {
-      return banner + sectionAxes() + sectionRegimeMix() + sectionOrders() + sectionChecks() + sectionStopList() + sectionData() + sectionGlossary();
+      return banner + refNote + sectionAxes() + sectionRegimeMix() + sectionOrders() + sectionChecks() + sectionStopList() + sectionData() + sectionGlossary();
     }
     return (
       banner +
+      refNote +
       '<div class="sec-cols">' +
       '<div class="sec-col">' + sectionAxes() + sectionRegimeMix() + '</div>' +
       '<div class="sec-col">' + sectionOrders() + sectionChecks() + '</div>' +
@@ -3335,7 +3514,7 @@
     document.getElementById('backtest').hidden = true;
     document.getElementById('cycle').hidden = true;
     document.getElementById('sections').hidden = false;
-    /* 2026-12-22 — 전략 선택기(오리지널 4계절 · ① Dual-K75 (Core45) · ③ Def10-K75 (Core45)) → 30초 판단 → 1분 매수 주문표 */
+    /* 2026-12-24 v43 — 전략 선택기(운영 2개: AllStatic-Def10-K75 · ① Dual-K75) → 30초 판단 → 1분 매수 주문표 */
     var sb = document.getElementById('strategy-bar');
     if (sb) {
       sb.hidden = false;
@@ -4098,83 +4277,122 @@
     );
   }
 
-  /* 2026-12-22 — 간이 전략 시뮬레이션 탭의 3전략 비교 카드.
-   * bt_core45_out.json 실측(수정 세금: 잔여 미실현손익 22% 청산세 + 세후 XIRR) 요약을 보여 준다.
+  /* 2026-12-24 v43 — 간이 전략 시뮬레이션 탭의 전략 비교 카드.
+   * bt_3acct_allstatic_k75_out.json 실측(ISA 만기세 9.9% 일반형 반영 · 미국 직투 22% 수정 세금) 요약을 보여 준다.
+   * 운영 버튼은 2개(AllStatic-Def10-K75 · ① Dual-K75)이고, L0 는 참고·미통과 비교 행으로만 둔다.
    * 선택은 오늘의 판단 탭 전략 선택기와 같은 localStorage 키(strategyPreset)를 쓴다. */
   function btPresetCompareCard() {
     if (!STRATEGY_COMPARE) return '';
-    var ids = ['l0', 'dual-k75-c45', 'def10-k75-c45'];
     var curId = strategyPreset;
-    var btns = ids.map(function (id) {
-      var p = presetById(id);
-      var on = id === curId;
-      var pinned = id === defaultStrategyPreset;
-      return '<button type="button" class="sp-btn' + (on ? ' on' : '') + (pinned ? ' is-default' : '') + '" data-bt-preset="' + esc(id) + '" aria-pressed="' + String(on) + '"' +
+    var ids = STRATEGY_PRESETS.map(function (p) { return p.id; });
+    var rowIds = ids.concat(['l0']);
+    var btns = STRATEGY_PRESETS.map(function (p) {
+      var on = p.id === curId;
+      var pinned = p.id === defaultStrategyPreset;
+      return '<button type="button" class="sp-btn' + (on ? ' on' : '') + (pinned ? ' is-default' : '') + '" data-bt-preset="' + esc(p.id) + '" aria-pressed="' + String(on) + '"' +
         (pinned ? ' aria-description="저장된 기본 전략"' : '') + '>' +
         (pinned ? '<span class="sp-pin" aria-hidden="true">★</span> ' : '') + esc(p.short) + '</button>';
     }).join('');
-    var sel = STRATEGY_COMPARE.presets[curId] || STRATEGY_COMPARE.presets.l0;
+    var sel = STRATEGY_COMPARE.presets[curId] || STRATEGY_COMPARE.presets[PRESET_DEFAULT] || STRATEGY_COMPARE.presets.l0;
     var combo = STRATEGY_COMPARE.integrated[sel.combo];
     var full = combo.full;
     var y = combo.y2017;
+    var pct2 = function (v) { return v == null || !isFinite(v) ? '—' : Number(v).toFixed(2) + '%'; };
+    var mdd2 = function (m) { return m == null ? '—' : pct2(m.precise != null ? m.precise : m.pct); };
+    var taxXirr = function (r) { return r && r.xirrPostIsaTaxGeneral != null ? r.xirrPostIsaTaxGeneral : r ? r.xirrAfterTax : null; };
+    var taxTake = function (r) { return r && r.postIsaTaxTakeHomeGeneral != null ? r.postIsaTaxTakeHomeGeneral : r ? r.afterTax : null; };
+    var taxMult = function (r) { return r && r.postIsaTaxGeneralMultiple != null ? r.postIsaTaxGeneralMultiple : r ? r.afterTaxMultiple : null; };
     var tiles =
       '<div class="bt-tiles bt-preset-tiles">' +
       '<div class="bt-tile"><span class="k">통합 TWR (전 기간)</span><b class="v">' + pct1(full.cagr) + '</b></div>' +
-      '<div class="bt-tile"><span class="k">세후 XIRR (전 기간)</span><b class="v">' + pct1(full.xirrAfterTax) + '</b></div>' +
-      '<div class="bt-tile"><span class="k">MDD (전 기간)</span><b class="v down">' + pct1(full.mdd.pct) + '</b></div>' +
-      '<div class="bt-tile"><span class="k">세후 최종자산</span><b class="v">' + esc(wonShort(full.afterTax)) + '</b><span class="s">×' + Number(full.afterTaxMultiple).toFixed(2) + '</span></div>' +
+      '<div class="bt-tile"><span class="k">세후 XIRR (ISA 만기세 반영)</span><b class="v">' + pct1(taxXirr(full)) + '</b></div>' +
+      '<div class="bt-tile"><span class="k">MDD (전 기간)</span><b class="v down">' + mdd2(full.mdd) + '</b></div>' +
+      '<div class="bt-tile"><span class="k">세후 최종자산 (일반형)</span><b class="v">' + esc(wonShort(taxTake(full))) + '</b><span class="s">×' + Number(taxMult(full)).toFixed(2) + '</span></div>' +
       '</div>';
     var yLine =
-      '<p class="bt-preset-y17"><b>공통기간 2017-10-17~2026-12-18</b> — TWR <b>' + pct1(y.cagr) + '</b> · 세후 XIRR <b>' + pct1(y.xirrAfterTax) + '</b> · MDD <b>' + pct1(y.mdd.pct) + '</b> · 세후 최종 <b>' + esc(wonShort(y.afterTax)) + '</b> (×' + Number(y.afterTaxMultiple).toFixed(2) + ')</p>';
+      '<p class="bt-preset-y17"><b>공통기간 2017-10-17~2026-12-18</b> — TWR <b>' + pct1(y.cagr) + '</b> · 세후 XIRR <b>' + pct1(taxXirr(y)) + '</b> · MDD <b>' + mdd2(y.mdd) + '</b> · 세후 최종 <b>' + esc(wonShort(taxTake(y))) + '</b> (×' + Number(taxMult(y)).toFixed(2) + ')</p>';
     var acctRows = ['us-direct', 'us-isa', 'kospi-isa'].map(function (id) {
       var st = sel.accounts[id];
       var d = STRATEGY_COMPARE.perAccount[id] && STRATEGY_COMPARE.perAccount[id][st];
       if (!d) return '';
       var nm = id === 'us-direct' ? '미국 직투' : id === 'us-isa' ? '미국 ISA(가정)' : '한국 ISA(가정)';
       var cur = id === 'us-direct' ? 'USD' : 'KRW';
+      var take = d.postIsaTaxTakeHomeGeneral != null ? d.postIsaTaxTakeHomeGeneral : d.afterTax;
       return (
         '<tr' + (id === tab ? ' class="on"' : '') + '><td>' + esc(nm) + '<span class="dim"> ' + esc(st) + '</span></td>' +
         '<td>' + esc(d.window.start) + '~' + esc(d.window.end) + '</td>' +
-        '<td>' + pct1(d.cagr) + '</td><td>' + pct1(d.xirrAfterTax) + '</td><td>' + pct1(d.mdd) + '</td>' +
-        '<td>' + esc(btMoneyCompact(d.afterTax, cur)) + '</td></tr>'
+        '<td>' + pct1(d.cagr) + '</td><td>' + pct1(d.xirrAfterTax) + '</td><td>' + mdd2({ precise: d.mddPrecise, pct: d.mdd }) + '</td>' +
+        '<td>' + esc(btMoneyCompact(take, cur)) + '</td></tr>'
       );
     }).join('');
-    var cmpRows = ids.map(function (id) {
+    var cmpRows = rowIds.map(function (id) {
       var p = STRATEGY_COMPARE.presets[id];
+      if (!p) return '';
       var c = STRATEGY_COMPARE.integrated[p.combo];
       var on = id === curId;
       var isDef = id === defaultStrategyPreset;
       var tagTxt = on && isDef ? '기본값 · 선택' : on ? '선택' : isDef ? '기본값' : '';
+      var gateTag = p.gate === 'PASS' ? ' <span class="tag ok">PASS</span>' : p.gate === 'FAIL' ? ' <span class="tag warn">FAIL · 참고</span>' : '';
       return (
-        '<tr' + (on ? ' class="on"' : '') + '><td>' + esc(p.label) + (tagTxt ? ' <span class="tag ok">' + tagTxt + '</span>' : '') + '</td>' +
-        '<td>' + pct1(c.full.cagr) + '</td><td>' + pct1(c.full.xirrAfterTax) + '</td><td>' + pct1(c.full.mdd.pct) + '</td>' +
-        '<td>' + esc(wonShort(c.full.afterTax)) + ' <span class="dim">×' + Number(c.full.afterTaxMultiple).toFixed(2) + '</span></td></tr>'
+        '<tr' + (on ? ' class="on"' : '') + '><td>' + esc(p.label) + gateTag + (tagTxt ? ' <span class="tag ok">' + tagTxt + '</span>' : '') + '<span class="dim bt-preset-legacy">' + (p.legacy ? ' 참고·미통과' : '') + '</span></td>' +
+        '<td>' + pct1(c.full.cagr) + '</td><td>' + pct1(taxXirr(c.full)) + '</td><td>' + mdd2(c.full.mdd) + '</td>' +
+        '<td>' + esc(wonShort(taxTake(c.full))) + ' <span class="dim">×' + Number(taxMult(c.full)).toFixed(2) + '</span></td></tr>'
       );
     }).join('');
-    var yCmp = ids.map(function (id) {
+    var yCmp = rowIds.map(function (id) {
       var p = STRATEGY_COMPARE.presets[id];
+      if (!p) return '';
       var c = STRATEGY_COMPARE.integrated[p.combo].y2017;
-      return '<b>' + esc(p.label) + '</b> 세후 XIRR ' + pct1(c.xirrAfterTax) + ' · MDD ' + pct1(c.mdd.pct) + ' · TWR ' + pct1(c.cagr);
+      return '<b>' + esc(p.label) + '</b> 세후 XIRR ' + pct1(taxXirr(c)) + ' · MDD ' + mdd2(c.mdd) + ' · TWR ' + pct1(c.cagr);
     }).join(' / ');
-    var tc = STRATEGY_COMPARE.core45Check.targetLog;
-    var floorMonths = (tc.floorAppliedMonths || []).map(function (m) { return m.month; }).join(', ');
+    var rc = STRATEGY_COMPARE.ruleChecks || {};
+    var k75 = rc.K75_Core45 || {};
+    var k75Daily = k75.dailyActual || {};
+    var tc = rc.k75TargetLog || {};
     var k75line =
-      'K75_Core45 목표 검증 — ' + tc.months + '개월 · 최저 CORE ' + tc.minCore + '% · 최대 총주식 ' + tc.maxStock + '% · 최소 비주식 ' + tc.minNonStock + '% · 전부 통과 ' + (tc.allPass ? '✓' : '✗') +
-      ' · 코어 45% 하한 발동 ' + (tc.floorAppliedMonths || []).length + '개월 (' + floorMonths + ')';
+      'K75_Core45(① Dual-K75 한국 ISA) 목표 검증 — ' + (tc.months || 111) + '개월 · 최저 CORE ' + (tc.minCore || 45) + '% · 최대 총주식 ' + (tc.maxStock || 75) + '% · 최소 비주식 ' + (tc.minNonStock || 25) + '% · 목표 전부 통과 ' + (tc.allPass ? '✓' : '✗') +
+      ' · 과거 실보유 기준 코어 최저 ' + (k75Daily.minCore != null ? k75Daily.minCore : 40.02) + '% · 총주식 최대 ' + (k75Daily.maxStock != null ? k75Daily.maxStock : 78.53) + '% · 비주식 최소 ' + (k75Daily.minNonStock != null ? k75Daily.minNonStock : 21.42) + '%' +
+      ' · 상한 발동 ' + (k75.stockCapTriggered != null ? k75.stockCapTriggered : 44) + '회 · 거래 ' + Number(k75.trades != null ? k75.trades : 2605).toLocaleString('ko-KR') + '회';
+    var a5k = rc.A_B5_K75 || {};
+    var a5d = a5k.dailyActual || {};
+    var tgt = a5k.target || {};
+    var driftNums =
+      '코어 ' + (tgt['069500'] != null ? tgt['069500'] : 51.25).toFixed(2) + '% · 총주식 75.00% · 비주식 25.00%';
+    var driftActual =
+      '과거 실보유 밴드 드리프트 — 코어 최저 ' + (a5d.minCore != null ? a5d.minCore : 38.98).toFixed(2) + '%(' + esc(a5d.minCoreDate || '2026-11-25') + ') · 총주식 최대 ' + (a5d.maxStock != null ? a5d.maxStock : 79.43).toFixed(2) + '%(' + esc(a5d.maxStockDate || '2026-02-26') + ') · 비주식 최소 ' + (a5d.minNonStock != null ? a5d.minNonStock : 20.52).toFixed(2) + '%(' + esc(a5d.minNonStockDate || '2026-02-26') + ')' +
+      ' · 코어<45 ' + (a5d.daysCoreBelow45 != null ? a5d.daysCoreBelow45 : 59) + '일 · 총주식>75 ' + (a5d.daysStockAbove75 != null ? a5d.daysStockAbove75 : 1000) + '일 · 비주식<25 ' + (a5d.daysNonBelow25 != null ? a5d.daysNonBelow25 : 1052) + '일' +
+      ' · 상한 발동 ' + (a5k.stockCapTriggered != null ? a5k.stockCapTriggered : 57) + '회 · 거래 ' + Number(a5k.trades != null ? a5k.trades : 1497).toLocaleString('ko-KR') + '회';
+    var a5line =
+      'A_B5_K75(AllStatic-Def10-K75 한국 ISA) 목표 — ' + driftNums + ' (고정 · 항상 충족) · ' + driftActual + ' — 주식 75% 상한·코어 45% 하한은 목표 비중 기준이며 실제 보유는 드리프트가 납니다(무관리형 아님).';
+    var arch = STRATEGY_COMPARE.archived && STRATEGY_COMPARE.archived.def10k75;
+    var archC = arch ? STRATEGY_COMPARE.integrated[arch.combo] : null;
+    var archLine = arch && archC
+      ? '<p class="note bt-preset-foot"><b>아카이브(운영 버튼 아님) — ' + esc(arch.label) + '</b> — ' + esc(arch.note) + '. 참고 실측: 세후 XIRR <b>' + pct1(taxXirr(archC.full)) + '</b> · 세후 최종 <b>' + esc(wonShort(taxTake(archC.full))) + '</b> · MDD <b>' + mdd2(archC.full.mdd) + '</b> · 2017~ 공통 MDD ' + mdd2(archC.y2017.mdd) + '. 옛 ID(def10-k75-c45)는 저장값에서 AllStatic-Def10-K75로 안전 이전됩니다.</p>'
+      : '';
+    var sh = STRATEGY_COMPARE.shadow && STRATEGY_COMPARE.shadow['allstatic-k75'];
+    var shC = sh ? STRATEGY_COMPARE.integrated[sh.combo] : null;
+    var shLine = sh && shC
+      ? '<p class="note bt-preset-foot"><b>섀도우 보존(운영 버튼 금지) — ' + esc(sh.label) + '</b> — ' + esc(sh.reason) + '. 참고 실측: 세후 XIRR <b>' + pct1(taxXirr(shC.full)) + '</b> · 세후 최종 <b>' + esc(wonShort(taxTake(shC.full))) + '</b> · 전 기간 MDD <b>' + mdd2(shC.full.mdd) + '</b>(한도 −22.90% 대비 0.04%p 초과 FAIL).</p>'
+      : '';
     return (
       '<section class="card bt-preset" id="bt-preset-compare">' +
-      '<h2>3전략 비교 — 수정 세금 기준 실측</h2>' +
-      '<p class="hint">전략을 고르면 그 전략의 3계좌 통합·계좌별 실측 성과를 보여줍니다. 수치는 bt_core45_out.json 실측(종료 2026-12-18)이며, <b>잔여 미실현손익 22% 청산세</b>와 <b>세후 XIRR</b> 기준입니다. 아래 계좌별 상세 시뮬레이터·차트는 현재 데이터·기존 세금 기준(실현차익만)의 오리지널 4계절 계산입니다.</p>' +
+      '<h2>전략 비교 — ISA 만기세 9.9% 반영 실측</h2>' +
+      '<p class="hint">운영 전략 2개(AllStatic-Def10-K75 · ① Dual-K75)를 고르면 그 전략의 3계좌 통합·계좌별 실측 성과를 보여줍니다. 수치는 bt_3acct_allstatic_k75_out.json 실측(종료 2026-12-18)이며, <b>ISA 만기세 9.9% 반영(일반형 계좌별 200만원 공제)</b>과 <b>미국 직투 22% 수정 세금</b> · <b>세후 XIRR</b> 기준입니다. 아래 계좌별 상세 시뮬레이터·차트와 ‘내 전략 vs 정적 벤치마크’ 카드는 기존 세금 기준(ISA세 전 · 실현차익만)·오리지널 4계절(L0) 참고 계산입니다.</p>' +
       '<div class="sp-tabs bt-preset-tabs" role="group" aria-label="시뮬레이션 전략 선택">' + btns + '</div>' +
-      '<p class="bt-preset-rule"><b>' + esc(sel.label) + '</b> — ' + esc(sel.rule) + '</p>' +
+      '<p class="bt-preset-rule"><b>' + esc(sel.label) + '</b> <span class="tag ' + (sel.gate === 'PASS' ? 'ok' : 'warn') + '">' + (sel.gate === 'PASS' ? 'PASS' : '참고·미통과') + '</span> — ' + esc(sel.rule) + '</p>' +
       tiles + yLine +
-      '<div class="tbl-wrap"><table class="tbl bt-preset-tbl"><thead><tr><th>계좌 (전략)</th><th>기간</th><th>TWR</th><th>세후 XIRR</th><th>MDD</th><th>세후 최종</th></tr></thead><tbody>' + acctRows + '</tbody></table></div>' +
+      '<div class="tbl-wrap"><table class="tbl bt-preset-tbl"><thead><tr><th>계좌 (전략)</th><th>기간</th><th>TWR</th><th>XIRR (ISA세 전)</th><th>MDD</th><th>세후 최종 (ISA 만기세 반영)</th></tr></thead><tbody>' + acctRows + '</tbody></table></div>' +
       '<p class="hint tbl-scroll-note">표를 옆으로 넘기면 전체 열이 보입니다 →</p>' +
-      '<h3 class="bt-preset-h3">3전략 한눈에 — 3계좌 통합 (원화)</h3>' +
-      '<div class="tbl-wrap"><table class="tbl bt-preset-tbl bt-preset-tbl-cmp"><thead><tr><th>전략</th><th>TWR</th><th>세후 XIRR</th><th>MDD</th><th>세후 최종</th></tr></thead><tbody>' + cmpRows + '</tbody></table></div>' +
+      '<p class="note">계좌별 XIRR — 미국 직투는 미국 22% 세금 반영 후, ISA 두 계좌는 ISA 만기세 전 값입니다. 세후 최종은 일반형 ISA 만기세(계좌별 200만원 공제 · 계좌 순이익의 9.9%) 반영 후 값입니다.</p>' +
+      '<h3 class="bt-preset-h3">한눈에 — 3계좌 통합 (원화) · 운영 2개 + L0 참고</h3>' +
+      '<div class="tbl-wrap"><table class="tbl bt-preset-tbl bt-preset-tbl-cmp"><thead><tr><th>전략</th><th>TWR</th><th>세후 XIRR (ISA 만기세 반영)</th><th>MDD</th><th>세후 최종 (일반형)</th></tr></thead><tbody>' + cmpRows + '</tbody></table></div>' +
       '<p class="note bt-preset-ycmp"><b>공통기간 2017-10-17~2026-12-18</b> — ' + yCmp + '</p>' +
       '<p class="note">' + esc(k75line) + '</p>' +
-      '<p class="note">기준 — ' + esc(STRATEGY_COMPARE.meta.taxNote) + ' · 데이터 ' + esc(String(STRATEGY_COMPARE.meta.dataBuiltAt).slice(0, 10)) + ' 빌드(종료 ' + esc(STRATEGY_COMPARE.meta.dataEndDate) + ') · 실측 ' + esc(String(STRATEGY_COMPARE.meta.generatedAt).slice(0, 10)) + '. 전 기간은 2004-11-18~2026-12-18(한국 ISA 2017-10-17 합류), 공통기간은 2017-10-17~2026-12-18입니다.</p>' +
+      '<p class="note warn sp-drift">' + esc(a5line) + '</p>' +
+      archLine + shLine +
+      '<p class="note"><b>세금 기준</b> — ' + esc(STRATEGY_COMPARE.meta.taxNote) + ' · ' + esc(STRATEGY_COMPARE.meta.legacyTaxNote) + ' · ' + esc(STRATEGY_COMPARE.meta.gateNote) + '</p>' +
+      '<p class="note">' + esc(STRATEGY_COMPARE.meta.caveat) + '</p>' +
+      '<p class="note">기준 — 데이터 ' + esc(String(STRATEGY_COMPARE.meta.dataBuiltAt).slice(0, 10)) + ' 빌드(종료 ' + esc(STRATEGY_COMPARE.meta.dataEndDate) + ') · 실측 ' + esc(String(STRATEGY_COMPARE.meta.generatedAt).slice(0, 10)) + '. 전 기간은 2004-11-18~2026-12-18(한국 ISA 2017-10-17 합류), 공통기간은 2017-10-17~2026-12-18입니다.</p>' +
       '</section>'
     );
   }
@@ -4203,8 +4421,8 @@
       '<p class="bt-notice-t">모의실험입니다 — 실제 운용 실적이 아닙니다</p>' +
       '<p class="bt-notice-s">실제 앱의 <b>10지표 4축 판단이 아니라 <b>INDPRO · UNRATE · HY OAS</b> 3지표 간이 규칙</b>이며, <b>사후 수정된 과거 지표</b>를 썼고(ALFRED 실시간 빈티지 미재현), <b>한국 계좌도 미국 신호</b>를 적용했습니다. 18라운드 C6·C7 은 이 규칙 위에 얹은 리스크 상한입니다.</p>' +
       '</div>' +
-      btCompareCard() +
       btPresetCompareCard() +
+      btCompareCard() +
       '<div class="card bt-controls">' +
       btAccountPicker() +
       '<div class="seg" role="group" aria-label="투자 방식">' +
@@ -4583,9 +4801,9 @@
   document.getElementById('sections').addEventListener('input', onContribInput);
   if (buySheetBox) buySheetBox.addEventListener('input', onContribInput);
 
-  /* 2026-12-22 / 2026-12-23 — 전략 프리셋 선택(오리지널 4계절 · ① Dual-K75 (Core45) · ③ Def10-K75 (Core45)).
+  /* 2026-12-24 v43 — 전략 프리셋 선택(운영 2개: AllStatic-Def10-K75 · ① Dual-K75).
    * 선택은 분리된 localStorage 키(PRESET_STORE)에 저장하고, 오늘의 판단(30초 판단·1분 매수 주문표·방어 상태)과
-   * 간이 전략 시뮬레이션(3전략 비교 카드)을 즉시 다시 그린다.
+   * 간이 전략 시뮬레이션(전략 비교 카드)을 즉시 다시 그린다.
    * '기본값으로 설정'은 지금 보는 전략을 사용자의 기본 전략(PRESET_DEFAULT_STORE)으로 저장한다. */
   function setDefaultStrategyPreset(id) {
     if (!STRATEGY_PRESETS.some(function (p) { return p.id === id; })) return;

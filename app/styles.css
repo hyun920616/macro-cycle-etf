@@ -1855,8 +1855,9 @@ body {
 }
 
 /* =====================================================================
-   v41 — 전략 프리셋 선택기(오리지널 4계절 · ① Dual-K75 (Core45) · ③ Def10-K75 (Core45))
-   · 오늘의 판단 상단 #strategy-bar · 30초 판단/1분 매수 주문표 미리보기 · 시뮬레이션 탭 3전략 비교 카드
+   v41~v43 — 전략 프리셋 선택기(운영 2개: AllStatic-Def10-K75 · ① Dual-K75)
+   · 오늘의 판단 상단 #strategy-bar · 30초 판단/1분 매수 주문표 · 시뮬레이션 탭 전략 비교 카드
+   · v43(2026-12-24) ISA 만기세 9.9% 반영 · 한국 ISA 드리프트 안내 · L0 참고 표기
    ===================================================================== */
 .strategy-bar {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
@@ -1913,7 +1914,13 @@ body {
 .po-keep summary { font-size: 11.5px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
 .po-keep .po-row { margin-top: 6px; }
 
-/* 간이 전략 시뮬레이션 — 3전략 비교 카드 */
+/* v43 — 전략 선택기 드리프트 안내 · L0 참고 표기 */
+.sp-drift { margin: 8px 0 0; font-size: 11.5px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.ref-tag { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.02em; color: var(--ink-3); background: #e9eae4; border-radius: 999px; padding: 1px 7px; margin-right: 4px; vertical-align: 1px; white-space: nowrap; }
+.ref-note { font-size: 11.5px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.regime-row.ref { flex-wrap: wrap; gap: 4px 6px; }
+
+/* 간이 전략 시뮬레이션 — 전략 비교 카드 */
 .bt-preset > h2 { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 4px; }
 .bt-preset .bt-preset-tabs { margin: 10px 0 8px; }
 .bt-preset-rule { margin: 0 0 10px; font-size: 12px; color: var(--ink-2); line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
@@ -1928,6 +1935,9 @@ body {
 .bt-preset .tbl-scroll-note { margin: 4px 0 0; }
 .bt-preset-tbl tr.on td { background: var(--forest-soft); }
 .bt-preset-h3 { font-size: 13px; font-weight: 800; margin: 14px 0 4px; color: var(--ink); }
+.bt-preset-foot { font-size: 11.5px; line-height: 1.55; margin: 6px 0 0; word-break: keep-all; overflow-wrap: anywhere; }
+.bt-preset-legacy { font-size: 10.5px; }
+.bt-preset-tbl-cmp th:first-child, .bt-preset-tbl-cmp td:first-child { min-width: 132px; }
 
 @media (min-width: 768px) {
   .bt-preset-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
