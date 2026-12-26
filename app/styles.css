@@ -2063,7 +2063,8 @@ body {
 .bh-sum p { margin: 4px 0 0; font-size: 11px; color: var(--ink-2); }
 
 /* 백업 모달 · 미리보기 diff */
-.backup-actions { flex-wrap: wrap; gap: 6px; }
+.backup-actions { flex-wrap: nowrap; gap: 5px; }
+.backup-actions .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; font-size: 12px; padding: 9px 6px; text-align: center; }
 .backup-file { display: none; }
 .diff { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
 .diff .dh { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }

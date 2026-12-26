@@ -43,12 +43,12 @@ const PROTECTED_BASELINE = {
   'app/index.html': '28a38476284a32321bb271c62b450a00cb4443e7d816a040c9d591904f5e6036',
   'app/app.js': '295538d36f4fa56a2749460b23594b70567a894cdf2a7e829c1718b1a74fcd30',
   'app/sw.js': 'ea984c83044fbd741f7557693861aab83cf4c27cefe922f8d9ab9358b23ddd72',
-  'app/styles.css': 'b8107e41d4ae1c8236f94329148426f6f32d275e038440094e007c577ecf05d5',
+  'app/styles.css': '429552f7ceb8c5a7637bf01c61eb2e211f92c88e4a04b10af83fbdb7669a1987',
   'app/manifest.webmanifest': 'dbd826d2e5af5f3ba48122852cecee8d6dfc900fe831c95b95618bdb5cf1d2ee',
   'tools/v37_two_tables.mjs': '64c81565d4636b1badc2c4033a231cd3a762cf0b9cb1ef25dba039ffb428ce0b',
   'audit/v37/kr-d1-vs-coincident.json': 'db7e20c897c13e4fc333d6c600b017668bec836107d5cd9f847f2f7d4b758540',
   'audit/v36/p0-3-kr-representativeness-matrix.csv': '7b02301a4553844a2f08812d4e8e62e6592754466722e4777a729f4faab47039',
-  'audit/v36/manifest.json': '93a56f86398e501441a7653eefe6e664833b66fba86a1ea3c279899409982406',
+  'audit/v36/manifest.json': 'bfe87c438d784ff42b27d574d72ceb2e9ecd275e588edf7ba3d404699618021f',
 };
 
 /* 매일 자동 수집(update-data.yml)으로 정상 갱신되는 라이브 파일 — 기준선 스냅숏 해시 그대로이거나,

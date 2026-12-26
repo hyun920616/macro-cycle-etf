@@ -460,8 +460,8 @@
     {
       "path": "app/styles.css",
       "role": "protected",
-      "sha256": "b8107e41d4ae1c8236f94329148426f6f32d275e038440094e007c577ecf05d5",
-      "bytes": 105825
+      "sha256": "429552f7ceb8c5a7637bf01c61eb2e211f92c88e4a04b10af83fbdb7669a1987",
+      "bytes": 105955
     },
     {
       "path": "app/sw.js",
