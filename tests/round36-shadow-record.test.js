@@ -393,7 +393,8 @@ test('36R-보완⑦ 실전 전략·비중·앱 UI·서비스워커·엔진 불�
      자동 수집 때 정당하게 바뀌므로 불변 검사에서 제외한다(전략·UI·엔진 코드는 그대로 검사).
      app/fixtures.js·app/sw.js 도 수동 지표 월간 갱신이 번들을 재생성하고 캐시 버전을 올리므로
      번들은 제외하고, sw.js 는 주석·CACHE 버전 외 로직이 그대로인지 따로 확인한다. */
-  const LIVE_DATA_BUNDLES = ['app/backtest-data.js', 'app/cycle-data.js', 'app/fixtures.js'];
+  /* v45 3-2 — 비수정 종가·거래소 달력 번들(quotes-data.js·ref-data.js)도 자동 수집이 다시 만드는 데이터 번들이다. */
+  const LIVE_DATA_BUNDLES = ['app/backtest-data.js', 'app/cycle-data.js', 'app/fixtures.js', 'app/quotes-data.js', 'app/ref-data.js'];
   /* 40R(경기 P0-1) — '한·미 경기 사이클' 탭의 표기·엔진만 고쳤다. 1번 탭 실전 엔진·비중·주문은 그대로다.
      (1번 탭 불변은 tests/round40-p0.test.js ⑧ 골든 해시 + golden-excel 테스트가 잠근다.)
      로드맵90 4단계 — 2번 탭 맨 위 '검증 등급' 카드(.cy-grade) 스타일만 styles.css 에 더했다(1번 탭 규칙 무변경). */
