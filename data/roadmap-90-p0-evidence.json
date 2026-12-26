@@ -1,11 +1,11 @@
 {
  "kind": "roadmap-90-p0-evidence",
  "version": 1,
- "generatedAt": "2026-12-26T22:36:53.648Z",
- "passed": true,
- "codeCommit": "5d85dc969e31bf85389badce5432412be58b36ea",
+ "generatedAt": "2026-12-26T23:39:31.702Z",
+ "passed": false,
+ "codeCommit": "9ebcab5749019a65188fb2c6636ff0f0954eb735",
  "tools": {
-  "node": "v22.24.0",
+  "node": "v26.15.0",
   "platform": "linux"
  },
  "data": {
@@ -15,7 +15,7 @@
  },
  "code": {
   "files": {
-   "tests/roadmap90-step0.test.js": "8874fa9a51fb01a936a5d1d66cb73cd60f3cf4e92ff2ba5e8a418c9e97d6290f",
+   "tests/roadmap90-step0.test.js": "d7e41e6a29f1950f1bb23a12c0f08c9373c0ef693698417c42be1e19fa5ec14c",
    "tools/lib/month-end.mjs": "323eac7a8e4834087327efb96699afc4e4ffa8bcfa46d2d47af65bafacee4096",
    "tools/lib/market-calendar.mjs": "4e89177f7362b6d468ea3f88479f7afbc7c95dec82cbc7eafe60a7fa82b41535",
    "tools/lib/ledger-gate.mjs": "4af8edc7906b4eb16a439faa568826403798b388872ba8e308e9955848a1d451",
@@ -26,20 +26,20 @@
    "tools/r39_kr_c1_shadow_log.mjs": "4dd2de68597fc227991fbb43eb81f7e58a9d81e368b1169d24f188adad927e8c",
    "tools/build_cycle.mjs": "aa3676ad95674fb61a99bfe7dddcf784a9586089bb9bd12e1ca6626aa2b9a2ce",
    "engine/cycle.js": "fdf65b81ed1873b3480d0b37e857a18e0f0c208c625816311a7c6e27dc029246",
-   "data/market-calendars.json": "5b11ac2644dc0135d8b24aa4a73de0c52e6fcecf9b02130316162f206f06a437"
+   "data/market-calendars.json": "dbc74c46053ce1de97803110657d6bd953d94ba839b60891e99ae7a411f6c97e"
   },
   "note": "P0 규칙을 구현한 파일 해시 — 하나라도 바뀌면 이 증빙은 낡은 것이므로 기록기가 거부한다."
  },
  "calendar": {
   "file": "data/market-calendars.json",
-  "sha256": "5b11ac2644dc0135d8b24aa4a73de0c52e6fcecf9b02130316162f206f06a437",
-  "version": "2026.1"
+  "sha256": "dbc74c46053ce1de97803110657d6bd953d94ba839b60891e99ae7a411f6c97e",
+  "version": "2027.1"
  },
  "tests": [
   {
    "file": "tests/roadmap90-step0.test.js",
-   "total": 13,
-   "pass": 13,
+   "total": 0,
+   "pass": 0,
    "fail": 0,
    "failedSubtests": []
   }

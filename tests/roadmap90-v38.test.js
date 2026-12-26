@@ -32,11 +32,11 @@ const REFRESHABLE_BASELINE_AT = '2026-12-18T06:54:25.436Z';
 
 const PROTECTED_BASELINE = {
   'data/data-contract-1b.json': '864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50',
-  'data/market-calendars.json': '5b11ac2644dc0135d8b24aa4a73de0c52e6fcecf9b02130316162f206f06a437',
+  'data/market-calendars.json': 'dbc74c46053ce1de97803110657d6bd953d94ba839b60891e99ae7a411f6c97e',
   'data/r36-shadow-log.json': '9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11',
   'data/r39-kr-c1-shadow-log.json': '190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21',
-  'app/index.html': '101437ff1069a5a608553f2147ea7847af579028f7b550b7ed38ef89e09f0f23',
-  'app/app.js': 'ab5156a477320834d2dabe882df1a7e9e3d11c16f275942052191fc33101a46c',
+  'app/index.html': '28a38476284a32321bb271c62b450a00cb4443e7d816a040c9d591904f5e6036',
+  'app/app.js': 'bd673638a15ccb1d23ecfa19f3f3b6cd98cc7dab167652802dca7d751335ddfa',
   'tools/v37_two_tables.mjs': '64c81565d4636b1badc2c4033a231cd3a762cf0b9cb1ef25dba039ffb428ce0b',
   'audit/v37/kr-d1-vs-coincident.json': 'db7e20c897c13e4fc333d6c600b017668bec836107d5cd9f847f2f7d4b758540',
   'audit/v36/p0-3-kr-representativeness-matrix.csv': '7b02301a4553844a2f08812d4e8e62e6592754466722e4777a729f4faab47039',

@@ -247,7 +247,7 @@ test('(a) 12/31 정상 거래일인데 1월이 먼저 들어와도 O0 0행', () 
  * ------------------------------------------------------------------ */
 /* 저장소에 고정한 '연도별 공식 휴장일 정적 테이블'의 버전 해시(출처·버전 해시 포함 요구).
  *  표를 고치면 이 상수도 함께 갱신해야 한다 — 조용한 수정을 테스트가 잡는다. */
-const CALENDAR_TABLE_HASH = 'fbf3d69b9a7adbabcd91ae90b2c6f81a7d68d70fcff62734f4754cceae9713cf';
+const CALENDAR_TABLE_HASH = '08f325067b974c0ed6c20a98da2745794a67e17946ce8fd45ef98d1ebb18178b';
 
 test('(b-0) 연도별 공식 휴장일 정적 테이블 — 출처·버전·버전 해시 고정', () => {
   const raw = fs.readFileSync(path.join(ROOT, 'data', 'market-calendars.json'), 'utf8');

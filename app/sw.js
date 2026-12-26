@@ -76,11 +76,22 @@
      운영 2전술(AllStatic-Def10-K75 · ① Dual-K75) + L0 참고 + 벤치마크 3전술(올웨더[원자재 미포함 프록시 · 금 15%] · 60/40 · S&P 500 100%).
      같은 3계좌 납입 스케줄·같은 세금 기준(미국 직투 22% · ISA 만기세 9.9% 일반형 계좌별 200만원 공제) · 전 기간(2004-11~2026-12)/공통기간(2017-10~2026-12) 토글 ·
      평가액(억 원)·누적 수익률(TWR %)·낙폭(MDD %) 전환 · 6개 전술 칩 ON/OFF(기본 AllStatic-Def10-K75·① Dual-K75·올웨더·S&P 500 100%) ·
-     6전술 요약 비교표(TWR·세후 XIRR·MDD 전 기간·MDD 공통·세후 최종자산·연 회전율) · 프록시·세금 가정 주석. 내장 데이터는 audit/core45/v44-compare-series.json — 캐시 v44. */
-const CACHE = 'macro-cycle-v44';
-const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+     6전술 요약 비교표(TWR·세후 XIRR·MDD 전 기간·MDD 공통·세후 최종자산·연 회전율) · 프록시·세금 가정 주석. 내장 데이터는 audit/core45/v44-compare-series.json — 캐시 v44.
+   2026-12-27 v45 3-2 (AI 단톡방 만장일치 합의 A~I · O0 출력 불변): ① 보유 입력 JSON 백업/불러오기(schemaVersion 1·SHA-256 체크섬은
+     손상 탐지용이며 암호화·진위 보증 아님·diff 미리보기·적용 직전 mcpwa.preImport.v1 자동 스냅샷·1회 되돌리기·파싱 오류 롤백·평문 경고)
+     ② 미백업 dirty flag 배너 + 월 적립 주기 리마인드(같은 달 1회, 배너 하나로 단일화) ③ 신규 적립금 우선 배분(buildAccrualPlan — 자동 매도 주문 없음,
+     밴드 밖 초과보유는 비강제 '매도 검토 필요' 배지, 정수 주·소수점, 잔여 현금·최소 주문금액 잔차, 무거래 밴드 '조정 없음')
+     ④ G-1 주문 상단 데이터 신선도 게이트(거래소 달력 expectedSession + 마감+15분 + 유예 2시간 — fg-ok/fg-wait/fg-stale/fg-unknown,
+     낡으면 수량·금액 — 마스킹·합계 '금액 미확정', 한·미 거래일 불일치 배지, 수동지표 45/67.5일, Fundamental 45일, 사이클 기준월, 기준가 원천)
+     ⑤ 경량 Behavior Log(mcpwa.behavior.v1 — 실행/보류 사유 코드, PLANNED_PAUSE 분모 제외, 비공개·헤드라인 금지)
+     ⑥ 조건부 3계좌 통합 익스포저 1줄 바(보유 입력 있을 때만, 부분 집계 n/3 계좌, 미입력은 0%가 아닌 미입력, r39-fx.json U0 가정)
+     ⑦ 3-1 valuationGate 결측 표시 정정(미적용(결측) 36/36, 산식·가중치 불변) ⑧ D-1 주문 기준가 비수정 종가 data/quotes.json→app/quotes-data.js(window.MCQ),
+     saved.price → quotes → 픽스처 순, 엔진 holdingsFor 불변 ⑨ data/market-calendars.json XKRX 2027 휴장일 16일 추가 → app/ref-data.js(window.MCR: 달력+39R 결정).
+     판정 엔진·전략 비중·목표치·L0 아카이브·Dual-K75·AllStatic-Def10-K75·TAB1_GOLDEN_SHA·기존 로그 스키마 불변 — 캐시 v45. */
+const CACHE = 'macro-cycle-v45';
+const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
-const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js'];
+const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

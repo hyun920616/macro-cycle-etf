@@ -147,7 +147,7 @@ test('V44-5 앱 코드 — 카드 안 차트·요약표 · 외부 CDN 없음 · 
   const click = app.slice(app.indexOf("document.getElementById('backtest').addEventListener('click'"), app.indexOf("document.getElementById('backtest').addEventListener('input'"));
   assert.ok(click.includes('data-v44-win') && click.includes('data-v44-metric') && click.includes('data-v44-chip'));
   assert.ok(click.includes("getElementById('v44-chart-box')") && click.includes('v44ChartBoxHtml()'));
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v44';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v45';"));
   assert.ok(sw.includes('v44') && sw.includes('6전술 비교 차트') && sw.includes('올웨더') && sw.includes('60/40') && sw.includes('S&P 500 100%'));
   assert.ok(sw.includes('원자재 미포함 프록시') && sw.includes('v44-compare-series.json'));
 });

@@ -538,6 +538,6 @@ test('v35-4⑦ 승인 없는 실제 쓰기·동결 불일치·월 누락은 원�
 test('v35-4⑧ 실제 원장·달력·1번 탭 실전 파일 해시 불변(실제 O0·배포·실전 비중 변경 없음)', () => {
   assert.equal(sha256(path.join(ROOT, 'data', 'r36-shadow-log.json')), REAL_R36_SHA);
   assert.equal(sha256(path.join(ROOT, 'data', 'r39-kr-c1-shadow-log.json')), REAL_R39_SHA);
-  assert.equal(sha256(path.join(ROOT, 'data', 'market-calendars.json')), '5b11ac2644dc0135d8b24aa4a73de0c52e6fcecf9b02130316162f206f06a437');
-  assert.equal(sha256(path.join(ROOT, 'app', 'app.js')), 'ab5156a477320834d2dabe882df1a7e9e3d11c16f275942052191fc33101a46c');
+  assert.equal(sha256(path.join(ROOT, 'data', 'market-calendars.json')), 'dbc74c46053ce1de97803110657d6bd953d94ba839b60891e99ae7a411f6c97e');
+  assert.equal(sha256(path.join(ROOT, 'app', 'app.js')), 'bd673638a15ccb1d23ecfa19f3f3b6cd98cc7dab167652802dca7d751335ddfa');
 });

@@ -659,7 +659,7 @@ test('SP-20b 실측 수치 대조 — ISA 만기세 반영·전 기간/공통기
 });
 
 test('SP-21 서비스워커 캐시 v44 · 2버튼·AllStatic-Def10-K75 기본·ISA 만기세·드리프트 설명', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v44';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v45';"));
   assert.ok(sw.includes('AllStatic-Def10-K75') && sw.includes('① Dual-K75') && sw.includes('운영 버튼을 2개'));
   assert.ok(sw.includes('l0(오리지널 4계절)') && sw.includes('아카이브(비버튼)'));
   assert.ok(sw.includes('A_B5_K75') && sw.includes('51.25%') && sw.includes('38.98%') && sw.includes('79.43%') && sw.includes('20.52%'));
@@ -674,7 +674,7 @@ test('SP-22 보호 경계 — 1번 탭 실전 엔진·계좌 배분·data/ 파�
   assert.ok(app.includes("var engine = state.allocationEngine === 'unified-v26' ? 'unified-v26' : 'legacy-excel';"));
   const appFiles = fs.readdirSync(path.join(ROOT, 'app')).filter((n) => fs.statSync(path.join(ROOT, 'app', n)).isFile());
   assert.ok(appFiles.includes('app.js') && appFiles.includes('strategy-presets.js') === false);
-  assert.ok(sw.includes("const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];"));
+  assert.ok(sw.includes("const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];"));
 });
 
 /* ---------------- 7. 사용자 기본 전략 저장 · 저장값 이전 (2026-12-24 v43) ---------------- */

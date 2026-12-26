@@ -122,8 +122,10 @@ test('40R ① O0 — 거래소 달력의 마지막 세션이 확인되기 전에
   assert.deepEqual(conflict.observations, []);
   assert.equal(conflict.pending.verification, 'calendar_conflict');
   assert.equal(conflict.pending.blocked, true, '달력·원천 불일치는 사람 검토로 넘긴다');
-  /* 달력이 없는 연도(2027 XKRX)는 모호 → 대기. */
-  const uncovered = resolveMonthEnds({ dates: ['2027-01-28', '2027-01-29'], after: ['2027-01-28', '2027-01-29'], anchorMonth: '2027-01', market: 'XKRX', calendar: cal });
+  /* 달력이 없는 연도는 모호 → 대기. (v45에서 실제 달력에 2027 XKRX 휴장일 16일이 추가돼, 여기서는 그 해를 미확인으로 되돌린 사본으로 검사한다.) */
+  const calNo2027 = JSON.parse(JSON.stringify(cal));
+  calNo2027.exchanges.XKRX.years['2027'] = { complete: false, holidays: [] };
+  const uncovered = resolveMonthEnds({ dates: ['2027-01-28', '2027-01-29'], after: ['2027-01-28', '2027-01-29'], anchorMonth: '2027-01', market: 'XKRX', calendar: calNo2027 });
   assert.deepEqual(uncovered.observations, []);
   assert.match(uncovered.pending.reason, /휴장일이 달력에 없다|대기/);
 });

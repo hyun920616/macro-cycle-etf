@@ -9,6 +9,13 @@
   var MCB = window.MCB || null;
   var MCC = window.MCC || null;
   var STORE = 'mcpwa.v1';
+  /* v45 3-2 — 주문표 기준가(비수정 종가 · window.MCQ) · 거래소 달력+39R 환노출 결정(window.MCR). */
+  var QUOTES = window.MCQ || null;
+  var REF = window.MCR || null;
+  var BACKUP_STORE = 'mcpwa.backup.v1';
+  var PREIMPORT_STORE = 'mcpwa.preImport.v1';
+  var BEHAVIOR_STORE = 'mcpwa.behavior.v1';
+  var stateLoadError = null;
 
   var state = loadState();
   var model = null;
@@ -163,8 +170,11 @@
       var raw = localStorage.getItem(STORE);
       if (!raw) return defaultState();
       var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('저장된 상태가 객체가 아닙니다');
       return Object.assign(defaultState(), parsed, { macro: Object.assign({ us: {}, kr: {} }, parsed.macro) });
     } catch (e) {
+      /* v45 3-2 — JSON 파싱 실패 시 조용히 빈 상태로 대체하지 않는다. 안전 경고 배너를 띄우고 원본은 그대로 둔다. */
+      stateLoadError = { message: String((e && e.message) || e) };
       return defaultState();
     }
   }
@@ -176,6 +186,1182 @@
       /* file:// 등 저장이 막힌 환경에서는 조용히 넘어간다(화면은 계속 동작) */
     }
   }
+
+  /* ---------------- v45 3-2 — JSON 백업/복원 코어 (순수 함수) ----------------
+   * 설계서 §2.1~2.2 · 합의 B-1·B-2. localStorage·화면에 기대지 않는다 — 단위 테스트가 이 마커 블록을 그대로 떼어 검증한다.
+   * 체크섬은 정규형(canonical) payload JSON 의 SHA-256 이며 파일 손상 탐지용이다(암호화·진위 보증 아님). */
+  /* ---- V45-BACKUP-CORE-START ---- */
+  var BACKUP_KIND = 'macro-cycle-backup';
+  var BACKUP_SCHEMA_VERSION = 1;
+  var BACKUP_NOTE = '평문 JSON입니다. checksum은 파일 손상 탐지용이며 암호화·진위 보증이 아닙니다.';
+  var BACKUP_WARN_PLAIN = '평문 파일 — 보유 수량·현금·평단가가 그대로 들어 있습니다. 암호화되지 않았습니다.';
+  var BACKUP_KEEP_WHERE = '이 기기 문서 폴더(예: 다운로드) 또는 본인 계정만 쓰는 개인 클라우드 폴더에 둡니다. 공개 저장소(GitHub)·단톡방·메일 첨부·공유 링크 금지.';
+  var BACKUP_RESTORE_NOTE = 'localStorage는 이 브라우저·이 주소(https://hyun920616.github.io)에만 있습니다. 기기를 바꾸거나 브라우저 데이터를 지우면 사라지므로 이 JSON이 유일한 복구 수단입니다.';
+  var BACKUP_CHECKSUM_LIMIT = 'checksum은 파일이 잘리거나 값이 바뀐 손상 탐지용입니다. 암호화가 아니며, 서명·진위 보증도 아닙니다. 파일을 가진 사람은 누구나 읽고 고칠 수 있습니다.';
+  var BACKUP_ERR = {
+    PARSE_ERROR: 'JSON 파일이 아닙니다(잘렸거나 손상). 기존 상태는 그대로입니다.',
+    CHECKSUM_MISMATCH: '체크섬이 맞지 않습니다 — 파일이 바뀌었거나 손상됐습니다. 적용하지 않았습니다.',
+    CHECKSUM_MISSING: '체크섬이 없습니다 — 파일이 바뀌었거나 손상됐을 수 있어 적용하지 않았습니다.',
+    UNSUPPORTED_SCHEMA: '더 새 버전에서 만든 백업입니다. 앱을 업데이트한 뒤 불러오세요.',
+    INVALID_FORMAT: '이 앱의 백업 파일이 아닙니다.',
+    VALIDATION_FAILED: '백업 내용이 이 앱의 형식과 맞지 않습니다. 적용하지 않았습니다.',
+  };
+  var BEHAVIOR_REASONS = [
+    { code: 'MARKET_STALE', label: '데이터 낡음' },
+    { code: 'SIGNAL_WATCH', label: 'WATCH — 신규 확대 보류' },
+    { code: 'NO_CASH', label: '이번 달 입금 없음' },
+    { code: 'BROKER_ISSUE', label: '증권사 사정·주문 불가' },
+    { code: 'PLANNED_PAUSE', label: '사전 계획된 중단' },
+    { code: 'OTHER', label: '그 밖' },
+  ];
+  var BACKUP_STATE_FIELDS = ['account', 'view', 'asOf', 'accounts', 'contrib', 'core', 'monthSnapshots', 'stopList', 'macro', 'manualStage', 'evacuation', 'creditSpread', 'bt', 'allocationEngine'];
+
+  function backupSortDeep(v) {
+    if (Array.isArray(v)) return v.map(backupSortDeep);
+    if (v && typeof v === 'object') {
+      var out = {};
+      Object.keys(v).sort().forEach(function (k) {
+        if (v[k] === undefined) return;
+        out[k] = backupSortDeep(v[k]);
+      });
+      return out;
+    }
+    return v;
+  }
+  /** 키를 사전순 재귀 정렬한 공백 없는 JSON — 체크섬·서명의 정규형. */
+  function canonicalJson(v) {
+    return JSON.stringify(backupSortDeep(v));
+  }
+  function backupUtf8Bytes(str) {
+    if (typeof TextEncoder !== 'undefined') return Array.prototype.slice.call(new TextEncoder().encode(str));
+    var out = [];
+    var s = String(str);
+    for (var i = 0; i < s.length; i += 1) {
+      var c = s.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
+        var cp = 0x10000 + ((c - 0xd800) << 10) + (s.charCodeAt(i + 1) - 0xdc00);
+        i += 1;
+        out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+      } else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+    }
+    return out;
+  }
+  var BACKUP_SHA256_K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ];
+  /** 순수 JS SHA-256(동기) — crypto.subtle 을 못 쓰는 환경(file:// 등)에서도 체크섬을 만든다. 결과는 node:crypto 와 같다. */
+  function sha256Hex(str) {
+    var bytes = backupUtf8Bytes(String(str));
+    var h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a, h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    var l = bytes.length;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    var hi = Math.floor(l / 0x20000000);
+    var lo = (l << 3) >>> 0;
+    bytes.push((hi >>> 24) & 0xff, (hi >>> 16) & 0xff, (hi >>> 8) & 0xff, hi & 0xff);
+    bytes.push((lo >>> 24) & 0xff, (lo >>> 16) & 0xff, (lo >>> 8) & 0xff, lo & 0xff);
+    var K = BACKUP_SHA256_K;
+    var rotr = function (x, n) { return (x >>> n) | (x << (32 - n)); };
+    for (var i = 0; i < bytes.length; i += 64) {
+      var w = new Array(64);
+      for (var t = 0; t < 16; t += 1) {
+        w[t] = ((bytes[i + t * 4] << 24) | (bytes[i + t * 4 + 1] << 16) | (bytes[i + t * 4 + 2] << 8) | bytes[i + t * 4 + 3]) | 0;
+      }
+      for (var t2 = 16; t2 < 64; t2 += 1) {
+        var x = w[t2 - 15];
+        var y = w[t2 - 2];
+        var s0 = (rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3)) | 0;
+        var s1 = (rotr(y, 17) ^ rotr(y, 19) ^ (y >>> 10)) | 0;
+        w[t2] = (w[t2 - 16] + s0 + w[t2 - 7] + s1) | 0;
+      }
+      var a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (var r = 0; r < 64; r += 1) {
+        var S1 = (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) | 0;
+        var ch = ((e & f) ^ (~e & g)) | 0;
+        var t1 = (h + S1 + ch + K[r] + w[r]) | 0;
+        var S0 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) | 0;
+        var maj = ((a & b) ^ (a & c) ^ (b & c)) | 0;
+        var t3 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t3) | 0;
+      }
+      h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+      h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+    }
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map(function (x) { return ('00000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
+  }
+  function backupChecksum(payload) {
+    return sha256Hex(canonicalJson(payload));
+  }
+  function backupPad2(n) { return String(n).padStart(2, '0'); }
+  /** 기기 로컬 시각 + 오프셋 (예 2026-12-27T09:12:03+09:00). */
+  function isoLocalWithOffset(d) {
+    var dt = d instanceof Date ? d : new Date(d);
+    var off = -dt.getTimezoneOffset();
+    var sign = off >= 0 ? '+' : '-';
+    var abs = Math.abs(off);
+    return dt.getFullYear() + '-' + backupPad2(dt.getMonth() + 1) + '-' + backupPad2(dt.getDate()) + 'T' +
+      backupPad2(dt.getHours()) + ':' + backupPad2(dt.getMinutes()) + ':' + backupPad2(dt.getSeconds()) +
+      sign + backupPad2(Math.floor(abs / 60)) + ':' + backupPad2(abs % 60);
+  }
+  /** 내보내기 봉투. opts: { state, presets, behavior, now(ISO), lastRestoredAt(ISO|null) } */
+  function buildBackupEnvelope(opts) {
+    var payload = { state: opts.state, presets: opts.presets || {}, behavior: opts.behavior || null };
+    return {
+      kind: BACKUP_KIND,
+      schemaVersion: BACKUP_SCHEMA_VERSION,
+      createdAt: opts.now || isoLocalWithOffset(new Date()),
+      lastRestoredAt: opts.lastRestoredAt || null,
+      checksum: { algo: 'sha256', target: 'payload', value: backupChecksum(payload) },
+      note: BACKUP_NOTE,
+      payload: payload,
+    };
+  }
+  function backupFileName(d) {
+    var dt = d instanceof Date ? d : new Date(d);
+    return 'macro-cycle-backup_' + dt.getFullYear() + backupPad2(dt.getMonth() + 1) + backupPad2(dt.getDate()) + '_' + backupPad2(dt.getHours()) + backupPad2(dt.getMinutes()) + '.json';
+  }
+  /** 1) 파싱. 실패하면 { ok:false, code:'PARSE_ERROR' } — 기존 상태는 한 글자도 바꾸지 않는다. */
+  function parseBackupText(text) {
+    if (typeof text !== 'string' || !text.trim()) return { ok: false, code: 'PARSE_ERROR' };
+    try {
+      return { ok: true, raw: JSON.parse(text) };
+    } catch (e) {
+      return { ok: false, code: 'PARSE_ERROR' };
+    }
+  }
+  /** 2) 스키마 마이그레이션 — v0(원시 mcpwa.v1 상태) 래핑 / v1 통과 / v>1 거부. */
+  function migrateBackup(raw) {
+    if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, code: 'INVALID_FORMAT' };
+    if (typeof raw.schemaVersion === 'number' && raw.schemaVersion > BACKUP_SCHEMA_VERSION) return { ok: false, code: 'UNSUPPORTED_SCHEMA' };
+    if (raw.kind === BACKUP_KIND) {
+      if (raw.schemaVersion !== BACKUP_SCHEMA_VERSION) return { ok: false, code: 'UNSUPPORTED_SCHEMA' };
+      if (!raw.payload || typeof raw.payload !== 'object' || Array.isArray(raw.payload)) return { ok: false, code: 'INVALID_FORMAT' };
+      return { ok: true, backup: raw, migratedFrom: 'v1', warnings: [] };
+    }
+    if (raw.kind != null) return { ok: false, code: 'INVALID_FORMAT' };
+    if (typeof raw.schemaVersion === 'number' && raw.schemaVersion > 0) return { ok: false, code: 'INVALID_FORMAT' };
+    var looksLikeState = ('accounts' in raw) || ('account' in raw) || ('asOf' in raw) || ('contrib' in raw) || ('macro' in raw);
+    if (!looksLikeState) return { ok: false, code: 'INVALID_FORMAT' };
+    var wrapped = {
+      kind: BACKUP_KIND,
+      schemaVersion: BACKUP_SCHEMA_VERSION,
+      createdAt: null,
+      lastRestoredAt: null,
+      checksum: null,
+      note: BACKUP_NOTE,
+      payload: { state: raw, presets: {}, behavior: null },
+    };
+    return { ok: true, backup: wrapped, migratedFrom: 'v0', warnings: ['체크섬 없음(구형 v0 백업) — 무결성 확인 없이 형식 검증만 합니다.'] };
+  }
+  /** 3) 체크섬 확인 — 없으면 CHECKSUM_MISSING, 다르면 CHECKSUM_MISMATCH. */
+  function verifyBackupChecksum(backup) {
+    var cs = backup && backup.checksum;
+    if (!cs || typeof cs !== 'object' || !cs.value) return { ok: false, code: 'CHECKSUM_MISSING' };
+    if (cs.algo !== 'sha256' || cs.target !== 'payload') return { ok: false, code: 'CHECKSUM_MISMATCH' };
+    var want = String(cs.value).toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(want)) return { ok: false, code: 'CHECKSUM_MISMATCH' };
+    var got = backupChecksum(backup.payload);
+    if (got !== want) return { ok: false, code: 'CHECKSUM_MISMATCH', expected: want, actual: got };
+    return { ok: true, code: 'OK', value: got };
+  }
+  /** 4) 화이트리스트·타입·범위 검증.
+   *  ctx: { accounts:[{id,currency,etfs:[{key}]}], coreTickers:[...], normalizePreset:fn(raw,fallback) }
+   *  모르는 계좌·종목 키·모르는 최상위 필드는 버리지 않고 ignored 에 센다. 타입·범위가 틀린 값은 errors → 적용 거부. */
+  function validateBackupPayload(payload, ctx) {
+    ctx = ctx || {};
+    var errors = [];
+    var warnings = [];
+    var ignored = [];
+    var clean = { state: {}, presets: {}, behavior: null };
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      errors.push('payload 형식 오류');
+      return { errors: errors, warnings: warnings, ignored: ignored, clean: clean };
+    }
+    Object.keys(payload).forEach(function (k) {
+      if (['state', 'presets', 'behavior'].indexOf(k) < 0) ignored.push('payload.' + k);
+    });
+    var accounts = ctx.accounts || [];
+    var accById = {};
+    accounts.forEach(function (a) { accById[a.id] = a; });
+    var isNum = function (v) { return typeof v === 'number' && isFinite(v); };
+    var st = payload.state;
+    if (st == null || typeof st !== 'object' || Array.isArray(st)) {
+      errors.push('payload.state 형식 오류');
+      st = null;
+    }
+    if (st) {
+      Object.keys(st).forEach(function (k) {
+        if (BACKUP_STATE_FIELDS.indexOf(k) < 0) { ignored.push('state.' + k); return; }
+        clean.state[k] = st[k];
+      });
+      if (st.accounts != null) {
+        if (typeof st.accounts !== 'object' || Array.isArray(st.accounts)) errors.push('accounts 형식 오류');
+        else {
+          var cleanAcc = {};
+          Object.keys(st.accounts).forEach(function (aid) {
+            var a = accById[aid];
+            if (!a) { ignored.push('accounts.' + aid); return; }
+            var src = st.accounts[aid];
+            if (!src || typeof src !== 'object' || Array.isArray(src)) { errors.push('accounts.' + aid + ' 형식 오류'); return; }
+            var dst = { qty: {}, price: {}, avgCost: {}, ticker: {} };
+            var keys = (a.etfs || []).map(function (e) { return e.key; });
+            ['qty', 'price', 'avgCost'].forEach(function (f) {
+              if (src[f] == null) return;
+              if (typeof src[f] !== 'object' || Array.isArray(src[f])) { errors.push('accounts.' + aid + '.' + f + ' 형식 오류'); return; }
+              Object.keys(src[f]).forEach(function (ek) {
+                if (keys.indexOf(ek) < 0) { ignored.push('accounts.' + aid + '.' + f + '.' + ek); return; }
+                var v = src[f][ek];
+                if (!isNum(v) || v < 0) { errors.push('accounts.' + aid + '.' + f + '.' + ek + ' 값 오류'); return; }
+                dst[f][ek] = v;
+              });
+            });
+            ['cash', 'addCash', 'minOrder'].forEach(function (f) {
+              if (src[f] == null) return;
+              var v = src[f];
+              if (!isNum(v) || v < 0) { errors.push('accounts.' + aid + '.' + f + ' 값 오류'); return; }
+              dst[f] = v;
+            });
+            if (src.ticker != null) {
+              if (typeof src.ticker !== 'object' || Array.isArray(src.ticker)) errors.push('accounts.' + aid + '.ticker 형식 오류');
+              else {
+                Object.keys(src.ticker).forEach(function (ek) {
+                  if (keys.indexOf(ek) < 0) { ignored.push('accounts.' + aid + '.ticker.' + ek); return; }
+                  var t = src.ticker[ek];
+                  if (typeof t !== 'string' || (ctx.coreTickers && ctx.coreTickers.indexOf(t) < 0)) { errors.push('accounts.' + aid + '.ticker.' + ek + ' 값 오류'); return; }
+                  dst.ticker[ek] = t;
+                });
+              }
+            }
+            Object.keys(src).forEach(function (k) {
+              if (['qty', 'price', 'avgCost', 'ticker', 'cash', 'addCash', 'minOrder'].indexOf(k) < 0) ignored.push('accounts.' + aid + '.' + k);
+            });
+            cleanAcc[aid] = dst;
+          });
+          clean.state.accounts = cleanAcc;
+        }
+      }
+      if (st.contrib != null) {
+        if (typeof st.contrib !== 'object' || Array.isArray(st.contrib)) errors.push('contrib 형식 오류');
+        else {
+          var cleanC = {};
+          Object.keys(st.contrib).forEach(function (aid) {
+            if (!accById[aid]) { ignored.push('contrib.' + aid); return; }
+            var v = st.contrib[aid];
+            if (!isNum(v) || v < 0) { errors.push('contrib.' + aid + ' 값 오류'); return; }
+            cleanC[aid] = v;
+          });
+          clean.state.contrib = cleanC;
+        }
+      }
+      if (st.core != null) {
+        if (typeof st.core !== 'object' || Array.isArray(st.core)) errors.push('core 형식 오류');
+        else {
+          var cleanCore = {};
+          Object.keys(st.core).forEach(function (aid) {
+            if (!accById[aid]) { ignored.push('core.' + aid); return; }
+            var t = st.core[aid];
+            if (t == null) return;
+            if (typeof t !== 'string' || (ctx.coreTickers && ctx.coreTickers.indexOf(t) < 0)) { errors.push('core.' + aid + ' 값 오류'); return; }
+            cleanCore[aid] = t;
+          });
+          clean.state.core = cleanCore;
+        }
+      }
+      if (st.allocationEngine != null && st.allocationEngine !== 'legacy-excel' && st.allocationEngine !== 'unified-v26') {
+        errors.push('allocationEngine 값 오류');
+      }
+      if (st.account != null && !accById[st.account]) { ignored.push('state.account'); delete clean.state.account; }
+      if (st.view != null && ['today', 'cycle', 'backtest'].indexOf(st.view) < 0) { errors.push('view 값 오류'); }
+    }
+    var presets = payload.presets || {};
+    if (typeof presets !== 'object' || Array.isArray(presets)) { errors.push('presets 형식 오류'); presets = {}; }
+    var norm = typeof ctx.normalizePreset === 'function' ? ctx.normalizePreset : function (x, fb) { return x == null || x === '' ? fb : x; };
+    if (presets.strategyPreset != null) clean.presets.strategyPreset = norm(presets.strategyPreset, null);
+    if (presets.strategyDefault != null) clean.presets.strategyDefault = norm(presets.strategyDefault, null);
+    Object.keys(presets).forEach(function (k) {
+      if (k !== 'strategyPreset' && k !== 'strategyDefault') ignored.push('presets.' + k);
+    });
+    var beh = payload.behavior;
+    if (beh != null) {
+      var entries = Array.isArray(beh) ? beh : beh.entries;
+      if (!Array.isArray(entries)) { errors.push('behavior 형식 오류'); }
+      else {
+        var cleanE = [];
+        entries.forEach(function (e, i) {
+          if (!e || typeof e !== 'object') { errors.push('behavior.entries[' + i + '] 형식 오류'); return; }
+          if (typeof e.month !== 'string' || !/^\d{4}-\d{2}$/.test(e.month)) { errors.push('behavior.entries[' + i + '].month 형식 오류'); return; }
+          if (e.action !== 'executed' && e.action !== 'skipped') { errors.push('behavior.entries[' + i + '].action 값 오류'); return; }
+          var codes = BEHAVIOR_REASONS.map(function (r) { return r.code; });
+          if (e.reasonCode != null && codes.indexOf(e.reasonCode) < 0) { errors.push('behavior.entries[' + i + '].reasonCode 값 오류'); return; }
+          cleanE.push({ month: e.month, at: typeof e.at === 'string' ? e.at : null, action: e.action, reasonCode: e.reasonCode == null ? null : e.reasonCode, note: typeof e.note === 'string' ? e.note : '' });
+        });
+        clean.behavior = { schemaVersion: 1, entries: cleanE };
+      }
+    }
+    return { errors: errors, warnings: warnings, ignored: ignored, clean: clean };
+  }
+  /** 5) 변경 미리보기용 diff. current: { state, presets, behavior } · payload: 백업 payload. */
+  function diffBackupPayload(current, payload, ctx) {
+    ctx = ctx || {};
+    var accounts = ctx.accounts || [];
+    var cur = current || {};
+    var curState = cur.state || {};
+    var curPresets = cur.presets || {};
+    var nextState = (payload && payload.state) || {};
+    var nextPresets = (payload && payload.presets) || {};
+    var curBeh = (cur.behavior && cur.behavior.entries) || [];
+    var nextBeh = (payload && payload.behavior && payload.behavior.entries) || [];
+    var money = typeof ctx.money === 'function' ? ctx.money : function (curKey, v) { return String(v); };
+    var fmtQty = function (v) { return String(Math.round(Number(v) * 10000) / 10000); };
+    var signed = function (v) { return (v >= 0 ? '+' : '−') + fmtQty(Math.abs(v)); };
+    var hasInput = function (s) {
+      if (!s || typeof s !== 'object') return false;
+      if (Number(s.cash) > 0 || Number(s.addCash) > 0) return true;
+      var q = s.qty || {};
+      return Object.keys(q).some(function (k) { return Number(q[k]) > 0; });
+    };
+    var fmtContrib = function (acct, v) {
+      if (v == null) return '—';
+      if (acct.currency === 'USD') return '$' + Math.round(Number(v)).toLocaleString('en-US');
+      return Number(v).toLocaleString('ko-KR') + '만원';
+    };
+    var out = { accounts: [], presets: [], behavior: null, changes: [], totalChanges: 0, accountsChanged: 0, accountsUnchanged: 0, ignored: ctx.ignored || 0 };
+    accounts.forEach(function (a) {
+      var before = (curState.accounts && curState.accounts[a.id]) || null;
+      var after = (nextState.accounts && nextState.accounts[a.id]) || null;
+      var beforeIn = hasInput(before);
+      var afterIn = hasInput(after);
+      var changes = [];
+      var push = function (field, text) { changes.push({ field: field, text: text }); };
+      var curKey = a.currency || 'USD';
+      if (afterIn && !beforeIn) {
+        var nHold = Object.keys((after && after.qty) || {}).filter(function (k) { return Number(after.qty[k]) > 0; }).length;
+        var cashTxt = Number(after.cash) > 0 ? ' · 현금 ' + money(curKey, after.cash) : '';
+        var lines = '보유 ' + nHold + '종목' + cashTxt + ' (이전: 미입력)';
+        push('accounts.' + a.id, lines);
+        var cv1 = nextState.contrib && nextState.contrib[a.id];
+        if (cv1 != null) push('contrib.' + a.id, '이번 달 신규 현금 ' + fmtContrib(a, cv1));
+        out.accounts.push({ id: a.id, currency: curKey, status: 'new', changes: changes });
+        out.totalChanges += changes.length;
+        out.accountsChanged += 1;
+        return;
+      }
+      if (beforeIn && !afterIn) {
+        push('accounts.' + a.id, '보유·현금 입력을 비웁니다 (이전 입력 → 미입력)');
+        out.accounts.push({ id: a.id, currency: curKey, status: 'cleared', changes: changes });
+        out.totalChanges += changes.length;
+        out.accountsChanged += 1;
+        return;
+      }
+      if (afterIn || beforeIn) {
+        var b = before || {};
+        var f = after || {};
+        (a.etfs || []).forEach(function (e) {
+          var k = e.key;
+          var bq = (b.qty && b.qty[k] != null) ? Number(b.qty[k]) : 0;
+          var fq = (f.qty && f.qty[k] != null) ? Number(f.qty[k]) : 0;
+          if (bq !== fq) push('qty:' + k, k + ' 수량 ' + fmtQty(bq) + ' → ' + fmtQty(fq) + '주 (' + signed(fq - bq) + ')');
+          var bp = b.price && b.price[k] != null ? Number(b.price[k]) : null;
+          var fp = f.price && f.price[k] != null ? Number(f.price[k]) : null;
+          if (bp !== fp) push('price:' + k, k + ' 현재가 ' + (bp == null ? '미입력' : money(curKey, bp)) + ' → ' + (fp == null ? '미입력' : money(curKey, fp)));
+          var ba = b.avgCost && b.avgCost[k] != null ? Number(b.avgCost[k]) : null;
+          var fa = f.avgCost && f.avgCost[k] != null ? Number(f.avgCost[k]) : null;
+          if (ba !== fa) push('avgCost:' + k, k + ' 평단가 ' + (ba == null ? '미입력' : money(curKey, ba)) + ' → ' + (fa == null ? '미입력' : money(curKey, fa)));
+          var bt = b.ticker && b.ticker[k] != null ? b.ticker[k] : null;
+          var ft = f.ticker && f.ticker[k] != null ? f.ticker[k] : null;
+          if (bt !== ft) push('ticker:' + k, k + ' 티커 ' + (bt || '미입력') + ' → ' + (ft || '미입력'));
+        });
+        ['cash', 'addCash', 'minOrder'].forEach(function (field) {
+          var bv = b[field] != null ? Number(b[field]) : 0;
+          var fv = f[field] != null ? Number(f[field]) : 0;
+          if (bv !== fv) {
+            var label = field === 'cash' ? '현금 잔액' : field === 'addCash' ? '추가 투자금' : '최소 주문금액';
+            push(field, label + ' ' + money(curKey, bv) + ' → ' + money(curKey, fv));
+          }
+        });
+      }
+      var bc = curState.contrib && curState.contrib[a.id] != null ? Number(curState.contrib[a.id]) : null;
+      var fc = nextState.contrib && nextState.contrib[a.id] != null ? Number(nextState.contrib[a.id]) : null;
+      if (bc !== fc) push('contrib.' + a.id, '이번 달 신규 현금 ' + fmtContrib(a, bc) + ' → ' + fmtContrib(a, fc));
+      var bcore = curState.core && curState.core[a.id] != null ? curState.core[a.id] : null;
+      var fcore = nextState.core && nextState.core[a.id] != null ? nextState.core[a.id] : null;
+      if (bcore !== fcore && (bcore != null || fcore != null)) push('core.' + a.id, 'CORE 티커 ' + (bcore || '미입력') + ' → ' + (fcore || '미입력'));
+      var status = changes.length ? 'changed' : 'unchanged';
+      if (changes.length) { out.totalChanges += changes.length; out.accountsChanged += 1; } else out.accountsUnchanged += 1;
+      out.accounts.push({ id: a.id, currency: curKey, status: status, changes: changes });
+    });
+    if ((curPresets.strategyPreset || null) !== (nextPresets.strategyPreset || null) || (curPresets.strategyDefault || null) !== (nextPresets.strategyDefault || null)) {
+      if ((curPresets.strategyPreset || null) !== (nextPresets.strategyPreset || null)) out.presets.push({ field: 'strategyPreset', text: '보는 전략 ' + (curPresets.strategyPreset || '—') + ' → ' + (nextPresets.strategyPreset || '—') });
+      if ((curPresets.strategyDefault || null) !== (nextPresets.strategyDefault || null)) out.presets.push({ field: 'strategyDefault', text: '기본 전략 ' + (curPresets.strategyDefault || '—') + ' → ' + (nextPresets.strategyDefault || '—') });
+      out.totalChanges += out.presets.length;
+    }
+    out.behavior = { from: curBeh.length, to: nextBeh.length, changed: curBeh.length !== nextBeh.length };
+    if (out.behavior.changed) out.totalChanges += 1;
+    out.maxAccountChanges = out.accounts.reduce(function (m, x) { return Math.max(m, x.changes.length); }, 0);
+    return out;
+  }
+  /** dirty flag 서명 — 보유·금액·전략의 내용 지문. 마지막 내보내기 서명과 다르면 dirty. */
+  function backupSignature(stateObj, presets) {
+    var s = stateObj || {};
+    return sha256Hex(canonicalJson({
+      accounts: s.accounts || {},
+      contrib: s.contrib || {},
+      core: s.core || {},
+      presets: presets || {},
+    }));
+  }
+  function stateHasUserInput(stateObj) {
+    var a = (stateObj && stateObj.accounts) || {};
+    return Object.keys(a).some(function (id) {
+      var s = a[id] || {};
+      if (Number(s.cash) > 0 || Number(s.addCash) > 0) return true;
+      var q = s.qty || {};
+      return Object.keys(q).some(function (k) { return Number(q[k]) > 0; });
+    });
+  }
+  /** 1차 dirty flag + 2차 월 리마인드 → 배너 하나로 단일화(제미나이 메모 ①). */
+  function computeBackupBanner(meta, sig, hasInput, month) {
+    var m = meta || {};
+    var dirty = Boolean(hasInput) && (!m.lastExportAt || m.lastExportSig !== sig);
+    var reminder = Boolean(hasInput) && Boolean(month) && m.lastReminderMonth !== month && m.reminderDismissedMonth !== month;
+    return { show: dirty || reminder, dirty: dirty, reminder: reminder, month: month || null };
+  }
+  function behaviorNormalize(raw) {
+    var out = { schemaVersion: 1, entries: [] };
+    if (!raw || typeof raw !== 'object') return out;
+    var list = Array.isArray(raw) ? raw : raw.entries;
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (e) {
+      if (!e || typeof e !== 'object' || !/^\d{4}-\d{2}$/.test(String(e.month || ''))) return;
+      if (e.action !== 'executed' && e.action !== 'skipped') return;
+      out.entries.push({ month: e.month, at: e.at || null, action: e.action, reasonCode: e.reasonCode == null ? null : e.reasonCode, note: typeof e.note === 'string' ? e.note : '' });
+    });
+    return out;
+  }
+  /** 월 1건 — 같은 달 항목이 있으면 덮어쓴다(월 1건, 수정 가능). */
+  function behaviorRecord(log, entry) {
+    var base = behaviorNormalize(log);
+    var items = base.entries.filter(function (e) { return e.month !== entry.month; });
+    items.push({ month: entry.month, at: entry.at || null, action: entry.action, reasonCode: entry.action === 'skipped' ? (entry.reasonCode || 'OTHER') : null, note: entry.note || '' });
+    items.sort(function (a, b) { return a.month < b.month ? -1 : a.month > b.month ? 1 : 0; });
+    return { schemaVersion: 1, entries: items };
+  }
+  /** 요약 — 사전 계획된 중단(PLANNED_PAUSE)은 분모(관측 대상 달)에서 뺀다. 비율(%) 같은 헤드라인 없음. */
+  function behaviorSummary(raw) {
+    var log = behaviorNormalize(raw);
+    var months = {};
+    log.entries.forEach(function (e) { months[e.month] = e; });
+    var allMonths = Object.keys(months).sort();
+    var planned = allMonths.filter(function (m) { return months[m].reasonCode === 'PLANNED_PAUSE'; });
+    var observed = allMonths.filter(function (m) { return planned.indexOf(m) < 0; });
+    var recordedObserved = observed.filter(function (m) { return months[m] && months[m].action; });
+    return {
+      recorded: recordedObserved.length,
+      observed: observed.length,
+      plannedPaused: planned.length,
+      total: allMonths.length,
+      text: '기록 있는 달 ' + recordedObserved.length + '/' + observed.length + ' (계획 중단 ' + planned.length + '개 제외) — 비공개·이 기기만',
+      entries: log.entries,
+    };
+  }
+  /** 적용 트랜잭션 — ① 직전 스냅샷 저장 ② 적용 ③ 어느 단계든 예외면 스냅샷으로 자동 복구.
+   *  hooks: { now, savePre(pre), apply(clean), restore(pre) } */
+  function applyBackupTransaction(clean, currentSnapshot, hooks) {
+    hooks = hooks || {};
+    var snap = currentSnapshot || {};
+    var pre = { at: snap.at || hooks.now || null, state: snap.state, presets: snap.presets || {}, behavior: snap.behavior || null };
+    var preText = JSON.stringify(pre);
+    try {
+      if (hooks.savePre) hooks.savePre(pre);
+      hooks.apply(clean);
+      return { ok: true, pre: pre };
+    } catch (e) {
+      var restored = pre;
+      try { restored = JSON.parse(preText); } catch (e2) { restored = pre; }
+      try { if (hooks.restore) hooks.restore(restored); } catch (e3) { /* 복구도 실패하면 caller 가 보고한다 */ }
+      return { ok: false, code: 'APPLY_FAILED', message: String((e && e.message) || e), pre: restored };
+    }
+  }
+  /* ---- V45-BACKUP-CORE-END ---- */
+
+  /* ---------------- v45 3-2 — G-1 주문 상단 데이터 신선도 게이트 (표시 전용 · 순수 함수) ----------------
+   * 설계서 §3.1. 이 게이트는 표시 전용이다 — 엔진 입력(state.asOf·dataQuality)을 바꾸지 않고
+   * **오늘 날짜(nowMs·todayISO)** 로 따로 판정한다. 거래소 달력 = window.MCR.marketCalendars. */
+  /* ---- V45-FRESH-GATE-START ---- */
+  var FG_GRACE_MS = 2 * 3600 * 1000;
+  var FG_BUILT_AT_MAX_H = 24;
+  var FG_CUTOFF_BUFFER_MIN = 15;
+  var FG_WATCH_FACTOR = 1.5;
+  var FG_MANUAL_ALLOW_DAYS = 45;
+  var FG_FUND_ALLOW_DAYS = 45;
+  var FG_LEVEL_RANK = { ok: 0, info: 0, warn: 1, wait: 2, stale: 3, unknown: 4 };
+
+  function fgParts(ms, tz) {
+    var dtf = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+    var p = {};
+    dtf.formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+    return { year: Number(p.year), month: Number(p.month), day: Number(p.day), hour: Number(p.hour) % 24, minute: Number(p.minute), second: Number(p.second), date: p.year + '-' + p.month + '-' + p.day };
+  }
+  function fgTzOffsetMs(ms, tz) {
+    var p = fgParts(ms, tz);
+    var asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+    return asUtc - Math.floor(ms / 1000) * 1000;
+  }
+  /** 거래소 현지 벽시계(dateISO + hhmm) → UTC 밀리초. DST 는 그 시점 오프셋으로 계산한다. */
+  function fgZonedToUtc(dateISO, hhmm, tz) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateISO));
+    var hm = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm));
+    if (!m || !hm) return NaN;
+    var guess = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(hm[1]), Number(hm[2]), 0);
+    var off1 = fgTzOffsetMs(guess, tz);
+    var t1 = guess - off1;
+    var off2 = fgTzOffsetMs(t1, tz);
+    return guess - off2;
+  }
+  function fgAddDays(dateISO, n) {
+    var d = new Date(dateISO + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  function fgIsWeekend(dateISO) {
+    var w = new Date(dateISO + 'T00:00:00Z').getUTCDay();
+    return w === 0 || w === 6;
+  }
+  function fgExchange(cal, exchange) {
+    return cal && cal.exchanges ? cal.exchanges[exchange] || null : null;
+  }
+  function fgYearTable(cal, exchange, year) {
+    var ex = fgExchange(cal, exchange);
+    if (!ex || !ex.years) return null;
+    return ex.years[String(year)] || null;
+  }
+  /** 거래일인가 — true/false, 그 해 달력이 없거나 불완전(complete!==true)이면 null(미확인). */
+  function fgIsSession(cal, exchange, dateISO) {
+    if (fgIsWeekend(dateISO)) return false;
+    var yt = fgYearTable(cal, exchange, dateISO.slice(0, 4));
+    if (!yt || yt.complete !== true) return null;
+    return !(yt.holidays || []).some(function (h) { return String(h && h.date ? h.date : h) === dateISO; });
+  }
+  function fgCloseLocal(cal, exchange, dateISO) {
+    var ex = fgExchange(cal, exchange);
+    if (!ex) return null;
+    var yt = fgYearTable(cal, exchange, dateISO.slice(0, 4));
+    var early = yt && yt.earlyClose ? yt.earlyClose.filter(function (e) { return e && e.date === dateISO; })[0] : null;
+    return early && early.closeLocal ? early.closeLocal : ex.sessionCloseLocal || '16:00';
+  }
+  /** 그 세션의 마감 컷오프 UTC(마감 + 15분 — data/backtest.json meta.freshness.rule 과 같은 규칙). */
+  function fgCutoffUtc(cal, exchange, dateISO) {
+    var ex = fgExchange(cal, exchange);
+    if (!ex) return NaN;
+    var close = fgCloseLocal(cal, exchange, dateISO);
+    return fgZonedToUtc(dateISO, close, ex.timezone || 'UTC') + FG_CUTOFF_BUFFER_MIN * 60000;
+  }
+  /** 직전 확정 세션(expectedSession) = (거래일 d, 컷오프 ≤ now) 인 가장 늦은 d.
+   *  그 해(거래소 현지 날짜 기준) 달력이 없거나 complete!==true 면 UNKNOWN(달력 미확인). */
+  function fgExpectedSession(cal, exchange, nowMs) {
+    var ex = fgExchange(cal, exchange);
+    if (!ex) return { status: 'UNKNOWN', date: null, exchange: exchange, reason: '거래소 달력 없음(' + exchange + ')' };
+    var local = fgParts(nowMs, ex.timezone || 'UTC').date;
+    var y = local.slice(0, 4);
+    var yt = fgYearTable(cal, exchange, y);
+    if (!yt || yt.complete !== true) {
+      return { status: 'UNKNOWN', date: null, exchange: exchange, reason: exchange + ' ' + y + ' 거래일 달력 미확인' };
+    }
+    for (var i = 0; i < 40; i += 1) {
+      var d = fgAddDays(local, -i);
+      var isS = fgIsSession(cal, exchange, d);
+      if (isS === null) {
+        return { status: 'UNKNOWN', date: null, exchange: exchange, reason: exchange + ' ' + d.slice(0, 4) + ' 거래일 달력 미확인' };
+      }
+      if (!isS) continue;
+      var cutoff = fgCutoffUtc(cal, exchange, d);
+      if (cutoff <= nowMs) return { status: 'OK', date: d, cutoffUtc: cutoff, exchange: exchange };
+    }
+    return { status: 'UNKNOWN', date: null, exchange: exchange, reason: exchange + ' 직전 확정 세션을 달력에서 찾지 못함' };
+  }
+  /** (fromExcl, toIncl] 사이의 거래일 수. 달력 미확인이면 null. */
+  function fgSessionsBetween(cal, exchange, fromExcl, toIncl) {
+    if (!fromExcl || !toIncl) return null;
+    if (toIncl <= fromExcl) return 0;
+    var n = 0;
+    var d = fromExcl;
+    var guard = 0;
+    while (d < toIncl && guard < 400) {
+      d = fgAddDays(d, 1);
+      guard += 1;
+      var s = fgIsSession(cal, exchange, d);
+      if (s === null) return null;
+      if (s) n += 1;
+    }
+    return n;
+  }
+  /** (fromExcl, toIncl] 의 휴장일(평일) 목록 — '12/31 휴장' 설명용. */
+  function fgHolidaysBetween(cal, exchange, fromExcl, toIncl) {
+    var out = [];
+    if (!fromExcl || !toIncl) return out;
+    var d = fromExcl;
+    var guard = 0;
+    while (d < toIncl && guard < 400) {
+      d = fgAddDays(d, 1);
+      guard += 1;
+      if (fgIsWeekend(d)) continue;
+      var s = fgIsSession(cal, exchange, d);
+      if (s === false) out.push(d);
+    }
+    return out;
+  }
+  function fgDaysBetween(fromISO, toISO) {
+    var a = Date.parse(String(fromISO).slice(0, 10) + 'T00:00:00Z');
+    var b = Date.parse(String(toISO).slice(0, 10) + 'T00:00:00Z');
+    if (!isFinite(a) || !isFinite(b)) return null;
+    return Math.round((b - a) / 86400000);
+  }
+  function fgMonthDiff(fromYM, toYM) {
+    var a = /^(\d{4})-(\d{2})/.exec(String(fromYM || ''));
+    var b = /^(\d{4})-(\d{2})/.exec(String(toYM || ''));
+    if (!a || !b) return null;
+    return (Number(b[1]) - Number(a[1])) * 12 + (Number(b[2]) - Number(a[2]));
+  }
+  function fgMmdd(iso) {
+    var m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(iso || ''));
+    return m ? Number(m[1]) + '/' + Number(m[2]) : String(iso || '—');
+  }
+  function fgClockText(iso) {
+    var s = String(iso || '');
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(s);
+    if (!m) return s || '—';
+    return Number(m[2]) + '-' + Number(m[3]) + ' ' + m[4] + ':' + m[5];
+  }
+  /**
+   * G-1 신선도 게이트 판정.
+   * ctx = { nowMs, calendar, accountId, market('us'|'kr'), priceEnd, closes:{XNYS,XKRX},
+   *         builtAt, indicatorsAutoFailed, dqRows, fundamentalRows, cycleUs, cycleKr, todayISO,
+   *         fxLastDate, fxRate, priceSource:{type:'quotes'|'saved'|'fixture', asOf}, graceMs }
+   * 반환: { state:'ok'|'wait'|'stale'|'unknown', mask, hasWarn, items:[{key,level,mask,text,short}], reasons:[text], summary }
+   */
+  function evaluateFreshGate(ctx) {
+    ctx = ctx || {};
+    var cal = ctx.calendar || null;
+    var nowMs = ctx.nowMs != null ? ctx.nowMs : Date.now();
+    var graceMs = ctx.graceMs != null ? ctx.graceMs : FG_GRACE_MS;
+    var exch = ctx.market === 'kr' ? 'XKRX' : 'XNYS';
+    var otherExch = exch === 'XNYS' ? 'XKRX' : 'XNYS';
+    var items = [];
+    var add = function (key, level, text, short, mask) {
+      items.push({ key: key, level: level, text: text, short: short || text, mask: Boolean(mask) });
+    };
+    var exp = fgExpectedSession(cal, exch, nowMs);
+    var expOther = fgExpectedSession(cal, otherExch, nowMs);
+    var closes = ctx.closes || {};
+    var fxClose = closes[exch] || null;
+
+    /* #1 종가 기준일 지연 */
+    if (exp.status !== 'OK') {
+      add('close', 'unknown', exp.reason || '거래일 달력 미확인', '거래일 달력 미확인', true);
+    } else {
+      var priceEnd = ctx.priceEnd || null;
+      var lag = fgSessionsBetween(cal, exch, priceEnd, exp.date);
+      if (lag == null) {
+        add('close', 'unknown', (priceEnd || '—') + ' 종가 기준일을 달력으로 계산할 수 없음', '달력 미확인', true);
+      } else if (lag <= 0) {
+        add('close', 'ok', (exch === 'XNYS' ? '미국' : '한국') + ' 종가 ' + priceEnd, (exch === 'XNYS' ? '미국' : '한국') + ' 종가 ' + priceEnd);
+      } else if (nowMs <= exp.cutoffUtc + graceMs) {
+        add('close', 'wait', '자동수집 반영 대기 — 마지막 확정 거래일 ' + exp.date + ' · 종가 기준일 ' + priceEnd + '(' + lag + '거래일 지연, 컷오프 + 2시간 유예 중)', '자동수집 반영 대기', true);
+      } else {
+        add('close', 'stale', (exch === 'XNYS' ? '미국' : '한국') + ' 종가 기준일 ' + priceEnd + ' · 마지막 확정 거래일 ' + exp.date + ' → ' + lag + '거래일 지연 (유예 2시간 초과)', '종가 ' + lag + '거래일 지연', true);
+      }
+    }
+
+    /* #2 자동수집 최근 성공(24시간 기준 — 기존 freshNotice 와 같은 경계) */
+    var builtMs = ctx.builtAt ? Date.parse(ctx.builtAt) : NaN;
+    if (!ctx.indicatorsAutoFailed && !isFinite(builtMs)) {
+      add('builtAt', 'stale', '자동수집 기록(meta.builtAt) 없음 — 최신 확정 종가를 확인할 수 없음', '자동수집 기록 없음', true);
+    } else {
+      var hours = (nowMs - builtMs) / 3600000;
+      if (!isFinite(hours)) add('builtAt', 'stale', '자동수집 기록 시각을 읽을 수 없음', '자동수집 시각 오류', true);
+      else if (hours > FG_BUILT_AT_MAX_H) add('builtAt', 'stale', '자동수집 마지막 성공 ' + fgClockText(ctx.builtAt) + ' UTC — 기준 24시간 초과', '자동수집 24시간 초과', true);
+      else add('builtAt', 'ok', '자동수집 ' + fgClockText(ctx.builtAt) + ' UTC', '자동수집 ' + String(ctx.builtAt).slice(5, 10).replace('-', '-') + ' ' + String(ctx.builtAt).slice(11, 16));
+      if (Number(ctx.indicatorsAutoFailed) > 0) add('builtAt', 'warn', '자동수집 실패 지표 ' + ctx.indicatorsAutoFailed + '개', '자동수집 실패 ' + ctx.indicatorsAutoFailed + '개');
+    }
+
+    /* #3 한·미 거래일 불일치 — 안내 배지(차단 아님) */
+    if (exp.status === 'OK' && expOther.status === 'OK' && exp.date !== expOther.date) {
+      var usD = exch === 'XNYS' ? exp.date : expOther.date;
+      var krD = exch === 'XKRX' ? exp.date : expOther.date;
+      var lateEx = usD > krD ? 'XKRX' : 'XNYS';
+      var gap = fgHolidaysBetween(cal, lateEx, usD > krD ? krD : usD, usD > krD ? usD : krD);
+      var gapTxt = gap.length ? ' (' + gap.map(fgMmdd).join('·') + ' 휴장)' : '';
+      add('mismatch', 'warn', '한·미 거래일 다름 — 미국 ' + fgMmdd(usD) + ' 정상 거래일 · 한국 ' + fgMmdd(krD) + ' 마지막 거래일' + gapTxt, '한·미 거래일 다름');
+    }
+
+    /* #5 수동지표 경과일 (ISM 3종·수출) — 엔진 asOf(고정) 대신 오늘 날짜로 다시 계산한다 */
+    var today = ctx.todayISO || new Date(nowMs).toISOString().slice(0, 10);
+    var manualRows = (ctx.dqRows || []).filter(function (r) { return r && r.auto === false && r.obsDate; });
+    if (manualRows.length) {
+      var worst = { level: 'ok', elapsed: -1, allow: FG_MANUAL_ALLOW_DAYS, row: null };
+      manualRows.forEach(function (r) {
+        var allow = Number(r.allowDays) || FG_MANUAL_ALLOW_DAYS;
+        var elapsed = fgDaysBetween(r.obsDate, today);
+        if (elapsed == null) return;
+        var lv = elapsed > allow * FG_WATCH_FACTOR ? 'stale' : elapsed > allow ? 'warn' : 'ok';
+        if (FG_LEVEL_RANK[lv] > FG_LEVEL_RANK[worst.level] || (FG_LEVEL_RANK[lv] === FG_LEVEL_RANK[worst.level] && elapsed > worst.elapsed)) {
+          worst = { level: lv, elapsed: elapsed, allow: allow, row: r };
+        }
+      });
+      if (worst.row) {
+        var r = worst.row;
+        var nm = r.id && r.id.indexOf('us-') === 0 && ['us-1', 'us-2', 'us-3'].indexOf(r.id) > -1 ? 'ISM 3종' : (r.label || r.id);
+        var base = nm + ' D+' + worst.elapsed + '/' + worst.allow;
+        if (worst.level === 'stale') add('manual', 'stale', '수동지표 ' + base + ' — 오래됨 (허용 ' + worst.allow + '일 초과)', base + ' 오래됨', true);
+        else if (worst.level === 'warn') add('manual', 'warn', '수동지표 ' + base + ' — 허용일 경과(WATCH 구간)', base, true);
+        else if (worst.elapsed === worst.allow) add('manual', 'ok', '수동지표 ' + base + ' — 허용일 경계(아직 FRESH, D+' + (worst.allow + 1) + '부터 WATCH)', base + ' 경계');
+        else add('manual', 'ok', '수동지표 ' + base + ' (허용 안)', base);
+      }
+    }
+
+    /* #6 Fundamental Gates 경과일 — updateDate null 은 상시 '미집계/미적용' 표시(차단 아님) */
+    var frows = (ctx.fundamentalRows || []).filter(function (x) { return x && x.updateDate; });
+    if (frows.length) {
+      var latest = frows.map(function (x) { return x.updateDate; }).sort().slice(-1)[0];
+      var fdays = fgDaysBetween(latest, today);
+      if (fdays != null) {
+        if (fdays > FG_FUND_ALLOW_DAYS * FG_WATCH_FACTOR) add('fundamental', 'stale', 'Fundamental Gates 기준일 ' + latest + ' — D+' + fdays + '/' + FG_FUND_ALLOW_DAYS + ' (오래됨)', 'Fundamental D+' + fdays + '/' + FG_FUND_ALLOW_DAYS, true);
+        else if (fdays > FG_FUND_ALLOW_DAYS) add('fundamental', 'warn', 'Fundamental Gates 기준일 ' + latest + ' — D+' + fdays + '/' + FG_FUND_ALLOW_DAYS + ' (허용일 경과)', 'Fundamental D+' + fdays + '/' + FG_FUND_ALLOW_DAYS);
+        else add('fundamental', 'ok', 'Fundamental Gates 기준일 ' + latest + ' — D+' + fdays + '/' + FG_FUND_ALLOW_DAYS, 'Fundamental D+' + fdays + '/' + FG_FUND_ALLOW_DAYS);
+      }
+    }
+
+    /* #7 사이클 기준월 — ≥2개월 경고(차단 아님) */
+    var curYM = String(today).slice(0, 7);
+    var cyDiff = [];
+    if (ctx.cycleUs) cyDiff.push({ name: '미국', asOf: ctx.cycleUs, d: fgMonthDiff(ctx.cycleUs, curYM) });
+    if (ctx.cycleKr) cyDiff.push({ name: '한국', asOf: ctx.cycleKr, d: fgMonthDiff(ctx.cycleKr, curYM) });
+    if (cyDiff.length) {
+      var maxD = cyDiff.reduce(function (m, x) { return x.d != null && x.d > m ? x.d : m; }, 0);
+      var cyTxt = '사이클 기준월 ' + cyDiff.map(function (x) { return x.name + ' ' + x.asOf; }).join(' · ');
+      if (maxD >= 2) add('cycle', 'warn', cyTxt + ' — ' + maxD + '개월 전 기준(발표 시차 2~4주) · 판정은 기준월 데이터 기준', cyTxt + ' (' + maxD + '개월 전)');
+      else add('cycle', 'ok', cyTxt, cyTxt);
+    }
+
+    /* #8 환율 기준일 — 낡음이면 라벨만(주문 수량엔 미사용) */
+    if (ctx.fxLastDate && expOther.status === 'OK') {
+      var usExp = exch === 'XNYS' ? exp : expOther;
+      var fxLag = fgSessionsBetween(cal, 'XNYS', ctx.fxLastDate, usExp.date);
+      var fxAmt = ctx.fxRate != null ? ' ' + Number(ctx.fxRate).toLocaleString('ko-KR') + '원' : '';
+      if (fxLag != null && fxLag >= 1 && nowMs > usExp.cutoffUtc + graceMs) {
+        add('fx', 'warn', '환율 ' + ctx.fxLastDate + fxAmt + ' 기준(낡음)', '환율 ' + ctx.fxLastDate + '(낡음)');
+      } else {
+        add('fx', 'ok', '환율 ' + ctx.fxLastDate + fxAmt, '환율 ' + ctx.fxLastDate + fxAmt);
+      }
+    }
+
+    /* #9 주문 기준가 원천 — 비수정 종가 quotes 면 그 기준일 지연을 보고, 픽스처(2026-11-27)면 낡음 */
+    var ps = ctx.priceSource || null;
+    if (ps) {
+      if (ps.type === 'saved') {
+        add('priceSource', 'info', '주문 기준가 직접 입력(현재가) — 자동 기준가를 쓰지 않음', '기준가 직접 입력');
+      } else if (ps.type === 'quotes') {
+        var qExp = ps.market === 'kr' ? (exch === 'XKRX' ? exp : expOther) : usExpFn(exch, exp, expOther);
+        var qLag = qExp && qExp.status === 'OK' ? fgSessionsBetween(cal, qExp.exchange, ps.asOf, qExp.date) : null;
+        if (qLag == null) add('priceSource', 'unknown', '주문 기준가 원천 ' + (ps.asOf || '—') + ' — 거래일 달력으로 확인 불가', '기준가 확인 불가', true);
+        else if (qLag <= 0) add('priceSource', 'ok', '주문 기준가 비수정 종가 ' + ps.asOf, '기준가 비수정 종가 ' + ps.asOf);
+        else if (nowMs <= qExp.cutoffUtc + graceMs) add('priceSource', 'wait', '주문 기준가 비수정 종가 ' + ps.asOf + ' — 자동수집 반영 대기', '기준가 반영 대기', true);
+        else add('priceSource', 'stale', '주문 기준가 원천 ' + ps.asOf + ' — ' + qLag + '거래일 지연 (자동 갱신 아님 — 직접 입력 시 대체)', '기준가 ' + qLag + '거래일 지연', true);
+      } else {
+        var fExp = ps.market === 'kr' ? (exch === 'XKRX' ? exp : expOther) : usExpFn(exch, exp, expOther);
+        var fLag = fExp && fExp.status === 'OK' && ps.asOf ? fgSessionsBetween(cal, fExp.exchange, ps.asOf, fExp.date) : null;
+        if (fLag != null && fLag > 0) add('priceSource', 'stale', '주문 기준가 원천 ' + ps.asOf + ' (자동 갱신 아님 — 직접 입력 시 대체)', '기준가 원천 ' + ps.asOf + '(픽스처)', true);
+        else add('priceSource', 'ok', '주문 기준가 원천 ' + (ps.asOf || '픽스처'), '기준가 원천 ' + (ps.asOf || '픽스처'));
+      }
+    }
+
+    var state = 'ok';
+    items.forEach(function (it) {
+      if (it.level === 'unknown') state = FG_LEVEL_RANK['unknown'] > FG_LEVEL_RANK[state] ? 'unknown' : state;
+    });
+    if (state !== 'unknown') {
+      if (items.some(function (it) { return it.level === 'stale'; })) state = 'stale';
+      else if (items.some(function (it) { return it.level === 'wait'; })) state = 'wait';
+    }
+    var mask = state === 'wait' || state === 'stale' || state === 'unknown' || items.some(function (it) { return it.level === 'warn' && it.mask; });
+    var hasWarn = items.some(function (it) { return it.level === 'warn' || it.level === 'wait' || it.level === 'unknown'; });
+    var reasons = items.filter(function (it) { return it.level === 'stale' || it.level === 'unknown' || it.level === 'wait' || (it.level === 'warn' && it.mask); }).map(function (it) { return it.text; });
+    var okShorts = items.filter(function (it) { return it.level === 'ok' || it.level === 'info'; }).map(function (it) { return it.short; });
+    return {
+      state: state,
+      mask: mask,
+      hasWarn: hasWarn,
+      items: items,
+      reasons: reasons,
+      okShorts: okShorts,
+      expected: exp,
+      expectedOther: expOther,
+      exchange: exch,
+      headline:
+        state === 'ok'
+          ? '✓ 주문 데이터 최신 — 수량을 확정값으로 표시합니다'
+          : state === 'wait'
+            ? '자동수집 반영 대기 — 오늘 16:30/07:00(KST) 수집 후 수량을 표시합니다 (컷오프 + 2시간 유예 중)'
+            : state === 'stale'
+              ? '⚠ 데이터 낡음 — 주문 수량을 확정값으로 표시하지 않습니다'
+              : '거래일 달력 미확인 — 확인 전 수량을 표시하지 않습니다',
+    };
+  }
+  function usExpFn(exch, exp, expOther) {
+    return exch === 'XNYS' ? exp : expOther;
+  }
+  /* ---- V45-FRESH-GATE-END ---- */
+
+  /* ---------------- v45 3-2 — 신규 적립금 우선 배분 (buildAccrualPlan, 순수 함수) ----------------
+   * 설계서 §2.3 · 합의 B-3·B-4·G-2. 기존 presetBuildOrderPlan(매도 포함)의 1~6단계 산술을 그대로 복제하되
+   * 3단계의 '매도' 분기만 없앤다 — 밴드 안·매도 없는 입력에서는 기존 결과와 수치까지 같아야 한다.
+   * 밴드 밖 초과보유는 매도 주문을 만들지 않고 비강제 '매도 검토 필요' 배지만 단다(자동 매도 수량·금액 없음). */
+  /* ---- V45-ACCRUAL-PLAN-START ---- */
+  function buildAccrualPlan(opts) {
+    opts = opts || {};
+    var weights = opts.weights || {};
+    var rows = opts.rows || [];
+    var bandPp = Number(opts.bandPp) || 1;
+    var contribution = Math.max(0, Number(opts.contribution) || 0);
+    var cash = Math.max(0, Number(opts.cash) || 0) + Math.max(0, Number(opts.addCash) || 0);
+    var lotSize = Number(opts.lotSize) || 0;
+    var unit = lotSize > 0 ? lotSize : 0.0001;
+    var minOrderAmount = Number(opts.minOrderAmount) > 0 ? Number(opts.minOrderAmount) : null;
+    var budget = cash + contribution;
+    var heldTotal = 0;
+    for (var i = 0; i < rows.length; i += 1) heldTotal += Number(rows[i].heldValue) || 0;
+    var totalBefore = heldTotal + cash;
+    var totalAfter = totalBefore + contribution;
+    var empty = totalBefore <= 0;
+    var floorQty = function (wantValue, price) {
+      if (!(price > 0) || !(wantValue > 0)) return 0;
+      return Math.floor(wantValue / price / unit + 1e-9) * unit;
+    };
+    var out = [];
+    var minResidual = [];
+    for (var j = 0; j < rows.length; j += 1) {
+      var r = rows[j];
+      var targetPct = Number(weights[r.etf]) || 0;
+      var heldValue = Number(r.heldValue) || 0;
+      var heldQty = Number(r.heldQty) || 0;
+      var price = Number(r.price) || 0;
+      var currentPct = totalBefore > 0 ? (heldValue / totalBefore) * 100 : 0;
+      var diffPp = targetPct - currentPct;
+      var desiredValue = (totalAfter * targetPct) / 100;
+      var deltaValue = desiredValue - heldValue;
+      var overBand = !empty && diffPp <= -(bandPp - 1e-9);
+      var underBand = !empty && diffPp >= bandPp - 1e-9;
+      var side = '유지';
+      var qty = 0;
+      var amount = 0;
+      var reason = '';
+      var diffTxt = (diffPp >= 0 ? '+' : '−') + Math.abs(diffPp).toFixed(1) + '%p';
+      if (empty) {
+        if (targetPct > 0 && contribution > 0) {
+          qty = floorQty(desiredValue, price);
+          if (qty > 0) {
+            side = '매수';
+            amount = qty * price;
+            reason = '첫 매수 — 목표 ' + targetPct.toFixed(1) + '% × 신규 현금';
+          } else {
+            reason = '첫 매수 대상 — 배분액이 1단위 미만';
+          }
+        } else if (targetPct > 0) {
+          reason = '목표 ' + targetPct.toFixed(1) + '% — 신규 현금을 넣으면 매수';
+        } else {
+          reason = '목표 0% — 주문 없음';
+        }
+      } else if (overBand) {
+        /* 초과보유는 매도하지 않는다 — 매도 검토 후보로만 표시. */
+        reason = '초과보유(' + diffTxt + ', 밴드 ±' + bandPp + '%p 초과) — 신규 현금 배분 대상 아님';
+      } else if (underBand) {
+        qty = floorQty(deltaValue, price);
+        if (qty > 0) {
+          side = '매수';
+          amount = qty * price;
+          reason = '목표 ' + targetPct.toFixed(1) + '% vs 현재 ' + currentPct.toFixed(1) + '% → ' + diffTxt + ' (밴드 ±' + bandPp + '%p 초과)';
+        } else {
+          reason = '밴드 초과이지만 1단위 미만 — 주문 없음';
+        }
+      } else {
+        var newCashBuy = contribution * (targetPct / 100);
+        if (newCashBuy > 0 && totalAfter > 0) {
+          qty = floorQty(newCashBuy, price);
+          if (qty > 0) {
+            side = '매수';
+            amount = qty * price;
+            reason = '밴드 ±' + bandPp + '%p 안(' + diffTxt + ') — 신규 현금을 목표 비율대로 배분';
+          } else {
+            reason = '밴드 ±' + bandPp + '%p 안(' + diffTxt + ') — 배분액이 1단위 미만';
+          }
+        } else {
+          reason = '밴드 ±' + bandPp + '%p 안(' + diffTxt + ') — 유지';
+        }
+      }
+      /* 최소 주문금액(선택 · 기본 미설정) — 금액 < 최소 주문금액 인 매수 행은 유지로 내리고 잔차로 센다. */
+      if (side === '매수' && minOrderAmount != null && amount < minOrderAmount) {
+        minResidual.push(r.etf);
+        qty = 0;
+        amount = 0;
+        side = '유지';
+        reason = '최소 주문금액 미만 — 잔차';
+      }
+      out.push({
+        etf: r.etf, name: r.name || r.etf, role: r.role, price: price,
+        targetPct: targetPct, currentPct: currentPct, diffPp: diffPp,
+        heldQty: heldQty, heldValue: heldValue, desiredValue: desiredValue, deltaValue: deltaValue,
+        side: side, qty: presetRound(qty, 4), amount: presetRound(amount, 2), reason: reason,
+        overBand: overBand, underBand: underBand, bandPp: bandPp, sellReview: false, postPct: null, postDiff: null, sellReviewReason: null,
+      });
+    }
+    /* 현금 한도 — 매수 합계가 (현금 + 신규 현금)을 넘으면 매수를 비례 축소한다(매도 대금 없음). */
+    var buyTotal0 = 0;
+    for (var a = 0; a < out.length; a += 1) if (out[a].side === '매수') buyTotal0 += out[a].amount;
+    var cashLimited = false;
+    if (buyTotal0 > budget + 1e-6 && buyTotal0 > 0) {
+      cashLimited = true;
+      var scale2 = Math.max(0, budget / buyTotal0);
+      for (var b = 0; b < out.length; b += 1) {
+        var row = out[b];
+        if (row.side !== '매수') continue;
+        var q2 = floorQty(row.amount * scale2, row.price);
+        if (q2 > 0) {
+          row.qty = presetRound(q2, 4);
+          row.amount = presetRound(q2 * row.price, 2);
+          row.reason += ' · 현금 한도에 맞춰 축소';
+        } else {
+          row.side = '유지';
+          row.qty = 0;
+          row.amount = 0;
+          row.reason = '현금 한도로 매수 보류';
+        }
+      }
+    }
+    /* 남은 현금은 목표에 못 미친 종목의 부족 비율대로 배분(초과보유 종목은 deficit 0 → 더 사지 않음). */
+    var spentBuy = 0;
+    for (var e = 0; e < out.length; e += 1) if (out[e].side === '매수') spentBuy += out[e].amount;
+    var leftCash = budget - spentBuy;
+    if (leftCash > 1e-6 && totalAfter > 0) {
+      var deficits = [];
+      var defSum = 0;
+      for (var f = 0; f < out.length; f += 1) {
+        var rr = out[f];
+        if (!(rr.targetPct > 0) || rr.overBand) continue;
+        var postVal = rr.heldValue + (rr.side === '매수' ? rr.amount : 0);
+        var wantVal = (totalAfter * rr.targetPct) / 100;
+        var defVal = Math.max(0, wantVal - postVal);
+        if (defVal > 1e-9) { deficits.push({ row: rr, def: defVal }); defSum += defVal; }
+      }
+      if (defSum > 1e-6) {
+        var defScale = Math.min(1, leftCash / defSum);
+        for (var g = 0; g < deficits.length; g += 1) {
+          var dr = deficits[g].row;
+          var addWant = deficits[g].def * defScale;
+          var addQty = floorQty(addWant, dr.price);
+          if (!(addQty > 0)) continue;
+          var addAmt = addQty * dr.price;
+          if (minOrderAmount != null && dr.side !== '매수' && addAmt < minOrderAmount) { minResidual.push(dr.etf); continue; }
+          if (dr.side === '매수') {
+            dr.qty = presetRound(dr.qty + addQty, 4);
+            dr.amount = presetRound(dr.amount + addAmt, 2);
+          } else if (dr.side === '유지') {
+            dr.side = '매수';
+            dr.qty = presetRound(addQty, 4);
+            dr.amount = presetRound(addAmt, 2);
+            dr.reason = '밴드 ±' + bandPp + '%p 안(' + (dr.diffPp >= 0 ? '+' : '−') + Math.abs(dr.diffPp).toFixed(1) + '%p) — 남은 현금을 부족 비율대로 배분 · 현재 ' + dr.currentPct.toFixed(1) + '% → 목표 ' + dr.targetPct.toFixed(1) + '%';
+          }
+        }
+      }
+    }
+    /* 정수주 계좌(한국 ISA 등 lotSize>0)는 남은 현금으로 살 수 있는 가장 부족한 종목을 1주씩 더 산다. */
+    if (lotSize > 0) {
+      for (var n = 0; n < 100; n += 1) {
+        var buyNow = 0;
+        for (var x1 = 0; x1 < out.length; x1 += 1) if (out[x1].side === '매수') buyNow += out[x1].amount;
+        var remain = budget - buyNow;
+        var pickRow = null, pickGap = 0.01;
+        for (var x2 = 0; x2 < out.length; x2 += 1) {
+          var qr = out[x2];
+          if (!(qr.targetPct > 0) || !(qr.price > 0) || qr.overBand) continue;
+          var one = qr.price * lotSize;
+          if (minOrderAmount != null && one < minOrderAmount) continue;
+          if (one > remain + 1e-6) continue;
+          var pvNow = qr.heldValue + (qr.side === '매수' ? qr.amount : 0);
+          var gapPct = (((totalAfter * qr.targetPct) / 100 - pvNow) / totalAfter) * 100;
+          if (gapPct > pickGap) { pickGap = gapPct; pickRow = qr; }
+        }
+        if (!pickRow) break;
+        var addOne = pickRow.price * lotSize;
+        if (pickRow.side === '매수') {
+          pickRow.qty = presetRound(pickRow.qty + lotSize, 4);
+          pickRow.amount = presetRound(pickRow.amount + addOne, 2);
+        } else {
+          pickRow.side = '매수';
+          pickRow.qty = presetRound(lotSize, 4);
+          pickRow.amount = presetRound(addOne, 2);
+          pickRow.reason = '밴드 ±' + bandPp + '%p 안(' + (pickRow.diffPp >= 0 ? '+' : '−') + Math.abs(pickRow.diffPp).toFixed(1) + '%p) — 남은 현금으로 가장 부족한 종목 1주 추가 매수 · 현재 ' + pickRow.currentPct.toFixed(1) + '% → 목표 ' + pickRow.targetPct.toFixed(1) + '%';
+        }
+      }
+    }
+    /* 합계·매도 검토 배지(비강제) — 매도 수량·금액은 계산하지 않는다. */
+    var finalBuy = 0, buyCount = 0, keepCount = 0, sellReviewCount = 0;
+    var maxAbs = 0;
+    for (var c = 0; c < out.length; c += 1) {
+      var ro = out[c];
+      if (ro.side === '매수') { finalBuy += ro.amount; buyCount += 1; } else keepCount += 1;
+      if (Math.abs(ro.diffPp) > maxAbs) maxAbs = Math.abs(ro.diffPp);
+      var postValue = ro.heldValue + (ro.side === '매수' ? ro.amount : 0);
+      var postPct = totalAfter > 0 ? (postValue / totalAfter) * 100 : 0;
+      var postDiff = ro.targetPct - postPct;
+      ro.postPct = presetRound(postPct, 4);
+      ro.postDiff = presetRound(postDiff, 4);
+      if (ro.overBand && postDiff <= -(bandPp - 1e-9)) {
+        ro.sellReview = true;
+        sellReviewCount += 1;
+        ro.sellReviewReason =
+          '매도 검토 필요 — 적립금만으로 밴드 ±' + bandPp + '%p 안으로 못 돌아옴 · 목표 ' + ro.targetPct.toFixed(1) + '% vs 배분 후 ' + postPct.toFixed(1) +
+          '% (' + (postDiff >= 0 ? '+' : '−') + Math.abs(postDiff).toFixed(1) + '%p) · 자동 매도 주문은 만들지 않습니다';
+        ro.reason += ' · ' + ro.sellReviewReason;
+      }
+    }
+    var bandExceeded = out.filter(function (x) { return Math.abs(x.diffPp) >= bandPp - 1e-9; }).length;
+    var residual = presetRound(Math.max(0, budget - finalBuy), 2);
+    var residualCount = {};
+    minResidual.forEach(function (k) { residualCount[k] = true; });
+    var minResidualN = Object.keys(residualCount).length;
+    var residualNote = '';
+    if (residual > 0.005) {
+      if (minResidualN > 0) residualNote = '최소 주문금액 미만 ' + minResidualN + '종목 잔차';
+      else residualNote = lotSize > 0 ? '1주(거래단위) 미만 잔차' : '1단위(0.0001주) 미만 잔차';
+    }
+    var noTrade = buyCount === 0 && sellReviewCount === 0;
+    var noTradeNote = '';
+    if (empty) {
+      noTradeNote = contribution > 0 && buyCount > 0 ? '보유 없음 — 신규 현금으로 첫 매수 ' + buyCount + '종목' : '보유 없음 — 목표 비중만 제시';
+    } else if (sellReviewCount > 0) {
+      noTradeNote = '매도 검토 필요 ' + sellReviewCount + '종목 — 자동 매도 주문은 만들지 않습니다';
+    } else if (buyCount === 0) {
+      if (bandExceeded === 0) noTradeNote = '무거래 밴드 ±' + bandPp + '%p 안 — 리밸런싱 조정 없음 (최대 차이 ' + maxAbs.toFixed(1) + '%p)';
+      else if (budget <= 0) noTradeNote = '조정 없음 — 넣을 신규 현금 없음';
+      else if (minResidualN > 0) noTradeNote = '조정 없음 — 최소 주문금액 미만';
+      else noTradeNote = '조정 없음 — 목표를 이미 채웠습니다';
+    } else if (bandExceeded === 0) {
+      noTradeNote = '무거래 밴드 ±' + bandPp + '%p 안 — 리밸런싱 조정 없음 (최대 차이 ' + maxAbs.toFixed(1) + '%p) · 신규 현금 배분만 실행';
+    }
+    return {
+      rows: out, bandPp: bandPp, empty: empty,
+      totalBefore: presetRound(totalBefore, 2), totalAfter: presetRound(totalAfter, 2),
+      contribution: contribution, cash: cash, budget: presetRound(budget, 2),
+      buyCount: buyCount, sellCount: 0, keepCount: keepCount,
+      buyTotal: presetRound(finalBuy, 2), sellTotal: 0, cashLimited: cashLimited,
+      sellReviewCount: sellReviewCount, bandExceeded: bandExceeded,
+      residual: residual, residualNote: residualNote, minResidualCount: minResidualN,
+      minOrderAmount: minOrderAmount,
+      noTrade: noTrade, noTradeNote: noTradeNote, maxAbs: presetRound(maxAbs, 4),
+      rebal: { needed: !empty && bandExceeded > 0, count: bandExceeded, maxAbs: presetRound(maxAbs, 4) },
+    };
+  }
+  /* ---- V45-ACCRUAL-PLAN-END ---- */
+
+  /* ---------------- v45 3-2 — 조건부 3계좌 통합 익스포저 1줄 바 (F, 순수 함수) ----------------
+   * 설계서 §5 · 합의 F. 보유 입력이 1계좌라도 있을 때만 표시한다.
+   * 부분 입력이면 '부분 집계(n/3 계좌)' — 미입력 계좌는 0%가 아니라 '미입력'으로 적고 분모에서 뺀다.
+   * USD 노출은 etfs[].fx(환노출/환헤지/국내자산) + USD 현금, ISA 미국주식 슬리브는 r39-fx.json 결정(pick) 가정:
+   * U0 → 100% · M5 → 50% · H0 → 0%. */
+  /* ---- V45-EXPOSURE-START ---- */
+  var EXPOSURE_PICK_FACTOR = { U0: 1, M5: 0.5, H0: 0 };
+  var EXPOSURE_ACCOUNT_LABEL = { 'us-direct': '미국 직투', 'us-isa': '미국 ISA', 'kospi-isa': '한국 ISA' };
+  function exposurePickFactor(pick) {
+    return EXPOSURE_PICK_FACTOR[pick] != null ? EXPOSURE_PICK_FACTOR[pick] : 1;
+  }
+  /** opts: { accounts, holdings:{id:{cash,addCash,rows:[{key,qty,price}]}}, included:[ids], fxRate, fxDate, r39pick, equityKeysByAccount } */
+  function computeExposure(opts) {
+    opts = opts || {};
+    var accounts = opts.accounts || [];
+    var holdings = opts.holdings || {};
+    var included = opts.included || [];
+    var fxRate = Number(opts.fxRate) || 0;
+    var pick = opts.r39pick || 'U0';
+    var pickFactor = exposurePickFactor(pick);
+    var eqMap = opts.equityKeysByAccount || {};
+    var totalSum = 0, stockSum = 0, usdSum = 0, krSum = 0, foreignSum = 0;
+    var perAccount = [];
+    accounts.forEach(function (a) {
+      if (included.indexOf(a.id) < 0) return;
+      var h = holdings[a.id] || { cash: 0, addCash: 0, rows: [] };
+      var isUsdAcct = a.currency === 'USD';
+      var eq = eqMap[a.id] || [];
+      var etfByKey = {};
+      (a.etfs || []).forEach(function (e) { etfByKey[e.key] = e; });
+      var total = 0, stock = 0, usd = 0, kr = 0, foreign = 0;
+      (h.rows || []).forEach(function (row) {
+        var v = (Number(row.qty) || 0) * (Number(row.price) || 0);
+        if (!(v > 0)) return;
+        var vKrw = isUsdAcct ? v * fxRate : v;
+        var e = etfByKey[row.key] || {};
+        total += vKrw;
+        if (eq.indexOf(row.key) > -1) stock += vKrw;
+        var usdFactor = 0;
+        if (e.fx === '환노출') usdFactor = 1;
+        else if (e.fx === '환헤지' || e.fx === '국내자산') usdFactor = 0;
+        else if (e.currency === 'USD') usdFactor = 1; /* IEF·TLT — fx 속성 누락, 달러 자산 */
+        if (a.id !== 'us-direct') usdFactor *= pickFactor; /* ISA 미국주식 슬리브의 환노출 가정(39R 결정) */
+        usd += vKrw * usdFactor;
+        if (e.fx === '국내자산') kr += vKrw;
+        else foreign += vKrw;
+      });
+      var cashV = (Number(h.cash) || 0) + (Number(h.addCash) || 0);
+      if (cashV > 0) {
+        if (isUsdAcct) {
+          var cKrw = cashV * fxRate;
+          total += cKrw; usd += cKrw; foreign += cKrw;
+        } else {
+          total += cashV;
+          kr += cashV; /* 원화 현금은 국내 자산 */
+        }
+      }
+      perAccount.push({ id: a.id, label: EXPOSURE_ACCOUNT_LABEL[a.id] || a.id, total: total, stock: stock, usd: usd, kr: kr, foreign: foreign });
+      totalSum += total; stockSum += stock; usdSum += usd; krSum += kr; foreignSum += foreign;
+    });
+    var missing = [];
+    accounts.forEach(function (a) {
+      if (included.indexOf(a.id) < 0) missing.push({ id: a.id, label: EXPOSURE_ACCOUNT_LABEL[a.id] || a.id });
+    });
+    var pctOf = function (v) {
+      if (!(totalSum > 0)) return null;
+      return Math.round((v / totalSum) * 1000) / 10;
+    };
+    var stockPct = pctOf(stockSum);
+    return {
+      includedCount: included.length,
+      totalAccounts: accounts.length,
+      partial: included.length > 0 && included.length < accounts.length,
+      missing: missing,
+      included: included.slice(),
+      perAccount: perAccount,
+      stockPct: stockPct,
+      defensePct: stockPct == null ? null : Math.round((100 - stockPct) * 10) / 10,
+      usdPct: pctOf(usdSum),
+      krPct: pctOf(krSum),
+      foreignPct: pctOf(foreignSum),
+      krMissing: included.indexOf('kospi-isa') < 0,
+      pick: pick,
+      pickFactor: pickFactor,
+      fxRate: fxRate,
+      fxDate: opts.fxDate || null,
+      totalKrw: totalSum,
+    };
+  }
+  /* ---- V45-EXPOSURE-END ---- */
 
   function v26ShareFor(account) {
     var v = MCC && MCC.v26;
@@ -1362,18 +2548,45 @@
   }
   /* 전략 선택기 아래에 늘 보이는 한국 ISA 드리프트 안내(2026-12-24 보고서 §5-1 실측 숫자). */
   var PRESET_DRIFT_BRIEF = '한국 ISA 드리프트 주의 — 목표 코어 51.25% · 총주식 75% · 비주식 25% / 과거 실보유 ±5%p 밴드 드리프트 기준 코어 최저 38.98% · 총주식 최대 79.43% · 비주식 최소 20.52% — 목표 비중 기준이며 실제 보유는 드리프트가 납니다(무관리형 아님).';
+  /* v45 3-2 D-1 — 주문표 기준가: saved.price(직접 입력) → data/quotes.json 비수정 종가(오늘 확정 종가) → 픽스처(momentum/coreOptions).
+   * 엔진 입력 holdingsFor() 는 손대지 않는다(O0 출력 불변). priceSource·priceAsOf 는 신선도 게이트 표시용. */
+  function quoteFor(account, etfKey) {
+    var q = QUOTES && QUOTES.accounts && QUOTES.accounts[account.id];
+    if (!q) return null;
+    var asOf = q.date || QUOTES.asOf || null;
+    if (isUsCore(account, etfKey)) {
+      var t = coreTicker(account);
+      if (t && q.coreTickers && q.coreTickers[t] != null) return { price: Number(q.coreTickers[t]), source: 'quotes', asOf: asOf };
+      return null;
+    }
+    if (q.prices && q.prices[etfKey] != null) return { price: Number(q.prices[etfKey]), source: 'quotes', asOf: asOf };
+    return null;
+  }
   function presetRowsFor(account) {
     var h = holdingsFor(account);
     var savedPrice = (state.accounts[account.id] && state.accounts[account.id].price) || {};
     return account.etfs.map(function (etf) {
       var x = h[etf.key] || { qty: 0, price: 0 };
       var price = Number(x.price) || 0;
-      if (isUsCore(account, etf.key) && savedPrice[etf.key] == null) {
-        var opt = coreOption(account);
-        if (opt) price = opt.price;
+      var mom = (F.momentum[account.id] || []).filter(function (r) { return String(r.symbol).split(/\s+/)[0] === etf.key; })[0];
+      var source = 'momentum';
+      var asOf = mom && mom.asOf ? mom.asOf : null;
+      if (savedPrice[etf.key] != null) {
+        source = 'saved';
+        asOf = null;
+      } else {
+        var q = quoteFor(account, etf.key);
+        if (q && q.price > 0) {
+          price = q.price;
+          source = 'quotes';
+          asOf = q.asOf;
+        } else if (isUsCore(account, etf.key)) {
+          var opt = coreOption(account);
+          if (opt) { price = opt.price; source = 'coreOptions'; asOf = (F.coreOptions && F.coreOptions.asOf) || null; }
+        }
       }
       var qty = Number(x.qty) || 0;
-      return { etf: etf.key, name: etfDisplayName(etf.key), role: etf.role, price: price, heldQty: qty, heldValue: qty * price };
+      return { etf: etf.key, name: etfDisplayName(etf.key), role: etf.role, price: price, heldQty: qty, heldValue: qty * price, priceSource: source, priceAsOf: asOf };
     });
   }
   /* 현재 계좌의 프리셋 뷰 — 운영 프리셋이면 항상 전략 기준 계산을 만든다(아카이브 l0 일 때만 null → 기존 L0 경로 보존). */
@@ -1391,10 +2604,12 @@
     var h = holdingsFor(account);
     var c = contribAmount(account);
     var rows = presetRowsFor(account);
-    var plan = presetBuildOrderPlan({
+    /* v45 3-2 — 신규 적립금 우선 배분(매도 주문 없음 · 초과보유는 '매도 검토 필요' 배지). 기존 presetBuildOrderPlan 은 보존. */
+    var plan = buildAccrualPlan({
       weights: targets.weights, rows: rows, bandPp: targets.bandPp,
       contribution: c.amount, cash: h.cash, addCash: h.addCash,
       lotSize: account.currency === 'USD' ? 0 : 1,
+      minOrderAmount: savedMinOrder(account),
     });
     var byRole = {};
     plan.rows.forEach(function (r) { byRole[r.role] = (byRole[r.role] || 0) + r.targetPct; });
@@ -1472,14 +2687,23 @@
       .map(function (r) { return esc(etfShortName(r.etf)) + ' ' + pct(r.targetPct, 1); })
       .join(' · ');
     var pl = pv.plan;
+    var g = freshGateNow();
+    var masked = Boolean(g && g.mask);
+    var reviewNames = pl.rows.filter(function (r) { return r.sellReview; }).map(function (r) { return etfShortName(r.etf); });
     var rebalText;
     if (pl.empty) {
       rebalText = '<b>보유 없음</b> — 신규 현금 ' + esc(money(pv.contrib.amount)) + '로 첫 매수 ' + pl.buyCount + '종목 (밴드 ±' + pv.bandPp + '%p)';
+    } else if (masked) {
+      rebalText = '<b>주문 수량 보류</b> — ' + esc(g.state === 'unknown' ? '거래일 달력 미확인' : g.state === 'wait' ? '자동수집 반영 대기' : '데이터 낡음') +
+        ' · 매도 검토 ' + pl.sellReviewCount + '종목' + (reviewNames.length ? '(' + reviewNames.map(esc).join(', ') + ')' : '') + ' · 적립금 배분 후 비중은 가격과 무관';
     } else if (pl.rebal.needed) {
-      rebalText = '<b>리밸런싱 필요</b> — 밴드 ±' + pv.bandPp + '%p 초과 ' + pl.rebal.count + '종목 (매수 ' + pl.buyCount + ' · 매도 ' + pl.sellCount + ')';
+      rebalText = '<b>리밸런싱 필요</b> — 밴드 ±' + pv.bandPp + '%p 초과 ' + pl.rebal.count + '종목 (매수 ' + pl.buyCount + ' · 매도 ' + pl.sellCount + ' · 매도 검토 ' + pl.sellReviewCount + '종목' + (reviewNames.length ? ' ' + reviewNames.map(esc).join(', ') : '') + ')' +
+        (pl.noTradeNote ? '<span class="q30-dim">' + esc(pl.noTradeNote) + '</span>' : '');
     } else {
-      rebalText = '밴드 ±' + pv.bandPp + '%p 안 — <b>리밸런싱 불필요</b> (최대 차이 ' + pl.rebal.maxAbs.toFixed(1) + '%p)';
+      rebalText = '밴드 ±' + pv.bandPp + '%p 안 — <b>리밸런싱 불필요</b> (최대 차이 ' + pl.rebal.maxAbs.toFixed(1) + '%p) · 매도 검토 0종목' +
+        (pl.noTradeNote ? '<span class="q30-dim">' + esc(pl.noTradeNote) + '</span>' : '');
     }
+    var gateLine = g ? '<li class="q30-fg"><span class="q30-k">신선도</span><span class="q30-fg-line ' + freshGateClass(g) + '">' + esc(g.headline) + (g.reasons.length ? ' — ' + esc(g.reasons[0]) : '') + '</span></li>' : '';
     var defenseText;
     if (pv.strategy === 'K75_Core45' && pv.k75) {
       var k = pv.k75;
@@ -1529,6 +2753,7 @@
       '<span class="q30-dim">주식 비중 <b>' + pct(pv.stockPct, 1) + '</b> (비주식 ' + pct(pv.nonStockPct, 1) + ') · 상위 ' + top3 + '</span></p>' +
       '<ul class="q30-why">' +
       '<li><span class="q30-k">전략</span><span>' + esc(pv.preset.label) + ' — 이 계좌 <b>' + esc(pv.meta.label) + '</b> · 밴드 ±' + pv.bandPp + '%p · C6 ' + (pv.c6 ? 'ON' : 'OFF') + ' · 계절 신호 ' + (fixed ? '미적용' : '적용') + '</span></li>' +
+      gateLine +
       '<li><span class="q30-k">리밸런싱</span><span>' + rebalText + '</span></li>' +
       '<li><span class="q30-k">방어 상태</span><span>' + defenseText + '</span></li>' +
       '</ul>' +
@@ -1538,43 +2763,73 @@
     );
   }
   function presetSideTag(side) {
-    var cls = side === '매수' ? 'buy' : side === '매도' ? 'sell' : 'keep';
+    var cls = side === '매수' ? 'buy' : side === '매도' ? 'sell' : side === '검토' ? 'review' : 'keep';
     return '<span class="po-side ' + cls + '">' + esc(side) + '</span>';
   }
-  function presetOrderRowHtml(r) {
+  /* 주문 행 — 신선도 게이트가 낡음(stale/wait/unknown)이면 수량·금액을 '—'로 가린다(mask). 매도 검토 배지는 수량에 의존하지 않는다. */
+  function presetOrderRowHtml(r, mask) {
+    var g = freshGateNow();
+    var masked = mask == null ? Boolean(g && g.mask) : Boolean(mask);
+    var isReview = Boolean(r.sellReview);
+    var diffTxt = (r.diffPp >= 0 ? '+' : '−') + Math.abs(r.diffPp).toFixed(1) + '%p';
     var qtyTxt = r.side === '유지' ? '—' : (Math.round(r.qty * 10000) / 10000).toLocaleString('ko-KR') + '주';
     var amtTxt = r.side === '유지' ? '—' : money(r.amount);
+    var nums = masked
+      ? '<span class="po-nums pending"><b>—</b><em>—</em></span>'
+      : '<span class="po-nums"><b>' + esc(qtyTxt) + '</b><em>' + esc(amtTxt) + '</em></span>';
+    var why = masked ? '신선도 확인 후 수량 확정 (밴드 ±' + (r.bandPp != null ? r.bandPp : '') + '%p ' + diffTxt + ')' : r.reason;
+    var badge = isReview && r.sellReviewReason
+      ? '<span class="po-badge">' + esc(masked ? r.sellReviewReason.replace(' · 자동 매도 주문은 만들지 않습니다', '') + ' · 배분 후 비중은 적립금 기준(가격 무관)' : r.sellReviewReason) + '</span>' +
+        '<p class="po-why po-why-2">자동 매도 주문 없음 · 매도는 직접 판단하세요.</p>'
+      : '';
     return (
-      '<div class="po-row po-' + (r.side === '매수' ? 'buy' : r.side === '매도' ? 'sell' : 'keep') + '">' +
+      '<div class="' + (isReview ? 'po-row po-review' : 'po-row po-' + (r.side === '매수' ? 'buy' : r.side === '매도' ? 'sell' : 'keep')) + '">' +
       '<div class="po-top"><span class="po-name">' + esc(etfDisplayName(r.etf)) +
       '<span class="po-sub">' + esc(r.etf) + ' · ' + esc(r.role) + ' · 목표 ' + pct(r.targetPct, 1) + ' · 현재 ' + pct(r.currentPct, 1) + '</span></span>' +
-      presetSideTag(r.side) +
-      '<span class="po-nums"><b>' + esc(qtyTxt) + '</b><em>' + esc(amtTxt) + '</em></span></div>' +
-      '<p class="po-why">' + esc(r.reason) + '</p></div>'
+      presetSideTag(isReview ? '검토' : r.side) + nums + '</div>' +
+      '<p class="po-why">' + esc(why) + '</p>' + badge + '</div>'
     );
   }
   function presetContributionHtml() {
     var pv = presetView();
     if (!pv) return '';
     var pl = pv.plan;
-    var active = pl.rows.filter(function (r) { return r.side !== '유지'; }).sort(function (a, b) { return b.amount - a.amount; });
-    var keep = pl.rows.filter(function (r) { return r.side === '유지'; });
+    var g = freshGateNow();
+    var masked = Boolean(g && g.mask);
+    var active = pl.rows.filter(function (r) { return r.side !== '유지' || r.sellReview; }).sort(function (a, b) { return b.amount - a.amount; });
+    var keep = pl.rows.filter(function (r) { return r.side === '유지' && !r.sellReview; });
     var activeHtml = active.length
-      ? active.map(function (r) { return presetOrderRowHtml(r); }).join('')
-      : '<p class="note">이번 달은 밴드를 넘는 종목이 없고 넣을 신규 현금도 없어 주문이 없습니다.</p>';
+      ? active.map(function (r) { return presetOrderRowHtml(r, masked); }).join('')
+      : '<p class="note">' + (pl.empty ? '보유 없음 — 목표 비중만 제시합니다. 이번 달 신규 현금을 넣으면 목표 비율대로 첫 매수 계획을 계산합니다.' : '이번 달은 밴드를 넘는 종목이 없고 넣을 신규 현금도 없어 ' + esc(pl.noTradeNote || '주문이 없습니다.') + '</p>');
     var keepHtml = keep.length
-      ? '<details class="po-keep"><summary>유지 ' + keep.length + '종목 보기 (밴드 ±' + pv.bandPp + '%p 안)</summary>' + keep.map(function (r) { return presetOrderRowHtml(r); }).join('') + '</details>'
+      ? '<details class="po-keep"><summary>유지 ' + keep.length + '종목 보기 (밴드 ±' + pv.bandPp + '%p 안)</summary>' + keep.map(function (r) { return presetOrderRowHtml(r, masked); }).join('') + '</details>'
       : '';
-    var sumLine =
-      '매수 <b>' + pl.buyCount + '종목 ' + esc(money(pl.buyTotal)) + '</b> · 매도 <b>' + pl.sellCount + '종목 ' + esc(money(pl.sellTotal)) + '</b>' +
-      (pl.cashLimited ? ' · 현금 한도로 매수 축소' : '') +
-      '<span class="q30-dim">신규 현금 ' + esc(money(pl.contribution)) + ' · 투입 후 총평가 ' + esc(money(pl.totalAfter)) + ' · 밴드 ±' + pv.bandPp + '%p · ' + esc(pv.preset.label) + ' / ' + esc(pv.strategy) + '</span>';
+    var sumLine;
+    if (masked) {
+      sumLine =
+        '매수 대상 <b>' + pl.buyCount + '종목</b> · 매도 <b>0</b> · <b>금액 미확정(신선도 확인 후)</b>' +
+        (pl.sellReviewCount ? ' · 매도 검토 <b>' + pl.sellReviewCount + '종목</b>' : '') +
+        '<span class="q30-dim">밴드 ±' + pv.bandPp + '%p · 신규 현금 ' + esc(money(pl.contribution)) + ' · 적립금은 부족 종목에만 배분</span>';
+    } else {
+      sumLine =
+        '매수 <b>' + pl.buyCount + '종목 ' + esc(money(pl.buyTotal)) + '</b> · 매도 <b>0</b>' +
+        (pl.residual > 0.005 ? ' · 잔여 현금 <b>' + esc(money(pl.residual)) + '</b> <span class="q30-dim">' + esc(pl.residualNote) + '</span>' : '') +
+        (pl.sellReviewCount ? ' · 매도 검토 <b>' + pl.sellReviewCount + '종목</b>' : '') +
+        (pl.cashLimited ? ' · 현금 한도로 매수 축소' : '') +
+        '<span class="q30-dim">신규 현금 ' + esc(money(pl.contribution)) + ' · 투입 후 총평가 ' + esc(money(pl.totalAfter)) + ' · 밴드 ±' + pv.bandPp + '%p · 최소 주문금액 ' + (pl.minOrderAmount != null ? esc(money(pl.minOrderAmount)) : '미설정(거래단위 규칙만)') + ' · ' + esc(pv.preset.label) + ' / ' + esc(pv.strategy) + '</span>';
+    }
+    var bandLine = pl.noTradeNote && !pl.empty ? '<p class="note bandline">' + esc(pl.noTradeNote) + '</p>' : '';
+    var maskedNote = masked
+      ? '<p class="note warn">수량·금액·잔여 현금은 데이터가 최신이 되면 표시됩니다. 목표 비중·구성은 그대로입니다. 거래일 달력 미확인 시에도 같은 방식으로 가립니다.</p>'
+      : '';
     return (
-      '<p class="note warn po-note"><b>' + esc(presetBadgeText(pv.preset)) + '</b> — ' + esc(presetRuleText(pv.strategy)) + ' · 밴드를 넘은 종목은 목표까지 매수/매도, 밴드 안이면 신규 현금만 목표 비율대로 매수합니다.</p>' +
+      '<p class="note warn po-note"><b>' + esc(presetBadgeText(pv.preset)) + '</b> — ' + esc(presetRuleText(pv.strategy)) + ' · <b>적립금 우선 배분 · 자동 매도 주문 없음</b>: 신규 현금과 보유 현금을 부족한 종목에 먼저 배분하고, 밴드를 넘은 초과보유는 매도하지 않고 <b>매도 검토 필요</b> 배지만 답니다.</p>' +
       (pv.strategy === 'A_B5_K75' ? presetDriftNoteHtml() : '') +
+      maskedNote +
       '<div class="po-sum">' + sumLine + '</div>' +
+      bandLine +
       '<div class="po-list">' + activeHtml + '</div>' + keepHtml +
-      '<p class="note">' + (pl.empty ? '계좌가 비어 있어 신규 현금을 목표 비율대로 첫 매수하는 계획입니다. ' : '현재 보유·현금(입력값)과 신규 현금을 합쳐 계산했습니다. ') +
+      '<p class="note">' + (pl.empty ? '계좌가 비어 있어(보유 없음) 목표 비중만 제시합니다. 신규 현금을 넣으면 목표 비율대로 첫 매수 계획을 계산합니다. ' : '현재 보유·현금(입력값)과 신규 현금을 합쳐 계산했습니다. ') +
       '수수료·세금·환율은 빼고 계산한 계획 예시라 실제 주문 수량·금액과 다를 수 있습니다. 입력한 신규 현금은 이 기기에 저장됩니다.</p>'
     );
   }
@@ -1967,15 +3222,21 @@
    * 아카이브 l0 경로(아래)는 계산 보존용으로만 남겼다. */
   function sectionOrdersPresetHtml(pv) {
     var pl = pv.plan;
+    var g = freshGateNow();
+    var masked = Boolean(g && g.mask);
     var rows = pl.rows
       .slice()
       .sort(function (a, b) { return b.targetPct - a.targetPct; })
       .map(function (r) {
         var diff = r.diffPp;
         var cls = diff > 0.05 ? 'plus' : diff < -0.05 ? 'minus' : '';
-        var right = pl.empty ? '목표 ' + pct(r.targetPct, 1) : r.side === '유지' ? '유지' : r.side + ' ' + (Math.round(r.qty * 10000) / 10000) + '주 · ' + money(r.amount);
+        var right;
+        if (pl.empty) right = '목표 ' + pct(r.targetPct, 1);
+        else if (r.side === '유지') right = r.sellReview ? '검토' : '유지';
+        else if (masked) right = r.side + ' · 수량 확인 후';
+        else right = r.side + ' ' + (Math.round(r.qty * 10000) / 10000) + '주 · ' + money(r.amount);
         return (
-          '<li><span class="name">' + esc(r.etf) + '</span>' +
+          '<li><span class="name">' + esc(r.etf) + (r.sellReview ? ' <span class="po-side review">검토</span>' : '') + '</span>' +
           '<span class="desc">' + (etfDesc(r.etf) ? '<span class="etf-desc">' + esc(etfDesc(r.etf)) + '</span>' : '') +
           esc(r.role) + ' · 목표 ' + pct(r.targetPct, 1) + ' · 현재 ' + pct(r.currentPct, 1) + ' (' + (diff >= 0 ? '+' : '−') + Math.abs(diff).toFixed(1) + '%p)</span>' +
           '<span class="amount ' + (pl.empty ? '' : cls) + '">' + esc(right) + '</span></li>'
@@ -1983,22 +3244,30 @@
       })
       .join('');
     var orders = pl.rows.filter(function (r) { return r.side !== '유지'; });
-    var orderText = orders.length
-      ? orders
-          .slice(0, 6)
-          .map(function (r) { return esc(r.etf) + ' ' + r.side + ' ' + Math.abs(r.qty) + '주'; })
-          .join(' · ')
-      : '지금은 주문 없음';
+    var orderText;
+    if (masked) orderText = '주문 수량 보류 — ' + (g.state === 'unknown' ? '거래일 달력 미확인' : g.state === 'wait' ? '자동수집 반영 대기' : '데이터 낡음');
+    else if (orders.length) orderText = orders.slice(0, 6).map(function (r) { return esc(r.etf) + ' ' + r.side + ' ' + Math.abs(r.qty) + '주'; }).join(' · ');
+    else orderText = '지금은 주문 없음';
+    var reviews = pl.rows.filter(function (r) { return r.sellReview; });
+    var reviewHtml = reviews.length
+      ? '<ul class="review-list">' + reviews.map(function (r) { return '<li><b>' + esc(r.etf) + '</b> — ' + esc(r.sellReviewReason) + '</li>'; }).join('') + '</ul>'
+      : '';
     return (
       '<section class="card sec-orders"><h2>이번 달 조정' + tip(TIPS.orders) + ' <span class="ref-tag">' + esc(pv.preset.label) + '</span></h2>' +
       '<p class="hint">지금 전략 <b>' + esc(pv.preset.label) + '</b> · 이 계좌 <b>' + esc(pv.meta.label) + '</b> — 밴드 ±' + pv.bandPp + '%p · C6 ' + (pv.c6 ? 'ON' : 'OFF') + ' · 계절 신호 ' + (pv.meta.fixed ? '미적용(완전 고정형)' : '적용') + '. ' + esc(pv.ruleText) + '</p>' +
       (pv.strategy === 'A_B5_K75' ? presetDriftNoteHtml() : '') +
       '<ul class="list">' + rows + '</ul>' +
       (pl.empty ? '<p class="note">계좌가 비어 있어(보유·현금 0) 목표 비중만 보여줍니다. 보유수량과 현금을 입력하면 실제 차이와 주문 수량을 계산합니다.</p>' : '') +
+      (pl.noTradeNote && !pl.empty ? '<p class="note bandline">' + esc(pl.noTradeNote) + '</p>' : '') +
+      reviewHtml +
       '<p class="note">' + esc(orderText) +
-      ' · 신규 현금 ' + esc(money(pl.contribution)) + ' · 투입 후 총평가 ' + esc(money(pl.totalAfter)) + (pl.cashLimited ? ' · 현금 부족으로 매수 축소' : '') + '</p>' +
+      ' · 신규 현금 ' + esc(money(pl.contribution)) + ' · 투입 후 총평가 ' + esc(money(pl.totalAfter)) +
+      (pl.residual > 0.005 && !masked ? ' · 잔여 현금 ' + esc(money(pl.residual)) + ' (' + esc(pl.residualNote) + ')' : '') +
+      (pl.sellReviewCount ? ' · 매도 검토 ' + pl.sellReviewCount + '종목(자동 매도 주문 없음)' : '') +
+      (pl.cashLimited ? ' · 현금 부족으로 매수 축소' : '') + '</p>' +
+      valuationGateNoteHtml() +
       '<p class="note ref-note"><b>참고</b> — 오리지널 4계절(L0)의 국면 기반 조정 계산은 내부에 그대로 보존되어 있지만, 지금 화면의 목표 비중·주문은 전략 선택기에서 고른 전략 기준입니다.</p>' +
-      '<button class="row-link" data-act="holdings">보유수량·현금·평단 입력 →</button>' +
+      '<button class="row-link" data-act="holdings">보유수량·현금·평단 입력 →</button> <button class="row-link" data-act="backup">백업 →</button>' +
       '</section>'
     );
   }
@@ -2222,11 +3491,13 @@
     var presetOn = presetPreviewActive();
     var accStrat = presetAccountStrategy(strategyPreset, account.id);
     var accMeta = PRESET_STRATEGY_META[accStrat] || PRESET_STRATEGY_META.L0;
+    /* v44 이전 문구(보존): 밴드를 넘은 종목은 목표까지 매수/매도, 밴드 안이면 신규 현금만 목표 비율대로 매수합니다. */
     var intro = presetOn
-      ? '이번 달 <b>신규 현금(월급 등)</b>과 보유 현금을 합쳐 <b>' + esc(currentPresetDef().label) + '</b> 목표 비중에 맞추는 계획입니다. 밴드 ±' + accMeta.bandPp + '%p를 넘은 종목은 목표까지 <b>매수·매도</b>, 밴드 안이면 신규 현금만 목표 비율대로 배분합니다(실제 주문이 아니라 <b>계획 예시</b>).'
+      ? '이번 달 <b>신규 현금(월급 등)</b>과 보유 현금을 합쳐 <b>' + esc(currentPresetDef().label) + '</b> 목표 비중대로 <b>적립금 우선 배분</b>합니다 — 자동 매도 주문 없음 · 밴드 ±' + accMeta.bandPp + '%p를 넘은 초과보유는 <b>매도 검토 필요</b> 배지만 답니다(매수·매도 주문을 대신 내지 않는 <b>계획 예시</b>).'
       : '팔지 않고 <b>이번 달 신규 현금(월급 등)</b>만 넣어 목표 비중에 맞춰 어느 종목을 몇 주·얼마씩 살지 계산합니다(매수 전용 · 매도 없음). 실제 주문이 아니라 <b>계획 예시</b>입니다.';
+    var presetExtra = presetOn ? exposureBarHtml() + behaviorLineHtml() : '';
     return (
-      '<section class="card sec-contrib buy-sheet"><h2>1분 매수 주문표' + tip(TIPS.contrib) + '</h2>' +
+      '<section class="card sec-contrib buy-sheet' + (freshGateNow() && freshGateNow().mask ? ' masked' : '') + '">' + freshGateHtml() + '<h2>1분 매수 주문표' + tip(TIPS.contrib) + '</h2>' +
       '<p class="hint">' + intro + '</p>' +
       (presetOn ? '<p class="hint">지금은 <b>' + esc(currentPresetDef().label) + '</b> ' + esc(presetStatusText(strategyPreset)) + ' · 이 계좌 <b>' + esc(accMeta.label) + '</b> — 밴드 ±' + accMeta.bandPp + '%p · C6 ' + (accMeta.c6 ? 'ON' : 'OFF') + ' · 계절 신호 ' + (accMeta.fixed ? '미적용(완전 고정형)' : '적용') + '.</p>' : '') +
       '<div class="contrib-input bs-budget">' +
@@ -2235,8 +3506,10 @@
       '<input id="contrib-amount" type="number" min="0" step="' + (account.currency === 'USD' ? '100' : '10') + '" value="' + esc(String(c.disp)) + '" inputmode="numeric" />' +
       (account.currency === 'USD' ? '' : '<span class="cur">만원</span>') +
       '<span class="bs-saved">' + (saved ? '저장된 값' : '기본값') + '</span>' +
+      (presetOn ? '<span class="bs-cash-dim">+ 보유 현금 ' + esc(money((holdingsFor(account).cash || 0) + (holdingsFor(account).addCash || 0))) + '</span>' : '') +
       '</div>' +
       '<div id="contrib-result">' + contributionResultHtml() + '</div>' +
+      presetExtra +
       '</section>'
     );
   }
@@ -2268,6 +3541,7 @@
       '<p class="hint" style="margin-top:16px">검증 체크</p>' +
       '<table class="tbl"><tbody>' + checks + '</tbody></table>' +
       flags +
+      valuationGateNoteHtml() +
       '<button class="row-link" data-act="decision">급락장 대응 가이드 →</button>' +
       '</section>'
     );
@@ -3524,6 +4798,8 @@
       sb.hidden = false;
       sb.innerHTML = strategyBarHtml();
     }
+    /* v45 3-2 — 미백업 변경 배너(dirty flag + 월 리마인드) · 상태 파싱 오류 경고 */
+    refreshBackupBanner();
     /* 45R K-④ — 최상단 30초 판단 카드 → 바로 아래 1분 매수 주문표 → 기존 상세 히어로·섹션 */
     var q30 = document.getElementById('quick30');
     if (q30) {
@@ -4692,6 +5968,7 @@
   }
 
   function render() {
+    fgMemo = null;
     if (engineError) {
       renderEngineError(engineError);
       return;
@@ -4845,10 +6122,11 @@
       .join('');
     openModal(
       '<h3 id="modal-title">계좌 입력 · ' + esc(accountLabel(account)) + '</h3>' +
-      '<p class="sub">' + esc(account.subtitle) + '. 수량과 현재가만 넣으면 주문·비중이 계산됩니다. 비워 두면 자동 수집 기준가(2026-11-27 종가, Yahoo Finance)를 씁니다.' +
+      '<p class="sub">' + esc(account.subtitle) + '. 수량과 현재가만 넣으면 주문·비중이 계산됩니다. 비워 두면 자동 수집 기준가(비수정 종가 ' + esc(quotesAsOfText()) + ')를 쓰고, 없으면 픽스처(2026-11-27 종가)로 내려갑니다.' +
       (account.id === 'us-direct' ? ' VOO·VTI는 가격이 달라 티커를 골라 주세요.' : '') + '</p>' +
       '<div class="field"><label>현금 잔액 (' + esc(account.currency) + ')</label><input type="number" step="1" data-h="cash" value="' + (saved.cash || '') + '" /></div>' +
       '<div class="field"><label>추가 투자금 (' + esc(account.currency) + ')</label><input type="number" step="1" data-h="addCash" value="' + (saved.addCash || '') + '" /></div>' +
+      '<div class="field"><label>최소 주문금액 (선택, 비우면 미적용 · ' + esc(account.currency) + ')</label><input type="number" step="1" min="0" id="h-min-order" value="' + (saved.minOrder != null ? saved.minOrder : '') + '" placeholder="예: 50000" /></div>' +
       mainRows +
       '<details class="opt"><summary>평단가 입력 (선택 · 손익을 볼 때만)</summary>' + costRows + '</details>' +
       '<div class="actions"><button class="btn ghost" data-x="close">취소</button><button class="btn primary" data-x="holdings-save">저장하고 다시 계산</button></div>'
@@ -4910,6 +6188,553 @@
     );
   }
 
+
+  /* ---------------- v45 3-2 — 백업·신선도 게이트·적립 배분·Behavior Log·통합 익스포저 화면 ----------------
+   * 설계서 §2.1~2.2 · §3.1.4 · §4 · §5 · §6. 표시·로컬 저장 레이어만 다루며 엔진 입력·판정·목표 비중은 그대로다. */
+  function readLocalJson(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      return JSON.parse(raw);
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function writeLocalJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function backupMetaDefault() {
+    return { schemaVersion: 1, lastExportAt: null, lastExportSig: null, lastImportAt: null, lastReminderMonth: null, reminderDismissedMonth: null };
+  }
+  function loadBackupMeta() {
+    var m = readLocalJson(BACKUP_STORE, null);
+    if (!m || typeof m !== 'object' || Array.isArray(m)) return backupMetaDefault();
+    return Object.assign(backupMetaDefault(), m);
+  }
+  function saveBackupMeta(m) { return writeLocalJson(BACKUP_STORE, m); }
+  function currentPresets() {
+    return { strategyPreset: strategyPreset, strategyDefault: defaultStrategyPreset };
+  }
+  function currentBehavior() {
+    return behaviorNormalize(readLocalJson(BEHAVIOR_STORE, null));
+  }
+  function saveBehavior(log) { return writeLocalJson(BEHAVIOR_STORE, behaviorNormalize(log)); }
+  function currentBackupState() {
+    return { state: state, presets: currentPresets(), behavior: currentBehavior() };
+  }
+  function backupBannerState() {
+    var meta = loadBackupMeta();
+    var sig = backupSignature(state, currentPresets());
+    var hasInput = stateHasUserInput(state);
+    var month = verdictMonth();
+    return { meta: meta, sig: sig, hasInput: hasInput, month: month, banner: computeBackupBanner(meta, sig, hasInput, month), loadError: stateLoadError };
+  }
+  /** dirty flag(즉시) + 월 적립 주기 리마인드(같은 달 1회) → 배너 하나로 단일화. */
+  function backupBannerHtml() {
+    var st = backupBannerState();
+    var out = '';
+    if (st.loadError) {
+      out +=
+        '<div class="backup-bar state-error" role="alert"><span class="dot"></span><span class="txt"><b>저장된 상태를 읽지 못했어요</b>' +
+        '<small>JSON 파싱 오류(' + esc(st.loadError.message) + ') — 원본은 그대로 두었습니다. 백업 JSON이 있으면 불러와 복원하세요.</small></span>' +
+        '<button type="button" class="btn" data-x="backup-open">백업 열기</button></div>';
+    }
+    if (st.banner.show) {
+      var bits = [];
+      if (st.banner.dirty) bits.push('아직 백업하지 않은 변경이 있어요');
+      if (st.banner.reminder) bits.push('이번 달 적립 주기예요 — 입금 전에 JSON 백업 한 번');
+      out +=
+        '<div class="backup-bar" role="status"><span class="dot"></span><span class="txt">' + esc(bits.join(' · ')) +
+        '<small>평문 JSON 백업 — 이 기기에만 저장된 정보를 파일로 옮겨 둡니다</small></span>' +
+        '<button type="button" class="btn" data-x="backup-export">JSON 내보내기</button>' +
+        (st.banner.reminder ? '<button type="button" class="btn ghost" data-x="backup-dismiss-month">이번 달은 안 보기</button>' : '') +
+        '<button type="button" class="btn ghost" data-x="backup-open">백업 관리</button></div>';
+      if (st.banner.reminder) {
+        /* 같은 달 1회만 — 표시한 달을 기록한다. */
+        st.meta.lastReminderMonth = st.month;
+        saveBackupMeta(st.meta);
+      }
+    }
+    return out;
+  }
+  function refreshBackupBanner() {
+    var bb = document.getElementById('backup-banner');
+    if (bb) bb.innerHTML = backupBannerHtml();
+  }
+  function backupValidateCtx() {
+    return {
+      accounts: (F.accounts.accounts || []).map(function (a) {
+        return { id: a.id, currency: a.currency, etfs: (a.etfs || []).map(function (e) { return { key: e.key }; }) };
+      }),
+      coreTickers: coreOptionList().map(function (o) { return o.ticker; }),
+      normalizePreset: function (raw, fb) { return normalizePresetId(raw, fb); },
+    };
+  }
+  function backupDiffCtx(ignoredN) {
+    return {
+      accounts: (F.accounts.accounts || []).map(function (a) {
+        return { id: a.id, currency: a.currency, etfs: (a.etfs || []).map(function (e) { return { key: e.key }; }) };
+      }),
+      ignored: ignoredN || 0,
+      money: function (cur, v) { return cur === 'USD' ? usd(v) : won(v); },
+    };
+  }
+  /** 파싱 → 마이그레이션 → 체크섬 → 검증 → diff 까지 한 번에. 어느 단계든 실패하면 상태를 바꾸지 않는다. */
+  function runBackupPrecheck(text) {
+    var p = parseBackupText(text);
+    if (!p.ok) return { ok: false, code: p.code };
+    var m = migrateBackup(p.raw);
+    if (!m.ok) return { ok: false, code: m.code };
+    var v = verifyBackupChecksum(m.backup);
+    var warnings = (m.warnings || []).slice();
+    if (!v.ok) {
+      if (m.migratedFrom === 'v0' && v.code === 'CHECKSUM_MISSING') {
+        /* v0(체크섬 없던 구형)는 경고만 — 이미 warnings 에 적혀 있다. */
+      } else {
+        return { ok: false, code: v.code };
+      }
+    }
+    var val = validateBackupPayload(m.backup.payload, backupValidateCtx());
+    if (val.errors.length) return { ok: false, code: 'VALIDATION_FAILED', errors: val.errors };
+    var diff = diffBackupPayload(currentBackupState(), m.backup.payload, backupDiffCtx(val.ignored.length));
+    return { ok: true, backup: m.backup, migratedFrom: m.migratedFrom, warnings: warnings, checksum: v.code, clean: val.clean, ignored: val.ignored, diff: diff };
+  }
+  function backupModalHtml() {
+    var st = backupBannerState();
+    var pre = readLocalJson(PREIMPORT_STORE, null);
+    var meta = st.meta;
+    var lastExport = meta.lastExportAt ? esc(String(meta.lastExportAt).replace('T', ' ').slice(0, 19)) : '없음';
+    var lastImport = meta.lastImportAt ? esc(String(meta.lastImportAt).replace('T', ' ').slice(0, 19)) : '없음';
+    return (
+      '<h3 id="modal-title">백업 · 복원</h3>' +
+      '<p class="sub">보유 수량·현금·평단가·전략·Behavior Log를 <b>JSON 파일</b> 하나로 내보내고 다시 불러옵니다.</p>' +
+      '<p class="note"><b>마지막 내보내기</b> ' + lastExport + ' · <b>미백업 변경</b> ' + (st.banner.dirty ? '있음' : '없음') + ' · <b>마지막 복원</b> ' + lastImport + '</p>' +
+      '<div class="actions backup-actions">' +
+      '<button type="button" class="btn primary" data-x="backup-export">JSON 내보내기</button>' +
+      '<label class="btn ghost" for="backup-file">JSON 불러오기</label>' +
+      '<input type="file" id="backup-file" accept=".json,application/json" class="backup-file" />' +
+      (pre
+        ? '<button type="button" class="btn undo" data-x="backup-undo">이전 상태로 되돌리기</button>'
+        : '<button type="button" class="btn undo" data-x="backup-undo" disabled>이전 상태로 되돌리기</button>') +
+      '</div>' +
+      (pre ? '<p class="note">적용 직전 자동 스냅샷이 있습니다 (' + esc(String(pre.at || '').replace('T', ' ').slice(0, 19)) + ') — 1회 되돌리기로 그 상태로 복구합니다.</p>' : '') +
+      '<p class="note"><b>체크섬(SHA-256)</b> — ' + esc(BACKUP_CHECKSUM_LIMIT) + '</p>' +
+      '<p class="note warn"><b>평문 파일</b> — ' + esc(BACKUP_WARN_PLAIN.replace('평문 파일 — ', '')) + '</p>' +
+      '<p class="note">보관 위치 — ' + esc(BACKUP_KEEP_WHERE) + '</p>' +
+      '<p class="note">' + esc(BACKUP_RESTORE_NOTE) + '</p>' +
+      '<div class="actions"><button type="button" class="btn ghost" data-x="close">닫기</button></div>'
+    );
+  }
+  function openBackupModal() {
+    openModal(backupModalHtml());
+  }
+  function backupErrorHtml(code, errors) {
+    var msg = BACKUP_ERR[code] || '불러오지 못했습니다.';
+    return (
+      '<h3 id="modal-title">백업을 불러오지 못했습니다</h3>' +
+      '<p class="note warn"><b>' + esc(code) + '</b> — ' + esc(msg) + '</p>' +
+      (errors && errors.length ? '<ul class="backup-errs">' + errors.slice(0, 8).map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>' : '') +
+      '<p class="note">기존 상태·이 기기 저장소는 한 글자도 바꾸지 않았습니다.</p>' +
+      '<div class="actions"><button type="button" class="btn ghost" data-x="close">닫기</button></div>'
+    );
+  }
+  function backupPreviewHtml(res, fileName) {
+    var d = res.diff;
+    var b = res.backup;
+    var blocks = d.accounts.map(function (a) {
+      var chip = a.status === 'unchanged' ? '<span class="none">변경 없음</span>' : a.status === 'new' ? '<span class="new">새 입력</span>' : a.status === 'cleared' ? '<span class="cleared">비우기</span>' : '<span class="chg">변경 ' + a.changes.length + '건</span>';
+      var items = a.changes.map(function (c) { return '<li>' + esc(c.text) + '</li>'; }).join('');
+      return '<div class="diff"><div class="dh"><b>' + esc(EXPOSURE_ACCOUNT_LABEL[a.id] || a.id) + '</b>' + chip + '</div>' + (items ? '<ul>' + items + '</ul>' : '') + '</div>';
+    }).join('');
+    var presetLines = d.presets.map(function (p) { return '<li>' + esc(p.text) + '</li>'; }).join('');
+    var behLine = d.behavior && d.behavior.changed ? '<div class="diff"><div class="dh"><b>Behavior Log</b><span class="chg">변경</span></div><ul><li>Behavior Log ' + d.behavior.from + '건 → ' + d.behavior.to + '건</li></ul></div>' : '';
+    var created = b.createdAt ? esc(String(b.createdAt).replace('T', ' ').slice(0, 19)) : '—';
+    var cs = res.checksum === 'OK' ? '✓ 체크섬 일치 — SHA-256 ' + esc(String(b.checksum && b.checksum.value ? b.checksum.value : '').slice(0, 4)) + '…' + esc(String(b.checksum && b.checksum.value ? b.checksum.value : '').slice(-4)) : '체크섬 없음(구형 v0 백업) — 형식 검증만';
+    return (
+      '<h3 id="modal-title">백업 불러오기 — 변경 미리보기</h3>' +
+      '<p class="file"><b>' + esc(fileName || 'macro-cycle-backup.json') + '</b></p>' +
+      '<p class="meta">schemaVersion ' + esc(String(b.schemaVersion)) + ' (' + esc(res.migratedFrom) + ') · 생성 ' + created + ' · 마지막 복원 ' + (b.lastRestoredAt ? esc(String(b.lastRestoredAt).slice(0, 19)) : '없음') + '</p>' +
+      '<div class="chk"><span class="ico">' + (res.checksum === 'OK' ? '✓' : '!') + '</span><p><b>' + cs + '</b><small>' + esc(BACKUP_CHECKSUM_LIMIT) + '</small></p></div>' +
+      (res.warnings.length ? '<p class="note warn">' + esc(res.warnings.join(' · ')) + '</p>' : '') +
+      blocks +
+      (presetLines ? '<div class="diff"><div class="dh"><b>전략</b><span class="chg">변경 ' + d.presets.length + '건</span></div><ul>' + presetLines + '</ul></div>' : '<div class="diff"><div class="dh"><b>전략</b><span class="none">변경 없음</span></div></div>') +
+      behLine +
+      '<p class="vsum">총 변경 <b>' + d.totalChanges + '건</b> · ' + d.accountsChanged + '계좌 · 변경 없음 ' + d.accountsUnchanged + '계좌 · 무시 ' + d.ignored + '개 · schemaVersion <b>' + esc(String(b.schemaVersion)) + '</b>(지원)</p>' +
+      '<p class="note">복원 후 바로 반영 — 보유 입력·이번 달 신규 현금·CORE 티커·전략·Behavior Log. 복원된 입력으로 판정·목표 비중·주문표를 즉시 다시 계산합니다.</p>' +
+      '<p class="note"><b>적용 직전 현재 상태를 자동 스냅샷으로 저장합니다</b> — 문제가 생기면 [되돌리기] 1회로 복구. 파싱 오류·체크섬 불일치면 적용하지 않고 기존 상태를 그대로 둡니다(롤백).</p>' +
+      '<p class="note warn"><b>평문 파일</b> — 보유 수량·현금이 그대로 담깁니다. 보관: 이 기기 문서 폴더 또는 개인 전용 클라우드. <b>공개 저장소·단톡방·메일 첨부 금지.</b></p>' +
+      '<div class="actions">' +
+      '<button type="button" class="btn ghost" data-x="close">취소</button>' +
+      '<button type="button" class="btn primary" data-x="backup-apply">가져오기 적용</button>' +
+      '</div>'
+    );
+  }
+  var backupPending = null;
+  function doExportBackup() {
+    var st = backupBannerState();
+    var now = new Date();
+    var env = buildBackupEnvelope({
+      state: state,
+      presets: currentPresets(),
+      behavior: currentBehavior(),
+      now: isoLocalWithOffset(now),
+      lastRestoredAt: st.meta.lastImportAt || null,
+    });
+    var name = backupFileName(now);
+    try {
+      var blob = new Blob([JSON.stringify(env, null, 1)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    } catch (e) { /* file:// 등에서 다운로드가 막혀도 서명 기록은 남긴다 */ }
+    st.meta.lastExportAt = env.createdAt;
+    st.meta.lastExportSig = backupSignature(state, currentPresets());
+    saveBackupMeta(st.meta);
+    refreshBackupBanner();
+    if (modal.classList.contains('open')) openBackupModal();
+    toast('백업 JSON을 내보냈습니다 (' + name + ')');
+  }
+  function handleBackupFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = String(reader.result || '');
+      var res = runBackupPrecheck(text);
+      if (!res.ok) {
+        openModal(backupErrorHtml(res.code, res.errors));
+        return;
+      }
+      backupPending = res;
+      openModal(backupPreviewHtml(res, file.name));
+    };
+    reader.onerror = function () { openModal(backupErrorHtml('PARSE_ERROR')); };
+    reader.readAsText(file);
+  }
+  function restoreSnapshot(pre) {
+    var snap = pre || readLocalJson(PREIMPORT_STORE, null);
+    if (!snap) return false;
+    state = Object.assign(defaultState(), JSON.parse(JSON.stringify(snap.state || {})));
+    state.macro = Object.assign({ us: {}, kr: {} }, state.macro);
+    tab = state.account || 'us-direct';
+    view = state.view || 'today';
+    saveState();
+    if (snap.presets) {
+      if (snap.presets.strategyPreset) { strategyPreset = normalizePresetId(snap.presets.strategyPreset, defaultStrategyPreset); saveStrategyPreset(strategyPreset); }
+      if (snap.presets.strategyDefault) { defaultStrategyPreset = normalizePresetId(snap.presets.strategyDefault, PRESET_DEFAULT); saveDefaultStrategyPreset(defaultStrategyPreset); }
+    }
+    if (snap.behavior) saveBehavior(snap.behavior);
+    compute();
+    render();
+    return true;
+  }
+  function applyCleanPayload(clean) {
+    var next = Object.assign(defaultState(), JSON.parse(JSON.stringify(clean.state || {})));
+    next.macro = Object.assign({ us: {}, kr: {} }, next.macro);
+    state = next;
+    tab = state.account || 'us-direct';
+    view = state.view || 'today';
+    saveState();
+    if (clean.presets) {
+      if (clean.presets.strategyPreset && STRATEGY_PRESETS.some(function (p) { return p.id === clean.presets.strategyPreset; })) {
+        strategyPreset = clean.presets.strategyPreset;
+        saveStrategyPreset(strategyPreset);
+      }
+      if (clean.presets.strategyDefault && STRATEGY_PRESETS.some(function (p) { return p.id === clean.presets.strategyDefault; })) {
+        defaultStrategyPreset = clean.presets.strategyDefault;
+        saveDefaultStrategyPreset(defaultStrategyPreset);
+      }
+    }
+    if (clean.behavior) saveBehavior(clean.behavior);
+    var meta = loadBackupMeta();
+    meta.lastImportAt = isoLocalWithOffset(new Date());
+    saveBackupMeta(meta);
+    stateLoadError = null;
+    compute();
+    render();
+  }
+  function applyPendingBackup() {
+    if (!backupPending || !backupPending.ok) return;
+    var clean = backupPending.clean;
+    var cur = currentBackupState();
+    var res = applyBackupTransaction(
+      clean,
+      { state: JSON.parse(JSON.stringify(cur.state)), presets: cur.presets, behavior: cur.behavior, at: isoLocalWithOffset(new Date()) },
+      {
+        now: isoLocalWithOffset(new Date()),
+        savePre: function (pre) { writeLocalJson(PREIMPORT_STORE, pre); },
+        apply: function (c) { applyCleanPayload(c); },
+        restore: function (pre) {
+          /* 화면·상태 원복 — 이 경로에서 render 가 또 실패해도 state·저장소는 스냅샷으로 돌아간 상태를 유지한다. */
+          state = Object.assign(defaultState(), JSON.parse(JSON.stringify(pre.state || {})));
+          state.macro = Object.assign({ us: {}, kr: {} }, state.macro);
+          tab = state.account || 'us-direct';
+          view = state.view || 'today';
+          try { saveState(); } catch (e) { /* noop */ }
+          if (pre.presets) {
+            if (pre.presets.strategyPreset) { strategyPreset = normalizePresetId(pre.presets.strategyPreset, defaultStrategyPreset); try { saveStrategyPreset(strategyPreset); } catch (e) { /* noop */ } }
+            if (pre.presets.strategyDefault) { defaultStrategyPreset = normalizePresetId(pre.presets.strategyDefault, PRESET_DEFAULT); try { saveDefaultStrategyPreset(defaultStrategyPreset); } catch (e) { /* noop */ } }
+          }
+          if (pre.behavior) saveBehavior(pre.behavior);
+          var meta0 = loadBackupMeta();
+          meta0.lastImportAt = null;
+          saveBackupMeta(meta0);
+          compute();
+          try { render(); } catch (e) { /* 원복 화면 렌더 실패는 무시 */ }
+        },
+      },
+    );
+    backupPending = null;
+    if (res.ok) {
+      closeModal();
+      toast('백업을 불러왔습니다 — 되돌리기 1회 가능');
+    } else {
+      openModal(backupErrorHtml('APPLY_FAILED', ['적용 중 오류: ' + res.message, '직전 상태로 자동 복구했습니다.']));
+    }
+  }
+  function doUndoImport() {
+    var pre = readLocalJson(PREIMPORT_STORE, null);
+    if (!pre) { toast('되돌릴 이전 상태가 없습니다'); return; }
+    var cur = currentBackupState();
+    var res = applyBackupTransaction(
+      null,
+      { state: JSON.parse(JSON.stringify(cur.state)), presets: cur.presets, behavior: cur.behavior, at: isoLocalWithOffset(new Date()) },
+      {
+        now: isoLocalWithOffset(new Date()),
+        savePre: function (p2) { /* 되돌리기 실행 중에는 스냅샷 슬롯을 덮어쓰지 않는다 */ void p2; },
+        apply: function () { restoreSnapshot(pre); },
+        restore: function (p2) { restoreSnapshot(p2); },
+      },
+    );
+    if (res.ok) {
+      closeModal();
+      toast('직전 상태로 되돌렸습니다 (되돌리기 완료)');
+    } else {
+      openModal(backupErrorHtml('APPLY_FAILED', ['되돌리기 중 오류: ' + res.message]));
+    }
+  }
+
+  /* ---------------- G-1 신선도 게이트 — 화면 계산 ---------------- */
+  var fgMemo = null;
+  function computeFreshGateNow() {
+    var account = accountDef();
+    if (!account || !MCB || !MCB.accounts || !MCB.accounts[account.id]) return null;
+    var cal = REF && REF.marketCalendars ? REF.marketCalendars : null;
+    var acc = MCB.accounts[account.id];
+    var ps = null;
+    if (presetPreviewActive()) {
+      var rows = presetRowsFor(account);
+      var savedAny = rows.some(function (r) { return r.priceSource === 'saved'; });
+      var q = rows.filter(function (r) { return r.priceSource === 'quotes'; })[0];
+      var fx = rows.filter(function (r) { return r.priceSource === 'momentum' || r.priceSource === 'coreOptions'; })[0];
+      var mkt = account.market === 'kr' ? 'kr' : 'us';
+      if (q) ps = { type: 'quotes', asOf: q.priceAsOf, market: mkt };
+      else if (fx && !savedAny) ps = { type: 'fixture', asOf: fx.priceAsOf, market: mkt };
+      else if (savedAny) ps = { type: 'saved' };
+    }
+    var usD = MCB.accounts['us-direct'];
+    var krD = MCB.accounts['kospi-isa'];
+    var failed = 0;
+    if (MCB.indicatorsAuto && Array.isArray(MCB.indicatorsAuto.indicators)) {
+      failed = MCB.indicatorsAuto.indicators.filter(function (i) { return i && i.failed; }).length;
+    }
+    return evaluateFreshGate({
+      nowMs: Date.now(),
+      calendar: cal,
+      accountId: account.id,
+      market: account.market === 'kr' ? 'kr' : 'us',
+      priceEnd: acc.end,
+      closes: { XNYS: usD ? usD.end : null, XKRX: krD ? krD.end : null },
+      builtAt: MCB.meta && MCB.meta.builtAt,
+      indicatorsAutoFailed: failed,
+      dqRows: (model && model.dataQuality && model.dataQuality.rows) || [],
+      fundamentalRows: (F.fundamental && F.fundamental[account.id]) || [],
+      cycleUs: MCC && MCC.us && MCC.us.current ? MCC.us.current.asOf : null,
+      cycleKr: MCC && MCC.kr && MCC.kr.current ? MCC.kr.current.asOf : null,
+      todayISO: todayISO(),
+      fxLastDate: usD && usD.dates ? usD.dates[usD.dates.length - 1] : null,
+      fxRate: usD && usD.fx ? usD.fx[usD.fx.length - 1] : null,
+      priceSource: ps,
+    });
+  }
+  /** 화면 한 번 그릴 때 한 번만 계산한다. */
+  function freshGateNow() {
+    if (fgMemo) return fgMemo;
+    try {
+      fgMemo = computeFreshGateNow();
+    } catch (e) {
+      fgMemo = { state: 'unknown', mask: true, hasWarn: true, items: [{ key: 'error', level: 'unknown', text: '신선도 확인 중 오류: ' + String(e && e.message), short: '신선도 확인 오류', mask: true }], reasons: ['신선도 확인 중 오류'], okShorts: [], headline: '거래일 달력 미확인 — 확인 전 수량을 표시하지 않습니다' };
+    }
+    return fgMemo;
+  }
+  function freshGateClass(g) {
+    return g.state === 'ok' ? 'fg-ok' : g.state === 'wait' ? 'fg-wait' : g.state === 'stale' ? 'fg-stale' : 'fg-unknown';
+  }
+  /** #buy-sheet 최상단 신선도 바 (4상태). */
+  function freshGateHtml() {
+    var g = freshGateNow();
+    if (!g) return '';
+    var cls = freshGateClass(g);
+    var mark = g.state === 'ok' ? '✓' : g.state === 'wait' ? '…' : '!';
+    var warn = g.items.filter(function (it) { return it.level === 'warn'; });
+    var bad = g.items.filter(function (it) { return it.level === 'stale' || it.level === 'unknown' || it.level === 'wait'; });
+    var body = '';
+    if (g.state === 'ok') {
+      body = '<div class="fg-body">' + g.okShorts.map(esc).join(' · ') + '</div>';
+    } else {
+      body = '<ul>' + bad.concat(warn).map(function (it) { return '<li>' + esc(it.text) + '</li>'; }).join('') + '</ul>';
+    }
+    if (warn.length && g.state !== 'ok' && bad.length === 0) {
+      body = '<ul>' + warn.map(function (it) { return '<li>' + esc(it.text) + '</li>'; }).join('') + '</ul>';
+    } else if (warn.length && g.state === 'ok') {
+      body += '<ul class="fg-warn">' + warn.map(function (it) { return '<li>' + esc(it.text) + '</li>'; }).join('') + '</ul>';
+    }
+    return '<div id="fresh-gate" class="fg ' + cls + '"><div class="fg-head"><span class="fg-mark">' + mark + '</span><span>' + esc(g.headline) + '</span></div>' + body + '</div>';
+  }
+
+  /* ---------------- 3-1 valuationGate 결측 표시 정정 (표시만 · 산식 불변) ---------------- */
+  function valuationGateNoteHtml() {
+    var ids = ['us-direct', 'us-isa', 'kospi-isa'];
+    var allRows = 0, allNull = 0, per = [];
+    ids.forEach(function (id) {
+      var rows = (F.fundamental && F.fundamental[id]) || [];
+      allRows += rows.length;
+      allNull += rows.filter(function (r) { return r.medianPE5y == null; }).length;
+      var eq = rows.filter(function (r) { return r.gateType === 'EQUITY'; });
+      var n = eq.filter(function (r) { return r.medianPE5y == null; }).length;
+      per.push(EXPOSURE_ACCOUNT_LABEL[id] + ' ' + n + '/' + eq.length + ' EQUITY 결측');
+    });
+    return (
+      '<p class="note val-gate-note"><b>밸류에이션 Gate 미적용(결측)</b> — medianPE5y ' + allNull + '/' + allRows + ' 종목 null (' + per.join(' · ') + ') · 밸류 기여 0 (가중치 10은 그대로, 산식 변경 없음).</p>'
+    );
+  }
+
+  /* ---------------- F 조건부 3계좌 통합 익스포저 1줄 바 ---------------- */
+  function exposureBarHtml() {
+    if (!presetPreviewActive()) return '';
+    var accounts = F.accounts.accounts || [];
+    var holdings = {};
+    var included = [];
+    accounts.forEach(function (a) {
+      if (!hasHoldings(a)) return;
+      included.push(a.id);
+      var h = holdingsFor(a);
+      var rows = presetRowsFor(a).map(function (r) { return { key: r.etf, qty: r.heldQty, price: r.price }; });
+      holdings[a.id] = { cash: h.cash, addCash: h.addCash, rows: rows };
+    });
+    if (!included.length) return '';
+    var usD = MCB && MCB.accounts ? MCB.accounts['us-direct'] : null;
+    var fxRate = usD && usD.fx ? usD.fx[usD.fx.length - 1] : 0;
+    var fxDate = usD && usD.dates ? usD.dates[usD.dates.length - 1] : null;
+    var r39 = REF && REF.r39fx ? REF.r39fx : null;
+    var pick = r39 && r39.decision && r39.decision.pick ? r39.decision.pick : 'U0';
+    var r39date = r39 && r39.builtAt ? String(r39.builtAt).slice(0, 10) : '—';
+    var ex = computeExposure({
+      accounts: accounts.map(function (a) { return { id: a.id, currency: a.currency, etfs: a.etfs || [] }; }),
+      holdings: holdings,
+      included: included,
+      fxRate: fxRate,
+      fxDate: fxDate,
+      r39pick: pick,
+      equityKeysByAccount: PRESET_EQUITY_KEYS,
+    });
+    var g = freshGateNow();
+    var p1 = function (v) { return v == null ? '—' : v.toFixed(1) + '%'; };
+    var chip = ex.partial ? '<span class="exp-chip partial">부분 집계(' + ex.includedCount + '/' + ex.totalAccounts + ' 계좌)</span>' : '<span class="exp-chip">' + ex.includedCount + '/' + ex.totalAccounts + ' 계좌</span>';
+    var krTxt = ex.krMissing ? '— <span class="dim">(한국 ISA 미입력)</span>' : p1(ex.krPct);
+    var line =
+      '<span class="m"><span class="lbl">주식</span> ' + p1(ex.stockPct) + ' · <span class="lbl">방어</span> ' + p1(ex.defensePct) + '</span><span class="sep">|</span>' +
+      '<span class="m"><span class="lbl">USD 노출</span> ' + p1(ex.usdPct) + (g && g.items.some(function (it) { return it.key === 'fx' && it.level === 'warn'; }) ? ' <span class="warnish">(환율 낡음)</span>' : '') + '</span><span class="sep">|</span>' +
+      '<span class="m"><span class="lbl">한국</span> ' + krTxt + ' : <span class="lbl">미국·해외</span> ' + p1(ex.foreignPct) + '</span>';
+    var footBits = [];
+    if (ex.missing.length) footBits.push(ex.missing.map(function (m) { return esc(m.label) + ' <b>미입력</b>'; }).join(' · ') + ' — 0%로 계산하지 않고 집계에서 제외(입력 후 전체 비중 표시)');
+    footBits.push('39R ' + esc(pick) + (pick === 'U0' ? '(환노출 유지)' : pick === 'M5' ? '(50% 헤지)' : pick === 'H0' ? '(환헤지)' : '') + ' 가정 · r39-fx.json ' + esc(r39date));
+    footBits.push('환율 ' + esc(String(fxDate || '—')) + ' ' + Number(fxRate).toLocaleString('ko-KR') + '원');
+    if (g && g.items.some(function (it) { return it.key === 'priceSource' && it.level === 'stale'; })) footBits.push('기준가 ' + esc(String((g.items.filter(function (it) { return it.key === 'priceSource'; })[0] || {}).text || '').replace('주문 기준가 원천 ', '').replace(' (자동 갱신 아님 — 직접 입력 시 대체)', '')) + ' · 자동 종가 아님');
+    return (
+      '<div class="card exp" id="exposure-bar">' +
+      '<div class="exp-head"><b>3계좌 통합 익스포저</b>' + chip + '</div>' +
+      '<div class="exp-line">' + line + '</div>' +
+      '<div class="exp-foot">' + footBits.join(' · ') + '</div>' +
+      '</div>'
+    );
+  }
+
+  /* ---------------- H 경량 Behavior Log (mcpwa.behavior.v1 — 비공개·이 기기만) ---------------- */
+  var behaviorPickOpen = false;
+  function behaviorReasonLabel(code) {
+    var r = BEHAVIOR_REASONS.filter(function (x) { return x.code === code; })[0];
+    return r ? r.label : String(code || '');
+  }
+  function behaviorLineHtml() {
+    var log = currentBehavior();
+    var month = verdictMonth();
+    var cur = log.entries.filter(function (e) { return e.month === month; })[0] || null;
+    var curTxt = cur
+      ? (cur.action === 'executed' ? '이번 달: <b>실행함</b>' : '이번 달: <b>보류</b> — ' + esc(behaviorReasonLabel(cur.reasonCode)))
+      : '이번 달 기록 없음 <span class="dim">(미기록이지 미실행이 아닙니다)</span>';
+    var chips = behaviorPickOpen
+      ? '<div class="bh-chips" role="group" aria-label="보류 사유">' + BEHAVIOR_REASONS.map(function (r) {
+          return '<button type="button" class="bh-chip" data-x="behavior-reason" data-code="' + esc(r.code) + '">' + esc(r.label) + '</button>';
+        }).join('') + '</div>'
+      : '';
+    var sum = behaviorSummary(log);
+    return (
+      '<div class="behavior-line" id="behavior-log">' +
+      '<div class="bh-head"><span class="bh-t">실행 기록 <span class="dim">비공개 · 이 기기만</span></span><span class="bh-cur">' + curTxt + '</span></div>' +
+      '<div class="bh-actions"><button type="button" class="btn ghost" data-x="behavior-exec">이번 달 실행함</button><button type="button" class="btn ghost" data-x="behavior-skip">이번 달 보류</button></div>' +
+      chips +
+      '<details class="bh-sum"><summary>요약 보기</summary><p>' + esc(sum.text) + '</p></details>' +
+      '</div>'
+    );
+  }
+  function recordBehaviorAction(action, reasonCode) {
+    var log = currentBehavior();
+    var next = behaviorRecord(log, { month: verdictMonth(), at: todayISO(), action: action, reasonCode: reasonCode || null, note: '' });
+    saveBehavior(next);
+    render();
+    toast(action === 'executed' ? '이번 달 실행으로 기록했습니다.' : '이번 달 보류로 기록했습니다 — ' + behaviorReasonLabel(reasonCode));
+  }
+
+  /* ---------------- v45 동작 처리 (배너·주문표 버튼) ---------------- */
+  function onV45Action(e) {
+    var b = e.target.closest('[data-x]');
+    if (!b) return;
+    var act = b.dataset.x;
+    if (act === 'backup-export') { e.preventDefault(); doExportBackup(); return; }
+    if (act === 'backup-open') { e.preventDefault(); openBackupModal(); return; }
+    if (act === 'backup-dismiss-month') {
+      var m = loadBackupMeta();
+      m.reminderDismissedMonth = verdictMonth();
+      m.lastReminderMonth = verdictMonth();
+      saveBackupMeta(m);
+      refreshBackupBanner();
+      return;
+    }
+    if (act === 'behavior-exec') { behaviorPickOpen = false; recordBehaviorAction('executed', null); return; }
+    if (act === 'behavior-skip') { behaviorPickOpen = !behaviorPickOpen; render(); return; }
+    if (act === 'behavior-reason') { behaviorPickOpen = false; recordBehaviorAction('skipped', b.dataset.code || 'OTHER'); return; }
+  }
+  function quotesAsOfText() {
+    var q = QUOTES && QUOTES.accounts && QUOTES.accounts[tab];
+    if (q && q.date) return q.date + ' 종가, Yahoo Finance 비수정 종가)';
+    return '기준일 미수집';
+  }
+  function savedMinOrder(account) {
+    var s = state.accounts && state.accounts[account.id];
+    var v = s && s.minOrder != null ? Number(s.minOrder) : NaN;
+    return isFinite(v) && v > 0 ? v : null;
+  }
+
   /* ---------------- 이벤트 ---------------- */
   document.getElementById('views').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-view]');
@@ -4940,10 +6765,13 @@
     if (act === 'holdings') openHoldings();
     if (act === 'decision') openDecision();
     if (act === 'stoplist') openStopList();
+    if (act === 'backup') openBackupModal();
   }
 
   document.getElementById('sections').addEventListener('click', handleAct);
   document.getElementById('hero').addEventListener('click', handleAct);
+  var backupBannerEl = document.getElementById('backup-banner');
+  if (backupBannerEl) backupBannerEl.addEventListener('click', onV45Action);
 
   /* C3 — 주문(배분) 화면에서 CORE 를 VOO/VTI 중 무엇으로 살지 고른다.
      (45R K-④부터 배분 계산기는 #sections 밖 #buy-sheet 로 올라갔다 — 두 곳 모두에서 받는다.) */
@@ -4959,10 +6787,15 @@
   document.getElementById('sections').addEventListener('change', onCoreChange);
   var buySheetBox = document.getElementById('buy-sheet');
   if (buySheetBox) buySheetBox.addEventListener('change', onCoreChange);
+  if (buySheetBox) buySheetBox.addEventListener('click', onV45Action);
 
   /* C3 — 보유 입력에서 티커를 바꾸면 그 티커의 자동 기준가로 채운다. */
   sheet.addEventListener('change', function (e) {
     var t = e.target;
+    if (t && t.id === 'backup-file') {
+      handleBackupFile(t.files && t.files[0]);
+      return;
+    }
     if (!t || !t.dataset || t.dataset.h !== 'ticker') return;
     var k = t.dataset.k;
     var opt = coreOptionList().filter(function (o) { return o.ticker === t.value; })[0];
@@ -4986,6 +6819,7 @@
     if (box) box.innerHTML = contributionResultHtml();
     var saved = document.querySelector('.bs-saved');
     if (saved) saved.textContent = '저장된 값';
+    refreshBackupBanner();
   }
   document.getElementById('sections').addEventListener('input', onContribInput);
   if (buySheetBox) buySheetBox.addEventListener('input', onContribInput);
@@ -5164,12 +6998,28 @@
         else if (f === 'ticker') saved.ticker[k] = inp.value;
         else if (inp.value !== '') saved[f][k] = Number(inp.value);
       });
+      var minOrderEl = sheet.querySelector('#h-min-order');
+      if (minOrderEl && minOrderEl.value !== '' && isFinite(Number(minOrderEl.value)) && Number(minOrderEl.value) > 0) {
+        saved.minOrder = Number(minOrderEl.value);
+      }
       state.accounts[account.id] = saved;
       saveState();
       compute();
       render();
       closeModal();
       toast('계좌를 반영해 다시 계산했습니다.');
+    }
+    if (act === 'backup-export') { doExportBackup(); return; }
+    if (act === 'backup-open') { openBackupModal(); return; }
+    if (act === 'backup-apply') { applyPendingBackup(); return; }
+    if (act === 'backup-undo') { doUndoImport(); return; }
+    if (act === 'backup-dismiss-month') {
+      var bm = loadBackupMeta();
+      bm.reminderDismissedMonth = verdictMonth();
+      bm.lastReminderMonth = verdictMonth();
+      saveBackupMeta(bm);
+      refreshBackupBanner();
+      return;
     }
     if (act === 'decision-save') {
       var stage = sheet.querySelector('#ms-stage').value;
@@ -5258,6 +7108,10 @@
     setDefaultStrategyPreset: setDefaultStrategyPreset,
     presetView: presetView,
     btPresetCompareCard: btPresetCompareCard,
+    /* v45 3-2 검증용 노출 */
+    freshGate: freshGateNow,
+    exposureBarHtml: exposureBarHtml,
+    ledger: function () { return { state: state, presets: currentPresets(), behavior: currentBehavior() }; },
   };
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

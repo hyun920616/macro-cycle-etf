@@ -500,8 +500,8 @@ test('39R 후속 ⑨ 기록기 통합 — 36R·39R 분리 원장에 관측 기�
     assert.deepEqual(log39.observations.map((o) => o.date), ['2026-12-30']);
     assert.equal(log36.anchor.date, '2026-12-31');
     assert.equal(log39.anchor.date, '2026-12-30');
-    assert.match(log36.calendar.version, /^2026\.1/, '원장에 달력 버전을 남긴다');
-    assert.match(log39.calendar.version, /^2026\.1/);
+    assert.match(log36.calendar.version, /^2027\.1/, '원장에 달력 버전을 남긴다');
+    assert.match(log39.calendar.version, /^2027\.1/);
     assert.ok(log39.status.includes('전진 검증 대상 · 실전 적용 미승인 · 실전 교체 미승인'));
     /* 원장별 실행 로그 — 첫 실행(firstRun)은 사람 확인 대기로 남는다 */
     const runs36 = JSON.parse(fs.readFileSync(path.join(tmp, 'data', 'shadow-month-runs-36r.json'), 'utf8'));

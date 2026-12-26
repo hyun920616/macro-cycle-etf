@@ -40,6 +40,8 @@
       <main id="main">
         <!-- 2026-12-24 v43 — 전략 선택기(운영 2개: AllStatic-Def10-K75 기본 · ① Dual-K75) -->
         <section class="strategy-bar" id="strategy-bar" aria-live="polite"></section>
+        <!-- v45 3-2 — 미백업 변경 배너(dirty flag) · 상태 파싱 오류 경고 -->
+        <div id="backup-banner" aria-live="polite"></div>
         <!-- 45R K-④ 실행 UX — 최상단 30초 판단 카드 → 바로 아래 1분 매수 주문표 → 기존 상세 -->
         <section class="quick30" id="quick30" aria-live="polite"></section>
         <div id="buy-sheet" aria-live="polite"></div>
@@ -67,6 +69,9 @@
     <script src="fixtures.js"></script>
     <script src="backtest-data.js"></script>
     <script src="cycle-data.js"></script>
+    <!-- v45 3-2 — 주문표 기준가용 비수정 종가(window.MCQ) · 거래소 달력+39R 환노출 결정(window.MCR) -->
+    <script src="quotes-data.js"></script>
+    <script src="ref-data.js"></script>
     <script src="engine.bundle.js"></script>
     <script src="app.js"></script>
   </body>

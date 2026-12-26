@@ -1,0 +1,235 @@
+#!/usr/bin/env node
+/**
+ * tools/build_quotes.mjs — D-1 (v45 3-2) 주문표 기준가용 **비수정 종가(unadjusted close)** 수집.
+ *
+ * 왜 따로 만드나
+ *  - data/backtest.json 의 종가는 배당 재투자 **수정종가(adjclose)** 라 주문 호가로 쓰면 값이 어긋난다
+ *    (예: SGOV 수정종가 89.5 vs 실제 호가 100.x). 엔진 입력(수정종가)은 그대로 두고,
+ *    주문표(presetRowsFor)의 기준가로만 쓸 비수정 종가를 data/quotes.json 에 따로 모은다.
+ *  - Yahoo Finance chart API 의 indicators.quote[0].close 가 분할·배당 조정 전 종가다.
+ *
+ * 안전장치
+ *  - 확정 봉만 쓴다: tools/lib/backtest-guard.mjs 의 confirmedRows (한국 15:30·미국 16:00 현지 마감 + 15분).
+ *  - 계좌 안 모든 종목의 마지막 확정일이 같아야 한다(섞인 날짜로 주문표를 만들지 않는다).
+ *  - 값이 이전 파일과 같으면 다시 쓰지 않는다(builtAt 도 유지 — 불필요한 커밋 방지).
+ *  - 실패해도 워크플로를 깨지 않는다: 기존 data/quotes.json 을 그대로 두고 ::warning:: + exit 0.
+ *    (D-1 수집은 주문표 기준가 보강 단계라, 실패해도 backtest.json·나머지 자동 수집은 계속 간다.)
+ *
+ * 사용
+ *   node tools/build_quotes.mjs            # 받아서 data/quotes.json 생성
+ *   node tools/build_quotes.mjs --refresh  # (같은 동작 — 별도 캐시 없음)
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { confirmedRows, marketOfSymbol } from './lib/backtest-guard.mjs';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const OUT = path.join(ROOT, 'data', 'quotes.json');
+const UA = 'Mozilla/5.0';
+const NOW = new Date();
+
+/** 계좌별 비수정 종가가 필요한 티커(종목키 → Yahoo 심볼). us-direct CORE 는 티커 선택(VOO/VTI)이라 coreTickers 로. */
+export const QUOTE_SYMBOLS = {
+  'us-direct': {
+    market: 'XNYS',
+    currency: 'USD',
+    keys: {
+      XLK: 'XLK',
+      XLY: 'XLY',
+      XLI: 'XLI',
+      XLF: 'XLF',
+      XLV: 'XLV',
+      XLP: 'XLP',
+      XLU: 'XLU',
+      SGOV: 'SGOV',
+      IEF: 'IEF',
+      TLT: 'TLT',
+      GLD: 'GLD',
+    },
+    coreTickers: { VOO: 'VOO', VTI: 'VTI' },
+  },
+  'us-isa': {
+    market: 'XKRX',
+    currency: 'KRW',
+    keys: {
+      379800: '379800.KS',
+      463680: '463680.KS',
+      453660: '453660.KS',
+      200030: '200030.KS',
+      453650: '453650.KS',
+      453640: '453640.KS',
+      453630: '453630.KS',
+      463640: '463640.KS',
+      '0048J0': '0048J0.KS',
+      '0091C0': '0091C0.KS',
+      484790: '484790.KS',
+      '0064K0': '0064K0.KS',
+    },
+  },
+  'kospi-isa': {
+    market: 'XKRX',
+    currency: 'KRW',
+    keys: {
+      '069500': '069500.KS',
+      '091160': '091160.KS',
+      266390: '266390.KS',
+      '091180': '091180.KS',
+      '091170': '091170.KS',
+      102970: '102970.KS',
+      117680: '117680.KS',
+      266420: '266420.KS',
+      266410: '266410.KS',
+      279530: '279530.KS',
+      423160: '423160.KS',
+      114260: '114260.KS',
+    },
+  },
+};
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function curlText(url, tries = 3) {
+  let lastErr;
+  for (let i = 0; i < tries; i += 1) {
+    try {
+      const out = execFileSync('curl', ['-sS', '--http1.1', '-m', '60', '-A', UA, url], {
+        encoding: 'utf8',
+        maxBuffer: 64 * 1024 * 1024,
+      });
+      return out;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr;
+}
+
+/** Yahoo chart API → 비수정 종가 확정 봉 [{d, c}]. */
+export async function fetchUnadjustedClose(symbol, { now = NOW, fetcher = curlText } = {}) {
+  const period2 = Math.floor(now.getTime() / 1000) + 86400;
+  const url =
+    `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}` +
+    `?period1=${Math.floor(now.getTime() / 1000) - 40 * 86400}&period2=${period2}&interval=1d&events=div%2Csplits`;
+  const text = fetcher(url);
+  const json = JSON.parse(text);
+  const res = json?.chart?.result?.[0];
+  if (!res || !Array.isArray(res.timestamp)) throw new Error(`Yahoo: no result for ${symbol}`);
+  const quote = res.indicators?.quote?.[0] || {};
+  const closes = quote.close || [];
+  const tz = res.meta?.exchangeTimezoneName || 'UTC';
+  const dateOf = (t) => {
+    const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
+    return fmt.format(new Date(t * 1000));
+  };
+  const rows = [];
+  for (let i = 0; i < res.timestamp.length; i += 1) {
+    const c = Number(closes[i]);
+    if (Number.isFinite(c) && c > 0) rows.push({ d: dateOf(res.timestamp[i]), c });
+  }
+  const market = marketOfSymbol(symbol);
+  const { rows: confirmed } = confirmedRows(rows, { market, now });
+  if (!confirmed.length) throw new Error(`Yahoo: 확정된 비수정 종가 봉이 없다 ${symbol}`);
+  const last = confirmed[confirmed.length - 1];
+  return { symbol, date: last.d, close: Math.round(last.c * 100) / 100, currency: res.meta?.currency || null };
+}
+
+/** 계좌별로 심볼을 모아 수집·검증한다. 실패하면 throw. */
+export async function buildQuotes({ now = NOW, fetcher = curlText } = {}) {
+  const all = new Map();
+  const syms = [];
+  for (const spec of Object.values(QUOTE_SYMBOLS)) {
+    for (const s of Object.values(spec.keys)) syms.push(s);
+    for (const s of Object.values(spec.coreTickers || {})) syms.push(s);
+  }
+  for (const s of [...new Set(syms)]) {
+    all.set(s, await fetchUnadjustedClose(s, { now, fetcher }));
+    await sleep(120);
+  }
+  const accounts = {};
+  for (const [id, spec] of Object.entries(QUOTE_SYMBOLS)) {
+    const prices = {};
+    const dates = new Set();
+    for (const [key, sym] of Object.entries(spec.keys)) {
+      const q = all.get(sym);
+      if (!q) throw new Error(`${id}/${key}: ${sym} 수집 없음`);
+      prices[key] = q.close;
+      dates.add(q.date);
+    }
+    const out = { market: spec.market, currency: spec.currency, date: null, prices };
+    if (spec.coreTickers) {
+      out.coreTickers = {};
+      for (const [ticker, sym] of Object.entries(spec.coreTickers)) {
+        const q = all.get(sym);
+        if (!q) throw new Error(`${id}/CORE ${ticker}: ${sym} 수집 없음`);
+        out.coreTickers[ticker] = q.close;
+        dates.add(q.date);
+      }
+    }
+    if (dates.size !== 1) throw new Error(`${id}: 종목별 마지막 확정일이 다르다 (${[...dates].join(', ')})`);
+    out.date = [...dates][0];
+    accounts[id] = out;
+  }
+  const allDates = new Set(Object.values(accounts).map((a) => a.date));
+  if (allDates.size !== 1) throw new Error(`계좌별 기준일이 다르다 (${[...allDates].join(', ')})`);
+  return {
+    kind: 'unadjusted-close-quotes',
+    schemaVersion: 1,
+    asOf: [...allDates][0],
+    builtAt: now.toISOString(),
+    source: {
+      name: 'Yahoo Finance chart API v8 — 비수정 종가 (indicators.quote.close, 분할·배당 조정 전)',
+      rule: '확정 봉만: 한국 15:30·미국 16:00 현지 마감 + 15분 (tools/lib/backtest-guard.mjs confirmedRows)',
+      note: '주문표(presetRowsFor)의 기준가 전용. 엔진 입력 data/backtest.json(수정종가)과 분리한다.',
+    },
+    accounts,
+  };
+}
+
+/** 이전 파일과 비교 — 같으면 다시 쓰지 않는다(builtAt 유지). */
+function sameAsPrevious(next, prevText) {
+  try {
+    const prev = JSON.parse(prevText);
+    const strip = (o) => JSON.stringify({ asOf: o.asOf, accounts: o.accounts });
+    return prev && prev.kind === next.kind && strip(prev) === strip(next);
+  } catch {
+    return false;
+  }
+}
+
+async function main() {
+  let prevText = null;
+  try {
+    prevText = fs.readFileSync(OUT, 'utf8');
+  } catch {
+    prevText = null;
+  }
+  try {
+    const next = await buildQuotes({ now: NOW });
+    if (prevText && sameAsPrevious(next, prevText)) {
+      console.log(`data/quotes.json 변경 없음 (asOf ${next.asOf}) — 기존 파일 유지`);
+      return;
+    }
+    if (prevText) {
+      try {
+        const prev = JSON.parse(prevText);
+        if (prev.asOf && next.asOf < prev.asOf) {
+          throw new Error(`기준일이 뒤로 갔다 (${next.asOf} < ${prev.asOf})`);
+        }
+      } catch (e) {
+        if (/뒤로 갔다/.test(String(e.message))) throw e;
+      }
+    }
+    const tmp = `${OUT}.tmp_${process.pid}`;
+    fs.writeFileSync(tmp, `${JSON.stringify(next, null, 1)}\n`);
+    JSON.parse(fs.readFileSync(tmp, 'utf8')); // 파싱 확인 후 교체
+    fs.renameSync(tmp, OUT);
+    console.log(`wrote data/quotes.json (asOf ${next.asOf}, ${Object.keys(next.accounts).length}계좌)`);
+  } catch (e) {
+    console.warn(`::warning::data/quotes.json 수집 실패 — 기존 파일 유지: ${e && e.message ? e.message : e}`);
+    /* 실패해도 워크플로를 멈추지 않는다 — 기존 data/quotes.json 이 그대로 쓰인다. */
+  }
+}
+
+const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename);
+if (invokedDirectly) main();

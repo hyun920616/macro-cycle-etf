@@ -169,3 +169,51 @@ if (fs.existsSync(cyclePath)) {
 } else {
   console.warn('data/cycle.json 없음 — app/cycle-data.js 를 만들지 않았습니다.');
 }
+
+/* ---- data/quotes.json → app/quotes-data.js (v45 3-2 D-1 — 주문표 기준가용 비수정 종가, window.MCQ) ---- */
+const quotesPath = path.join(ROOT, 'data', 'quotes.json');
+const quotesOut = path.join(ROOT, 'app', 'quotes-data.js');
+if (fs.existsSync(quotesPath)) {
+  const raw = fs.readFileSync(quotesPath, 'utf8');
+  fs.writeFileSync(
+    quotesOut,
+    `/* 자동 생성 파일 — 고치지 마세요. 원본: data/quotes.json (node tools/build_quotes.mjs) */\nwindow.MCQ = ${raw.trim()};\n`,
+  );
+  console.log(`wrote ${path.relative(ROOT, quotesOut)} (${fs.statSync(quotesOut).size} bytes)`);
+} else {
+  console.warn('data/quotes.json 없음 — app/quotes-data.js 를 만들지 않았습니다(앱은 픽스처 기준가로 폴백).');
+}
+
+/* ---- data/market-calendars.json + data/r39-fx.json(핵심) → app/ref-data.js (v45 3-2 — window.MCR) ---- */
+const refOut = path.join(ROOT, 'app', 'ref-data.js');
+{
+  const calPath = path.join(ROOT, 'data', 'market-calendars.json');
+  const fxPath = path.join(ROOT, 'data', 'r39-fx.json');
+  const marketCalendars = fs.existsSync(calPath) ? JSON.parse(fs.readFileSync(calPath, 'utf8')) : null;
+  let r39fx = null;
+  if (fs.existsSync(fxPath)) {
+    const fx = JSON.parse(fs.readFileSync(fxPath, 'utf8'));
+    /* 전체 489KB 중 앱이 쓰는 핵심만 넣는다(39R 환노출 결정 U0·기간·티커). */
+    r39fx = {
+      round: fx.round ?? null,
+      track: fx.track ?? null,
+      title: fx.title ?? null,
+      builtAt: fx.builtAt ?? null,
+      decision: (fx.judgment && fx.judgment.decision) || null,
+      u0Gates: (fx.judgment && fx.judgment.u0Gates) || null,
+      basis: (fx.judgment && fx.judgment.basis) || null,
+      windows: (fx.conditions && fx.conditions.windows) || null,
+      tickers: (fx.conditions && fx.conditions.tickers) || null,
+    };
+  }
+  if (marketCalendars || r39fx) {
+    const payload = { marketCalendars, r39fx };
+    fs.writeFileSync(
+      refOut,
+      `/* 자동 생성 파일 — 고치지 마세요. 원본: data/market-calendars.json · data/r39-fx.json (node tools/build-bundle.mjs) */\nwindow.MCR = ${JSON.stringify(payload)};\n`,
+    );
+    console.log(`wrote ${path.relative(ROOT, refOut)} (${fs.statSync(refOut).size} bytes)`);
+  } else {
+    console.warn('market-calendars.json · r39-fx.json 모두 없음 — app/ref-data.js 를 만들지 않았습니다.');
+  }
+}

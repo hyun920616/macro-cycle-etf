@@ -31,7 +31,56 @@ export const REFRESHABLE_FILES = Object.freeze([
   'app/backtest-data.js',
   'app/cycle-data.js',
   'app/fixtures.js',
+  /* v45 3-2 — 매일 자동 수집이 다시 만드는 새 번들(비수정 종가 · 거래소 달력+39R 결정). */
+  'app/quotes-data.js',
+  'app/ref-data.js',
 ]);
+
+/** app/quotes-data.js(window.MCQ) 구조 검사 — data/quotes.json 과 같은 모양. */
+export function checkQuotesPayload(q) {
+  const e = [];
+  if (!q || typeof q !== 'object') return ['객체가 아니다'];
+  if (q.kind !== 'unadjusted-close-quotes') e.push('kind 손상');
+  if (q.schemaVersion !== 1) e.push('schemaVersion 1 아님');
+  if (typeof q.asOf !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(q.asOf)) e.push('asOf 손상');
+  if (!q.builtAt || !Number.isFinite(Date.parse(q.builtAt))) e.push('builtAt 손상');
+  for (const id of ['us-direct', 'us-isa', 'kospi-isa']) {
+    const a = q.accounts?.[id];
+    if (!a) { e.push(`accounts.${id} 없음`); continue; }
+    if (!['XNYS', 'XKRX', 'us', 'kr'].includes(a.market)) e.push(`${id}.market 손상`);
+    if (!['USD', 'KRW'].includes(a.currency)) e.push(`${id}.currency 손상`);
+    if (typeof a.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(a.date)) e.push(`${id}.date 손상`);
+    const prices = a.prices || {};
+    const keys = Object.keys(prices);
+    if (!keys.length) e.push(`${id}.prices 비었음`);
+    for (const k of keys) if (!(Number.isFinite(prices[k]) && prices[k] > 0)) { e.push(`${id}.prices.${k} 값 이상`); break; }
+    if (id === 'us-direct') {
+      const ct = a.coreTickers || {};
+      for (const t of ['VOO', 'VTI']) if (!(Number.isFinite(ct[t]) && ct[t] > 0)) e.push(`us-direct.coreTickers.${t} 이상`);
+    }
+  }
+  return e;
+}
+
+/** app/ref-data.js(window.MCR) 구조 검사 — 원본 JSON(market-calendars·r39-fx)과 같은 달력·결정을 담고 있는지. */
+export function checkRefPayload(root, ref) {
+  const e = [];
+  if (!ref || typeof ref !== 'object') return ['객체가 아니다'];
+  const calPath = path.join(root, 'data', 'market-calendars.json');
+  if (!fs.existsSync(calPath)) e.push('data/market-calendars.json 없음');
+  else if (JSON.stringify(ref.marketCalendars) !== JSON.stringify(JSON.parse(fs.readFileSync(calPath, 'utf8')))) e.push('marketCalendars 가 data/market-calendars.json 과 다르다');
+  const fx = ref.r39fx;
+  if (!fx || typeof fx !== 'object') e.push('r39fx 없음');
+  else {
+    if (!fx.decision || typeof fx.decision.pick !== 'string') e.push('r39fx.decision.pick 손상');
+    if (!fx.builtAt || !Number.isFinite(Date.parse(fx.builtAt))) e.push('r39fx.builtAt 손상');
+  }
+  const ex = ref.marketCalendars?.exchanges;
+  for (const k of ['XNYS', 'XKRX']) {
+    if (!ex?.[k]?.years || !Object.keys(ex[k].years).length) e.push(`달력 ${k} 없음`);
+  }
+  return e;
+}
 
 const REFRESHABLE_SET = new Set(REFRESHABLE_FILES);
 export const isRefreshable = (rel) => REFRESHABLE_SET.has(rel);
@@ -226,6 +275,19 @@ export function checkRefreshable(root, rel, opts = {}) {
     if (s.error) return { ok: false, reason: s.error };
     builtAt = s.json?.meta?.builtAt ?? null;
     errors = checkFixturesPayload(root, s.json);
+  } else if (rel === 'app/quotes-data.js') {
+    const s = readClientScript(root, rel, 'MCQ');
+    if (s.error) return { ok: false, reason: s.error };
+    builtAt = s.json?.builtAt ?? s.json?.asOf ?? null;
+    errors = checkQuotesPayload(s.json);
+    const srcPath = path.join(root, 'data', 'quotes.json');
+    if (!fs.existsSync(srcPath)) errors.push('data/quotes.json 없음');
+    else if (s.body.trim() !== fs.readFileSync(srcPath, 'utf8').trim()) errors.push('본문이 data/quotes.json 과 다르다');
+  } else if (rel === 'app/ref-data.js') {
+    const s = readClientScript(root, rel, 'MCR');
+    if (s.error) return { ok: false, reason: s.error };
+    builtAt = s.json?.marketCalendars?.updatedAt ?? s.json?.r39fx?.builtAt ?? null;
+    errors = checkRefPayload(root, s.json);
   }
 
   if (errors.length) return { ok: false, sha256: hash, builtAt, reason: `구조 무결성 실패 — ${errors.join(' / ')}` };

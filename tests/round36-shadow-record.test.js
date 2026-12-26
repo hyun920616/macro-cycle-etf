@@ -417,7 +417,8 @@ test('36R-보완⑦ 실전 전략·비중·앱 UI·서비스워커·엔진 불�
   }
   try {
     /* 2026-12-18 앱 아이콘(PNG) 교체로 ASSETS 에 추가된 ./icons/*.png 항목만 빼고 비교한다. */
-    const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/const CACHE = 'macro-cycle-v\d+';/, "const CACHE = 'macro-cycle-vN';").replace(/, '\.\/icons\/icon-\d+\.png'/g, '').trim();
+    /* v45 3-2 — 새 데이터 번들(quotes-data.js·ref-data.js)을 ASSETS·DATA_ASSETS 에 추가한 것만 허용한다. */
+    const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/const CACHE = 'macro-cycle-v\d+';/, "const CACHE = 'macro-cycle-vN';").replace(/, '\.\/icons\/icon-\d+\.png'/g, '').replace(/, '\.\/quotes-data\.js', '\.\/ref-data\.js'/g, '').trim();
     const swNow = strip(read('app/sw.js'));
     const swBase = strip(execSync('git show 6eb053b:app/sw.js', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString());
     assert.equal(swNow, swBase, 'sw.js 는 주석·캐시 버전만 바뀌고 로직은 36R 기준 그대로');
