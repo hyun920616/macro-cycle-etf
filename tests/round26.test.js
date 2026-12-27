@@ -13,7 +13,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { macroUS, macroKR } from './helpers.mjs';
+import { macroUS2612 as macroUS, macroKR2612 as macroKR } from './helpers.mjs';
 import { legacyRegimeTable } from '../engine/scoring.js';
 import { dataQuality } from '../engine/gates.js';
 import { softHardDivergence } from '../engine/cycle.js';
@@ -145,12 +145,8 @@ test('26-④ excelScoreRows — 손으로 고친 값이 엑셀 점수 행과 어
 });
 
 test("26-⑤ 소프트(ISM)-하드(CFNAI·고용) 괴리 — 11월로 밀자 2개월이 차 '경보'로 올라간다", () => {
-  const cyc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/cycle.json'), 'utf8'));
-  const bt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/backtest.json'), 'utf8'));
-  const pay = bt.indicatorsAuto.indicators.find((i) => i.id === 'us-6');
-  const cfnai = cyc.us.rows
-    .map((r) => ({ m: r.m, v: r.parts && r.parts.cfnai != null ? r.parts.cfnai : null }))
-    .filter((r) => r.v != null);
+  /* 고용·CFNAI 도 그날 값으로 고정한다(다음 고용 발표에 이 기록이 흔들리지 않게). */
+  const { payrolls: pay, cfnai } = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/2026-12/soft-hard.json'), 'utf8'));
   const ism = ['us-1', 'us-2', 'us-3'].map((id) => by(macroUS, id));
 
   const after = softHardDivergence({

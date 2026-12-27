@@ -8,7 +8,7 @@ import { valuationGate, earningsGate, dataQuality, signalGates, momentumTable, e
 import { axisScores } from '../engine/scoring.js';
 import { decideStage, executionTargets } from '../engine/state-machine.js';
 import { riskGates, normalizeTo100 } from '../engine/portfolio.js';
-import { macroUS, momentum, fundamental, accountOf, golden, near, AS_OF, baseInput } from './helpers.mjs';
+import { macroUS, macroUS2612, momentum, fundamental, accountOf, golden, near, AS_OF, baseInput } from './helpers.mjs';
 import { runModel } from '../engine/index.js';
 
 test('가드① 음수·0 P/E 차단 — 적자 ETF 가 "저평가 +1" 이 되지 않는다', () => {
@@ -25,8 +25,8 @@ test('가드② 경계 등호 확정 — EPS 0%·성장 0% 는 +1 이 아니다(
 });
 
 test('가드③ point-in-time — 판정은 asOf 와 관측기준일로만 계산한다(오늘 날짜 의존 없음)', () => {
-  const atNov = dataQuality('us', macroUS.indicators, AS_OF);
-  const atJan = dataQuality('us', macroUS.indicators, '2027-02-28');
+  const atNov = dataQuality('us', macroUS2612.indicators, AS_OF);
+  const atJan = dataQuality('us', macroUS2612.indicators, '2027-02-28');
   assert.equal(atNov.quality, 'HIGH');
   assert.notEqual(atJan.quality, 'HIGH');
   assert.ok(atJan.counts.STALE > 0);

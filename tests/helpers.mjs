@@ -22,6 +22,13 @@ export const coreOptions = read('fixtures/core-options.json');
 export const macroUSExcel = read('tests/fixtures/excel-2026-11/macro-us.json');
 export const macroKRExcel = read('tests/fixtures/excel-2026-11/macro-kr.json');
 
+/* 2026-12-27 시점의 10지표 동결 사본 — 그날 확인한 발표값을 적어 둔 시험(26R·41R)이 쓴다.
+ *  fixtures/macro-kr.json 은 자동 수집이 매일 고치고 macro-us.json 은 매달 손으로 고친다. 그 파일에 값을 맞춰 두면
+ *  새 발표가 나오는 날(예: 2026-12-29 기업경기, 12-30 산업활동, 12-31 소비자물가) 시험이 실패해 자동 수집이 멈춘다.
+ *  지금 파일의 형식은 tests/live-macro.test.js 가 본다. */
+export const macroUS2612 = read('tests/fixtures/2026-12/macro-us.json');
+export const macroKR2612 = read('tests/fixtures/2026-12/macro-kr.json');
+
 export const AS_OF = '2026-11-30';
 
 export const accountOf = (id) => accounts.accounts.find((a) => a.id === id);

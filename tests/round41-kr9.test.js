@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { legacyRegimeTable } from '../engine/scoring.js';
-import { macroKR } from './helpers.mjs';
+import { macroKR, macroKR2612 } from './helpers.mjs';
 import {
   KR_AUTO,
   KR_MANUAL_IDS,
@@ -201,14 +201,14 @@ test('41-③ 수출 증감률(kr-4)은 값·발표일·점수행이 그대로 �
 /* ---------------- ④ 점수 불변 ---------------- */
 
 test('41-④ 1번 탭 실전 점수행과 국면 적합도가 그대로다(겨울 19.0 · 봄 17.33 · 여름 70.0 · 가을 55.33)', () => {
-  const table = legacyRegimeTable('kr', macroKR.indicators);
-  const fit = table.fitness.current;
+  /* 숫자는 그날(2026-12-27) 자료로만 맞춘다. 새 발표가 들어오면 적합도는 바뀌는 것이 정상이다. */
+  const fit = legacyRegimeTable('kr', macroKR2612.indicators).fitness.current;
   assert.equal(Number(fit.winter.toFixed(2)), 19.0);
   assert.equal(Number(fit.spring.toFixed(2)), 17.33);
   assert.equal(Number(fit.summer.toFixed(2)), 70.0);
   assert.equal(Number(fit.autumn.toFixed(2)), 55.33);
-  assert.equal(table.regime, undefined === table.regime ? table.regime : table.regime);
 
+  const table = legacyRegimeTable('kr', macroKR.indicators);
   /* 픽스처의 excelScoreRows 는 엔진 계산과 1:1 이어야 한다(손으로 맞추지 않는다). */
   macroKR.indicators.forEach((ind, i) => {
     const row = table.rows[i];
@@ -219,7 +219,7 @@ test('41-④ 1번 탭 실전 점수행과 국면 적합도가 그대로다(겨�
     }
   });
   /* kr-8 이 94 → 93 으로 바뀌어도 점수는 그대로(임계 안쪽) */
-  const emp = macroKR.indicators.find((i) => i.id === 'kr-8');
+  const emp = macroKR2612.indicators.find((i) => i.id === 'kr-8');
   assert.equal(emp.excelScoreRows.winter[0], 1);
   assert.equal(emp.excelScoreRows.autumn[0], 2);
 });
