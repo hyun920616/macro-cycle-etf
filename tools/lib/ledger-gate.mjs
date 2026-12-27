@@ -25,6 +25,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { CODE_FILES } from './p0-code-files.mjs';
 
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 export const REAL_LEDGER_REL_PATHS = ['data/r36-shadow-log.json', 'data/r39-kr-c1-shadow-log.json'];
@@ -71,7 +72,7 @@ export function gateStatus() {
  *    증빙 이후 P0 구현 파일이 바뀌었으면 통과하지 못한다.
  *  - O0(첫 앵커) 기록은 별도 승인이 필요하다(증빙 `o0Approved` 또는 실행 인자 `--approve-o0`).
  */
-export function verifyP0Evidence({ file = null, dataPath = null, dataSha256 = null, currentCommit = null, root = ROOT, requireO0 = false, approveO0 = false, codeFiles = null } = {}) {
+export function verifyP0Evidence({ file = null, dataPath = null, dataSha256 = null, currentCommit = null, root = ROOT, requireO0 = false, approveO0 = false } = {}) {
   const errors = [];
   const warnings = [];
   const p = file ?? path.join(root, DEFAULT_EVIDENCE_REL_PATH);
@@ -112,8 +113,14 @@ export function verifyP0Evidence({ file = null, dataPath = null, dataSha256 = nu
       else if (sha256File(p2) !== want) stale.push(rel);
     }
     if (stale.length) errors.push(`P0 코드가 증빙 이후 바뀌었다: ${stale.join(', ')} — node tools/p0_preflight.mjs 로 다시 검증한다`);
-  } else if (codeFiles && Object.keys(codeFiles).length) {
+    /* 옛 목록으로 만든 증빙 — 계산 코드가 빠져 있으면 '바뀌지 않았다'는 말을 할 수 없다. */
+    const absent = CODE_FILES.filter((rel) => !(rel in evFiles) && fs.existsSync(path.join(root, rel)));
+    if (absent.length) errors.push(`P0 증빙이 묶지 않은 코드가 있다: ${absent.join(', ')} — node tools/p0_preflight.mjs 로 다시 만든다`);
+  } else {
     warnings.push('P0 증빙에 코드 파일 해시가 없다 — 테스트·데이터 해시로만 묶였다');
+  }
+  if (currentCommit && ev.codeCommit && ev.codeCommit !== currentCommit) {
+    warnings.push(`증빙을 만든 커밋(${String(ev.codeCommit).slice(0, 7)})과 현재 커밋(${String(currentCommit).slice(0, 7)})이 다르다 — 코드 해시가 같으면 기록은 가능하다`);
   }
   if (requireO0 && !approveO0 && ev.o0Approved !== true) {
     errors.push('실제 O0(첫 앵커) 기록은 별도 승인이 필요하다 — --approve-o0(또는 증빙 o0Approved:true) 없이는 기록하지 않는다');

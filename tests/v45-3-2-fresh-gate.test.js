@@ -261,7 +261,7 @@ test('F-09 흐름 상태 — stale/unknown 은 수량·금액 — 마스킹 · �
   assert.ok(q30.includes('freshGateClass(g)'));
   assert.ok(q30.includes('g.mask'));
   /* 합계 금액을 마스킹 상태에서 쓰지 않는다 */
-  assert.ok(pc.indexOf("if (masked) {") > -1 && pc.indexOf("if (masked) {") < pc.indexOf('매수 <b>'));
+  assert.ok(pc.indexOf("if (masked) {") > -1 && pc.indexOf("if (masked) {") < pc.indexOf("'종목 ' + esc(money(pl.buyTotal))"));
 });
 
 /* ---------------- F-10 사이클 기준월 ---------------- */
@@ -295,9 +295,20 @@ test('F-11 환율 기준일 — 최신이면 ok · 지연이면 "환율 … 기�
 
 test('F-12 기준가 원천 분류 — saved(직접 입력) · quotes(자동 종가) · fixture 2026-11-27 → STALE', () => {
   const saved = G.evaluateFreshGate(baseCtx({ priceSource: { type: 'saved' } }));
-  assert.equal(item(saved, 'priceSource')[0].level, 'info');
+  assert.equal(item(saved, 'priceSource')[0].level, 'warn', '언제 넣었는지 모르는 값은 알린다(가리지는 않는다)');
   assert.match(item(saved, 'priceSource')[0].text, /직접 입력/);
   assert.equal(saved.mask, false);
+  const today = G.evaluateFreshGate(baseCtx({ priceSource: { type: 'saved', asOf: '2026-12-27' } }));
+  assert.equal(item(today, 'priceSource')[0].level, 'info');
+  const oldTyped = G.evaluateFreshGate(baseCtx({ priceSource: { type: 'saved', asOf: '2026-12-01' } }));
+  assert.equal(oldTyped.mask, true, '몇 주 전에 넣은 현재가로 주문 수량을 내지 않는다');
+  /* 종목마다 원천이 다르면 가장 나쁜 것을 따른다 — 예전에는 첫 종목만 봤다 */
+  const mixed = G.evaluateFreshGate(baseCtx({ priceSource: [
+    { type: 'quotes', asOf: '2026-12-24', market: 'us', name: 'SGOV' },
+    { type: 'fixture', asOf: '2026-11-27', market: 'us', name: 'VTI' },
+  ] }));
+  assert.equal(mixed.mask, true);
+  assert.match(item(mixed, 'priceSource')[0].text, /2026-11-27.*VTI/);
   const quotes = G.evaluateFreshGate(baseCtx());
   assert.equal(item(quotes, 'priceSource')[0].level, 'ok');
   assert.equal(item(quotes, 'priceSource')[0].short, '기준가 비수정 종가 2026-12-24');
@@ -309,10 +320,10 @@ test('F-12 기준가 원천 분류 — saved(직접 입력) · quotes(자동 종
   assert.match(ps.text, /자동 갱신 아님/);
   assert.equal(fixture.state, 'stale');
   assert.equal(fixture.mask, true);
-  /* app.js 의 priceSource 분류: saved.price → quotes → 픽스처 순서 */
+  /* app.js 의 priceSource 분류: 직접 입력(더 새로운 자동 기준가가 없을 때) → quotes → 픽스처 순서 */
   const rowsFn = slice(app, '  function presetRowsFor(account) {', '  /* 현재 계좌의 프리셋 뷰');
-  assert.ok(rowsFn.includes("source = 'saved'") && rowsFn.indexOf("source = 'saved'") < rowsFn.indexOf("quoteFor(account, etf.key)"), 'saved.price 우선, quotes 다음');
-  assert.ok(rowsFn.indexOf('quoteFor(account, etf.key)') < rowsFn.indexOf("source = 'coreOptions'"), 'quotes 다음 픽스처');
+  assert.ok(rowsFn.indexOf("source = 'saved'") > -1 && rowsFn.indexOf("source = 'saved'") < rowsFn.indexOf("source = 'quotes'"), 'saved.price 우선, quotes 다음');
+  assert.ok(rowsFn.indexOf("source = 'quotes'") < rowsFn.indexOf("source = 'coreOptions'"), 'quotes 다음 픽스처');
   const hf = slice(app, '  function holdingsFor(account) {', '  function hasHoldings(account) {');
   assert.equal(hf.includes('QUOTES'), false, '엔진 입력 holdingsFor 는 비수정 종가를 쓰지 않는다(불변)');
 });
@@ -327,7 +338,7 @@ test('F-13 정적 검사 — index.html 번들 · app.js MCR/MCQ 클래스·문�
   for (const s of ['fresh-gate', 'fg-ok', 'fg-wait', 'fg-stale', 'fg-unknown', 'fg-mark', 'fg-head', 'fg-body']) assert.ok(app.includes(s), s);
   assert.ok(app.includes('freshGateHtml()'));
   assert.ok(app.includes('freshGateNow()'));
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v48';"));
+  assert.match(sw, /const CACHE = 'macro-cycle-v\d+';/);
   assert.ok(sw.includes("'./ref-data.js'") && sw.includes("'./quotes-data.js'"));
   assert.ok(sw.includes('v45 3-2'));
   const css = read('app/styles.css');

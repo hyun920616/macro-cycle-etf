@@ -185,10 +185,11 @@ test('v47-D2 backtest-data 로드 실패 시 폐기된 L0 주문을 대신 보�
 /* ---------------- D3 — 서비스워커 ---------------- */
 test('v47-D3 sw.js — 성공 응답만 캐시 · engine.bundle.js 네트워크 우선', () => {
   const sw = read('app/sw.js');
-  assert.equal((sw.match(/if \(res && res\.ok\) \{/g) || []).length, 2, '데이터·정적 두 곳 모두 res.ok 검사');
-  const da = /const DATA_ASSETS = \[([^\]]*)\]/.exec(sw);
-  assert.ok(da && da[1].includes("'./engine.bundle.js'"), 'DATA_ASSETS 에 engine.bundle.js');
-  assert.ok(/const CACHE = 'macro-cycle-v48';/.test(sw));
+  /* 실제 동작(오류 응답을 저장하지 않는다 · 오류면 저장본 · 새 판 우선)은 tests/sw-behavior.test.js 가 가짜 망으로 돌려 본다. */
+  assert.match(sw, /const cacheable = \(res\) => Boolean\(res && res\.ok/, '저장 조건 한 곳');
+  const ca = /const CODE_ASSETS = \[([^\]]*)\]/.exec(sw);
+  for (const f of ['./app.js', './engine.bundle.js']) assert.ok(ca && ca[1].includes(`'${f}'`), `${f} 네트워크 우선 — 새 엔진과 옛 화면이 섞이지 않는다`);
+  assert.match(sw, /const CACHE = 'macro-cycle-v\d+';/);
 });
 
 /* ---------------- quotes — 시장별 기준일 개별 허용 ---------------- */

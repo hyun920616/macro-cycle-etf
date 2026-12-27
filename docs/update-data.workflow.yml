@@ -1,15 +1,23 @@
 name: update-data
 
 # 매일 2번 — 한국 장 마감 후(UTC 07:30 = KST 16:30), 미국 장 마감 후(UTC 22:00 = KST 07:00).
-# GitHub 의 schedule 은 몇 분~수십 분 늦게 시작할 수 있다(2026-12-04 시세 점검 저장소에서 확인).
+# GitHub 의 schedule 은 몇 분~수십 분 늦게 시작할 수 있다.
+#
+# 이 파일을 고치면 docs/update-data.workflow.yml 도 같은 내용으로 맞춘다(tests/update-workflow.test.js 가 대조한다).
+# GitHub App 권한으로는 이 파일을 올릴 수 없으므로 GitHub 웹 편집으로 올린다.
+#
+# 2026-12-27 바뀐 점
+#  - 주문 기준가(build_quotes)와 운영 현황(build_sla)을 자동으로 만든다 — 예전에는 손으로 돌려야 했다
+#  - 성공·새 자료 없음·실패를 data/update-runs.json 에 남긴다 — 실패해도 화면에서 보인다
+#  - 한국 요약 줄이 미국 값을 찍던 오타를 고쳤다
+#  - 외부 액션을 태그가 아니라 커밋으로 고정했다(지금 v4 태그가 가리키는 바로 그 커밋)
 on:
   schedule:
     - cron: '30 7 * * *'
     - cron: '0 22 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: update-data
@@ -18,80 +26,142 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    # E) 한 번 돌면 45분을 넘기지 않는다(멈춘 실행이 다음 실행을 막지 않게).
+    permissions:
+      contents: write
+    # 한 번 돌면 45분을 넘기지 않는다(멈춘 실행이 다음 실행을 막지 않게).
     timeout-minutes: 45
+    env:
+      # 실행 기록을 남기는 워크플로라는 표시 — 새 자료가 없으면 builtAt 을 유지해도 화면의 24시간 판정이 끊기지 않는다.
+      MCS_RUN_LOG: '1'
     steps:
       - name: 저장소 받기
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
       - name: Node 22 준비
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
 
-      # tools/build_backtest.mjs 는 curl 로 Yahoo Finance·FRED 를 받고,
-      # 장 마감 전 당일 미완성 봉은 버린 뒤(A), 임시 파일에 쓰고 검증을 통과할 때만 data/backtest.json 을 교체한다(B).
-      # 검증에 실패하면 기존 파일·builtAt 이 그대로 남고 이 단계가 실패한다 → 아래 커밋 단계가 실행되지 않는다.
-      - name: 원자료 새로 받아 data/backtest.json 생성 (--refresh)
+      # curl 로 Yahoo Finance·FRED 를 받고, 장 마감 전 당일 미완성 봉은 버린 뒤, 임시 파일에 쓰고 검증을 통과할 때만
+      # data/backtest.json 을 교체한다. 검증에 실패하면 기존 파일이 그대로 남고 이 단계가 실패한다.
+      - name: 원자료 새로 받아 data/backtest.json 생성
+        id: backtest
         run: node tools/build_backtest.mjs --refresh
 
-      # '한·미 경기 사이클' — 미국 FRED + 한국 ECOS·KOSIS. 인증키는 Secrets 에서만 읽는다(코드·저장소에 넣지 않는다).
-      # 키가 없으면 스크립트가 이전 data/cycle.json 의 한국 값을 유지하고 경고만 남긴다(미국 축은 키 없이도 갱신).
-      # 실패해도 기존 파일을 그대로 두고 종료코드 1로 끝나 이 단계에서 멈춘다(잘못된 데이터를 커밋하지 않는다).
+      # 미국 FRED + 한국 ECOS·KOSIS. 인증키는 Secrets 에서만 읽는다(코드·저장소에 넣지 않는다).
+      # 한국 근원 CPI 를 못 받으면 이전 값을 유지하고 원천별 실패 사유를 남긴다.
       - name: 경기 사이클 데이터 생성 (한·미 3축)
+        id: cycle
         env:
           ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
           KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
         run: node tools/build_cycle.mjs --refresh
 
-      - name: 엔진 번들·픽스처 번들 재생성
+      # 한국 10지표 중 9개를 한국은행 ECOS 에서 자동 수집한다. 수출 증감률(kr-4)만 수동.
+      - name: 한국 9지표 ECOS 자동 수집 (fixtures/macro-kr.json)
+        id: manual_kr
+        env:
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
+        run: node tools/build_manual_kr.mjs --refresh
+
+      # 주문표 기준가(비수정 종가). 실패해도 멈추지 않고 이전 값을 유지한다 — 낡은 기준가는 화면의 신선도 게이트가 막는다.
+      - name: 주문 기준가 수집 (data/quotes.json)
+        id: quotes
+        run: node tools/build_quotes.mjs
+
+      - name: 엔진·자료 번들 재생성
+        id: bundle
         run: node tools/build-bundle.mjs
 
-      - name: 테스트 (실패하면 커밋하지 않는다)
+      - name: 라이브 갱신 이력 기록 (지정 워크플로 한정)
+        id: livelog
+        run: node tools/record_live_update.mjs
+
+      - name: 이번 실행 결과와 운영 현황 생성
+        id: sla
+        run: |
+          node tools/record_update_run.mjs --phase=result
+          node tools/build_sla.mjs
+
+      - name: 시험 (실패하면 자료를 커밋하지 않는다)
+        id: tests
         run: node --test tests/*.test.js
 
-      - name: 변경이 있으면 자동 커밋·푸시
+      # 이번 실행이 쓴 코드·자료로 '자동 실행 전 조건' 증빙을 다시 만들고, 그 증빙을 담아 운영 현황을 한 번 더 만든다.
+      # 증빙이 낡으면(자료·코드 해시 불일치) 월간 섀도우 기록기가 원장에 쓰지 않고 exit 2 로 멈춘다.
+      - name: P0 증빙 생성
+        id: p0
         run: |
-          set -e
+          node tools/p0_preflight.mjs
+          node tools/build_sla.mjs
+
+      - name: 자동 커밋·푸시
+        id: commit
+        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # C) 디렉터리 전체가 아니라 '생성물 경로'만 명시적으로 스테이징한다(작업 중 파일이 딸려 들어가지 않게).
-          git add data/backtest.json app/backtest-data.js app/engine.bundle.js app/fixtures.js
-          if [ -f data/cycle.json ]; then git add data/cycle.json app/cycle-data.js; fi
+          # 디렉터리 전체가 아니라 '생성물 경로'만 명시적으로 스테이징한다(작업 중 파일이 딸려 들어가지 않게).
+          git add data/backtest.json app/backtest-data.js app/engine.bundle.js app/fixtures.js \
+            data/cycle.json app/cycle-data.js fixtures/macro-kr.json \
+            data/quotes.json app/quotes-data.js app/ref-data.js \
+            data/live-update-log.json data/roadmap-90-p0-evidence.json \
+            data/update-runs.json app/sla-data.js
           if git diff --cached --quiet; then
             echo "변경 없음 — 커밋하지 않습니다."
             exit 0
           fi
-          git commit -m "chore(data): 시장 데이터 자동 수집 $(date -u +%Y-%m-%dT%H:%MZ)"
-          # 같은 시각에 사람이 push 했을 수 있으니 rebase 후 재시도.
-          # D) rebase 로 코드가 섞였을 수 있으므로 테스트를 '다시' 돌리고, 통과할 때만 push 한다.
+          if git diff --cached --quiet -- data/backtest.json; then
+            git commit -m "chore(run): 자동 수집 실행 $(date -u +%Y-%m-%dT%H:%MZ) — 새 시세 없음"
+          else
+            git commit -m "chore(data): 시장 데이터 자동 수집 $(date -u +%Y-%m-%dT%H:%MZ)"
+          fi
+          # 같은 시각에 사람이 push 했을 수 있으니 rebase 후 재시도. 코드가 섞였을 수 있으므로 시험을 다시 통과할 때만 push 한다.
           for i in 1 2 3; do
             if ! git pull --rebase --autostash; then
-              echo "rebase 실패 (시도 $i) — 다시 시도합니다"
+              git rebase --abort || true
+              echo "rebase 실패 (시도 $i)"
               sleep 10
               continue
             fi
-            echo "rebase 후 테스트 재실행 (시도 $i)"
-            if node --test tests/*.test.js; then
-              if git push; then
-                echo "rebase 후 테스트 통과 → 푸시 완료"
-                exit 0
-              fi
-              echo "푸시 실패 (시도 $i)"
-            else
-              echo "::error::rebase 후 테스트가 실패했습니다. push하지 않았습니다(배포 데이터는 직전 상태 유지)."
+            if ! node --test tests/*.test.js; then
+              echo "::error::rebase 후 시험이 실패했습니다. push하지 않았습니다(배포 자료는 직전 상태 유지)."
               exit 1
             fi
+            if git push; then
+              echo "푸시 완료"
+              exit 0
+            fi
+            echo "푸시 실패 (시도 $i)"
             sleep 10
           done
           echo "::error::푸시 실패 — 다음 실행에서 다시 시도합니다."
           exit 1
 
+      # 실패한 실행이 만든 자료는 버리고 '실패했다'는 사실만 남긴다. 이 두 파일 말고는 아무것도 커밋하지 않는다.
+      - name: 실패 기록
+        if: failure() || cancelled()
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rebase --abort 2>/dev/null || true
+          for i in 1 2 3; do
+            git fetch -q origin main
+            git checkout -q -f -B main origin/main
+            node tools/record_update_run.mjs --phase=failure
+            node tools/build_sla.mjs
+            git add data/update-runs.json app/sla-data.js
+            git commit -q -m "chore(run): 자동 수집 실패 기록 $(date -u +%Y-%m-%dT%H:%MZ)"
+            if git push -q; then exit 0; fi
+            sleep 10
+          done
+          echo "::warning::실패 기록을 올리지 못했습니다."
+
       - name: 요약
         if: always()
-        run: |
-          node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('data/backtest.json','utf8'));const out=['### 데이터 갱신','- builtAt '+d.meta.builtAt,'- 규칙: '+(d.meta.freshness?.rule||'-'),'- 버린 미완성 봉 '+(d.meta.freshness?.droppedBars?.length||0)+'개'];for(const [k,a] of Object.entries(d.accounts))out.push('- '+k+' '+a.start+' ~ '+a.end+' '+a.dates.length+'일');fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,out.join('\n')+'\n')"
-          node -e "const fs=require('fs');if(!fs.existsSync('data/cycle.json'))process.exit(0);const c=JSON.parse(fs.readFileSync('data/cycle.json','utf8'));const u=c.us.current,k=c.kr&&c.kr.current;const out=['### 한·미 경기 사이클','- 미국 '+u.asOf+' '+u.label+'('+u.statusLabel+') G '+u.g+' I '+u.i+' R '+u.r];if(k)out.push('- 한국 '+k.asOf+' '+k.label+'('+k.statusLabel+') G '+k.g+' I '+k.i);out.push('- 한국 소스: '+(c.meta.krSource?(c.meta.krSource.live?'ECOS·KOSIS 실시간':'이전 값 유지'):'-'));fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,out.join('\n')+'\n')"
-          echo "- 테스트·커밋: 위 단계 결과 참고" >> $GITHUB_STEP_SUMMARY
+        run: node tools/update_summary.mjs >> "$GITHUB_STEP_SUMMARY"

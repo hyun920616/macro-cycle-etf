@@ -8,7 +8,8 @@
  *    운영 무결성(SLA) 뷰를 우선한다.
  *  - 이 스크립트는 기존 로그 파일(`data/live-update-log.json` · `data/r36-shadow-log.json` ·
  *    `data/r39-kr-c1-shadow-log.json` · `data/r36-l0-band.json` · `data/macro-snapshots/*.json` ·
- *    `data/market-calendars.json` · `data/roadmap-90-p0-evidence.json` · `data/backtest.json`)을
+ *    `data/market-calendars.json` · `data/roadmap-90-p0-evidence.json` · `data/backtest.json` ·
+ *    `data/update-runs.json`(워크플로 실행 결과 — 성공·실패·변경 없음))을
  *    **읽기만** 해서 요약을 `app/sla-data.js`(window.MCS)로 묶는다. 어떤 원본 파일도 쓰지 않는다.
  *  - 수익률·성과 숫자(CAGR·XIRR·MDD 등)는 번들에 담지 않는다 — 표본 12개월 미만 마스킹을 구조로 보장.
  *
@@ -20,6 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { monthDiff, sealEarliest } from './lib/month-end.mjs';
 
 export const ROOT = path.resolve(import.meta.dirname, '..');
 export const KIND = 'sla-view/v1';
@@ -29,6 +31,9 @@ export const SLA_OUT_REL = 'app/sla-data.js';
  *  2027-01-01 08:30 KST 에 두 원장(36R·39R)을 함께 봉인한다. 12/31 18:00 에는 미국 종가가 아직 없다. */
 export const O0_SCHEDULED_SEAL = '2027-01-01 08:30 KST';
 export const O0_SCHEDULED_SEAL_NOTE = '미국 2026-12-31 종가 수집(2027-01-01 07:00 KST UTC 슬롯) 후 · 두 원장(36R·39R) 모두 --due=2026-12 --approve-o0';
+/** 새 달 기록은 1일에 한다 — 자료 도착·재시도 여유로 3일까지는 '결측'으로 세지 않는다. */
+export const RECORD_GRACE_DAYS = 3;
+export const RUN_LOG_REL = 'data/update-runs.json';
 
 /** update-data.yml 의 cron(UTC): '30 7 * * *' · '0 22 * * *' */
 export const CRON_SLOTS_UTC = [
@@ -58,6 +63,21 @@ export function cronSlotBefore(iso) {
     }
   }
   return best;
+}
+
+/**
+ * 결측 월 = (앵커 월부터 기록할 때가 된 달까지의 달 수) − (확정 관측 수).
+ *  예전 식은 `마지막 갱신월 − 앵커월 + 1 − 관측 개월 수` 였다. 관측 개월 수는 O0 를 0 으로 세므로
+ *  O0 를 막 봉인한 순간에도 '결측 1개월'로 표시됐다.
+ */
+export function missingMonths({ ledger, anchorMonth = '2026-12', now = new Date(), graceDays = RECORD_GRACE_DAYS }) {
+  const kst = new Date(new Date(now).getTime() + 9 * 3600 * 1000);
+  /* 오늘이 M월이면 기록할 때가 된 마지막 달은 M-1월, 매월 1~graceDays 일이면 M-2월. */
+  const back = kst.getUTCDate() > graceDays ? 1 : 2;
+  const due = new Date(Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth() - back, 1)).toISOString().slice(0, 7);
+  const expected = Math.max(0, (monthDiff(anchorMonth, due) ?? -1) + 1);
+  const recorded = (Array.isArray(ledger?.observations) ? ledger.observations : []).filter((o) => !o.held).length;
+  return Math.max(0, expected - recorded);
 }
 
 /** 거래소 달력(year·month, 1-based)의 월 마지막 거래일과 그 달 마지막 날의 휴장 여부. */
@@ -210,6 +230,26 @@ export function buildSlaData({ root = ROOT, now = new Date() } = {}) {
     gapsOver24h: summarized.length > 1 ? gapsOver24h : 0,
   };
 
+  /* ---------- 워크플로 실행 결과 — 실패와 '변경 없음'까지 포함(data/update-runs.json) ---------- */
+  const runLog = readJson(abs(RUN_LOG_REL));
+  const runRows = (Array.isArray(runLog?.runs) ? runLog.runs : []).map((r) => ({
+    at: r.at || null,
+    event: r.event || null,
+    runId: r.runId != null ? String(r.runId) : null,
+    outcome: ['success', 'no_change', 'failure'].includes(r.outcome) ? r.outcome : 'unknown',
+    failedStep: r.failedStep || null,
+    notes: Array.isArray(r.notes) ? r.notes.slice(0, 4).map(String) : [],
+  }));
+  const lastRun = runRows.at(-1) ?? null;
+  live.runs = {
+    present: Boolean(runLog),
+    count: runRows.length,
+    last: lastRun,
+    lastOkAt: runRows.filter((r) => r.outcome === 'success' || r.outcome === 'no_change').at(-1)?.at ?? null,
+    failuresLast14: runRows.slice(-14).filter((r) => r.outcome === 'failure').length,
+    recent: runRows.slice(-8).reverse(),
+  };
+
   /* ---------- 해시 무결성 (live-update-log 기준선·연쇄 · 현재 data/backtest.json) ---------- */
   const baselineSha = live.baseline?.sha256 || null;
   let checkedEntries = 0;
@@ -262,24 +302,9 @@ export function buildSlaData({ root = ROOT, now = new Date() } = {}) {
   const r39n = Number.isFinite(r39?.observationCount) ? r39.observationCount : obsLenOf(r39);
   const anchorMonth = r39?.baseline?.anchorMonth || '2026-12';
   const anchors = buildAnchors(calendars, anchorMonth);
-  /* 2026-12-27(A4) — 예전에는 updatedAt 의 달과 앵커 달 차이로 계산해, 봉인 직후(1/1 실행 → updatedAt 2027-01)
-   *  '결측 월 1개월' 이라는 거짓 표시가 나왔다. 이제는 앵커 이후 액면 관측이 있는 구간에서 '있어야 할 달 수 −
-   *  기록된 달 수'만 센다(관측이 하나도 없으면 결측으로 세지 않는다 — 아직 기록 전). */
-  const missingMonthsOf = (ledger) => {
-    const anchorDate = ledger?.anchor?.date || ledger?.anchor?.month || null;
-    if (!anchorDate) return 0;
-    const obs = (Array.isArray(ledger?.observations) ? ledger.observations : []).filter((o) => !o.held);
-    if (!obs.length) return 0;
-    const am = /^(\d{4})-(\d{2})/.exec(String(anchorDate));
-    const last = obs[obs.length - 1];
-    const lm = /^(\d{4})-(\d{2})/.exec(String(last?.month || last?.date || ''));
-    if (!am || !lm) return 0;
-    const expected = (Number(lm[1]) - Number(am[1])) * 12 + (Number(lm[2]) - Number(am[2])) + 1;
-    return Math.max(0, expected - obs.length);
-  };
   const sample = {
     maskMonths: 12,
-    n: Math.max(r36n, r39n),
+    n: Math.min(r36n, r39n), // 두 원장이 모두 12개월을 채울 때까지 가린다
     gate: {
       interimMonths: r36?.thresholds?.minObservationMonths ?? 36,
       evaluationMonths: Array.isArray(r36?.thresholds?.evaluationMonths) ? r36.thresholds.evaluationMonths.slice() : [36, 48, 60],
@@ -302,7 +327,7 @@ export function buildSlaData({ root = ROOT, now = new Date() } = {}) {
         updatedAt: r36?.updatedAt || null,
         baselineDate: r36?.baseline?.date || null,
         registeredAt: r36?.preregistration?.registeredAt || null,
-        missingMonths: missingMonthsOf(r36),
+        missingMonths: missingMonths({ ledger: r36, anchorMonth, now }),
       },
       {
         id: '39r',
@@ -333,25 +358,33 @@ export function buildSlaData({ root = ROOT, now = new Date() } = {}) {
           promotionApproved: Boolean(r39?.operationalStatus?.promotionApproved),
           liveReplacementApproved: Boolean(r39?.operationalStatus?.liveReplacementApproved),
         },
-        missingMonths: missingMonthsOf(r39),
+        missingMonths: missingMonths({ ledger: r39, anchorMonth, now }),
       },
     ],
   };
 
-  /* ---------- O0 기준선 봉인 상태 ---------- */
-  /* 2026-12-27(A4) — 봉인은 두 원장(36R·39R)이 모두 anchor 를 가진 뒤에만 성립한다(예전에는 OR 조건이라
-   *  39R 하나만 기록돼도 sealed:true · anchor 대기 해제로 보였다). */
-  const r36Sealed = Boolean(r36?.anchor);
-  const r39Sealed = Boolean(r39?.anchor);
-  const sealedAll = r36Sealed && r39Sealed;
+  /* ---------- O0 기준선 봉인 상태 ----------
+   * 두 원장의 앵커가 **모두** 달력의 마지막 세션과 같아야 '봉인됨'이다. 예전에는 하나만 있어도 봉인됨으로 표시했다. */
+  const o0Ledgers = [
+    { id: '36r', label: '36R', anchorDate: r36?.anchor?.date ?? null, expected: anchors.XNYS.lastSession },
+    { id: '39r', label: '39R C1', anchorDate: r39?.anchor?.date ?? null, expected: anchors.XKRX.lastSession },
+  ].map((l) => ({ ...l, sealed: Boolean(l.anchorDate) && l.anchorDate === l.expected }));
+  const sealedCount = o0Ledgers.filter((l) => l.sealed).length;
+  const earliest = sealEarliest({ calendar: calendars, calendarVersion: calendars?.version ?? null, anchorMonth });
   const o0 = {
     scheduledSeal: O0_SCHEDULED_SEAL,
     scheduledSealNote: O0_SCHEDULED_SEAL_NOTE,
+    earliestSeal: earliest.text,
+    earliestSealAt: earliest.collectAt,
     approved: evidence ? Boolean(evidence.o0Approved) : null,
-    sealed: sealedAll,
-    anchorPending: !sealedAll,
-    partial: (r36Sealed || r39Sealed) && !sealedAll,
-    ledgers: { r36: r36Sealed, r39: r39Sealed },
+    sealed: sealedCount === o0Ledgers.length,
+    partial: sealedCount > 0 && sealedCount < o0Ledgers.length,
+    mismatch: o0Ledgers.some((l) => l.anchorDate && !l.sealed),
+    sealedCount,
+    ledgerCount: o0Ledgers.length,
+    ledgers: { r36: o0Ledgers[0].sealed, r39: o0Ledgers[1].sealed },
+    ledgerList: o0Ledgers,
+    anchorPending: sealedCount < o0Ledgers.length,
     observationCount: r36n + r39n,
   };
 
@@ -466,7 +499,7 @@ export function buildSlaData({ root = ROOT, now = new Date() } = {}) {
 /** `window.MCS = <json>;` 스크립트 본문 */
 export function renderSlaScript(data) {
   return (
-    '/* 자동 생성 파일 — 고치지 마세요. 원본: data/live-update-log.json · data/r36-shadow-log.json · data/r39-kr-c1-shadow-log.json · data/r36-l0-band.json · data/macro-snapshots/*.json · data/market-calendars.json · data/roadmap-90-p0-evidence.json · data/backtest.json (읽기 전용 요약) (node tools/build_sla.mjs) */\n' +
+    '/* 자동 생성 파일 — 고치지 마세요. 원본: data/live-update-log.json · data/r36-shadow-log.json · data/r39-kr-c1-shadow-log.json · data/r36-l0-band.json · data/macro-snapshots/*.json · data/market-calendars.json · data/roadmap-90-p0-evidence.json · data/backtest.json · data/update-runs.json (읽기 전용 요약) (node tools/build_sla.mjs) */\n' +
     `window.MCS = ${JSON.stringify(data)};\n`
   );
 }

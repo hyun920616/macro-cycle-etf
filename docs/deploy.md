@@ -78,9 +78,7 @@ python3 tools/capture_live.py      # HTTP 200 · JS 오류 0 · screenshots/live
 `docs/update-data.workflow.yml`
 - 매일 2회: `30 7 * * *` (KST 16:30, 한국 장 마감 후) · `0 22 * * *` (KST 07:00, 미국 장 마감 후)
 - 수동: `gh workflow run update-data.yml -R hyun920616/macro-cycle-etf`
-- 하는 일: `node tools/build_backtest.mjs --refresh` → `node tools/build-bundle.mjs`
-  → `node --test tests/*.test.js` → 변경 있으면 **생성물 4개 경로만** 스테이징해 자동 커밋
-  → `git pull --rebase` → **테스트 재실행** → 통과할 때만 push(최대 3회 시도)
+- 하는 일: 9장 참고(2026-12-27 개정 — 기준가·운영 현황 자동 생성, 실패도 기록).
 - `timeout-minutes: 45` — 멈춘 실행이 다음 실행을 막지 않는다.
 - 아래 12라운드 안전장치 때문에, 수집이 실패하면 **기존 데이터와 `builtAt` 이 그대로 남고** 화면 상단
   기준일 옆에 `최신 확정 종가 확인 중` 배지가 뜬다.
@@ -148,3 +146,24 @@ git revert <되돌릴 커밋>   # 데이터만 되돌릴 때: git revert <chore(
 - 자동 수집이 이 계열들을 못 받으면 `build_cycle.mjs` 는 `data/cycle.json` 을 갱신하지 않고 종료코드 1로 끝난다(화면은 직전 값을 그대로 보여 준다).
 - 서비스워커 캐시: **`macro-cycle-v22`**.
 - 이익축 폴백(FRED `CPATAX`)은 `tools/.cache/backtest/fred_CPATAX.csv` 에 캐시되고, 264개월 회귀는 `node tools/verify_r23_profitfallback.mjs` 로 다시 돌린다(`tools/.cache/verify/r23-profitfallback.json`).
+
+## 9. 자동 수집 워크플로 개정 (2026-12-27)
+
+**설치** — GitHub App 토큰으로는 이 파일을 올릴 수 없다. 웹에서 바꾼다.
+1. `docs/update-data.workflow.yml` 을 열고 **Copy raw file**
+2. https://github.com/hyun920616/macro-cycle-etf/edit/main/.github/workflows/update-data.yml 을 열어 전체를 바꿔 붙여 넣고 **Commit changes**
+3. Actions → update-data → **Run workflow** 로 한 번 돌린다
+4. `node --test tests/update-workflow.test.js` — 두 파일이 같은지 확인한다(바꾸기 전에는 이 시험 하나가 건너뜀으로 나온다)
+
+**순서** 시세 → 경기 사이클 → 한국 지표 → **주문 기준가** → 번들 → 갱신 이력 → **실행 결과·운영 현황** → 시험 → P0 증빙 → 운영 현황(증빙 반영) → 커밋(rebase 후 재시험).
+
+| 결과 | 저장소에 남는 것 | 화면(운영 현황) |
+|---|---|---|
+| 새 시세 있음 | `chore(data): 시장 데이터 자동 수집 …` 커밋 | 최근 실행: 성공 |
+| 새 시세 없음(휴일) | `chore(run): … 새 시세 없음` 커밋 — 작은 파일 두세 개 | 최근 실행: 성공(새 자료 없음) |
+| 실패 | `chore(run): … 실패 기록` 커밋 — `data/update-runs.json`·`app/sla-data.js` 만. 받은 자료는 버린다 | 최근 실행: 실패(단계 이름), 최근 14일 실패 횟수 |
+
+- 커밋 제목 `chore(data): 시장 데이터 자동 수집 YYYY-MM-DDTHH:MMZ` 는 `tools/lib/live-update-guard.mjs` 가 검사하는 형식이다. 바꾸지 않는다.
+- 외부 액션은 태그가 아니라 커밋으로 고정했다. 올릴 때는 새 태그가 가리키는 커밋을 확인해 두 파일을 함께 고친다.
+- `ECOS_API_KEY`·`KOSIS_API_KEY` 는 Secrets 에만 둔다. 실패 문구에 주소가 섞여도 키는 지워진다(`redact`).
+- 이 저장소는 60일 동안 활동이 없으면 GitHub 가 예약 실행을 끈다. 실행마다 커밋이 남으므로 보통은 해당하지 않지만, 화면의 '최근 실행'이 24시간을 넘으면 Actions 화면부터 본다.

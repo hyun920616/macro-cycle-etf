@@ -31,11 +31,13 @@ export const TRACKED_LIVE_FILES = [
   'app/fixtures.js',
   'data/cycle.json',
   'app/cycle-data.js',
-  /* 2026-12-27 — 워크플로에 새로 넣은 자동 생성물(비수정 종가·거래소 달력+39R 결정·SLA 요약). */
+  /* 2026-12-27 — 주문표 기준가·거래소 달력·한국 10지표도 화면에 그대로 쓰이는 라이브 산출물인데 이력에서 빠져 있었다. */
   'data/quotes.json',
   'app/quotes-data.js',
   'app/ref-data.js',
-  'app/sla-data.js',
+  'fixtures/macro-kr.json',
+  /* 넣지 않는 것 — app/sla-data.js · data/update-runs.json · data/roadmap-90-p0-evidence.json 은
+     이 로그 자체를 읽어 **나중에** 만들어진다. 넣으면 기록할 때마다 자기 해시가 바뀌는 순환이 된다. */
 ];
 
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
@@ -348,6 +350,9 @@ export function recordLiveUpdate({ root, env = process.env, files = TRACKED_LIVE
   if (changed.length === 0) return { changed: false, reason: 'no_change', log };
 
   const btRow = rows.find((r) => r.file === SNAPSHOT_FILE);
+  /* 시세는 그대로이고 경기 사이클·기준가만 바뀐 실행(휴일·발표일 엇갈림) — 이 로그는 data/backtest.json 해시의 사슬이므로
+     항목을 잇지 않는다(이으면 사슬 검증이 깨진다). 무엇이 바뀌었는지는 data/update-runs.json 에 남는다. */
+  if (!btRow.changed) return { changed: false, reason: 'snapshot_unchanged', changedFiles: changed, log };
   const beforeBt = beforeFiles && Object.prototype.hasOwnProperty.call(beforeFiles, SNAPSHOT_FILE)
     ? Buffer.isBuffer(beforeFiles[SNAPSHOT_FILE]) ? beforeFiles[SNAPSHOT_FILE] : Buffer.from(String(beforeFiles[SNAPSHOT_FILE]))
     : gitShowFile(root, SNAPSHOT_FILE);

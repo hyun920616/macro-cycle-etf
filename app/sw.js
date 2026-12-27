@@ -1,7 +1,7 @@
 /* macro-cycle-pwa / app/sw.js
-   정적 자산만 캐시하는 최소 서비스워커. 네트워크·서버 통신은 하지 않는다.
+   정적 자산만 캐시하는 최소 서비스워커.
    앱 파일(app.js·styles.css 등)을 고쳐 배포할 때는 CACHE 이름의 버전을 올린다(v3 → v4).
-   그래야 이미 설치된 폰에서도 예전 캐시가 아니라 새 화면이 뜬다.
+   v50 부터는 버전을 잊어도 새 화면이 뜬다 — 온라인이면 항상 서버본을 먼저 받고, 캐시는 오프라인용이다.
 
    18라운드: 데이터 번들(*-data.js·fixtures.js)은 '네트워크 우선'으로 받는다.
    자동 수집(7지표·C6 신호·환율)이 매일 갱신되는데, 캐시 우선이면 앱을 다시 설치하기 전까지
@@ -103,60 +103,99 @@
    2단계 밴드 초과 시 한국 ISA·미국 ISA는 목표 비중까지 매도(비과세·손익통산), 미국 직투는 연 250만원 양도차익 기본공제 안에서만 매도
    (초과분·평균단가 없는 종목 보류)하는 매도 수량을 만든다. 계좌 입력에 '올해 기실현 양도손익'(ytdRealizedGainKrw) 추가 · 백업/복원 포함.
    '주문 규칙 = 실측 규칙' 일치 카드(무매도/전 계좌 매도/하이브리드 3규칙 재계산) 추가 — 판정 엔진·전략 비중·TAB1_GOLDEN_SHA·동결 원장 불변. */
-const CACHE = 'macro-cycle-v48';
+/* 2026-12-27 v50: 화면 파일까지 모두 네트워크 우선으로 바꾸고, 오류 응답은 저장하지 않는다(아래 규칙 1~5). */
+const CACHE = 'macro-cycle-v51';
+const CACHE_PREFIX = 'macro-cycle-';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js', './sla-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
-/* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). engine.bundle.js 는 매 수집마다 재생성되므로 함께 넣는다(2026-12-27). */
-const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js', './sla-data.js', './engine.bundle.js'];
+/* 값이 자주 바뀌는 데이터 번들. */
+const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js', './sla-data.js'];
+/* 화면 코드. 엔진만 네트워크 우선이면 '새 엔진 + 옛 app.js' 조합이 생기므로 한 묶음으로 다룬다. */
+const CODE_ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js'];
+/* 연결은 됐지만 응답이 없는 망에서 화면이 멈추지 않게 하는 한도. */
+const NETWORK_TIMEOUT_MS = 8000;
 
+/* 규칙
+   1) 데이터 번들과 화면 코드는 네트워크 우선, 아이콘·매니페스트는 캐시 우선.
+   2) 2xx 이고 같은 출처인 응답만 저장한다. 404·500 이나 로그인 페이지가 정상 파일을 덮어쓰지 않는다.
+   3) 서버가 오류를 주면 저장해 둔 정상 파일을 쓴다. 저장본도 없으면 오류를 그대로 보여 준다.
+   4) index.html 로 대신하는 것은 화면 이동뿐이다. 스크립트 자리에 HTML 을 주면 문법 오류로 화면이 통째로 멈춘다.
+   5) 같은 주소(github.io)를 쓰는 다른 앱의 캐시는 지우지 않는다. */
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) => c.addAll(ASSETS.map((a) => new Request(a, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
 
-function isDataRequest(url) {
-  const path = new URL(url).pathname;
-  return DATA_ASSETS.some((a) => path.endsWith(a.slice(1)));
+const assetUrl = (a) => new URL(a, self.registration.scope).href;
+const NETWORK_FIRST = new Set([...DATA_ASSETS, ...CODE_ASSETS].map(assetUrl));
+
+function isNetworkFirst(request) {
+  const url = new URL(request.url);
+  return request.mode === 'navigate' || NETWORK_FIRST.has(`${url.origin}${url.pathname}`);
+}
+
+const cacheable = (res) => Boolean(res && res.ok && res.type === 'basic' && !res.redirected);
+
+function store(event, res) {
+  if (!cacheable(res)) return;
+  const copy = res.clone();
+  event.waitUntil(caches.open(CACHE).then((c) => c.put(event.request, copy)).catch(() => {}));
+}
+
+/* no-cache: 브라우저가 쥐고 있는 10분짜리 사본 대신 서버에 바뀌었는지 물어본다(안 바뀌었으면 304 라 가볍다).
+   다만 같은 탭을 10분 안에 다시 새로고침하면 브라우저가 메모리에 든 스크립트를 바로 쓰고 여기까지 오지 않을 수 있다. */
+function fromNetwork(request) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), NETWORK_TIMEOUT_MS);
+  return fetch(request, { cache: 'no-cache', signal: ctl.signal }).finally(() => clearTimeout(timer));
+}
+
+async function saved(request) {
+  const hit = (await caches.match(request)) || (await caches.match(request, { ignoreSearch: true }));
+  if (hit) return hit;
+  return request.mode === 'navigate' ? caches.match('./index.html') : undefined;
+}
+
+async function networkFirst(event) {
+  let res = null;
+  try {
+    res = await fromNetwork(event.request);
+    if (res.ok) {
+      store(event, res);
+      return res;
+    }
+  } catch {
+    /* 오프라인·시간 초과 — 아래에서 저장본을 쓴다 */
+  }
+  return (await saved(event.request)) || res || Response.error();
+}
+
+async function cacheFirst(event) {
+  const hit = await caches.match(event.request);
+  if (hit) return hit;
+  try {
+    const res = await fetch(event.request);
+    store(event, res);
+    return res;
+  } catch {
+    return Response.error();
+  }
 }
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  if (isDataRequest(event.request.url)) {
-    event.respondWith(
-      fetch(event.request)
-        .then((res) => {
-          /* 2026-12-27 — 성공 응답만 캐시에 덮어쓴다(res.ok). 503 같은 오류 응답이 정상 캐시를 덮지 않는다. */
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(event.request, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => caches.match(event.request).then((hit) => hit || caches.match('./index.html'))),
-    );
-    return;
-  }
-  event.respondWith(
-    caches.match(event.request).then(
-      (hit) =>
-        hit ||
-        fetch(event.request)
-          .then((res) => {
-            /* 2026-12-27 — 성공 응답만 캐시에 덮어쓴다. */
-            if (res && res.ok) {
-              const copy = res.clone();
-              caches.open(CACHE).then((c) => c.put(event.request, copy)).catch(() => {});
-            }
-            return res;
-          })
-          .catch(() => caches.match('./index.html')),
-    ),
-  );
+  if (new URL(event.request.url).origin !== self.location.origin) return;
+  event.respondWith(isNetworkFirst(event.request) ? networkFirst(event) : cacheFirst(event));
 });

@@ -27,6 +27,7 @@ import { planContribution, enforceCycleCap } from '../engine/portfolio.js';
 import { resolveAccountsMonthEnds, diagnoseRecordedMonths, monthKeyOf, loadCalendar, calendarStamp } from './lib/month-end.mjs';
 import { applyInputFreeze, buildInputFreeze, extendInputFreeze, verifyFreezeUnchanged } from './lib/ledger-input-freeze.mjs';
 import { writeLedgerFile, assertLedgerWrite, LedgerWriteBlocked } from './lib/ledger-gate.mjs';
+import { assertSeasonsReady } from './lib/season-table.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const BT_PATH = path.join(ROOT, 'data', 'backtest.json');
@@ -835,6 +836,8 @@ export function stateParity(a, b) {
 }
 
 function buildObservation(log, data, obsDate, observationNo, startDate, isEvaluation) {
+  /* 지표·상태 계산은 getBT() 를 읽는다. 넘겨받은 자료를 쓰지 않으면 고정본을 넣어도 조용히 라이브 파일로 계산된다. */
+  if (data?.accounts) BT_CACHE = data;
   const row = { observation: observationNo, date: obsDate, month: obsDate.slice(0, 7), isAnchor: observationNo === 0, accounts: {} };
   const prevObs = (log?.observations || []).filter((o) => !o.held).at(-1) ?? null;
   for (const id of ACCOUNTS) {
@@ -1264,6 +1267,8 @@ function updateLog({ upToMonth = null } = {}) {
       throw new Error(`O번호 계산 실패: ${target.month} (달력 월 차이 필요 — 빠진 달 건너뛰기 금지)`);
     }
     const k = observationNo; // 앵커 이후 월간 수익률 구간 수
+    /* 섀도우 시작 월부터 대상 월까지 국면이 하나라도 비면 기록하지 않는다(대체값 금지). */
+    assertSeasonsReady(data.macro?.seasons, monthKeyOf(startDate), target.month, '36R 원장');
     const isEvaluation = SHADOW.evaluationMonths.includes(k);
     if (log.observations.some((o) => o.date === obsDate)) continue;
     const row = buildObservation(log, data, obsDate, observationNo, startDate, isEvaluation);

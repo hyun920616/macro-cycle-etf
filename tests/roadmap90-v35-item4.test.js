@@ -26,6 +26,9 @@ import { resolveRoles } from '../engine/filters.js';
 import { shadowSimulate } from '../tools/lib/shadow-simulate.mjs';
 import { validateLedgerTransition } from '../tools/record_shadow_month.mjs';
 import { LEDGER_FILES, assertLedgerAppendOnly, BASELINE_HASHES } from './ledger-append-only.mjs';
+import { assertPin } from './pins.mjs';
+import { frozenBacktest, installFrozenBase, preO0Ledger } from './frozen-base.mjs';
+import { seasonsForLiveTest } from './backtest-seasons.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -159,8 +162,9 @@ test('v35-4③ 확장된 동결본의 일부 국면 신호를 바꾸면(해시�
  * 2. 상태 패리티 — 등록 전략·비용 전부
  * ------------------------------------------------------------------ */
 test('v35-4④ 36R 양 계좌 1%p/±5%p·10/25/50bp 와 39R C1/L0/W1·10/20/50bp 상태 스텝 = 동결 전체 재생', () => {
-  const BT = readJson(path.join(ROOT, 'data', 'backtest.json'));
-  const ledger39 = readJson(path.join(ROOT, 'data', 'r39-kr-c1-shadow-log.json'));
+  const BT = frozenBacktest();
+  Object.assign(BT.macro.seasons, seasonsForLiveTest(BT.macro.seasons, BT.accounts['us-direct'].dates)); // 고정본에 없는 11·12월만 시험용으로 채운다
+  const ledger39 = preO0Ledger('data/r39-kr-c1-shadow-log.json');
   const w1Weights = ledger39.comparison.benchmark.weightsPct;
   const bands = [1, 5];
   const costs36 = [10, 25, 50];
@@ -274,7 +278,7 @@ function sessionsBetween(calendar, market, startIso, endIso) {
 
 let btSeq = 0;
 function makeBT(calendar, { endIso, mutatePast = null }) {
-  const BT = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'backtest.json'), 'utf8'));
+  const BT = frozenBacktest();
   for (const [id, acc] of Object.entries(BT.accounts)) {
     if (acc.dates.at(-1) > endIso) {
       const keep = acc.dates.filter((d) => d <= endIso).length;
@@ -283,7 +287,7 @@ function makeBT(calendar, { endIso, mutatePast = null }) {
       if (Array.isArray(acc.fx)) acc.fx = acc.fx.slice(0, keep);
     }
     const last = acc.dates.at(-1);
-    const add = sessionsBetween(calendar, ACCOUNT_MARKET[id], '2026-12-17', endIso).filter((d) => d > last);
+    const add = sessionsBetween(calendar, ACCOUNT_MARKET[id], '2026-12-01', endIso).filter((d) => d > last);
     let n = 0;
     for (const iso of add) {
       acc.dates.push(iso);
@@ -302,9 +306,10 @@ function makeBT(calendar, { endIso, mutatePast = null }) {
       if (!(mk in BT.macro.seasons)) BT.macro.seasons[mk] = 'summer';
     }
     if (mutatePast) {
+      /* 날마다 다른 크기의 원천 정정(같은 배율이면 배당·분할 조정이라 새 달 수익률이 달라져야 맞다). */
       const frozenEnd = mutatePast.upTo;
       for (const k of acc.keys) {
-        acc.prices[k] = acc.prices[k].map((v, i) => (acc.dates[i] <= frozenEnd ? Math.round(v * mutatePast.priceMul * 100) / 100 : v));
+        acc.prices[k] = acc.prices[k].map((v, i) => (acc.dates[i] <= frozenEnd ? Math.round(v * (i % 2 ? mutatePast.priceMul : 1 / mutatePast.priceMul) * 100) / 100 : v));
       }
       if (Array.isArray(acc.fx)) acc.fx = acc.fx.map((v, i) => (acc.dates[i] <= frozenEnd ? v * mutatePast.fxMul : v));
     }
@@ -327,13 +332,10 @@ function makeTempRepo(calendar) {
     fs.copyFileSync(path.join(ROOT, 'tools', f), path.join(tmp, 'tools', f));
   }
   fs.cpSync(path.join(ROOT, 'tools', 'lib'), path.join(tmp, 'tools', 'lib'), { recursive: true });
-  for (const f of [
-    'r38-kr-locked-fixture.json', 'live-update-log.json', 'r36-shadow-log.json',
-    'r39-kr-c1-shadow-log.json', 'r39-kr-c1-shadow-baseline.json',
-    'r36-snapshot-backtest-2026-12-15.json.gz', 'backtest.json', 'market-calendars.json',
-  ]) {
+  for (const f of ['r39-kr-c1-shadow-baseline.json', 'r36-snapshot-backtest-2026-12-15.json.gz', 'market-calendars.json']) {
     fs.copyFileSync(path.join(ROOT, 'data', f), path.join(tmp, 'data', f));
   }
+  installFrozenBase(tmp); // 시장 자료·기록 로그·두 원장은 고정본으로 시작한다(tests/frozen-base.mjs)
   /* 테스트용 모의 저장소에서만: XKRX 2027 달력을 완전한 것으로 채워 O1·O2 모의 기록을 가능하게 한다. */
   const calPath = path.join(tmp, 'data', 'market-calendars.json');
   const cal = readJson(calPath);
@@ -542,5 +544,5 @@ test('v35-4⑧ 실제 원장·달력·1번 탭 실전 파일 해시 불변(실�
   for (const rel of LEDGER_FILES) assertLedgerAppendOnly(assert, rel);
   assert.equal(sha256(path.join(ROOT, 'data', 'market-calendars.json')), 'dbc74c46053ce1de97803110657d6bd953d94ba839b60891e99ae7a411f6c97e');
   /* 2026-12-27 v48 — 앱 코드 변경(하이브리드 매도 규칙 hybrid-sell-v1 · ytdRealizedGainKrw · 일치 카드) 반영 해시. */
-  assert.equal(sha256(path.join(ROOT, 'app', 'app.js')), '57bac8164763615a64e267b1db92f4d9cf25cd401df314374a898705bf0b29c0');
+  assertPin('app/app.js');
 });

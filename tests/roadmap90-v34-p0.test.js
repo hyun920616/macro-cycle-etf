@@ -25,6 +25,7 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { recordLiveUpdate, sha256File } from '../tools/lib/live-update-guard.mjs';
 import { seasonsForLiveTest } from './backtest-seasons.mjs';
+import { frozenBacktest, installFrozenBase } from './frozen-base.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -63,7 +64,7 @@ const CALENDAR = readJson(path.join(ROOT, 'data', 'market-calendars.json'));
 let btSeq = 0;
 
 function makeBT({ endIso, mutatePast = null }) {
-  const BT = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'backtest.json'), 'utf8'));
+  const BT = frozenBacktest();
   for (const [id, acc] of Object.entries(BT.accounts)) {
     if (acc.dates.at(-1) > endIso) {
       const keep = acc.dates.filter((d) => d <= endIso).length;
@@ -72,7 +73,7 @@ function makeBT({ endIso, mutatePast = null }) {
       if (Array.isArray(acc.fx)) acc.fx = acc.fx.slice(0, keep);
     }
     const last = acc.dates.at(-1);
-    const add = sessionsBetween(CALENDAR, ACCOUNT_MARKET[id], '2026-12-17', endIso).filter((d) => d > last);
+    const add = sessionsBetween(CALENDAR, ACCOUNT_MARKET[id], '2026-12-01', endIso).filter((d) => d > last);
     let n = 0;
     for (const iso of add) {
       acc.dates.push(iso);
@@ -91,10 +92,12 @@ function makeBT({ endIso, mutatePast = null }) {
       if (!(mk in BT.macro.seasons)) BT.macro.seasons[mk] = 'summer';
     }
     if (mutatePast) {
-      /* 확정된 과거 구간만 바꾼다 — O1(2027-01) 값은 그대로. */
+      /* 확정된 과거 구간만 바꾼다 — O1(2027-01) 값은 그대로.
+       *  원천 정정은 날마다 다른 크기로 들어온다. 과거 전체를 **같은 배율**로 바꾸는 것은 정정이 아니라
+       *  배당·분할 조정이고, 그때는 새 달 수익률도 함께 달라져야 맞다(tests/ledger-append-only.test.js C-1). */
       const frozenEnd = mutatePast.upTo;
       for (const k of acc.keys) {
-        acc.prices[k] = acc.prices[k].map((v, i) => (acc.dates[i] <= frozenEnd ? Math.round(v * mutatePast.priceMul * 100) / 100 : v));
+        acc.prices[k] = acc.prices[k].map((v, i) => (acc.dates[i] <= frozenEnd ? Math.round(v * (i % 2 ? mutatePast.priceMul : 1 / mutatePast.priceMul) * 100) / 100 : v));
       }
       if (Array.isArray(acc.fx)) acc.fx = acc.fx.map((v, i) => (acc.dates[i] <= frozenEnd ? v * mutatePast.fxMul : v));
     }
@@ -117,13 +120,10 @@ function makeTempRepo() {
     fs.copyFileSync(path.join(ROOT, 'tools', f), path.join(tmp, 'tools', f));
   }
   fs.cpSync(path.join(ROOT, 'tools', 'lib'), path.join(tmp, 'tools', 'lib'), { recursive: true });
-  for (const f of [
-    'r38-kr-locked-fixture.json', 'live-update-log.json', 'r36-shadow-log.json',
-    'r39-kr-c1-shadow-log.json', 'r39-kr-c1-shadow-baseline.json',
-    'r36-snapshot-backtest-2026-12-15.json.gz', 'backtest.json', 'market-calendars.json',
-  ]) {
+  for (const f of ['r39-kr-c1-shadow-baseline.json', 'r36-snapshot-backtest-2026-12-15.json.gz', 'market-calendars.json']) {
     fs.copyFileSync(path.join(ROOT, 'data', f), path.join(tmp, 'data', f));
   }
+  installFrozenBase(tmp); // 시장 자료·기록 로그·두 원장은 고정본으로 시작한다(tests/frozen-base.mjs)
   /* 두 원장을 빈 상태에서 시작해 관측 0건(앵커 없음)으로 만든다. */
   for (const f of ['r36-shadow-log.json', 'r39-kr-c1-shadow-log.json']) {
     const p = path.join(tmp, 'data', f);

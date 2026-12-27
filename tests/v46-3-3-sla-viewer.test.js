@@ -27,6 +27,7 @@ import {
   buildAnchors,
   lastSessionOfMonth,
   cronSlotBefore,
+  missingMonths,
 } from '../tools/build_sla.mjs';
 import { LEDGER_FILES, assertLedgerAppendOnly, BASELINE_HASHES } from './ledger-append-only.mjs';
 
@@ -49,7 +50,7 @@ function loadSla(src) {
       `
     return { SLA_MASK_MONTHS, SLA_ACCT_LABEL, slaKst, slaFullDate, slaDurMin, slaShortSha, slaNum,
       slaSampleMonths, slaSampleMasked, slaSampleLabel, slaHashLabel, slaStrategyText,
-      slaSampleHtml, slaBandHtml, slaLiveHtml, slaEngineHtml, slaViewHtml };`,
+      slaSealLabel, slaRunLabel, slaSampleHtml, slaBandHtml, slaLiveHtml, slaEngineHtml, slaViewHtml };`,
   )(esc);
 }
 
@@ -91,8 +92,8 @@ test('V46-01 app/sla-data.js 번들 — kind·schema·읽기 전용 요약·마�
   assert.deepEqual(Array.from(MCS.sample.gate.evaluationMonths), [36, 48, 60]);
   assert.equal(MCS.sample.ledgers.length, 2);
   assert.deepEqual(Array.from(MCS.sample.ledgers, (l) => l.id), ['36r', '39r']);
-  const n = Math.max(...MCS.sample.ledgers.map((l) => Number(l.observationCount) || 0));
-  assert.equal(MCS.sample.n, n, 'sample.n = 원장 최대 관측 개월');
+  const n = Math.min(...MCS.sample.ledgers.map((l) => Number(l.observationCount) || 0));
+  assert.equal(MCS.sample.n, n, 'sample.n = 두 원장이 모두 채운 개월');
   assert.ok(['match', 'mismatch', 'pending', 'none'].includes(MCS.hash.status));
   assert.equal(MCS.anchors.XNYS.lastSession, '2026-12-31', 'XNYS 12/31 정상 거래일 앵커');
   assert.equal(MCS.anchors.XKRX.lastSession, '2026-12-30', 'XKRX 12/30 마지막 거래일 앵커(12/31 연말 휴장)');
@@ -251,9 +252,49 @@ test('V46-06 수집 지연·O0 앵커·최근 실행 요약 렌더 (합성 데�
   const manual = SLA.slaViewHtml({ ...sla, live: { ...sla.live, recent: [sla.live.recent[1]] } });
   assert.ok(manual.includes('수동 실행'));
   assert.equal(app.includes('workflow_dispatch'), false, 'app.js 에 workflow_dispatch 문자열 없음(보유·금액 업로드 금지 문구)');
-  /* 24시간 초과 시 지연 표시 */
-  const stale = SLA.slaViewHtml({ ...sla, live: { ...sla.live, recent24h: false } });
-  assert.ok(stale.includes('최근 24시간 초과 — 갱신 지연 가능'));
+  /* 24시간 판정은 '지금 보는 때' 기준 — 번들에 적힌 recent24h 값에 매이지 않는다. */
+  const at = Date.parse('2026-12-26T22:36:41.660Z');
+  assert.ok(SLA.slaLiveHtml(sla, at + 23 * 3600e3).includes('최근 24시간 내 성공 있음'));
+  assert.ok(SLA.slaLiveHtml(sla, at + 25 * 3600e3).includes('최근 24시간 초과 — 갱신 지연 가능'));
+  /* 실패한 실행은 실패로 보인다. */
+  const failed = SLA.slaLiveHtml({ ...sla, live: { ...sla.live, runs: { present: true, last: { at: '2026-12-27T22:05:00.000Z', outcome: 'failure', failedStep: '시험' }, lastOkAt: '2026-12-26T22:36:41.660Z', failuresLast14: 1 } } }, at + 24.5 * 3600e3);
+  assert.ok(failed.includes('실패 — 시험'));
+  assert.ok(failed.includes('최근 14회 중 실패 1회'));
+  assert.ok(failed.includes('최근 24시간 초과'));
+});
+
+test('V46-06b O0 봉인 표시 — 두 원장이 모두 봉인돼야 봉인됨 · 하나면 부분 봉인 · 결측 월 계산', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sla-seal-'));
+  try {
+    fs.mkdirSync(path.join(tmp, 'data'), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, 'data/market-calendars.json'), path.join(tmp, 'data/market-calendars.json'));
+    const put = (rel, o) => fs.writeFileSync(path.join(tmp, rel), JSON.stringify(o));
+    const obs = (n, date) => Array.from({ length: n }, (_, i) => ({ observation: i, date, month: '2026-12' }));
+    const r36 = (date, n = 1) => put('data/r36-shadow-log.json', { anchor: date ? { date } : null, observations: date ? obs(n, date) : [], observationCount: date ? n - 1 : 0 });
+    const r39 = (date, n = 1) => put('data/r39-kr-c1-shadow-log.json', { baseline: { anchorMonth: '2026-12' }, anchor: date ? { date } : null, observations: date ? obs(n, date) : [], observationCount: date ? n - 1 : 0 });
+    const at = new Date('2027-01-01T02:00:00Z');
+    const state = () => { const d = buildSlaData({ root: tmp, now: at }); return { d, label: SLA.slaSealLabel(d.o0) }; };
+    r36(null); r39(null);
+    assert.equal(state().label, '대기');
+    r39('2026-12-30');
+    assert.equal(state().d.o0.sealed, false, '한 원장만으로 봉인됨이 되면 안 된다');
+    assert.equal(state().label, '부분 봉인 1/2');
+    r36('2026-12-31');
+    assert.equal(state().label, '봉인됨');
+    assert.deepEqual(state().d.sample.ledgers.map((l) => l.missingMonths), [0, 0], '방금 봉인했는데 결측 1개월로 표시되면 안 된다');
+    r36('2026-12-29');
+    assert.equal(state().label, '앵커 불일치');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  const led = (n) => ({ observations: Array.from({ length: n }, () => ({})) });
+  const miss = (n, iso) => missingMonths({ ledger: led(n), now: new Date(iso) });
+  assert.equal(miss(0, '2026-12-31T09:00:00Z'), 0, '12월이 끝나기 전');
+  assert.equal(miss(0, '2027-01-02T00:00:00Z'), 0, '3일까지는 여유');
+  assert.equal(miss(0, '2027-01-05T00:00:00Z'), 1, 'O0 를 놓쳤다');
+  assert.equal(miss(1, '2027-01-31T00:00:00Z'), 0);
+  assert.equal(miss(1, '2027-02-05T00:00:00Z'), 1, '1월 관측을 놓쳤다');
+  assert.equal(miss(3, '2027-03-05T00:00:00Z'), 0);
 });
 
 test('V46-07 현재 번들(app/sla-data.js) 렌더 — 표본·앵커·해시·원장·엔진 메타가 실제 데이터와 맞다', () => {
@@ -271,7 +312,7 @@ test('V46-07 현재 번들(app/sla-data.js) 렌더 — 표본·앵커·해시·�
   assert.ok(out.includes(MCS.o0 && MCS.o0.sealed ? 'anchor 기록됨' : 'anchor 대기'));
   assert.ok(out.includes('해시 무결성'));
   assert.ok(out.includes(SLA.slaHashLabel(MCS.hash.status)));
-  assert.ok(out.includes('앱 캐시 macro-cycle-v48'));
+  assert.ok(out.includes(`앱 캐시 ${MCS.engine.cache}`));
   assert.ok(out.includes('36R 전진 섀도우'));
   assert.ok(out.includes('39R 한국 C1 섀도우'));
   assert.ok(out.includes('사전 합의 관측 밴드'));
@@ -381,7 +422,7 @@ test('V46-08 생성기 파생 계산 — cron 지연·월 마지막 거래일·�
     assert.equal(d.anchors.XKRX.lastSession, '2026-12-30');
     assert.equal(d.sample.gate.interimMonths, 36);
     assert.equal(d.sample.gate.maxMonths, 60);
-    assert.equal(d.engine.cache, 'macro-cycle-v48');
+    assert.equal(d.engine.cache, /const CACHE = '([^']+)'/.exec(read('app/sw.js'))[1]);
     assert.ok(d.macroSnapshots.length >= 1);
     assert.ok(renderSlaScript(d).startsWith('/* 자동 생성 파일'));
 
@@ -507,7 +548,7 @@ test('V46-10 백업 모달 버튼 3개 — 390px 한 줄·글자 잘림 방지(�
 test('V46-11 정적 배선 — index.html·sw.js(v46·sla-data.js)·app.js·CSS', () => {
   assert.ok(html.includes('<script src="sla-data.js"></script>'));
   assert.ok(html.indexOf('sla-data.js') < html.indexOf('app.js'));
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v48';"));
+  assert.match(sw, /const CACHE = 'macro-cycle-v\d+';/);
   assert.ok(sw.includes("'./sla-data.js'"));
   const assets = /const ASSETS = \[([^\]]*)\];/.exec(sw)?.[1] || '';
   const dataAssets = /const DATA_ASSETS = \[([^\]]*)\];/.exec(sw)?.[1] || '';

@@ -1,0 +1,65 @@
+{
+ "note": "의도하지 않은 변경을 잡는 고정 해시. 고칠 때는 node tools/repin.mjs --reason=\"...\" 를 쓴다(직접 고치지 않는다).",
+ "files": {
+  "app/app.js": "f9552444f773b60171713e5f392679fee62e35786e47d8074d34670176c3f86b",
+  "app/index.html": "89dfad3a120eb77ea411ea208d351fd4c916b8d8a2ba1266f4841798502648ca",
+  "app/sw.js": "967758868551dcec5748cf3f2c3c624241d81af52f38edecef44341a9bea2eb4",
+  "app/styles.css": "55f18ee01372437bc41f91f2c5e3381aeead70264e2e8fa97a64db237d7d81ee",
+  "app/manifest.webmanifest": "dbd826d2e5af5f3ba48122852cecee8d6dfc900fe831c95b95618bdb5cf1d2ee",
+  "data/data-contract-1b.json": "864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50"
+ },
+ "history": [
+  {
+   "at": "2026-12-27",
+   "reason": "patch 02: 수집·기준가·근원 CPI — 화면 문구와 게이트 기준가 달력",
+   "files": {
+    "app/app.js": {
+     "from": "61004b3695682adebebc390ec6aca67aedc09c353e1b98c39e0e6c59a329b37c",
+     "to": "c16336061fc158657daa4b24c930c3b2f7bade0b2a90c70967e8d7bb9b5220d3"
+    }
+   }
+  },
+  {
+   "at": "2026-12-27",
+   "reason": "patch 03: 자료 없음 보류·기준가 날짜·백업 검증과 미리보기·저장 상태 보호·서비스워커",
+   "files": {
+    "app/app.js": {
+     "from": "c16336061fc158657daa4b24c930c3b2f7bade0b2a90c70967e8d7bb9b5220d3",
+     "to": "52cde128e1cae21154b1041ed39547d4369bc4da01bfc8c8f2b46153cef2da23"
+    },
+    "app/sw.js": {
+     "from": "a13bc1ba343de837a0539398e62eaf4716146f3ffbb49f815ab3cfe2c8be8660",
+     "to": "485d74009ee2be13dd4fe8307e706e22b0f6fd16fa0a4922698dd1c804dd4b75"
+    }
+   }
+  },
+  {
+   "at": "2026-12-27",
+   "reason": "patch 03: SLA 봉인 문구",
+   "files": {
+    "app/app.js": {
+     "from": "52cde128e1cae21154b1041ed39547d4369bc4da01bfc8c8f2b46153cef2da23",
+     "to": "c46d454fa36dd537437935e2399fe780970b6a922597ff33427d089705c7dfb9"
+    }
+   }
+  },
+  {
+   "at": "2026-12-27",
+   "reason": "03c 미국 직투 양도차익 원화 기준 · 귀속 연도 · 비교 카드",
+   "files": {
+    "app/app.js": {
+     "from": "c46d454fa36dd537437935e2399fe780970b6a922597ff33427d089705c7dfb9",
+     "to": "f9552444f773b60171713e5f392679fee62e35786e47d8074d34670176c3f86b"
+    },
+    "app/sw.js": {
+     "from": "485d74009ee2be13dd4fe8307e706e22b0f6fd16fa0a4922698dd1c804dd4b75",
+     "to": "967758868551dcec5748cf3f2c3c624241d81af52f38edecef44341a9bea2eb4"
+    },
+    "app/styles.css": {
+     "from": "28f807bdc6909d8f7c09ee9d33daa08a8bd145e5d7fefe9696603963cfb5c6b0",
+     "to": "55f18ee01372437bc41f91f2c5e3381aeead70264e2e8fa97a64db237d7d81ee"
+    }
+   }
+  }
+ ]
+}

@@ -21,6 +21,14 @@
  *  ⓓ **초회는 쓰기 없는 드라이런** — `--dry-run` 은 임시 디렉터리에서만 계산하고 저장소에는 아무것도
  *     쓰지 않는다(잠금 파일도 만들지 않는다). `--mock-dir=<경로>` 는 모의 원장에만 기록한다.
  *
+ * 2026-12-27 O0 봉인 점검에서 더한 규칙
+ *  ⓔ **두 원장은 함께 봉인한다** — O0(첫 앵커)는 36R·39R 이 모두 기록 가능할 때만 쓴다. 한쪽만 준비됐으면
+ *     둘 다 쓰지 않고 exit 3 으로 기다린다. 한쪽만 쓰려면 사람이 `--allow-partial-o0`(또는 `--only`)를 붙인다.
+ *     실제 쓰기 전에 같은 입력으로 임시 디렉터리에서 먼저 돌려 **둘 다 검증을 통과할 때만** 쓴다.
+ *  ⓕ **앵커 월 전에는 '정상 종료'로 끝내지 않는다** — 12월 31일에 실행하면 대상 월이 11월이라 아무것도 기록하지
+ *     않으면서 exit 0 이었다. 이제 가능한 시각을 알려 주고 exit 3 으로 끝낸다.
+ *  ⓖ **국면이 없는 달은 기록하지 않는다** — summer 로 대신하던 동작을 없앴다(exit 3, 다음 수집 뒤 재시도).
+ *
  * 39R F항에서 이어지는 안전장치
  *      ① pending / validated / final 상태 구분(원장별 상태 파일 data/shadow-month-status-{36r,39r}.json)
  *      ② 멱등 — 원장 id + 관측월 고유키(`<ledgerId>/<YYYY-MM>`). 두 번째 실행은 원장을 바꾸지 않는다.
@@ -37,10 +45,10 @@
  *   node tools/record_shadow_month.mjs [--only=36r|39r|all] [--now=<ISO>] [--due=YYYY-MM]
  *   node tools/record_shadow_month.mjs --dry-run [...]                  # 쓰기 없는 드라이런(임시 디렉터리)
  *   node tools/record_shadow_month.mjs --mock-dir=<경로> [...]          # 모의 원장에만 기록
- *   node tools/record_shadow_month.mjs --real --p0-evidence=<경로> [--approve-o0] [...]   # 실제 원장(게이트)
+ *   node tools/record_shadow_month.mjs --real --p0-evidence=<경로> [--approve-o0] [--allow-partial-o0] [...]   # 실제 원장(게이트)
  *   node tools/record_shadow_month.mjs --confirm-first-run [--only=...] [--by=<이름>]
  * 종료코드: 0 정상(final/idle/held/noop/드라이런) · 2 차단(증빙·앵커·O0 승인·이상치·중복·라이브 미승인)
- *           · 3 데이터 미갱신/달력 대기(source_not_refreshed) · 4 동시 실행 잠금 중 · 1 그 밖의 오류
+ *           · 3 아직 기록할 수 없음(데이터 미갱신·달력 대기·국면 없음·앵커 월 전·짝 원장 대기) · 4 동시 실행 잠금 중 · 1 그 밖의 오류
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -53,6 +61,7 @@ import { r39Update as r39UpdateFn, setLogPath as setR39LogPath } from './r39_kr_
 import { checkLiveSnapshot, readJsonFile, sha256File } from './lib/live-update-guard.mjs';
 import { openLedgerGate, closeLedgerGate, verifyP0Evidence as verifyP0EvidenceGate, LedgerWriteBlocked } from './lib/ledger-gate.mjs';
 import { verifyFreezeIntegrity } from './lib/ledger-input-freeze.mjs';
+import { missingSeasonMonths } from './lib/season-table.mjs';
 import {
   resolveAccountsMonthEnds,
   expectedLastSession,
@@ -62,6 +71,7 @@ import {
   monthKeyOf,
   requiredMarkets,
   accountMarket,
+  sealEarliest,
 } from './lib/month-end.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -235,7 +245,9 @@ export function portfolioStateDigest(ledger) {
 }
 
 /** 원장의 '불변이어야 하는' 설정 블록(실행마다 갱신되는 필드는 제외). */
-const IMMUTABLE_BLOCKS = ['c1', 'comparison', 'thresholds', 'separation', 'preregistration', 'dataSource'];
+export const IMMUTABLE_BLOCKS = ['c1', 'comparison', 'thresholds', 'separation', 'preregistration', 'dataSource', 'parameters', 'execution'];
+/** 뒤에 더하기만 하는 목록 — 이미 있는 줄은 바뀌거나 빠질 수 없다. */
+export const APPEND_ONLY_LISTS = ['ledger', 'evaluations', 'changeLog'];
 
 /**
  * 원장 전이 검증(순수 함수) — before/after 원장 객체를 비교한다.
@@ -271,6 +283,12 @@ export function validateLedgerTransition({ ledgerId, before, after, dueMonth = n
     if (JSON.stringify(before[key]) !== JSON.stringify(after?.[key])) {
       errors.push(`원장 설정 변조: ${key} — 직전 월말·사전등록 설정은 불변이다`);
     }
+  }
+  for (const key of APPEND_ONLY_LISTS) {
+    const a = Array.isArray(before?.[key]) ? before[key] : [];
+    const b = Array.isArray(after?.[key]) ? after[key] : [];
+    if (b.length < a.length) errors.push(`기존 기록 삭제: ${key} ${a.length} → ${b.length}`);
+    else if (a.length && JSON.stringify(b.slice(0, a.length)) !== JSON.stringify(a)) errors.push(`기존 기록 변조: ${key} — 이미 있는 줄은 바꿀 수 없다`);
   }
   if (before?.baseline) {
     /* 기준선은 한 번 채워지면 불변이다 — null → 값(첫 확정에서 shadowStart 를 채우는 것)은 허용하고,
@@ -747,6 +765,44 @@ function seedMockLedger(target, sourcePath) {
   fs.writeFileSync(target.ledgerPath, JSON.stringify({ observations: [] }, null, 1));
 }
 
+/** 원장 하나 실행 — 실제 기록과 예행이 같은 코드를 쓴다. */
+function runLedger({ k, c, dueMonth, now, runMeta, cal, calMeta, approveO0, mode, evidenceFile = null }) {
+  c.setLogPath(c.ledgerPath);
+  try {
+    return processLedger({
+      ledgerId: c.ledgerId, ledgerPath: c.ledgerPath, statusPath: c.statusPath, runLogPath: c.runLogPath,
+      updater: () => c.updater({ upToMonth: dueMonth }), dueMonth, now, runMeta, calendar: cal.calendar, calendarVersion: cal.version,
+      calendarMeta: calMeta, anchorMonth: LEDGERS[k].anchorMonth, approveO0, mode,
+      setPath: LEDGERS[k].setLogPath, anchorMarket: LEDGERS[k].anchorMarket,
+      evidenceFile,
+    });
+  } finally {
+    c.setLogPath(LEDGERS[k].ledgerPath);
+  }
+}
+
+/** 실제 원장에 쓰기 전 예행 — 임시 디렉터리에서 같은 입력으로 돌려 하나라도 막히면 사유를 돌려준다. */
+function rehearse({ plan, dueMonth, now, runMeta, cal, calMeta }) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shadow-month-rehearse-'));
+  const saved = CTX.writes;
+  CTX.writes = [];
+  const bad = [];
+  try {
+    const targets = prepareTargets({ mode: 'mock', mockDir: dir });
+    for (const { k } of plan) {
+      seedMockLedger(targets[k], LEDGERS[k].ledgerPath);
+      const res = runLedger({ k, c: targets[k], dueMonth, now, runMeta, cal, calMeta, approveO0: false, mode: 'mock' });
+      const recorded = res.newObservations.some((o) => o.month === dueMonth) || res.status === 'noop';
+      if (res.status === 'blocked') bad.push(`${targets[k].ledgerId}: ${res.errors.join(' / ')}`);
+      else if (!recorded) bad.push(`${targets[k].ledgerId}: ${dueMonth} 관측이 만들어지지 않았다(${res.held.length ? '결측 보류' : res.status})`);
+    }
+  } finally {
+    CTX.writes = saved;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  return bad;
+}
+
 function main() {
   const args = process.argv.slice(2);
   const getArg = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? null;
@@ -778,6 +834,7 @@ function main() {
   CTX.mode = mode;
   CTX.dryRun = dryRun;
   const approveO0 = args.includes('--approve-o0');
+  const allowPartialO0 = args.includes('--allow-partial-o0');
 
   if (mode !== 'dry-run' && sandbox) fs.mkdirSync(sandbox, { recursive: true });
 
@@ -842,10 +899,60 @@ function main() {
         runId: process.env.GITHUB_RUN_ID ?? null,
       };
       const targets = prepareTargets({ mode, mockDir: sandbox });
-      for (const k of selected) {
+
+      /* ⓕ 앵커 월 전 — 기록할 것이 없는데 정상 종료하면 봉인된 것으로 오해한다. */
+      const early = selected.filter((k) => dueMonth < LEDGERS[k].anchorMonth);
+      if (early.length) {
+        const eta = sealEarliest({ calendar: cal.calendar, calendarVersion: cal.version });
+        const msg = `아직 봉인할 수 없다 — 지금 실행하면 대상 월이 ${dueMonth} 이고 O0 는 ${LEDGERS[early[0]].anchorMonth} 월말이다. 원장에는 아무것도 쓰지 않았다. 가장 이른 시각: ${eta.text}`;
+        console.error(msg);
+        if (process.env.GITHUB_ACTIONS) console.log(`::warning::${msg}`);
+        return 3;
+      }
+
+      /* 기록 가능 여부를 원장마다 먼저 모두 본다 — 계좌별·시장별 월말 판정 + 국면 표 완비. */
+      const plan = selected.map((k) => {
         const c = targets[k];
-        /* 계좌별·시장별 월말 판정 — 한 계좌라도 확정하지 못하면 그 원장은 기록하지 않는다. */
         const stamp = ledgerMonthStatus({ data, ledger: LEDGERS[k], dueMonth, calendar: cal.calendar, calendarVersion: cal.version });
+        const src = fs.existsSync(c.ledgerPath) ? c.ledgerPath : LEDGERS[k].ledgerPath;
+        const led = fs.existsSync(src) ? readJsonFile(src) : null;
+        const frozenTo = led?.inputFreeze?.asOfDate?.slice(0, 7) ?? null;
+        const gap = missingSeasonMonths(data.macro?.seasons, frozenTo ? nextMonth(frozenTo) : LEDGERS[k].anchorMonth, dueMonth);
+        if (stamp.fresh && gap.length) {
+          stamp.fresh = false;
+          stamp.reason = `국면 표(macro.seasons)에 ${gap.join(', ')} 이 없다 — 대체 국면으로 기록하지 않는다(다음 update-data 뒤 재시도)`;
+          stamp.lastDates = Object.fromEntries((LEDGERS[k].accounts ?? []).map((a) => [a, (data.accounts?.[a]?.dates ?? []).at(-1) ?? null]));
+        }
+        return { k, c, stamp, needsO0: !led?.anchor };
+      });
+
+      /* ⓔ 짝 봉인 — O0 는 두 원장이 모두 준비됐을 때만 쓴다. */
+      const o0Plan = plan.filter((p) => p.needsO0);
+      let holdPair = null;
+      if (o0Plan.length && !allowPartialO0) {
+        const waiting = plan.filter((p) => !p.stamp.fresh);
+        const ready = o0Plan.filter((p) => p.stamp.fresh);
+        if (selected.length > 1 && ready.length && waiting.length) {
+          holdPair = `짝 원장 대기 — ${waiting.map((p) => `${p.c.ledgerId}(${p.stamp.reason})`).join(' / ')} 가 준비될 때까지 O0 를 쓰지 않는다. 한쪽만 먼저 봉인하려면 --allow-partial-o0`;
+        } else if (selected.length > 1 && !waiting.length && mode === 'real') {
+          const bad = rehearse({ plan, dueMonth, now, runMeta, cal, calMeta });
+          if (bad.length) {
+            console.error(`예행 실패 — 두 원장 모두 쓰지 않는다: ${bad.join(' / ')} (한쪽만 먼저 봉인하려면 --allow-partial-o0)`);
+            if (process.env.GITHUB_ACTIONS) console.log(`::error::예행 실패: ${bad.join(' / ')}`);
+            return 2;
+          }
+          console.log('예행 통과 — 같은 입력으로 두 원장이 모두 검증을 통과했다. 실제 원장에 기록한다.');
+        }
+      }
+      if (selected.length === 1 && o0Plan.length && mode === 'real') {
+        console.error(`[주의] --only=${only} — O0 를 한 원장에만 기록한다. 다른 원장을 기록하기 전까지 화면에는 '부분 봉인'으로 표시된다.`);
+      }
+
+      for (const { k, c, stamp, needsO0 } of plan) {
+        if (holdPair && needsO0 && stamp.fresh) {
+          stamp.fresh = false;
+          stamp.reason = holdPair;
+        }
         const runBase = {
           at, ledgerId: c.ledgerId, dueMonth, mode, ...runMeta,
           calendar: { version: cal.version, sha256: cal.sha256, file: cal.file },
@@ -871,14 +978,7 @@ function main() {
           continue;
         }
         if (mode !== 'real') seedMockLedger({ ...c }, LEDGERS[k].ledgerPath);
-        c.setLogPath(c.ledgerPath);
-        const res = processLedger({
-          ledgerId: c.ledgerId, ledgerPath: c.ledgerPath, statusPath: c.statusPath, runLogPath: c.runLogPath,
-          updater: () => c.updater({ upToMonth: dueMonth }), dueMonth, now, runMeta, calendar: cal.calendar, calendarVersion: cal.version,
-          calendarMeta: calMeta, anchorMonth: LEDGERS[k].anchorMonth, approveO0: o0Approved, mode,
-          setPath: LEDGERS[k].setLogPath, anchorMarket: LEDGERS[k].anchorMarket,
-          evidenceFile: getArg('p0-evidence') ?? P0_EVIDENCE_PATH,
-        });
+        const res = runLedger({ k, c, dueMonth, now, runMeta, cal, calMeta, approveO0: o0Approved, mode, evidenceFile: getArg('p0-evidence') ?? P0_EVIDENCE_PATH });
         console.log(`[${c.ledgerId}] ${res.status} · 새 관측 ${res.newObservations.length}건${res.held.length ? ` · 결측 보류 ${res.held.length}건` : ''}${res.errors.length ? ` · 오류: ${res.errors.join(' / ')}` : ''}`);
         if (res.status === 'blocked') exitCode = 2;
       }

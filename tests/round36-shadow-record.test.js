@@ -30,6 +30,7 @@ import {
   SNAPSHOT_META,
 } from '../tools/r36_shadow_log.mjs';
 import { assertLedgerAppendOnly } from './ledger-append-only.mjs';
+import { assertPin } from './pins.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -426,20 +427,9 @@ test('36R-보완⑦ 실전 전략·비중·앱 UI·서비스워커·엔진 불�
   } catch (e) {
     if (e && e.code === 'ERR_ASSERTION') throw e;
   }
-  try {
-    /* 2026-12-18 앱 아이콘(PNG) 교체로 ASSETS 에 추가된 ./icons/*.png 항목만 빼고 비교한다. */
-    /* v45 3-2 — 새 데이터 번들(quotes-data.js·ref-data.js)을 ASSETS·DATA_ASSETS 에 추가한 것만 허용한다. */
-    /* v46 3-3 — SLA 읽기 전용 요약 번들(sla-data.js)을 ASSETS·DATA_ASSETS 에 추가한 것만 추가 허용한다. */
-    /* 2026-12-27 v47(D2) — ① 응답이 성공(ok)일 때만 캐시에 덮어쓴다(res.ok 검사) ② engine.bundle.js 를 DATA_ASSETS
-     *  (네트워크 우선)에 넣는다. 이 두 가지를 기준선(6eb053b) 형태로 되돌려 놓고 나머지 로직만 대조한다. */
-    const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/const CACHE = 'macro-cycle-v\d+';/, "const CACHE = 'macro-cycle-vN';").replace(/, '\.\/icons\/icon-\d+\.png'/g, '').replace(/, '\.\/quotes-data\.js', '\.\/ref-data\.js'/g, '').replace(/, '\.\/sla-data\.js'/g, '').replace(/, '\.\/engine\.bundle\.js'/g, '').replace(/\s+/g, ' ').replace(/if \(res && res\.ok\) \{ const copy = res\.clone\(\); caches\.open\(CACHE\)\.then\(\(c\) => c\.put\(event\.request, copy\)\)\.catch\(\(\) => \{\}\); \}/g, 'const copy = res.clone(); caches.open(CACHE).then((c) => c.put(event.request, copy)).catch(() => {});').trim();
-    const swNow = strip(read('app/sw.js'));
-    const swBase = strip(execSync('git show 6eb053b:app/sw.js', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString());
-    assert.equal(swNow, swBase, 'sw.js 는 주석·캐시 버전만 바뀌고 로직은 36R 기준 그대로');
-  } catch (e) {
-    if (e && e.code === 'ERR_ASSERTION') throw e;
-    /* git show 를 못 쓰는 환경이면 생략 */
-  }
+  /* sw.js 는 36R 기준과 '같은 로직'이어야 한다는 옛 조건을 뺐다. 오류 응답 저장·옛 화면과 새 엔진 섞임을 고치려면
+     로직이 바뀌어야 한다. 의도하지 않은 변경은 고정 해시로, 동작은 tests/sw-behavior.test.js 로 잡는다. */
+  assertPin('app/sw.js');
   /* 이번 보완에서도 — 봉인·관측 추가는 허용(P0-A2), 과거 행 불변·평가 0건·승격 판정 없음은 유지 */
   assertLedgerAppendOnly(assert, 'data/r36-shadow-log.json');
   assert.equal(LOG.final, null);

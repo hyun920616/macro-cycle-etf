@@ -2126,6 +2126,9 @@ body {
 .hm-delta { margin: 8px 0 4px; font-size: 12px; color: #1f4d33; font-weight: 600; }
 .hm-note { margin: 4px 0; font-size: 11.5px; color: #555; line-height: 1.5; }
 .hm-allow { margin: 4px 0; font-size: 12px; color: #33475b; }
+.hm-ytd { margin: 4px 0; }
+.field .row2 + input { margin-top: 6px; }
+.vs-failed .note { margin: 0; }
 .hm-hold-note { margin: 4px 0 8px; }
 @media (max-width: 430px) {
   .hm-tbl { font-size: 10.5px; }

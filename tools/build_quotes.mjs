@@ -11,6 +11,10 @@
  * 안전장치
  *  - 확정 봉만 쓴다: tools/lib/backtest-guard.mjs 의 confirmedRows (한국 15:30·미국 16:00 현지 마감 + 15분).
  *  - 계좌 안 모든 종목의 마지막 확정일이 같아야 한다(섞인 날짜로 주문표를 만들지 않는다).
+ *  - **시장이 다르면 기준일이 달라도 된다.** 예전에는 미국·한국 기준일이 하루라도 다르면 파일 전체를 버렸다.
+ *    한국 장 마감 뒤 실행(16:30 KST)에서는 미국이 늘 하루 전이고, 12/31 처럼 한쪽만 쉬는 날에도 다르다.
+ *    그래서 하루 두 번 중 한 번은 갱신이 원천적으로 불가능했다. 이제 계좌마다 date·market 을 따로 적는다.
+ *  - 한 계좌가 실패하면 그 계좌만 이전 값을 유지하고(carried) 나머지는 갱신한다. 기준일이 뒤로 가는 갱신은 계좌별로 거부한다.
  *  - 값이 이전 파일과 같으면 다시 쓰지 않는다(builtAt 도 유지 — 불필요한 커밋 방지).
  *  - 실패해도 워크플로를 깨지 않는다: 기존 data/quotes.json 을 그대로 두고 ::warning:: + exit 0.
  *    (D-1 수집은 주문표 기준가 보강 단계라, 실패해도 backtest.json·나머지 자동 수집은 계속 간다.)
@@ -136,61 +140,75 @@ export async function fetchUnadjustedClose(symbol, { now = NOW, fetcher = curlTe
   return { symbol, date: last.d, close: Math.round(last.c * 100) / 100, currency: res.meta?.currency || null };
 }
 
-/** 계좌별로 심볼을 모아 수집·검증한다. 실패하면 throw. */
-export async function buildQuotes({ now = NOW, fetcher = curlText } = {}) {
-  const all = new Map();
-  const syms = [];
-  for (const spec of Object.values(QUOTE_SYMBOLS)) {
-    for (const s of Object.values(spec.keys)) syms.push(s);
-    for (const s of Object.values(spec.coreTickers || {})) syms.push(s);
+/** 한 계좌의 기준가를 모아 검증한다. 하나라도 없거나 날짜가 섞이면 throw. */
+export function assembleAccount(id, spec, bySymbol) {
+  const prices = {};
+  const dates = new Map();
+  const take = (label, sym) => {
+    const q = bySymbol.get(sym);
+    if (!q || q.error) throw new Error(`${label}: ${sym} 수집 실패${q?.error ? ` — ${q.error}` : ''}`);
+    if (!dates.has(q.date)) dates.set(q.date, sym);
+    return q.close;
+  };
+  for (const [key, sym] of Object.entries(spec.keys)) prices[key] = take(`${id}/${key}`, sym);
+  const out = { market: spec.market, currency: spec.currency, date: null, prices };
+  if (spec.coreTickers) {
+    out.coreTickers = {};
+    for (const [ticker, sym] of Object.entries(spec.coreTickers)) out.coreTickers[ticker] = take(`${id}/CORE ${ticker}`, sym);
   }
+  if (dates.size !== 1) throw new Error(`${id}: 종목별 마지막 확정일이 다르다 (${[...dates].map(([d, s]) => `${s} ${d}`).join(', ')})`);
+  out.date = [...dates.keys()][0];
+  return out;
+}
+
+/**
+ * 모든 계좌를 모은다. 계좌별로 독립이라 한쪽 실패가 다른 쪽을 막지 않는다.
+ * @param {object|null} [o.prev] 이전 data/quotes.json — 실패한 계좌와 기준일이 뒤로 간 계좌는 이 값을 유지한다
+ */
+export async function buildQuotes({ now = NOW, fetcher = curlText, prev = null, pauseMs = 120 } = {}) {
+  const bySymbol = new Map();
+  const syms = [];
+  for (const spec of Object.values(QUOTE_SYMBOLS)) syms.push(...Object.values(spec.keys), ...Object.values(spec.coreTickers || {}));
   for (const s of [...new Set(syms)]) {
-    all.set(s, await fetchUnadjustedClose(s, { now, fetcher }));
-    await sleep(120);
+    try {
+      bySymbol.set(s, await fetchUnadjustedClose(s, { now, fetcher }));
+    } catch (e) {
+      bySymbol.set(s, { error: String(e?.message ?? e).split('\n')[0].slice(0, 160) });
+    }
+    if (pauseMs) await sleep(pauseMs);
   }
   const accounts = {};
+  const failed = [];
   for (const [id, spec] of Object.entries(QUOTE_SYMBOLS)) {
-    const prices = {};
-    const dates = new Set();
-    for (const [key, sym] of Object.entries(spec.keys)) {
-      const q = all.get(sym);
-      if (!q) throw new Error(`${id}/${key}: ${sym} 수집 없음`);
-      prices[key] = q.close;
-      dates.add(q.date);
+    const before = prev?.accounts?.[id] ?? null;
+    try {
+      const next = assembleAccount(id, spec, bySymbol);
+      if (before?.date && next.date < before.date) throw new Error(`${id}: 기준일이 뒤로 갔다 (${next.date} < ${before.date})`);
+      accounts[id] = next;
+    } catch (e) {
+      failed.push({ account: id, reason: e.message, keptDate: before?.date ?? null });
+      if (before) accounts[id] = before;
     }
-    const out = { market: spec.market, currency: spec.currency, date: null, prices };
-    if (spec.coreTickers) {
-      out.coreTickers = {};
-      for (const [ticker, sym] of Object.entries(spec.coreTickers)) {
-        const q = all.get(sym);
-        if (!q) throw new Error(`${id}/CORE ${ticker}: ${sym} 수집 없음`);
-        out.coreTickers[ticker] = q.close;
-        dates.add(q.date);
-      }
-    }
-    /* 한 계좌 안에서는 모든 종목의 마지막 확정일이 같아야 한다(섞인 날짜로 주문표를 만들지 않는다). */
-    if (dates.size !== 1) throw new Error(`${id}: 종목별 마지막 확정일이 다르다 (${[...dates].join(', ')})`);
-    out.date = [...dates][0];
-    accounts[id] = out;
+  }
+  if (!Object.keys(accounts).length || failed.length === Object.keys(QUOTE_SYMBOLS).length) {
+    throw new Error(failed.map((f) => f.reason).join(' / '));
   }
   /* 2026-12-27 — 시장별 기준일을 개별로 허용한다.
    *  한국(15:30 KST 마감)과 미국(16:00 ET 마감)은 마감 시각이 달라 같은 실행에서 기준일이 다를 수 있다
-   *  (예: 16:30 KST 수집 → 한국은 오늘, 미국은 어제). 예전에는 세 계좌의 date 가 모두 같아야 해서
-   *  평일 16:30 수집이 매번 실패하고 quotes.json 이 갱신되지 않았다.
-   *  대신 계좌별 date 가 서로 너무 멀어지지 않는지(오래된 자료가 섞이지 않았는지) 검증한다. */
+   *  (예: 16:30 KST 수집 → 한국은 오늘, 미국은 어제). 대신 이번에 새로 받은 계좌끼리 7일 넘게 벌어지면 거부한다.
+   *  수집에 실패해 이전 값을 유지한 계좌는 failedAccounts 에 사유와 함께 남기고, 화면 신선도 판정이 그 계좌만 막는다. */
   const accountDates = Object.fromEntries(Object.entries(accounts).map(([id, a]) => [id, a.date]));
-  const sortedDates = Object.values(accountDates).sort();
-  const newest = sortedDates[sortedDates.length - 1];
-  const oldest = sortedDates[0];
-  const spreadDays = Math.round((Date.parse(`${newest}T00:00:00Z`) - Date.parse(`${oldest}T00:00:00Z`)) / 86400000);
+  const fresh = Object.keys(accounts).filter((id) => !failed.some((f) => f.account === id)).map((id) => accountDates[id]).sort();
+  const spreadDays = Math.round((Date.parse(`${fresh.at(-1)}T00:00:00Z`) - Date.parse(`${fresh[0]}T00:00:00Z`)) / 86400000);
   if (!(spreadDays >= 0) || spreadDays > MAX_ACCOUNT_DATE_SPREAD_DAYS) {
     throw new Error(`시장별 기준일 차이가 너무 크다 (${spreadDays}일: ${JSON.stringify(accountDates)}) — 오래된 자료가 섞였다`);
   }
   return {
     kind: 'unadjusted-close-quotes',
     schemaVersion: 1,
-    asOf: newest,
+    asOf: Object.values(accountDates).sort().at(-1),
     asOfByAccount: accountDates,
+    ...(failed.length ? { failedAccounts: failed } : {}),
     builtAt: now.toISOString(),
     source: {
       name: 'Yahoo Finance chart API v8 — 비수정 종가 (indicators.quote.close, 분할·배당 조정 전)',
@@ -205,7 +223,7 @@ export async function buildQuotes({ now = NOW, fetcher = curlText } = {}) {
 function sameAsPrevious(next, prevText) {
   try {
     const prev = JSON.parse(prevText);
-    const strip = (o) => JSON.stringify({ asOf: o.asOf, accounts: o.accounts });
+    const strip = (o) => JSON.stringify({ asOf: o.asOf, asOfByAccount: o.asOfByAccount ?? null, failed: o.failedAccounts ?? null, accounts: o.accounts });
     return prev && prev.kind === next.kind && strip(prev) === strip(next);
   } catch {
     return false;
@@ -214,40 +232,29 @@ function sameAsPrevious(next, prevText) {
 
 async function main() {
   let prevText = null;
+  let prev = null;
   try {
     prevText = fs.readFileSync(OUT, 'utf8');
+    prev = JSON.parse(prevText);
   } catch {
-    prevText = null;
+    prev = null;
   }
   try {
-    const next = await buildQuotes({ now: NOW });
+    const next = await buildQuotes({ now: NOW, prev });
+    for (const f of next.failedAccounts ?? []) console.warn(`::warning::기준가 수집 일부 실패 — ${f.reason} · ${f.keptDate ? `이전 값(${f.keptDate}) 유지` : '이전 값 없음'}`);
+    const label = Object.entries(next.asOfByAccount).map(([id, d]) => `${id} ${d}`).join(' · ');
     if (prevText && sameAsPrevious(next, prevText)) {
-      console.log(`data/quotes.json 변경 없음 (asOf ${next.asOf}) — 기존 파일 유지`);
+      console.log(`data/quotes.json 변경 없음 (${label}) — 기존 파일 유지`);
       return;
-    }
-    if (prevText) {
-      try {
-        const prev = JSON.parse(prevText);
-        if (prev.asOf && next.asOf < prev.asOf) {
-          throw new Error(`기준일이 뒤로 갔다 (${next.asOf} < ${prev.asOf})`);
-        }
-        /* 계좌별로도 기준일이 뒤로 가지 않게 한다(한 시장만 오래된 자료로 되돌아가는 것 차단). */
-        for (const [id, a] of Object.entries(next.accounts)) {
-          const pd = prev.accounts && prev.accounts[id] ? prev.accounts[id].date : null;
-          if (pd && a.date < pd) throw new Error(`기준일이 뒤로 갔다 (${id} ${a.date} < ${pd})`);
-        }
-      } catch (e) {
-        if (/뒤로 갔다/.test(String(e.message))) throw e;
-      }
     }
     const tmp = `${OUT}.tmp_${process.pid}`;
     fs.writeFileSync(tmp, `${JSON.stringify(next, null, 1)}\n`);
     JSON.parse(fs.readFileSync(tmp, 'utf8')); // 파싱 확인 후 교체
     fs.renameSync(tmp, OUT);
-    console.log(`wrote data/quotes.json (asOf ${next.asOf}, ${Object.keys(next.accounts).length}계좌)`);
+    console.log(`wrote data/quotes.json (${label}, ${Object.keys(next.accounts).length}계좌)`);
   } catch (e) {
     console.warn(`::warning::data/quotes.json 수집 실패 — 기존 파일 유지: ${e && e.message ? e.message : e}`);
-    /* 실패해도 워크플로를 멈추지 않는다 — 기존 data/quotes.json 이 그대로 쓰인다. */
+    /* 실패해도 워크플로를 멈추지 않는다 — 기존 data/quotes.json 이 그대로 쓰이고, 화면의 신선도 게이트가 낡은 기준가를 막는다. */
   }
 }
 

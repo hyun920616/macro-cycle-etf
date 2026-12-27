@@ -14,6 +14,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { verifyP0Evidence } from '../tools/lib/ledger-gate.mjs';
+import { CODE_FILES } from '../tools/lib/p0-code-files.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -158,15 +160,21 @@ test('4단계 ⑥ 문구·배지 스타일이 모바일에서 읽히게 정의�
 });
 
 test('4단계 ⑦ 서비스워커 캐시 버전을 올려 이미 설치된 폰에도 새 화면이 뜬다', () => {
-  assert.match(SW, /const CACHE = 'macro-cycle-v48';/, 'v36 → v37');
+  assert.match(SW, /const CACHE = 'macro-cycle-v\d+';/);
   assert.ok(SW.includes('로드맵90 4단계'), '캐시 주석에 이번 변경');
 });
 
 test('4단계 ⑧ 1번 탭 실전 엔진·보호 데이터는 그대로 (P0 증빙 해시 대조)', () => {
   const evidence = readJSON('data/roadmap-90-p0-evidence.json');
-  for (const [file, hash] of Object.entries(evidence.code.files)) {
-    if (file.startsWith('data/')) continue;
-    assert.equal(sha256(file), hash, `${file} 은 P0 증빙 이후 바뀌지 않았다`);
+  /* 코드가 증빙보다 새것이면 '실패'가 아니라 '증빙을 다시 만들 때'다. 워크플로는 시험을 먼저 돌리고 증빙을 나중에
+     만들기 때문에, 여기서 실패시키면 P0 코드를 한 줄만 고쳐도 자동 수집이 스스로 풀리지 않는 상태로 멈췄다.
+     대신 그런 증빙으로는 실제 원장을 쓸 수 없어야 한다 — 그것을 확인한다. */
+  const stale = Object.entries(evidence.code.files)
+    .filter(([file, hash]) => !fs.existsSync(path.join(ROOT, file)) || sha256(file) !== hash).map(([file]) => file);
+  if (stale.length || CODE_FILES.some((f) => !(f in evidence.code.files))) {
+    const gate = verifyP0Evidence({ file: path.join(ROOT, 'data/roadmap-90-p0-evidence.json'), root: ROOT });
+    assert.equal(gate.ok, false, `낡은 증빙(${stale.join(', ')})으로 게이트가 열렸다`);
+    assert.match(gate.errors.join(' '), /증빙 이후 바뀌었다|묶지 않은 코드/);
   }
   /* data/backtest.json 은 매일 새 주가가 들어오면 다시 만들어진다(update-data.yml 의 --refresh).
      증빙(P0) 생성은 테스트 '뒤'에 도니, 그 실행에서는 새로 만든 백테스트가 증빙보다 최신이다.

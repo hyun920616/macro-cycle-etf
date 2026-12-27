@@ -36,6 +36,7 @@ import {
 } from './lib/backtest-guard.mjs';
 import { buildMonthlySignals, FILTER_THRESHOLDS } from '../engine/filters.js';
 import { computeIndicators } from './lib/indicators.mjs';
+import { buildSeasonTable } from './lib/season-table.mjs';
 import {
   collectFredSeries,
   mergeIndicatorsWithFallback,
@@ -268,11 +269,6 @@ function buildProfitFallback(rows, { now = new Date(), delayMonths = 2 } = {}) {
     usedFor: '1번 탭 이익축 폴백(표시 전용) — 단계 판정·목표비중·주문 미반영, 한국 계좌 미적용',
   };
 }
-const addMonths = (mk, n) => {
-  const [y, m] = mk.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1 + n, 1));
-  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
-};
 
 /** 월별 마지막 관측값. */
 function monthlyLast(rows) {
@@ -541,74 +537,10 @@ async function main() {
     return { v: null, src: null };
   };
 
-  const indproMonths = [...indpro.keys()].sort();
-  /* 2026-12-27(A3) — M월 국면은 M-1월 값으로 계산하므로 산업생산이 관측된 마지막 달의 **다음 달**까지
-   *  국면을 만들 수 있다. 예전에는 산업생산 마지막 달에서 멈춰, 마지막 달의 국면이 비었고 그 빈 값이
-   *  엔진·기록기에서 '여름'으로 바뀌어 원장에 굳었다. 한 달을 더 만든다(그 달도 m1=마지막 산업생산 월). */
-  const allMonths = indproMonths.length ? [...indproMonths, addMonths(indproMonths.at(-1), 1)] : indproMonths;
-  const seasons = {};
-  const macroTrace = [];
+  /* 국면 표 — 마지막 발표월의 다음 달까지 만든다(규칙이 M-1월 값만 쓰므로 이미 정해진 값이다).
+   *  예전 루프는 발표된 달까지만 돌아 "이번 달" 국면이 빠졌고, 섀도우 기록기가 그 자리를 summer 로 채웠다. */
   const seasonRule = (await import('../engine/backtest.js')).regimeFromMacro;
-  const SEASON_KO = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
-  let lastSeason = null;
-  for (const mk of allMonths) {
-    const m1 = addMonths(mk, -1);
-    const m4 = addMonths(mk, -4);
-    const m13 = addMonths(mk, -13);
-    const g = indpro.get(m1);
-    const g3 = indpro.get(m4);
-    const g13 = indpro.get(m13);
-    const u = unrate.get(m1);
-    const u3 = unrate.get(m4);
-    const o1 = oasAt(m1);
-    const o3 = oasAt(m4);
-    const o = o1.v;
-    const o3v = o3.v;
-    /* 성장 축(산업생산)이 없으면 국면 자체를 만들 수 없다 — 그 달만 건너뛴다. */
-    if (g == null || g3 == null || g13 == null) continue;
-    /*
-     * 2026-12 수정 — 예전에는 실업률 한 달이 비면 그 달째를 통째로 버렸다.
-     *   실업률 2025-10 미발표(미국 가구조사 중단) 때문에 2025-11(m1)과 2026-02(m4) 두 달이
-     *   trace 에서 사라졌다(실제 OAS 가 있는 달까지 빠짐). 이제는 그 달을 남기고
-     *   국면만 '직전 국면 유지(보류)'로 적는다 — 결측을 다른 달 값으로 대신 채우지 않는다.
-     */
-    const growthYoY = (g / g13 - 1) * 100;
-    const growthMomentum = ((g3 > 0 ? g / g3 : 1) ** 4 - 1) * 100;
-    let sig = null;
-    let gapNote = null;
-    if (u == null || u3 == null) {
-      gapNote = `실업률 ${u == null ? m1 : m4} 미발표`;
-    } else {
-      sig = seasonRule({
-        growthYoY,
-        growthMomentum,
-        unemploymentChange: u - u3,
-        oasLevel: o ?? null,
-        oasChange: o != null && o3v != null ? o - o3v : null,
-      });
-    }
-    const season = sig ? sig.season : lastSeason;
-    const seasonSource = sig ? 'rule' : 'carry';
-    const why = sig ? sig.why : `${gapNote} — 국면 판정 보류(직전 국면 ${lastSeason ? SEASON_KO[lastSeason] : '없음'} 유지)`;
-    if (season) {
-      seasons[mk] = season;
-      lastSeason = season;
-    }
-    if (mk >= '2004-01') {
-      macroTrace.push({
-        month: mk,
-        season: season || null,
-        seasonSource,
-        dataGap: gapNote,
-        growthYoY: round(growthYoY, 2),
-        growthMomentum: round(growthMomentum, 2),
-        unemployment: u == null ? null : round(u, 2),
-        oas: o == null ? null : round(o, 2),
-        oasSource: o1.src,
-        why,
-      });
-    }
-  }
+  const { seasons, trace: macroTrace } = buildSeasonTable({ indpro, unrate, oasAt, rule: seasonRule });
 
   /* D4′ — 실측/추정 구간을 세어 두고 화면·문서가 같은 숫자를 쓰게 한다. */
   const measured = macroTrace.filter((r) => r.oasSource === 'fred');
@@ -969,6 +901,10 @@ async function main() {
     const stable = (obj) => {
       const c = JSON.parse(JSON.stringify(obj));
       delete c.meta.builtAt;
+      /* 실행 시각은 자료가 아닌데 여기 남아 있어 '변동 없음'이 한 번도 참이 되지 않았다(휴일에도 매번 새 커밋).
+       *  단, builtAt 을 유지하면 화면의 '24시간 안에 수집 성공' 판정이 휴일에 끊긴다. 실행 기록(data/update-runs.json)을
+       *  남기는 새 워크플로에서만 유지한다 — 그때는 화면이 실행 기록으로 판정한다. */
+      if (process.env.MCS_RUN_LOG === '1' && c.meta.freshness) delete c.meta.freshness.builtAtLocal;
       if (c.indicatorsAuto) {
         delete c.indicatorsAuto.builtAt;
         delete c.indicatorsAuto.collectedAt;

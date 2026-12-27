@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { assertPin } from './pins.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
@@ -207,7 +208,7 @@ test('v35-2⑥ 선행지수 구성 오기 정정 — 구성 대조와 신호 중
   }
   /* 후보·계약 파일은 바꾸지 않았다 */
   assert.equal(sha('data/roadmap-90-step2-candidates.json'), 'a1e1c36e227aee8047391c9cfed3c21b16c4445db9e05c6b5213a00fdc8376ad');
-  assert.equal(sha('data/data-contract-1b.json'), '864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50');
+  assertPin('data/data-contract-1b.json');
   assert.equal(comp.lockedObjects.candidatesSha256, sha('data/roadmap-90-step2-candidates.json'));
 });
 

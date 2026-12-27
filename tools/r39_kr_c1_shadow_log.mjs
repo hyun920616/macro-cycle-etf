@@ -34,6 +34,7 @@ import { shadowSimulate as simulate } from './lib/shadow-simulate.mjs';
 import { staticMix } from '../engine/portfolio.js';
 import { resolveMonthEnds, diagnoseRecordedMonths, monthKeyOf, loadCalendar, calendarStamp } from './lib/month-end.mjs';
 import { applyInputFreeze, buildInputFreeze, extendInputFreeze, verifyFreezeUnchanged } from './lib/ledger-input-freeze.mjs';
+import { assertSeasonsReady } from './lib/season-table.mjs';
 import { writeLedgerFile, assertLedgerWrite, LedgerWriteBlocked } from './lib/ledger-gate.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -1026,6 +1027,8 @@ function r39Update({ upToMonth = null } = {}) {
     }
     const obsDate = target.date;
     if (observationNo < 0) continue;
+    /* C1 은 고정 비중이지만 비교 기준 L0 가 국면을 쓴다 — 빈 국면을 summer 로 대신해 비교하지 않는다. */
+    assertSeasonsReady(data.macro?.seasons, monthKeyOf(log.baseline.shadowStart), target.month, '39R C1 원장(비교 기준 L0)');
     const row = r39BuildObservation({ data, log, shadowStart: log.baseline.shadowStart, obsDate, observationNo });
 
     /* 결측이 있으면 그 달은 관측으로 기록하지 않는다(§3) — 보류는 확정과 별도 이력에 남긴다. */

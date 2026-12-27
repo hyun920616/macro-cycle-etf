@@ -9,6 +9,8 @@
   var MCB = window.MCB || null;
   var MCC = window.MCC || null;
   var STORE = 'mcpwa.v1';
+  /* 읽지 못한 저장값의 원문 보관함(마지막 1건). */
+  var STORE_BROKEN = 'mcpwa.broken.v1';
   /* v45 3-2 — 주문표 기준가(비수정 종가 · window.MCQ) · 거래소 달력+39R 환노출 결정(window.MCR). */
   var QUOTES = window.MCQ || null;
   var REF = window.MCR || null;
@@ -168,15 +170,23 @@
   }
 
   function loadState() {
+    var raw = null;
     try {
-      var raw = localStorage.getItem(STORE);
+      raw = localStorage.getItem(STORE);
       if (!raw) return defaultState();
       var parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('저장된 상태가 객체가 아닙니다');
-      return Object.assign(defaultState(), parsed, { macro: Object.assign({ us: {}, kr: {} }, parsed.macro) });
+      /* asOf 는 저장본이 아니라 오늘이다. 예전에는 처음 연 날짜가 그대로 굳어 지표 경과일이 늘지 않았다. */
+      return Object.assign(defaultState(), parsed, { asOf: todayISO(), macro: Object.assign({ us: {}, kr: {} }, parsed.macro) });
     } catch (e) {
-      /* v45 3-2 — JSON 파싱 실패 시 조용히 빈 상태로 대체하지 않는다. 안전 경고 배너를 띄우고 원본은 그대로 둔다. */
-      stateLoadError = { message: String((e && e.message) || e) };
+      /* v45 3-2 — JSON 파싱 실패 시 조용히 빈 상태로 대체하지 않는다. 안전 경고 배너를 띄운다.
+       * 화면을 그리면 곧바로 새 상태가 같은 키에 저장되므로, 깨진 원문은 먼저 다른 키로 옮겨 둔다. */
+      var kept = false;
+      try {
+        localStorage.setItem(STORE_BROKEN, JSON.stringify({ at: new Date().toISOString(), raw: raw }));
+        kept = true;
+      } catch (e2) { /* 저장 공간이 없으면 원문을 지킬 수 없다 — 배너가 그렇게 알린다 */ }
+      stateLoadError = { message: String((e && e.message) || e), kept: kept };
       return defaultState();
     }
   }
@@ -375,6 +385,152 @@
     if (got !== want) return { ok: false, code: 'CHECKSUM_MISMATCH', expected: want, actual: got };
     return { ok: true, code: 'OK', value: got };
   }
+  /* 계좌 입력 밖의 상태 — 항목마다 '이름 · 검증 · 요약'을 한곳에 둔다. 예전에는 검증 없이 그대로 복원했고 미리보기에도 나오지 않았다. */
+  var BACKUP_ISO = /^\d{4}-\d{2}-\d{2}$/;
+  var BACKUP_ID = /^[\w-]{1,40}$/;
+  function backupObj(v, path, errors) {
+    if (v && typeof v === 'object' && !Array.isArray(v)) return v;
+    errors.push(path + ' 형식 오류');
+    return null;
+  }
+  function backupText(v, max) { return typeof v === 'string' ? v.slice(0, max || 200) : ''; }
+  function backupException(v, path, errors) {
+    if (v == null) return null;
+    var o = backupObj(v, path, errors);
+    if (!o) return undefined;
+    if (o.expiresAt && !BACKUP_ISO.test(String(o.expiresAt))) { errors.push(path + '.expiresAt 값 오류'); return undefined; }
+    return { reason: backupText(o.reason), expiresAt: o.expiresAt ? String(o.expiresAt) : '' };
+  }
+  var BACKUP_REST = {
+    macro: {
+      label: '직접 고친 지표 값',
+      empty: { us: {}, kr: {} },
+      clean: function (v, path, errors, ignored) {
+        var src = backupObj(v, path, errors);
+        if (!src) return undefined;
+        var out = { us: {}, kr: {} };
+        Object.keys(src).forEach(function (mk) {
+          if (!out[mk]) { ignored.push(path + '.' + mk); return; }
+          var rows = backupObj(src[mk], path + '.' + mk, errors) || {};
+          Object.keys(rows).forEach(function (id) {
+            var at = path + '.' + mk + '.' + id;
+            if (!BACKUP_ID.test(id)) { errors.push(at + ' 이름 오류'); return; }
+            var o = backupObj(rows[id], at, errors);
+            if (!o) return;
+            var dst = {};
+            Object.keys(o).forEach(function (f) {
+              if (['current', 'prior', 'prior2'].indexOf(f) > -1) {
+                if (typeof o[f] === 'number' && isFinite(o[f])) dst[f] = o[f]; else errors.push(at + '.' + f + ' 값 오류');
+              } else if (f === 'obsDate' || f === 'savedFor') {
+                if (BACKUP_ISO.test(String(o[f]))) dst[f] = String(o[f]); else errors.push(at + '.' + f + ' 값 오류');
+              } else ignored.push(at + '.' + f);
+            });
+            if (Object.keys(dst).length) out[mk][id] = dst;
+          });
+        });
+        return out;
+      },
+      count: function (v) { return Object.keys(v.us || {}).length + Object.keys(v.kr || {}).length + '개'; },
+    },
+    stopList: {
+      label: '매매 전 5문항',
+      empty: {},
+      clean: function (v, path, errors) {
+        var src = backupObj(v, path, errors);
+        if (!src) return undefined;
+        var out = {};
+        Object.keys(src).forEach(function (id) {
+          var o = src[id] || {};
+          var val = o.value || (o.checked === true ? 'yes' : o.checked === false ? 'no' : 'unchecked');
+          if (!BACKUP_ID.test(id) || ['unchecked', 'yes', 'no'].indexOf(val) < 0) { errors.push(path + '.' + id + ' 값 오류'); return; }
+          out[id] = { value: val, checked: val === 'yes' };
+        });
+        return out;
+      },
+      count: function (v) {
+        var n = function (x) { return Object.keys(v).filter(function (k) { return v[k].value === x; }).length; };
+        return '예 ' + n('yes') + ' · 아니오 ' + n('no');
+      },
+    },
+    manualStage: {
+      label: '수동 실행단계',
+      empty: null,
+      clean: function (v, path, errors) {
+        var o = backupException(v, path, errors);
+        if (!o) return o;
+        if (['HOLD', 'WATCH', 'CONFIRM', 'IMPLEMENT'].indexOf(v.stage) < 0) { errors.push(path + '.stage 값 오류'); return undefined; }
+        return { stage: v.stage, reason: o.reason, expiresAt: o.expiresAt };
+      },
+      count: function (v) { return v ? v.stage + (v.expiresAt ? '(~' + v.expiresAt + ')' : '') : '없음'; },
+    },
+    evacuation: {
+      label: '급락장 대응 가이드',
+      empty: null,
+      clean: function (v, path, errors) {
+        var o = backupException(v, path, errors);
+        if (!o) return o;
+        var f = Number(v.dailyFraction);
+        return { active: Boolean(v.active), reason: o.reason, expiresAt: o.expiresAt, dailyFraction: f > 0 && f <= 1 ? f : 0.25 };
+      },
+      count: function (v) { return v && v.active ? '켜짐' + (v.expiresAt ? '(~' + v.expiresAt + ')' : '') : '꺼짐'; },
+    },
+    creditSpread: {
+      label: '한국 신용 스프레드',
+      empty: null,
+      clean: function (v, path, errors) {
+        if (v == null) return null;
+        if (typeof v === 'number' && isFinite(v) && Math.abs(v) <= 100) return v;
+        errors.push(path + ' 값 오류');
+        return undefined;
+      },
+      count: function (v) { return v == null ? '없음' : v + '%p'; },
+    },
+    bt: {
+      label: '시뮬레이션 설정',
+      empty: {},
+      clean: function (v, path, errors, ignored, accById) {
+        var src = backupObj(v, path, errors);
+        if (!src) return undefined;
+        var out = {};
+        Object.keys(src).forEach(function (aid) {
+          if (!accById[aid]) { ignored.push(path + '.' + aid); return; }
+          var o = backupObj(src[aid], path + '.' + aid, errors);
+          if (!o) return;
+          var dst = {};
+          if (o.mode === 'dca' || o.mode === 'lump') dst.mode = o.mode;
+          if (o.c7v === 'A' || o.c7v === 'B') dst.c7v = o.c7v;
+          ['dcaAmount', 'lumpAmount', 'amount', 'startYear'].forEach(function (f) {
+            if (o[f] == null) return;
+            if (typeof o[f] === 'number' && isFinite(o[f]) && o[f] >= 0) dst[f] = o[f]; else errors.push(path + '.' + aid + '.' + f + ' 값 오류');
+          });
+          ['pause', 'showIndex', 'c6', 'c7'].forEach(function (f) { if (typeof o[f] === 'boolean') dst[f] = o[f]; });
+          out[aid] = dst;
+        });
+        return out;
+      },
+      count: function (v) { return Object.keys(v).length + '계좌'; },
+    },
+    monthSnapshots: {
+      label: '지난달 비중 기록',
+      empty: {},
+      clean: function (v, path, errors, ignored, accById) {
+        var src = backupObj(v, path, errors);
+        if (!src) return undefined;
+        var out = {};
+        Object.keys(src).forEach(function (aid) {
+          if (!accById[aid]) { ignored.push(path + '.' + aid); return; }
+          if (!Array.isArray(src[aid])) { errors.push(path + '.' + aid + ' 형식 오류'); return; }
+          out[aid] = src[aid].slice(-24).filter(function (e) { return e && /^\d{4}-\d{2}$/.test(String(e.month)); }).map(function (e) {
+            var w = {};
+            Object.keys(e.weights || {}).forEach(function (k) { if (isFinite(Number(e.weights[k]))) w[k] = Number(e.weights[k]); });
+            return { month: e.month, at: backupText(e.at, 10), regime: backupText(e.regime, 40), stage: backupText(e.stage, 20), weights: w, sig: backupText(e.sig, 4000) };
+          });
+        });
+        return out;
+      },
+      count: function (v) { return Object.keys(v).reduce(function (n, k) { return n + v[k].length; }, 0) + '건'; },
+    },
+  };
   /** 4) 화이트리스트·타입·범위 검증.
    *  ctx: { accounts:[{id,currency,etfs:[{key}]}], coreTickers:[...], normalizePreset:fn(raw,fallback) }
    *  모르는 계좌·종목 키·모르는 최상위 필드는 버리지 않고 ignored 에 센다. 타입·범위가 틀린 값은 errors → 적용 거부. */
@@ -403,6 +559,12 @@
     if (st) {
       Object.keys(st).forEach(function (k) {
         if (BACKUP_STATE_FIELDS.indexOf(k) < 0) { ignored.push('state.' + k); return; }
+        if (k === 'asOf') return; /* 기준일은 언제나 오늘 — 백업의 옛 날짜를 되살리지 않는다 */
+        if (BACKUP_REST[k]) {
+          var c = BACKUP_REST[k].clean(st[k], 'state.' + k, errors, ignored, accById);
+          if (c !== undefined) clean.state[k] = c;
+          return;
+        }
         clean.state[k] = st[k];
       });
       if (st.accounts != null) {
@@ -416,14 +578,14 @@
             if (!src || typeof src !== 'object' || Array.isArray(src)) { errors.push('accounts.' + aid + ' 형식 오류'); return; }
             var dst = { qty: {}, price: {}, avgCost: {}, ticker: {} };
             var keys = (a.etfs || []).map(function (e) { return e.key; });
-            ['qty', 'price', 'avgCost'].forEach(function (f) {
+            ['qty', 'price', 'avgCost', 'avgFx', 'costKrw'].forEach(function (f) {
               if (src[f] == null) return;
               if (typeof src[f] !== 'object' || Array.isArray(src[f])) { errors.push('accounts.' + aid + '.' + f + ' 형식 오류'); return; }
               Object.keys(src[f]).forEach(function (ek) {
                 if (keys.indexOf(ek) < 0) { ignored.push('accounts.' + aid + '.' + f + '.' + ek); return; }
                 var v = src[f][ek];
-                if (!isNum(v) || v < 0) { errors.push('accounts.' + aid + '.' + f + '.' + ek + ' 값 오류'); return; }
-                dst[f][ek] = v;
+                if (!isNum(v) || v < 0 || (f === 'avgFx' && v > 1e5)) { errors.push('accounts.' + aid + '.' + f + '.' + ek + ' 값 오류'); return; }
+                (dst[f] = dst[f] || {})[ek] = v;
               });
             });
             ['cash', 'addCash', 'minOrder'].forEach(function (f) {
@@ -438,6 +600,14 @@
               if (!isNum(yv) || Math.abs(yv) > 1e13) errors.push('accounts.' + aid + '.ytdRealizedGainKrw 값 오류');
               else dst.ytdRealizedGainKrw = yv;
             }
+            if (src.ytdYear != null) {
+              if (!isNum(src.ytdYear) || src.ytdYear % 1 !== 0 || src.ytdYear < 2000 || src.ytdYear > 2100) errors.push('accounts.' + aid + '.ytdYear 값 오류');
+              else if (dst.ytdRealizedGainKrw != null) dst.ytdYear = src.ytdYear;
+            }
+            if (src.avgFxAll != null) {
+              if (!isNum(src.avgFxAll) || src.avgFxAll < 0 || src.avgFxAll > 1e5) errors.push('accounts.' + aid + '.avgFxAll 값 오류');
+              else if (src.avgFxAll > 0) dst.avgFxAll = src.avgFxAll;
+            }
             if (src.ticker != null) {
               if (typeof src.ticker !== 'object' || Array.isArray(src.ticker)) errors.push('accounts.' + aid + '.ticker 형식 오류');
               else {
@@ -449,8 +619,14 @@
                 });
               }
             }
+            var at = src.priceAt && typeof src.priceAt === 'object' && !Array.isArray(src.priceAt) ? src.priceAt : {};
+            Object.keys(at).forEach(function (ek) {
+              if (dst.price[ek] == null || !BACKUP_ISO.test(String(at[ek]))) return;
+              dst.priceAt = dst.priceAt || {};
+              dst.priceAt[ek] = String(at[ek]);
+            });
             Object.keys(src).forEach(function (k) {
-              if (['qty', 'price', 'avgCost', 'ticker', 'cash', 'addCash', 'minOrder', 'ytdRealizedGainKrw'].indexOf(k) < 0) ignored.push('accounts.' + aid + '.' + k);
+              if (['qty', 'price', 'avgCost', 'avgFx', 'costKrw', 'avgFxAll', 'ticker', 'priceAt', 'cash', 'addCash', 'minOrder', 'ytdRealizedGainKrw', 'ytdYear'].indexOf(k) < 0) ignored.push('accounts.' + aid + '.' + k);
             });
             cleanAcc[aid] = dst;
           });
@@ -531,6 +707,11 @@
     var money = typeof ctx.money === 'function' ? ctx.money : function (curKey, v) { return String(v); };
     var fmtQty = function (v) { return String(Math.round(Number(v) * 10000) / 10000); };
     var signed = function (v) { return (v >= 0 ? '+' : '−') + fmtQty(Math.abs(v)); };
+    /* 연도까지 함께 비교한다 — 같은 금액이라도 다른 해 실적이면 다른 값이다. */
+    var ytdText = function (x) {
+      if (x.ytdRealizedGainKrw == null) return '0원';
+      return Math.round(Number(x.ytdRealizedGainKrw)).toLocaleString('ko-KR') + '원' + (x.ytdYear ? '(' + x.ytdYear + '년)' : '');
+    };
     var hasInput = function (s) {
       if (!s || typeof s !== 'object') return false;
       if (Number(s.cash) > 0 || Number(s.addCash) > 0) return true;
@@ -542,7 +723,15 @@
       if (acct.currency === 'USD') return '$' + Math.round(Number(v)).toLocaleString('en-US');
       return Number(v).toLocaleString('ko-KR') + '만원';
     };
-    var out = { accounts: [], presets: [], behavior: null, changes: [], totalChanges: 0, accountsChanged: 0, accountsUnchanged: 0, ignored: ctx.ignored || 0 };
+    var pushContribCore = function (a, push) {
+      var bc = curState.contrib && curState.contrib[a.id] != null ? Number(curState.contrib[a.id]) : null;
+      var fc = nextState.contrib && nextState.contrib[a.id] != null ? Number(nextState.contrib[a.id]) : null;
+      if (bc !== fc) push('contrib.' + a.id, '이번 달 신규 현금 ' + fmtContrib(a, bc) + ' → ' + fmtContrib(a, fc));
+      var bcore = curState.core && curState.core[a.id] != null ? curState.core[a.id] : null;
+      var fcore = nextState.core && nextState.core[a.id] != null ? nextState.core[a.id] : null;
+      if (bcore !== fcore) push('core.' + a.id, 'CORE 티커 ' + (bcore || '미입력') + ' → ' + (fcore || '미입력'));
+    };
+    var out = { accounts: [], presets: [], rest: [], behavior: null, changes: [], totalChanges: 0, accountsChanged: 0, accountsUnchanged: 0, ignored: ctx.ignored || 0 };
     accounts.forEach(function (a) {
       var before = (curState.accounts && curState.accounts[a.id]) || null;
       var after = (nextState.accounts && nextState.accounts[a.id]) || null;
@@ -556,8 +745,16 @@
         var cashTxt = Number(after.cash) > 0 ? ' · 현금 ' + money(curKey, after.cash) : '';
         var lines = '보유 ' + nHold + '종목' + cashTxt + ' (이전: 미입력)';
         push('accounts.' + a.id, lines);
-        var cv1 = nextState.contrib && nextState.contrib[a.id];
-        if (cv1 != null) push('contrib.' + a.id, '이번 달 신규 현금 ' + fmtContrib(a, cv1));
+        var extra = [['price', '현재가'], ['avgCost', '평단가'], ['avgFx', '매입 환율'], ['costKrw', '원화 취득단가'], ['ticker', '티커']].map(function (x) {
+          var n = Object.keys((after && after[x[0]]) || {}).length;
+          return n ? x[1] + ' ' + n + '개' : '';
+        }).filter(Boolean);
+        if (Number(after.addCash) > 0) extra.push('추가 투자금 ' + money(curKey, after.addCash));
+        if (Number(after.minOrder) > 0) extra.push('최소 주문금액 ' + money(curKey, after.minOrder));
+        if (Number(after.avgFxAll) > 0) extra.push('계좌 평균 매입 환율 ' + after.avgFxAll);
+        if (after.ytdRealizedGainKrw != null) extra.push('기실현 양도손익 ' + ytdText(after));
+        if (extra.length) push('accounts.' + a.id + '.extra', '함께 들어오는 값 — ' + extra.join(' · '));
+        pushContribCore(a, push);
         out.accounts.push({ id: a.id, currency: curKey, status: 'new', changes: changes });
         out.totalChanges += changes.length;
         out.accountsChanged += 1;
@@ -565,6 +762,7 @@
       }
       if (beforeIn && !afterIn) {
         push('accounts.' + a.id, '보유·현금 입력을 비웁니다 (이전 입력 → 미입력)');
+        pushContribCore(a, push);
         out.accounts.push({ id: a.id, currency: curKey, status: 'cleared', changes: changes });
         out.totalChanges += changes.length;
         out.accountsChanged += 1;
@@ -584,6 +782,11 @@
           var ba = b.avgCost && b.avgCost[k] != null ? Number(b.avgCost[k]) : null;
           var fa = f.avgCost && f.avgCost[k] != null ? Number(f.avgCost[k]) : null;
           if (ba !== fa) push('avgCost:' + k, k + ' 평단가 ' + (ba == null ? '미입력' : money(curKey, ba)) + ' → ' + (fa == null ? '미입력' : money(curKey, fa)));
+          [['avgFx', '매입 환율', '원/달러'], ['costKrw', '원화 취득단가', '원']].forEach(function (x) {
+            var bx = b[x[0]] && b[x[0]][k] != null ? Number(b[x[0]][k]) : null;
+            var fx = f[x[0]] && f[x[0]][k] != null ? Number(f[x[0]][k]) : null;
+            if (bx !== fx) push(x[0] + ':' + k, k + ' ' + x[1] + ' ' + (bx == null ? '미입력' : bx.toLocaleString('ko-KR') + x[2]) + ' → ' + (fx == null ? '미입력' : fx.toLocaleString('ko-KR') + x[2]));
+          });
           var bt = b.ticker && b.ticker[k] != null ? b.ticker[k] : null;
           var ft = f.ticker && f.ticker[k] != null ? f.ticker[k] : null;
           if (bt !== ft) push('ticker:' + k, k + ' 티커 ' + (bt || '미입력') + ' → ' + (ft || '미입력'));
@@ -597,26 +800,34 @@
           }
         });
         /* v48 — 올해 기실현 양도손익(원). */
-        var bytd = b.ytdRealizedGainKrw != null ? Number(b.ytdRealizedGainKrw) : 0;
-        var fytd = f.ytdRealizedGainKrw != null ? Number(f.ytdRealizedGainKrw) : 0;
-        if (bytd !== fytd) push('ytdRealizedGainKrw', '올해 기실현 양도손익 ' + Math.round(bytd).toLocaleString('ko-KR') + '원 → ' + Math.round(fytd).toLocaleString('ko-KR') + '원');
+        if (ytdText(b) !== ytdText(f)) push('ytdRealizedGainKrw', '올해 기실현 양도손익 ' + ytdText(b) + ' → ' + ytdText(f));
+        var bfx = Number(b.avgFxAll) || 0;
+        var ffx = Number(f.avgFxAll) || 0;
+        if (bfx !== ffx) push('avgFxAll', '계좌 평균 매입 환율 ' + (bfx || '미입력') + ' → ' + (ffx || '미입력'));
       }
-      var bc = curState.contrib && curState.contrib[a.id] != null ? Number(curState.contrib[a.id]) : null;
-      var fc = nextState.contrib && nextState.contrib[a.id] != null ? Number(nextState.contrib[a.id]) : null;
-      if (bc !== fc) push('contrib.' + a.id, '이번 달 신규 현금 ' + fmtContrib(a, bc) + ' → ' + fmtContrib(a, fc));
-      var bcore = curState.core && curState.core[a.id] != null ? curState.core[a.id] : null;
-      var fcore = nextState.core && nextState.core[a.id] != null ? nextState.core[a.id] : null;
-      if (bcore !== fcore && (bcore != null || fcore != null)) push('core.' + a.id, 'CORE 티커 ' + (bcore || '미입력') + ' → ' + (fcore || '미입력'));
+      pushContribCore(a, push);
       var status = changes.length ? 'changed' : 'unchanged';
       if (changes.length) { out.totalChanges += changes.length; out.accountsChanged += 1; } else out.accountsUnchanged += 1;
       out.accounts.push({ id: a.id, currency: curKey, status: status, changes: changes });
     });
-    if ((curPresets.strategyPreset || null) !== (nextPresets.strategyPreset || null) || (curPresets.strategyDefault || null) !== (nextPresets.strategyDefault || null)) {
-      if ((curPresets.strategyPreset || null) !== (nextPresets.strategyPreset || null)) out.presets.push({ field: 'strategyPreset', text: '보는 전략 ' + (curPresets.strategyPreset || '—') + ' → ' + (nextPresets.strategyPreset || '—') });
-      if ((curPresets.strategyDefault || null) !== (nextPresets.strategyDefault || null)) out.presets.push({ field: 'strategyDefault', text: '기본 전략 ' + (curPresets.strategyDefault || '—') + ' → ' + (nextPresets.strategyDefault || '—') });
-      out.totalChanges += out.presets.length;
-    }
-    out.behavior = { from: curBeh.length, to: nextBeh.length, changed: curBeh.length !== nextBeh.length };
+    /* 백업에 없는 전략·기록은 복원해도 그대로 남는다 — 미리보기도 '변경 없음'으로 센다. */
+    [['strategyPreset', '보는 전략'], ['strategyDefault', '기본 전략']].forEach(function (x) {
+      var to = nextPresets[x[0]];
+      if (to != null && to !== (curPresets[x[0]] || null)) out.presets.push({ field: x[0], text: x[1] + ' ' + (curPresets[x[0]] || '—') + ' → ' + to });
+    });
+    out.totalChanges += out.presets.length;
+    Object.keys(BACKUP_REST).forEach(function (k) {
+      var f = BACKUP_REST[k];
+      var from = curState[k] == null ? f.empty : curState[k];
+      var to = nextState[k] == null ? f.empty : nextState[k];
+      if (canonicalJson(from) === canonicalJson(to)) return;
+      var a = f.count(from);
+      var b = f.count(to);
+      out.rest.push({ field: k, text: f.label + ' ' + (a === b ? a + ' — 내용이 바뀝니다' : a + ' → ' + b) });
+    });
+    out.totalChanges += out.rest.length;
+    var hasBeh = Boolean(payload && payload.behavior && payload.behavior.entries);
+    out.behavior = { from: curBeh.length, to: hasBeh ? nextBeh.length : curBeh.length, changed: hasBeh && canonicalJson(curBeh) !== canonicalJson(nextBeh) };
     if (out.behavior.changed) out.totalChanges += 1;
     out.maxAccountChanges = out.accounts.reduce(function (m, x) { return Math.max(m, x.changes.length); }, 0);
     return out;
@@ -628,6 +839,10 @@
       accounts: s.accounts || {},
       contrib: s.contrib || {},
       core: s.core || {},
+      macro: Object.assign({ us: {}, kr: {} }, s.macro),
+      manualStage: s.manualStage || null,
+      evacuation: s.evacuation || null,
+      creditSpread: s.creditSpread == null ? null : s.creditSpread,
       presets: presets || {},
     }));
   }
@@ -831,6 +1046,27 @@
     }
     return out;
   }
+  /** 지금 내는 미국 주식 주문이 어느 해 양도소득이 되는지 — 해는 판 날이 아니라 **국내 결제일**로 나뉜다.
+   *  체결: 다음 미국 정규장(장중이면 오늘). 결제: 미국은 체결 다음 거래일, 국내는 그다음 한국 영업일.
+   *  2026년 증권사 공지(현지 12/29 체결 → 12/31 국내 결제)와 같은 셈이다. 현지 12/30 체결분처럼 미국 결제는 올해, 국내 결제는
+   *  내년인 날은 boundary:true — 증권사마다 다르게 안내하므로 어느 해로 볼지 정하지 않는다. */
+  function fgUsTaxYear(nowMs, cal) {
+    var isUs = function (d) { var s = fgIsSession(cal, 'XNYS', d); return s === null ? !fgIsWeekend(d) : s; };
+    /* 한국 영업일 — 거래소는 12/31 에 쉬지만 결제(은행·예탁원)는 한다 */
+    var isKr = function (d) {
+      if (fgIsWeekend(d) || d.slice(5) === '01-01') return false;
+      if (d.slice(5) === '12-31') return true;
+      var s = fgIsSession(cal, 'XKRX', d);
+      return s === null ? true : s;
+    };
+    var next = function (d, ok) { do { d = fgAddDays(d, 1); } while (!ok(d)); return d; };
+    var p = fgParts(nowMs, 'America/New_York');
+    var hhmm = (p.hour < 10 ? '0' : '') + p.hour + ':' + (p.minute < 10 ? '0' : '') + p.minute;
+    var trade = isUs(p.date) && hhmm < (fgCloseLocal(cal, 'XNYS', p.date) || '16:00') ? p.date : next(p.date, isUs);
+    var usSettle = next(trade, isUs);
+    var krSettle = next(usSettle, isKr);
+    return { year: Number(krSettle.slice(0, 4)), tradeDate: trade, settleDate: krSettle, boundary: usSettle.slice(0, 4) !== krSettle.slice(0, 4) };
+  }
   function fgDaysBetween(fromISO, toISO) {
     var a = Date.parse(String(fromISO).slice(0, 10) + 'T00:00:00Z');
     var b = Date.parse(String(toISO).slice(0, 10) + 'T00:00:00Z');
@@ -857,7 +1093,8 @@
    * G-1 신선도 게이트 판정.
    * ctx = { nowMs, calendar, accountId, market('us'|'kr'), priceEnd, closes:{XNYS,XKRX},
    *         builtAt, indicatorsAutoFailed, dqRows, fundamentalRows, cycleUs, cycleKr, todayISO,
-   *         fxLastDate, fxRate, priceSource:{type:'quotes'|'saved'|'fixture', asOf}, graceMs }
+   *         fxLastDate, fxRate, priceSource: {type:'quotes'|'saved'|'fixture', asOf, exchange:'XNYS'|'XKRX', name} 또는 그 배열,
+   *         usesSignals(완전 고정 전략이면 false), graceMs }
    * 반환: { state:'ok'|'wait'|'stale'|'unknown', mask, hasWarn, items:[{key,level,mask,text,short}], reasons:[text], summary }
    */
   function evaluateFreshGate(ctx) {
@@ -915,6 +1152,12 @@
       add('mismatch', 'warn', '한·미 거래일 다름 — 미국 ' + fgMmdd(usD) + ' 정상 거래일 · 한국 ' + fgMmdd(krD) + ' 마지막 거래일' + gapTxt, '한·미 거래일 다름');
     }
 
+    /* 완전 고정 전략은 지표·Fundamental 을 계산에 쓰지 않는다. 낡아도 주문 숫자를 가리지 않고 알리기만 한다. */
+    var addSignal = function (key, level, text, short, mask) {
+      if (ctx.usesSignals === false && level !== 'ok') add(key, 'info', text + ' · 지금 전략은 쓰지 않는 값', short + '(미사용)');
+      else add(key, level, text, short, mask);
+    };
+
     /* #5 수동지표 경과일 (ISM 3종·수출) — 엔진 asOf(고정) 대신 오늘 날짜로 다시 계산한다 */
     var today = ctx.todayISO || new Date(nowMs).toISOString().slice(0, 10);
     var manualRows = (ctx.dqRows || []).filter(function (r) { return r && r.auto === false && r.obsDate; });
@@ -933,8 +1176,8 @@
         var r = worst.row;
         var nm = r.id && r.id.indexOf('us-') === 0 && ['us-1', 'us-2', 'us-3'].indexOf(r.id) > -1 ? 'ISM 3종' : (r.label || r.id);
         var base = nm + ' D+' + worst.elapsed + '/' + worst.allow;
-        if (worst.level === 'stale') add('manual', 'stale', '수동지표 ' + base + ' — 오래됨 (허용 ' + worst.allow + '일 초과)', base + ' 오래됨', true);
-        else if (worst.level === 'warn') add('manual', 'warn', '수동지표 ' + base + ' — 허용일 경과(WATCH 구간)', base, true);
+        if (worst.level === 'stale') addSignal('manual', 'stale', '수동지표 ' + base + ' — 오래됨 (허용 ' + worst.allow + '일 초과)', base + ' 오래됨', true);
+        else if (worst.level === 'warn') addSignal('manual', 'warn', '수동지표 ' + base + ' — 허용일 경과(WATCH 구간)', base, true);
         else if (worst.elapsed === worst.allow) add('manual', 'ok', '수동지표 ' + base + ' — 허용일 경계(아직 FRESH, D+' + (worst.allow + 1) + '부터 WATCH)', base + ' 경계');
         else add('manual', 'ok', '수동지표 ' + base + ' (허용 안)', base);
       }
@@ -946,8 +1189,8 @@
       var latest = frows.map(function (x) { return x.updateDate; }).sort().slice(-1)[0];
       var fdays = fgDaysBetween(latest, today);
       if (fdays != null) {
-        if (fdays > FG_FUND_ALLOW_DAYS * FG_WATCH_FACTOR) add('fundamental', 'stale', 'Fundamental Gates 기준일 ' + latest + ' — D+' + fdays + '/' + FG_FUND_ALLOW_DAYS + ' (오래됨)', 'Fundamental D+' + fdays + '/' + FG_FUND_ALLOW_DAYS, true);
-        else if (fdays > FG_FUND_ALLOW_DAYS) add('fundamental', 'warn', 'Fundamental Gates 기준일 ' + latest + ' — D+' + fdays + '/' + FG_FUND_ALLOW_DAYS + ' (허용일 경과)', 'Fundamental D+' + fdays + '/' + FG_FUND_ALLOW_DAYS);
+        if (fdays > FG_FUND_ALLOW_DAYS * FG_WATCH_FACTOR) addSignal('fundamental', 'stale', 'Fundamental Gates 기준일 ' + latest + ' — D+' + fdays + '/' + FG_FUND_ALLOW_DAYS + ' (오래됨)', 'Fundamental D+' + fdays + '/' + FG_FUND_ALLOW_DAYS, true);
+        else if (fdays > FG_FUND_ALLOW_DAYS) addSignal('fundamental', 'warn', 'Fundamental Gates 기준일 ' + latest + ' — D+' + fdays + '/' + FG_FUND_ALLOW_DAYS + ' (허용일 경과)', 'Fundamental D+' + fdays + '/' + FG_FUND_ALLOW_DAYS);
         else add('fundamental', 'ok', 'Fundamental Gates 기준일 ' + latest + ' — D+' + fdays + '/' + FG_FUND_ALLOW_DAYS, 'Fundamental D+' + fdays + '/' + FG_FUND_ALLOW_DAYS);
       }
     }
@@ -977,23 +1220,42 @@
     }
 
     /* #9 주문 기준가 원천 — 비수정 종가 quotes 면 그 기준일 지연을 보고, 픽스처(2026-11-27)면 낡음 */
-    var ps = ctx.priceSource || null;
-    if (ps) {
+    var priceItem = function (ps) {
       if (ps.type === 'saved') {
-        add('priceSource', 'info', '주문 기준가 직접 입력(현재가) — 자동 기준가를 쓰지 않음', '기준가 직접 입력');
-      } else if (ps.type === 'quotes') {
-        var qExp = ps.market === 'kr' ? (exch === 'XKRX' ? exp : expOther) : usExpFn(exch, exp, expOther);
-        var qLag = qExp && qExp.status === 'OK' ? fgSessionsBetween(cal, qExp.exchange, ps.asOf, qExp.date) : null;
-        if (qLag == null) add('priceSource', 'unknown', '주문 기준가 원천 ' + (ps.asOf || '—') + ' — 거래일 달력으로 확인 불가', '기준가 확인 불가', true);
-        else if (qLag <= 0) add('priceSource', 'ok', '주문 기준가 비수정 종가 ' + ps.asOf, '기준가 비수정 종가 ' + ps.asOf);
-        else if (nowMs <= qExp.cutoffUtc + graceMs) add('priceSource', 'wait', '주문 기준가 비수정 종가 ' + ps.asOf + ' — 자동수집 반영 대기', '기준가 반영 대기', true);
-        else add('priceSource', 'stale', '주문 기준가 원천 ' + ps.asOf + ' — ' + qLag + '거래일 지연 (자동 갱신 아님 — 직접 입력 시 대체)', '기준가 ' + qLag + '거래일 지연', true);
-      } else {
-        var fExp = ps.market === 'kr' ? (exch === 'XKRX' ? exp : expOther) : usExpFn(exch, exp, expOther);
-        var fLag = fExp && fExp.status === 'OK' && ps.asOf ? fgSessionsBetween(cal, fExp.exchange, ps.asOf, fExp.date) : null;
-        if (fLag != null && fLag > 0) add('priceSource', 'stale', '주문 기준가 원천 ' + ps.asOf + ' (자동 갱신 아님 — 직접 입력 시 대체)', '기준가 원천 ' + ps.asOf + '(픽스처)', true);
-        else add('priceSource', 'ok', '주문 기준가 원천 ' + (ps.asOf || '픽스처'), '기준가 원천 ' + (ps.asOf || '픽스처'));
+        if (!ps.asOf) return ['warn', '주문 기준가 직접 입력(입력 날짜 모름) — 보유 입력에서 지우면 자동 기준가를 씁니다', '기준가 직접 입력(날짜 모름)'];
+        var sExp = ps.exchange && ps.exchange !== exch ? expOther : exp;
+        var sLag = sExp.status === 'OK' ? fgSessionsBetween(cal, sExp.exchange, ps.asOf, sExp.date) : null;
+        if (sLag == null || sLag <= 0) return ['info', '주문 기준가 직접 입력(' + ps.asOf + ') — 자동 기준가를 쓰지 않음', '기준가 직접 입력 ' + ps.asOf];
+        return ['stale', '직접 입력한 기준가가 ' + ps.asOf + ' 값 — ' + sLag + '거래일 지남 (새로 입력하거나 지우세요)', '직접 입력 ' + sLag + '거래일 지남', true];
       }
+      if (ps.type === 'quotes') {
+        /* 기준가가 거래되는 시장의 달력으로 본다. 미국 ISA 는 계좌는 '미국'이지만 종목은 한국 상장 ETF 라
+         * 계좌 시장(XNYS)으로 재면 한국만 쉰 날·미국만 쉰 날에 멀쩡한 기준가를 '지연'으로 막았다. */
+        var qExch = ps.exchange || (ps.market === 'kr' ? 'XKRX' : 'XNYS');
+        var qExp = qExch === exch ? exp : expOther;
+        var qLag = qExp && qExp.status === 'OK' ? fgSessionsBetween(cal, qExp.exchange, ps.asOf, qExp.date) : null;
+        if (qLag == null) return ['unknown', '주문 기준가 원천 ' + (ps.asOf || '—') + ' — 거래일 달력으로 확인 불가', '기준가 확인 불가', true];
+        if (qLag <= 0) return ['ok', '주문 기준가 비수정 종가 ' + ps.asOf, '기준가 비수정 종가 ' + ps.asOf];
+        if (nowMs <= qExp.cutoffUtc + graceMs) return ['wait', '주문 기준가 비수정 종가 ' + ps.asOf + ' — 자동수집 반영 대기', '기준가 반영 대기', true];
+        return ['stale', '주문 기준가 원천 ' + ps.asOf + ' — ' + qLag + '거래일 지연 (직접 입력 시 대체)', '기준가 ' + qLag + '거래일 지연', true];
+      }
+      var fExp = ps.market === 'kr' ? (exch === 'XKRX' ? exp : expOther) : usExpFn(exch, exp, expOther);
+      var fLag = fExp && fExp.status === 'OK' && ps.asOf ? fgSessionsBetween(cal, fExp.exchange, ps.asOf, fExp.date) : null;
+      if (fLag != null && fLag <= 0) return ['ok', '주문 기준가 원천 ' + ps.asOf, '기준가 원천 ' + ps.asOf];
+      /* 날짜를 모르는 픽스처 가격도 확정값으로 보지 않는다. */
+      return ['stale', '주문 기준가 원천 ' + (ps.asOf || '날짜 모름') + ' (자동 갱신 아님 — 직접 입력 시 대체)', '기준가 원천 ' + (ps.asOf || '날짜 모름') + '(픽스처)', true];
+    };
+    /* 종목마다 원천이 다를 수 있다 — 첫 종목만 보지 않고 가장 나쁜 것을 기준으로 삼는다. */
+    var worstPrice = null;
+    [].concat(ctx.priceSource || []).forEach(function (ps) {
+      var it = priceItem(ps);
+      var rank = FG_LEVEL_RANK[it[0]];
+      if (!worstPrice || rank > worstPrice.rank) worstPrice = { rank: rank, it: it, names: ps.name ? [ps.name] : [] };
+      else if (rank === worstPrice.rank && it[1] === worstPrice.it[1] && ps.name) worstPrice.names.push(ps.name);
+    });
+    if (worstPrice) {
+      var who = worstPrice.rank > 0 && worstPrice.names.length ? ' · ' + worstPrice.names.slice(0, 3).join(', ') + (worstPrice.names.length > 3 ? ' 외 ' + (worstPrice.names.length - 3) + '종목' : '') : '';
+      add('priceSource', worstPrice.it[0], worstPrice.it[1] + who, worstPrice.it[2], worstPrice.it[3]);
     }
 
     var state = 'ok';
@@ -1296,14 +1558,20 @@
    *        (손익통산으로 올해 기실현 양도손익이 줄어 공제 여력이 늘어난다).
    *        평균단가가 없으면(빈값·0·NaN) 임의로 매도하지 않고 보류 — '평균단가 입력 시 연 250만원 공제 내 매도 계산'.
    *        한도 초과분은 매도하지 않고 보류 — '연 250만원 공제 한도 초과분 매도 보류(적립금 우선 조정)'.
+   *      · 2026-12-28 — 과세 차익은 **원화 차익**이다. 산 금액은 산 날, 판 금액은 판 날의 환율로 각각 바꾼 뒤 뺀다
+   *        (소득세법 시행령 제178조의5). v48 첫 판은 (현재가 − 평단) × 지금 환율로 계산해 환차익이 빠졌고, 달러로는 손실이지만
+   *        원화로는 이익인 종목을 '손실 — 전량 매도'로 처리했다. 매입 환율(또는 원화 취득단가)이 없으면 매도하지 않고 보류한다.
+   *      · 손실 종목을 먼저 계산한다 — 늘어난 공제를 같은 계획의 이익 종목이 쓰고, 결과가 표의 줄 순서에 좌우되지 않는다.
    *  - 3단계: 매도 대금은 목표 미달 종목에 부족 비율대로 재투자(목표 비중까지 · 받은 대금 한도).
-   *  환율: opts.fxRate(원/달러) — 앱은 backtest-data.js(r39-fx.json 과 같은 FX 계열) 마지막 값, 없으면 1. */
+   *  환율: opts.fxRate(지금 원/달러) — 앱은 backtest-data.js(r39-fx.json 과 같은 FX 계열) 마지막 값. 없으면 달러 과세 계좌의 매도를 보류한다. */
   /* ---- V48-HYBRID-SELL-START ---- */
   var HYBRID_SELL_VERSION = 'hybrid-sell-v1';
   var US_TAX_FREE_GAIN_KRW = 2500000;
   var US_CAPITAL_GAINS_TAX_RATE = 0.22;
   var HYBRID_SELL_NOTE = {
     noAvg: '평균단가 입력 시 연 250만원 공제 내 매도 계산',
+    noFx: '매입 환율(또는 원화 취득단가) 입력 시 연 250만원 공제 내 매도 계산',
+    noRate: '지금 환율을 읽지 못해 원화 양도차익을 계산할 수 없음',
     cap: '연 250만원 공제 한도 초과분 매도 보류(적립금 우선 조정)',
     isa: '비과세·손익통산 계좌 — 계좌 내 매도는 양도세 없음(ISA 만기 분리과세는 별도)',
     pension: '연금·과세이연 계좌 — 계좌 내 매도는 과세 없음(인출·연금소득세는 별도)',
@@ -1329,7 +1597,38 @@
     return { kind: 'taxable', taxable: true, id: id, label: label, note: '계좌 메타 미확인 — 과세 계좌로 보수 처리(연 250만원 공제 안에서만 매도)' };
   }
 
-  /** opts: buildAccrualPlan 옵션 + { accountId|accountMeta, rows[].avgCost(계좌 통화), ytdRealizedGainKrw(원, 기본 0), fxRate(원/달러, 기본 1) } */
+  /** 세금 계산용 원화 취득단가(원/주). ① 직접 적은 원화 취득단가 ② 달러 평단 × 종목 매입 환율 ③ 달러 평단 × 계좌 평균 매입 환율.
+   *  셋 다 없으면 krw:null 과 함께 무엇이 빠졌는지(source: 'no-avg' | 'no-fx')를 돌려준다. */
+  function hybridCostKrw(row, opts) {
+    row = row || {}; opts = opts || {};
+    var pos = function (v) { return v != null && v !== '' && isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null; };
+    var direct = pos(row.costKrw);
+    if (direct != null) return { krw: direct, fx: null, source: 'krw' };
+    var avg = pos(row.avgCost);
+    if (avg == null) return { krw: null, fx: null, source: 'no-avg' };
+    if (opts.currency === 'KRW') return { krw: avg, fx: 1, source: 'krw-account' };
+    var fx = pos(row.avgFx);
+    if (fx != null) return { krw: avg * fx, fx: fx, source: 'row-fx' };
+    fx = pos(opts.acctAvgFx);
+    if (fx != null) return { krw: avg * fx, fx: fx, source: 'account-fx' };
+    return { krw: null, fx: null, source: 'no-fx' };
+  }
+
+  /** 저장된 '기실현 양도손익'을 지금 주문의 귀속 연도에 맞춰 읽는다. 해외주식 양도손익은 해마다 새로 세고 손실도 넘어가지 않는다.
+   *  해가 지났으면 0, 연도를 모르는 옛 저장값은 안전한 쪽(공제를 줄이는 이익)만 센다. */
+  function hybridYtdFor(saved, taxYear) {
+    var raw = saved ? saved.ytdRealizedGainKrw : null;
+    var v = raw != null && raw !== '' && isFinite(Number(raw)) ? Number(raw) : null;
+    if (v == null) return { value: 0, status: 'none', year: null, saved: null };
+    var y = Number(saved.ytdYear);
+    if (!(y >= 2000 && y <= 2100)) return { value: Math.max(0, v), status: 'unknown-year', year: null, saved: v };
+    if (y === taxYear) return { value: v, status: 'ok', year: y, saved: v };
+    return { value: 0, status: y < taxYear ? 'past-year' : 'future-year', year: y, saved: v };
+  }
+
+  /** opts: buildAccrualPlan 옵션 + { accountId|accountMeta, currency('USD'|'KRW', 과세 계좌 기본 'USD'),
+   *   rows[].avgCost(계좌 통화) · rows[].avgFx(종목 매입 환율) · rows[].costKrw(원화 취득단가/주) · acctAvgFx(계좌 평균 매입 환율),
+   *   ytdRealizedGainKrw(원, 기본 0), fxRate(지금 원/달러), sellBlock(과세 계좌 매도를 모두 보류할 사유) } */
   function buildHybridSellPlan(opts) {
     opts = opts || {};
     var base = buildAccrualPlan(opts);
@@ -1337,7 +1636,8 @@
     var bandPp = base.bandPp;
     var lotSize = Number(opts.lotSize) || 0;
     var unit = lotSize > 0 ? lotSize : 0.0001;
-    var fxRate = Number(opts.fxRate) > 0 ? Number(opts.fxRate) : 1;
+    var currency = opts.currency || (policy.taxable ? 'USD' : 'KRW');
+    var fxRate = currency === 'KRW' ? 1 : Number(opts.fxRate) > 0 ? Number(opts.fxRate) : null;
     var ytdIn = Number(opts.ytdRealizedGainKrw);
     if (!isFinite(ytdIn)) ytdIn = 0;
     var ytd = ytdIn;
@@ -1357,6 +1657,9 @@
       ro0.avgCostMissing = ro0.avgCost == null;
       ro0.hybridSell = false; ro0.hybridFullSell = false; ro0.hybridLossSell = false; ro0.hybridPartialSell = false;
       ro0.sellHold = false; ro0.holdReason = null; ro0.hybridPotentialQty = 0; ro0.hybridSellQty = 0; ro0.hybridDeferredQty = 0; ro0.realizedGainKrw = 0;
+      var ck = policy.taxable ? hybridCostKrw(src, { currency: currency, acctAvgFx: opts.acctAvgFx }) : { krw: null, fx: null, source: null };
+      ro0.costKrw = ck.krw; ro0.costFx = ck.fx; ro0.costSource = ck.source;
+      ro0.gainPerUnitKrw = ck.krw != null && fxRate != null ? ro0.price * fxRate - ck.krw : null;
     }
     var postAfterSell = function (row) {
       var v = row.heldValue + (row.side === '매수' ? row.amount : row.side === '매도' ? -row.amount : 0);
@@ -1365,8 +1668,13 @@
     };
     var sellCountH = 0, sellTotalH = 0, holdCount = 0, cappedCount = 0, lossSellCount = 0, realizedGainKrw = 0;
     /* ---------- 2단계: 밴드 초과분 매도 — 정책(계좌 메타)에 따라 ---------- */
-    for (var a = 0; a < out.length; a += 1) {
-      var r = out[a];
+    var order = out.map(function (_, i) { return i; });
+    if (policy.taxable) {
+      var late = function (i) { return out[i].gainPerUnitKrw != null && out[i].gainPerUnitKrw <= 0 ? 0 : 1; };
+      order.sort(function (x, y) { return late(x) - late(y) || x - y; });
+    }
+    for (var a = 0; a < order.length; a += 1) {
+      var r = out[order[a]];
       if (!r.sellReview || r.side === '매수') continue; /* 적립 후 밴드 안으로 돌아온 종목은 매도 없음 */
       var diffTxt = (r.diffPp >= 0 ? '+' : '−') + Math.abs(r.diffPp).toFixed(1) + '%p';
       var excessValue = r.heldValue - r.desiredValue;
@@ -1381,26 +1689,28 @@
         r.sellReview = false; r.sellReviewReason = null;
         r.reason = head + '매도 — ' + policy.note;
         postAfterSell(r);
-      } else if (r.avgCost == null) {
-        /* 안전장치 — 평균단가 없음: 임의로 매도하지 않고 보류 */
-        r.sellHold = true; r.holdReason = HYBRID_SELL_NOTE.noAvg; holdCount += 1;
-        r.sellReviewReason = '매도 보류 — ' + HYBRID_SELL_NOTE.noAvg + ' · 밴드 ±' + bandPp + '%p 초과(' + diffTxt + ') · 목표 ' + r.targetPct.toFixed(1) + '% vs 배분 후 ' + r.postPct.toFixed(1) + '%';
+      } else if (opts.sellBlock || r.gainPerUnitKrw == null) {
+        /* 안전장치 — 평균단가·매입 환율·지금 환율이 없거나 연말 결제일 경계면 임의로 매도하지 않고 보류 */
+        var holdWhy = opts.sellBlock || (r.costSource === 'no-avg' ? HYBRID_SELL_NOTE.noAvg : r.costKrw == null ? HYBRID_SELL_NOTE.noFx : HYBRID_SELL_NOTE.noRate);
+        r.sellHold = true; r.holdReason = holdWhy; holdCount += 1;
+        r.sellReviewReason = '매도 보류 — ' + holdWhy + ' · 밴드 ±' + bandPp + '%p 초과(' + diffTxt + ') · 목표 ' + r.targetPct.toFixed(1) + '% vs 배분 후 ' + r.postPct.toFixed(1) + '%';
         r.reason += ' · ' + r.sellReviewReason;
       } else {
-        var gainPerUnit = r.price - r.avgCost;
+        var gainPerUnit = r.gainPerUnitKrw;
+        /* 보여 줄 근거 — 산 금액과 판 금액을 각각 그때 환율로 바꾼 1주당 원화 */
+        var basisTxt = currency === 'KRW' ? '' : ' · 1주당 취득 ' + fmtKrw(r.costKrw) + '원' + (r.costFx ? '(매입 환율 ' + Math.round(r.costFx).toLocaleString('ko-KR') + ')' : '') + ' → 지금 ' + fmtKrw(r.price * fxRate) + '원';
         if (gainPerUnit <= 0) {
           /* 손실 종목(평가차익 ≤ 0): 양도세 없음 → 밴드 복구 매도 허용 · 손익통산(−)으로 공제 여력 증가 */
-          var lossKrw = wantQty * gainPerUnit * fxRate;
+          var lossKrw = wantQty * gainPerUnit;
           ytd += lossKrw; realizedGainKrw += lossKrw; lossSellCount += 1;
           r.side = '매도'; r.qty = wantQty; r.amount = presetRound(wantQty * r.price, 2);
           r.hybridSell = true; r.hybridFullSell = true; r.hybridLossSell = true; r.hybridSellQty = wantQty; r.realizedGainKrw = presetRound(lossKrw, 0);
           r.sellReview = false; r.sellReviewReason = null;
-          r.reason = head + '매도 — ' + HYBRID_SELL_NOTE.loss + ' (실현 손익 ' + fmtKrw(lossKrw) + '원 · 손익통산 반영)';
+          r.reason = head + '매도 — ' + HYBRID_SELL_NOTE.loss + ' (실현 손익 ' + fmtKrw(lossKrw) + '원 · 손익통산 반영)' + basisTxt;
           postAfterSell(r);
         } else {
           var allowance = Math.max(0, US_TAX_FREE_GAIN_KRW - ytd);
-          var needPerUnitKrw = gainPerUnit * fxRate;
-          var capRaw = allowance / needPerUnitKrw;
+          var capRaw = allowance / gainPerUnit;
           var capQty = presetRound(Math.floor(capRaw / unit + 1e-9) * unit, 4);
           var qty = Math.min(wantQty, capQty);
           if (!(qty > 1e-9)) {
@@ -1409,7 +1719,7 @@
             r.sellReviewReason = '매도 보류 — ' + HYBRID_SELL_NOTE.cap + ' · 잔여 공제 ' + fmtKrw(allowance) + '원 · 밴드 ±' + bandPp + '%p 초과(' + diffTxt + ') · 목표 ' + r.targetPct.toFixed(1) + '% vs 배분 후 ' + r.postPct.toFixed(1) + '%';
             r.reason += ' · ' + r.sellReviewReason;
           } else {
-            var gainKrw = qty * gainPerUnit * fxRate;
+            var gainKrw = qty * gainPerUnit;
             ytd += gainKrw; realizedGainKrw += gainKrw;
             r.side = '매도'; r.qty = qty; r.amount = presetRound(qty * r.price, 2);
             r.hybridSell = true; r.hybridSellQty = qty; r.realizedGainKrw = presetRound(gainKrw, 0);
@@ -1419,10 +1729,10 @@
               r.hybridPartialSell = true; r.hybridDeferredQty = deferred; cappedCount += 1;
               r.sellReview = true;
               r.sellReviewReason = '매도 보류(부분) — ' + HYBRID_SELL_NOTE.cap + ' · 공제 잔여 ' + fmtKrw(allowance) + '원 한도로 ' + qty + '주만 매도 · 초과분 ' + deferred + '주 보류';
-              r.reason = head + '부분 매도 ' + qty + '주(연 250만원 공제 잔여 ' + fmtKrw(allowance) + '원 한도 · 평가차익 ' + fmtKrw(gainKrw) + '원) · 초과분 ' + deferred + '주 보류 — ' + HYBRID_SELL_NOTE.cap;
+              r.reason = head + '부분 매도 ' + qty + '주(연 250만원 공제 잔여 ' + fmtKrw(allowance) + '원 한도 · 평가차익 ' + fmtKrw(gainKrw) + '원) · 초과분 ' + deferred + '주 보류 — ' + HYBRID_SELL_NOTE.cap + basisTxt;
             } else {
               r.sellReview = false; r.sellReviewReason = null;
-              r.reason = head + '매도 — 당해 양도차익 ' + fmtKrw(gainKrw) + '원 ≤ 공제 잔여 ' + fmtKrw(allowance) + '원(연 250만원 기본공제 내 · 양도세 0)';
+              r.reason = head + '매도 — 당해 양도차익 ' + fmtKrw(gainKrw) + '원 ≤ 공제 잔여 ' + fmtKrw(allowance) + '원(연 250만원 기본공제 내 · 양도세 0)' + basisTxt;
             }
           }
         }
@@ -1472,6 +1782,9 @@
     }
     var ytdAfter = ytd;
     var allowanceAfter = policy.taxable ? Math.max(0, US_TAX_FREE_GAIN_KRW - ytdAfter) : null;
+    /* 이 계획 때문에 늘어나는 세금 — 규칙대로면 0 이지만 적어 두지 않고 계산한다. */
+    var overBy = function (v) { return Math.max(0, v - US_TAX_FREE_GAIN_KRW); };
+    var expectedTax = policy.taxable ? Math.max(0, overBy(ytdAfter) - overBy(ytdIn)) * US_CAPITAL_GAINS_TAX_RATE : 0;
     var residualH = presetRound(Math.max(0, base.budget + sellTotalH - buyTotalH), 2);
     var residualNoteH = residualH > 0.005 ? base.residualNote : '';
     var noTradeH = buyCountH === 0 && sellCountH === 0 && holdCount === 0;
@@ -1502,7 +1815,8 @@
       fxRate: fxRate, ytdRealizedGainKrw: ytdIn, ytdRealizedAfterKrw: presetRound(ytdAfter, 0),
       allowanceBeforeKrw: allowanceStart == null ? null : presetRound(allowanceStart, 0),
       allowanceAfterKrw: allowanceAfter == null ? null : presetRound(allowanceAfter, 0),
-      realizedGainKrw: presetRound(realizedGainKrw, 0), expectedTaxKrw: 0, usTaxFreeGainKrw: US_TAX_FREE_GAIN_KRW,
+      realizedGainKrw: presetRound(realizedGainKrw, 0), expectedTaxKrw: presetRound(expectedTax, 0), usTaxFreeGainKrw: US_TAX_FREE_GAIN_KRW,
+      taxBasis: 'krw-at-each-settlement', sellBlock: policy.taxable ? opts.sellBlock || null : null,
     };
   }
   /* ---- V48-HYBRID-SELL-END ---- */
@@ -1644,9 +1958,10 @@
     if (!s) return 0;
     var n = Number(s.n);
     if (isFinite(n) && n >= 0) return Math.floor(n);
-    var mx = 0;
-    if (Array.isArray(s.ledgers)) s.ledgers.forEach(function (l) { var k = Number(l && l.observationCount); if (isFinite(k) && k > mx) mx = Math.floor(k); });
-    return mx;
+    /* 두 원장이 모두 채운 개월 수 — 한쪽만 앞서 있어도 성과 숫자를 먼저 열지 않는다. */
+    var mn = null;
+    if (Array.isArray(s.ledgers)) s.ledgers.forEach(function (l) { var k = Number(l && l.observationCount); if (isFinite(k) && (mn == null || k < mn)) mn = Math.floor(k); });
+    return mn == null ? 0 : Math.max(0, mn);
   }
   function slaSampleMasked(sla) { return slaSampleMonths(sla) < SLA_MASK_MONTHS; }
   function slaSampleLabel(sla) {
@@ -1680,7 +1995,7 @@
     var out = '<div class="sla-block">';
     out += '<h3 class="sla-h">표본 누적 상태</h3>';
     out += '<div class="sla-row"><span class="sla-chip' + (masked ? ' mask' : '') + '">' + esc(slaSampleLabel(sla)) + '</span>' +
-      '<span class="sla-dim">O0 2026-12-31 봉인 이후 완료된 월 기준</span></div>';
+      '<span class="sla-dim">O0(2026년 12월 월말) 봉인 이후 완료된 월 기준</span></div>';
     if (masked) {
       out += '<p class="sla-note">12개월 미만 — 수익률·성과 숫자를 표시하지 않습니다(완전 마스킹).</p>';
     } else {
@@ -1729,8 +2044,23 @@
       '. 역사 참고 구간(2016~2026) 게이트 사실: ' + esc(facts || '기록 없음') + ' — 역사 참고이며 승격 판정이 아닙니다.</p>';
   }
 
+  /** O0 봉인 상태 — 두 원장이 모두 봉인돼야 '봉인됨', 하나면 '부분 봉인'. */
+  function slaSealLabel(o0) {
+    if (!o0) return '대기';
+    if (o0.mismatch) return '앵커 불일치';
+    if (o0.sealed) return '봉인됨';
+    return o0.partial ? '부분 봉인 ' + o0.sealedCount + '/' + o0.ledgerCount : '대기';
+  }
+  function slaRunLabel(run) {
+    if (!run) return '';
+    if (run.outcome === 'success') return '성공(자료 갱신)';
+    if (run.outcome === 'no_change') return '성공(새 자료 없음)';
+    if (run.outcome === 'failure') return '실패' + (run.failedStep ? ' — ' + run.failedStep : '');
+    return '결과 기록 없음';
+  }
+
   /** 자동 수집 · 봉인 SLA 블록. */
-  function slaLiveHtml(sla) {
+  function slaLiveHtml(sla, nowMs) {
     var live = (sla && sla.live) || {};
     var hash = (sla && sla.hash) || {};
     var anchors = (sla && sla.anchors) || {};
@@ -1743,9 +2073,14 @@
     var rows = [];
     if (latest && latest.at) {
       rows.push(['최근 수집', '<b>' + esc(slaKst(latest.at)) + ' KST</b> · seq ' + esc(String(latest.seq != null ? latest.seq : '—')) + ' · ' + esc(String(latest.workflow || '—')) + '(' + esc(String(latest.event || '—')) + ') · 커밋 ' + esc(String(latest.commit || '—')) + ' · run ' + esc(String(latest.runId || '—'))]);
-      var res = esc(String(latest.result || '기록됨'));
-      if (live.recent24h === true) res += ' · 최근 24시간 내 갱신 기록 있음';
-      else if (live.recent24h === false) res += ' · 최근 24시간 초과 — 갱신 지연 가능';
+      /* 24시간 판정은 번들을 만든 때가 아니라 **지금 보는 때** 기준으로 한다. 예전에는 만든 순간의 답이 며칠이고 남았다. */
+      var runs = live.runs || {};
+      var okAt = Date.parse(runs.lastOkAt || latest.at);
+      var viewAt = nowMs != null ? nowMs : Date.now();
+      var res = runs.last ? '<b class="sla-' + (runs.last.outcome === 'failure' ? 'warn' : 'ok') + '">' + esc(slaRunLabel(runs.last)) + '</b> · ' + esc(slaKst(runs.last.at)) + ' KST' : esc(String(latest.result || '자료 갱신'));
+      if (isFinite(okAt)) res += viewAt - okAt <= 24 * 3600 * 1000 ? ' · 최근 24시간 내 성공 있음' : ' · 최근 24시간 초과 — 갱신 지연 가능';
+      if (runs.failuresLast14 > 0) res += ' · 최근 14회 중 실패 ' + esc(String(runs.failuresLast14)) + '회';
+      if (!runs.present) res += ' · <span class="sla-dim">실패 이력은 아직 기록되지 않습니다</span>';
       rows.push(['최근 실행', res]);
       var lag = esc(slaDurMin(latest.buildLagMin)) + ' (기록 − 빌드)';
       if (latest.cronLagMin != null) lag += ' · cron 예정 대비 +' + esc(slaDurMin(latest.cronLagMin));
@@ -1760,8 +2095,8 @@
     if (live.maxGapMin != null) logLine += ' · 기록 간격 최대 ' + esc(slaDurMin(live.maxGapMin)) + ' · 24시간 초과 공백 ' + esc(String(live.gapsOver24h != null ? live.gapsOver24h : 0)) + '회';
     rows.push(['수집 기록', logLine]);
 
-    var anchorTxt = o0.sealed ? 'anchor 기록됨' : 'anchor 대기';
-    var o0Text = '<b>' + (o0.sealed ? '봉인됨' : '대기') + '</b> — ' + esc(String(o0.scheduledSeal || '2027-01-01 08:30 KST')) + ' 예정' +
+    var anchorTxt = o0.sealed ? 'anchor 기록됨(2/2)' : o0.partial ? 'anchor ' + o0.sealedCount + '/' + o0.ledgerCount + ' — 나머지 대기' : 'anchor 대기';
+    var o0Text = '<b' + (o0.partial || o0.mismatch ? ' class="sla-warn"' : '') + '>' + esc(slaSealLabel(o0)) + '</b>' + ' — ' + (o0.sealed ? '예정 시각 ' : '') + esc(String(o0.scheduledSeal || '미국·한국 12월 마지막 종가가 모두 들어온 뒤')) + (o0.sealed ? '' : ' 예정') +
       ' · 시장별 앵커 XNYS ' + esc(slaFullDate(xUs.lastSession)) + (xUs.monthEndHoliday ? '' : ' 정상 거래일') +
       ' · XKRX ' + esc(slaFullDate(xKr.lastSession)) + (xKr.monthEndHoliday ? ' (' + esc(String(xKr.holidayName || '휴장')) + ' → 직전 거래일)' : '') +
       ' · 현재 관측 ' + esc(String(o0.observationCount != null ? o0.observationCount : 0)) + '건 / ' + anchorTxt;
@@ -1854,7 +2189,7 @@
     }
     return '<section class="card sec-sla" id="sla-viewer"><details class="sla-details">' + head +
       '<div class="sla-body">' +
-      slaSampleHtml(a) + slaBandHtml(a) + slaLiveHtml(a) + slaEngineHtml(a) +
+      slaSampleHtml(a) + slaBandHtml(a) + slaLiveHtml(a, null) + slaEngineHtml(a) +
       '<p class="sla-foot">읽기 전용 — 기존 로그 파일(수집 기록 · 전진 섀도우 원장 · 관측 밴드 · 월별 스냅숏)만 읽어 만든 요약입니다. 새 기록·판정·평가를 만들지 않으며 판단·비중·주문·로그를 바꾸지 않습니다. · 번들 생성 ' + esc(slaKst(a.generatedAt)) + ' KST</p>' +
       '</div></details></section>';
   }
@@ -1922,9 +2257,9 @@
         second: g.stateLog.second,
       },
       stopListAnswers: state.stopList || {},
-      manualStage: state.manualStage || null,
-      evacuation: state.evacuation || null,
-      macroOverrides: (state.macro && state.macro[account.market]) || {},
+      manualStage: unexpired(state.manualStage),
+      evacuation: unexpired(state.evacuation),
+      macroOverrides: liveMacroOverrides(account.market),
       creditSpread: state.creditSpread == null ? null : Number(state.creditSpread),
       /* 23라운드 ② — 이익축 보완(FRED CPATAX). 엔진이 미국 계좌에만 쓰고, 단계 판정에는 넣지 않는다. */
       profitFallback: MCB && MCB.profitFallback ? MCB.profitFallback : null,
@@ -1963,6 +2298,23 @@
     return b && Array.isArray(b.indicators) && b.indicators.length ? b : null;
   }
 
+  /** 만료일이 지난 예외(수동 단계·급락장 가이드)는 계산에 넣지 않는다. 엔진은 날짜를 적기만 하고 끄지 않는다. */
+  function unexpired(x) {
+    return x && !(x.expiresAt && x.expiresAt < todayISO()) ? x : null;
+  }
+  /** 직접 고친 지표 값 중 지금도 유효한 것 — 고친 뒤 더 새로운 발표가 들어온 지표는 새 발표를 쓴다. */
+  function liveMacroOverrides(market) {
+    var saved = (state.macro && state.macro[market]) || {};
+    var out = {};
+    (macroWithAuto(market === 'kr' ? F.macroKR : F.macroUS).indicators || []).forEach(function (ind) {
+      var o = saved[ind.id];
+      if (!o) return;
+      var since = o.savedFor || o.obsDate;
+      if (since && ind.obsDate && String(ind.obsDate) > String(since)) return;
+      out[ind.id] = o;
+    });
+    return out;
+  }
   function macroWithAuto(base) {
     var block = autoIndicators();
     if (!block) return base;
@@ -2257,7 +2609,7 @@
     if (!MCE.cycle || !MCE.cycle.softHardDivergence) return null;
     if (!MCC || !MCC.us || !MCC.us.rows || !MCC.us.rows.length) return null;
     var base = macroWithAuto(F.macroUS);
-    var inds = MCE.applyMacroOverrides(base.indicators || [], (state.macro && state.macro.us) || {});
+    var inds = MCE.applyMacroOverrides(base.indicators || [], liveMacroOverrides('us'));
     var pick = function (id) {
       return inds.filter(function (i) { return i.id === id; })[0] || null;
     };
@@ -2367,7 +2719,7 @@
     };
   }
 
-  var BENCH_CACHE = { key: null, byAccount: {} };
+  var BENCH_CACHE = { key: null, byAccount: {}, error: {} };
 
   /* 계좌별 '내 전략 vs 정적 벤치마크(A)' 요약 — backtest.json 실데이터를 같은 조건으로 다시 계산한다.
      정적 벤치마크(A)는 엔진이 runBacktest 안에서 staticMix(targetsBySeason)(4계절 단순평균 고정)으로 돌린
@@ -2375,7 +2727,7 @@
   function canonicalBench(id) {
     if (!MCB || !MCB.accounts || !MCB.accounts[id]) return null;
     var key = String((MCB.meta && MCB.meta.builtAt) || '');
-    if (BENCH_CACHE.key !== key) BENCH_CACHE = { key: key, byAccount: {} };
+    if (BENCH_CACHE.key !== key) BENCH_CACHE = { key: key, byAccount: {}, error: {} };
     if (BENCH_CACHE.byAccount[id] !== undefined) return BENCH_CACHE.byAccount[id];
     var a = MCB.accounts[id];
     var res = null;
@@ -2383,9 +2735,11 @@
       res = runBtCore(id, canonicalBtCfg(a), { withStarts: false });
     } catch (e) {
       res = null;
+      BENCH_CACHE.error[id] = String((e && e.message) || e); /* 화면에 이유를 보여 준다 — 예전에는 삼키고 카드를 지웠다 */
     }
     if (!res || !res.headline || !res.headline.bench) {
       BENCH_CACHE.byAccount[id] = null;
+      if (!BENCH_CACHE.error[id]) BENCH_CACHE.error[id] = '비교 결과가 비어 있음';
       return null;
     }
     var h = res.headline;
@@ -3028,7 +3382,7 @@
   /* ---- V44-COMPARE-DATA-END ---- */
 
   /* ---- V48-HYBRID-DATA-START ---- */
-  var HYBRID_SELL_MEASURED = {"schema":"hybrid-sell-measured/v2","version":"v48","rule":{"id":"hybrid-sell-v1","usTaxFreeGainKrw":2500000,"usCapitalGainsTaxRate":0.22,"text":"1단계 적립금 우선 배분(전 계좌) → 2단계 밴드 ±5%p 초과 시: 한국 ISA·미국 ISA는 목표 비중까지 매도(비과세·손익통산) · 미국 직투는 연 250만원 양도차익 기본공제 잔여액 안에서만 매도(초과분 보류 · 손실 종목은 전액 허용) → 3단계 매도 대금은 목표 미달 종목에 재투자"},"meta":{"generatedAt":"2026-12-27T11:37:42.404Z","dataFile":"/workspace/tmp/bt631/backtest-2026-12-19.json","dataBuiltAt":"2026-12-19T22:26:42.349Z","dataSha256":"f04c0728bd78cdd057ddd043ba0ae08ce5ce00d621d1e75eed52a80d11ee902c","endDate":"2026-12-18","planSimNote":"plan = 앱 주문표 함수(buildAccrualPlan / buildHybridSellPlan)를 매월 첫 거래일 종가에 그대로 집행 · 수수료 차감 · 미국 직투 full 은 실현차익 22% 과세","engineSimNote":"engine = 2026-12-24 실측 방식(deployCash + 밴드 rebalance + K75 주식 75% 상한) · full 은 동결 실측과 같은 입력","frozenBaseline":"2026-12-24 3계좌 실측(bt_3acct_allstatic_k75_report.txt) · Opus 5.6 리뷰(2026-12-27) B1 무매도 표"},"windows":{"full":{"start":"2004-11-18","end":"2026-12-18"},"y2017":{"start":"2017-10-17","end":"2026-12-18"}},"modes":{"none":{"key":"none","label":"무매도 (적립금 우선 배분만)","short":"무매도"},"full":{"key":"full","label":"전 계좌 매도 (밴드 초과 시 전량)","short":"전 계좌 매도"},"hybrid":{"key":"hybrid","label":"하이브리드 v48 (ISA 밴드 매도 · 미국 직투 연 250만원 공제 내 매도)","short":"하이브리드 v48"}},"parity":{"engineFull":{"cagr":true,"mddFull":true,"mddCommon":true,"mddKospiIsa":true,"mddUsDirect":true,"mddUsIsa":true,"turnoverFull":true,"postIsaTaxTakeHomeGeneral":true,"realizedTaxKrw":true},"planNoneVsOpus":{"mddFull":true,"mddCommon":true,"mddKospiIsa":true},"allPass":true},"plan":{"summary":{"none":{"label":"무매도 (적립금 우선 배분만)","short":"무매도","cagr":11.23,"cagrCommon":12.63,"xirrPreIsaTax":12.28,"xirrPostIsaTaxGeneral":11.93,"mddFull":-23.82,"mddCommon":-27.19,"mddKospiIsa":-41.47,"mddUsDirect":-33.86,"mddUsIsa":-25.61,"turnoverFull":3.7,"turnoverCommon":13.8,"turnoverAmountKrw":685311750,"postIsaTaxTakeHomeGeneral":2685956451,"postIsaTaxTakeHomeGeneralCommon":659149044,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":123515602,"liquidationTaxKrw":232713376,"totalTaxKrw":356228978,"saleCount":0,"trades":7366,"accountCagr":{"us-direct":9.86,"us-isa":11.45,"kospi-isa":9.49}},"full":{"label":"전 계좌 매도 (밴드 초과 시 전량)","short":"전 계좌 매도","cagr":11.01,"cagrCommon":12.83,"xirrPreIsaTax":12,"xirrPostIsaTaxGeneral":11.65,"mddFull":-24.18,"mddCommon":-23.56,"mddKospiIsa":-33.98,"mddUsDirect":-34.9,"mddUsIsa":-26,"turnoverFull":6.2,"turnoverCommon":19.6,"turnoverAmountKrw":1127721431,"postIsaTaxTakeHomeGeneral":2592025847,"postIsaTaxTakeHomeGeneralCommon":671048530,"contributionsKrw":685904800,"realizedTaxKrw":18179624,"isaMaturityTaxGeneralKrw":120019907,"liquidationTaxKrw":194330743,"totalTaxKrw":332530274,"saleCount":11,"trades":7644,"accountCagr":{"us-direct":9.48,"us-isa":11.32,"kospi-isa":9.86}},"hybrid":{"label":"하이브리드 v48 (ISA 밴드 매도 · 미국 직투 연 250만원 공제 내 매도)","short":"하이브리드 v48","cagr":11.22,"cagrCommon":12.81,"xirrPreIsaTax":12.22,"xirrPostIsaTaxGeneral":11.88,"mddFull":-24.08,"mddCommon":-23.71,"mddKospiIsa":-33.98,"mddUsDirect":-34.66,"mddUsIsa":-26,"turnoverFull":5.3,"turnoverCommon":19,"turnoverAmountKrw":974407473,"postIsaTaxTakeHomeGeneral":2668304057,"postIsaTaxTakeHomeGeneralCommon":669219006,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":120019907,"liquidationTaxKrw":229579513,"totalTaxKrw":349599420,"saleCount":20,"trades":7573,"accountCagr":{"us-direct":9.94,"us-isa":11.32,"kospi-isa":9.86},"usDirectControl":{"full":{"blockedCount":0,"blockedValueKrw":0,"cappedCount":13,"cappedDeferredKrw":569354547,"lossSellCount":0,"realizedGainKrw":0},"y2017":{"blockedCount":0,"blockedValueKrw":0,"cappedCount":1,"cappedDeferredKrw":9884392,"lossSellCount":0,"realizedGainKrw":0}}}}},"engine":{"summary":{"none":{"label":"무매도 (적립금 우선 배분만)","short":"무매도","cagr":10.8,"cagrCommon":12.39,"xirrPreIsaTax":11.77,"xirrPostIsaTaxGeneral":11.42,"mddFull":-21.98,"mddCommon":-26.45,"mddKospiIsa":-41.3,"mddUsDirect":-36.17,"mddUsIsa":-23.16,"turnoverFull":3.9,"turnoverCommon":13.9,"turnoverAmountKrw":685310579,"postIsaTaxTakeHomeGeneral":2518157757,"postIsaTaxTakeHomeGeneralCommon":648116310,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":113754667,"liquidationTaxKrw":210441380,"totalTaxKrw":324196047,"saleCount":0,"trades":5010,"accountCagr":{"us-direct":9.4,"us-isa":11.03,"kospi-isa":9.49}},"full":{"label":"전 계좌 매도 (밴드 초과 시 전량)","short":"전 계좌 매도","cagr":10.79,"cagrCommon":12.48,"xirrPreIsaTax":11.82,"xirrPostIsaTaxGeneral":11.47,"mddFull":-21.3,"mddCommon":-22.82,"mddKospiIsa":-32.55,"mddUsDirect":-36.17,"mddUsIsa":-23.16,"turnoverFull":7.2,"turnoverCommon":20.2,"turnoverAmountKrw":1257084377,"postIsaTaxTakeHomeGeneral":2533080084,"postIsaTaxTakeHomeGeneralCommon":653294408,"contributionsKrw":685904800,"realizedTaxKrw":18686917,"isaMaturityTaxGeneralKrw":114917873,"liquidationTaxKrw":190207252,"totalTaxKrw":323812042,"saleCount":7,"trades":6186,"accountCagr":{"us-direct":9.34,"us-isa":11.05,"kospi-isa":9.76}},"hybrid":{"label":"하이브리드 v48 (ISA 밴드 매도 · 미국 직투 연 250만원 공제 내 매도)","short":"하이브리드 v48","cagr":10.82,"cagrCommon":12.48,"xirrPreIsaTax":11.81,"xirrPostIsaTaxGeneral":11.46,"mddFull":-21.3,"mddCommon":-22.82,"mddKospiIsa":-32.55,"mddUsDirect":-36.17,"mddUsIsa":-23.16,"turnoverFull":6.2,"turnoverCommon":20.2,"turnoverAmountKrw":1084045012,"postIsaTaxTakeHomeGeneral":2530226111,"postIsaTaxTakeHomeGeneralCommon":653294408,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":114917873,"liquidationTaxKrw":208863885,"totalTaxKrw":323781758,"saleCount":9,"trades":6261,"accountCagr":{"us-direct":9.4,"us-isa":11.05,"kospi-isa":9.76},"usDirectControl":{"years":{"2024":{"year":2024,"realizedGainKrw":2499988.5923347003,"sells":1,"blockedSells":0,"blockedValueKrw":0,"soldValueKrw":2724017.6602060203,"allowanceStartKrw":2500000,"cappedCount":1},"2025":{"year":2025,"realizedGainKrw":2499982.7231108295,"sells":1,"blockedSells":0,"blockedValueKrw":0,"soldValueKrw":2664065.8822017605,"allowanceStartKrw":2500000,"cappedCount":1},"2026":{"year":2026,"realizedGainKrw":2499995.131943682,"sells":2,"blockedSells":6,"blockedValueKrw":495887474.53497595,"soldValueKrw":3261510.3566031,"allowanceStartKrw":2500000,"cappedCount":2}},"totals":{"sellCount":4,"sellValueKrw":8649593.89901088,"blockedCount":6,"blockedValueKrw":495887474.53497595,"cappedCount":4,"cappedSoldValueKrw":8649593.89901088,"cappedDeferredValueKrw":279964704.22603106,"realizedGainKrw":7499966.4473892115,"realizedLossKrw":0,"realizedTaxKrw":0,"lossSellCount":0,"lossSellValueKrw":0},"log":[{"date":"2024-07-01","key":"XLK","action":"capped","qty":17.5073,"gainKrw":2499989,"ytdRealizedGainKrw":2499989,"allowanceAfterKrw":11},{"date":"2025-11-03","key":"XLK","action":"capped","qty":12.4296,"gainKrw":2499983,"ytdRealizedGainKrw":2499983,"allowanceAfterKrw":17},{"date":"2026-03-02","key":"GLD","action":"capped","qty":4.6271,"gainKrw":2499967,"ytdRealizedGainKrw":2499967,"allowanceAfterKrw":33},{"date":"2026-06-01","key":"XLK","action":"capped","qty":0.0001,"gainKrw":28,"ytdRealizedGainKrw":2499995,"allowanceAfterKrw":5},{"date":"2026-07-01","key":"XLK","action":"blocked","wantValueKrw":96973638,"allowanceKrw":5},{"date":"2026-08-03","key":"XLK","action":"blocked","wantValueKrw":81915072,"allowanceKrw":5},{"date":"2026-09-01","key":"XLK","action":"blocked","wantValueKrw":82670249,"allowanceKrw":5},{"date":"2026-10-01","key":"XLK","action":"blocked","wantValueKrw":94539514,"allowanceKrw":5},{"date":"2026-11-02","key":"XLK","action":"blocked","wantValueKrw":72799911,"allowanceKrw":5},{"date":"2026-12-01","key":"XLK","action":"blocked","wantValueKrw":66989091,"allowanceKrw":5}]}}}}};
+  var HYBRID_SELL_MEASURED = {"schema":"hybrid-sell-measured/v2","version":"v48","rule":{"id":"hybrid-sell-v1","usTaxFreeGainKrw":2500000,"usCapitalGainsTaxRate":0.22,"taxBasis":"krw-at-each-settlement","text":"1단계 적립금 우선 배분(전 계좌) → 2단계 밴드 ±5%p 초과 시: 한국 ISA·미국 ISA는 목표 비중까지 매도(비과세·손익통산) · 미국 직투는 연 250만원 양도차익 기본공제 잔여액 안에서만 매도(초과분 보류 · 손실 종목은 전액 허용) → 3단계 매도 대금은 목표 미달 종목에 재투자"},"meta":{"generatedAt":"2026-12-27T15:13:13.838Z","dataFile":"git c20bec6:data/backtest.json","dataBuiltAt":"2026-12-19T22:26:42.349Z","dataSha256":"f04c0728bd78cdd057ddd043ba0ae08ce5ce00d621d1e75eed52a80d11ee902c","endDate":"2026-12-18","planSimNote":"plan = 앱 주문표 함수(buildAccrualPlan / buildHybridSellPlan)를 매월 첫 거래일 종가에 그대로 집행 · 수수료 차감 · 미국 직투 양도차익은 산 날·판 날 환율로 각각 환산한 원화 기준(2026-12-28 수정), 전 계좌 매도는 그해 순이익에서 250만원을 뺀 나머지에 22% 과세","engineSimNote":"engine = 2026-12-24 실측 방식(deployCash + 밴드 rebalance + K75 주식 75% 상한) · full 은 동결 실측과 같은 입력","frozenBaseline":"2026-12-24 3계좌 실측(bt_3acct_allstatic_k75_report.txt) · Opus 5.6 리뷰(2026-12-27) B1 무매도 표"},"windows":{"full":{"start":"2004-11-18","end":"2026-12-18"},"y2017":{"start":"2017-10-17","end":"2026-12-18"}},"modes":{"none":{"key":"none","label":"무매도 (적립금 우선 배분만)","short":"무매도"},"full":{"key":"full","label":"전 계좌 매도 (밴드 초과 시 전량)","short":"전 계좌 매도"},"hybrid":{"key":"hybrid","label":"하이브리드 v48 (ISA 밴드 매도 · 미국 직투 연 250만원 공제 내 매도)","short":"하이브리드 v48"}},"parity":{"engineFull":{"cagr":true,"mddFull":true,"mddCommon":true,"mddKospiIsa":true,"mddUsDirect":true,"mddUsIsa":true,"turnoverFull":true,"postIsaTaxTakeHomeGeneral":true,"realizedTaxKrw":true},"planNoneVsOpus":{"mddFull":true,"mddCommon":true,"mddKospiIsa":true},"allPass":true},"plan":{"summary":{"none":{"label":"무매도 (적립금 우선 배분만)","short":"무매도","cagr":11.23,"cagrCommon":12.63,"xirrPreIsaTax":12.25,"xirrPostIsaTaxGeneral":11.9,"mddFull":-23.82,"mddCommon":-27.19,"mddKospiIsa":-41.47,"mddUsDirect":-33.86,"mddUsIsa":-25.61,"turnoverFull":3.7,"turnoverCommon":13.8,"turnoverAmountKrw":685311750,"postIsaTaxTakeHomeGeneral":2676129311,"postIsaTaxTakeHomeGeneralCommon":657800243,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":123515602,"liquidationTaxKrw":242540516,"totalTaxKrw":366056118,"saleCount":0,"trades":7366,"accountCagr":{"us-direct":9.86,"us-isa":11.45,"kospi-isa":9.49}},"full":{"label":"전 계좌 매도 (밴드 초과 시 전량)","short":"전 계좌 매도","cagr":11.04,"cagrCommon":12.84,"xirrPreIsaTax":12.02,"xirrPostIsaTaxGeneral":11.67,"mddFull":-23.91,"mddCommon":-23.56,"mddKospiIsa":-33.98,"mddUsDirect":-34.66,"mddUsIsa":-26,"turnoverFull":6.5,"turnoverCommon":19.6,"turnoverAmountKrw":1175935400,"postIsaTaxTakeHomeGeneral":2598333643,"postIsaTaxTakeHomeGeneralCommon":669740549,"contributionsKrw":685904800,"realizedTaxKrw":21836033,"isaMaturityTaxGeneralKrw":120019907,"liquidationTaxKrw":202678509,"totalTaxKrw":344534449,"saleCount":11,"trades":7643,"accountCagr":{"us-direct":9.56,"us-isa":11.32,"kospi-isa":9.86}},"hybrid":{"label":"하이브리드 v48 (ISA 밴드 매도 · 미국 직투 연 250만원 공제 내 매도)","short":"하이브리드 v48","cagr":11.23,"cagrCommon":12.81,"xirrPreIsaTax":12.19,"xirrPostIsaTaxGeneral":11.85,"mddFull":-24.09,"mddCommon":-23.71,"mddKospiIsa":-33.98,"mddUsDirect":-34.66,"mddUsIsa":-26,"turnoverFull":5.3,"turnoverCommon":19,"turnoverAmountKrw":972933125,"postIsaTaxTakeHomeGeneral":2658116619,"postIsaTaxTakeHomeGeneralCommon":667300318,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":120019907,"liquidationTaxKrw":240328885,"totalTaxKrw":360348792,"saleCount":20,"trades":7571,"accountCagr":{"us-direct":9.94,"us-isa":11.32,"kospi-isa":9.86},"usDirectControl":{"full":{"blockedCount":71,"blockedValueKrw":4803404388,"cappedCount":13,"cappedDeferredKrw":572286442,"lossSellCount":0,"realizedGainKrw":24211052,"fxOnlyGainKrw":1206276,"realizedTaxKrw":0},"y2017":{"blockedCount":0,"blockedValueKrw":0,"cappedCount":1,"cappedDeferredKrw":10135818,"lossSellCount":0,"realizedGainKrw":2499960,"fxOnlyGainKrw":164796,"realizedTaxKrw":0}}}}},"engine":{"summary":{"none":{"label":"무매도 (적립금 우선 배분만)","short":"무매도","cagr":10.8,"cagrCommon":12.39,"xirrPreIsaTax":11.77,"xirrPostIsaTaxGeneral":11.42,"mddFull":-21.98,"mddCommon":-26.45,"mddKospiIsa":-41.3,"mddUsDirect":-36.17,"mddUsIsa":-23.16,"turnoverFull":3.9,"turnoverCommon":13.9,"turnoverAmountKrw":685310579,"postIsaTaxTakeHomeGeneral":2518157757,"postIsaTaxTakeHomeGeneralCommon":648116310,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":113754667,"liquidationTaxKrw":210441380,"totalTaxKrw":324196047,"saleCount":0,"trades":5010,"accountCagr":{"us-direct":9.4,"us-isa":11.03,"kospi-isa":9.49}},"full":{"label":"전 계좌 매도 (밴드 초과 시 전량)","short":"전 계좌 매도","cagr":10.79,"cagrCommon":12.48,"xirrPreIsaTax":11.82,"xirrPostIsaTaxGeneral":11.47,"mddFull":-21.3,"mddCommon":-22.82,"mddKospiIsa":-32.55,"mddUsDirect":-36.17,"mddUsIsa":-23.16,"turnoverFull":7.2,"turnoverCommon":20.2,"turnoverAmountKrw":1257084377,"postIsaTaxTakeHomeGeneral":2533080084,"postIsaTaxTakeHomeGeneralCommon":653294408,"contributionsKrw":685904800,"realizedTaxKrw":18686917,"isaMaturityTaxGeneralKrw":114917873,"liquidationTaxKrw":190207252,"totalTaxKrw":323812042,"saleCount":7,"trades":6186,"accountCagr":{"us-direct":9.34,"us-isa":11.05,"kospi-isa":9.76}},"hybrid":{"label":"하이브리드 v48 (ISA 밴드 매도 · 미국 직투 연 250만원 공제 내 매도)","short":"하이브리드 v48","cagr":10.82,"cagrCommon":12.48,"xirrPreIsaTax":11.81,"xirrPostIsaTaxGeneral":11.46,"mddFull":-21.3,"mddCommon":-22.82,"mddKospiIsa":-32.55,"mddUsDirect":-36.17,"mddUsIsa":-23.16,"turnoverFull":6.2,"turnoverCommon":20.2,"turnoverAmountKrw":1084045012,"postIsaTaxTakeHomeGeneral":2530226111,"postIsaTaxTakeHomeGeneralCommon":653294408,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":114917873,"liquidationTaxKrw":208863885,"totalTaxKrw":323781758,"saleCount":9,"trades":6261,"accountCagr":{"us-direct":9.4,"us-isa":11.05,"kospi-isa":9.76},"usDirectControl":{"years":{"2024":{"year":2024,"realizedGainKrw":2499988.5923347003,"sells":1,"blockedSells":0,"blockedValueKrw":0,"soldValueKrw":2724017.6602060203,"allowanceStartKrw":2500000,"cappedCount":1},"2025":{"year":2025,"realizedGainKrw":2499982.7231108295,"sells":1,"blockedSells":0,"blockedValueKrw":0,"soldValueKrw":2664065.8822017605,"allowanceStartKrw":2500000,"cappedCount":1},"2026":{"year":2026,"realizedGainKrw":2499995.131943682,"sells":2,"blockedSells":6,"blockedValueKrw":495887474.53497595,"soldValueKrw":3261510.3566031,"allowanceStartKrw":2500000,"cappedCount":2}},"totals":{"sellCount":4,"sellValueKrw":8649593.89901088,"blockedCount":6,"blockedValueKrw":495887474.53497595,"cappedCount":4,"cappedSoldValueKrw":8649593.89901088,"cappedDeferredValueKrw":279964704.22603106,"realizedGainKrw":7499966.4473892115,"realizedLossKrw":0,"realizedTaxKrw":0,"lossSellCount":0,"lossSellValueKrw":0},"log":[{"date":"2024-07-01","key":"XLK","action":"capped","qty":17.5073,"gainKrw":2499989,"ytdRealizedGainKrw":2499989,"allowanceAfterKrw":11},{"date":"2025-11-03","key":"XLK","action":"capped","qty":12.4296,"gainKrw":2499983,"ytdRealizedGainKrw":2499983,"allowanceAfterKrw":17},{"date":"2026-03-02","key":"GLD","action":"capped","qty":4.6271,"gainKrw":2499967,"ytdRealizedGainKrw":2499967,"allowanceAfterKrw":33},{"date":"2026-06-01","key":"XLK","action":"capped","qty":0.0001,"gainKrw":28,"ytdRealizedGainKrw":2499995,"allowanceAfterKrw":5},{"date":"2026-07-01","key":"XLK","action":"blocked","wantValueKrw":96973638,"allowanceKrw":5},{"date":"2026-08-03","key":"XLK","action":"blocked","wantValueKrw":81915072,"allowanceKrw":5},{"date":"2026-09-01","key":"XLK","action":"blocked","wantValueKrw":82670249,"allowanceKrw":5},{"date":"2026-10-01","key":"XLK","action":"blocked","wantValueKrw":94539514,"allowanceKrw":5},{"date":"2026-11-02","key":"XLK","action":"blocked","wantValueKrw":72799911,"allowanceKrw":5},{"date":"2026-12-01","key":"XLK","action":"blocked","wantValueKrw":66989091,"allowanceKrw":5}]}}}}};
   /* ---- V48-HYBRID-DATA-END ---- */
 
   function currentPresetDef() {
@@ -3057,42 +3411,59 @@
     var asOf = q.date || QUOTES.asOf || null;
     if (isUsCore(account, etfKey)) {
       var t = coreTicker(account);
-      if (t && q.coreTickers && q.coreTickers[t] != null) return { price: Number(q.coreTickers[t]), source: 'quotes', asOf: asOf };
+      if (t && q.coreTickers && q.coreTickers[t] != null) return { price: Number(q.coreTickers[t]), source: 'quotes', asOf: asOf, exchange: q.market || null };
       return null;
     }
-    if (q.prices && q.prices[etfKey] != null) return { price: Number(q.prices[etfKey]), source: 'quotes', asOf: asOf };
+    if (q.prices && q.prices[etfKey] != null) return { price: Number(q.prices[etfKey]), source: 'quotes', asOf: asOf, exchange: q.market || null };
     return null;
+  }
+  /** 예전 화면은 CORE 티커를 바꾸면 고정 가격(11-27)을 '직접 입력'으로 저장했다. 그 흔적이면 입력으로 보지 않는다. */
+  function isLeftoverCorePrice(account, etfKey, price, at) {
+    return !at && isUsCore(account, etfKey) && coreOptionList().some(function (o) { return Number(o.price) === Number(price); });
   }
   function presetRowsFor(account) {
     var h = holdingsFor(account);
-    var savedPrice = (state.accounts[account.id] && state.accounts[account.id].price) || {};
-    var savedAvgCost = (state.accounts[account.id] && state.accounts[account.id].avgCost) || {};
+    var acc = state.accounts[account.id] || {};
+    var typedAll = acc.price || {};
+    var typedAt = acc.priceAt || {};
+    var savedAvgCost = acc.avgCost || {};
     return account.etfs.map(function (etf) {
       var x = h[etf.key] || { qty: 0, price: 0 };
-      var price = Number(x.price) || 0;
       var mom = (F.momentum[account.id] || []).filter(function (r) { return String(r.symbol).split(/\s+/)[0] === etf.key; })[0];
+      var price = mom ? Number(mom.price) || 0 : Number(x.price) || 0;
       var source = 'momentum';
       var asOf = mom && mom.asOf ? mom.asOf : null;
-      if (savedPrice[etf.key] != null) {
+      var exchange = null;
+      var at = typedAt[etf.key] || null;
+      var typed = typedAll[etf.key] != null && !isLeftoverCorePrice(account, etf.key, typedAll[etf.key], at);
+      var q = quoteFor(account, etf.key);
+      var hasQuote = Boolean(q && q.price > 0);
+      /* 직접 입력한 현재가는 '입력한 날의 값'이다. 그날이나 그 뒤의 확정 종가가 들어오면 자동 기준가로 돌아간다. */
+      if (typed && !(at && hasQuote && q.asOf >= at)) {
+        price = Number(typedAll[etf.key]);
         source = 'saved';
-        asOf = null;
-      } else {
-        var q = quoteFor(account, etf.key);
-        if (q && q.price > 0) {
-          price = q.price;
-          source = 'quotes';
-          asOf = q.asOf;
-        } else if (isUsCore(account, etf.key)) {
-          var opt = coreOption(account);
-          if (opt) { price = opt.price; source = 'coreOptions'; asOf = (F.coreOptions && F.coreOptions.asOf) || null; }
-        }
+        asOf = at;
+        exchange = q ? q.exchange : null;
+      } else if (hasQuote) {
+        price = q.price;
+        source = 'quotes';
+        asOf = q.asOf;
+        exchange = q.exchange;
+      } else if (isUsCore(account, etf.key)) {
+        var opt = coreOption(account);
+        if (opt) { price = opt.price; source = 'coreOptions'; asOf = (F.coreOptions && F.coreOptions.asOf) || null; }
       }
       var qty = Number(x.qty) || 0;
       /* v48 — 평균단가(계좌 통화): 미국 직투 하이브리드 매도의 연 250만원 양도차익 공제 계산에 쓴다. 없으면 null(매도 보류). */
       var acRaw = savedAvgCost[etf.key];
       var avgCost = (acRaw != null && acRaw !== '' && isFinite(Number(acRaw)) && Number(acRaw) > 0) ? Number(acRaw) : null;
-      return { etf: etf.key, name: etfDisplayName(etf.key), role: etf.role, price: price, heldQty: qty, heldValue: qty * price, priceSource: source, priceAsOf: asOf, avgCost: avgCost };
+      return { etf: etf.key, name: etfDisplayName(etf.key), role: etf.role, price: price, heldQty: qty, heldValue: qty * price, priceSource: source, priceAsOf: asOf, priceExchange: exchange, avgCost: avgCost,
+        avgFx: (acc.avgFx || {})[etf.key], costKrw: (acc.costKrw || {})[etf.key] };
     });
+  }
+  /** 지금 내는 미국 주식 주문의 양도소득 귀속 연도(국내 결제일 기준). */
+  function usTaxYearNow() {
+    return fgUsTaxYear(Date.now(), window.MCR && window.MCR.marketCalendars);
   }
   /* 현재 계좌의 프리셋 뷰 — 운영 프리셋이면 항상 전략 기준 계산을 만든다(아카이브 l0 일 때만 null → 기존 L0 경로 보존). */
   function presetView() {
@@ -3116,20 +3487,26 @@
       id: account.id, label: accountLabel(account), name: account.name,
       taxTreatment: account.taxTreatment || (account.id === 'us-direct' ? 'taxable' : (account.id === 'us-isa' || account.id === 'kospi-isa' ? 'isa' : null)),
     };
-    var fxRate = 1;
+    var fxRate = account.currency === 'USD' ? null : 1; /* 달러 계좌인데 환율이 없으면 1로 치지 않는다 — 과세 계좌 매도를 보류한다 */
     if (account.currency === 'USD' && MCB && MCB.accounts && MCB.accounts['us-direct'] && MCB.accounts['us-direct'].fx) {
       var fxArr = MCB.accounts['us-direct'].fx;
       var fxLast = fxArr.length ? Number(fxArr[fxArr.length - 1]) : 0;
       if (fxLast > 0) fxRate = fxLast;
     }
     var savedAcc = state.accounts[account.id] || {};
+    var taxYear = usTaxYearNow();
+    var ytd = hybridYtdFor(savedAcc, taxYear.year);
+    var sellBlock = taxYear.boundary
+      ? '연말 결제일 경계(현지 ' + fgMmdd(taxYear.tradeDate) + ' 체결) — 올해 실적인지 내년 실적인지 증권사마다 달라 1월 첫 거래일에 다시 계산'
+      : ytd.status === 'future-year' ? '저장된 양도손익의 연도(' + ytd.year + '년)가 이 주문의 귀속 연도(' + taxYear.year + '년)보다 늦음 — 계좌 입력에서 확인' : null;
     var plan = buildHybridSellPlan({
       weights: targets.weights, rows: rows, bandPp: targets.bandPp,
       contribution: c.amount, cash: h.cash, addCash: h.addCash,
       lotSize: account.currency === 'USD' ? 0 : 1,
       minOrderAmount: savedMinOrder(account),
       accountMeta: acctMeta, fxRate: fxRate,
-      ytdRealizedGainKrw: savedAcc.ytdRealizedGainKrw != null ? (Number(savedAcc.ytdRealizedGainKrw) || 0) : 0,
+      ytdRealizedGainKrw: ytd.value,
+      currency: account.currency === 'USD' ? 'USD' : 'KRW', acctAvgFx: savedAcc.avgFxAll, sellBlock: sellBlock,
     });
     var byRole = {};
     plan.rows.forEach(function (r) { byRole[r.role] = (byRole[r.role] || 0) + r.targetPct; });
@@ -3140,8 +3517,21 @@
       preset: preset, account: account, strategy: targets.strategy, meta: targets.meta,
       ruleText: presetRuleText(targets.strategy), bandPp: targets.bandPp, c6: targets.c6,
       weights: targets.weights, k75: targets.k75, byRole: byRole, stockPct: presetRound(stockPct, 4), nonStockPct: presetRound(100 - stockPct, 4),
-      plan: plan, contrib: c, fxRate: fxRate,
+      plan: plan, contrib: c, fxRate: fxRate, taxYear: taxYear, ytd: ytd,
     };
+  }
+  /** 운영 전략을 보는데 시세 자료가 없을 때 — 폐기한 L0 비중으로 넘어가지 않고 비워 둔다. */
+  function presetMissingHtml() {
+    return '<p class="note warn"><b>시세 자료를 읽지 못했습니다.</b> 이 전략의 목표 비중과 주문은 계산하지 않았습니다. 연결을 확인하고 새로고침하세요. 입력한 보유 수량은 그대로 있습니다.</p>';
+  }
+  /** 매수 잠금 — 사용자가 켠 두 가지(매매 전 5문항의 '예' · 급락장 대응 가이드). 어느 전략을 보든 똑같이 적용한다. */
+  function buyLockReason() {
+    if (!model || !model.decision || !model.decision.buyLocked) return '';
+    var why = [];
+    if (model.stopList && model.stopList.buyLocked) why.push('매매 전 5문항에 "예"가 있음');
+    var ev = unexpired(state.evacuation);
+    if (ev && ev.active) why.push('급락장 대응 가이드 켜짐' + (ev.expiresAt ? '(~' + ev.expiresAt + ')' : ''));
+    return why.join(' · ') || '매수 잠금';
   }
   function presetMeasured(accountId) {
     if (!STRATEGY_COMPARE || !STRATEGY_COMPARE.perAccount) return null;
@@ -3211,7 +3601,10 @@
     var masked = Boolean(g && g.mask);
     var reviewNames = pl.rows.filter(function (r) { return r.sellReview; }).map(function (r) { return etfShortName(r.etf); });
     var rebalText;
-    if (pl.empty) {
+    var lock = buyLockReason();
+    if (lock) {
+      rebalText = '<b>매수 잠금</b> — ' + esc(lock) + ' · 이번 달 매수 수량을 내지 않습니다' + (reviewNames.length ? ' · 매도 검토 ' + reviewNames.map(esc).join(', ') : '');
+    } else if (pl.empty) {
       rebalText = '<b>보유 없음</b> — 신규 현금 ' + esc(money(pv.contrib.amount)) + '로 첫 매수 ' + pl.buyCount + '종목 (밴드 ±' + pv.bandPp + '%p)';
     } else if (masked) {
       rebalText = '<b>주문 수량 보류</b> — ' + esc(g.state === 'unknown' ? '거래일 달력 미확인' : g.state === 'wait' ? '자동수집 반영 대기' : '데이터 낡음') +
@@ -3311,11 +3704,16 @@
         ' · 회전 ' + Number(E.hybrid.turnoverFull).toFixed(1) + '% · 실현 양도세 0원(공제 내 매도).'
       : '';
     var meta = D.meta || {};
+    var ctl = hyS.usDirectControl && hyS.usDirectControl.full;
+    var heldNote = ctl && ctl.blockedCount
+      ? '<p class="note hm-note">미국 직투는 공제 한도가 계좌 크기에 비해 작아 매도가 자주 막힙니다. 이 실측에서 한 주도 못 팔고 보류한 것이 ' + ctl.blockedCount + '번, 일부만 판 것이 ' + ctl.cappedCount + '번입니다. 그래서 미국 직투의 낙폭은 무매도와 거의 같습니다(' + pct1(noneS.mddUsDirect) + ' → ' + pct1(hyS.mddUsDirect) + ').</p>'
+      : '';
     return '<div class="hm-card" id="hybrid-measured">' +
       '<p class="hm-title"><b>주문 규칙 = 실측 규칙</b> — 이 앱의 주문표 함수(적립금 우선 배분 → 하이브리드 매도)를 매월 첫 거래일 종가에 그대로 집행해 다시 잰 결과 (<b>hybrid-sell-v1</b> · v48 · ' + esc(meta.endDate || '') + ' 종료)</p>' +
       '<div class="hm-tbl-wrap"><table class="tbl hm-tbl"><thead><tr><th>규칙</th><th>TWR</th><th>MDD 전기간</th><th>MDD 2017~</th><th>한국 ISA</th><th>미국 직투</th><th>연 회전율</th><th>예상 양도세(실현)</th></tr></thead><tbody>' + trs + '</tbody></table></div>' +
       '<p class="note hm-delta">' + esc(delta) + '</p>' +
-      '<p class="note hm-note">무매도 = v45 주문표(적립금 우선 배분만 · 매도 없음). 전 계좌 매도 = 같은 주문표에서 공제 한도 없이 밴드 초과분을 전량 매도(미국 직투 실현차익 22% 과세). 하이브리드 = 한국 ISA·미국 ISA는 목표 비중까지 매도(비과세·손익통산), 미국 직투는 연 250만원 양도차익 공제 안에서만 매도 — 한도 초과분·평균단가 없는 종목은 보류. ' + esc(meta.planSimNote || '') + '</p>' +
+      '<p class="note hm-note">무매도 = v45 주문표(적립금 우선 배분만 · 매도 없음). 전 계좌 매도 = 같은 주문표에서 공제 한도 없이 밴드 초과분을 전량 매도(미국 직투는 그해 순이익에서 250만원을 뺀 나머지에 22% 과세). 하이브리드 = 한국 ISA·미국 ISA는 목표 비중까지 매도(비과세·손익통산), 미국 직투는 연 250만원 양도차익 공제 안에서만 매도 — 한도 초과분·평균단가 없는 종목은 보류. ' + esc(meta.planSimNote || '') + '</p>' +
+      heldNote +
       engNote +
       '</div>';
   }
@@ -3331,10 +3729,13 @@
     var diffTxt = (r.diffPp >= 0 ? '+' : '−') + Math.abs(r.diffPp).toFixed(1) + '%p';
     var qtyTxt = r.side === '유지' ? '—' : (Math.round(r.qty * 10000) / 10000).toLocaleString('ko-KR') + '주';
     var amtTxt = r.side === '유지' ? '—' : money(r.amount);
-    var nums = masked
+    var locked = r.side === '매수' ? buyLockReason() : '';
+    var nums = locked
+      ? '<span class="po-nums pending"><b>잠금</b><em>—</em></span>'
+      : masked
       ? '<span class="po-nums pending"><b>—</b><em>—</em></span>'
       : '<span class="po-nums"><b>' + esc(qtyTxt) + '</b><em>' + esc(amtTxt) + '</em></span>';
-    var why = masked ? '신선도 확인 후 수량 확정 (밴드 ±' + (r.bandPp != null ? r.bandPp : '') + '%p ' + diffTxt + ')' : r.reason;
+    var why = locked ? '매수 잠금 — ' + locked : masked ? '신선도 확인 후 수량 확정 (밴드 ±' + (r.bandPp != null ? r.bandPp : '') + '%p ' + diffTxt + ')' : r.reason;
     /* v48 하이브리드 — 매도 보류(평단 누락·공제 한도 초과)는 '왜 보류했는지'를, 부분 매도는 남은 보류분을 적는다. */
     var badgeSub = r.sellHold
       ? '자동 매도 주문 없음 · 보류 — ' + (r.holdReason || '') + ' (매도 수량을 만들지 않았습니다).'
@@ -3355,10 +3756,10 @@
   }
   function presetContributionHtml() {
     var pv = presetView();
-    if (!pv) return '';
+    if (!pv) return presetMissingHtml();
     var pl = pv.plan;
     var g = freshGateNow();
-    var masked = Boolean(g && g.mask);
+    var masked = Boolean(g.mask);
     /* 2026-12-27(D1) — 매수 잠금(5문항 '예' · 급락장 가이드)을 기본 전략 경로에도 적용한다.
      *  예전에는 L0 경로에만 걸려, 잠긴 상태에서도 이 주문표는 '매수 12종목'을 그대로 보여 줬다. */
     var buyLocked = Boolean(model && model.decision && model.decision.buyLocked);
@@ -3395,9 +3796,18 @@
     var allowanceLine = '';
     if (pl.policy) {
       if (pl.policy.taxable) {
-        allowanceLine = '<p class="note hm-allow">미국 직투 과세 계좌 — 올해 기실현 양도손익 <b>' + esc(wonShort(pl.ytdRealizedGainKrw || 0)) + '</b> · 연 250만원 양도차익 기본공제 잔여 <b>' + esc(wonShort(pl.allowanceBeforeKrw == null ? 0 : pl.allowanceBeforeKrw)) + '</b> → 이 계획 뒤 <b>' + esc(wonShort(pl.allowanceAfterKrw == null ? 0 : pl.allowanceAfterKrw)) + '</b>' +
-          (pl.realizedGainKrw ? ' · 이 계획 실현손익 <b>' + (pl.realizedGainKrw > 0 ? '+' : '') + esc(wonShort(pl.realizedGainKrw)) + '</b>' : '') +
-          ' · 예상 양도세 <b>0원</b>(한도 안 매도 · 초과분 보류) · 환율 ' + Number(pv.fxRate).toLocaleString('ko-KR') + '원/달러(r39-fx 계열)</p>';
+        var won0 = function (v) { return Math.round(Number(v) || 0).toLocaleString('ko-KR') + '원'; };
+        var ytdNote = pv.ytd.status === 'past-year'
+          ? '저장된 양도손익 ' + won0(pv.ytd.saved) + '은 ' + pv.ytd.year + '년 실적이라 ' + pv.taxYear.year + '년 계산에는 넣지 않았습니다.'
+          : pv.ytd.status === 'unknown-year'
+            ? '저장된 양도손익 ' + won0(pv.ytd.saved) + '에 연도가 없습니다. 이익이면 공제에서 빼고, 손실이면 무시했습니다. 계좌 입력을 열어 다시 저장하면 ' + pv.taxYear.year + '년 값으로 기록됩니다.'
+            : '';
+        allowanceLine = '<p class="note hm-allow">미국 직투 과세 계좌 — <b>' + pv.taxYear.year + '년</b>(국내 결제일 기준) 기실현 양도손익 <b>' + esc(wonShort(pl.ytdRealizedGainKrw || 0)) + '</b> · 연 250만원 양도차익 기본공제 잔여 <b>' + esc(wonShort(pl.allowanceBeforeKrw == null ? 0 : pl.allowanceBeforeKrw)) + '</b> → 이 계획 뒤 <b>' + esc(wonShort(pl.allowanceAfterKrw == null ? 0 : pl.allowanceAfterKrw)) + '</b>' +
+          (pl.realizedGainKrw ? ' · 이 계획 실현손익 <b>' + (pl.realizedGainKrw > 0 ? '+' : '') + esc(wonShort(pl.realizedGainKrw)) + '</b>(환차익 포함)' : '') +
+          (pl.expectedTaxKrw > 0 ? ' · 예상 양도세 <b>' + esc(wonShort(pl.expectedTaxKrw)) + '</b>' : ' · 예상 양도세 <b>0원</b>(한도 안 매도 · 초과분 보류)') +
+          ' · 지금 환율 ' + (pv.fxRate ? Number(pv.fxRate).toLocaleString('ko-KR') + '원/달러(r39-fx 계열)' : '없음 — 매도 보류') + '</p>' +
+          (ytdNote ? '<p class="note warn hm-ytd">' + esc(ytdNote) + '</p>' : '') +
+          (pl.sellCount > 0 ? '<p class="note hm-ytd">주문을 실제로 냈다면 계좌 입력의 ' + pv.taxYear.year + '년 양도손익을 <b>' + won0(pl.ytdRealizedAfterKrw) + '</b>으로 고쳐 두세요. 평균단가로 어림한 값입니다. 증권사가 먼저 산 주식부터 판 것으로(선입선출) 신고하면 실제 차익이 더 클 수 있으니, 주문 전에 증권사 앱의 양도소득 조회와 맞춰 보세요.</p>' : '');
       } else {
         allowanceLine = '<p class="note hm-allow">' + esc(pl.policy.note) + ' — 밴드 초과분은 목표 비중까지 매도 주문을 만들고(양도세 0원 · 손익통산), 매도 대금은 부족 종목에 재투자합니다.</p>';
       }
@@ -3407,10 +3817,10 @@
       ? '<p class="note warn">수량·금액·잔여 현금은 데이터가 최신이 되면 표시됩니다. 목표 비중·구성은 그대로입니다. 거래일 달력 미확인 시에도 같은 방식으로 가립니다.</p>'
       : '';
     var lockedNote = buyLocked
-      ? '<p class="note warn po-lock">지금은 매매 전 5문항·급락장 가이드로 매수·비중확대를 잠근 상태입니다 — 이번 달 신규 현금 매수 주문은 표시하지 않습니다(매도·축소만 허용). 매수 잠금을 풀면 같은 조건으로 다시 계산됩니다.</p>'
+      ? '<p class="note warn po-lock">지금은 매매 전 5문항·급락장 가이드로 매수·비중확대를 잠근 상태입니다(' + esc(buyLockReason()) + ') — 이번 달 신규 현금 매수 주문은 표시하지 않습니다(매도·축소만 허용' + (pl.reinvestTotal > 0.005 ? ' · 매도 대금은 재투자하지 말고 현금으로 두세요' : '') + '). 매수 잠금을 풀면 같은 조건으로 다시 계산됩니다.</p>'
       : '';
     return (
-      '<p class="note warn po-note"><b>' + esc(presetBadgeText(pv.preset)) + '</b> — ' + esc(presetRuleText(pv.strategy)) + ' · <b>하이브리드 매도 규칙 v48 (hybrid-sell-v1)</b>: 1단계 신규 현금·보유 현금을 부족한 종목에 먼저 배분(적립금 우선 배분) → 2단계 적립 후에도 밴드 ±' + pv.bandPp + '%p를 넘는 초과보유는 <b>한국 ISA·미국 ISA는 목표 비중까지 매도</b>(비과세·손익통산), <b>미국 직투는 연 250만원 양도차익 기본공제 안에서만 매도</b>하고 초과분은 보류합니다. 평균단가가 없는 과세 종목은 매도 보류.</p>' +
+      '<p class="note warn po-note"><b>' + esc(presetBadgeText(pv.preset)) + '</b> — ' + esc(presetRuleText(pv.strategy)) + ' · <b>하이브리드 매도 규칙 v48 (hybrid-sell-v1)</b>: 1단계 신규 현금·보유 현금을 부족한 종목에 먼저 배분(적립금 우선 배분) → 2단계 적립 후에도 밴드 ±' + pv.bandPp + '%p를 넘는 초과보유는 <b>한국 ISA·미국 ISA는 목표 비중까지 매도</b>(비과세·손익통산), <b>미국 직투는 연 250만원 양도차익 기본공제 안에서만 매도</b>하고 초과분은 보류합니다. 평균단가나 매입 환율이 없는 과세 종목은 매도 보류.</p>' +
       (pv.strategy === 'A_B5_K75' ? presetDriftNoteHtml() : '') +
       lockedNote +
       maskedNote +
@@ -3428,7 +3838,7 @@
   function quick30Html() {
     if (presetPreviewActive()) {
       var pv = presetView();
-      if (pv) return presetQuick30Html(pv);
+      return pv ? presetQuick30Html(pv) : '<div class="q30-inner q30-preset"><h2 class="q30-title">판단 보류</h2>' + presetMissingHtml() + '</div>';
     }
     var m = model;
     var account = accountDef();
@@ -3552,12 +3962,14 @@
     var cards = ids
       .map(function (id) {
         var c = canonicalBench(id);
-        if (!c) return '';
+        if (!c) return MCB.accounts[id] ? '<div class="vs-acct vs-failed" data-account="' + id + '"><p class="note warn"><b>' + esc(accountLabel(MCB.accounts[id])) + '</b> — 비교를 계산하지 못했습니다. ' + esc(BENCH_CACHE.error[id] || '') + '</p></div>' : '';
         got[id] = c;
         return btCompareBlock(c);
       })
       .join('');
     if (!cards) return '';
+    /* 세 계좌의 이유가 같으면 한 번만 적는다 */
+    var endNotes = Object.keys(got).map(function (id) { return btEndNote(MCB.accounts[id], got[id].end); }).filter(function (t, i, all) { return t && all.indexOf(t) === i; });
     var us = got['us-direct'];
     var isa = got['us-isa'];
     var kr = got['kospi-isa'];
@@ -3568,6 +3980,7 @@
       '<h2>내 전략 vs 정적 벤치마크</h2>' +
       '<p class="note ref-note"><b>참고 — 오리지널 4계절(L0) 기준</b> · 현재 기본 전략 AllStatic-Def10-K75 와 ① Dual-K75 의 실측 비교는 바로 아래 <b>전략 비교</b> 카드가 기준입니다. 이 카드는 L0(국면 규칙 + C6) 참고 계산입니다.</p>' +
       '<p class="hint">계좌별 <b>세금·환율 반영 성과</b>를 <b>4계절 단순평균 고정(정적 벤치마크 A)</b>과 나란히 비교합니다. 내 전략 = 1번 탭 국면 규칙 + C6 4계층 위험 상한. 막대는 전략 자체 연평균 수익률(TWR), 아래 숫자는 내 돈 기준 연평균(IRR)·최대낙폭(MDD)이며 <b>앞이 내 전략, 뒤가 정적 벤치마크 A</b>입니다.</p>' +
+      (endNotes.length ? '<p class="note bt-end">' + esc(endNotes.join(' ')) + '</p>' : '') +
       '<div class="vs-list">' + cards + '</div>' +
       '<p class="note">계산 근거 — <b>data/backtest.json</b> 실데이터를 각 계좌 기본 설정(적립식 · 기본 월 납입액 · 계좌 시작일 · C6 4계층 위험 상한 ON)으로 다시 계산했습니다. 전략과 정적 벤치마크에 같은 날짜·같은 금액·같은 거래비용·세금·환율을 적용했고, 정적 벤치마크는 위험 상한 없이 4계절 평균 비중을 고정해 적립한 결과입니다(더미 숫자 아님).</p>' +
       '<p class="note">세금·환율 — <b>미국 직투</b>: 달러 그대로 · 매도 실현차익 ' + esc(taxPct) + ' 과세 · 거래비용 ' + esc(String(us ? us.costBps : '—')) + 'bp / ' +
@@ -3592,6 +4005,9 @@
         v = { line: '고정 비중 — 계절 신호 미적용', sub: '4계절 평균 고정 · ±5%p 밴드 · C6 OFF', tone: 'info' };
       }
     }
+    var lock = buyLockReason();
+    if (presetPreviewActive() && !pv) v = { line: '시세 자료를 읽지 못해 판단을 보류합니다', sub: '연결을 확인하고 새로고침하세요.', tone: 'warn' };
+    else if (pv && lock) v = { line: '오늘은 매수·비중확대를 잠그고, 줄이는 것만 검토하세요', sub: lock, tone: 'warn' };
     /* 19라운드 P0-1 — '자동 7 + 수동 3' 하드코딩 제거. 지금 계좌의 지표에서 센다(한국 ISA는 자동 0 + 수동 10). */
     var autoCount = m.macro.indicators.filter(function (i) { return i.auto; }).length;
     var manualCount = m.macro.indicators.length - autoCount;
@@ -3812,6 +4228,7 @@
    * 아카이브 l0 경로(아래)는 계산 보존용으로만 남겼다. */
   function sectionOrdersPresetHtml(pv) {
     var pl = pv.plan;
+    var lock = buyLockReason();
     var g = freshGateNow();
     var masked = Boolean(g && g.mask);
     var rows = pl.rows
@@ -3823,6 +4240,7 @@
         var right;
         if (pl.empty) right = '목표 ' + pct(r.targetPct, 1);
         else if (r.side === '유지') right = r.sellReview ? '검토' : '유지';
+        else if (lock && r.side === '매수') right = '매수 잠금';
         else if (masked) right = r.side + ' · 수량 확인 후';
         else right = r.side + ' ' + (Math.round(r.qty * 10000) / 10000) + '주 · ' + money(r.amount);
         return (
@@ -3835,7 +4253,8 @@
       .join('');
     var orders = pl.rows.filter(function (r) { return r.side !== '유지'; });
     var orderText;
-    if (masked) orderText = '주문 수량 보류 — ' + (g.state === 'unknown' ? '거래일 달력 미확인' : g.state === 'wait' ? '자동수집 반영 대기' : '데이터 낡음');
+    if (lock) orderText = '매수 잠금 — ' + lock;
+    else if (masked) orderText = '주문 수량 보류 — ' + (g.state === 'unknown' ? '거래일 달력 미확인' : g.state === 'wait' ? '자동수집 반영 대기' : '데이터 낡음');
     else if (orders.length) orderText = orders.slice(0, 6).map(function (r) { return esc(r.etf) + ' ' + r.side + ' ' + Math.abs(r.qty) + '주'; }).join(' · ');
     else orderText = '지금은 주문 없음';
     var reviews = pl.rows.filter(function (r) { return r.sellReview; });
@@ -4995,6 +5414,14 @@
     );
   }
 
+  /** 한국 물가축에 실제로 들어간 계열 이름. 항목 QA·ECOS 901Y009 는 총지수이므로 근원이라고 적지 않는다. */
+  function cyKrCpiName(kr) {
+    var core = (kr && kr.inflation && kr.inflation.core) || {};
+    if (core.definition === 'legacy-headline') return '소비자물가 총지수(예전 계산)';
+    if (/\/QA$|901Y009/.test(String(core.series || ''))) return '소비자물가 총지수(근원 아님 · 다음 수집에서 정정)';
+    return '근원 CPI(농산물·석유류 제외)';
+  }
+
   function cyKrCard(kr) {
     if (!kr || !kr.current) {
       return '<div class="card cy-card"><h2><span class="cy-dot kr"></span>한국 3축 <span class="cy-badge">참고</span></h2><p class="note">한국 지표가 아직 없습니다. ECOS·KOSIS 키를 등록하고 <code>node tools/build_cycle.mjs</code> 를 실행하면 채워집니다.</p></div>';
@@ -5038,7 +5465,7 @@
         word: iw,
         tone: tone(iw),
         v: c.i * 3,
-        note: '근원 CPI(농산물·석유류 제외) 3M ' + pct(p.pi3, 2) + ' / 6M ' + pct(p.pi6, 2) + ' → I ' + cySigned(c.i) + '%p · 전년동월비 ' + pct(p.coreYoy, 2),
+        note: esc(cyKrCpiName(kr)) + ' 3M ' + pct(p.pi3, 2) + ' / 6M ' + pct(p.pi6, 2) + ' → I ' + cySigned(c.i) + '%p · 전년동월비 ' + pct(p.coreYoy, 2),
       }) +
       cyAxis({
         name: '금리',
@@ -5054,7 +5481,7 @@
       }) +
       (kr.live
         ? ''
-        : '<p class="note warn">이번 빌드에서 한국 지표를 받지 못해 이전 값을 보여 줍니다. ECOS_API_KEY·KOSIS_API_KEY 를 저장소 Secrets 에 넣으면 자동 갱신됩니다.</p>') +
+        : '<p class="note warn">이번 수집에서 한국 물가 자료를 새로 받지 못해 이전 값을 보여 줍니다. ' + esc((MCC && MCC.meta && MCC.meta.krSource && MCC.meta.krSource.note) || '사유가 기록되지 않았습니다.') + '</p>') +
       (c.exportAxisExcluded && c.exportStreakWarn
         ? '<p class="note warn"><b>수출 축 3개월 이상 연속 제외</b> — 수출 YoY ' + cySigned(p.expYoY) + '% 가 ' + (c.exportExcludedMonths || 0) +
           '개월째 ±40%를 넘어, 이 기간 경기 G 는 <b>' + (cyExportWeights(c) || '선행 100% / 수출 0%') + '</b> 로 계산됐습니다. ' +
@@ -5499,7 +5926,7 @@
         mode: cfg.mode,
         amount: amount,
         start: startDate,
-        end: a.end,
+        end: btSeasonEnd(a),
         bandPp: 1,
         pause: { enabled: opts.pause == null ? Boolean(cfg.pause) : Boolean(opts.pause), triggerDrawdownPct: 15, durationMonths: 12 },
         withStarts: opts.withStarts !== false,
@@ -5542,6 +5969,23 @@
 
   function MB_SEASONS() {
     return (MCB && MCB.macro && MCB.macro.seasons) || {};
+  }
+  /** 간이 시뮬레이션의 마지막 날 — 국면이 정해진 달의 마지막 거래일.
+   *  그달 국면은 전달 산업생산이 나와야(보통 그달 중순) 정해진다. 그 전에는 마지막 달이 비어 있고, 엔진은 빈 달을 만나면
+   *  계산을 거부한다(v47 A3 — '여름'으로 채우지 않는다). 그래서 매달 초·중순마다 비교 카드와 시뮬레이션이 통째로 사라졌다.
+   *  빈 달을 채우지 않고 그 앞 달까지만 계산한다. 중간 달이 비어 있으면 자료 오류이므로 엔진이 그대로 거부한다. */
+  function btSeasonEnd(a) {
+    var seasons = MB_SEASONS();
+    var dates = a.dates || [];
+    for (var i = dates.length - 1; i >= 0; i -= 1) {
+      if (dates[i] <= a.end && seasons[dates[i].slice(0, 7)]) return dates[i];
+    }
+    return a.end;
+  }
+  /** 계산이 최신 거래일보다 앞에서 끝났으면 그 이유 한 줄. */
+  function btEndNote(a, end) {
+    if (!a || !end || end.slice(0, 7) >= String(a.end).slice(0, 7)) return '';
+    return String(a.end).slice(0, 7) + ' 국면이 아직 정해지지 않아 ' + end + '까지만 계산했습니다(전달 산업생산이 발표되면 늘어납니다).';
   }
 
   function btLabel(a) {
@@ -6558,7 +7002,8 @@
           /* 비교 계산 실패는 본 결과에 영향을 주지 않는다 */
         }
       }
-      box.innerHTML = backtestResultsHtml(res, a, cfg);
+      var endNote = btEndNote(a, res.meta && res.meta.end);
+      box.innerHTML = (endNote ? '<p class="note bt-end">' + esc(endNote) + '</p>' : '') + backtestResultsHtml(res, a, cfg);
     }, 20);
   }
 
@@ -6651,21 +7096,22 @@
 
   function openMacro() {
     var market = model.macro.market;
-    var saved = (state.macro[market] = state.macro[market] || {});
+    var saved = liveMacroOverrides(market);
+    var num = function (a, b) { return esc(String(a != null ? a : b != null ? b : '')); };
     var autoCount = model.macro.indicators.filter(function (i) { return i.auto; }).length;
     var manualCount = model.macro.indicators.length - autoCount;
     var rows = model.macro.indicators
       .map(function (ind) {
         var o = saved[ind.id] || {};
-        var badge = ind.auto ? ' <span class="tag ok">자동</span>' : ' <span class="tag warn">수동</span>';
+        var badge = (ind.auto ? ' <span class="tag ok">자동</span>' : ' <span class="tag warn">수동</span>') + (saved[ind.id] ? ' <span class="tag warn">직접 고침</span>' : '');
         /* 19라운드 P1-1 — 단위가 없으면 빈 괄호 () 를 그리지 않는다. */
         var unit = ind.unit ? ' <span style="color:#8b8f86">(' + esc(String(ind.unit)) + ')</span>' : '';
         return (
           '<div class="field"><label>' + esc(ind.label) + badge + unit + '</label>' +
           '<div class="row3">' +
-          '<input type="number" step="0.01" data-m="' + esc(ind.id) + '" data-f="current" value="' + (o.current != null ? o.current : ind.current) + '" placeholder="현재" />' +
-          '<input type="number" step="0.01" data-m="' + esc(ind.id) + '" data-f="prior" value="' + (o.prior != null ? o.prior : ind.prior) + '" placeholder="전월" />' +
-          '<input type="number" step="0.01" data-m="' + esc(ind.id) + '" data-f="prior2" value="' + (o.prior2 != null ? o.prior2 : ind.prior2) + '" placeholder="2개월 전" />' +
+          '<input type="number" step="0.01" data-m="' + esc(ind.id) + '" data-f="current" value="' + num(o.current, ind.current) + '" placeholder="현재" />' +
+          '<input type="number" step="0.01" data-m="' + esc(ind.id) + '" data-f="prior" value="' + num(o.prior, ind.prior) + '" placeholder="전월" />' +
+          '<input type="number" step="0.01" data-m="' + esc(ind.id) + '" data-f="prior2" value="' + num(o.prior2, ind.prior2) + '" placeholder="2개월 전" />' +
           '</div>' +
           '<input style="margin-top:6px" type="date" data-m="' + esc(ind.id) + '" data-f="obsDate" value="' + esc(o.obsDate || ind.obsDate) + '" />' +
           '</div>'
@@ -6674,23 +7120,40 @@
       .join('');
     openModal(
       '<h3 id="modal-title">지표 값 수정</h3>' +
-      '<p class="sub">값을 바꾸면 저장 즉시 국면·게이트·주문이 다시 계산됩니다. 관측일을 비우면 데이터 품질이 LOW로 잠깁니다.</p>' +
+      '<p class="sub">바꾼 칸만 저장합니다. 저장 즉시 국면·게이트가 다시 계산되고, 그 지표의 더 새로운 발표가 들어오면 새 발표로 돌아갑니다.</p>' +
       '<p class="sub"><b>현재·전월·2개월 전</b> 세 칸을 채우세요 — 스프레드시트와 같이 ‘현재 vs 전월’·‘전월 vs 2개월 전’ 두 비교로 방향을 봅니다.</p>' +
       (market === 'us'
         ? '<p class="sub">자동 ' + autoCount + '개는 FRED 에서 매일 다시 받아옵니다 — 여기서 고친 값은 이 기기에만 남고 다음 자동 수집 값과 다를 수 있습니다. ISM ' + manualCount + '종(수동)은 이 화면에서 직접 넣는 것이 정상 경로입니다.</p>'
         : '<p class="sub">한국 ' + model.macro.indicators.length + '지표 중 ' + manualCount + '개(수출 증감률 kr-4)만 이 화면에서 직접 넣고, 나머지 ' + autoCount + '개는 한국은행 ECOS 에서 매일 자동으로 들어옵니다. 여기서 값을 넣으면 그 지표만 직접 입력값으로 덮어씁니다 — 비우면 다시 자동 수집값을 씁니다.</p>') +
       rows +
-      '<div class="actions"><button class="btn ghost" data-x="close">취소</button><button class="btn primary" data-x="macro-save">저장하고 다시 계산</button></div>'
+      '<div class="actions"><button class="btn ghost" data-x="close">취소</button>' + (Object.keys(saved).length ? '<button class="btn ghost" data-x="macro-reset">직접 고친 값 지우기</button>' : '') + '<button class="btn primary" data-x="macro-save">저장하고 다시 계산</button></div>'
     );
   }
 
+  /** 숫자 입력칸의 value 속성 — 0·빈 값·숫자가 아닌 값은 빈칸. */
+  function numAttr(v) {
+    var n = Number(v);
+    return isFinite(n) && n > 0 ? esc(String(n)) : '';
+  }
+  /** 음수도 되는 숫자 칸(기실현 양도손익). 숫자가 아니면 비운다. */
+  function signedAttr(v) {
+    var n = Number(v);
+    return v != null && v !== '' && isFinite(n) ? esc(String(n)) : '';
+  }
+  function coreOptionPriceText(account, o) {
+    var q = QUOTES && QUOTES.accounts && QUOTES.accounts[account.id];
+    var live = q && q.coreTickers && q.coreTickers[o.ticker];
+    return priceText(live != null ? live : o.price, 'USD') + ' (' + (live != null ? q.date : (F.coreOptions && F.coreOptions.asOf) || '날짜 모름') + ')';
+  }
   function openHoldings() {
     var account = accountDef();
     var saved = state.accounts[account.id] || {};
     var mainRows = account.etfs
       .map(function (etf) {
-        var q = (saved.qty && saved.qty[etf.key]) || '';
-        var p = (saved.price && saved.price[etf.key]) || '';
+        var at = (saved.priceAt && saved.priceAt[etf.key]) || null;
+        var q = numAttr(saved.qty && saved.qty[etf.key]);
+        var p = saved.price && !isLeftoverCorePrice(account, etf.key, saved.price[etf.key], at) ? numAttr(saved.price[etf.key]) : '';
+        var auto = quoteFor(account, etf.key);
         var usCore = isUsCore(account, etf.key);
         var pick = '';
         if (usCore) {
@@ -6699,7 +7162,7 @@
             '<div class="core-row"><span>매수 티커</span><select data-h="ticker" data-k="' + esc(etf.key) + '" aria-label="CORE 티커">' +
             coreOptionList()
               .map(function (o) {
-                return '<option value="' + esc(o.ticker) + '"' + (o.ticker === tick ? ' selected' : '') + '>' + esc(o.ticker) + ' · ' + esc(priceText(o.price, 'USD')) + '</option>';
+                return '<option value="' + esc(o.ticker) + '"' + (o.ticker === tick ? ' selected' : '') + '>' + esc(o.ticker) + ' · ' + esc(coreOptionPriceText(account, o)) + '</option>';
               })
               .join('') +
             '</select></div>';
@@ -6710,41 +7173,61 @@
           pick +
           '<div class="row2">' +
           '<input type="number" step="0.0001" data-h="qty" data-k="' + esc(etf.key) + '" value="' + q + '" placeholder="수량" />' +
-          '<input type="number" step="0.01" data-h="price" data-k="' + esc(etf.key) + '" value="' + p + '" placeholder="현재가" />' +
-          '</div></div>'
+          '<input type="number" step="0.01" data-h="price" data-k="' + esc(etf.key) + '" value="' + p + '" placeholder="' + esc(auto ? '자동 ' + priceText(auto.price, account.currency) : '현재가') + '" />' +
+          '</div>' + (p !== '' ? '<p class="etf-desc hfield">직접 입력한 현재가 ' + esc(at || '(날짜 모름)') + ' — 비우면 자동 기준가를 씁니다</p>' : '') + '</div>'
         );
       })
       .join('');
-    var costRows = account.etfs
-      .map(function (etf) {
-        var c = (saved.avgCost && saved.avgCost[etf.key]) || '';
-        return (
-          '<div class="field"><label>' + esc(etf.key) + '</label>' +
-          '<input type="number" step="0.01" data-h="avgCost" data-k="' + esc(etf.key) + '" value="' + c + '" placeholder="평단" />' +
-          '</div>'
-        );
-      })
-      .join('');
+    /* 달러 과세 계좌만 매입 환율·원화 취득단가 칸을 더 낸다(원화 양도차익 계산용). */
+    var costRowsHtml = function (taxUsd) {
+      return account.etfs
+        .map(function (etf) {
+          var c = numAttr(saved.avgCost && saved.avgCost[etf.key]);
+          var k = esc(etf.key);
+          return (
+            '<div class="field"><label>' + k + '</label>' +
+            (taxUsd
+              ? '<div class="row2"><input type="number" step="0.01" data-h="avgCost" data-k="' + k + '" value="' + c + '" placeholder="평단(달러)" aria-label="' + k + ' 평균단가(달러)" />' +
+                '<input type="number" step="0.01" min="0" data-h="avgFx" data-k="' + k + '" value="' + numAttr(saved.avgFx && saved.avgFx[etf.key]) + '" placeholder="매입 환율(원/달러)" aria-label="' + k + ' 평균 매입 환율(원/달러)" /></div>' +
+                '<input type="number" step="1" min="0" data-h="costKrw" data-k="' + k + '" value="' + numAttr(saved.costKrw && saved.costKrw[etf.key]) + '" placeholder="또는 원화 취득단가(원/주)" aria-label="' + k + ' 원화 취득단가(원/주)" />'
+              : '<input type="number" step="0.01" data-h="avgCost" data-k="' + k + '" value="' + c + '" placeholder="평단" />') +
+            '</div>'
+          );
+        })
+        .join('');
+    };
     /* v48 — 계좌 메타로 과세 여부 판정(미국 직투=과세 · ISA=비과세). 과세 계좌에만 '올해 기실현 양도손익' 입력을 띄운다. */
     var hPol = hybridAccountPolicy({
       id: account.id, label: accountLabel(account), name: account.name,
       taxTreatment: account.taxTreatment || (account.id === 'us-direct' ? 'taxable' : (account.id === 'us-isa' || account.id === 'kospi-isa' ? 'isa' : null)),
     });
+    var taxUsd = hPol.taxable && account.currency === 'USD';
+    var taxYear = usTaxYearNow();
+    var ytd = hybridYtdFor(saved, taxYear.year);
+    /* 지난해 값은 새해 칸에 옮겨 적지 않는다 — 저장하면 올해 값만 남는다. 연도를 모르는 옛 값은 보여 주고 확인을 받는다. */
+    var ytdShown = ytd.status === 'ok' || ytd.status === 'unknown-year' ? signedAttr(ytd.saved) : '';
     var ytdRow = hPol.taxable
-      ? '<div class="field"><label>올해 기실현 양도손익 (원 · 연 250만원 양도차익 기본공제에서 차감)</label>' +
-        '<input type="number" step="1" id="h-ytd" value="' + (saved.ytdRealizedGainKrw != null ? saved.ytdRealizedGainKrw : '') + '" placeholder="기본 0 · 손실이면 음수(손익통산)" />' +
-        '<p class="sub">하이브리드 매도 규칙(v48)이 남은 공제 한도 = max(0, 2,500,000 − 이 값) 안에서만 미국 직투 매도 수량을 만듭니다. 초과분은 매도 보류.</p></div>'
+      ? '<div class="field"><label for="h-ytd">올해 기실현 양도손익 (원 · 연 250만원 양도차익 기본공제에서 차감) · ' + taxYear.year + '년 결제분</label>' +
+        '<input type="number" step="1" id="h-ytd" data-year="' + taxYear.year + '" value="' + ytdShown + '" placeholder="기본 0 · 손실이면 음수(손익통산)" />' +
+        (ytd.status === 'past-year' ? '<p class="sub">저장돼 있던 ' + ytd.year + '년 값 ' + esc(Math.round(ytd.saved).toLocaleString('ko-KR')) + '원은 지난해 실적이라 비웠습니다.</p>' : '') +
+        (ytd.status === 'unknown-year' ? '<p class="sub">연도 없이 저장된 값입니다. ' + taxYear.year + '년 실적이 맞는지 확인하고 저장하세요.</p>' : '') +
+        '<p class="sub">하이브리드 매도 규칙(v48)이 남은 공제 한도 = max(0, 2,500,000 − 이 값) 안에서만 미국 직투 매도 수량을 만듭니다. 초과분은 매도 보류. 증권사 앱의 해외주식 양도소득(원화) 금액을 적고, 다른 증권사에서 판 것도 더하세요.</p></div>' +
+        (taxUsd
+          ? '<div class="field"><label for="h-avgfx">계좌 평균 매입 환율 (원/달러)</label>' +
+            '<input type="number" step="0.01" min="0" id="h-avgfx" data-h="avgFxAll" value="' + numAttr(saved.avgFxAll) + '" placeholder="예: 1250" />' +
+            '<p class="sub">양도차익은 산 금액과 판 금액을 각각 결제한 날의 환율로 바꿔 뺍니다. 종목별 매입 환율이나 원화 취득단가를 아래 평단가 칸에 적으면 그 값이 먼저이고, 비운 종목은 이 환율로 계산합니다. 둘 다 없으면 미국 직투 매도를 보류합니다.</p></div>'
+          : '')
       : '<p class="sub hm-hold-note">' + esc(hPol.note) + ' — 이 계좌는 양도차익 기본공제(연 250만원) 입력이 필요 없습니다.</p>';
     openModal(
       '<h3 id="modal-title">계좌 입력 · ' + esc(accountLabel(account)) + '</h3>' +
       '<p class="sub">' + esc(account.subtitle) + '. 수량과 현재가만 넣으면 주문·비중이 계산됩니다. 비워 두면 자동 수집 기준가(비수정 종가 ' + esc(quotesAsOfText()) + ')를 쓰고, 없으면 픽스처(2026-11-27 종가)로 내려갑니다.' +
       (account.id === 'us-direct' ? ' VOO·VTI는 가격이 달라 티커를 골라 주세요.' : '') + '</p>' +
-      '<div class="field"><label>현금 잔액 (' + esc(account.currency) + ')</label><input type="number" step="1" data-h="cash" value="' + (saved.cash || '') + '" /></div>' +
-      '<div class="field"><label>추가 투자금 (' + esc(account.currency) + ')</label><input type="number" step="1" data-h="addCash" value="' + (saved.addCash || '') + '" /></div>' +
-      '<div class="field"><label>최소 주문금액 (선택, 비우면 미적용 · ' + esc(account.currency) + ')</label><input type="number" step="1" min="0" id="h-min-order" value="' + (saved.minOrder != null ? saved.minOrder : '') + '" placeholder="예: 50000" /></div>' +
+      '<div class="field"><label>현금 잔액 (' + esc(account.currency) + ')</label><input type="number" step="1" data-h="cash" value="' + numAttr(saved.cash) + '" /></div>' +
+      '<div class="field"><label>추가 투자금 (' + esc(account.currency) + ')</label><input type="number" step="1" data-h="addCash" value="' + numAttr(saved.addCash) + '" /></div>' +
+      '<div class="field"><label>최소 주문금액 (선택, 비우면 미적용 · ' + esc(account.currency) + ')</label><input type="number" step="1" min="0" id="h-min-order" value="' + numAttr(saved.minOrder) + '" placeholder="예: 50000" /></div>' +
       ytdRow +
       mainRows +
-      '<details class="opt"><summary>평단가 입력 (선택 · 손익 표시 + 미국 직투 하이브리드 매도 공제 계산에 사용)</summary>' + costRows + '</details>' +
+      '<details class="opt"><summary>평단가 입력 (선택 · 손익 표시 + 미국 직투 하이브리드 매도 공제 계산에 사용)</summary>' + costRowsHtml(taxUsd) + '</details>' +
       '<div class="actions"><button class="btn ghost" data-x="close">취소</button><button class="btn primary" data-x="holdings-save">저장하고 다시 계산</button></div>'
     );
   }
@@ -6769,7 +7252,7 @@
       '<div class="field"><label>켠 이유</label><input type="text" id="ev-reason" value="' + esc(ev.reason || '') + '" /></div>' +
       '<div class="field"><label>끄는 날</label><input type="date" id="ev-expiry" value="' + esc(ev.expiresAt || '') + '" /></div>' +
       (m.macro.market === 'kr'
-        ? '<div class="field"><label>한국 신용 스프레드 (회사채 AA− − 국고3년, %p)</label><input type="number" step="0.01" id="credit" value="' + (state.creditSpread == null ? '' : state.creditSpread) + '" placeholder="예: 1.2" /></div>'
+        ? '<div class="field"><label>한국 신용 스프레드 (회사채 AA− − 국고3년, %p)</label><input type="number" step="0.01" id="credit" value="' + esc(String(state.creditSpread == null ? '' : state.creditSpread)) + '" placeholder="예: 1.2" /></div>'
         : '') +
       '<div class="actions"><button class="btn ghost" data-x="close">취소</button><button class="btn primary" data-x="decision-save">저장</button></div>'
     );
@@ -6857,7 +7340,8 @@
     if (st.loadError) {
       out +=
         '<div class="backup-bar state-error" role="alert"><span class="dot"></span><span class="txt"><b>저장된 상태를 읽지 못했어요</b>' +
-        '<small>JSON 파싱 오류(' + esc(st.loadError.message) + ') — 원본은 그대로 두었습니다. 백업 JSON이 있으면 불러와 복원하세요.</small></span>' +
+        '<small>JSON 파싱 오류(' + esc(st.loadError.message) + ') — ' + (st.loadError.kept ? '깨진 원문은 이 기기에 따로 보관했습니다.' : '저장 공간이 없어 원문을 보관하지 못했습니다.') + ' 백업 JSON이 있으면 불러와 복원하세요.</small></span>' +
+        (st.loadError.kept ? '<button type="button" class="btn" data-x="state-raw">원문 내려받기</button>' : '') +
         '<button type="button" class="btn" data-x="backup-open">백업 열기</button></div>';
     }
     if (st.banner.show) {
@@ -6917,7 +7401,9 @@
     }
     var val = validateBackupPayload(m.backup.payload, backupValidateCtx());
     if (val.errors.length) return { ok: false, code: 'VALIDATION_FAILED', errors: val.errors };
-    var diff = diffBackupPayload(currentBackupState(), m.backup.payload, backupDiffCtx(val.ignored.length));
+    /* 미리보기는 파일 원문이 아니라 '실제로 적용할 상태'와 비교한다 — 걸러낸 값·기본값으로 돌아가는 값까지 같아야 한다. */
+    var applied = { state: Object.assign(defaultState(), val.clean.state), presets: val.clean.presets, behavior: val.clean.behavior };
+    var diff = diffBackupPayload(currentBackupState(), applied, backupDiffCtx(val.ignored.length));
     return { ok: true, backup: m.backup, migratedFrom: m.migratedFrom, warnings: warnings, checksum: v.code, clean: val.clean, ignored: val.ignored, diff: diff };
   }
   function backupModalHtml() {
@@ -6979,9 +7465,10 @@
       (res.warnings.length ? '<p class="note warn">' + esc(res.warnings.join(' · ')) + '</p>' : '') +
       blocks +
       (presetLines ? '<div class="diff"><div class="dh"><b>전략</b><span class="chg">변경 ' + d.presets.length + '건</span></div><ul>' + presetLines + '</ul></div>' : '<div class="diff"><div class="dh"><b>전략</b><span class="none">변경 없음</span></div></div>') +
+      (d.rest.length ? '<div class="diff"><div class="dh"><b>그 밖의 설정</b><span class="chg">변경 ' + d.rest.length + '건</span></div><ul>' + d.rest.map(function (r) { return '<li>' + esc(r.text) + '</li>'; }).join('') + '</ul></div>' : '') +
       behLine +
       '<p class="vsum">총 변경 <b>' + d.totalChanges + '건</b> · ' + d.accountsChanged + '계좌 · 변경 없음 ' + d.accountsUnchanged + '계좌 · 무시 ' + d.ignored + '개 · schemaVersion <b>' + esc(String(b.schemaVersion)) + '</b>(지원)</p>' +
-      '<p class="note">복원 후 바로 반영 — 보유 입력·이번 달 신규 현금·CORE 티커·전략·Behavior Log. 복원된 입력으로 판정·목표 비중·주문표를 즉시 다시 계산합니다.</p>' +
+      '<p class="note">복원 후 바로 반영 — 보유 입력·이번 달 신규 현금·CORE 티커·직접 고친 지표·매매 전 5문항·전략·Behavior Log. 복원된 입력으로 판정·목표 비중·주문표를 즉시 다시 계산합니다.</p>' +
       '<p class="note"><b>적용 직전 현재 상태를 자동 스냅샷으로 저장합니다</b> — 문제가 생기면 [되돌리기] 1회로 복구. 파싱 오류·체크섬 불일치면 적용하지 않고 기존 상태를 그대로 둡니다(롤백).</p>' +
       '<p class="note warn"><b>평문 파일</b> — 보유 수량·현금이 그대로 담깁니다. 보관: 이 기기 문서 폴더 또는 개인 전용 클라우드. <b>공개 저장소·단톡방·메일 첨부 금지.</b></p>' +
       '<div class="actions">' +
@@ -6991,6 +7478,21 @@
     );
   }
   var backupPending = null;
+  function downloadJson(name, text) {
+    var url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+  function doExportBrokenState() {
+    var kept = readLocalJson(STORE_BROKEN, null);
+    if (!kept || typeof kept.raw !== 'string') { toast('보관한 원문이 없습니다'); return; }
+    downloadJson('macro-cycle-broken-' + String(kept.at || '').slice(0, 10) + '.txt', kept.raw);
+  }
   function doExportBackup() {
     var st = backupBannerState();
     var now = new Date();
@@ -7003,15 +7505,7 @@
     });
     var name = backupFileName(now);
     try {
-      var blob = new Blob([JSON.stringify(env, null, 1)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      downloadJson(name, JSON.stringify(env, null, 1));
     } catch (e) { /* file:// 등에서 다운로드가 막혀도 서명 기록은 남긴다 */ }
     st.meta.lastExportAt = env.createdAt;
     st.meta.lastExportSig = backupSignature(state, currentPresets());
@@ -7141,21 +7635,31 @@
 
   /* ---------------- G-1 신선도 게이트 — 화면 계산 ---------------- */
   var fgMemo = null;
+  /** 자동수집 마지막 성공 시각 — 새 자료가 없던 휴일 실행도 '성공'으로 센다(워크플로 실행 기록 → 없으면 자료 생성 시각). */
+  function fgLastCollectOk(builtAt) {
+    var runs = SLA && SLA.live && SLA.live.runs;
+    var ok = runs && runs.lastOkAt ? Date.parse(runs.lastOkAt) : NaN;
+    var built = Date.parse(builtAt || '');
+    return isFinite(ok) && !(isFinite(built) && built > ok) ? runs.lastOkAt : builtAt;
+  }
+  /** 판정 자체를 할 수 없을 때 — 모르면 가린다. */
+  function fgUnavailable(text) {
+    return { state: 'unknown', mask: true, hasWarn: true, items: [{ key: 'data', level: 'unknown', text: text, short: text, mask: true }], reasons: [text], okShorts: [], headline: '주문 데이터 확인 불가 — 수량을 표시하지 않습니다' };
+  }
   function computeFreshGateNow() {
     var account = accountDef();
-    if (!account || !MCB || !MCB.accounts || !MCB.accounts[account.id]) return null;
+    if (!account || !MCB || !MCB.accounts || !MCB.accounts[account.id]) return fgUnavailable('시세 자료(backtest-data.js)를 읽지 못함 — 연결을 확인하고 새로고침하세요');
     var cal = REF && REF.marketCalendars ? REF.marketCalendars : null;
     var acc = MCB.accounts[account.id];
     var ps = null;
+    var usesSignals = true;
     if (presetPreviewActive()) {
-      var rows = presetRowsFor(account);
-      var savedAny = rows.some(function (r) { return r.priceSource === 'saved'; });
-      var q = rows.filter(function (r) { return r.priceSource === 'quotes'; })[0];
-      var fx = rows.filter(function (r) { return r.priceSource === 'momentum' || r.priceSource === 'coreOptions'; })[0];
       var mkt = account.market === 'kr' ? 'kr' : 'us';
-      if (q) ps = { type: 'quotes', asOf: q.priceAsOf, market: mkt };
-      else if (fx && !savedAny) ps = { type: 'fixture', asOf: fx.priceAsOf, market: mkt };
-      else if (savedAny) ps = { type: 'saved' };
+      ps = presetRowsFor(account).map(function (r) {
+        return { type: r.priceSource === 'quotes' || r.priceSource === 'saved' ? r.priceSource : 'fixture', asOf: r.priceAsOf, market: mkt, exchange: r.priceExchange, name: etfShortName(r.etf) };
+      });
+      var meta = PRESET_STRATEGY_META[presetAccountStrategy(strategyPreset, account.id)];
+      usesSignals = !(meta && meta.fixed);
     }
     var usD = MCB.accounts['us-direct'];
     var krD = MCB.accounts['kospi-isa'];
@@ -7170,7 +7674,7 @@
       market: account.market === 'kr' ? 'kr' : 'us',
       priceEnd: acc.end,
       closes: { XNYS: usD ? usD.end : null, XKRX: krD ? krD.end : null },
-      builtAt: MCB.meta && MCB.meta.builtAt,
+      builtAt: fgLastCollectOk(MCB.meta && MCB.meta.builtAt),
       indicatorsAutoFailed: failed,
       dqRows: (model && model.dataQuality && model.dataQuality.rows) || [],
       fundamentalRows: (F.fundamental && F.fundamental[account.id]) || [],
@@ -7180,6 +7684,7 @@
       fxLastDate: usD && usD.dates ? usD.dates[usD.dates.length - 1] : null,
       fxRate: usD && usD.fx ? usD.fx[usD.fx.length - 1] : null,
       priceSource: ps,
+      usesSignals: usesSignals,
     });
   }
   /** 화면 한 번 그릴 때 한 번만 계산한다. */
@@ -7250,6 +7755,7 @@
     if (!included.length) return '';
     var usD = MCB && MCB.accounts ? MCB.accounts['us-direct'] : null;
     var fxRate = usD && usD.fx ? usD.fx[usD.fx.length - 1] : 0;
+    if (!(fxRate > 0)) return ''; /* 환율이 없으면 달러 계좌가 0원으로 섞인다 — 합치지 않는다 */
     var fxDate = usD && usD.dates ? usD.dates[usD.dates.length - 1] : null;
     var r39 = REF && REF.r39fx ? REF.r39fx : null;
     var pick = r39 && r39.decision && r39.decision.pick ? r39.decision.pick : 'U0';
@@ -7328,6 +7834,7 @@
     var act = b.dataset.x;
     if (act === 'backup-export') { e.preventDefault(); doExportBackup(); return; }
     if (act === 'backup-open') { e.preventDefault(); openBackupModal(); return; }
+    if (act === 'state-raw') { e.preventDefault(); doExportBrokenState(); return; }
     if (act === 'backup-dismiss-month') {
       var m = loadBackupMeta();
       m.reminderDismissedMonth = verdictMonth();
@@ -7405,7 +7912,7 @@
   if (buySheetBox) buySheetBox.addEventListener('change', onCoreChange);
   if (buySheetBox) buySheetBox.addEventListener('click', onV45Action);
 
-  /* C3 — 보유 입력에서 티커를 바꾸면 그 티커의 자동 기준가로 채운다. */
+  /* C3 — 보유 입력에서 티커를 바꾸면 가격 칸을 비우고 그 티커의 자동 기준가를 안내한다. */
   sheet.addEventListener('change', function (e) {
     var t = e.target;
     if (t && t.id === 'backup-file') {
@@ -7416,9 +7923,10 @@
     var k = t.dataset.k;
     var opt = coreOptionList().filter(function (o) { return o.ticker === t.value; })[0];
     var priceInput = sheet.querySelector('[data-h="price"][data-k="' + k + '"]');
+    /* 다른 티커의 가격은 남기지 않는다. 비워 두면 저장한 뒤 그 티커의 자동 기준가를 쓴다. */
     if (priceInput && opt) {
-      priceInput.value = opt.price;
-      priceInput.placeholder = opt.ticker + ' 기준가';
+      priceInput.value = '';
+      priceInput.placeholder = opt.ticker + ' ' + coreOptionPriceText(accountDef(), opt);
     }
   });
 
@@ -7587,17 +8095,23 @@
     if (!b) return;
     var act = b.dataset.x;
     if (act === 'close') return closeModal();
-    if (act === 'macro-save') {
+    if (act === 'macro-save' || act === 'macro-reset') {
       var market = model.macro.market;
-      state.macro[market] = state.macro[market] || {};
-      Array.prototype.forEach.call(sheet.querySelectorAll('[data-m]'), function (inp) {
+      var keep = act === 'macro-reset' ? {} : Object.assign({}, liveMacroOverrides(market));
+      var obsOf = {};
+      (macroWithAuto(market === 'kr' ? F.macroKR : F.macroUS).indicators || []).forEach(function (ind) { obsOf[ind.id] = ind.obsDate; });
+      if (act === 'macro-save') Array.prototype.forEach.call(sheet.querySelectorAll('[data-m]'), function (inp) {
+        /* 바꾼 칸만 저장한다. 예전에는 지표 하나를 고쳐도 열 개가 모두 굳어 자동 수집이 끊겼다. */
+        if (inp.value === inp.defaultValue) return;
         var id = inp.dataset.m;
-        var f = inp.dataset.f;
         var v = inp.value === '' ? null : inp.type === 'number' ? Number(inp.value) : inp.value;
-        state.macro[market][id] = Object.assign({}, state.macro[market][id] || {});
-        if (v === null) delete state.macro[market][id][f];
-        else state.macro[market][id][f] = v;
+        var o = (keep[id] = Object.assign({}, keep[id]));
+        if (v === null) delete o[inp.dataset.f];
+        else o[inp.dataset.f] = v;
+        o.savedFor = obsOf[id];
+        if (!Object.keys(o).some(function (k) { return k !== 'savedFor'; })) delete keep[id];
       });
+      state.macro[market] = keep;
       saveState();
       compute();
       render();
@@ -7610,9 +8124,20 @@
       Array.prototype.forEach.call(sheet.querySelectorAll('[data-h]'), function (inp) {
         var k = inp.dataset.k;
         var f = inp.dataset.h;
-        if (f === 'cash' || f === 'addCash') saved[f] = inp.value === '' ? 0 : Number(inp.value);
+        var n = Math.max(0, Number(inp.value) || 0);
+        if (f === 'cash' || f === 'addCash') saved[f] = n;
+        else if (f === 'avgFxAll') { if (n > 0) saved.avgFxAll = n; }
+        else if (f === 'avgFx' || f === 'costKrw') { if (n > 0) (saved[f] = saved[f] || {})[k] = n; }
         else if (f === 'ticker') saved.ticker[k] = inp.value;
-        else if (inp.value !== '') saved[f][k] = Number(inp.value);
+        else if (inp.value !== '') saved[f][k] = n;
+      });
+      /* 현재가를 언제 넣었는지 함께 적는다. 손대지 않은 값은 예전 날짜(없으면 없음)를 그대로 둔다. */
+      var before = state.accounts[account.id] || {};
+      saved.priceAt = {};
+      Object.keys(saved.price).forEach(function (k) {
+        var same = before.price && Number(before.price[k]) === saved.price[k];
+        var at = same ? before.priceAt && before.priceAt[k] : todayISO();
+        if (at) saved.priceAt[k] = at;
       });
       var minOrderEl = sheet.querySelector('#h-min-order');
       if (minOrderEl && minOrderEl.value !== '' && isFinite(Number(minOrderEl.value)) && Number(minOrderEl.value) > 0) {
@@ -7620,7 +8145,10 @@
       }
       /* v48 — 올해 기실현 양도손익(원 · 손실은 음수). 비우면 0 으로 본다. */
       var ytdEl = sheet.querySelector('#h-ytd');
-      if (ytdEl && ytdEl.value !== '' && isFinite(Number(ytdEl.value))) saved.ytdRealizedGainKrw = Number(ytdEl.value);
+      if (ytdEl && ytdEl.value !== '' && isFinite(Number(ytdEl.value))) {
+        saved.ytdRealizedGainKrw = Number(ytdEl.value);
+        saved.ytdYear = Number(ytdEl.dataset.year); /* 어느 해 실적인지 함께 적는다 — 새해에는 저절로 0부터 센다 */
+      }
       state.accounts[account.id] = saved;
       saveState();
       compute();
@@ -7650,7 +8178,8 @@
         ? { active: true, reason: sheet.querySelector('#ev-reason').value, expiresAt: sheet.querySelector('#ev-expiry').value, dailyFraction: 0.25 }
         : null;
       var credit = sheet.querySelector('#credit');
-      state.creditSpread = credit && credit.value !== '' ? Number(credit.value) : null;
+      /* 이 칸은 한국 계좌에만 나온다. 미국 계좌에서 저장할 때 한국 값을 지우지 않는다. */
+      if (credit) state.creditSpread = credit.value !== '' ? Number(credit.value) : null;
       saveState();
       compute();
       render();
@@ -7731,6 +8260,8 @@
     freshGate: freshGateNow,
     exposureBarHtml: exposureBarHtml,
     ledger: function () { return { state: state, presets: currentPresets(), behavior: currentBehavior() }; },
+    backupChecksum: backupChecksum,
+    backupSignature: backupSignature,
   };
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

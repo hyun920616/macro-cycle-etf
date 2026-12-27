@@ -15,10 +15,16 @@
  *  ③ 새 관측 — 날짜 오름차순, 월 중복 없음, O번호 = 앵커 월(2026-12) 기준 달력 월 차이,
  *     observationCount = O1.. 개수, anchor 가 있으면 2026-12 의 마지막 거래일이고 O0 관측이 있어야 한다.
  *  봉인 뒤에 늘어나는 값(anchor·observationCount·status·updatedAt·inputFreeze·baseline.dataBuiltAt 등)은 허용한다.
+ *  ④ 기록기와 같은 검사(validateLedgerTransition)와 입력 동결본 — 월 빈칸 없음 · 동결 끝 = 마지막 관측 · 본문 해시 일치
+ *  ⑤ 커밋 이력 — 원장을 바꾼 커밋마다 바로 앞 판의 '연장'이어야 한다.
+ *     기준선은 관측 0건이라 ②만으로는 **봉인 뒤에 쌓인 관측**을 나중에 고쳐도 잡히지 않는다. ⑤가 그것을 잡는다.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { validateLedgerTransition } from '../tools/record_shadow_month.mjs';
+import { verifyFreezeIntegrity, verifyFreezeUnchanged } from '../tools/lib/ledger-input-freeze.mjs';
 
 export const ROOT = path.resolve(import.meta.dirname, '..');
 const BASELINE_PATH = path.join(ROOT, 'tests', 'fixtures', 'ledger-baseline.json');
@@ -36,6 +42,7 @@ const IMMUTABLE_BLOCKS = [
 ];
 const ARRAYS = ['observations', 'ledger', 'evaluations', 'heldAttempts', 'changeLog'];
 
+const sha256 = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const deepEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export const readLedger = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 export const ledgerSha = (rel) => crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, rel))).digest('hex');
@@ -97,6 +104,7 @@ export function ledgerAppendOnlyErrors(rel) {
   } else if (obs.length) {
     errors.push('관측이 있는데 anchor 가 없다');
   }
+  errors.push(...verifySealedLedger(rel, cur));
   return errors;
 }
 
@@ -108,4 +116,67 @@ export function assertLedgerAppendOnly(assert, rel) {
 /** 봉인 전(기준선 그대로)인가. */
 export function ledgerIsUnchanged(rel) {
   return ledgerSha(rel) === BASELINE_HASHES[rel];
+}
+
+export const LEDGER_SPECS = {
+  'data/r36-shadow-log.json': { ledgerId: 'r36-shadow-log', anchorDate: '2026-12-31', anchorMarket: 'XNYS' },
+  'data/r39-kr-c1-shadow-log.json': { ledgerId: '38R-kr-c1-shadow', anchorDate: '2026-12-30', anchorMarket: 'XKRX' },
+};
+
+/** 앞 판 → 뒤 판이 '연장'인지. */
+export function verifyExtension(rel, before, after) {
+  const spec = LEDGER_SPECS[rel];
+  const v = validateLedgerTransition({ ledgerId: spec.ledgerId, before, after, anchorExpected: spec.anchorDate, anchorMarket: spec.anchorMarket });
+  const errors = [...v.errors];
+  if (before?.inputFreeze || after?.inputFreeze) {
+    const f = verifyFreezeUnchanged({ before: before?.inputFreeze ?? null, after: after?.inputFreeze ?? null });
+    if (!f.ok) errors.push(f.note);
+  }
+  return errors;
+}
+
+/** 봉인된 원장 한 판의 내부 일관성 — 앵커 = 달력 마지막 세션 · 관측 = 원장 행 · 동결본이 마지막 관측까지 온전. */
+export function verifySealedLedger(rel, log) {
+  const spec = LEDGER_SPECS[rel];
+  const errors = verifyExtension(rel, LEDGER_BASELINE.ledgers[rel], log);
+  if (!log.anchor) return errors;
+  const obs = (log.observations ?? []).filter((o) => !o.held);
+  if (log.anchor.date !== spec.anchorDate) errors.push(`앵커 ${log.anchor.date} ≠ ${spec.anchorMarket} 마지막 세션 ${spec.anchorDate}`);
+  if ((log.ledger ?? []).length !== obs.length) errors.push(`관측 ${obs.length}건인데 원장 행은 ${(log.ledger ?? []).length}건이다`);
+  const fz = verifyFreezeIntegrity(log.inputFreeze ?? null);
+  if (!log.inputFreeze) errors.push('봉인된 원장에 입력 동결본이 없다');
+  else if (!fz.ok) errors.push(fz.note);
+  else if (log.inputFreeze.asOfDate !== obs.at(-1)?.date) errors.push(`동결 끝 ${log.inputFreeze.asOfDate} ≠ 마지막 관측 ${obs.at(-1)?.date}`);
+  return errors;
+}
+
+const git = (args) => {
+  try {
+    return execFileSync('git', args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 });
+  } catch {
+    return null;
+  }
+};
+
+/** 커밋 이력 검사 — 봉인 전 판부터 지금까지 모든 판이 바로 앞 판의 연장인지 본다. */
+export function verifyLedgerHistory(rel) {
+  const out = git(['log', '--format=%H', '--', rel]);
+  if (!out) return { checked: 0, skipped: 'git 이력 없음', errors: [] };
+  const versions = [];
+  let foundBase = false;
+  for (const c of out.toString('utf8').split('\n').filter(Boolean)) {
+    const b = git(['show', `${c}:${rel}`]);
+    if (!b) break;
+    versions.unshift({ c, b });
+    if (sha256(b) === BASELINE_HASHES[rel]) { foundBase = true; break; }
+  }
+  if (!foundBase) return { checked: 0, skipped: '봉인 전 판까지 이력이 닿지 않는다(얕은 복제)', errors: [] };
+  const now = fs.readFileSync(path.join(ROOT, rel));
+  if (sha256(now) !== sha256(versions.at(-1).b)) versions.push({ c: '작업 트리', b: now });
+  const errors = [];
+  for (let i = 1; i < versions.length; i += 1) {
+    const e = verifyExtension(rel, JSON.parse(versions[i - 1].b.toString('utf8')), JSON.parse(versions[i].b.toString('utf8')));
+    if (e.length) errors.push(`${versions[i].c.slice(0, 12)}: ${e.join(' / ')}`);
+  }
+  return { checked: versions.length - 1, skipped: null, errors };
 }

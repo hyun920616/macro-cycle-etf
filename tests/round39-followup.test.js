@@ -14,6 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
+import { frozenBacktest, installFrozenBase } from './frozen-base.mjs';
 import { spawnSync } from 'node:child_process';
 import {
   validateLiveLog,
@@ -54,13 +55,12 @@ function copyRepoForRecorder() {
   }
   /* tools/lib 전체를 복사한다 — 40R에서 월말 판정(month-end.mjs)이 lib 로 들어왔다. */
   fs.cpSync(path.join(REPO, 'tools', 'lib'), path.join(tmp, 'tools', 'lib'), { recursive: true });
-  for (const f of [
-    'r38-kr-locked-fixture.json', 'live-update-log.json', 'r36-shadow-log.json',
-    'r39-kr-c1-shadow-log.json', 'r39-kr-c1-shadow-baseline.json',
-    'r36-snapshot-backtest-2026-12-15.json.gz', 'backtest.json',
-  ]) {
+  for (const f of ['r39-kr-c1-shadow-baseline.json', 'r36-snapshot-backtest-2026-12-15.json.gz']) {
     fs.copyFileSync(path.join(REPO, 'data', f), path.join(tmp, 'data', f));
   }
+  /* 시장 자료·기록 로그·두 원장은 고정본(2026-12-15 스냅숏 · 봉인 전 원장)으로 시작한다. 실제 파일을 복사하면
+   * 새해 자료가 들어오거나 원장이 봉인·연장되는 순간 이 시험의 전제가 깨져 자동 수집까지 멈춘다. */
+  installFrozenBase(tmp);
   /* 로드맵 90 0단계 — 거래소 달력. 실제 파일을 그대로 쓰고, 테스트가 2027년까지 진행하므로
    * **테스트 전용**으로 XKRX 2027 달력 커버리지만 켜 둔다(휴장일 목록은 비어 있음 — 합성 데이터가
    * 주말만 빼고 만들기 때문에 서로 맞춘다. 실제 달력이 아니다). */
@@ -99,7 +99,7 @@ const AUTH_ENV = {
 };
 
 function makeFutureBT(months = 1, mutate = null, builtAt = '2027-03-01T22:30:00.000Z') {
-  const BT = JSON.parse(read('data/backtest.json'));
+  const BT = frozenBacktest();
   const end = new Date(Date.UTC(2026, 11 + months + 1, 0)); // Dec 2026 + months 의 말일
   for (const [id, acc] of Object.entries(BT.accounts)) {
     const last = new Date(`${acc.dates.at(-1)}T00:00:00Z`);

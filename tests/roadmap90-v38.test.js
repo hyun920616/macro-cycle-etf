@@ -13,6 +13,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { checkRefreshable } from './data-refresh-guard.mjs';
 import { LEDGER_FILES, assertLedgerAppendOnly } from './ledger-append-only.mjs';
+import { assertPin } from './pins.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
@@ -32,11 +33,7 @@ const REFRESHABLE_BASELINE = {
 const REFRESHABLE_BASELINE_AT = '2026-12-18T06:54:25.436Z';
 
 const PROTECTED_BASELINE = {
-  'data/data-contract-1b.json': '864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50',
   'data/market-calendars.json': 'dbc74c46053ce1de97803110657d6bd953d94ba839b60891e99ae7a411f6c97e',
-  /* 2026-12-27 v48 — 앱 코드 변경(하이브리드 매도 규칙 hybrid-sell-v1) 반영. 원장 2개는 아래 append-only 검사로 잠근다(P0-A2). */
-  'app/index.html': '89dfad3a120eb77ea411ea208d351fd4c916b8d8a2ba1266f4841798502648ca',
-  'app/app.js': '57bac8164763615a64e267b1db92f4d9cf25cd401df314374a898705bf0b29c0',
   'tools/v37_two_tables.mjs': '64c81565d4636b1badc2c4033a231cd3a762cf0b9cb1ef25dba039ffb428ce0b',
   'audit/v37/kr-d1-vs-coincident.json': 'db7e20c897c13e4fc333d6c600b017668bec836107d5cd9f847f2f7d4b758540',
   'audit/v36/p0-3-kr-representativeness-matrix.csv': '7b02301a4553844a2f08812d4e8e62e6592754466722e4777a729f4faab47039',
@@ -316,6 +313,7 @@ test('V38-9 보호 대상 diff 0: 실전 자산·동결 원장·계약·앱·기
     assert.equal(sha(rel), base, `보호 대상 변경됨: ${rel}`);
   }
   for (const rel of LEDGER_FILES) assertLedgerAppendOnly(assert, rel);
+  for (const rel of ['data/data-contract-1b.json', 'app/index.html', 'app/app.js']) assertPin(rel); // tests/pins.json
   for (const [rel, base] of Object.entries(REFRESHABLE_BASELINE)) {
     const r = checkRefreshable(ROOT, rel, { baselineHash: base, baselineAt: REFRESHABLE_BASELINE_AT });
     assert.ok(r.ok, `${rel}: ${r.reason}`);

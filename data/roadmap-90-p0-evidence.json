@@ -1,9 +1,9 @@
 {
  "kind": "roadmap-90-p0-evidence",
  "version": 1,
- "generatedAt": "2026-12-27T11:44:08.277Z",
+ "generatedAt": "2026-12-27T15:34:19.615Z",
  "passed": true,
- "codeCommit": "8260e44cb2d95c209a0b6071810fd41363cd6a66",
+ "codeCommit": "f4e726b3386a4981029736108100931753b2981f",
  "tools": {
   "node": "v26.15.0",
   "platform": "linux"
@@ -15,23 +15,34 @@
  },
  "code": {
   "files": {
-   "tests/roadmap90-step0.test.js": "d302069a4dbc2428053ce7aa34872ebbb282b68a16059f8356adee7a3a6a0f10",
-   "tools/lib/month-end.mjs": "323eac7a8e4834087327efb96699afc4e4ffa8bcfa46d2d47af65bafacee4096",
+   "tests/roadmap90-step0.test.js": "f97abc29c3f3d83cdc209ab4fc895c96ad562e1311dd3ed742704489c0a351c9",
+   "tests/ledger-append-only.test.js": "dd5b1de2a144fd8ab0b8d3f8ea11777edcc4299f037eb7e9deed07b2b1df945e",
+   "tests/ledger-append-only.mjs": "ad5f04ac97564b96d51e2b2ee1efc716a322c63bdba763f739c633bf25609200",
+   "tests/frozen-base.mjs": "1b8c90227558429c2611005bba132d2d634b0d014772fac049217f76eb10eed8",
+   "tests/shadow-repo.mjs": "ae4b87dcb5c4bd2ebe00bbcba7bdf132a303f3652471ff9c00fe33f11164a3c1",
+   "tests/market-calendar-fixture.mjs": "c8bd0643f6994471f82ad4f0986412534356a1e54be892a86e3a28f7dba99c4a",
+   "tests/fixtures/ledger-baseline.json": "80b5610edc205f6e4541d07ae1db402035056694d80cb76f73bc6983070ffdc0",
+   "tools/record_shadow_month.mjs": "9da9fde30673f8e557268fbbb825ccfd3705c84ce35017b181646a8edc522732",
+   "tools/r36_shadow_log.mjs": "10b33d753a0237b99ffafda1fd6e4ed8e7cbecb5e768a4a38eb83593e7ed8269",
+   "tools/r39_kr_c1_shadow_log.mjs": "669e4f189b5fa4c6ddccb24e0513fa4fc26f9219d60af0ccb22ee58739694f19",
+   "tools/lib/ledger-gate.mjs": "7ad8c698375c79d185c3d23305bd79e6f78b36d7190e0fa127fc1e1e0a36dafa",
+   "tools/lib/ledger-input-freeze.mjs": "099e0bdeee5330db0b839add71aeb84b5c6c87b6240b947b30cd03ccb0cba03b",
+   "tools/lib/live-update-guard.mjs": "97d786cf2fc583bb1591a91b7945daa9c5c20b964e58fb7b0e60266781287b58",
    "tools/lib/market-calendar.mjs": "4e89177f7362b6d468ea3f88479f7afbc7c95dec82cbc7eafe60a7fa82b41535",
-   "tools/lib/ledger-gate.mjs": "4af8edc7906b4eb16a439faa568826403798b388872ba8e308e9955848a1d451",
-   "tools/lib/ledger-input-freeze.mjs": "6c3d7d90a9da703745d10a47aae2fa2da9e3bf1648b769fbaea9168eb31e6f0d",
+   "tools/lib/month-end.mjs": "c98dde8f50c12c9986b70971616022482cf854f103b3cff7ed636126b3f6cbfc",
+   "tools/lib/p0-code-files.mjs": "68e0dc6ba2348322a866a6f190b40ae56a7eb4977bc83cf3a3d24d0ddc65e552",
+   "tools/lib/season-table.mjs": "35edb4d9cfdbbcc73b74366d88de81ef151d5f34f887b842c659e10d1eed53b4",
    "tools/lib/shadow-simulate.mjs": "c158fa9b565d330c3dd3fdfff76c8685c47652501b5998ba8f7dfdb8162428c6",
-   "tools/record_shadow_month.mjs": "f0e3c4b41248da8d5cb4e4d375902e129bab0ebf04966ee488c8be95d1c2bed1",
-   "tools/r36_shadow_log.mjs": "d0e5036f39e3bce1b50eed60e884e7fc11bf2f45681b7101ffae168ff384069b",
-   "tools/r39_kr_c1_shadow_log.mjs": "4dd2de68597fc227991fbb43eb81f7e58a9d81e368b1169d24f188adad927e8c",
-   "tools/build_cycle.mjs": "aa3676ad95674fb61a99bfe7dddcf784a9586089bb9bd12e1ca6626aa2b9a2ce",
-   "tools/build_backtest.mjs": "50c86365423b5d2ef3aefc09b07834c17b8a030067ae3873608b678f5441ff43",
-   "engine/cycle.js": "fdf65b81ed1873b3480d0b37e857a18e0f0c208c625816311a7c6e27dc029246",
    "engine/backtest.js": "17ecf3af3a80bc9c50c75011ec08138bb1103caf88d704d9f58a52d9d0496082",
-   "engine/portfolio.js": "754ac52d8f6497c0e451ab6c75bf3ceceda37af78dceae572136e2d1c99c8d5e",
    "engine/filters.js": "f1834d881a35a3e9be4ef0b72e15e9c8301ec00b953dd4fdc7522127bd41b882",
+   "engine/model.js": "8b081d4a03cb19a021a2f7e44ae6235e90fdc68d08915aa999840f4fb42cf259",
+   "engine/portfolio.js": "754ac52d8f6497c0e451ab6c75bf3ceceda37af78dceae572136e2d1c99c8d5e",
+   "tools/build_backtest.mjs": "1c6326a334864b4fb196faf686cc78e18633fdd60d360fd894eb0d2f3d3d16dc",
+   "tools/build_cycle.mjs": "6c649432140c16e1ad80834e74165238f6fdb39c226616726e1a80f4ca1046f6",
+   "engine/cycle.js": "fdf65b81ed1873b3480d0b37e857a18e0f0c208c625816311a7c6e27dc029246",
    "fixtures/accounts.json": "a7c934801750679b655c73413d233d50bf28598d8224582fc6f59b5f37a73e33",
-   "data/market-calendars.json": "dbc74c46053ce1de97803110657d6bd953d94ba839b60891e99ae7a411f6c97e"
+   "data/market-calendars.json": "dbc74c46053ce1de97803110657d6bd953d94ba839b60891e99ae7a411f6c97e",
+   "data/r39-kr-c1-shadow-baseline.json": "b0590156767acedc2ac7805d831dd6d267c381215c8f0601ab25134457fe2a07"
   },
   "note": "P0 규칙을 구현한 파일 해시 — 하나라도 바뀌면 이 증빙은 낡은 것이므로 기록기가 거부한다."
  },
@@ -47,9 +58,16 @@
    "pass": 13,
    "fail": 0,
    "failedSubtests": []
+  },
+  {
+   "file": "tests/ledger-append-only.test.js",
+   "total": 14,
+   "pass": 14,
+   "fail": 0,
+   "failedSubtests": []
   }
  ],
  "o0Approved": false,
  "o0ApprovedBy": null,
- "rule": "이 증빙은 P0 회귀·변경 금지 테스트 통과와 데이터 스냅숏을 묶는다. 기록기는 이 파일의 passed·data.sha256·codeCommit 을 현재 값과 대조하고, 실제 O0 기록은 별도 승인(o0Approved 또는 --approve-o0)이 있어야 한다."
+ "rule": "이 증빙은 P0 회귀·변경 금지 테스트 통과와 데이터 스냅숏을 묶는다. 기록기는 이 파일의 passed·data.sha256·code.files(파일별 해시)를 현재 값과 대조한다. codeCommit 은 참고용이며 다르면 경고만 한다(데이터 커밋으로 HEAD 는 매일 바뀐다). 실제 O0 기록은 별도 승인(o0Approved 또는 --approve-o0)이 있어야 한다."
 }

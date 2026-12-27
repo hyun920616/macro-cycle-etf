@@ -18,6 +18,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { monthIndexOf } from '../engine/cycle.js';
 import { eventsFromDirection, matchOneToOne, scoreModel, VARIANTS } from '../tools/lib/step3-score.mjs';
+import { assertPin } from './pins.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
@@ -191,7 +192,7 @@ test('v35-3⑦ 경기·물가 방향 분리, 기준모형 일치율은 정확도
   }
   /* 후보·계약·문턱 파일 불변 */
   assert.equal(sha('data/roadmap-90-step2-candidates.json'), 'a1e1c36e227aee8047391c9cfed3c21b16c4445db9e05c6b5213a00fdc8376ad');
-  assert.equal(sha('data/data-contract-1b.json'), '864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50');
+  assertPin('data/data-contract-1b.json');
   const prereg = fs.readFileSync(path.join(ROOT, 'docs', 'cycle-validation-prereg.md'), 'utf8');
   assert.match(prereg, /±3|3개월/);
   assert.match(prereg, /0\.75/);

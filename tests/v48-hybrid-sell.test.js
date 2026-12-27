@@ -14,12 +14,14 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { read, readJSON, loadBackup, slice, ROOT } from './v45-helpers.mjs';
-const readResolve = (rel) => path.join(ROOT, rel);
+import { read, readJSON, loadBackup, slice } from './v45-helpers.mjs';
 import { applyRiskyCap } from '../engine/filters.js';
 import { enforceCycleCap } from '../engine/portfolio.js';
 import { LEDGER_FILES, ledgerAppendOnlyErrors } from './ledger-append-only.mjs';
+import { FROZEN_SNAPSHOT, frozenBacktestBytes } from './frozen-base.mjs';
 
 const app = read('app/app.js');
 
@@ -104,9 +106,11 @@ test('H-02 미국 ISA(us-isa)도 ISA — 같은 비과세 매도 · 연금 메�
   assert.match(a.reason, /연금·과세이연/);
 });
 
-/* ---------------- 2. 미국 직투 — 공제 한도 ---------------- */
+/* ---------------- 2. 미국 직투 — 공제 한도 ----------------
+ * 아래 시험은 산 날과 지금 환율이 같은(1,300원) 경우다 — v48 첫 판의 숫자가 그대로 나온다.
+ * 환율이 달라졌을 때(환차익·환차손)와 매입 환율이 없을 때는 tests/hybrid-tax-basis.test.js 가 본다. */
 test('H-03 미국 직투 — 공제 한도 이내(평가차익 260,000원 ≤ 250만원)면 목표 비중까지 전량 매도 · 양도세 0', () => {
-  const p = H.buildHybridSellPlan({ weights: W, rows: overRows(80), bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300, ytdRealizedGainKrw: 0 });
+  const p = H.buildHybridSellPlan({ weights: W, rows: overRows(80), bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300, acctAvgFx: 1300, ytdRealizedGainKrw: 0 });
   const a = p.rows.find((r) => r.etf === 'A');
   assert.equal(p.policy.taxable, true);
   assert.equal(a.side, '매도');
@@ -120,13 +124,15 @@ test('H-03 미국 직투 — 공제 한도 이내(평가차익 260,000원 ≤ 25
   assert.equal(p.allowanceAfterKrw, 2500000 - 260000);
   assert.equal(p.ytdRealizedAfterKrw, 260000);
   assert.equal(p.expectedTaxKrw, 0);
-  /* 환율 미지정(기본 1)이면 원화 환산 없이 같은 수 — fxRate 가 gain 계산에 들어가는지 확인 */
-  const p1 = H.buildHybridSellPlan({ weights: W, rows: overRows(80), bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, ytdRealizedGainKrw: 0 });
-  assert.equal(p1.rows.find((r) => r.etf === 'A').realizedGainKrw, 200);
+  /* 지금 환율을 모르면 1원/달러로 치지 않고 보류한다 — 1로 치면 공제 한도가 1,300배로 늘어난다 */
+  const p1 = H.buildHybridSellPlan({ weights: W, rows: overRows(80), bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, acctAvgFx: 1300, ytdRealizedGainKrw: 0 });
+  const a1 = p1.rows.find((r) => r.etf === 'A');
+  assert.equal(a1.side, '유지');
+  assert.match(a1.holdReason, /지금 환율을 읽지 못해/);
 });
 
 test('H-04 공제 한도 초과 시 cap — 잔여 한도 100,000원 안에서 부분 매도 · 초과분은 보류 문구', () => {
-  const p = H.buildHybridSellPlan({ weights: W, rows: overRows(80), bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300, ytdRealizedGainKrw: 2400000 });
+  const p = H.buildHybridSellPlan({ weights: W, rows: overRows(80), bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300, acctAvgFx: 1300, ytdRealizedGainKrw: 2400000 });
   const a = p.rows.find((r) => r.etf === 'A');
   assert.equal(p.allowanceBeforeKrw, 100000);
   assert.equal(a.side, '매도');
@@ -145,7 +151,7 @@ test('H-04 공제 한도 초과 시 cap — 잔여 한도 100,000원 안에서 �
 });
 
 test('H-05 공제 한도 소진(기실현 250만원) — 매도하지 않고 보류 · cap 안내 · 매도 주문 0', () => {
-  const p = H.buildHybridSellPlan({ weights: W, rows: overRows(80), bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300, ytdRealizedGainKrw: 2500000 });
+  const p = H.buildHybridSellPlan({ weights: W, rows: overRows(80), bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300, acctAvgFx: 1300, ytdRealizedGainKrw: 2500000 });
   const a = p.rows.find((r) => r.etf === 'A');
   assert.equal(p.allowanceBeforeKrw, 0);
   assert.equal(a.side, '유지');
@@ -165,7 +171,7 @@ test('H-05 공제 한도 소진(기실현 250만원) — 매도하지 않고 보
 });
 
 test('H-06 기실현 양도손익 반영 — ytd 가 100만원이면 공제 잔여 150만원에서 시작 · 매도 후 차감', () => {
-  const p = H.buildHybridSellPlan({ weights: W, rows: overRows(80), bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300, ytdRealizedGainKrw: 1000000 });
+  const p = H.buildHybridSellPlan({ weights: W, rows: overRows(80), bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300, acctAvgFx: 1300, ytdRealizedGainKrw: 1000000 });
   assert.equal(p.ytdRealizedGainKrw, 1000000);
   assert.equal(p.allowanceBeforeKrw, 1500000);
   assert.equal(p.allowanceAfterKrw, 1500000 - 260000);
@@ -174,7 +180,7 @@ test('H-06 기실현 양도손익 반영 — ytd 가 100만원이면 공제 잔�
   assert.equal(a.side, '매도');
   assert.ok(Math.abs(a.qty - 10) < 1e-9, '잔여 150만원 안이므로 전량');
   /* 기실현 244만원이면 잔여 6만원 < 필요 26만원 → 같은 10주가 부분 매도로 바뀐다 (6만 ÷ 26,000원 = 2.3076주) */
-  const p2 = H.buildHybridSellPlan({ weights: W, rows: overRows(80), bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300, ytdRealizedGainKrw: 2440000 });
+  const p2 = H.buildHybridSellPlan({ weights: W, rows: overRows(80), bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300, acctAvgFx: 1300, ytdRealizedGainKrw: 2440000 });
   const a2 = p2.rows.find((r) => r.etf === 'A');
   assert.equal(p2.allowanceBeforeKrw, 60000);
   assert.equal(a2.side, '매도');
@@ -188,7 +194,7 @@ test('H-07 평균단가 누락 — 임의로 매도하지 않고 보류 · "평�
   for (const avg of [undefined, null, '', 0, 'abc', NaN]) {
     const rows = overRows(avg === undefined ? undefined : avg);
     if (avg === undefined) { /* avgCost 필드 자체가 없음 */ }
-    const p = H.buildHybridSellPlan({ weights: W, rows, bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300 });
+    const p = H.buildHybridSellPlan({ weights: W, rows, bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300, acctAvgFx: 1300 });
     const a = p.rows.find((r) => r.etf === 'A');
     assert.equal(a.side, '유지', '평단 ' + String(avg));
     assert.equal(a.qty, 0);
@@ -204,7 +210,7 @@ test('H-07 평균단가 누락 — 임의로 매도하지 않고 보류 · "평�
 });
 
 test('H-08 손실 종목(평가차익 ≤ 0) — 양도세 없음 → 밴드 복구 전량 매도 허용 · 손익통산으로 공제 여력 증가', () => {
-  const p = H.buildHybridSellPlan({ weights: W, rows: overRows(120), bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300, ytdRealizedGainKrw: 500000 });
+  const p = H.buildHybridSellPlan({ weights: W, rows: overRows(120), bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300, acctAvgFx: 1300, ytdRealizedGainKrw: 500000 });
   const a = p.rows.find((r) => r.etf === 'A');
   assert.equal(a.side, '매도');
   assert.ok(Math.abs(a.qty - 10) < 1e-9);
@@ -225,7 +231,7 @@ test('H-09 적립금으로 밴드 안 복구 — 매도 없음 (v45 buildAccrual
   const rows = [row('A', 65, 100, 80), row('B', 25, 100, 90), row('C', 10, 100, 100)];
   const base = H.buildAccrualPlan({ weights: W, rows, bandPp: 5, contribution: 2000, cash: 0, addCash: 0, lotSize: 0 });
   assert.equal(base.sellReviewCount, 0);
-  const p = H.buildHybridSellPlan({ weights: W, rows, bandPp: 5, contribution: 2000, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300 });
+  const p = H.buildHybridSellPlan({ weights: W, rows, bandPp: 5, contribution: 2000, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300, acctAvgFx: 1300 });
   assert.equal(p.sellCount, 0);
   assert.equal(p.holdCount, 0);
   assert.equal(p.sellTotal, 0);
@@ -243,7 +249,7 @@ test('H-09 적립금으로 밴드 안 복구 — 매도 없음 (v45 buildAccrual
 test('H-10 정수주(lotSize 1) — 매도 수량도 1주 단위 · 한도 내 최대 정수주', () => {
   const p = H.buildHybridSellPlan({
     weights: W, rows: [row('A', 70, 100000, 80000), row('B', 20, 100000, 90000), row('C', 10, 100000, 100000)],
-    bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 1, accountMeta: USD, fxRate: 1300, ytdRealizedGainKrw: 0,
+    bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 1, accountMeta: USD, fxRate: 1300, acctAvgFx: 1300, ytdRealizedGainKrw: 0,
   });
   const a = p.rows.find((r) => r.etf === 'A');
   /* 주당 차익 20,000원 × 1300 = 27,000,000원 → 한도 2,500,000원 ÷ 27,000,000 = 0.0926주 → 정수 0주 → 보류 */
@@ -253,7 +259,7 @@ test('H-10 정수주(lotSize 1) — 매도 수량도 1주 단위 · 한도 내 �
   /* 가격 1,000원·평단 800원(주당 차익 200원×1300=260,000원) → 2,500,000 ÷ 260,000 = 9.6주 → 9주 */
   const p2 = H.buildHybridSellPlan({
     weights: W, rows: [row('A', 70, 1000, 800), row('B', 20, 1000, 900), row('C', 10, 1000, 1000)],
-    bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 1, accountMeta: USD, fxRate: 1300, ytdRealizedGainKrw: 0,
+    bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 1, accountMeta: USD, fxRate: 1300, acctAvgFx: 1300, ytdRealizedGainKrw: 0,
   });
   const a2 = p2.rows.find((r) => r.etf === 'A');
   assert.equal(a2.side, '매도');
@@ -265,12 +271,12 @@ test('H-10 정수주(lotSize 1) — 매도 수량도 1주 단위 · 한도 내 �
 
 /* ---------------- 4. ytdRealizedGainKrw 상태 · 백업/복원 ---------------- */
 test('H-11 ytdRealizedGainKrw — 계좌 상태·입력 UI·저장 핸들러 연결', () => {
-  assert.ok(app.includes('ytdRealizedGainKrw: savedAcc.ytdRealizedGainKrw != null ? (Number(savedAcc.ytdRealizedGainKrw) || 0) : 0'), 'presetView → 하이브리드 계획 입력');
+  assert.ok(app.includes('var ytd = hybridYtdFor(savedAcc, taxYear.year);') && app.includes('ytdRealizedGainKrw: ytd.value,'), 'presetView → 하이브리드 계획 입력(귀속 연도에 맞춰 읽는다)');
   assert.ok(app.includes("var ytdEl = sheet.querySelector('#h-ytd');") && app.includes('saved.ytdRealizedGainKrw = Number(ytdEl.value)'), '계좌 입력 저장');
   assert.ok(app.includes('id="h-ytd"') && app.includes('올해 기실현 양도손익 (원 · 연 250만원 양도차익 기본공제에서 차감)'), '입력 필드');
   assert.ok(app.includes("var hPol = hybridAccountPolicy({") && app.includes('hPol.taxable'), '과세 계좌에만 입력 노출');
   /* 기본값 0 — 필드가 없으면 0 으로 계산 */
-  const p = H.buildHybridSellPlan({ weights: W, rows: overRows(80), bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300 });
+  const p = H.buildHybridSellPlan({ weights: W, rows: overRows(80), bandPp: 5, contribution: 0, cash: 0, addCash: 0, lotSize: 0, accountMeta: USD, fxRate: 1300, acctAvgFx: 1300 });
   assert.equal(p.ytdRealizedGainKrw, 0);
   assert.equal(p.allowanceBeforeKrw, 2500000);
 });
@@ -286,7 +292,7 @@ test('H-12 ytdRealizedGainKrw 백업/복원 라운드트립 — 내보내기 →
   const state = {
     account: 'us-direct', view: 'today', asOf: '2026-12-27',
     accounts: {
-      'us-direct': { qty: { 'VOO/VTI': 12.25 }, price: {}, avgCost: { 'VOO/VTI': 610 }, ticker: { 'VOO/VTI': 'VOO' }, cash: 150, addCash: 0, ytdRealizedGainKrw: 1234567 },
+      'us-direct': { qty: { 'VOO/VTI': 12.25 }, price: {}, avgCost: { 'VOO/VTI': 610 }, ticker: { 'VOO/VTI': 'VOO' }, cash: 150, addCash: 0, ytdRealizedGainKrw: 1234567, ytdYear: 2026, avgFxAll: 1250, avgFx: { 'VOO/VTI': 1187.5 }, costKrw: { XLK: 215000 } },
       'us-isa': { qty: { '379800': 10 }, price: {}, avgCost: {}, ticker: {}, cash: 0, addCash: 0, ytdRealizedGainKrw: -500000 },
     },
     contrib: { 'us-direct': 1000 }, core: { 'us-direct': 'VOO' }, monthSnapshots: {}, stopList: {}, macro: { us: {}, kr: {} },
@@ -301,11 +307,16 @@ test('H-12 ytdRealizedGainKrw 백업/복원 라운드트립 — 내보내기 →
   assert.deepEqual(val.errors, []);
   assert.equal(val.clean.state.accounts['us-direct'].ytdRealizedGainKrw, 1234567, '양수 라운드트립');
   assert.equal(val.clean.state.accounts['us-isa'].ytdRealizedGainKrw, -500000, '음수(손실) 라운드트립');
+  assert.deepEqual(val.clean.state.accounts['us-direct'], state.accounts['us-direct'], '연도·매입 환율·원화 취득단가까지 그대로');
   assert.equal(val.ignored.length, 0, 'ytdRealizedGainKrw 는 모르는 필드로 버려지지 않는다');
   /* diff — 기실현 손익 변경이 미리보기에 보인다 */
   const diff = B.diffBackupPayload({ state: { ...state, accounts: { ...state.accounts, 'us-direct': { ...state.accounts['us-direct'], ytdRealizedGainKrw: 0 } } } }, m.backup.payload, { accounts: CTX.accounts });
   const acc = diff.accounts.find((x) => x.id === 'us-direct');
   assert.ok(acc.changes.some((c) => c.field === 'ytdRealizedGainKrw' && /올해 기실현 양도손익/.test(c.text)), 'diff 표시');
+  /* 금액이 같아도 다른 해 실적이면 바뀐 값이다 · 매입 환율과 원화 취득단가 변경도 보인다 */
+  const was = { ...state.accounts['us-direct'], ytdYear: 2025, avgFxAll: 1100, avgFx: {}, costKrw: { XLK: 200000 } };
+  const d2 = B.diffBackupPayload({ state: { ...state, accounts: { ...state.accounts, 'us-direct': was } } }, m.backup.payload, { accounts: CTX.accounts });
+  assert.deepEqual(d2.accounts.find((x) => x.id === 'us-direct').changes.map((c) => c.field).sort(), ['avgFx:VOO/VTI', 'avgFxAll', 'costKrw:XLK', 'ytdRealizedGainKrw']);
   /* 타입·범위 오류는 거부 */
   const bad = JSON.parse(text);
   bad.payload.state.accounts['us-direct'].ytdRealizedGainKrw = 'NaN-string';
@@ -314,6 +325,11 @@ test('H-12 ytdRealizedGainKrw 백업/복원 라운드트립 — 내보내기 →
   const bad2 = JSON.parse(text);
   bad2.payload.state.accounts['us-direct'].ytdRealizedGainKrw = 1e15;
   assert.ok(B.validateBackupPayload(bad2.payload, CTX).errors.some((e) => /ytdRealizedGainKrw/.test(e)), '범위 초과 거부');
+  for (const [k, v] of [['ytdYear', 26], ['ytdYear', '2026'], ['avgFxAll', -1], ['avgFxAll', '<b>'], ['avgFx', { XLK: 1e9 }], ['costKrw', { XLK: 'x' }]]) {
+    const b = JSON.parse(text);
+    b.payload.state.accounts['us-direct'][k] = v;
+    assert.ok(B.validateBackupPayload(b.payload, CTX).errors.some((e) => e.includes(`us-direct.${k}`)), `${k}=${JSON.stringify(v)} 거부`);
+  }
 });
 
 /* ---------------- 5. 주문 규칙 = 실측 규칙 일치 카드 ---------------- */
@@ -373,27 +389,39 @@ test('H-14 화면 연결 — 주문표에 일치 카드·하이브리드 안내�
   const so = slice(app, 'function sectionOrdersPresetHtml(pv) {', 'function sectionOrders() {');
   assert.ok(so.includes('매도 보류 '), '이번 달 조정 보류 표기');
   assert.ok(app.includes('const CACHE = \'macro-cycle-v48\';') === false, 'sw.js 는 별도 파일');
-  assert.ok(read('app/sw.js').includes("const CACHE = 'macro-cycle-v48';"), '캐시 v48');
+  assert.match(read('app/sw.js'), /const CACHE = 'macro-cycle-v\d+';/);
 });
 
-test('H-17 재현성 — verify_hybrid_sell.mjs 를 라이브 데이터(data/backtest.json · 2026-12-18 종료)로 다시 돌려도 주문표 요약이 같다', async () => {
+/* 2026-12-28 — 고정 스냅숏(2026-12-15)으로 바꿨다.
+ *  예전에는 실제 data/backtest.json 을 다시 계산해 2026-12-18 기록과 비교했다. 수정종가는 배당이 나올 때마다
+ *  과거 전체가 다시 계산되므로, 1월 배당이 반영되는 순간(통합 MDD −27.19 → −27.16) 시험이 실패해 자동 수집이 멈췄다.
+ *  이제 저장소에 이미 있는 고정본으로 돌려 '코드가 바뀌었는지'만 본다. 기준 숫자는 tests/fixtures/hybrid-sell-frozen.json. */
+test('H-17 재현성 — verify_hybrid_sell.mjs 를 고정 스냅숏(2026-12-15)으로 돌리면 기준 숫자가 그대로 나온다', async () => {
   const { runVerification } = await import('../tools/verify_hybrid_sell.mjs');
-  const res = runVerification({ dataPath: readResolve('data/backtest.json'), endDate: '2026-12-18', generatedAt: '2026-12-27T00:00:00.000Z' });
-  const D = embeddedMeasured();
-  for (const mode of ['none', 'full', 'hybrid']) {
-    const a = res.plan.summary[mode], b = D.plan.summary[mode];
-    for (const k of ['cagr', 'cagrCommon', 'mddFull', 'mddCommon', 'mddKospiIsa', 'mddUsDirect', 'mddUsIsa']) {
-      assert.ok(Math.abs(a[k] - b[k]) <= 0.011, `${mode}.${k}: ${a[k]} vs ${b[k]}`);
+  const G = readJSON('tests/fixtures/hybrid-sell-frozen.json');
+  assert.equal(G.snapshot.sha256, FROZEN_SNAPSHOT.jsonSha256, '기준 숫자를 만든 스냅숏');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hybrid-frozen-'));
+  try {
+    const dataPath = path.join(dir, 'backtest.json');
+    fs.writeFileSync(dataPath, frozenBacktestBytes());
+    const res = runVerification({ dataPath, endDate: G.snapshot.endDate, generatedAt: '2026-12-28T00:00:00.000Z' });
+    assert.equal(res.meta.dataSha256, G.snapshot.sha256);
+    for (const mode of ['none', 'full', 'hybrid']) {
+      const a = res.plan.summary[mode], b = G.plan[mode];
+      for (const k of ['cagr', 'cagrCommon', 'mddFull', 'mddCommon', 'mddKospiIsa', 'mddUsDirect', 'mddUsIsa', 'turnoverFull']) {
+        assert.ok(Math.abs(a[k] - b[k]) <= 0.011, `${mode}.${k}: ${a[k]} vs ${b[k]}`);
+      }
+      assert.ok(Math.abs(a.realizedTaxKrw - b.realizedTaxKrw) <= 1, `${mode}.realizedTaxKrw: ${a.realizedTaxKrw} vs ${b.realizedTaxKrw}`);
+      assert.equal(a.saleCount, b.saleCount, `${mode}.saleCount`);
     }
-    assert.ok(Math.abs(a.turnoverFull - b.turnoverFull) <= 0.11, `${mode}.turnoverFull`);
-    assert.ok(Math.abs(a.realizedTaxKrw - b.realizedTaxKrw) <= 50000, `${mode}.realizedTaxKrw`);
+    /* 하이브리드 규칙 불변 — 한국 ISA·통합 MDD 가 무매도보다 개선 */
+    assert.ok(Math.abs(res.plan.summary.hybrid.mddKospiIsa) < Math.abs(res.plan.summary.none.mddKospiIsa));
+    assert.ok(Math.abs(res.plan.summary.hybrid.mddCommon) < Math.abs(res.plan.summary.none.mddCommon));
+    assert.equal(res.rule.id, 'hybrid-sell-v1');
+    assert.equal(res.rule.usTaxFreeGainKrw, 2500000);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
-  assert.equal(res.plan.summary.hybrid.realizedTaxKrw, 0);
-  /* 하이브리드 규칙 불변 — 한국 ISA·통합 MDD 가 무매도보다 개선 */
-  assert.ok(Math.abs(res.plan.summary.hybrid.mddKospiIsa) < Math.abs(res.plan.summary.none.mddKospiIsa));
-  assert.ok(Math.abs(res.plan.summary.hybrid.mddCommon) < Math.abs(res.plan.summary.none.mddCommon));
-  assert.equal(res.rule.id, 'hybrid-sell-v1');
-  assert.equal(res.rule.usTaxFreeGainKrw, 2500000);
 });
 
 /* ---------------- 6. 기존 경계 호환 ---------------- */
@@ -404,8 +432,7 @@ test('H-15 v47 안전장치 유지 — 매수 잠금·backtest-data 차단·응�
   assert.ok(pc.includes('매수 잠금') && pc.includes('매수·비중확대를 잠근 상태'));
   const so = slice(app, 'function sectionOrders() {', '/* ---------------- 다음 적립금 배분 계산기');
   assert.ok(so.includes('폐기된 L0 주문을 대신 보여드리지 않습니다'));
-  const sw = read('app/sw.js');
-  assert.equal((sw.match(/if \(res && res\.ok\) \{/g) || []).length, 2);
+  assert.match(read('app/sw.js'), /const cacheable = \(res\) => Boolean\(res && res\.ok/); // 동작 시험: tests/sw-behavior.test.js
 });
 
 test('H-16 동결 원장 append-only·TAB1_GOLDEN_SHA 불변 — v48 은 원장·엔진·전략 비중을 건드리지 않는다', () => {

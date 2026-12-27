@@ -23,6 +23,8 @@ import { buildUsRows, buildKrRows, summarize, phasePoint, DEFENSIVE_GUIDE, CYCLE
 import { CYCLE_PARAMS_V26, buildUsRowsV26, buildKrRowsV26, seasonWeights } from '../engine/cycle.js';
 import { krRateMonthly, spreadMap } from './lib/kr-rates.mjs';
 import { kosisFallbackKr } from './lib/kosis-fallback.mjs';
+import { collectKrCoreCpi, describeAttempts, redact } from './lib/kr-core-cpi.mjs';
+import { decision } from './lib/decisions.mjs';
 import { fredFallbackUs } from './lib/fred-fallback.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -58,7 +60,8 @@ async function getText(url, { tries = 4, withUA = false, cacheFile = null } = {}
       await sleep(1000 * (i + 1));
     }
   }
-  throw lastErr;
+  /* curl 오류 문구에는 인증키가 든 주소가 통째로 들어온다 — 로그·data/cycle.json 으로 새지 않게 지운다. */
+  throw new Error(redact(lastErr?.message ?? lastErr));
 }
 
 /* ---------------- FRED ---------------- */
@@ -82,14 +85,19 @@ async function fred(seriesId) {
 
 /* ---------------- ECOS / KOSIS ---------------- */
 
-async function ecos(statCode, item1, start = '199001', end = null, { freq = 'M' } = {}) {
-  const endMonth = end || `${NOW.getFullYear()}${String(NOW.getMonth() + 1).padStart(2, '0')}`;
+const thisMonth = () => `${NOW.getFullYear()}${String(NOW.getMonth() + 1).padStart(2, '0')}`;
+
+async function ecosJson(statCode, item1, start = '199001', end = null, { freq = 'M' } = {}) {
+  const endMonth = end || thisMonth();
   const url = `https://ecos.bok.or.kr/api/StatisticSearch/${ECOS_KEY}/json/kr/1/1000/${statCode}/${freq}/${start}/${endMonth}/${item1}/`;
   const file = path.join(CACHE, `ecos_${statCode}_${item1}_${start}_${endMonth}.json`);
   /* 캐시가 있으면 키 없이도 같은 원자료로 재생성할 수 있다(네트워크·키가 없을 때의 재현성). */
   if (!ECOS_KEY && (REFRESH || !fs.existsSync(file))) throw new Error('ECOS_API_KEY 없음');
-  const text = await getText(url, { cacheFile: file });
-  const json = JSON.parse(text);
+  return JSON.parse(await getText(url, { cacheFile: file }));
+}
+
+async function ecos(statCode, item1, start = '199001', end = null, opts = {}) {
+  const json = await ecosJson(statCode, item1, start, end, opts);
   const body = json.StatisticSearch;
   if (!body || !Array.isArray(body.row)) {
     const msg = json.RESULT ? `${json.RESULT.CODE} ${json.RESULT.MESSAGE}` : '응답 형식 오류';
@@ -102,27 +110,21 @@ async function ecos(statCode, item1, start = '199001', end = null, { freq = 'M' 
   return rows;
 }
 
-async function kosisCoreCpi(start = '200501', end = null) {
-  const endMonth = end || `${NOW.getFullYear()}${String(NOW.getMonth() + 1).padStart(2, '0')}`;
+/** KOSIS 통계표 하나를 통째로 받는다. 어느 항목이 근원인지는 tools/lib/kr-core-cpi.mjs 가 이름으로 고른다. */
+async function kosisJson(table, start = '200501') {
+  const endMonth = thisMonth();
   const url =
     'https://kosis.kr/openapi/Param/statisticsParameterData.do?method=getList' +
     `&apiKey=${KOSIS_KEY}&itmId=ALL&objL1=ALL&format=json&jsonVD=Y&prdSe=M&startPrdDe=${start}&endPrdDe=${endMonth}` +
-    '&orgId=101&tblId=DT_1J22007';
-  const file = path.join(CACHE, `kosis_core_cpi_${start}_${endMonth}.json`);
-  /* 캐시 우선 — 키가 없어도 이전에 받아 둔 원자료로 재생성할 수 있다. */
+    `&orgId=101&tblId=${table}`;
+  /* 옛 표의 캐시 이름은 그대로 둔다(월별 원천 스냅숏이 이 이름으로 이어진다). */
+  const file = path.join(CACHE, `kosis_core_cpi_${table === 'DT_1J22007' ? '' : `${table}_`}${start}_${endMonth}.json`);
   if (!KOSIS_KEY && (REFRESH || !fs.existsSync(file))) throw new Error('KOSIS_API_KEY 없음');
   const text = await getText(url, { cacheFile: file });
   const json = JSON.parse(text);
-  if (!Array.isArray(json)) throw new Error(`KOSIS: ${JSON.stringify(json).slice(0, 120)}`);
-  // C1='QA' 가 '농산물 및 석유류제외' 총지수(근원 CPI)
-  const rows = json
-    .filter((r) => r.C1 === 'QA' && r.ITM_ID === 'T')
-    .map((r) => ({ m: `${String(r.PRD_DE).slice(0, 4)}-${String(r.PRD_DE).slice(4, 6)}`, v: Number(r.DT) }))
-    .filter((r) => Number.isFinite(r.v))
-    .sort((a, b) => (a.m < b.m ? -1 : 1));
-  if (!rows.length) throw new Error('KOSIS: 근원 CPI 행이 비었다');
-  console.log(`  KOSIS 근원CPI: ${rows.length}건 (${rows[0].m} ~ ${rows[rows.length - 1].m})`);
-  return rows;
+  /* KOSIS 는 오류도 HTTP 200 으로 준다. 오류 응답을 캐시·원천 스냅숏에 남기지 않는다. */
+  if (!Array.isArray(json)) fs.rmSync(file, { force: true });
+  return json;
 }
 
 /**
@@ -376,7 +378,7 @@ async function main() {
   let krV26 = null;
   let krRatesMeta = null;
   let krInflation = null;
-  let kosisFailed = null;
+  let coreFailed = null;
   try {
     const [leading, baseRate, cpiTotal, exportsV] = [
       await ecos('901Y067', 'I16E'),
@@ -384,13 +386,20 @@ async function main() {
       await ecos('901Y009', '0'),
       await ecos('901Y118', 'T002'),
     ];
-    const krCore = await kosisCoreCpi('200501', null).catch((e) => {
+    /* 근원 CPI — 원천 순서·이름 검사·실패 사유는 tools/lib/kr-core-cpi.mjs. 정의는 fixtures/decisions.json 의 krCoreCpi. */
+    const coreMode = decision('krCoreCpi', { root: ROOT });
+    const krCore = await collectKrCoreCpi({
+      mode: coreMode,
+      headlineRows: cpiTotal,
+      fetchJson: { ecos: (s) => ecosJson(s.stat, s.item), kosis: (s) => kosisJson(s.table) },
+    }).catch((e) => {
       /* 로드맵 90 0단계 — 근원 CPI 가 없을 때 헤드라인 CPI 로 대체하지 않는다.
        *  대체하면 물가축(I)이 '근원'이 아니게 되어 판정 근거가 바뀐다(기준 완화). I 결측 → 새 국면 확정 금지. */
-      console.warn(`  KOSIS 근원 CPI 실패(${e.message}) — 헤드라인 CPI 로 대체하지 않는다(근원 입력 없음 → I 결측·새 확정 금지)`);
-      kosisFailed = e.message;
+      console.warn(`  한국 근원 CPI 실패 — 헤드라인 CPI 로 대체하지 않는다: ${describeAttempts(e.attempts) || redact(e.message)}`);
+      coreFailed = { attempts: e.attempts ?? [], message: redact(e.message) };
       return null;
     });
+    if (krCore) console.log(`  한국 근원 CPI: ${krCore.label} '${krCore.itemName}' ${krCore.rows.length}건 (${krCore.first} ~ ${krCore.last}${krCore.base ? `, ${krCore.base}=100` : ''})`);
     let longRateRows = [];
     try {
       longRateRows = await fred('IRLTLT01KRM156N');
@@ -398,9 +407,9 @@ async function main() {
       console.warn(`  FRED 한국 장기금리 실패: ${e.message}`);
     }
     const norm = (rows) => new Map(rows.map((r) => [String(r.m || r.d).slice(0, 7), r.v]));
-    /* 로드맵 90 0단계 — 근원 CPI(코어) 입력은 KOSIS 근원 CPI 에서만 온다. 헤드라인 총지수는
-     *  **월 범위와 참고 표시에만** 쓰고 근원 변수(coreCpi)에는 절대 넣지 않는다. */
-    const coreMap = krCore ? norm(krCore) : new Map();
+    /* 로드맵 90 0단계 — 근원 CPI(코어) 입력은 이름을 확인한 근원 계열에서만 온다. 헤드라인 총지수는
+     *  **월 범위와 참고 표시에만** 쓰고 근원 변수(coreCpi)에는 넣지 않는다. */
+    const coreMap = krCore ? norm(krCore.rows) : new Map();
     const cpiTotalMap = norm(cpiTotal);
     const krMonthsAll = [norm(leading), norm(baseRate), cpiTotalMap, norm(exportsV)].flatMap((m) => [...m.keys()]).sort();
     const lastKrMonth = [norm(leading), norm(baseRate), cpiTotalMap, norm(exportsV)]
@@ -429,8 +438,9 @@ async function main() {
     krInflation = {
       computedThisBuild: true,
       core: krCore
-        ? { available: true, source: '통계청 KOSIS DT_1J22007 (농산물·석유류제외 소비자물가지수)', series: 'DT_1J22007/QA', last: lastOf(coreMap) }
-        : { available: false, source: null, series: 'DT_1J22007/QA', last: null, reason: 'KOSIS 근원 CPI 수집 실패 — 헤드라인 CPI 로 대체하지 않는다' },
+        ? { available: true, source: `${krCore.provider} ${krCore.series} (${krCore.itemName})`, series: krCore.series, itemName: krCore.itemName, definition: coreMode, base: krCore.base, last: lastOf(coreMap) }
+        : { available: false, source: null, series: null, itemName: null, definition: coreMode, last: null, reason: `수집 실패 — 헤드라인 CPI 로 대체하지 않는다: ${describeAttempts(coreFailed?.attempts)}` },
+      attempts: krCore ? krCore.attempts : coreFailed?.attempts ?? [],
       headlineReference: {
         source: '한국은행 ECOS 901Y009/0 (소비자물가지수 총지수)',
         last: lastOf(cpiTotalMap),
@@ -446,10 +456,10 @@ async function main() {
         { name: '한국은행 ECOS 901Y067/I16E', desc: '경기선행지수 순환변동치(2020=100)' },
         { name: '한국은행 ECOS 901Y118/T002', desc: '수출금액(천불) — 3개월 평균 전년동월비' },
         {
-          name: krCore ? '통계청 KOSIS DT_1J22007' : '근원 CPI 없음(대체 없음)',
+          name: krCore ? `${krCore.provider} ${krCore.series}` : '근원 CPI 없음(대체 없음)',
           desc: krCore
-            ? '농산물·석유류 제외 소비자물가지수(근원, 2020=100)'
-            : 'KOSIS 근원 CPI 수집 실패 — 헤드라인 CPI(ECOS 901Y009)로 대체하지 않는다. 물가축 I 는 결측이다',
+            ? `${krCore.itemName}(${coreMode === 'core' ? '근원' : '헤드라인 — 예전 계산 재현'}${krCore.base ? `, ${krCore.base}=100` : ''})`
+            : '근원 CPI 수집 실패 — 헤드라인 CPI(ECOS 901Y009)로 대체하지 않는다. 물가축 I 는 결측이다',
         },
         { name: '한국은행 ECOS 901Y009/0', desc: '소비자물가지수 총지수(헤드라인) — 참고 표시 전용, 근원 CPI 변수에 넣지 않는다' },
         { name: '한국은행 ECOS 722Y001/0101000', desc: '기준금리(연%)' },
@@ -561,10 +571,10 @@ async function main() {
       krRows = prev.kr.rows;
       krSummary = prev.kr.current;
       krReference = prev.kr.reference || null;
-      krSource = { ...(prev.meta?.krSource || {}), live: false, note: '이번 빌드에서 수집 실패 — 이전 값 유지' };
+      krSource = { ...(prev.meta?.krSource || {}), live: false, note: `한국 자료 수집 실패(${redact(e.message).slice(0, 160)}) — 이전 값 유지` };
       /* 로드맵 90 0단계 — 이번 빌드에서 계산하지 않았으므로 '이전 값 유지' 사실과 가용성을 그대로 남긴다. */
       krInflation = prev.kr.inflation ?? {
-        core: { available: false, source: null, series: 'DT_1J22007/QA', last: null, reason: '이번 빌드에서 한국 수집 실패 — 이전 값 유지(폴백 아님)' },
+        core: { available: false, source: null, series: null, last: null, reason: '이번 빌드에서 한국 수집 실패 — 이전 값 유지(폴백 아님)' },
         headlineReference: { source: '한국은행 ECOS 901Y009/0', last: null, role: '참고 표시 전용' },
         usableForConfirm: false,
         blockedReason: 'kr_collection_failed',
@@ -575,18 +585,17 @@ async function main() {
       if (krInflation) krInflation = { ...krInflation, computedThisBuild: false };
       console.warn('  → 이전 data/cycle.json 의 한국 값을 그대로 쓴다');
     } else {
-      krSource = { live: false, note: `한국 축 수집 실패: ${e.message}. ECOS_API_KEY·KOSIS_API_KEY 등록 필요` };
+      krSource = { live: false, note: `한국 축 수집 실패: ${redact(e.message).slice(0, 160)}` };
     }
   }
 
-  /* KOSIS 근원 CPI 연결 실패(타임아웃·차단)는 우리 수집 코드의 결함이 아니라 외부 네트워크 문제다.
-   *  사용자 승인(2026-12-18) B안 — 근원 입력이 없으니 **새 국면을 확정하지 않고**,
-   *  직전 커밋된 data/cycle.json 의 한국 축(값·시리즈·확정 상태)을 그대로 유지한다(헤드라인 CPI 대체·값 생성 없음).
-   *  미국 축·시세는 이 실패와 무관하게 정상 갱신된다. 규칙·문구는 tools/lib/kosis-fallback.mjs 에 있다. */
-  if (kosisFailed) {
-    const fb = kosisFallbackKr(prev);
+  /* 근원 CPI 를 어느 원천에서도 받지 못하면(사용자 승인 2026-12-18 B안) **새 국면을 확정하지 않고** 직전 커밋된
+   *  data/cycle.json 의 한국 축(값·시리즈·확정 상태)을 그대로 유지한다(헤드라인 CPI 대체·값 생성 없음).
+   *  미국 축·시세는 이 실패와 무관하게 정상 갱신된다. 실패 사유는 원천별로 남긴다(추정해서 적지 않는다). */
+  if (coreFailed) {
+    const fb = kosisFallbackKr(prev, coreFailed);
     if (!fb) {
-      console.error('\nKOSIS 근원 CPI 연결 실패 + 직전 data/cycle.json 에 한국 축이 없다 — 기존 파일을 그대로 둔다');
+      console.error('\n한국 근원 CPI 수집 실패 + 직전 data/cycle.json 에 한국 축이 없다 — 기존 파일을 그대로 둔다');
       process.exit(1);
     }
     krRows = fb.rows ?? krRows;
@@ -595,7 +604,8 @@ async function main() {
     krReference = fb.reference ?? krReference;
     krInflation = fb.inflation;
     krSource = fb.source;
-    console.warn('  → KOSIS 연결 실패: 한국 축은 직전 data/cycle.json 값 유지(새 확정 없음), 미국 축·시세는 갱신');
+    console.warn(`  → 한국 축은 직전 값 유지(새 확정 없음), 미국 축·시세는 갱신. 사유: ${fb.source.note}`);
+    if (process.env.GITHUB_ACTIONS) console.log(`::warning::한국 근원 CPI 수집 실패 — ${describeAttempts(coreFailed.attempts)}`);
   }
 
   /* 앱에 넘길 최근 구간만 남긴다(파일 크기·전송량). — trim 은 모듈 상단에 있다. */
@@ -659,8 +669,9 @@ async function main() {
         }
       : null,
     /* 29라운드 — v26 통합 엔진 섀도우(실전 미적용). 30라운드 승격 심사 자료.
-     *  2026-12-19 — FRED 미국 축 폴백 중에는 직전 v26 블록을 그대로 유지한다(미국 의존). */
-    v26: usCtx
+     *  2026-12-19 — FRED 미국 축 폴백 중에는 직전 v26 블록을 그대로 유지한다(미국 의존).
+     *  2026-12-27 — 근원 CPI 를 못 받은 빌드도 같다. 빈 물가축으로 다시 계산해 60개월을 모두 결측으로 덮었던 일을 막는다. */
+    v26: usCtx && !(coreFailed && prev?.v26)
       ? buildV26Block({ usRows: usCtx.usRows, usRowsV26: usCtx.usRowsV26, usSummaryV26: usCtx.usSummaryV26, usSeasonV26: usCtx.usSeasonV26, krRows, krV26, krRatesMeta, usdkrw: usCtx.usUsdkrw })
       : (prev && prev.v26) || null,
     guide: {
@@ -693,6 +704,19 @@ async function main() {
     console.error('\n검증 실패 — 기존 data/cycle.json 을 그대로 둔다:');
     for (const p of problems) console.error(`  · ${p}`);
     process.exit(1);
+  }
+
+  /* 값이 그대로면 생성 시각도 그대로 둔다 — 새 자료가 없는 날 200KB 파일 두 개를 다시 커밋하지 않는다.
+   *  (실행 기록을 남기는 워크플로에서만. 그 밖에서는 예전처럼 매번 새 시각을 쓴다.) */
+  if (process.env.MCS_RUN_LOG === '1' && prev) {
+    const sameTimes = JSON.parse(JSON.stringify(data));
+    sameTimes.meta.builtAt = prev.meta?.builtAt;
+    if (sameTimes.v26 && prev.v26) sameTimes.v26.builtAt = prev.v26.builtAt;
+    if (JSON.stringify(sameTimes) === JSON.stringify(prev)) {
+      data.meta.builtAt = sameTimes.meta.builtAt;
+      if (data.v26) data.v26.builtAt = sameTimes.v26.builtAt;
+      console.log('값 변동 없음 — 생성 시각 유지');
+    }
   }
 
   fs.mkdirSync(path.dirname(OUT), { recursive: true });

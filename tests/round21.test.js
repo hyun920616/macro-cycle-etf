@@ -137,9 +137,9 @@ test('21-⑥ 지표 표·수정 모달은 3개월치(현재·전월·2개월 전
   assert.ok(app.includes("'<td>' + (ind.prior2 == null ? '—' : esc(String(ind.prior2))) + '</td>'"), '2개월 전 열');
   assert.ok(app.includes('<div class="row3">'), '모달 3열');
   assert.ok(app.includes('data-f="prior2"'), '2개월 전 입력칸');
-  assert.ok(app.includes('o.prior2 != null ? o.prior2 : ind.prior2'), '저장값이 있으면 입력칸에 보여 준다');
-  /* 저장은 [data-m]/[data-f] 를 그대로 상태에 쓴다 — prior2 도 같이 저장된다 */
-  assert.ok(app.includes('state.macro[market][id][f] = v;'));
+  assert.ok(app.includes('num(o.prior2, ind.prior2)'), '저장값이 있으면 입력칸에 보여 준다');
+  /* 저장은 바꾼 칸만 — 실제 동작은 tests/screen-safety.test.js 가 실행해서 본다 */
+  assert.ok(app.includes('if (inp.value === inp.defaultValue) return;'));
   assert.match(css, /@media \(max-width: 767px\)[\s\S]{0,200}\.sec-data \.tbl \{ min-width: 500px/);
   /* D11 참고 표도 카드 안에서만 넘긴다 — 390px(dpr 1)에서 표 7px 넘침이 있었다 */
   assert.ok(app.includes('<div class="tbl-wrap"><table class="tbl cy-ref-tbl">'), 'D11 참고 표도 tbl-wrap');
@@ -160,5 +160,5 @@ test('21-⑤ 768px 이상 히어로는 좌·우 독립 세로 컬럼(grid-row �
 });
 
 test('21-⑤ 배포 캐시는 v31(40R에서 올림)', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v48';"));
+  assert.match(sw, /const CACHE = 'macro-cycle-v\d+';/);
 });

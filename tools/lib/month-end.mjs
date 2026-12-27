@@ -368,3 +368,15 @@ export function isContiguousFrom(anchorMonth, months = []) {
 }
 
 export { monthIndex };
+
+/** O0 를 가장 일찍 봉인할 수 있는 시각 — 두 시장의 앵커 세션이 닫히고 그다음 자동 수집(22:00 UTC)이 끝난 뒤. */
+export function sealEarliest({ calendar, calendarVersion = null, anchorMonth = '2026-12' } = {}) {
+  const us = calendar ? expectedLastSession({ market: 'XNYS', monthKey: anchorMonth, calendar, calendarVersion }).date : null;
+  const kr = calendar ? expectedLastSession({ market: 'XKRX', monthKey: anchorMonth, calendar, calendarVersion }).date : null;
+  if (!us || !kr) return { usDate: us, krDate: kr, collectAt: null, text: '거래소 달력을 읽을 수 없어 계산하지 못했다' };
+  const last = us > kr ? us : kr;
+  /* 뉴욕 정규장은 21:00 UTC(겨울) 이전에 닫히고 자동 수집은 22:00 UTC 다. KST 로는 다음 날 07:00. */
+  const collectAt = new Date(`${last}T22:00:00Z`);
+  const kst = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', dateStyle: 'short', timeStyle: 'short' }).format(collectAt);
+  return { usDate: us, krDate: kr, collectAt: collectAt.toISOString(), text: `${kst} KST 자동 수집이 끝난 뒤(미국 ${us}·한국 ${kr} 종가가 모두 들어온 뒤)` };
+}

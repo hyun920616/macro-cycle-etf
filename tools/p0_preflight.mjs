@@ -12,7 +12,7 @@
  *  3) `data/roadmap-90-p0-evidence.json` 에 남긴다(기본). 실패가 하나라도 있으면 `passed:false`.
  *
  * 사용
- *   node tools/p0_preflight.mjs                     # 기본 파일: tests/roadmap90-step0.test.js
+ *   node tools/p0_preflight.mjs                     # 기본 파일: tools/lib/p0-code-files.mjs 의 DEFAULT_TEST_FILES
  *   node tools/p0_preflight.mjs --files=tests/roadmap90-step0.test.js,tests/round40-p0.test.js
  *   node tools/p0_preflight.mjs --out=<경로> --o0-approved --approved-by=<이름>
  *   node tools/p0_preflight.mjs --print             # 파일 없이 결과만 출력
@@ -22,30 +22,12 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { CODE_FILES, DEFAULT_TEST_FILES } from './lib/p0-code-files.mjs';
 
 export const ROOT = path.resolve(import.meta.dirname, '..');
-export const DEFAULT_FILES = ['tests/roadmap90-step0.test.js'];
-/** 증빙이 묶는 '코드' — 이 파일들이 바뀌면 증빙은 낡은 것이다(P0 규칙을 구현한 파일). */
-export const CODE_FILES = [
-  'tests/roadmap90-step0.test.js',
-  'tools/lib/month-end.mjs',
-  'tools/lib/market-calendar.mjs',
-  'tools/lib/ledger-gate.mjs',
-  'tools/lib/ledger-input-freeze.mjs',
-  'tools/lib/shadow-simulate.mjs',
-  'tools/record_shadow_month.mjs',
-  'tools/r36_shadow_log.mjs',
-  'tools/r39_kr_c1_shadow_log.mjs',
-  'tools/build_cycle.mjs',
-  'tools/build_backtest.mjs',
-  'engine/cycle.js',
-  /* 2026-12-27(A5) — 봉인 범위에 빠져 있던 전략 정의·필터·계좌 픽스처와 P0-A3(빈 국면 거부)를 구현한 엔진 파일. */
-  'engine/backtest.js',
-  'engine/portfolio.js',
-  'engine/filters.js',
-  'fixtures/accounts.json',
-  'data/market-calendars.json',
-];
+export const DEFAULT_FILES = DEFAULT_TEST_FILES;
+/** 증빙이 묶는 '코드' — 하나라도 바뀌면 증빙은 낡은 것이다. 목록은 tools/lib/p0-code-files.mjs 한 곳에서 관리한다. */
+export { CODE_FILES };
 export const DEFAULT_OUT = 'data/roadmap-90-p0-evidence.json';
 
 const sha256 = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
@@ -126,7 +108,7 @@ export function buildEvidence({
     o0Approved: Boolean(approveO0),
     o0ApprovedBy: approvedBy,
     rule:
-      '이 증빙은 P0 회귀·변경 금지 테스트 통과와 데이터 스냅숏을 묶는다. 기록기는 이 파일의 passed·data.sha256·codeCommit 을 현재 값과 대조하고, 실제 O0 기록은 별도 승인(o0Approved 또는 --approve-o0)이 있어야 한다.',
+      '이 증빙은 P0 회귀·변경 금지 테스트 통과와 데이터 스냅숏을 묶는다. 기록기는 이 파일의 passed·data.sha256·code.files(파일별 해시)를 현재 값과 대조한다. codeCommit 은 참고용이며 다르면 경고만 한다(데이터 커밋으로 HEAD 는 매일 바뀐다). 실제 O0 기록은 별도 승인(o0Approved 또는 --approve-o0)이 있어야 한다.',
     ...extra,
   };
   if (write && out) {

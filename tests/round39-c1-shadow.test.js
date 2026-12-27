@@ -4,7 +4,8 @@
  * 사전 등록 `docs/r39-kr-c1-preregistration.md`(선커밋 76c70cd)을 지키는지 고정한다.
  *
  *  ① 사전 등록 선커밋·핵심 조항(A1 40.0%·36개월 중간 심사·D-1·조기 중단 이원화·사용자 확인)이 문서에 있다.
- *  ② 원장 초기 상태 = 관측 0개월 · 앵커 없음 · `r39-kr-c1-shadow-v1` · 합성 금리 없음.
+ *  ② 원장 초기 상태(봉인 전 고정본) = 관측 0개월 · 앵커 없음 · `r39-kr-c1-shadow-v1` · 합성 금리 없음.
+ *  ②-1 실제 원장은 몇 달이 쌓여도 정의가 그대로이고, 상태 문구가 관측 개월 수와 맞는다.
  *  ③ C1 정의(60/30/10·±5%p·100만원/월·10bp·세율 0)가 38R R 구간 수치를 재현한다(패리티).
  *  ④ D-1: 38R T·10bp Calmar 는 과거 기준선으로만 남고, 승격 판정은 미관측 구간 L0 대비 Calmar 다.
  *  ⑤ 조기 중단 이원화 — 운용 불가능=중단 / A1 −40% 돌파=자격 상실·관측 계속 / 성과 부진=아무 일도 없음.
@@ -43,6 +44,7 @@ import {
 } from '../tools/r39_kr_c1_shadow_log.mjs';
 import { accountIsSession, testCalendar } from './market-calendar-fixture.mjs';
 import { assertLedgerAppendOnly } from './ledger-append-only.mjs';
+import { preO0Ledger } from './frozen-base.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const LOG_PATH = path.join(ROOT, 'data', 'r39-kr-c1-shadow-log.json');
@@ -151,23 +153,62 @@ test('39R ① 사전 등록 — 선커밋·핵심 조항·사용자 확인이 �
   assert.equal(LOG.thresholds.limits.A1, 40.0);
 });
 
-test('39R ② 원장 초기 상태 — 관측 0개월(봉인 뒤 행 추가 허용) · 기준선 과거 행 불변 · 전용 스키마 · 합성 금리 없음', () => {
+/* 2026-12-28 — 초기 상태는 봉인 전 고정본(tests/fixtures/ledger-baseline.json)으로만 본다.
+ *  예전에는 실제 원장의 상태 문구가 '검증 개시 전'인지 확인했다. 2027-02-01 첫 달(O1)이 기록되면 문구가
+ *  '관측 중(1개월 …)'으로 바뀌는 것이 정상인데, 그 순간 시험이 실패해 매일 자동 수집까지 멈췄다. */
+test('39R ② 원장 초기 상태(봉인 전 고정본) — 관측 0개월 · 앵커 없음 · 검증 개시 전', () => {
+  const PRE = preO0Ledger('data/r39-kr-c1-shadow-log.json');
+  assert.equal(PRE.observationCount, 0);
+  assert.equal(PRE.anchor, null);
+  assert.deepEqual(PRE.observations, []);
+  assert.deepEqual(PRE.ledger, []);
+  assert.deepEqual(PRE.evaluations, []);
+  assert.equal(PRE.final, null);
+  assert.equal(PRE.promotionEligible, true);
+  assert.match(PRE.status, /관측 대기/);
+  assert.match(PRE.status, /전진 검증 대상 · 실전 적용 미승인 · 실전 교체 미승인/);
+  assert.match(PRE.status, /검증 개시 전 — 성과 판정 불가/);
+});
+
+/** 원장 상태 문구가 관측 개월 수와 맞는지 — 몇 달이 쌓여도 성립하는 규칙만 적는다. */
+function assertProgressConsistent(log) {
+  const n = Number(log.observationCount);
+  const real = log.observations.filter((o) => !o.held);
+  assert.ok(Number.isInteger(n) && n >= 0 && n <= CHECKPOINTS.maxObservationMonths, `관측 개월 ${log.observationCount}`);
+  assert.ok(log.anchor === null || log.anchor.date === '2026-12-30', '39R 앵커는 XKRX 마지막 거래일 2026-12-30');
+  assert.equal(log.observations.length, log.ledger.length, '관측 수 = 원장 행 수');
+  assert.equal(n, real.filter((o) => o.observation > 0).length, '관측 개월 = O1 이후 확정 행 수');
+  assert.match(log.status, /전진 검증 대상 · 실전 적용 미승인 · 실전 교체 미승인/);
+  if (log.final) {
+    assert.ok(['unusable_suspend', 'promotion_candidate', 'closed_failed', 'closed_no_crisis', 'closed_unverified'].includes(log.final.type), `모르는 종결 유형 ${log.final.type}`);
+  } else if (n === 0) {
+    assert.match(log.status, /^관측 대기\(/);
+    assert.match(log.status, /검증 개시 전 — 성과 판정 불가/, '첫 달 전에는 성과를 말하지 않는다');
+  } else {
+    assert.ok(log.status.startsWith(`관측 중(${n}개월 / 중간 심사 ${CHECKPOINTS.interim}개월 · 최종 ${CHECKPOINTS.final}개월)`), log.status);
+    assert.doesNotMatch(log.status, /검증 개시 전/, '관측이 시작됐는데 개시 전 문구가 남았다');
+  }
+  /* 심사는 36·60개월에만 한 번씩 */
+  assert.ok(log.evaluations.every((e) => [CHECKPOINTS.interim, CHECKPOINTS.final].includes(e.observation)), '심사 시점이 아닌 판정 기록');
+  assert.equal(log.evaluations.length, [CHECKPOINTS.interim, CHECKPOINTS.final].filter((k) => n >= k).length, '심사 횟수');
+  /* 자격 상실은 A1(−40%) 돌파가 원장에 있을 때만 */
+  if (log.promotionEligible === false) assert.ok(real.some((o) => Math.abs(o.c1?.mdd ?? 0) > LIMITS.A1), '돌파 기록 없이 자격을 잃었다');
+  else assert.ok(real.every((o) => !(Math.abs(o.c1?.mdd ?? 0) > LIMITS.A1)), 'A1 돌파가 있는데 자격이 남아 있다');
+}
+
+test('39R ②-1 실제 원장 — 봉인 전·봉인 뒤·매달 기록 뒤에도 정의는 그대로이고 행은 늘어나기만 한다', () => {
   assert.equal(LOG.kind, 'r39-kr-c1-shadow-log');
   assert.equal(LOG.schemaRevision, 'r39-kr-c1-shadow-v1');
   assert.equal(LOG.schemaRevision, SCHEMA_REVISION);
   assert.equal(LOG.ledgerId, '38R-kr-c1-shadow');
   assert.equal(LOG.ledgerId, LEDGER_ID);
-  /* 2026-12-27(P0-A2) — 봉인(O0) 뒤에는 anchor·관측 1행이 생긴다. 0건 고정 대신 기준선 과거 행 불변(append-only)로 잠근다. */
-  assert.ok(Number(LOG.observationCount) >= 0);
-  assert.ok(LOG.anchor === null || LOG.anchor.date === '2026-12-30', '39R 앵커는 XKRX 마지막 거래일 2026-12-30');
-  assert.equal(LOG.observations.length, LOG.ledger.length, '관측 수 = 원장 행 수');
-  assert.deepEqual(LOG.evaluations, []);
   assertLedgerAppendOnly(assert, 'data/r39-kr-c1-shadow-log.json');
-  assert.equal(LOG.final, null);
-  assert.equal(LOG.promotionEligible, true);
-  assert.match(LOG.status, /관측 대기|관측 중/);
-  assert.match(LOG.status, /전진 검증 대상 · 실전 적용 미승인 · 실전 교체 미승인/);
-  assert.match(LOG.status, /검증 개시 전 — 성과 판정 불가/);
+  assertProgressConsistent(LOG);
+  /* 규칙 자체 점검 — 문구가 개월 수와 어긋나면 잡아야 한다 */
+  const pre = preO0Ledger('data/r39-kr-c1-shadow-log.json');
+  assertProgressConsistent(pre);
+  assert.throws(() => assertProgressConsistent({ ...pre, status: pre.status.replace('관측 대기', '관측 중') }));
+  assert.throws(() => assertProgressConsistent({ ...pre, promotionEligible: false }), /돌파 기록 없이/);
   assert.equal(LOG.operationalStatus.label, '전진 검증 대상 · 실전 적용 미승인 · 실전 교체 미승인');
   assert.equal(LOG.operationalStatus.preObservationPerformance, '검증 개시 전 — 성과 판정 불가');
   assert.equal(LOG.operationalStatus.promotionApproved, false);

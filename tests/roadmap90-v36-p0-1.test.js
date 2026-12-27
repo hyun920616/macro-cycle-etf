@@ -12,6 +12,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { checkRefreshable, isRefreshable } from './data-refresh-guard.mjs';
 import { LEDGER_FILES, assertLedgerAppendOnly } from './ledger-append-only.mjs';
+import { assertPin, isPinned } from './pins.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const AUDIT = path.join(ROOT, 'audit/v36');
@@ -458,6 +459,8 @@ test('V36-13 manifest.json: 모든 입력/출력 파일 SHA-256 이 디스크와
     /* 2026-12-27(P0-A2) — 36R·39R 원장은 봉인·관측 추가로 파일 해시가 바뀔 수 있다.
      *  manifest 해시 고정 대신 기준선 사본과 비교한 과거 행 불변(append-only) 검사로 잠근다. */
     if (LEDGER_FILES.includes(f.path)) continue;
+    /* 유지보수로 바뀌는 앱 코드·계약은 tests/pins.json 으로 본다(앱을 고칠 때마다 감사 기록을 다시 쓰지 않는다). */
+    if (isPinned(f.path)) { assertPin(f.path); continue; }
     if (isRefreshable(f.path)) {
       const r = checkRefreshable(ROOT, f.path, { baselineHash: f.sha256, baselineAt: m.generatedAt });
       assert.ok(r.ok, `${f.path}: ${r.reason}`);
@@ -485,7 +488,7 @@ test('V36-13 manifest.json: 모든 입력/출력 파일 SHA-256 이 디스크와
   for (const p of ['data/backtest.json', 'data/cycle.json', 'data/r36-shadow-log.json', 'data/r39-kr-c1-shadow-log.json', 'data/data-contract-1b.json', 'data/market-calendars.json', 'app/app.js', 'app/engine.bundle.js', 'app/index.html']) assert.ok(protectedPaths.includes(p), `보호 대상 누락: ${p}`);
   assert.equal(protectedPaths.filter((p) => p.startsWith('app/')).length, fs.readdirSync(path.join(ROOT, 'app')).filter((n) => fs.statSync(path.join(ROOT, 'app', n)).isFile()).length);
   assert.deepEqual(m.protectedBriefMapping.absentInRepo.sort(), ['data/shadow-ledger-36r.json', 'data/shadow-ledger-39r.json']);
-  assert.equal(sha('data/data-contract-1b.json'), '864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50');
+  assertPin('data/data-contract-1b.json');
 });
 
 test('V36-14 reproduce.sh: bash 문법 통과 · 실행 권한 · 오프라인 4단계 포함', () => {

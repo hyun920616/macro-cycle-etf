@@ -12,6 +12,7 @@ import { runModel } from '../engine/index.js';
 import { excelInput } from './helpers.mjs';
 import { read, readJSON, loadGlobal, loadAccrual, slice } from './v45-helpers.mjs';
 import { LEDGER_FILES, assertLedgerAppendOnly } from './ledger-append-only.mjs';
+import { assertPin } from './pins.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
@@ -40,7 +41,6 @@ const ENGINE_SHA = {
 /* 동결 기준선 (40R ⑧ 과 같은 값). 2026-12-27(P0-A2)부터 36R·39R 원장은 과거 행 불변(append-only)로 잠근다. */
 const FROZEN = {
   'data/r39-kr-c1-shadow-baseline.json': 'b0590156767acedc2ac7805d831dd6d267c381215c8f0601ab25134457fe2a07',
-  'data/data-contract-1b.json': '864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50',
   'data/r39-fx.json': 'e4eddb0e78a3d6cea84daf177ad0a3fb9dc54cbc7cdfedfbc31b341c521a6888',
   'data/r39-fx-baseline.json': sha(read('data/r39-fx-baseline.json')),
   'app/engine.bundle.js': sha(read('app/engine.bundle.js')),
@@ -97,7 +97,8 @@ test('G-03 엔진·픽스처·동결 원장·기준선 파일 해시 불변', ()
     count += 1;
   }
   for (const rel of LEDGER_FILES) assertLedgerAppendOnly(assert, rel);
-  assert.equal(count, 9 + 9, '9 엔진 + 9 동결/픽스처(원장 2개는 append-only 검사)');
+  assertPin('data/data-contract-1b.json');
+  assert.equal(count, 9 + 8, '9 엔진 + 8 동결/픽스처(원장 2개는 append-only, 데이터 계약은 tests/pins.json)');
 });
 
 test('G-04 전략 코어 소스 불변 — STRATEGY-PRESET-CORE·presetBuildOrderPlan·PRESET_STRATEGY_META·STRATEGY_PRESETS', () => {

@@ -38,6 +38,7 @@ import {
 } from '../tools/r39_kr_c1_shadow_log.mjs';
 import { testCalendar } from './market-calendar-fixture.mjs';
 import { LEDGER_FILES, LEDGER_BASELINE, BASELINE_HASHES, assertLedgerAppendOnly } from './ledger-append-only.mjs';
+import { installFrozenBase } from './frozen-base.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const sha256 = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
@@ -145,13 +146,12 @@ function makeTempRepo({ calendar = testCalendar() } = {}) {
     fs.copyFileSync(path.join(ROOT, 'tools', f), path.join(tmp, 'tools', f));
   }
   fs.cpSync(path.join(ROOT, 'tools', 'lib'), path.join(tmp, 'tools', 'lib'), { recursive: true });
-  for (const f of [
-    'r38-kr-locked-fixture.json', 'live-update-log.json', 'r36-shadow-log.json',
-    'r39-kr-c1-shadow-log.json', 'r39-kr-c1-shadow-baseline.json',
-    'r36-snapshot-backtest-2026-12-15.json.gz', 'backtest.json',
-  ]) {
+  for (const f of ['r39-kr-c1-shadow-baseline.json', 'r36-snapshot-backtest-2026-12-15.json.gz']) {
     fs.copyFileSync(path.join(ROOT, 'data', f), path.join(tmp, 'data', f));
   }
+  /* 시장 자료·기록 로그·두 원장은 고정본(2026-12-15 스냅숏 · 봉인 전 원장)으로 시작한다. 실제 파일을 복사하면
+   * 새해 자료가 들어오거나 원장이 봉인·연장되는 순간 이 시험의 전제가 깨져 자동 수집까지 멈춘다. */
+  installFrozenBase(tmp);
   fs.writeFileSync(path.join(tmp, 'data', 'market-calendars.json'), JSON.stringify(calendar, null, 1));
   return tmp;
 }
