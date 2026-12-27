@@ -1,11 +1,11 @@
 {
  "kind": "roadmap-90-p0-evidence",
  "version": 1,
- "generatedAt": "2026-12-27T08:29:22.785Z",
+ "generatedAt": "2026-12-27T10:58:48.911Z",
  "passed": true,
- "codeCommit": "7e0c4235c18d353673d767c1c4d74dc4136f16c2",
+ "codeCommit": "703aeff8d1611b32fd624f478453b13119e1369f",
  "tools": {
-  "node": "v22.24.0",
+  "node": "v22.14.0",
   "platform": "linux"
  },
  "data": {
@@ -15,17 +15,22 @@
  },
  "code": {
   "files": {
-   "tests/roadmap90-step0.test.js": "d7e41e6a29f1950f1bb23a12c0f08c9373c0ef693698417c42be1e19fa5ec14c",
+   "tests/roadmap90-step0.test.js": "d302069a4dbc2428053ce7aa34872ebbb282b68a16059f8356adee7a3a6a0f10",
    "tools/lib/month-end.mjs": "323eac7a8e4834087327efb96699afc4e4ffa8bcfa46d2d47af65bafacee4096",
    "tools/lib/market-calendar.mjs": "4e89177f7362b6d468ea3f88479f7afbc7c95dec82cbc7eafe60a7fa82b41535",
    "tools/lib/ledger-gate.mjs": "4af8edc7906b4eb16a439faa568826403798b388872ba8e308e9955848a1d451",
    "tools/lib/ledger-input-freeze.mjs": "6c3d7d90a9da703745d10a47aae2fa2da9e3bf1648b769fbaea9168eb31e6f0d",
-   "tools/lib/shadow-simulate.mjs": "3a21a2a1ea3b6bfce7b278a89c215cb508856ec77f6ac5bb2e152c95318ac001",
+   "tools/lib/shadow-simulate.mjs": "c158fa9b565d330c3dd3fdfff76c8685c47652501b5998ba8f7dfdb8162428c6",
    "tools/record_shadow_month.mjs": "f0e3c4b41248da8d5cb4e4d375902e129bab0ebf04966ee488c8be95d1c2bed1",
-   "tools/r36_shadow_log.mjs": "809fccc57bc70fcd40e0423a639076bf1c5ed810604e108ed33a73744b4e545c",
+   "tools/r36_shadow_log.mjs": "d0e5036f39e3bce1b50eed60e884e7fc11bf2f45681b7101ffae168ff384069b",
    "tools/r39_kr_c1_shadow_log.mjs": "4dd2de68597fc227991fbb43eb81f7e58a9d81e368b1169d24f188adad927e8c",
    "tools/build_cycle.mjs": "aa3676ad95674fb61a99bfe7dddcf784a9586089bb9bd12e1ca6626aa2b9a2ce",
+   "tools/build_backtest.mjs": "50c86365423b5d2ef3aefc09b07834c17b8a030067ae3873608b678f5441ff43",
    "engine/cycle.js": "fdf65b81ed1873b3480d0b37e857a18e0f0c208c625816311a7c6e27dc029246",
+   "engine/backtest.js": "17ecf3af3a80bc9c50c75011ec08138bb1103caf88d704d9f58a52d9d0496082",
+   "engine/portfolio.js": "754ac52d8f6497c0e451ab6c75bf3ceceda37af78dceae572136e2d1c99c8d5e",
+   "engine/filters.js": "f1834d881a35a3e9be4ef0b72e15e9c8301ec00b953dd4fdc7522127bd41b882",
+   "fixtures/accounts.json": "a7c934801750679b655c73413d233d50bf28598d8224582fc6f59b5f37a73e33",
    "data/market-calendars.json": "dbc74c46053ce1de97803110657d6bd953d94ba839b60891e99ae7a411f6c97e"
   },
   "note": "P0 규칙을 구현한 파일 해시 — 하나라도 바뀌면 이 증빙은 낡은 것이므로 기록기가 거부한다."
