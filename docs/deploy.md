@@ -167,3 +167,21 @@ git revert <되돌릴 커밋>   # 데이터만 되돌릴 때: git revert <chore(
 - 외부 액션은 태그가 아니라 커밋으로 고정했다. 올릴 때는 새 태그가 가리키는 커밋을 확인해 두 파일을 함께 고친다.
 - `ECOS_API_KEY`·`KOSIS_API_KEY` 는 Secrets 에만 둔다. 실패 문구에 주소가 섞여도 키는 지워진다(`redact`).
 - 이 저장소는 60일 동안 활동이 없으면 GitHub 가 예약 실행을 끈다. 실행마다 커밋이 남으므로 보통은 해당하지 않지만, 화면의 '최근 실행'이 24시간을 넘으면 Actions 화면부터 본다.
+
+## 10. 나머지 워크플로 (2026-12-27)
+
+세 파일 모두 GitHub 웹 편집으로 올린다. 내용은 `docs/<이름>.workflow.yml` 과 같아야 한다(`tests/a11y-security.test.js` 가 대조한다).
+
+| 파일 | 꼭 필요한가 | 하는 일 |
+|---|---|---|
+| `.github/workflows/update-data.yml` | 필요 | 9장 |
+| `.github/workflows/test.yml` | 권장 | push·PR 마다 번들 일치·고정 해시·전체 시험·실제 브라우저 확인(오류·가로 넘침·접근성·창 초점) |
+| `.github/workflows/record-shadow.yml` | 선택 | **O0 를 손으로 봉인한 뒤에만.** 매달 1~5일 09:30 KST 에 지난달 관측을 두 원장에 더한다. 봉인 전이면 아무것도 하지 않는다 |
+
+브라우저 확인을 내 컴퓨터에서 돌리려면:
+
+```bash
+npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0 axe-core@4.14.1
+npx playwright install chromium
+npm run browser
+```

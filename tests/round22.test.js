@@ -37,8 +37,8 @@ test('22-② 연도는 첫 달과 1월에만, 나머지는 두 자리 월', () =
   assert.ok(histBody.includes("var ym = String(r.m || '').split('-');"), 'm(YYYY-MM) 분해');
   assert.ok(histBody.includes("var yearLine = i === 0 || mon === '01'"), '첫 달·1월에만 연도');
   assert.ok(histBody.includes("'<span class=\"cy-hist-y\">'"), '연도 윗줄');
-  assert.match(css, /\.cy-hist-y\s*\{[^}]*font-size:\s*(8\.5|9)px/s);
-  assert.match(css, /\.cy-hist-d\s*\{[^}]*font-size:\s*(9\.5|10)px/s);
+  assert.match(css, /\.cy-hist-y\s*\{[^}]*font-size:\s*12px/s);
+  assert.match(css, /\.cy-hist-d\s*\{[^}]*font-size:\s*12px/s);
 });
 
 test('22-③ 390px 에서도 겹치지 않게 폭 고정·tabular-nums·줄바꿈 금지', () => {
@@ -46,7 +46,7 @@ test('22-③ 390px 에서도 겹치지 않게 폭 고정·tabular-nums·줄바�
   assert.match(css, /\.cy-hist-m\s*\{[^}]*white-space:\s*nowrap/s);
   assert.match(css, /\.cy-hist-m\s*\{[^}]*height:\s*21px/s, '연도 있는 칸·없는 칸 높이를 같게');
   assert.match(css, /\.cy-hist-col\s*\{[^}]*min-width:\s*0/s);
-  assert.match(css, /@media \(max-width: 400px\)[\s\S]*?\.cy-hist-d\s*\{[^}]*font-size:\s*9\.5px/, '좁은 폰 전용 축소');
+  assert.match(css, /@media \(max-width: 400px\)[\s\S]*?\.cy-hist-d\s*\{[^}]*font-size:\s*12px/, '좁은 폰에서도 12px');
 });
 
 test('22-④ 중복 요약(25-11 → 26-10) 제거 · 판정·다른 표는 손대지 않음', () => {

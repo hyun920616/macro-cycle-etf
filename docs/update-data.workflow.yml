@@ -79,6 +79,12 @@ jobs:
         id: livelog
         run: node tools/record_live_update.mjs
 
+      # 달이 끝났으면 기본 전략의 전진 기록을 한 줄 더한다. 끝나지 않았으면 아무것도 쓰지 않는다.
+      - name: 기본 전략 전진 기록
+        id: r47
+        # 이 기록이 막혀도 시세 갱신은 계속한다. 기록 파일 자체가 손상됐다면 아래 시험이 잡는다.
+        run: node tools/record_default_strategy.mjs || echo "::warning::기본 전략 전진 기록을 하지 못했습니다."
+
       - name: 이번 실행 결과와 운영 현황 생성
         id: sla
         run: |
@@ -108,7 +114,7 @@ jobs:
             data/cycle.json app/cycle-data.js fixtures/macro-kr.json \
             data/quotes.json app/quotes-data.js app/ref-data.js \
             data/live-update-log.json data/roadmap-90-p0-evidence.json \
-            data/update-runs.json app/sla-data.js
+            data/update-runs.json app/sla-data.js data/r47-default-log.json
           if git diff --cached --quiet; then
             echo "변경 없음 — 커밋하지 않습니다."
             exit 0

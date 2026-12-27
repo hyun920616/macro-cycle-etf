@@ -1,10 +1,10 @@
 {
  "note": "의도하지 않은 변경을 잡는 고정 해시. 고칠 때는 node tools/repin.mjs --reason=\"...\" 를 쓴다(직접 고치지 않는다).",
  "files": {
-  "app/app.js": "f9552444f773b60171713e5f392679fee62e35786e47d8074d34670176c3f86b",
-  "app/index.html": "89dfad3a120eb77ea411ea208d351fd4c916b8d8a2ba1266f4841798502648ca",
-  "app/sw.js": "967758868551dcec5748cf3f2c3c624241d81af52f38edecef44341a9bea2eb4",
-  "app/styles.css": "55f18ee01372437bc41f91f2c5e3381aeead70264e2e8fa97a64db237d7d81ee",
+  "app/app.js": "b667058f398800c78929c8af5dfa6c0ad54b8821cbcc35620f376696c2d9c25b",
+  "app/index.html": "a0a52373fec96bdb1716dd2127fbd44d149bf76135420979b7000ee99f83d5c6",
+  "app/sw.js": "7efc51f922707cc3e0c4f78b1219a96ad128ddb248536cf73fcd4a6f13206629",
+  "app/styles.css": "476cc42c198328ad0068cb391a8c1900744ce1822ff647258f701dcdc3a3d245",
   "app/manifest.webmanifest": "dbd826d2e5af5f3ba48122852cecee8d6dfc900fe831c95b95618bdb5cf1d2ee",
   "data/data-contract-1b.json": "864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50"
  },
@@ -58,6 +58,38 @@
     "app/styles.css": {
      "from": "28f807bdc6909d8f7c09ee9d33daa08a8bd145e5d7fefe9696603963cfb5c6b0",
      "to": "55f18ee01372437bc41f91f2c5e3381aeead70264e2e8fa97a64db237d7d81ee"
+    }
+   }
+  },
+  {
+   "at": "2026-12-27",
+   "reason": "04 매도 규칙 세 갈래 · 주문표와 실측을 한 함수로 · 지금 규칙의 실측 표시",
+   "files": {
+    "app/app.js": {
+     "from": "f9552444f773b60171713e5f392679fee62e35786e47d8074d34670176c3f86b",
+     "to": "cc838dc7be0dba5afba565944db6de1c2ce370b7b99e927a4da08e69af78896d"
+    }
+   }
+  },
+  {
+   "at": "2026-12-27",
+   "reason": "05 접근성·보안 정책·시험 워크플로·기본 전략 전진 기록",
+   "files": {
+    "app/app.js": {
+     "from": "cc838dc7be0dba5afba565944db6de1c2ce370b7b99e927a4da08e69af78896d",
+     "to": "b667058f398800c78929c8af5dfa6c0ad54b8821cbcc35620f376696c2d9c25b"
+    },
+    "app/index.html": {
+     "from": "89dfad3a120eb77ea411ea208d351fd4c916b8d8a2ba1266f4841798502648ca",
+     "to": "a0a52373fec96bdb1716dd2127fbd44d149bf76135420979b7000ee99f83d5c6"
+    },
+    "app/sw.js": {
+     "from": "967758868551dcec5748cf3f2c3c624241d81af52f38edecef44341a9bea2eb4",
+     "to": "7efc51f922707cc3e0c4f78b1219a96ad128ddb248536cf73fcd4a6f13206629"
+    },
+    "app/styles.css": {
+     "from": "55f18ee01372437bc41f91f2c5e3381aeead70264e2e8fa97a64db237d7d81ee",
+     "to": "476cc42c198328ad0068cb391a8c1900744ce1822ff647258f701dcdc3a3d245"
     }
    }
   }

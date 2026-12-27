@@ -184,7 +184,7 @@ test('19-P0-1: 자동 수집 안내(각주·모달·지표 툴팁·다음 발표
 
 test('19-P1-1: 지표 수정 모달은 단위가 없으면 괄호 자체를 그리지 않는다', () => {
   assert.ok(!app.includes("String(ind.unit || '')"), '빈 단위를 괄호로 감싸는 코드가 남아 있다');
-  assert.ok(app.includes("var unit = ind.unit ? ' <span style=\"color:#8b8f86\">(' + esc(String(ind.unit)) + ')</span>' : '';"), '단위 가드');
+  assert.ok(app.includes("var unit = ind.unit ? ' <span class=\"dim\">(' + esc(String(ind.unit)) + ')</span>' : '';"), '단위 가드');
   assert.ok(app.includes("esc(ind.label) + badge + unit + '</label>'"), '가드한 unit 을 라벨에 붙인다');
 });
 

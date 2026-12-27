@@ -317,7 +317,8 @@ test('같은 스냅숏·같은 후보면 산출물이 비트 단위로 같다(�
 test('기록된 결과 파일은 지금 다시 돌린 결과와 같다(낡지 않았다)', () => {
   const onDisk = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/roadmap-90-step2-comparison.json'), 'utf8'));
   const blocks = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/roadmap-90-step2-blocks.json'), 'utf8'));
-  const now = runStep2({ root: ROOT });
+  /* 결과 파일에는 만들 때의 가지 이름(refs/heads/main)이 들어 있다. PR·다른 가지에서도 내용만 비교되게 그 값을 넘긴다. */
+  const now = runStep2({ root: ROOT, repoHead: onDisk.generatedFrom.repoHead });
   assert.equal(onDisk.digest, now.payload.digest, '결과 파일이 현재 코드·스냅숏과 다르다 — node tools/roadmap90_step2.mjs 재실행 필요');
   assert.equal(blocks.digest, onDisk.digest);
 });

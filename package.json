@@ -11,10 +11,14 @@
     "check:vintage": "node tools/vintage_coverage.mjs",
     "check:contract": "node tools/check_data_contract_1b.mjs",
     "step2": "node tools/roadmap90_step2.mjs",
-    "check:step2": "node tools/roadmap90_step2.mjs --print",
+    "step2:print": "node tools/roadmap90_step2.mjs --print",
     "capture:snapshot": "node tools/capture_macro_snapshot.mjs",
     "verify:snapshot": "node tools/capture_macro_snapshot.mjs --verify",
     "check:step2": "python3 tools/check_step2.py",
+    "measure": "node tools/verify_hybrid_sell.mjs",
+    "validate": "node tools/validate_overfitting.mjs",
+    "repin:check": "node tools/repin.mjs --check",
+    "browser": "node tools/browser_check.mjs",
     "serve": "python3 -m http.server 8765 --directory ."
   }
 }

@@ -377,6 +377,7 @@ test('H-14 화면 연결 — 주문표에 일치 카드·하이브리드 안내�
   assert.ok(app.includes('hybrid-sell-v1'));
   const pc = slice(app, 'function presetContributionHtml() {', '/* ① 30초 판단 카드');
   assert.ok(pc.includes('hybridMeasuredCardHtml()'), '주문표 아래 일치 카드');
+  assert.ok(app.includes("return pl.rule === 'no-sell' ? '매도 검토' : '매도 보류';"));
   assert.ok(pc.includes('하이브리드 매도 규칙 v48 (hybrid-sell-v1)'));
   assert.ok(pc.includes('한국 ISA·미국 ISA는 목표 비중까지 매도') && pc.includes('미국 직투는 연 250만원 양도차익 기본공제 안에서만 매도'));
   assert.ok(pc.includes('allowanceLine') && pc.includes('allowanceBeforeKrw') && pc.includes('예상 양도세 <b>0원</b>'));
@@ -387,7 +388,7 @@ test('H-14 화면 연결 — 주문표에 일치 카드·하이브리드 안내�
   assert.ok(app.includes('accountMeta: acctMeta, fxRate: fxRate,'));
   /* 섹션 표기 — 매도 보류(사유는 보류 목록) */
   const so = slice(app, 'function sectionOrdersPresetHtml(pv) {', 'function sectionOrders() {');
-  assert.ok(so.includes('매도 보류 '), '이번 달 조정 보류 표기');
+  assert.ok(so.includes('heldWord(pl)'), '이번 달 조정 보류 표기');
   assert.ok(app.includes('const CACHE = \'macro-cycle-v48\';') === false, 'sw.js 는 별도 파일');
   assert.match(read('app/sw.js'), /const CACHE = 'macro-cycle-v\d+';/);
 });
@@ -406,7 +407,7 @@ test('H-17 재현성 — verify_hybrid_sell.mjs 를 고정 스냅숏(2026-12-15)
     fs.writeFileSync(dataPath, frozenBacktestBytes());
     const res = runVerification({ dataPath, endDate: G.snapshot.endDate, generatedAt: '2026-12-28T00:00:00.000Z' });
     assert.equal(res.meta.dataSha256, G.snapshot.sha256);
-    for (const mode of ['none', 'full', 'hybrid']) {
+    for (const mode of ['none', 'full', 'hybrid', 'hybridCap']) {
       const a = res.plan.summary[mode], b = G.plan[mode];
       for (const k of ['cagr', 'cagrCommon', 'mddFull', 'mddCommon', 'mddKospiIsa', 'mddUsDirect', 'mddUsIsa', 'turnoverFull']) {
         assert.ok(Math.abs(a[k] - b[k]) <= 0.011, `${mode}.${k}: ${a[k]} vs ${b[k]}`);

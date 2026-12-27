@@ -14,6 +14,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { decision, readDecisions } from './lib/decisions.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const ENGINE = path.join(ROOT, 'engine');
@@ -106,8 +107,11 @@ console.log(`wrote ${path.relative(ROOT, OUT)} (${bundle.length} bytes)`);
 
 /* ---- fixtures/*.json → app/fixtures.js (file:// 에서도 fetch 없이 읽기 위해) ---- */
 const readFixture = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures', name), 'utf8'));
+/* 허용되지 않은 결정값이면 번들을 만들지 않는다(오타가 전략을 바꾸지 않게). */
+for (const name of ['executionRule', 'stockCapRule', 'krCoreCpi']) decision(name);
 const data = {
   accounts: readFixture('accounts.json'),
+  decisions: readDecisions(),
   /* 29라운드 — v26 배분표(실험). 1번 탭 기본 엔진은 여전히 accounts.json 이다. */
   accountsV26: readFixture('accounts-v26.json'),
   macroUS: readFixture('macro-us.json'),

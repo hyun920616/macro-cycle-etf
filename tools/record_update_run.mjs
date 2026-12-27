@@ -29,6 +29,7 @@ export const STEP_LABEL = {
   quotes: '주문 기준가 수집',
   bundle: '번들 생성',
   livelog: '갱신 이력 기록',
+  r47: '기본 전략 전진 기록',
   sla: '운영 현황 생성',
   tests: '시험',
   p0: 'P0 증빙',

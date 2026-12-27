@@ -7,7 +7,7 @@
  *  - 저장값 l0 / def10k75 / def10-k75-c45 → allstatic-def10-k75, dual-k75-c45 → dual-k75 로 안전 이전
  *  - A_B5_K75 = 4계절 평균 고정 + K75 변환(주식 75% 상한 · 코어 45% 하한) — 코어 51.25% 고정 · 비주식 25% · ±5%p
  *  - K75_Core45 = C6 상한 → CYCLE 35% → 주식 75% 상한 → 코어 45% 하한 사수 (±1%p · 계절 신호 적용)
- *  - 한국 ISA 드리프트 주의(목표 51.25/75/25, 실보유 코어 최저 38.98% · 총주식 최대 79.43% · 비주식 최소 20.52%)
+ *  - 한국 ISA 드리프트 주의(목표 51.25/75/25, 실보유는 지금 주문표 규칙의 실측 HYBRID_SELL_MEASURED 에서 읽는다)
  *  - 간이 전략 시뮬레이션 탭 비교 카드: ISA 만기세 9.9% 반영 실측 · L0 참고·미통과 행 · 아카이브/섀도우 각주
  *  - 1번 탭 전역이 활성 전략 기준(히어로·30초 판단·1분 주문표·이번 달 조정·용어 풀이), L0 상세는 참고 표기
  */
@@ -292,9 +292,10 @@ test('SP-9b 한국 ISA 드리프트 주의 문구 — 목표 51.25/75/25 · 실�
   assert.equal(w, CORE.PRESET_A_B5_K75_DRIFT_NOTE);
   for (const s of ['51.25%', '총주식 75%', '비주식 25%', '38.98%', '79.43%', '20.52%', '2026-11-25', '2026-02-26', '±5%p', '무관리형이 아닙니다']) assert.ok(w.includes(s), `드리프트 문구 누락: ${s}`);
   assert.ok(CORE.PRESET_TARGET_DRIFT_NOTE.includes('주식 75% 상한') && CORE.PRESET_TARGET_DRIFT_NOTE.includes('코어 45% 하한') && CORE.PRESET_TARGET_DRIFT_NOTE.includes('목표 비중 기준') && CORE.PRESET_TARGET_DRIFT_NOTE.includes('드리프트가 발생'));
-  /* 화면 소스에도 실제 숫자가 상수로 박혀 있어야 한다 */
-  assert.ok(app.includes('PRESET_DRIFT_BRIEF') && app.includes('38.98%') && app.includes('79.43%') && app.includes('20.52%') && app.includes('51.25%'));
-  assert.ok(app.includes('function presetDriftNoteHtml()'));
+  /* 위 상수는 옛 엔진(매달 75% 상한 점검)의 값이라 화면에는 쓰지 않는다. 화면은 지금 주문표 규칙의 실측을 읽는다. */
+  assert.equal(app.split('PRESET_A_B5_K75_DRIFT_NOTE').length, 3, '정의와 presetDriftWarning 뿐');
+  assert.equal(app.split('presetDriftWarning').length, 2, '화면에서 부르지 않는다');
+  assert.ok(app.includes('function presetDriftNoteHtml()') && app.includes('function krDriftText()') && app.includes('function presetDriftBrief()'));
 });
 
 /* ---------------- 4. 1분 매수 주문표 — 밴드·매수/매도·이유 ---------------- */
@@ -420,7 +421,7 @@ test('SP-16 전략 선택기 배치·연동 — #strategy-bar 버튼 2개, 드�
   assert.ok(bar.includes('presetStatusText') && bar.includes('defaultStrategyPreset'), '저장된 기본 전략 기준 배지·버튼');
   assert.ok(bar.includes('sp-summary') && bar.includes('sp-acc'), '계좌별 요약·적용 규칙');
   assert.ok(bar.includes('전략 선택 · 운영 2개'), '운영 2개 표기');
-  assert.ok(bar.includes('allstatic-def10-k75') && bar.includes('PRESET_DRIFT_BRIEF'), 'AllStatic 선택 시 드리프트 안내');
+  assert.ok(bar.includes('allstatic-def10-k75') && bar.includes('presetDriftBrief()'), 'AllStatic 선택 시 드리프트 안내');
   assert.ok(!bar.includes('l0') && !bar.includes('def10k75') && !bar.includes('allstatic-k75'), '선택기에 아카이브·섀도우·옛 버튼 없음');
   assert.ok(app.includes("strategyBarEl.addEventListener('click'") && app.includes('[data-set-default]') && app.includes('function setDefaultStrategyPreset(id)') && app.includes('function setStrategyPreset(id)'));
   assert.match(app, /function setStrategyPreset\(id\) \{[\s\S]{0,400}saveStrategyPreset\(id\);[\s\S]{0,120}render\(\);/);
@@ -444,7 +445,7 @@ test('SP-17 30초 판단·주문표 — 완전 고정형은 계절 신호 미적
   assert.ok(q.includes('K75_Core45 — 코어 45% 사수 · 주식 75% 상한 적용'));
   assert.ok(q.includes('코어 하한') && q.includes('주식 75% 상한'));
   assert.ok(q.includes('A_B5_K75 — 완전 고정형 · 계절 신호 미적용 · 코어 51.25% 고정 · 주식 75% 상한·비주식 25%'));
-  assert.ok(q.includes('코어 최저 38.98%') && q.includes('총주식 최대 79.43%'), 'A_B5_K75 드리프트 경고');
+  assert.ok(q.includes('krDriftText()'), 'A_B5_K75 드리프트 경고 — 지금 규칙의 실측에서');
   assert.ok(q.includes('전략 실측') && q.includes('ISA 만기세 9.9% 반영') && q.includes('ISA 만기세 일반형(계좌별 200만원 공제) 반영'));
   assert.ok(q.includes('presetDriftNoteHtml()'), '드리프트 안내 호출');
   const p = app.slice(app.indexOf('function presetSideTag(side) {'), app.indexOf('/* ① 30초 판단 카드'));
@@ -461,7 +462,7 @@ test('SP-18 스타일 — 전략 선택기·드리프트/참고 표기·전략 �
   for (const s of ['.strategy-bar {', '.sp-tabs {', '.sp-btn {', '.sp-btn.on {', '.sp-btn.is-default {', '.sp-badge {', '.sp-summary {', '.sp-reset {', '.sp-set-default {', '.sp-pin {', '.sp-drift {', '.ref-tag {', '.ref-note {', '.po-row {', '.po-side.buy {', '.po-side.sell {', '.po-why {', '.bt-preset > h2 {', '.bt-preset-tbl {', '.bt-preset-foot {']) {
     assert.ok(css.includes(s), s);
   }
-  assert.match(css, /@media \(max-width: 430px\) \{[\s\S]{0,400}\.sp-btn \{ font-size: 10\.5px/);
+  assert.match(css, /@media \(max-width: 430px\) \{[\s\S]{0,400}\.sp-btn \{ font-size: 12px/);
   assert.match(css, /\.sp-tabs \{[^}]*display: flex/);
   assert.ok(css.includes('.strategy-bar[hidden] { display: none !important; }'));
 });
@@ -721,25 +722,26 @@ function loadPresetHarness(storage, hooks = {}) {
 
 function renderStrategyBarFor(viewId, defaultId) {
   const helpers = app.slice(
-    app.indexOf('  /* 저장된 기본 전략(사용자가'),
+    app.indexOf('  /* ---------------- 사용자가 정하는 갈래'),
     app.indexOf('  function presetRowsFor(account) {'),
   );
   const src = app.slice(app.indexOf('  function strategyBarHtml() {'), app.indexOf('  function presetQuick30Html(pv) {'));
   assert.ok(src.includes('function strategyBarHtml()') && helpers.includes('function presetStatusText('), 'strategyBarHtml·상태 문구 소스');
-  assert.ok(helpers.includes('PRESET_DRIFT_BRIEF'), '드리프트 브리프 상수 포함');
+  assert.ok(helpers.includes('function presetDriftBrief()') && helpers.includes('function krDriftText()'), '드리프트 안내 포함');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const account = { id: 'us-direct', label: '미국 직투' };
   const h = loadPresetHarness(memStorage({ 'mcpwa.strategyDefault.v1': defaultId, 'mcpwa.strategyPreset.v1': viewId }));
   const fn = new Function(
     'currentPresetDef', 'esc', 'accountDef', 'accountLabel', 'presetAccountStrategy', 'PRESET_STRATEGY_META', 'presetRuleText',
-    'STRATEGY_PRESETS', 'presetById', 'defaultStrategyPreset', 'PRESET_DEFAULT', 'tab',
+    'STRATEGY_PRESETS', 'presetById', 'defaultStrategyPreset', 'PRESET_DEFAULT', 'tab', 'F', 'HYBRID_SELL_MEASURED', 'SELL_RULES',
     helpers + '\n' + src + '\nreturn strategyBarHtml();',
   );
   return fn(
     () => h.presetById(viewId), esc, () => account, () => account.label, CORE.presetAccountStrategy, CORE.PRESET_STRATEGY_META, CORE.presetRuleText,
-    h.STRATEGY_PRESETS, h.presetById, defaultId, h.PRESET_DEFAULT, 'us-direct',
+    h.STRATEGY_PRESETS, h.presetById, defaultId, h.PRESET_DEFAULT, 'us-direct', { decisions: readJSON('fixtures/decisions.json') }, HYBRID, { hybrid: { measured: 'hybrid' }, 'two-way': { measured: 'full' }, 'no-sell': { measured: 'none' } },
   );
 }
+const HYBRID = readJSON('audit/core45/hybrid-sell-measured.json');
 
 test('SP-23 기본 전략 폴백 — 저장값이 없거나 잘못되면 allstatic-def10-k75, 저장 키는 분리돼 있다', () => {
   const h0 = loadPresetHarness(memStorage());
@@ -859,7 +861,8 @@ test('SP-26 전략 선택기 렌더 — 2버튼·기본값/미리보기·드리�
   assert.ok(!b.includes('sp-badge on'), '기본값일 때는 경고색 배지 아님');
   assert.ok(!b.includes('sp-set-default') && !b.includes('sp-reset'), '기본값일 때는 설정·돌아가기 버튼 없음');
   assert.ok(b.includes('sp-acc') && b.includes('sp-drift'), '기본값에서도 계좌 규칙·드리프트 안내 표시');
-  assert.ok(b.includes('코어 최저 38.98%') && b.includes('총주식 최대 79.43%'));
+  const drift = HYBRID.plan.accounts.hybrid['kospi-isa'].drift;
+  assert.ok(b.includes(`코어 최저 ${drift.coreMin.toFixed(2)}%`) && b.includes(`총주식 최대 ${drift.stockMax.toFixed(2)}%`), '지금 규칙의 실측 숫자');
   assert.ok(b.includes('data-preset="allstatic-def10-k75" aria-pressed="true"'), '현재 탭 선택');
   assert.ok(b.includes('sp-btn on is-default'));
   assert.equal((b.match(/class="sp-btn/g) || []).length, 2, '버튼은 딱 2개');
@@ -883,16 +886,17 @@ function renderCompareCardFor(viewId, defaultId) {
   const wonShort = (v) => (v >= 1e8 ? (v / 1e8).toFixed(1) + '억' : v >= 1e4 ? Math.round(v / 1e4).toLocaleString('ko-KR') + '만' : String(v));
   const btMoneyCompact = (v, cur) => (cur === 'USD' ? '$' + Math.round(v).toLocaleString('en-US') : wonShort(v));
   const fn = new Function(
-    'STRATEGY_COMPARE', 'STRATEGY_PRESETS', 'strategyPreset', 'defaultStrategyPreset', 'PRESET_DEFAULT', 'esc', 'pct1', 'wonShort', 'btMoneyCompact', 'tab', 'V44_COMPARE_SERIES',
+    'STRATEGY_COMPARE', 'STRATEGY_PRESETS', 'strategyPreset', 'defaultStrategyPreset', 'PRESET_DEFAULT', 'esc', 'pct1', 'wonShort', 'btMoneyCompact', 'tab', 'V44_COMPARE_SERIES', 'measuredNowNoteHtml',
     src + '\nreturn btPresetCompareCard();',
   );
-  return fn(STRATEGY_COMPARE, h.STRATEGY_PRESETS, viewId, defaultId, h.PRESET_DEFAULT, esc, pct1, wonShort, btMoneyCompact, 'us-direct', V44_COMPARE_SERIES);
+  return fn(STRATEGY_COMPARE, h.STRATEGY_PRESETS, viewId, defaultId, h.PRESET_DEFAULT, esc, pct1, wonShort, btMoneyCompact, 'us-direct', V44_COMPARE_SERIES, () => '<p class="hm-now"></p>');
 }
 const STRATEGY_COMPARE = readJSON('audit/core45/strategy-compare-summary.json');
 const V44_COMPARE_SERIES = readJSON('audit/core45/v44-compare-series.json');
 
 test('SP-27 전략 비교 카드 렌더 — AllStatic 기본 선택 시 수치·드리프트·L0 참고 행·아카이브/섀도우 각주, ① 선택 시 Dual 수치', () => {
   const a = renderCompareCardFor('allstatic-def10-k75', 'allstatic-def10-k75');
+  assert.ok(a.indexOf('class="hm-now"') > 0 && a.indexOf('class="hm-now"') < a.indexOf('<table'), '옛 엔진 표보다 먼저 지금 주문표 규칙의 값을 적는다');
   assert.ok(a.includes('AllStatic-Def10-K75') && a.includes('① Dual-K75') && a.includes('L0 (오리지널 4계절)'));
   assert.ok(a.includes('ISA 만기세 9.9% 반영(일반형 계좌별 200만원 공제)'));
   /* 선택 AllStatic — 통합 TWR 10.8% · 세후 XIRR 11.5% · MDD −21.30% · 세후 최종 25.3억 ×3.69 */

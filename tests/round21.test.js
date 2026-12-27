@@ -142,7 +142,7 @@ test('21-⑥ 지표 표·수정 모달은 3개월치(현재·전월·2개월 전
   assert.ok(app.includes('if (inp.value === inp.defaultValue) return;'));
   assert.match(css, /@media \(max-width: 767px\)[\s\S]{0,200}\.sec-data \.tbl \{ min-width: 500px/);
   /* D11 참고 표도 카드 안에서만 넘긴다 — 390px(dpr 1)에서 표 7px 넘침이 있었다 */
-  assert.ok(app.includes('<div class="tbl-wrap"><table class="tbl cy-ref-tbl">'), 'D11 참고 표도 tbl-wrap');
+  assert.ok(app.includes('aria-label="옆으로 넘겨 보는 표"><table class="tbl cy-ref-tbl">'), 'D11 참고 표도 tbl-wrap');
 });
 
 /* ---------------- ⑤ 레이아웃·캐시 ---------------- */

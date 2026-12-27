@@ -9,12 +9,12 @@
   "text": "1단계 적립금 우선 배분(전 계좌) → 2단계 밴드 ±5%p 초과 시: 한국 ISA·미국 ISA는 목표 비중까지 매도(비과세·손익통산) · 미국 직투는 연 250만원 양도차익 기본공제 잔여액 안에서만 매도(초과분 보류 · 손실 종목은 전액 허용) → 3단계 매도 대금은 목표 미달 종목에 재투자"
  },
  "meta": {
-  "generatedAt": "2026-12-27T15:13:13.838Z",
+  "generatedAt": "2026-12-27T15:40:08.399Z",
   "dataFile": "git c20bec6:data/backtest.json",
   "dataBuiltAt": "2026-12-19T22:26:42.349Z",
   "dataSha256": "f04c0728bd78cdd057ddd043ba0ae08ce5ce00d621d1e75eed52a80d11ee902c",
   "endDate": "2026-12-18",
-  "planSimNote": "plan = 앱 주문표 함수(buildAccrualPlan / buildHybridSellPlan)를 매월 첫 거래일 종가에 그대로 집행 · 수수료 차감 · 미국 직투 양도차익은 산 날·판 날 환율로 각각 환산한 원화 기준(2026-12-28 수정), 전 계좌 매도는 그해 순이익에서 250만원을 뺀 나머지에 22% 과세",
+  "planSimNote": "plan = 앱 주문표 함수(buildHybridSellPlan)를 매월 첫 거래일 종가에 그대로 집행(engine/execution.js) · 수수료 차감 · 미국 직투 양도차익은 산 날·판 날 환율로 각각 바꾼 원화로 세고 그해 순이익에서 250만원을 뺀 나머지에 22% 과세 · 납입금의 지분은 그날 종가의 단위가치로 발행(2026-12-28 수정)",
   "engineSimNote": "engine = 2026-12-24 실측 방식(deployCash + 밴드 rebalance + K75 주식 75% 상한) · full 은 동결 실측과 같은 입력",
   "frozenBaseline": "2026-12-24 3계좌 실측(bt_3acct_allstatic_k75_report.txt) · Opus 5.6 리뷰(2026-12-27) B1 무매도 표"
  },
@@ -31,18 +31,28 @@
  "modes": {
   "none": {
    "key": "none",
+   "rule": "no-sell",
    "label": "무매도 (적립금 우선 배분만)",
    "short": "무매도"
   },
   "full": {
    "key": "full",
+   "rule": "two-way",
    "label": "전 계좌 매도 (밴드 초과 시 전량)",
    "short": "전 계좌 매도"
   },
   "hybrid": {
    "key": "hybrid",
+   "rule": "hybrid",
    "label": "하이브리드 v48 (ISA 밴드 매도 · 미국 직투 연 250만원 공제 내 매도)",
    "short": "하이브리드 v48"
+  },
+  "hybridCap": {
+   "key": "hybridCap",
+   "rule": "hybrid",
+   "cap": true,
+   "label": "하이브리드 + 한국 ISA 주식 75% 상한",
+   "short": "하이브리드+상한"
   }
  },
  "plan": {
@@ -50,14 +60,14 @@
    "none": {
     "label": "무매도 (적립금 우선 배분만)",
     "short": "무매도",
-    "cagr": 11.23,
-    "cagrCommon": 12.63,
+    "cagr": 11.3,
+    "cagrCommon": 12.68,
     "xirrPreIsaTax": 12.25,
     "xirrPostIsaTaxGeneral": 11.9,
     "mddFull": -23.82,
     "mddCommon": -27.19,
-    "mddKospiIsa": -41.47,
-    "mddUsDirect": -33.86,
+    "mddKospiIsa": -41.48,
+    "mddUsDirect": -33.95,
     "mddUsIsa": -25.61,
     "turnoverFull": 3.7,
     "turnoverCommon": 13.8,
@@ -72,23 +82,23 @@
     "saleCount": 0,
     "trades": 7366,
     "accountCagr": {
-     "us-direct": 9.86,
-     "us-isa": 11.45,
-     "kospi-isa": 9.49
+     "us-direct": 9.9,
+     "us-isa": 11.52,
+     "kospi-isa": 9.54
     }
    },
    "full": {
     "label": "전 계좌 매도 (밴드 초과 시 전량)",
     "short": "전 계좌 매도",
-    "cagr": 11.04,
-    "cagrCommon": 12.84,
+    "cagr": 11.11,
+    "cagrCommon": 12.89,
     "xirrPreIsaTax": 12.02,
     "xirrPostIsaTaxGeneral": 11.67,
-    "mddFull": -23.91,
+    "mddFull": -23.9,
     "mddCommon": -23.56,
-    "mddKospiIsa": -33.98,
-    "mddUsDirect": -34.66,
-    "mddUsIsa": -26,
+    "mddKospiIsa": -33.99,
+    "mddUsDirect": -34.76,
+    "mddUsIsa": -25.99,
     "turnoverFull": 6.5,
     "turnoverCommon": 19.6,
     "turnoverAmountKrw": 1175935400,
@@ -102,23 +112,23 @@
     "saleCount": 11,
     "trades": 7643,
     "accountCagr": {
-     "us-direct": 9.56,
-     "us-isa": 11.32,
-     "kospi-isa": 9.86
+     "us-direct": 9.6,
+     "us-isa": 11.39,
+     "kospi-isa": 9.91
     }
    },
    "hybrid": {
     "label": "하이브리드 v48 (ISA 밴드 매도 · 미국 직투 연 250만원 공제 내 매도)",
     "short": "하이브리드 v48",
-    "cagr": 11.23,
-    "cagrCommon": 12.81,
+    "cagr": 11.29,
+    "cagrCommon": 12.86,
     "xirrPreIsaTax": 12.19,
     "xirrPostIsaTaxGeneral": 11.85,
     "mddFull": -24.09,
     "mddCommon": -23.71,
-    "mddKospiIsa": -33.98,
-    "mddUsDirect": -34.66,
-    "mddUsIsa": -26,
+    "mddKospiIsa": -33.99,
+    "mddUsDirect": -34.76,
+    "mddUsIsa": -25.99,
     "turnoverFull": 5.3,
     "turnoverCommon": 19,
     "turnoverAmountKrw": 972933125,
@@ -132,9 +142,9 @@
     "saleCount": 20,
     "trades": 7571,
     "accountCagr": {
-     "us-direct": 9.94,
-     "us-isa": 11.32,
-     "kospi-isa": 9.86
+     "us-direct": 9.98,
+     "us-isa": 11.39,
+     "kospi-isa": 9.91
     },
     "usDirectControl": {
      "full": {
@@ -158,6 +168,274 @@
       "realizedTaxKrw": 0
      }
     }
+   },
+   "hybridCap": {
+    "label": "하이브리드 + 한국 ISA 주식 75% 상한",
+    "short": "하이브리드+상한",
+    "cagr": 11.29,
+    "cagrCommon": 12.77,
+    "xirrPreIsaTax": 12.18,
+    "xirrPostIsaTaxGeneral": 11.83,
+    "mddFull": -24.08,
+    "mddCommon": -23,
+    "mddKospiIsa": -32.38,
+    "mddUsDirect": -34.76,
+    "mddUsIsa": -25.99,
+    "turnoverFull": 5.4,
+    "turnoverCommon": 19.7,
+    "turnoverAmountKrw": 989695124,
+    "postIsaTaxTakeHomeGeneral": 2653894895,
+    "postIsaTaxTakeHomeGeneralCommon": 663078594,
+    "contributionsKrw": 685904800,
+    "realizedTaxKrw": 0,
+    "isaMaturityTaxGeneralKrw": 119556032,
+    "liquidationTaxKrw": 240328885,
+    "totalTaxKrw": 359884917,
+    "saleCount": 93,
+    "trades": 7567,
+    "accountCagr": {
+     "us-direct": 9.98,
+     "us-isa": 11.39,
+     "kospi-isa": 9.63
+    }
+   }
+  },
+  "accounts": {
+   "none": {
+    "us-direct": {
+     "start": "2004-11-18",
+     "end": "2026-12-18",
+     "cagr": 9.9,
+     "xirrAfterTax": 9.66,
+     "mdd": -33.95,
+     "mddPeak": "2007-10-31",
+     "mddTrough": "2009-03-09",
+     "takeHome": 874673,
+     "saleCount": 0,
+     "drift": {
+      "stockMax": 83.52,
+      "stockMaxDate": "2021-12-29",
+      "daysStockAbove75": 3294,
+      "days": 5556,
+      "coreMin": 34.99,
+      "coreMinDate": "2008-11-20"
+     }
+    },
+    "us-isa": {
+     "start": "2004-11-18",
+     "end": "2026-12-18",
+     "cagr": 11.52,
+     "xirrAfterTax": 13.16,
+     "mdd": -25.61,
+     "mddPeak": "2020-02-19",
+     "mddTrough": "2020-03-23",
+     "takeHome": 1294039759,
+     "saleCount": 0,
+     "drift": {
+      "stockMax": 91.38,
+      "stockMaxDate": "2024-02-22",
+      "daysStockAbove75": 5246,
+      "days": 5556,
+      "coreMin": 43.86,
+      "coreMinDate": "2009-02-23"
+     }
+    },
+    "kospi-isa": {
+     "start": "2017-10-17",
+     "end": "2026-12-18",
+     "cagr": 9.54,
+     "xirrAfterTax": 14.53,
+     "mdd": -41.48,
+     "mddPeak": "2026-06-22",
+     "mddTrough": "2026-11-23",
+     "takeHome": 211076979,
+     "saleCount": 0,
+     "drift": {
+      "stockMax": 90.2,
+      "stockMaxDate": "2026-06-22",
+      "daysStockAbove75": 1742,
+      "days": 2222,
+      "coreMin": 47.99,
+      "coreMinDate": "2020-03-19"
+     }
+    }
+   },
+   "full": {
+    "us-direct": {
+     "start": "2004-11-18",
+     "end": "2026-12-18",
+     "cagr": 9.6,
+     "xirrAfterTax": 9.36,
+     "mdd": -34.76,
+     "mddPeak": "2007-10-31",
+     "mddTrough": "2009-03-09",
+     "takeHome": 840328,
+     "saleCount": 5,
+     "drift": {
+      "stockMax": 79.52,
+      "stockMaxDate": "2018-10-03",
+      "daysStockAbove75": 2933,
+      "days": 5556,
+      "coreMin": 34.99,
+      "coreMinDate": "2008-11-20"
+     }
+    },
+    "us-isa": {
+     "start": "2004-11-18",
+     "end": "2026-12-18",
+     "cagr": 11.39,
+     "xirrAfterTax": 12.93,
+     "mdd": -25.99,
+     "mddPeak": "2020-02-19",
+     "mddTrough": "2020-03-23",
+     "takeHome": 1255855119,
+     "saleCount": 3,
+     "drift": {
+      "stockMax": 90.09,
+      "stockMaxDate": "2018-10-03",
+      "daysStockAbove75": 5462,
+      "days": 5556,
+      "coreMin": 44,
+      "coreMinDate": "2008-11-20"
+     }
+    },
+    "kospi-isa": {
+     "start": "2017-10-17",
+     "end": "2026-12-18",
+     "cagr": 9.91,
+     "xirrAfterTax": 15.18,
+     "mdd": -33.99,
+     "mddPeak": "2026-06-18",
+     "mddTrough": "2026-11-23",
+     "takeHome": 217447264,
+     "saleCount": 3,
+     "drift": {
+      "stockMax": 84.24,
+      "stockMaxDate": "2026-04-29",
+      "daysStockAbove75": 1631,
+      "days": 2222,
+      "coreMin": 39.82,
+      "coreMinDate": "2026-11-25"
+     }
+    }
+   },
+   "hybrid": {
+    "us-direct": {
+     "start": "2004-11-18",
+     "end": "2026-12-18",
+     "cagr": 9.98,
+     "xirrAfterTax": 9.75,
+     "mdd": -34.76,
+     "mddPeak": "2007-10-31",
+     "mddTrough": "2009-03-09",
+     "takeHome": 884982,
+     "saleCount": 14,
+     "drift": {
+      "stockMax": 83.34,
+      "stockMaxDate": "2021-12-29",
+      "daysStockAbove75": 3412,
+      "days": 5556,
+      "coreMin": 34.99,
+      "coreMinDate": "2008-11-20"
+     }
+    },
+    "us-isa": {
+     "start": "2004-11-18",
+     "end": "2026-12-18",
+     "cagr": 11.39,
+     "xirrAfterTax": 12.93,
+     "mdd": -25.99,
+     "mddPeak": "2020-02-19",
+     "mddTrough": "2020-03-23",
+     "takeHome": 1255855119,
+     "saleCount": 3,
+     "drift": {
+      "stockMax": 90.09,
+      "stockMaxDate": "2018-10-03",
+      "daysStockAbove75": 5462,
+      "days": 5556,
+      "coreMin": 44,
+      "coreMinDate": "2008-11-20"
+     }
+    },
+    "kospi-isa": {
+     "start": "2017-10-17",
+     "end": "2026-12-18",
+     "cagr": 9.91,
+     "xirrAfterTax": 15.18,
+     "mdd": -33.99,
+     "mddPeak": "2026-06-18",
+     "mddTrough": "2026-11-23",
+     "takeHome": 217447264,
+     "saleCount": 3,
+     "drift": {
+      "stockMax": 84.24,
+      "stockMaxDate": "2026-04-29",
+      "daysStockAbove75": 1631,
+      "days": 2222,
+      "coreMin": 39.82,
+      "coreMinDate": "2026-11-25"
+     }
+    }
+   },
+   "hybridCap": {
+    "us-direct": {
+     "start": "2004-11-18",
+     "end": "2026-12-18",
+     "cagr": 9.98,
+     "xirrAfterTax": 9.75,
+     "mdd": -34.76,
+     "mddPeak": "2007-10-31",
+     "mddTrough": "2009-03-09",
+     "takeHome": 884982,
+     "saleCount": 14,
+     "drift": {
+      "stockMax": 83.34,
+      "stockMaxDate": "2021-12-29",
+      "daysStockAbove75": 3412,
+      "days": 5556,
+      "coreMin": 34.99,
+      "coreMinDate": "2008-11-20"
+     }
+    },
+    "us-isa": {
+     "start": "2004-11-18",
+     "end": "2026-12-18",
+     "cagr": 11.39,
+     "xirrAfterTax": 12.93,
+     "mdd": -25.99,
+     "mddPeak": "2020-02-19",
+     "mddTrough": "2020-03-23",
+     "takeHome": 1255855119,
+     "saleCount": 3,
+     "drift": {
+      "stockMax": 90.09,
+      "stockMaxDate": "2018-10-03",
+      "daysStockAbove75": 5462,
+      "days": 5556,
+      "coreMin": 44,
+      "coreMinDate": "2008-11-20"
+     }
+    },
+    "kospi-isa": {
+     "start": "2017-10-17",
+     "end": "2026-12-18",
+     "cagr": 9.63,
+     "xirrAfterTax": 14.75,
+     "mdd": -32.38,
+     "mddPeak": "2026-06-18",
+     "mddTrough": "2026-11-23",
+     "takeHome": 213225540,
+     "saleCount": 76,
+     "drift": {
+      "stockMax": 79.38,
+      "stockMaxDate": "2026-02-26",
+      "daysStockAbove75": 794,
+      "days": 2222,
+      "coreMin": 39.06,
+      "coreMinDate": "2026-11-25"
+     }
+    }
    }
   },
   "perAccount": {
@@ -179,11 +457,11 @@
       "realizedTax": 0,
       "realizedGainSum": 0,
       "realizedLossSum": 0,
-      "cagr": 9.86,
+      "cagr": 9.9,
       "xirr": 11.06,
       "xirrAfterTax": 9.66,
-      "mdd": -33.9,
-      "mddPrecise": -33.86,
+      "mdd": -34,
+      "mddPrecise": -33.95,
       "mddPeak": "2007-10-31",
       "mddTrough": "2009-03-09",
       "recoveryMonths": 35.4,
@@ -194,7 +472,15 @@
       "turnoverAmount": 265734,
       "trades": 3051,
       "saleCount": 0,
-      "saleValue": 0
+      "saleValue": 0,
+      "drift": {
+       "stockMax": 83.52,
+       "stockMaxDate": "2021-12-29",
+       "daysStockAbove75": 3294,
+       "days": 5556,
+       "coreMin": 34.99,
+       "coreMinDate": "2008-11-20"
+      }
      },
      "us-isa": {
       "account": "us-isa",
@@ -212,7 +498,7 @@
       "realizedTax": 0,
       "realizedGainSum": 0,
       "realizedLossSum": 0,
-      "cagr": 11.45,
+      "cagr": 11.52,
       "xirr": 13.16,
       "xirrAfterTax": 13.16,
       "mdd": -25.6,
@@ -227,7 +513,15 @@
       "turnoverAmount": 265469062,
       "trades": 3086,
       "saleCount": 0,
-      "saleValue": 0
+      "saleValue": 0,
+      "drift": {
+       "stockMax": 91.38,
+       "stockMaxDate": "2024-02-22",
+       "daysStockAbove75": 5246,
+       "days": 5556,
+       "coreMin": 43.86,
+       "coreMinDate": "2009-02-23"
+      }
      },
      "kospi-isa": {
       "account": "kospi-isa",
@@ -245,11 +539,11 @@
       "realizedTax": 0,
       "realizedGainSum": 0,
       "realizedLossSum": 0,
-      "cagr": 9.49,
+      "cagr": 9.54,
       "xirr": 14.53,
       "xirrAfterTax": 14.53,
       "mdd": -41.5,
-      "mddPrecise": -41.47,
+      "mddPrecise": -41.48,
       "mddPeak": "2026-06-22",
       "mddTrough": "2026-11-23",
       "recoveryMonths": null,
@@ -260,7 +554,15 @@
       "turnoverAmount": 110883612,
       "trades": 1229,
       "saleCount": 0,
-      "saleValue": 0
+      "saleValue": 0,
+      "drift": {
+       "stockMax": 90.2,
+       "stockMaxDate": "2026-06-22",
+       "daysStockAbove75": 1742,
+       "days": 2222,
+       "coreMin": 47.99,
+       "coreMinDate": "2020-03-19"
+      }
      }
     },
     "y2017": {
@@ -280,11 +582,11 @@
       "realizedTax": 0,
       "realizedGainSum": 0,
       "realizedLossSum": 0,
-      "cagr": 11.34,
+      "cagr": 11.36,
       "xirr": 11.85,
       "xirrAfterTax": 9.67,
-      "mdd": -23.2,
-      "mddPrecise": -23.19,
+      "mdd": -23.1,
+      "mddPrecise": -23.12,
       "mddPeak": "2020-02-19",
       "mddTrough": "2020-03-23",
       "recoveryMonths": 5,
@@ -295,7 +597,15 @@
       "turnoverAmount": 110889,
       "trades": 1326,
       "saleCount": 0,
-      "saleValue": 0
+      "saleValue": 0,
+      "drift": {
+       "stockMax": 77.43,
+       "stockMaxDate": "2024-02-22",
+       "daysStockAbove75": 966,
+       "days": 2306,
+       "coreMin": 39.74,
+       "coreMinDate": "2020-03-23"
+      }
      },
      "us-isa": {
       "account": "us-isa",
@@ -313,11 +623,11 @@
       "realizedTax": 0,
       "realizedGainSum": 0,
       "realizedLossSum": 0,
-      "cagr": 14.25,
+      "cagr": 14.28,
       "xirr": 14.62,
       "xirrAfterTax": 14.62,
-      "mdd": -23.4,
-      "mddPrecise": -23.36,
+      "mdd": -23.3,
+      "mddPrecise": -23.3,
       "mddPeak": "2020-02-21",
       "mddTrough": "2020-03-23",
       "recoveryMonths": 5,
@@ -328,7 +638,15 @@
       "turnoverAmount": 110778428,
       "trades": 1329,
       "saleCount": 0,
-      "saleValue": 0
+      "saleValue": 0,
+      "drift": {
+       "stockMax": 86.37,
+       "stockMaxDate": "2024-11-13",
+       "daysStockAbove75": 2305,
+       "days": 2306,
+       "coreMin": 47.4,
+       "coreMinDate": "2020-03-23"
+      }
      },
      "kospi-isa": {
       "account": "kospi-isa",
@@ -346,11 +664,11 @@
       "realizedTax": 0,
       "realizedGainSum": 0,
       "realizedLossSum": 0,
-      "cagr": 9.49,
+      "cagr": 9.54,
       "xirr": 14.53,
       "xirrAfterTax": 14.53,
       "mdd": -41.5,
-      "mddPrecise": -41.47,
+      "mddPrecise": -41.48,
       "mddPeak": "2026-06-22",
       "mddTrough": "2026-11-23",
       "recoveryMonths": null,
@@ -361,7 +679,15 @@
       "turnoverAmount": 110883612,
       "trades": 1229,
       "saleCount": 0,
-      "saleValue": 0
+      "saleValue": 0,
+      "drift": {
+       "stockMax": 90.2,
+       "stockMaxDate": "2026-06-22",
+       "daysStockAbove75": 1742,
+       "days": 2222,
+       "coreMin": 47.99,
+       "coreMinDate": "2020-03-19"
+      }
      }
     }
    },
@@ -383,22 +709,30 @@
       "realizedTax": 18781,
       "realizedGainSum": 91487,
       "realizedLossSum": 0,
-      "cagr": 9.56,
+      "cagr": 9.6,
       "xirr": 10.59,
       "xirrAfterTax": 9.36,
-      "mdd": -34.7,
-      "mddPrecise": -34.66,
+      "mdd": -34.8,
+      "mddPrecise": -34.76,
       "mddPeak": "2007-10-31",
       "mddTrough": "2009-03-09",
       "recoveryMonths": 35.2,
       "recovered": true,
       "vol": 10.6,
-      "sharpe": 0.89,
+      "sharpe": 0.9,
       "turnover": 7.1,
       "turnoverAmount": 495478,
       "trades": 3183,
       "saleCount": 5,
-      "saleValue": 124377
+      "saleValue": 124377,
+      "drift": {
+       "stockMax": 79.52,
+       "stockMaxDate": "2018-10-03",
+       "daysStockAbove75": 2933,
+       "days": 5556,
+       "coreMin": 34.99,
+       "coreMinDate": "2008-11-20"
+      }
      },
      "us-isa": {
       "account": "us-isa",
@@ -416,22 +750,30 @@
       "realizedTax": 0,
       "realizedGainSum": 43250730,
       "realizedLossSum": 0,
-      "cagr": 11.32,
+      "cagr": 11.39,
       "xirr": 12.93,
       "xirrAfterTax": 12.93,
       "mdd": -26,
-      "mddPrecise": -26,
+      "mddPrecise": -25.99,
       "mddPeak": "2020-02-19",
       "mddTrough": "2020-03-23",
       "recoveryMonths": 5.1,
       "recovered": true,
       "vol": 11.2,
-      "sharpe": 1,
+      "sharpe": 1.01,
       "turnover": 4.4,
       "turnoverAmount": 384164741,
       "trades": 3191,
       "saleCount": 3,
-      "saleValue": 59466541
+      "saleValue": 59466541,
+      "drift": {
+       "stockMax": 90.09,
+       "stockMaxDate": "2018-10-03",
+       "daysStockAbove75": 5462,
+       "days": 5556,
+       "coreMin": 44,
+       "coreMinDate": "2008-11-20"
+      }
      },
      "kospi-isa": {
       "account": "kospi-isa",
@@ -449,22 +791,30 @@
       "realizedTax": 0,
       "realizedGainSum": 35908665,
       "realizedLossSum": 0,
-      "cagr": 9.86,
+      "cagr": 9.91,
       "xirr": 15.18,
       "xirrAfterTax": 15.18,
       "mdd": -34,
-      "mddPrecise": -33.98,
+      "mddPrecise": -33.99,
       "mddPeak": "2026-06-18",
       "mddTrough": "2026-11-23",
       "recoveryMonths": null,
       "recovered": false,
       "vol": 21,
-      "sharpe": 0.46,
+      "sharpe": 0.47,
       "turnover": 29.6,
       "turnoverAmount": 215696961,
       "trades": 1269,
       "saleCount": 3,
-      "saleValue": 52461212
+      "saleValue": 52461212,
+      "drift": {
+       "stockMax": 84.24,
+       "stockMaxDate": "2026-04-29",
+       "daysStockAbove75": 1631,
+       "days": 2222,
+       "coreMin": 39.82,
+       "coreMinDate": "2026-11-25"
+      }
      }
     },
     "y2017": {
@@ -484,11 +834,11 @@
       "realizedTax": 1088,
       "realizedGainSum": 6242,
       "realizedLossSum": 0,
-      "cagr": 11.46,
+      "cagr": 11.48,
       "xirr": 12.06,
       "xirrAfterTax": 9.96,
-      "mdd": -23.2,
-      "mddPrecise": -23.19,
+      "mdd": -23.1,
+      "mddPrecise": -23.12,
       "mddPeak": "2020-02-19",
       "mddTrough": "2020-03-23",
       "recoveryMonths": 5,
@@ -499,7 +849,15 @@
       "turnoverAmount": 128829,
       "trades": 1328,
       "saleCount": 1,
-      "saleValue": 9523
+      "saleValue": 9523,
+      "drift": {
+       "stockMax": 77.83,
+       "stockMaxDate": "2026-10-07",
+       "daysStockAbove75": 979,
+       "days": 2306,
+       "coreMin": 39.74,
+       "coreMinDate": "2020-03-23"
+      }
      },
      "us-isa": {
       "account": "us-isa",
@@ -517,11 +875,11 @@
       "realizedTax": 0,
       "realizedGainSum": 9812022,
       "realizedLossSum": 0,
-      "cagr": 14.39,
+      "cagr": 14.42,
       "xirr": 14.85,
       "xirrAfterTax": 14.85,
-      "mdd": -23.4,
-      "mddPrecise": -23.36,
+      "mdd": -23.3,
+      "mddPrecise": -23.3,
       "mddPeak": "2020-02-21",
       "mddTrough": "2020-03-23",
       "recoveryMonths": 5,
@@ -532,7 +890,15 @@
       "turnoverAmount": 136253005,
       "trades": 1331,
       "saleCount": 1,
-      "saleValue": 12762772
+      "saleValue": 12762772,
+      "drift": {
+       "stockMax": 86.37,
+       "stockMaxDate": "2024-11-13",
+       "daysStockAbove75": 2305,
+       "days": 2306,
+       "coreMin": 47.4,
+       "coreMinDate": "2020-03-23"
+      }
      },
      "kospi-isa": {
       "account": "kospi-isa",
@@ -550,22 +916,30 @@
       "realizedTax": 0,
       "realizedGainSum": 35908665,
       "realizedLossSum": 0,
-      "cagr": 9.86,
+      "cagr": 9.91,
       "xirr": 15.18,
       "xirrAfterTax": 15.18,
       "mdd": -34,
-      "mddPrecise": -33.98,
+      "mddPrecise": -33.99,
       "mddPeak": "2026-06-18",
       "mddTrough": "2026-11-23",
       "recoveryMonths": null,
       "recovered": false,
       "vol": 21,
-      "sharpe": 0.46,
+      "sharpe": 0.47,
       "turnover": 29.6,
       "turnoverAmount": 215696961,
       "trades": 1269,
       "saleCount": 3,
-      "saleValue": 52461212
+      "saleValue": 52461212,
+      "drift": {
+       "stockMax": 84.24,
+       "stockMaxDate": "2026-04-29",
+       "daysStockAbove75": 1631,
+       "days": 2222,
+       "coreMin": 39.82,
+       "coreMinDate": "2026-11-25"
+      }
      }
     }
    },
@@ -587,11 +961,11 @@
       "realizedTax": 0,
       "realizedGainSum": 18505,
       "realizedLossSum": 0,
-      "cagr": 9.94,
+      "cagr": 9.98,
       "xirr": 11.12,
       "xirrAfterTax": 9.75,
-      "mdd": -34.7,
-      "mddPrecise": -34.66,
+      "mdd": -34.8,
+      "mddPrecise": -34.76,
       "mddPeak": "2007-10-31",
       "mddTrough": "2009-03-09",
       "recoveryMonths": 35.2,
@@ -602,7 +976,15 @@
       "turnoverAmount": 320877,
       "trades": 3111,
       "saleCount": 14,
-      "saleValue": 27599
+      "saleValue": 27599,
+      "drift": {
+       "stockMax": 83.34,
+       "stockMaxDate": "2021-12-29",
+       "daysStockAbove75": 3412,
+       "days": 5556,
+       "coreMin": 34.99,
+       "coreMinDate": "2008-11-20"
+      }
      },
      "us-isa": {
       "account": "us-isa",
@@ -620,22 +1002,30 @@
       "realizedTax": 0,
       "realizedGainSum": 43250730,
       "realizedLossSum": 0,
-      "cagr": 11.32,
+      "cagr": 11.39,
       "xirr": 12.93,
       "xirrAfterTax": 12.93,
       "mdd": -26,
-      "mddPrecise": -26,
+      "mddPrecise": -25.99,
       "mddPeak": "2020-02-19",
       "mddTrough": "2020-03-23",
       "recoveryMonths": 5.1,
       "recovered": true,
       "vol": 11.2,
-      "sharpe": 1,
+      "sharpe": 1.01,
       "turnover": 4.4,
       "turnoverAmount": 384164741,
       "trades": 3191,
       "saleCount": 3,
-      "saleValue": 59466541
+      "saleValue": 59466541,
+      "drift": {
+       "stockMax": 90.09,
+       "stockMaxDate": "2018-10-03",
+       "daysStockAbove75": 5462,
+       "days": 5556,
+       "coreMin": 44,
+       "coreMinDate": "2008-11-20"
+      }
      },
      "kospi-isa": {
       "account": "kospi-isa",
@@ -653,22 +1043,30 @@
       "realizedTax": 0,
       "realizedGainSum": 35908665,
       "realizedLossSum": 0,
-      "cagr": 9.86,
+      "cagr": 9.91,
       "xirr": 15.18,
       "xirrAfterTax": 15.18,
       "mdd": -34,
-      "mddPrecise": -33.98,
+      "mddPrecise": -33.99,
       "mddPeak": "2026-06-18",
       "mddTrough": "2026-11-23",
       "recoveryMonths": null,
       "recovered": false,
       "vol": 21,
-      "sharpe": 0.46,
+      "sharpe": 0.47,
       "turnover": 29.6,
       "turnoverAmount": 215696961,
       "trades": 1269,
       "saleCount": 3,
-      "saleValue": 52461212
+      "saleValue": 52461212,
+      "drift": {
+       "stockMax": 84.24,
+       "stockMaxDate": "2026-04-29",
+       "daysStockAbove75": 1631,
+       "days": 2222,
+       "coreMin": 39.82,
+       "coreMinDate": "2026-11-25"
+      }
      }
     },
     "y2017": {
@@ -688,11 +1086,11 @@
       "realizedTax": 0,
       "realizedGainSum": 1623,
       "realizedLossSum": 0,
-      "cagr": 11.39,
+      "cagr": 11.41,
       "xirr": 11.93,
       "xirrAfterTax": 9.74,
-      "mdd": -23.2,
-      "mddPrecise": -23.19,
+      "mdd": -23.1,
+      "mddPrecise": -23.12,
       "mddPeak": "2020-02-19",
       "mddTrough": "2020-03-23",
       "recoveryMonths": 5,
@@ -703,7 +1101,15 @@
       "turnoverAmount": 115838,
       "trades": 1327,
       "saleCount": 1,
-      "saleValue": 2477
+      "saleValue": 2477,
+      "drift": {
+       "stockMax": 77.43,
+       "stockMaxDate": "2024-02-22",
+       "daysStockAbove75": 968,
+       "days": 2306,
+       "coreMin": 39.74,
+       "coreMinDate": "2020-03-23"
+      }
      },
      "us-isa": {
       "account": "us-isa",
@@ -721,11 +1127,11 @@
       "realizedTax": 0,
       "realizedGainSum": 9812022,
       "realizedLossSum": 0,
-      "cagr": 14.39,
+      "cagr": 14.42,
       "xirr": 14.85,
       "xirrAfterTax": 14.85,
-      "mdd": -23.4,
-      "mddPrecise": -23.36,
+      "mdd": -23.3,
+      "mddPrecise": -23.3,
       "mddPeak": "2020-02-21",
       "mddTrough": "2020-03-23",
       "recoveryMonths": 5,
@@ -736,7 +1142,15 @@
       "turnoverAmount": 136253005,
       "trades": 1331,
       "saleCount": 1,
-      "saleValue": 12762772
+      "saleValue": 12762772,
+      "drift": {
+       "stockMax": 86.37,
+       "stockMaxDate": "2024-11-13",
+       "daysStockAbove75": 2305,
+       "days": 2306,
+       "coreMin": 47.4,
+       "coreMinDate": "2020-03-23"
+      }
      },
      "kospi-isa": {
       "account": "kospi-isa",
@@ -754,22 +1168,282 @@
       "realizedTax": 0,
       "realizedGainSum": 35908665,
       "realizedLossSum": 0,
-      "cagr": 9.86,
+      "cagr": 9.91,
       "xirr": 15.18,
       "xirrAfterTax": 15.18,
       "mdd": -34,
-      "mddPrecise": -33.98,
+      "mddPrecise": -33.99,
       "mddPeak": "2026-06-18",
       "mddTrough": "2026-11-23",
       "recoveryMonths": null,
       "recovered": false,
       "vol": 21,
-      "sharpe": 0.46,
+      "sharpe": 0.47,
       "turnover": 29.6,
       "turnoverAmount": 215696961,
       "trades": 1269,
       "saleCount": 3,
-      "saleValue": 52461212
+      "saleValue": 52461212,
+      "drift": {
+       "stockMax": 84.24,
+       "stockMaxDate": "2026-04-29",
+       "daysStockAbove75": 1631,
+       "days": 2222,
+       "coreMin": 39.82,
+       "coreMinDate": "2026-11-25"
+      }
+     }
+    }
+   },
+   "hybridCap": {
+    "full": {
+     "us-direct": {
+      "account": "us-direct",
+      "window": {
+       "start": "2004-11-18",
+       "end": "2026-12-18"
+      },
+      "years": 22.081,
+      "observations": 266,
+      "contributed": 266000,
+      "value": 1064493,
+      "afterTax": 884982,
+      "liquidationTax": 179511,
+      "unrealizedGain": 780309,
+      "realizedTax": 0,
+      "realizedGainSum": 18505,
+      "realizedLossSum": 0,
+      "cagr": 9.98,
+      "xirr": 11.12,
+      "xirrAfterTax": 9.75,
+      "mdd": -34.8,
+      "mddPrecise": -34.76,
+      "mddPeak": "2007-10-31",
+      "mddTrough": "2009-03-09",
+      "recoveryMonths": 35.2,
+      "recovered": true,
+      "vol": 11,
+      "sharpe": 0.9,
+      "turnover": 4.5,
+      "turnoverAmount": 320877,
+      "trades": 3111,
+      "saleCount": 14,
+      "saleValue": 27599,
+      "drift": {
+       "stockMax": 83.34,
+       "stockMaxDate": "2021-12-29",
+       "daysStockAbove75": 3412,
+       "days": 5556,
+       "coreMin": 34.99,
+       "coreMinDate": "2008-11-20"
+      }
+     },
+     "us-isa": {
+      "account": "us-isa",
+      "window": {
+       "start": "2004-11-18",
+       "end": "2026-12-18"
+      },
+      "years": 22.081,
+      "observations": 266,
+      "contributed": 266000000,
+      "value": 1364398578,
+      "afterTax": 1364398578,
+      "liquidationTax": 0,
+      "unrealizedGain": 1055916178,
+      "realizedTax": 0,
+      "realizedGainSum": 43250730,
+      "realizedLossSum": 0,
+      "cagr": 11.39,
+      "xirr": 12.93,
+      "xirrAfterTax": 12.93,
+      "mdd": -26,
+      "mddPrecise": -25.99,
+      "mddPeak": "2020-02-19",
+      "mddTrough": "2020-03-23",
+      "recoveryMonths": 5.1,
+      "recovered": true,
+      "vol": 11.2,
+      "sharpe": 1.01,
+      "turnover": 4.4,
+      "turnoverAmount": 384164741,
+      "trades": 3191,
+      "saleCount": 3,
+      "saleValue": 59466541,
+      "drift": {
+       "stockMax": 90.09,
+       "stockMaxDate": "2018-10-03",
+       "daysStockAbove75": 5462,
+       "days": 5556,
+       "coreMin": 44,
+       "coreMinDate": "2008-11-20"
+      }
+     },
+     "kospi-isa": {
+      "account": "kospi-isa",
+      "window": {
+       "start": "2017-10-17",
+       "end": "2026-12-18"
+      },
+      "years": 9.169,
+      "observations": 111,
+      "contributed": 111000000,
+      "value": 224238113,
+      "afterTax": 224238113,
+      "liquidationTax": 0,
+      "unrealizedGain": 73249425,
+      "realizedTax": 0,
+      "realizedGainSum": 40221511,
+      "realizedLossSum": 363,
+      "cagr": 9.63,
+      "xirr": 14.75,
+      "xirrAfterTax": 14.75,
+      "mdd": -32.4,
+      "mddPrecise": -32.38,
+      "mddPeak": "2026-06-18",
+      "mddTrough": "2026-11-23",
+      "recoveryMonths": null,
+      "recovered": false,
+      "vol": 20,
+      "sharpe": 0.48,
+      "turnover": 32.2,
+      "turnoverAmount": 232458960,
+      "trades": 1265,
+      "saleCount": 76,
+      "saleValue": 60849578,
+      "drift": {
+       "stockMax": 79.38,
+       "stockMaxDate": "2026-02-26",
+       "daysStockAbove75": 794,
+       "days": 2222,
+       "coreMin": 39.06,
+       "coreMinDate": "2026-11-25"
+      }
+     }
+    },
+    "y2017": {
+     "us-direct": {
+      "account": "us-direct",
+      "window": {
+       "start": "2017-10-17",
+       "end": "2026-12-18"
+      },
+      "years": 9.169,
+      "observations": 111,
+      "contributed": 111000,
+      "value": 195627,
+      "afterTax": 175976,
+      "liquidationTax": 19651,
+      "unrealizedGain": 83119,
+      "realizedTax": 0,
+      "realizedGainSum": 1623,
+      "realizedLossSum": 0,
+      "cagr": 11.41,
+      "xirr": 11.93,
+      "xirrAfterTax": 9.74,
+      "mdd": -23.1,
+      "mddPrecise": -23.12,
+      "mddPeak": "2020-02-19",
+      "mddTrough": "2020-03-23",
+      "recoveryMonths": 5,
+      "recovered": true,
+      "vol": 11.9,
+      "sharpe": 0.95,
+      "turnover": 15.3,
+      "turnoverAmount": 115838,
+      "trades": 1327,
+      "saleCount": 1,
+      "saleValue": 2477,
+      "drift": {
+       "stockMax": 77.43,
+       "stockMaxDate": "2024-02-22",
+       "daysStockAbove75": 968,
+       "days": 2306,
+       "coreMin": 39.74,
+       "coreMinDate": "2020-03-23"
+      }
+     },
+     "us-isa": {
+      "account": "us-isa",
+      "window": {
+       "start": "2017-10-17",
+       "end": "2026-12-18"
+      },
+      "years": 9.169,
+      "observations": 111,
+      "contributed": 111000000,
+      "value": 225382730,
+      "afterTax": 225382730,
+      "liquidationTax": 0,
+      "unrealizedGain": 104843214,
+      "realizedTax": 0,
+      "realizedGainSum": 9812022,
+      "realizedLossSum": 0,
+      "cagr": 14.42,
+      "xirr": 14.85,
+      "xirrAfterTax": 14.85,
+      "mdd": -23.3,
+      "mddPrecise": -23.3,
+      "mddPeak": "2020-02-21",
+      "mddTrough": "2020-03-23",
+      "recoveryMonths": 5,
+      "recovered": true,
+      "vol": 12.4,
+      "sharpe": 1.15,
+      "turnover": 15.5,
+      "turnoverAmount": 136253005,
+      "trades": 1331,
+      "saleCount": 1,
+      "saleValue": 12762772,
+      "drift": {
+       "stockMax": 86.37,
+       "stockMaxDate": "2024-11-13",
+       "daysStockAbove75": 2305,
+       "days": 2306,
+       "coreMin": 47.4,
+       "coreMinDate": "2020-03-23"
+      }
+     },
+     "kospi-isa": {
+      "account": "kospi-isa",
+      "window": {
+       "start": "2017-10-17",
+       "end": "2026-12-18"
+      },
+      "years": 9.169,
+      "observations": 111,
+      "contributed": 111000000,
+      "value": 224238113,
+      "afterTax": 224238113,
+      "liquidationTax": 0,
+      "unrealizedGain": 73249425,
+      "realizedTax": 0,
+      "realizedGainSum": 40221511,
+      "realizedLossSum": 363,
+      "cagr": 9.63,
+      "xirr": 14.75,
+      "xirrAfterTax": 14.75,
+      "mdd": -32.4,
+      "mddPrecise": -32.38,
+      "mddPeak": "2026-06-18",
+      "mddTrough": "2026-11-23",
+      "recoveryMonths": null,
+      "recovered": false,
+      "vol": 20,
+      "sharpe": 0.48,
+      "turnover": 32.2,
+      "turnoverAmount": 232458960,
+      "trades": 1265,
+      "saleCount": 76,
+      "saleValue": 60849578,
+      "drift": {
+       "stockMax": 79.38,
+       "stockMaxDate": "2026-02-26",
+       "daysStockAbove75": 794,
+       "days": 2222,
+       "coreMin": 39.06,
+       "coreMinDate": "2026-11-25"
+      }
      }
     }
    }
@@ -792,7 +1466,7 @@
      "value": 3042185429,
      "afterTax": 2799644913,
      "liquidationTax": 242540516,
-     "cagr": 11.23,
+     "cagr": 11.3,
      "xirr": 12.89,
      "xirrAfterTax": 12.25,
      "mdd": {
@@ -863,7 +1537,7 @@
      "value": 705524125,
      "afterTax": 679448840,
      "liquidationTax": 26075285,
-     "cagr": 12.63,
+     "cagr": 12.68,
      "xirr": 14.26,
      "xirrAfterTax": 13.48,
      "mdd": {
@@ -875,7 +1549,7 @@
       "precise": -27.19
      },
      "vol": 13.2,
-     "sharpe": 0.94,
+     "sharpe": 0.95,
      "turnover": 13.8,
      "turnoverAmount": 361605052,
      "feesKRW": 472383,
@@ -936,7 +1610,7 @@
      "value": 2921032059,
      "afterTax": 2718353550,
      "liquidationTax": 202678509,
-     "cagr": 11.04,
+     "cagr": 11.11,
      "xirr": 12.58,
      "xirrAfterTax": 12.02,
      "mdd": {
@@ -945,7 +1619,7 @@
       "troughDate": "2020-03-23",
       "recoveryMonths": 4.9,
       "recovered": true,
-      "precise": -23.91
+      "precise": -23.9
      },
      "vol": 11,
      "sharpe": 1,
@@ -1007,7 +1681,7 @@
      "value": 717780328,
      "afterTax": 692342887,
      "liquidationTax": 25437441,
-     "cagr": 12.84,
+     "cagr": 12.89,
      "xirr": 14.62,
      "xirrAfterTax": 13.87,
      "mdd": {
@@ -1080,7 +1754,7 @@
      "value": 3018465411,
      "afterTax": 2778136526,
      "liquidationTax": 240328885,
-     "cagr": 11.23,
+     "cagr": 11.29,
      "xirr": 12.83,
      "xirrAfterTax": 12.19,
      "mdd": {
@@ -1092,7 +1766,7 @@
       "precise": -24.09
      },
      "vol": 11.1,
-     "sharpe": 1,
+     "sharpe": 1.01,
      "turnover": 5.3,
      "turnoverAmount": 972933125,
      "feesKRW": 1357098,
@@ -1151,7 +1825,7 @@
      "value": 716211241,
      "afterTax": 689902656,
      "liquidationTax": 26308585,
-     "cagr": 12.81,
+     "cagr": 12.86,
      "xirr": 14.58,
      "xirrAfterTax": 13.8,
      "mdd": {
@@ -1203,6 +1877,150 @@
        "exempt": 4000000,
        "tax": 22206338,
        "takeHome": 667696318
+      }
+     }
+    }
+   },
+   "hybridCap": {
+    "full": {
+     "accounts": [
+      "us-direct",
+      "us-isa",
+      "kospi-isa"
+     ],
+     "window": {
+      "start": "2004-11-18",
+      "end": "2026-12-18"
+     },
+     "years": 22.08,
+     "observations": 266,
+     "contributed": 685904800,
+     "value": 3013779812,
+     "afterTax": 2773450927,
+     "liquidationTax": 240328885,
+     "cagr": 11.29,
+     "xirr": 12.82,
+     "xirrAfterTax": 12.18,
+     "mdd": {
+      "pct": -24.1,
+      "peakDate": "2020-02-21",
+      "troughDate": "2020-03-23",
+      "recoveryMonths": 4.9,
+      "recovered": true,
+      "precise": -24.08
+     },
+     "vol": 11.1,
+     "sharpe": 1.01,
+     "turnover": 5.4,
+     "turnoverAmount": 989695124,
+     "feesKRW": 1373860,
+     "trades": 7567,
+     "saleCount": 93,
+     "realizedTax": 0,
+     "endDate": "2026-12-18",
+     "label": "전 기간 2004-11-18~2026-12-18 (한국 ISA 2017-10-17 합류)",
+     "preIsaTaxTakeHome": 2773450927,
+     "xirrPreIsaTax": 12.18,
+     "postIsaTaxTakeHomeGeneral": 2653894895,
+     "postIsaTaxTakeHomeSeomin": 2654290895,
+     "xirrPostIsaTaxGeneral": 11.83,
+     "isaMaturityTax": {
+      "perAccount": {
+       "us-isa": {
+        "value": 1364398578,
+        "contributed": 266000000,
+        "netProfit": 1098398578,
+        "taxGeneral": 108543459,
+        "taxSeomin": 108345459
+       },
+       "kospi-isa": {
+        "value": 224238113,
+        "contributed": 111000000,
+        "netProfit": 113238113,
+        "taxGeneral": 11012573,
+        "taxSeomin": 10814573
+       }
+      },
+      "general": {
+       "exempt": 2000000,
+       "tax": 119556032,
+       "takeHome": 2653894895
+      },
+      "seomin": {
+       "exempt": 4000000,
+       "tax": 119160032,
+       "takeHome": 2654290895
+      }
+     }
+    },
+    "y2017": {
+     "accounts": [
+      "us-direct",
+      "us-isa",
+      "kospi-isa"
+     ],
+     "window": {
+      "start": "2017-10-17",
+      "end": "2026-12-18"
+     },
+     "years": 9.17,
+     "observations": 111,
+     "contributed": 361967250,
+     "value": 711525642,
+     "afterTax": 685217057,
+     "liquidationTax": 26308585,
+     "cagr": 12.77,
+     "xirr": 14.44,
+     "xirrAfterTax": 13.65,
+     "mdd": {
+      "pct": -23,
+      "peakDate": "2026-06-18",
+      "troughDate": "2026-11-20",
+      "recoveryMonths": null,
+      "recovered": false,
+      "precise": -23
+     },
+     "vol": 12.4,
+     "sharpe": 1.01,
+     "turnover": 19.7,
+     "turnoverAmount": 514900002,
+     "feesKRW": 651153,
+     "trades": 3923,
+     "saleCount": 78,
+     "realizedTax": 0,
+     "endDate": "2026-12-18",
+     "label": "3계좌 공통 2017-10-17~2026-12-18",
+     "preIsaTaxTakeHome": 685217057,
+     "xirrPreIsaTax": 13.65,
+     "postIsaTaxTakeHomeGeneral": 663078594,
+     "postIsaTaxTakeHomeSeomin": 663474594,
+     "xirrPostIsaTaxGeneral": 12.97,
+     "isaMaturityTax": {
+      "perAccount": {
+       "us-isa": {
+        "value": 225382730,
+        "contributed": 111000000,
+        "netProfit": 114382730,
+        "taxGeneral": 11125890,
+        "taxSeomin": 10927890
+       },
+       "kospi-isa": {
+        "value": 224238113,
+        "contributed": 111000000,
+        "netProfit": 113238113,
+        "taxGeneral": 11012573,
+        "taxSeomin": 10814573
+       }
+      },
+      "general": {
+       "exempt": 2000000,
+       "tax": 22138463,
+       "takeHome": 663078594
+      },
+      "seomin": {
+       "exempt": 4000000,
+       "tax": 21742463,
+       "takeHome": 663474594
       }
      }
     }

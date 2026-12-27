@@ -40,7 +40,7 @@ test('v39-1 상단 메뉴 순서: 헤더 → #views(화면 선택) → #roles(�
   const views = html.indexOf('id="views"');
   const roles = html.indexOf('id="roles"');
   const tabs = html.indexOf('id="tabs"');
-  const main = html.indexOf('<main id="main">');
+  const main = html.indexOf('<main id="main"');
   assert.ok(head > -1 && views > head, `헤더 다음에 #views: head=${head} views=${views}`);
   assert.ok(roles > views, `#roles 는 #views 뒤: views=${views} roles=${roles}`);
   assert.ok(tabs > roles, `#tabs 는 #roles 뒤: roles=${roles} tabs=${tabs}`);
@@ -90,7 +90,7 @@ test('v40-4 서비스워커 캐시 v40 · 3번 탭 상단 계좌 숨김 설명',
 
 test('v39-3 모바일 360~390px 화면 탭 3개 한 줄 배치 유지', () => {
   assert.match(css, /@media \(max-width: 767px\) \{\s*\.views \{ flex-wrap: nowrap;/);
-  assert.match(css, /@media \(max-width: 430px\) \{\s*\.views button \{[^}]*font-size: 11px/);
+  assert.match(css, /@media \(max-width: 430px\) \{\s*\.views button \{[^}]*font-size: 12px/);
 });
 
 test('v39-4 30초 판단 카드: 상위·변동 사유·대기자금에 숫자 종목코드 대신 짧은 종목명(etfShortName)', () => {

@@ -104,7 +104,7 @@
    (초과분·평균단가 없는 종목 보류)하는 매도 수량을 만든다. 계좌 입력에 '올해 기실현 양도손익'(ytdRealizedGainKrw) 추가 · 백업/복원 포함.
    '주문 규칙 = 실측 규칙' 일치 카드(무매도/전 계좌 매도/하이브리드 3규칙 재계산) 추가 — 판정 엔진·전략 비중·TAB1_GOLDEN_SHA·동결 원장 불변. */
 /* 2026-12-27 v50: 화면 파일까지 모두 네트워크 우선으로 바꾸고, 오류 응답은 저장하지 않는다(아래 규칙 1~5). */
-const CACHE = 'macro-cycle-v51';
+const CACHE = 'macro-cycle-v52';
 const CACHE_PREFIX = 'macro-cycle-';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js', './sla-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 /* 값이 자주 바뀌는 데이터 번들. */

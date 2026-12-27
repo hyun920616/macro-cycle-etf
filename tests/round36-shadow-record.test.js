@@ -412,11 +412,15 @@ test('36R-보완⑦ 실전 전략·비중·앱 UI·서비스워커·엔진 불�
   const LOGO_UPDATE = ['app/index.html', 'app/manifest.webmanifest', 'app/icons/icon-192.png', 'app/icons/icon-512.png'];
   /* 2026-12-27 P0-A3 — 예외 하나: engine/backtest.js targetsForMonth 가 빈 국면을 '여름'으로 대신하지 않고 거부한다. */
   const P0_A3_ENGINE = ['engine/backtest.js'];
+  /* 2026-12-28 — 주문표를 매달 집행해 보는 실측기(새 파일). 도구만 쓰고, 1번 탭 판정 엔진과 앱 번들은 이 파일을 쓰지 않는다. */
+  const ORDER_SIMULATOR = ['engine/execution.js'];
+  for (const f of fs.readdirSync(path.join(ROOT, 'engine'))) assert.doesNotMatch(read(`engine/${f}`), /from '\.\/execution\.js'/, `${f} 가 실측기를 참조한다`);
+  assert.ok(!read('app/engine.bundle.js').includes('simulateOrders'), '번들에 싣지 않는다');
   let changed = null;
   try {
     changed = execSync('git diff --name-only 6eb053b -- app sw.js engine', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })
       .toString().split('\n').filter(Boolean)
-      .filter((f) => !LIVE_DATA_BUNDLES.includes(f) && f !== 'app/sw.js' && !R40_CYCLE_TAB.includes(f) && !LOGO_UPDATE.includes(f) && !P0_A3_ENGINE.includes(f));
+      .filter((f) => !LIVE_DATA_BUNDLES.includes(f) && f !== 'app/sw.js' && !R40_CYCLE_TAB.includes(f) && !LOGO_UPDATE.includes(f) && !P0_A3_ENGINE.includes(f) && !ORDER_SIMULATOR.includes(f));
   } catch { changed = null; }
   if (changed) assert.deepEqual(changed, [], `실전 경로가 바뀌었다: ${changed.join(', ')}`);
   /* 1번 탭 실전 엔진 파일은 36R 기준(6eb053b) 이후 한 번도 바뀌지 않았다(P0-A3 engine/backtest.js 만 예외). */

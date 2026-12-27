@@ -134,7 +134,7 @@ test('워크플로 — 순서·커밋 목록·실패 기록·액션 고정', () 
   assert.ok(DOC.indexOf('tools/build_sla.mjs') < at0('node --test tests/*.test.js'));
   assert.ok(DOC.indexOf('tools/build_sla.mjs', at0('tools/p0_preflight.mjs')) < at0('git add data/backtest.json'));
   const add = /git add (data\/backtest\.json[\s\S]*?)\n\s+if git diff/.exec(DOC)[1];
-  for (const f of [...TRACKED_LIVE_FILES, 'data/live-update-log.json', 'data/roadmap-90-p0-evidence.json', 'data/update-runs.json', 'app/sla-data.js']) assert.ok(add.includes(f), `커밋 목록에 없다: ${f}`);
+  for (const f of [...TRACKED_LIVE_FILES, 'data/live-update-log.json', 'data/roadmap-90-p0-evidence.json', 'data/update-runs.json', 'app/sla-data.js', 'data/r47-default-log.json']) assert.ok(add.includes(f), `커밋 목록에 없다: ${f}`);
   assert.match(DOC, /if: failure\(\) \|\| cancelled\(\)/);
   assert.match(DOC, /git add data\/update-runs\.json app\/sla-data\.js\n/, '실패 기록은 두 파일만 커밋한다');
   for (const [, ref] of DOC.matchAll(/uses:\s*[\w./-]+@(\S+)/g)) assert.match(ref, /^[0-9a-f]{40}$/, '외부 액션은 커밋으로 고정한다');

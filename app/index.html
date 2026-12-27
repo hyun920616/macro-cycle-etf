@@ -3,6 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- 이 앱은 자기 주소 밖으로 아무것도 보내거나 불러오지 않는다. 백업 파일 등으로 글자가 새어 들어와도 스크립트가 실행되지 않게 막는다.
+         style 속성을 쓰는 곳이 남아 있어 style 만 unsafe-inline 을 허용한다. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="description" content="ETF·거시지표 자동운용 — 국면·게이트·리밸런싱을 한 화면에서 판단하는 개인용 도구" />
     <title>투자사이클 — ETF 자동운용</title>
@@ -13,6 +17,7 @@
     <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />
   </head>
   <body>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
     <div class="wrap">
       <header class="app-head">
         <h1>투자사이클</h1>
@@ -37,18 +42,18 @@
         <button role="tab" data-account="kospi-isa" aria-selected="false">한국 ISA<i class="as">가정</i></button>
       </nav>
 
-      <main id="main">
+      <main id="main" tabindex="-1">
         <!-- 2026-12-24 v43 — 전략 선택기(운영 2개: AllStatic-Def10-K75 기본 · ① Dual-K75) -->
-        <section class="strategy-bar" id="strategy-bar" aria-live="polite"></section>
+        <section class="strategy-bar" id="strategy-bar" aria-label="전략 선택"></section>
         <!-- v45 3-2 — 미백업 변경 배너(dirty flag) · 상태 파싱 오류 경고 -->
         <div id="backup-banner" aria-live="polite"></div>
         <!-- 45R K-④ 실행 UX — 최상단 30초 판단 카드 → 바로 아래 1분 매수 주문표 → 기존 상세 -->
-        <section class="quick30" id="quick30" aria-live="polite"></section>
-        <div id="buy-sheet" aria-live="polite"></div>
-        <section class="hero" id="hero" aria-live="polite"></section>
+        <section class="quick30" id="quick30"></section>
+        <div id="buy-sheet"></div>
+        <section class="hero" id="hero"></section>
         <div id="sections"></div>
-        <section id="cycle" class="cy" hidden aria-live="polite"></section>
-        <section id="backtest" class="bt" hidden aria-live="polite"></section>
+        <section id="cycle" class="cy" hidden></section>
+        <section id="backtest" class="bt" hidden></section>
       </main>
 
       <footer class="footer">

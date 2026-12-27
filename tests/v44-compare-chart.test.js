@@ -35,14 +35,14 @@ const btMoneyCompact = (v, cur) => (cur === 'USD' ? '$' + Math.round(v).toLocale
 function loadCard() {
   const src = app.slice(app.indexOf('  function btPresetCompareCard() {'), app.indexOf('  function renderBacktest() {'));
   return new Function(
-    'STRATEGY_COMPARE', 'STRATEGY_PRESETS', 'strategyPreset', 'defaultStrategyPreset', 'PRESET_DEFAULT', 'esc', 'pct1', 'wonShort', 'btMoneyCompact', 'tab', 'V44_COMPARE_SERIES',
+    'STRATEGY_COMPARE', 'STRATEGY_PRESETS', 'strategyPreset', 'defaultStrategyPreset', 'PRESET_DEFAULT', 'esc', 'pct1', 'wonShort', 'btMoneyCompact', 'tab', 'V44_COMPARE_SERIES', 'measuredNowNoteHtml',
     src + '\nreturn { card: btPresetCompareCard, box: v44ChartBoxHtml, table: v44SummaryTableHtml, state: function () { return { win: v44Win, metric: v44Metric, on: v44On }; }, setWin: function (w) { v44Win = w; }, setMetric: function (m) { v44Metric = m; }, toggle: function (k) { v44On[k] = !v44On[k]; } };',
   );
 }
 const PRESETS = [{ id: 'allstatic-def10-k75', short: 'AllStatic-Def10-K75' }, { id: 'dual-k75', short: '① Dual-K75' }];
 function newHarness(embedded) {
   const fn = loadCard();
-  return fn(V43, PRESETS, 'allstatic-def10-k75', 'allstatic-def10-k75', 'allstatic-def10-k75', esc, pct1, wonShort, btMoneyCompact, 'us-direct', embedded);
+  return fn(V43, PRESETS, 'allstatic-def10-k75', 'allstatic-def10-k75', 'allstatic-def10-k75', esc, pct1, wonShort, btMoneyCompact, 'us-direct', embedded, () => '');
 }
 
 test('V44-1 내장 V44_COMPARE_SERIES = audit/core45/v44-compare-series.json · 6전술·기본 표시 4개·색 구분', () => {

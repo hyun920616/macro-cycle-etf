@@ -49,7 +49,7 @@ const OUT_COMPARE = 'data/roadmap-90-step2-comparison.json';
 const round = (x, d = 3) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 10 ** d) / 10 ** d);
 const pct = (x) => (x == null ? '—' : `${x.toFixed(1)}%`);
 
-export function runStep2({ root = ROOT, snapshotMonth = '2026-12', strictCarry = false } = {}) {
+export function runStep2({ root = ROOT, snapshotMonth = '2026-12', strictCarry = false, repoHead = gitHead(root) } = {}) {
   const spec = loadCandidates(root);
   const contract = loadContract(root);
   const snapshot = loadSnapshot(root, snapshotMonth);
@@ -200,7 +200,7 @@ export function runStep2({ root = ROOT, snapshotMonth = '2026-12', strictCarry =
       releaseDates: 'data/macro-vintage-coverage.json (firstReleaseByMonth)',
       cutoffs: 'data/market-calendars.json XNYS',
       fetchedAtBasis: snapshot.manifest.capturedAt,
-      repoHead: gitHead(root),
+      repoHead,
     },
     window: { ...spec.window, computedFrom: allMonths[0] },
     dataBasis: {

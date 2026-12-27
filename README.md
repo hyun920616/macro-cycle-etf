@@ -52,6 +52,20 @@ projects/macro-cycle-pwa/
 └─ screenshots/       브라우저 검증 캡처 (390 / 768 / 1280, step3-*)
 ```
 
+## v48 정비 — 봉인·자동화·화면·매도 규칙 실측 (2026-12-28)
+
+| 무엇 | 어디 |
+|---|---|
+| 기본 전략의 정의, 매도 규칙별 실측, 과최적화 검증 | `docs/r47-default-strategy.md` |
+| 하이브리드 매도 규칙(미국 직투 250만원 공제 · 원화 양도차익 · 귀속 연도) | `docs/v48-hybrid-sell.md` |
+| O0 봉인 절차 — 가장 이른 시각은 2027-01-01 07:00 KST 자동 수집 뒤 | `docs/o0-seal-runbook.md` |
+| 자동 수집 워크플로 개정·설치, 시험·월간 기록 워크플로 | `docs/deploy.md` 9·10장 |
+| 기본 전략의 전진 기록(2027-01 부터 매달 자동) | `data/r47-default-log.json` |
+| 한국 근원 CPI 계열 정오표(총지수였다) | `docs/data-contract-1b-errata.md` |
+| 사용자가 정하는 값(매도 규칙 · 주식 75% 상한 · 물가 계열 · 감내선) | `fixtures/decisions.json` |
+
+매도 규칙은 `app/app.js` 의 `buildHybridSellPlan` 한 곳에만 있고, 실측은 `engine/execution.js` 가 그 함수를 매달 집행해 잰다. 고정 해시를 바꿀 때는 `node tools/repin.mjs --reason="..."` 를 쓴다.
+
 ## 실행
 
 가장 간단한 방법 — `app/index.html` 을 브라우저로 열면 바로 동작한다(파일 더블클릭, `file://`).

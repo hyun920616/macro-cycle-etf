@@ -1568,6 +1568,13 @@
   var HYBRID_SELL_VERSION = 'hybrid-sell-v1';
   var US_TAX_FREE_GAIN_KRW = 2500000;
   var US_CAPITAL_GAINS_TAX_RATE = 0.22;
+  /** 매도 규칙 세 갈래 — fixtures/decisions.json 의 executionRule 이 고른다. measured 는 실측표(HYBRID_SELL_MEASURED)의 이름이다.
+   *  규칙이 셋이어도 계산은 아래 buildHybridSellPlan 한 곳에서 한다. 주문표·실측·전진 기록이 이 함수를 같이 쓴다. */
+  var SELL_RULES = {
+    hybrid: { label: '하이브리드', measured: 'hybrid' },
+    'two-way': { label: '전 계좌 매도', measured: 'full' },
+    'no-sell': { label: '무매도', measured: 'none' },
+  };
   var HYBRID_SELL_NOTE = {
     noAvg: '평균단가 입력 시 연 250만원 공제 내 매도 계산',
     noFx: '매입 환율(또는 원화 취득단가) 입력 시 연 250만원 공제 내 매도 계산',
@@ -1577,6 +1584,7 @@
     pension: '연금·과세이연 계좌 — 계좌 내 매도는 과세 없음(인출·연금소득세는 별도)',
     loss: '손실 종목(평가차익 ≤ 0) — 양도세 없음 · 손익통산으로 공제 여력 증가',
     taxable: '과세 계좌 — 연 250만원 양도차익 기본공제 잔여액 안에서만 매도',
+    noSell: '매도하지 않는 규칙 — 팔지는 직접 정하세요',
   };
 
   /** 계좌 메타로 매도 정책 판정. meta: { id, label, name, taxTreatment|taxType } — 메타가 없으면 계좌 id·이름으로 판단(모르면 과세로 보수 처리). */
@@ -1628,9 +1636,12 @@
 
   /** opts: buildAccrualPlan 옵션 + { accountId|accountMeta, currency('USD'|'KRW', 과세 계좌 기본 'USD'),
    *   rows[].avgCost(계좌 통화) · rows[].avgFx(종목 매입 환율) · rows[].costKrw(원화 취득단가/주) · acctAvgFx(계좌 평균 매입 환율),
-   *   ytdRealizedGainKrw(원, 기본 0), fxRate(지금 원/달러), sellBlock(과세 계좌 매도를 모두 보류할 사유) } */
+   *   ytdRealizedGainKrw(원, 기본 0), fxRate(지금 원/달러), sellBlock(과세 계좌 매도를 모두 보류할 사유),
+   *   rule('hybrid' 기본 | 'two-way' | 'no-sell'), stockCap({ pct, keys } — 비과세 계좌에서 주식 합계 상한도 지키게 할 때만) } */
   function buildHybridSellPlan(opts) {
     opts = opts || {};
+    var rule = opts.rule || 'hybrid';
+    if (!Object.prototype.hasOwnProperty.call(SELL_RULES, rule)) throw new Error('알 수 없는 매도 규칙: ' + rule);
     var base = buildAccrualPlan(opts);
     var policy = hybridAccountPolicy(opts.accountMeta || { id: opts.accountId });
     var bandPp = base.bandPp;
@@ -1666,7 +1677,7 @@
       row.postPct = base.totalAfter > 0 ? presetRound((v / base.totalAfter) * 100, 4) : 0;
       row.postDiff = presetRound(row.targetPct - row.postPct, 4);
     };
-    var sellCountH = 0, sellTotalH = 0, holdCount = 0, cappedCount = 0, lossSellCount = 0, realizedGainKrw = 0;
+    var sellCountH = 0, sellTotalH = 0, holdCount = 0, cappedCount = 0, lossSellCount = 0, realizedGainKrw = 0, taxUnknown = false;
     /* ---------- 2단계: 밴드 초과분 매도 — 정책(계좌 메타)에 따라 ---------- */
     var order = out.map(function (_, i) { return i; });
     if (policy.taxable) {
@@ -1682,12 +1693,28 @@
       if (!(wantQty > 1e-9)) continue;
       r.hybridPotentialQty = wantQty;
       var head = '밴드 ±' + bandPp + '%p 초과(' + diffTxt + ') · 목표 ' + r.targetPct.toFixed(1) + '%까지 ';
-      if (!policy.taxable) {
+      if (rule === 'no-sell') {
+        /* 안 B — 팔지 않는다. 배지 문구는 1단계가 만든 '매도 검토 필요'를 그대로 둔다 */
+        r.sellHold = true; r.holdReason = HYBRID_SELL_NOTE.noSell; holdCount += 1;
+      } else if (!policy.taxable) {
         /* 비과세·과세이연(ISA·연금): 초과분 전량 매도 — 계좌 안 매도는 양도세 없음 */
         r.side = '매도'; r.qty = wantQty; r.amount = presetRound(wantQty * r.price, 2);
         r.hybridSell = true; r.hybridFullSell = true; r.hybridSellQty = wantQty;
         r.sellReview = false; r.sellReviewReason = null;
         r.reason = head + '매도 — ' + policy.note;
+        postAfterSell(r);
+      } else if (rule === 'two-way') {
+        /* 안 A — 공제 한도를 따지지 않고 목표까지 판다. 취득가를 모르면 세금을 계산하지 못했다고 알린다 */
+        var gAll = r.gainPerUnitKrw == null ? null : wantQty * r.gainPerUnitKrw;
+        if (gAll == null) taxUnknown = true;
+        else {
+          ytd += gAll; realizedGainKrw += gAll; r.realizedGainKrw = presetRound(gAll, 0);
+          if (gAll <= 0) { lossSellCount += 1; r.hybridLossSell = true; }
+        }
+        r.side = '매도'; r.qty = wantQty; r.amount = presetRound(wantQty * r.price, 2);
+        r.hybridSell = true; r.hybridFullSell = true; r.hybridSellQty = wantQty;
+        r.sellReview = false; r.sellReviewReason = null;
+        r.reason = head + '매도 — 공제 한도를 따지지 않는 규칙' + (gAll == null ? ' · 취득가를 몰라 양도세를 계산하지 못함' : ' (실현 손익 ' + fmtKrw(gAll) + '원)');
         postAfterSell(r);
       } else if (opts.sellBlock || r.gainPerUnitKrw == null) {
         /* 안전장치 — 평균단가·매입 환율·지금 환율이 없거나 연말 결제일 경계면 임의로 매도하지 않고 보류 */
@@ -1740,36 +1767,77 @@
       if (r.hybridSell) { sellCountH += 1; sellTotalH += r.amount; }
     }
     /* ---------- 3단계: 매도 대금 재투자 — 목표 미달 종목에 부족 비율대로(목표 비중까지 · 받은 대금 한도) ---------- */
-    var proceedsLeft = sellTotalH;
     var reinvestTotal = 0, reinvestCount = 0;
-    if (proceedsLeft > 1e-6 && base.totalAfter > 0) {
+    /** money 를 pick 을 통과한 종목의 부족분에 나눠 산다. 남은 돈을 돌려준다. */
+    var reinvest = function (money, pick) {
+      if (!(money > 1e-6) || !(base.totalAfter > 0)) return money;
       var deficits = [], defSum = 0;
       for (var f = 0; f < out.length; f += 1) {
         var dr = out[f];
-        if (!(dr.targetPct > 0) || dr.side === '매도') continue;
+        if (!(dr.targetPct > 0) || dr.side === '매도' || !pick(dr)) continue;
         var pv = dr.heldValue + (dr.side === '매수' ? dr.amount : 0);
         var def = Math.max(0, (base.totalAfter * dr.targetPct) / 100 - pv);
         if (def > 1e-9) { deficits.push({ row: dr, def: def }); defSum += def; }
       }
-      if (defSum > 1e-6) {
-        var scale = Math.min(1, proceedsLeft / defSum);
-        for (var g = 0; g < deficits.length; g += 1) {
-          var drow = deficits[g].row;
-          var addQty = presetRound(floorQty(deficits[g].def * scale, drow.price), 4);
-          if (!(addQty > 0)) continue;
-          var addAmt = presetRound(addQty * drow.price, 2);
-          if (addAmt > proceedsLeft + 1e-6) continue;
-          if (drow.side === '매수') {
-            drow.qty = presetRound(drow.qty + addQty, 4);
-            drow.amount = presetRound(drow.amount + addAmt, 2);
-          } else if (drow.side === '유지') {
-            drow.side = '매수'; drow.qty = addQty; drow.amount = addAmt;
-            drow.reason = '매도 대금 재투자 — 목표 ' + drow.targetPct.toFixed(1) + '%까지 부족분 매수 · 현재 ' + drow.currentPct.toFixed(1) + '%';
-          }
-          drow.postPct = presetRound(((drow.heldValue + drow.amount) / base.totalAfter) * 100, 4);
-          drow.postDiff = presetRound(drow.targetPct - drow.postPct, 4);
-          proceedsLeft -= addAmt; reinvestTotal += addAmt; reinvestCount += 1;
+      if (!(defSum > 1e-6)) return money;
+      var scale = Math.min(1, money / defSum);
+      for (var g = 0; g < deficits.length; g += 1) {
+        var drow = deficits[g].row;
+        var addQty = presetRound(floorQty(deficits[g].def * scale, drow.price), 4);
+        if (!(addQty > 0)) continue;
+        var addAmt = presetRound(addQty * drow.price, 2);
+        if (addAmt > money + 1e-6) continue;
+        if (drow.side === '매수') {
+          drow.qty = presetRound(drow.qty + addQty, 4);
+          drow.amount = presetRound(drow.amount + addAmt, 2);
+        } else if (drow.side === '유지') {
+          drow.side = '매수'; drow.qty = addQty; drow.amount = addAmt;
+          drow.reason = '매도 대금 재투자 — 목표 ' + drow.targetPct.toFixed(1) + '%까지 부족분 매수 · 현재 ' + drow.currentPct.toFixed(1) + '%';
         }
+        drow.postPct = presetRound(((drow.heldValue + drow.amount) / base.totalAfter) * 100, 4);
+        drow.postDiff = presetRound(drow.targetPct - drow.postPct, 4);
+        money -= addAmt; reinvestTotal += addAmt; reinvestCount += 1;
+      }
+      return money;
+    };
+    var proceedsLeft = reinvest(sellTotalH, function () { return true; });
+    /* ---------- 4단계(선택): 주식 합계 상한 — stockCapRule 이 enforce 일 때만 온다. 세금이 없는 계좌에서만 판다 ---------- */
+    var stockCapCut = 0;
+    if (opts.stockCap && rule !== 'no-sell' && !policy.taxable && !base.empty && base.totalAfter > 0) {
+      var isStock = {};
+      opts.stockCap.keys.forEach(function (k) { isStock[k] = true; });
+      var over = [], overSum = 0, stockSum = 0;
+      out.forEach(function (x) {
+        if (!isStock[x.etf]) return;
+        var v = x.heldValue + (x.side === '매수' ? x.amount : x.side === '매도' ? -x.amount : 0);
+        stockSum += v;
+        if (v > x.desiredValue) { over.push({ row: x, v: v - x.desiredValue }); overSum += v - x.desiredValue; }
+      });
+      var need = stockSum - (base.totalAfter * opts.stockCap.pct) / 100;
+      if (need > 0 && overSum > 0) {
+        over.forEach(function (o) {
+          var x = o.row;
+          var cut = presetRound(floorQty(Math.min(1, need / overSum) * o.v, x.price), 4);
+          if (!(cut > 0)) return;
+          var lessBuy = x.side === '매수' ? Math.min(x.qty, cut) : 0; /* 사려던 몫부터 줄이고, 그래도 넘으면 판다 */
+          var more = presetRound(Math.min(x.heldQty - (x.side === '매도' ? x.qty : 0), cut - lessBuy), 4);
+          if (lessBuy > 0) {
+            x.qty = presetRound(x.qty - lessBuy, 4);
+            if (!(x.qty > 0)) { x.qty = 0; x.side = '유지'; }
+          }
+          if (more > 0) {
+            x.qty = presetRound((x.side === '매도' ? x.qty : 0) + more, 4);
+            x.side = '매도'; x.hybridSell = true; x.hybridSellQty = x.qty;
+          }
+          x.amount = presetRound(x.qty * x.price, 2);
+          x.reason = '주식 합계 ' + ((stockSum / base.totalAfter) * 100).toFixed(1) + '% → 상한 ' + opts.stockCap.pct + '%까지 ' + (more > 0 ? '매도' : '매수 축소') + ' · ' + x.reason;
+          postAfterSell(x);
+          stockCapCut += presetRound((lessBuy + Math.max(0, more)) * x.price, 2);
+        });
+        proceedsLeft += reinvest(stockCapCut, function (x) { return !isStock[x.etf]; });
+        /* 상한 때문에 판 것까지 다시 센다 */
+        sellCountH = 0; sellTotalH = 0;
+        out.forEach(function (x) { if (x.side === '매도') { sellCountH += 1; sellTotalH += x.amount; } });
       }
     }
     /* ---------- 합계 ---------- */
@@ -1791,15 +1859,15 @@
     var noteH = base.noTradeNote;
     if (!base.empty) {
       if (sellCountH > 0) {
-        noteH = '하이브리드 매도 ' + sellCountH + '종목 ' + presetRound(sellTotalH, 2) + ' · 매수 ' + buyCountH + '종목' + (reviewCountH ? ' · 매도 보류 ' + reviewCountH + '종목' : '');
-      } else if (holdCount > 0) {
+        noteH = (rule === 'hybrid' ? '하이브리드 매도 ' : '매도 ') + sellCountH + '종목 · 매수 ' + buyCountH + '종목' + (reviewCountH ? ' · 매도 보류 ' + reviewCountH + '종목' : '');
+      } else if (holdCount > 0 && rule !== 'no-sell') {
         noteH = '매도 보류 ' + holdCount + '종목 — 적립금 우선 조정' + (cappedCount ? ' · 부분 보류 ' + cappedCount + '종목' : '');
-      } else if (buyCountH === 0 && base.sellReviewCount > 0) {
+      } else if (buyCountH === 0 && base.sellReviewCount > 0 && rule !== 'no-sell') {
         noteH = '매도 보류 — 적립금 우선 조정';
       }
     }
     return {
-      version: HYBRID_SELL_VERSION, policy: policy,
+      version: HYBRID_SELL_VERSION, rule: rule, policy: policy,
       rows: out, bandPp: bandPp, empty: base.empty,
       totalBefore: base.totalBefore, totalAfter: base.totalAfter,
       contribution: base.contribution, cash: base.cash, budget: base.budget,
@@ -1816,7 +1884,8 @@
       allowanceBeforeKrw: allowanceStart == null ? null : presetRound(allowanceStart, 0),
       allowanceAfterKrw: allowanceAfter == null ? null : presetRound(allowanceAfter, 0),
       realizedGainKrw: presetRound(realizedGainKrw, 0), expectedTaxKrw: presetRound(expectedTax, 0), usTaxFreeGainKrw: US_TAX_FREE_GAIN_KRW,
-      taxBasis: 'krw-at-each-settlement', sellBlock: policy.taxable ? opts.sellBlock || null : null,
+      taxBasis: 'krw-at-each-settlement', sellBlock: policy.taxable ? opts.sellBlock || null : null, taxUnknown: taxUnknown,
+      stockCapPct: opts.stockCap ? opts.stockCap.pct : null, stockCapCut: presetRound(stockCapCut, 2),
     };
   }
   /* ---- V48-HYBRID-SELL-END ---- */
@@ -2488,7 +2557,8 @@
   }
 
   function tip(text) {
-    return ' <span class="tip" title="' + esc(text) + '" aria-label="' + esc(text) + '">?</span>';
+    /* 마우스를 올려야만 보이던 설명을 눌러서(키보드·터치 포함) 펼치게 한다. */
+    return ' <button type="button" class="tip" aria-expanded="false" aria-label="설명 보기" data-tip="' + esc(text) + '">?</button>';
   }
   /** 화면에 보이는 쉬운 말로 바꾼다(pp→%포인트, Gate→매수 전 안전점검). */
   function plain(s) {
@@ -3382,7 +3452,7 @@
   /* ---- V44-COMPARE-DATA-END ---- */
 
   /* ---- V48-HYBRID-DATA-START ---- */
-  var HYBRID_SELL_MEASURED = {"schema":"hybrid-sell-measured/v2","version":"v48","rule":{"id":"hybrid-sell-v1","usTaxFreeGainKrw":2500000,"usCapitalGainsTaxRate":0.22,"taxBasis":"krw-at-each-settlement","text":"1단계 적립금 우선 배분(전 계좌) → 2단계 밴드 ±5%p 초과 시: 한국 ISA·미국 ISA는 목표 비중까지 매도(비과세·손익통산) · 미국 직투는 연 250만원 양도차익 기본공제 잔여액 안에서만 매도(초과분 보류 · 손실 종목은 전액 허용) → 3단계 매도 대금은 목표 미달 종목에 재투자"},"meta":{"generatedAt":"2026-12-27T15:13:13.838Z","dataFile":"git c20bec6:data/backtest.json","dataBuiltAt":"2026-12-19T22:26:42.349Z","dataSha256":"f04c0728bd78cdd057ddd043ba0ae08ce5ce00d621d1e75eed52a80d11ee902c","endDate":"2026-12-18","planSimNote":"plan = 앱 주문표 함수(buildAccrualPlan / buildHybridSellPlan)를 매월 첫 거래일 종가에 그대로 집행 · 수수료 차감 · 미국 직투 양도차익은 산 날·판 날 환율로 각각 환산한 원화 기준(2026-12-28 수정), 전 계좌 매도는 그해 순이익에서 250만원을 뺀 나머지에 22% 과세","engineSimNote":"engine = 2026-12-24 실측 방식(deployCash + 밴드 rebalance + K75 주식 75% 상한) · full 은 동결 실측과 같은 입력","frozenBaseline":"2026-12-24 3계좌 실측(bt_3acct_allstatic_k75_report.txt) · Opus 5.6 리뷰(2026-12-27) B1 무매도 표"},"windows":{"full":{"start":"2004-11-18","end":"2026-12-18"},"y2017":{"start":"2017-10-17","end":"2026-12-18"}},"modes":{"none":{"key":"none","label":"무매도 (적립금 우선 배분만)","short":"무매도"},"full":{"key":"full","label":"전 계좌 매도 (밴드 초과 시 전량)","short":"전 계좌 매도"},"hybrid":{"key":"hybrid","label":"하이브리드 v48 (ISA 밴드 매도 · 미국 직투 연 250만원 공제 내 매도)","short":"하이브리드 v48"}},"parity":{"engineFull":{"cagr":true,"mddFull":true,"mddCommon":true,"mddKospiIsa":true,"mddUsDirect":true,"mddUsIsa":true,"turnoverFull":true,"postIsaTaxTakeHomeGeneral":true,"realizedTaxKrw":true},"planNoneVsOpus":{"mddFull":true,"mddCommon":true,"mddKospiIsa":true},"allPass":true},"plan":{"summary":{"none":{"label":"무매도 (적립금 우선 배분만)","short":"무매도","cagr":11.23,"cagrCommon":12.63,"xirrPreIsaTax":12.25,"xirrPostIsaTaxGeneral":11.9,"mddFull":-23.82,"mddCommon":-27.19,"mddKospiIsa":-41.47,"mddUsDirect":-33.86,"mddUsIsa":-25.61,"turnoverFull":3.7,"turnoverCommon":13.8,"turnoverAmountKrw":685311750,"postIsaTaxTakeHomeGeneral":2676129311,"postIsaTaxTakeHomeGeneralCommon":657800243,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":123515602,"liquidationTaxKrw":242540516,"totalTaxKrw":366056118,"saleCount":0,"trades":7366,"accountCagr":{"us-direct":9.86,"us-isa":11.45,"kospi-isa":9.49}},"full":{"label":"전 계좌 매도 (밴드 초과 시 전량)","short":"전 계좌 매도","cagr":11.04,"cagrCommon":12.84,"xirrPreIsaTax":12.02,"xirrPostIsaTaxGeneral":11.67,"mddFull":-23.91,"mddCommon":-23.56,"mddKospiIsa":-33.98,"mddUsDirect":-34.66,"mddUsIsa":-26,"turnoverFull":6.5,"turnoverCommon":19.6,"turnoverAmountKrw":1175935400,"postIsaTaxTakeHomeGeneral":2598333643,"postIsaTaxTakeHomeGeneralCommon":669740549,"contributionsKrw":685904800,"realizedTaxKrw":21836033,"isaMaturityTaxGeneralKrw":120019907,"liquidationTaxKrw":202678509,"totalTaxKrw":344534449,"saleCount":11,"trades":7643,"accountCagr":{"us-direct":9.56,"us-isa":11.32,"kospi-isa":9.86}},"hybrid":{"label":"하이브리드 v48 (ISA 밴드 매도 · 미국 직투 연 250만원 공제 내 매도)","short":"하이브리드 v48","cagr":11.23,"cagrCommon":12.81,"xirrPreIsaTax":12.19,"xirrPostIsaTaxGeneral":11.85,"mddFull":-24.09,"mddCommon":-23.71,"mddKospiIsa":-33.98,"mddUsDirect":-34.66,"mddUsIsa":-26,"turnoverFull":5.3,"turnoverCommon":19,"turnoverAmountKrw":972933125,"postIsaTaxTakeHomeGeneral":2658116619,"postIsaTaxTakeHomeGeneralCommon":667300318,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":120019907,"liquidationTaxKrw":240328885,"totalTaxKrw":360348792,"saleCount":20,"trades":7571,"accountCagr":{"us-direct":9.94,"us-isa":11.32,"kospi-isa":9.86},"usDirectControl":{"full":{"blockedCount":71,"blockedValueKrw":4803404388,"cappedCount":13,"cappedDeferredKrw":572286442,"lossSellCount":0,"realizedGainKrw":24211052,"fxOnlyGainKrw":1206276,"realizedTaxKrw":0},"y2017":{"blockedCount":0,"blockedValueKrw":0,"cappedCount":1,"cappedDeferredKrw":10135818,"lossSellCount":0,"realizedGainKrw":2499960,"fxOnlyGainKrw":164796,"realizedTaxKrw":0}}}}},"engine":{"summary":{"none":{"label":"무매도 (적립금 우선 배분만)","short":"무매도","cagr":10.8,"cagrCommon":12.39,"xirrPreIsaTax":11.77,"xirrPostIsaTaxGeneral":11.42,"mddFull":-21.98,"mddCommon":-26.45,"mddKospiIsa":-41.3,"mddUsDirect":-36.17,"mddUsIsa":-23.16,"turnoverFull":3.9,"turnoverCommon":13.9,"turnoverAmountKrw":685310579,"postIsaTaxTakeHomeGeneral":2518157757,"postIsaTaxTakeHomeGeneralCommon":648116310,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":113754667,"liquidationTaxKrw":210441380,"totalTaxKrw":324196047,"saleCount":0,"trades":5010,"accountCagr":{"us-direct":9.4,"us-isa":11.03,"kospi-isa":9.49}},"full":{"label":"전 계좌 매도 (밴드 초과 시 전량)","short":"전 계좌 매도","cagr":10.79,"cagrCommon":12.48,"xirrPreIsaTax":11.82,"xirrPostIsaTaxGeneral":11.47,"mddFull":-21.3,"mddCommon":-22.82,"mddKospiIsa":-32.55,"mddUsDirect":-36.17,"mddUsIsa":-23.16,"turnoverFull":7.2,"turnoverCommon":20.2,"turnoverAmountKrw":1257084377,"postIsaTaxTakeHomeGeneral":2533080084,"postIsaTaxTakeHomeGeneralCommon":653294408,"contributionsKrw":685904800,"realizedTaxKrw":18686917,"isaMaturityTaxGeneralKrw":114917873,"liquidationTaxKrw":190207252,"totalTaxKrw":323812042,"saleCount":7,"trades":6186,"accountCagr":{"us-direct":9.34,"us-isa":11.05,"kospi-isa":9.76}},"hybrid":{"label":"하이브리드 v48 (ISA 밴드 매도 · 미국 직투 연 250만원 공제 내 매도)","short":"하이브리드 v48","cagr":10.82,"cagrCommon":12.48,"xirrPreIsaTax":11.81,"xirrPostIsaTaxGeneral":11.46,"mddFull":-21.3,"mddCommon":-22.82,"mddKospiIsa":-32.55,"mddUsDirect":-36.17,"mddUsIsa":-23.16,"turnoverFull":6.2,"turnoverCommon":20.2,"turnoverAmountKrw":1084045012,"postIsaTaxTakeHomeGeneral":2530226111,"postIsaTaxTakeHomeGeneralCommon":653294408,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":114917873,"liquidationTaxKrw":208863885,"totalTaxKrw":323781758,"saleCount":9,"trades":6261,"accountCagr":{"us-direct":9.4,"us-isa":11.05,"kospi-isa":9.76},"usDirectControl":{"years":{"2024":{"year":2024,"realizedGainKrw":2499988.5923347003,"sells":1,"blockedSells":0,"blockedValueKrw":0,"soldValueKrw":2724017.6602060203,"allowanceStartKrw":2500000,"cappedCount":1},"2025":{"year":2025,"realizedGainKrw":2499982.7231108295,"sells":1,"blockedSells":0,"blockedValueKrw":0,"soldValueKrw":2664065.8822017605,"allowanceStartKrw":2500000,"cappedCount":1},"2026":{"year":2026,"realizedGainKrw":2499995.131943682,"sells":2,"blockedSells":6,"blockedValueKrw":495887474.53497595,"soldValueKrw":3261510.3566031,"allowanceStartKrw":2500000,"cappedCount":2}},"totals":{"sellCount":4,"sellValueKrw":8649593.89901088,"blockedCount":6,"blockedValueKrw":495887474.53497595,"cappedCount":4,"cappedSoldValueKrw":8649593.89901088,"cappedDeferredValueKrw":279964704.22603106,"realizedGainKrw":7499966.4473892115,"realizedLossKrw":0,"realizedTaxKrw":0,"lossSellCount":0,"lossSellValueKrw":0},"log":[{"date":"2024-07-01","key":"XLK","action":"capped","qty":17.5073,"gainKrw":2499989,"ytdRealizedGainKrw":2499989,"allowanceAfterKrw":11},{"date":"2025-11-03","key":"XLK","action":"capped","qty":12.4296,"gainKrw":2499983,"ytdRealizedGainKrw":2499983,"allowanceAfterKrw":17},{"date":"2026-03-02","key":"GLD","action":"capped","qty":4.6271,"gainKrw":2499967,"ytdRealizedGainKrw":2499967,"allowanceAfterKrw":33},{"date":"2026-06-01","key":"XLK","action":"capped","qty":0.0001,"gainKrw":28,"ytdRealizedGainKrw":2499995,"allowanceAfterKrw":5},{"date":"2026-07-01","key":"XLK","action":"blocked","wantValueKrw":96973638,"allowanceKrw":5},{"date":"2026-08-03","key":"XLK","action":"blocked","wantValueKrw":81915072,"allowanceKrw":5},{"date":"2026-09-01","key":"XLK","action":"blocked","wantValueKrw":82670249,"allowanceKrw":5},{"date":"2026-10-01","key":"XLK","action":"blocked","wantValueKrw":94539514,"allowanceKrw":5},{"date":"2026-11-02","key":"XLK","action":"blocked","wantValueKrw":72799911,"allowanceKrw":5},{"date":"2026-12-01","key":"XLK","action":"blocked","wantValueKrw":66989091,"allowanceKrw":5}]}}}}};
+  var HYBRID_SELL_MEASURED = {"schema":"hybrid-sell-measured/v2","version":"v48","rule":{"id":"hybrid-sell-v1","usTaxFreeGainKrw":2500000,"usCapitalGainsTaxRate":0.22,"taxBasis":"krw-at-each-settlement","text":"1단계 적립금 우선 배분(전 계좌) → 2단계 밴드 ±5%p 초과 시: 한국 ISA·미국 ISA는 목표 비중까지 매도(비과세·손익통산) · 미국 직투는 연 250만원 양도차익 기본공제 잔여액 안에서만 매도(초과분 보류 · 손실 종목은 전액 허용) → 3단계 매도 대금은 목표 미달 종목에 재투자"},"meta":{"generatedAt":"2026-12-27T15:40:08.399Z","dataFile":"git c20bec6:data/backtest.json","dataBuiltAt":"2026-12-19T22:26:42.349Z","dataSha256":"f04c0728bd78cdd057ddd043ba0ae08ce5ce00d621d1e75eed52a80d11ee902c","endDate":"2026-12-18","planSimNote":"plan = 앱 주문표 함수(buildHybridSellPlan)를 매월 첫 거래일 종가에 그대로 집행(engine/execution.js) · 수수료 차감 · 미국 직투 양도차익은 산 날·판 날 환율로 각각 바꾼 원화로 세고 그해 순이익에서 250만원을 뺀 나머지에 22% 과세 · 납입금의 지분은 그날 종가의 단위가치로 발행(2026-12-28 수정)","engineSimNote":"engine = 2026-12-24 실측 방식(deployCash + 밴드 rebalance + K75 주식 75% 상한) · full 은 동결 실측과 같은 입력","frozenBaseline":"2026-12-24 3계좌 실측(bt_3acct_allstatic_k75_report.txt) · Opus 5.6 리뷰(2026-12-27) B1 무매도 표"},"windows":{"full":{"start":"2004-11-18","end":"2026-12-18"},"y2017":{"start":"2017-10-17","end":"2026-12-18"}},"modes":{"none":{"key":"none","rule":"no-sell","label":"무매도 (적립금 우선 배분만)","short":"무매도"},"full":{"key":"full","rule":"two-way","label":"전 계좌 매도 (밴드 초과 시 전량)","short":"전 계좌 매도"},"hybrid":{"key":"hybrid","rule":"hybrid","label":"하이브리드 v48 (ISA 밴드 매도 · 미국 직투 연 250만원 공제 내 매도)","short":"하이브리드 v48"},"hybridCap":{"key":"hybridCap","rule":"hybrid","cap":true,"label":"하이브리드 + 한국 ISA 주식 75% 상한","short":"하이브리드+상한"}},"parity":{"engineFull":{"cagr":true,"mddFull":true,"mddCommon":true,"mddKospiIsa":true,"mddUsDirect":true,"mddUsIsa":true,"turnoverFull":true,"postIsaTaxTakeHomeGeneral":true,"realizedTaxKrw":true},"planNoneVsOpus":{"mddFull":true,"mddCommon":true,"mddKospiIsa":true},"allPass":true},"plan":{"summary":{"none":{"label":"무매도 (적립금 우선 배분만)","short":"무매도","cagr":11.3,"cagrCommon":12.68,"xirrPreIsaTax":12.25,"xirrPostIsaTaxGeneral":11.9,"mddFull":-23.82,"mddCommon":-27.19,"mddKospiIsa":-41.48,"mddUsDirect":-33.95,"mddUsIsa":-25.61,"turnoverFull":3.7,"turnoverCommon":13.8,"turnoverAmountKrw":685311750,"postIsaTaxTakeHomeGeneral":2676129311,"postIsaTaxTakeHomeGeneralCommon":657800243,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":123515602,"liquidationTaxKrw":242540516,"totalTaxKrw":366056118,"saleCount":0,"trades":7366,"accountCagr":{"us-direct":9.9,"us-isa":11.52,"kospi-isa":9.54}},"full":{"label":"전 계좌 매도 (밴드 초과 시 전량)","short":"전 계좌 매도","cagr":11.11,"cagrCommon":12.89,"xirrPreIsaTax":12.02,"xirrPostIsaTaxGeneral":11.67,"mddFull":-23.9,"mddCommon":-23.56,"mddKospiIsa":-33.99,"mddUsDirect":-34.76,"mddUsIsa":-25.99,"turnoverFull":6.5,"turnoverCommon":19.6,"turnoverAmountKrw":1175935400,"postIsaTaxTakeHomeGeneral":2598333643,"postIsaTaxTakeHomeGeneralCommon":669740549,"contributionsKrw":685904800,"realizedTaxKrw":21836033,"isaMaturityTaxGeneralKrw":120019907,"liquidationTaxKrw":202678509,"totalTaxKrw":344534449,"saleCount":11,"trades":7643,"accountCagr":{"us-direct":9.6,"us-isa":11.39,"kospi-isa":9.91}},"hybrid":{"label":"하이브리드 v48 (ISA 밴드 매도 · 미국 직투 연 250만원 공제 내 매도)","short":"하이브리드 v48","cagr":11.29,"cagrCommon":12.86,"xirrPreIsaTax":12.19,"xirrPostIsaTaxGeneral":11.85,"mddFull":-24.09,"mddCommon":-23.71,"mddKospiIsa":-33.99,"mddUsDirect":-34.76,"mddUsIsa":-25.99,"turnoverFull":5.3,"turnoverCommon":19,"turnoverAmountKrw":972933125,"postIsaTaxTakeHomeGeneral":2658116619,"postIsaTaxTakeHomeGeneralCommon":667300318,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":120019907,"liquidationTaxKrw":240328885,"totalTaxKrw":360348792,"saleCount":20,"trades":7571,"accountCagr":{"us-direct":9.98,"us-isa":11.39,"kospi-isa":9.91},"usDirectControl":{"full":{"blockedCount":71,"blockedValueKrw":4803404388,"cappedCount":13,"cappedDeferredKrw":572286442,"lossSellCount":0,"realizedGainKrw":24211052,"fxOnlyGainKrw":1206276,"realizedTaxKrw":0},"y2017":{"blockedCount":0,"blockedValueKrw":0,"cappedCount":1,"cappedDeferredKrw":10135818,"lossSellCount":0,"realizedGainKrw":2499960,"fxOnlyGainKrw":164796,"realizedTaxKrw":0}}},"hybridCap":{"label":"하이브리드 + 한국 ISA 주식 75% 상한","short":"하이브리드+상한","cagr":11.29,"cagrCommon":12.77,"xirrPreIsaTax":12.18,"xirrPostIsaTaxGeneral":11.83,"mddFull":-24.08,"mddCommon":-23,"mddKospiIsa":-32.38,"mddUsDirect":-34.76,"mddUsIsa":-25.99,"turnoverFull":5.4,"turnoverCommon":19.7,"turnoverAmountKrw":989695124,"postIsaTaxTakeHomeGeneral":2653894895,"postIsaTaxTakeHomeGeneralCommon":663078594,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":119556032,"liquidationTaxKrw":240328885,"totalTaxKrw":359884917,"saleCount":93,"trades":7567,"accountCagr":{"us-direct":9.98,"us-isa":11.39,"kospi-isa":9.63}}},"accounts":{"none":{"us-direct":{"start":"2004-11-18","end":"2026-12-18","cagr":9.9,"xirrAfterTax":9.66,"mdd":-33.95,"mddPeak":"2007-10-31","mddTrough":"2009-03-09","takeHome":874673,"saleCount":0,"drift":{"stockMax":83.52,"stockMaxDate":"2021-12-29","daysStockAbove75":3294,"days":5556,"coreMin":34.99,"coreMinDate":"2008-11-20"}},"us-isa":{"start":"2004-11-18","end":"2026-12-18","cagr":11.52,"xirrAfterTax":13.16,"mdd":-25.61,"mddPeak":"2020-02-19","mddTrough":"2020-03-23","takeHome":1294039759,"saleCount":0,"drift":{"stockMax":91.38,"stockMaxDate":"2024-02-22","daysStockAbove75":5246,"days":5556,"coreMin":43.86,"coreMinDate":"2009-02-23"}},"kospi-isa":{"start":"2017-10-17","end":"2026-12-18","cagr":9.54,"xirrAfterTax":14.53,"mdd":-41.48,"mddPeak":"2026-06-22","mddTrough":"2026-11-23","takeHome":211076979,"saleCount":0,"drift":{"stockMax":90.2,"stockMaxDate":"2026-06-22","daysStockAbove75":1742,"days":2222,"coreMin":47.99,"coreMinDate":"2020-03-19"}}},"full":{"us-direct":{"start":"2004-11-18","end":"2026-12-18","cagr":9.6,"xirrAfterTax":9.36,"mdd":-34.76,"mddPeak":"2007-10-31","mddTrough":"2009-03-09","takeHome":840328,"saleCount":5,"drift":{"stockMax":79.52,"stockMaxDate":"2018-10-03","daysStockAbove75":2933,"days":5556,"coreMin":34.99,"coreMinDate":"2008-11-20"}},"us-isa":{"start":"2004-11-18","end":"2026-12-18","cagr":11.39,"xirrAfterTax":12.93,"mdd":-25.99,"mddPeak":"2020-02-19","mddTrough":"2020-03-23","takeHome":1255855119,"saleCount":3,"drift":{"stockMax":90.09,"stockMaxDate":"2018-10-03","daysStockAbove75":5462,"days":5556,"coreMin":44,"coreMinDate":"2008-11-20"}},"kospi-isa":{"start":"2017-10-17","end":"2026-12-18","cagr":9.91,"xirrAfterTax":15.18,"mdd":-33.99,"mddPeak":"2026-06-18","mddTrough":"2026-11-23","takeHome":217447264,"saleCount":3,"drift":{"stockMax":84.24,"stockMaxDate":"2026-04-29","daysStockAbove75":1631,"days":2222,"coreMin":39.82,"coreMinDate":"2026-11-25"}}},"hybrid":{"us-direct":{"start":"2004-11-18","end":"2026-12-18","cagr":9.98,"xirrAfterTax":9.75,"mdd":-34.76,"mddPeak":"2007-10-31","mddTrough":"2009-03-09","takeHome":884982,"saleCount":14,"drift":{"stockMax":83.34,"stockMaxDate":"2021-12-29","daysStockAbove75":3412,"days":5556,"coreMin":34.99,"coreMinDate":"2008-11-20"}},"us-isa":{"start":"2004-11-18","end":"2026-12-18","cagr":11.39,"xirrAfterTax":12.93,"mdd":-25.99,"mddPeak":"2020-02-19","mddTrough":"2020-03-23","takeHome":1255855119,"saleCount":3,"drift":{"stockMax":90.09,"stockMaxDate":"2018-10-03","daysStockAbove75":5462,"days":5556,"coreMin":44,"coreMinDate":"2008-11-20"}},"kospi-isa":{"start":"2017-10-17","end":"2026-12-18","cagr":9.91,"xirrAfterTax":15.18,"mdd":-33.99,"mddPeak":"2026-06-18","mddTrough":"2026-11-23","takeHome":217447264,"saleCount":3,"drift":{"stockMax":84.24,"stockMaxDate":"2026-04-29","daysStockAbove75":1631,"days":2222,"coreMin":39.82,"coreMinDate":"2026-11-25"}}},"hybridCap":{"us-direct":{"start":"2004-11-18","end":"2026-12-18","cagr":9.98,"xirrAfterTax":9.75,"mdd":-34.76,"mddPeak":"2007-10-31","mddTrough":"2009-03-09","takeHome":884982,"saleCount":14,"drift":{"stockMax":83.34,"stockMaxDate":"2021-12-29","daysStockAbove75":3412,"days":5556,"coreMin":34.99,"coreMinDate":"2008-11-20"}},"us-isa":{"start":"2004-11-18","end":"2026-12-18","cagr":11.39,"xirrAfterTax":12.93,"mdd":-25.99,"mddPeak":"2020-02-19","mddTrough":"2020-03-23","takeHome":1255855119,"saleCount":3,"drift":{"stockMax":90.09,"stockMaxDate":"2018-10-03","daysStockAbove75":5462,"days":5556,"coreMin":44,"coreMinDate":"2008-11-20"}},"kospi-isa":{"start":"2017-10-17","end":"2026-12-18","cagr":9.63,"xirrAfterTax":14.75,"mdd":-32.38,"mddPeak":"2026-06-18","mddTrough":"2026-11-23","takeHome":213225540,"saleCount":76,"drift":{"stockMax":79.38,"stockMaxDate":"2026-02-26","daysStockAbove75":794,"days":2222,"coreMin":39.06,"coreMinDate":"2026-11-25"}}}}},"engine":{"summary":{"none":{"label":"무매도 (적립금 우선 배분만)","short":"무매도","cagr":10.8,"cagrCommon":12.39,"xirrPreIsaTax":11.77,"xirrPostIsaTaxGeneral":11.42,"mddFull":-21.98,"mddCommon":-26.45,"mddKospiIsa":-41.3,"mddUsDirect":-36.17,"mddUsIsa":-23.16,"turnoverFull":3.9,"turnoverCommon":13.9,"turnoverAmountKrw":685310579,"postIsaTaxTakeHomeGeneral":2518157757,"postIsaTaxTakeHomeGeneralCommon":648116310,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":113754667,"liquidationTaxKrw":210441380,"totalTaxKrw":324196047,"saleCount":0,"trades":5010,"accountCagr":{"us-direct":9.4,"us-isa":11.03,"kospi-isa":9.49}},"full":{"label":"전 계좌 매도 (밴드 초과 시 전량)","short":"전 계좌 매도","cagr":10.79,"cagrCommon":12.48,"xirrPreIsaTax":11.82,"xirrPostIsaTaxGeneral":11.47,"mddFull":-21.3,"mddCommon":-22.82,"mddKospiIsa":-32.55,"mddUsDirect":-36.17,"mddUsIsa":-23.16,"turnoverFull":7.2,"turnoverCommon":20.2,"turnoverAmountKrw":1257084377,"postIsaTaxTakeHomeGeneral":2533080084,"postIsaTaxTakeHomeGeneralCommon":653294408,"contributionsKrw":685904800,"realizedTaxKrw":18686917,"isaMaturityTaxGeneralKrw":114917873,"liquidationTaxKrw":190207252,"totalTaxKrw":323812042,"saleCount":7,"trades":6186,"accountCagr":{"us-direct":9.34,"us-isa":11.05,"kospi-isa":9.76}},"hybrid":{"label":"하이브리드 v48 (ISA 밴드 매도 · 미국 직투 연 250만원 공제 내 매도)","short":"하이브리드 v48","cagr":10.82,"cagrCommon":12.48,"xirrPreIsaTax":11.81,"xirrPostIsaTaxGeneral":11.46,"mddFull":-21.3,"mddCommon":-22.82,"mddKospiIsa":-32.55,"mddUsDirect":-36.17,"mddUsIsa":-23.16,"turnoverFull":6.2,"turnoverCommon":20.2,"turnoverAmountKrw":1084045012,"postIsaTaxTakeHomeGeneral":2530226111,"postIsaTaxTakeHomeGeneralCommon":653294408,"contributionsKrw":685904800,"realizedTaxKrw":0,"isaMaturityTaxGeneralKrw":114917873,"liquidationTaxKrw":208863885,"totalTaxKrw":323781758,"saleCount":9,"trades":6261,"accountCagr":{"us-direct":9.4,"us-isa":11.05,"kospi-isa":9.76},"usDirectControl":{"years":{"2024":{"year":2024,"realizedGainKrw":2499988.5923347003,"sells":1,"blockedSells":0,"blockedValueKrw":0,"soldValueKrw":2724017.6602060203,"allowanceStartKrw":2500000,"cappedCount":1},"2025":{"year":2025,"realizedGainKrw":2499982.7231108295,"sells":1,"blockedSells":0,"blockedValueKrw":0,"soldValueKrw":2664065.8822017605,"allowanceStartKrw":2500000,"cappedCount":1},"2026":{"year":2026,"realizedGainKrw":2499995.131943682,"sells":2,"blockedSells":6,"blockedValueKrw":495887474.53497595,"soldValueKrw":3261510.3566031,"allowanceStartKrw":2500000,"cappedCount":2}},"totals":{"sellCount":4,"sellValueKrw":8649593.89901088,"blockedCount":6,"blockedValueKrw":495887474.53497595,"cappedCount":4,"cappedSoldValueKrw":8649593.89901088,"cappedDeferredValueKrw":279964704.22603106,"realizedGainKrw":7499966.4473892115,"realizedLossKrw":0,"realizedTaxKrw":0,"lossSellCount":0,"lossSellValueKrw":0},"log":[{"date":"2024-07-01","key":"XLK","action":"capped","qty":17.5073,"gainKrw":2499989,"ytdRealizedGainKrw":2499989,"allowanceAfterKrw":11},{"date":"2025-11-03","key":"XLK","action":"capped","qty":12.4296,"gainKrw":2499983,"ytdRealizedGainKrw":2499983,"allowanceAfterKrw":17},{"date":"2026-03-02","key":"GLD","action":"capped","qty":4.6271,"gainKrw":2499967,"ytdRealizedGainKrw":2499967,"allowanceAfterKrw":33},{"date":"2026-06-01","key":"XLK","action":"capped","qty":0.0001,"gainKrw":28,"ytdRealizedGainKrw":2499995,"allowanceAfterKrw":5},{"date":"2026-07-01","key":"XLK","action":"blocked","wantValueKrw":96973638,"allowanceKrw":5},{"date":"2026-08-03","key":"XLK","action":"blocked","wantValueKrw":81915072,"allowanceKrw":5},{"date":"2026-09-01","key":"XLK","action":"blocked","wantValueKrw":82670249,"allowanceKrw":5},{"date":"2026-10-01","key":"XLK","action":"blocked","wantValueKrw":94539514,"allowanceKrw":5},{"date":"2026-11-02","key":"XLK","action":"blocked","wantValueKrw":72799911,"allowanceKrw":5},{"date":"2026-12-01","key":"XLK","action":"blocked","wantValueKrw":66989091,"allowanceKrw":5}]}}}}};
   /* ---- V48-HYBRID-DATA-END ---- */
 
   function currentPresetDef() {
@@ -3390,6 +3460,37 @@
   }
   function presetPreviewActive() {
     return STRATEGY_PRESETS.some(function (p) { return p.id === strategyPreset; });
+  }
+  /* ---------------- 사용자가 정하는 갈래 · 지금 규칙의 실측 ---------------- */
+  /** fixtures/decisions.json(번들에서는 MCF.decisions)의 결정값. 허용되지 않은 값은 빌드가 막는다. */
+  function decisionValue(name, fallback) {
+    var d = F && F.decisions && F.decisions[name];
+    return d && d.options && Object.prototype.hasOwnProperty.call(d.options, d.value) ? d.value : fallback;
+  }
+  function sellRuleId() { return decisionValue('executionRule', 'hybrid'); }
+  /** 한국 ISA 주식 75% 상한을 보유에도 지킬지 — 하이브리드 규칙에서만. */
+  function stockCapOn() { return sellRuleId() === 'hybrid' && decisionValue('stockCapRule', 'target-only') === 'enforce'; }
+  /** 실측표에서 지금 규칙의 이름(none·full·hybrid·hybridCap). */
+  function measuredMode() { return stockCapOn() ? 'hybridCap' : SELL_RULES[sellRuleId()].measured; }
+  /** 지금 규칙으로 기본 전략(AllStatic-Def10-K75)을 잰 계좌별 한 줄. 주문표 함수를 매달 그대로 집행한 값이다. */
+  function measuredAccount(id) {
+    var P = HYBRID_SELL_MEASURED && HYBRID_SELL_MEASURED.plan;
+    var a = P && P.accounts && P.accounts[measuredMode()];
+    return (a && a[id]) || null;
+  }
+  /** 팔지 못한 종목을 부르는 말 — 무매도 규칙은 보류가 아니라 직접 정할 검토 대상이다. */
+  function heldWord(pl) { return pl.rule === 'no-sell' ? '매도 검토' : '매도 보류'; }
+  /** 감내선(%) — id 는 'integrated' 또는 계좌. 없으면 null. */
+  function mddLimit(id) {
+    var v = F && F.decisions && F.decisions.mddLimitPct ? F.decisions.mddLimitPct[id] : null;
+    return v > 0 ? v : null;
+  }
+  /** 한국 ISA 실보유가 목표에서 벌어진 폭 — 지금 주문표 규칙의 실측. */
+  function krDriftText() {
+    var a = measuredAccount('kospi-isa');
+    var d = a && a.drift;
+    if (!d) return '실제 보유는 목표에서 벌어짐';
+    return '코어 최저 ' + d.coreMin.toFixed(2) + '%(' + d.coreMinDate + ') · 총주식 최대 ' + d.stockMax.toFixed(2) + '%(' + d.stockMaxDate + ') · 총주식이 75%를 넘은 날 ' + Math.round((d.daysStockAbove75 / d.days) * 100) + '%';
   }
   /* 저장된 기본 전략(사용자가 '기본값으로 설정'한 전략)과 지금 보는 전략이 같은지. */
   function presetIsSavedDefault(id) {
@@ -3402,7 +3503,10 @@
     return (p.badge ? p.badge + ' · ' : '') + presetStatusText(p.id);
   }
   /* 전략 선택기 아래에 늘 보이는 한국 ISA 드리프트 안내(2026-12-24 보고서 §5-1 실측 숫자). */
-  var PRESET_DRIFT_BRIEF = '한국 ISA 드리프트 주의 — 목표 코어 51.25% · 총주식 75% · 비주식 25% / 과거 실보유 ±5%p 밴드 드리프트 기준 코어 최저 38.98% · 총주식 최대 79.43% · 비주식 최소 20.52% — 목표 비중 기준이며 실제 보유는 드리프트가 납니다(무관리형 아님).';
+  /** 전략 선택기 아래 한 줄 — 숫자는 지금 규칙의 실측에서 읽는다. */
+  function presetDriftBrief() {
+    return '한국 ISA 드리프트 주의 — 목표 코어 51.25% · 총주식 75% · 비주식 25% / 지금 주문표 규칙의 실측에서 ' + krDriftText() + ' — 목표 비중 기준이며 실제 보유는 드리프트가 납니다(무관리형 아님).';
+  }
   /* v45 3-2 D-1 — 주문표 기준가: saved.price(직접 입력) → data/quotes.json 비수정 종가(오늘 확정 종가) → 픽스처(momentum/coreOptions).
    * 엔진 입력 holdingsFor() 는 손대지 않는다(O0 출력 불변). priceSource·priceAsOf 는 신선도 게이트 표시용. */
   function quoteFor(account, etfKey) {
@@ -3507,6 +3611,8 @@
       accountMeta: acctMeta, fxRate: fxRate,
       ytdRealizedGainKrw: ytd.value,
       currency: account.currency === 'USD' ? 'USD' : 'KRW', acctAvgFx: savedAcc.avgFxAll, sellBlock: sellBlock,
+      rule: sellRuleId(),
+      stockCap: stockCapOn() && account.id === 'kospi-isa' ? { pct: 75, keys: PRESET_KOSPI_STOCK_KEYS } : null,
     });
     var byRole = {};
     plan.rows.forEach(function (r) { byRole[r.role] = (byRole[r.role] || 0) + r.targetPct; });
@@ -3539,17 +3645,12 @@
     var a = STRATEGY_COMPARE.perAccount[accountId];
     return a && a[st] ? { strat: st, data: a[st] } : null;
   }
-  /* 전략 실측 숫자에서 한국 ISA 드리프트 실측값을 꺼내 안내 문장을 만든다(표시 전용). */
   function presetDriftNoteHtml() {
-    var rc = STRATEGY_COMPARE && STRATEGY_COMPARE.ruleChecks && STRATEGY_COMPARE.ruleChecks.A_B5_K75;
-    var d = rc && rc.dailyActual ? rc.dailyActual : null;
-    var minCore = d ? Number(d.minCore) : 38.98;
-    var maxStock = d ? Number(d.maxStock) : 79.43;
-    var minNon = d ? Number(d.minNonStock) : 20.52;
-    var minCoreDate = d && d.minCoreDate ? d.minCoreDate : '2026-11-25';
-    var maxStockDate = d && d.maxStockDate ? d.maxStockDate : '2026-02-26';
-    var minNonDate = d && d.minNonStockDate ? d.minNonStockDate : '2026-02-26';
-    return '<p class="note warn sp-drift"><b>한국 ISA 드리프트 주의</b> — 목표는 코어 <b>51.25%</b> · 총주식 <b>75%</b> · 비주식 <b>25%</b>지만 ±5%p 밴드 드리프트로 과거 실보유 기준 <b>코어 최저 ' + minCore.toFixed(2) + '%</b>(' + esc(minCoreDate) + ') · <b>총주식 최대 ' + maxStock.toFixed(2) + '%</b>(' + esc(maxStockDate) + ') · 비주식 최소 ' + minNon.toFixed(2) + '%(' + esc(minNonDate) + ')까지 벌어질 수 있습니다. 주식 75% 상한·코어 45% 하한은 목표 비중 기준이며 실제 보유는 드리프트가 납니다 — 무관리형이 아닙니다.</p>';
+    return '<p class="note warn sp-drift"><b>한국 ISA 드리프트 주의</b> — 목표는 코어 <b>51.25%</b> · 총주식 <b>75%</b> · 비주식 <b>25%</b>지만, 지금 주문표 규칙의 실측에서 <b>' + esc(krDriftText()) + '</b>였습니다. ' +
+      (stockCapOn()
+        ? '총주식 75% 상한은 매달 주문할 때 한 번 맞추므로 그 사이에는 넘을 수 있습니다.'
+        : '주식 75% 상한은 목표 비중에만 적용됩니다. 종목마다 밴드 ±5%p 안이면 총주식이 75%를 넘어도 팔지 않습니다.') +
+      ' 무관리형이 아닙니다.</p>';
   }
   function strategyBarHtml() {
     var p = currentPresetDef();
@@ -3573,7 +3674,7 @@
       '<div class="sp-tabs" role="group" aria-label="전략 프리셋 선택">' + btns + '</div>' +
       '<p class="sp-summary">' + p.summary + actions + '</p>' +
       '<p class="sp-acc">지금 보는 계좌 ' + esc(acc ? accountLabel(acc) : '') + ' 적용: <b>' + esc(PRESET_STRATEGY_META[accStrat].label) + '</b> — ' + esc(presetRuleText(accStrat)) + '</p>' +
-      (p.id === 'allstatic-def10-k75' ? '<p class="note warn sp-drift">' + esc(PRESET_DRIFT_BRIEF) + '</p>' : '')
+      (p.id === 'allstatic-def10-k75' ? '<p class="note warn sp-drift">' + esc(presetDriftBrief()) + '</p>' : '')
     );
   }
   function presetQuick30Html(pv) {
@@ -3608,9 +3709,9 @@
       rebalText = '<b>보유 없음</b> — 신규 현금 ' + esc(money(pv.contrib.amount)) + '로 첫 매수 ' + pl.buyCount + '종목 (밴드 ±' + pv.bandPp + '%p)';
     } else if (masked) {
       rebalText = '<b>주문 수량 보류</b> — ' + esc(g.state === 'unknown' ? '거래일 달력 미확인' : g.state === 'wait' ? '자동수집 반영 대기' : '데이터 낡음') +
-        ' · 매도 보류 ' + pl.sellReviewCount + '종목' + (reviewNames.length ? '(' + reviewNames.map(esc).join(', ') + ')' : '') + ' · 적립금 배분 후 비중은 가격과 무관';
+        ' · ' + heldWord(pl) + ' ' + pl.sellReviewCount + '종목' + (reviewNames.length ? '(' + reviewNames.map(esc).join(', ') + ')' : '') + ' · 적립금 배분 후 비중은 가격과 무관';
     } else if (pl.rebal.needed) {
-      rebalText = '<b>리밸런싱 필요</b> — 밴드 ±' + pv.bandPp + '%p 초과 ' + pl.rebal.count + '종목 (매수 ' + pl.buyCount + ' · 매도 ' + pl.sellCount + ' · 매도 보류 ' + pl.sellReviewCount + '종목' + (reviewNames.length ? ' ' + reviewNames.map(esc).join(', ') : '') + ' · 하이브리드 매도 규칙)' +
+      rebalText = '<b>리밸런싱 필요</b> — 밴드 ±' + pv.bandPp + '%p 초과 ' + pl.rebal.count + '종목 (매수 ' + pl.buyCount + ' · 매도 ' + pl.sellCount + ' · ' + heldWord(pl) + ' ' + pl.sellReviewCount + '종목' + (reviewNames.length ? ' ' + reviewNames.map(esc).join(', ') : '') + ' · ' + SELL_RULES[pl.rule].label + ' 규칙)' +
         (pl.noTradeNote ? '<span class="q30-dim">' + esc(pl.noTradeNote) + '</span>' : '');
     } else {
       rebalText = '밴드 ±' + pv.bandPp + '%p 안 — <b>리밸런싱 불필요</b> (최대 차이 ' + pl.rebal.maxAbs.toFixed(1) + '%p) · 매도 보류 0종목' +
@@ -3638,15 +3739,25 @@
         '<b>A_B5_K75 — 완전 고정형 · 계절 신호 미적용 · 코어 51.25% 고정 · 주식 75% 상한·비주식 25%</b>' +
         ' (C6 OFF · 밴드 ±' + pv.bandPp + '%p)' +
         '<span class="q30-dim">목표 코어 ' + pct(dk.coreAfter == null ? 51.25 : dk.coreAfter, 2) + ' · 총주식 ' + pct(dk.stockAfter == null ? 75 : dk.stockAfter, 2) + ' · 비주식 ' + pct(dk.nonStockAfter == null ? 25 : dk.nonStockAfter, 2) +
-        ' — 목표 비중 기준 · 실제 보유는 ±5%p 밴드 드리프트로 코어 최저 38.98% · 총주식 최대 79.43%까지 벌어질 수 있음(무관리형 아님)</span>';
+        ' — 목표 비중 기준 · 지금 주문표 규칙의 실측에서 ' + esc(krDriftText()) + '(무관리형 아님)</span>';
     } else if (pv.strategy === 'A_B5' || pv.strategy === 'A_B5_Def10') {
       defenseText = '<b>' + esc(pv.meta.label) + '</b> — ' + esc(pv.ruleText) + '<span class="q30-dim">완전 고정형 · 계절 신호 미적용 · C6 OFF(규칙상 미적용) · 밴드 ±' + pv.bandPp + '%p</span>';
     } else {
       defenseText = esc(pv.ruleText);
     }
-    var bench = presetMeasured(pv.account.id);
+    /* 전략 실측 — 기본 전략은 '지금 주문표 규칙'으로 잰 값을 보여 준다. 예전에는 규칙이 다른 옛 엔진 값(매달 75% 상한 점검·전량 매도)이 나와
+     *  바로 아래 주문표의 실측 카드와 숫자가 달랐다. ① Dual-K75 는 주문표 실측이 없어 옛 엔진 값이라고 밝힌다. */
+    var now = pv.preset.id === 'allstatic-def10-k75' ? measuredAccount(pv.account.id) : null;
+    var bench = now ? null : presetMeasured(pv.account.id);
     var benchHtml = '';
-    if (bench && bench.data) {
+    if (now) {
+      var lim = mddLimit(pv.account.id);
+      benchHtml =
+        '<p class="q30-bench"><span class="q30-bench-t">전략 실측 (지금 주문표 규칙 — ' + esc(HYBRID_SELL_MEASURED.modes[measuredMode()].short) + ')</span> ' +
+        esc(pv.preset.label) + ' · 이 계좌 ' + esc(pv.strategy) + ' — TWR <b>' + pct1(now.cagr) + '</b> · ' + (pv.account.id === 'us-direct' ? '세후 XIRR' : 'XIRR(ISA세 전)') + ' <b>' + pct1(now.xirrAfterTax) + '</b> · MDD <b>' + pct1(now.mdd) + '</b> · 세후 최종 <b>' + esc(btMoneyCompact(now.takeHome, pv.account.currency)) + '</b>' +
+        (lim && Math.abs(now.mdd) > lim ? ' <b class="down">감내선 ' + lim + '%를 넘습니다</b>' : '') +
+        '<span class="q30-bench-n">' + esc(now.start) + '~' + esc(now.end) + ' · 주문표 함수를 매달 첫 거래일 종가에 그대로 집행한 결과 · ISA 만기세 일반형(계좌별 200만원 공제) 반영 · 1인 1계좌·납입한도 미반영</span></p>';
+    } else if (bench && bench.data) {
       var d = bench.data;
       var cur = pv.account.currency;
       var isIsa = pv.account.id !== 'us-direct';
@@ -3655,7 +3766,7 @@
       benchHtml =
         '<p class="q30-bench"><span class="q30-bench-t">전략 실측 (' + (isIsa ? 'ISA 만기세 9.9% 반영' : '미국 직투 22% 수정 세금') + ')</span> ' +
         esc(pv.preset.label) + ' · 이 계좌 ' + esc(bench.strat) + ' — TWR <b>' + pct1(d.cagr) + '</b> · ' + xirrLabel + ' <b>' + pct1(d.xirrAfterTax) + '</b> · MDD <b>' + pct1(d.mdd) + '</b> · 세후 최종 <b>' + esc(btMoneyCompact(afterTake, cur)) + '</b>' +
-        '<span class="q30-bench-n">' + esc(d.window.start) + '~' + esc(d.window.end) + ' · ISA 만기세 일반형(계좌별 200만원 공제) 반영 · 상대 비교용(1인 1계좌·납입한도 미반영) · bt_3acct_allstatic_k75_out.json 실측</span></p>';
+        '<span class="q30-bench-n">' + esc(d.window.start) + '~' + esc(d.window.end) + ' · ISA 만기세 일반형(계좌별 200만원 공제) 반영 · 상대 비교용(1인 1계좌·납입한도 미반영) · 옛 엔진 실측(밴드 초과 전량 매도 · 매달 75% 상한 점검)이라 지금 주문표의 매도 규칙과 다릅니다</span></p>';
     }
     var driftHtml = pv.strategy === 'A_B5_K75' ? presetDriftNoteHtml() : '';
     return (
@@ -3675,44 +3786,54 @@
       '</div>'
     );
   }
-  /* v48 — '주문 규칙 = 실측 규칙' 일치 카드: 앱 주문표 함수(buildAccrualPlan / buildHybridSellPlan)를 매월 그대로 집행한 시뮬레이션 결과(3규칙). */
+  /* v48 — '주문 규칙 = 실측 규칙' 일치 카드: 앱 주문표 함수(buildHybridSellPlan)를 매월 그대로 집행한 결과를 규칙별로 나란히.
+   *  ✓ 는 지금 고른 규칙(fixtures/decisions.json). 감내선을 넘은 칸은 ⚠ 로 표시한다. */
   function hybridMeasuredCardHtml() {
     var D = HYBRID_SELL_MEASURED;
     if (!D || !D.plan || !D.plan.summary) return '';
     var P = D.plan.summary, E = D.engine && D.engine.summary ? D.engine.summary : null;
-    var keys = ['none', 'full', 'hybrid'];
-    var trs = keys.map(function (k) {
+    var now = measuredMode();
+    var over = function (v, id) { var l = mddLimit(id); return l && Math.abs(v) > l ? ' <span title="감내선 ' + l + '% 초과">⚠</span>' : ''; };
+    var trs = ['none', 'full', 'hybrid', 'hybridCap'].map(function (k) {
       var s = P[k]; if (!s) return '';
-      var on = k === 'hybrid';
-      var taxTxt = s.realizedTaxKrw > 0 ? wonShort(s.realizedTaxKrw) : '0원';
-      return '<tr class="hm-row' + (on ? ' on' : '') + '"><th>' + esc(s.short) + (on ? ' ✓' : '') + '</th>' +
-        '<td>' + pct1(s.cagr) + '</td><td>' + pct1(s.mddFull) + '</td><td>' + pct1(s.mddCommon) + '</td>' +
-        '<td>' + pct1(s.mddKospiIsa) + '</td><td>' + pct1(s.mddUsDirect) + '</td>' +
+      return '<tr class="hm-row' + (k === now ? ' on' : '') + '"><th>' + esc(s.short) + (k === now ? ' ✓' : '') + '</th>' +
+        '<td>' + pct1(s.cagr) + '</td><td>' + pct1(s.mddFull) + over(s.mddFull, 'integrated') + '</td><td>' + pct1(s.mddCommon) + over(s.mddCommon, 'integrated') + '</td>' +
+        '<td>' + pct1(s.mddKospiIsa) + over(s.mddKospiIsa, 'kospi-isa') + '</td><td>' + pct1(s.mddUsDirect) + '</td>' +
         '<td>' + (s.turnoverFull == null ? '—' : s.turnoverFull.toFixed(1) + '%') + '</td>' +
-        '<td>' + esc(taxTxt) + '</td></tr>';
+        '<td>' + (s.realizedTaxKrw > 0 ? esc(wonShort(s.realizedTaxKrw)) : '0원') + '</td></tr>';
     }).join('');
-    var noneS = P.none, hyS = P.hybrid;
-    var delta = '무매도 → 하이브리드: 한국 ISA MDD ' + pct1(noneS.mddKospiIsa) + ' → ' + pct1(hyS.mddKospiIsa) +
-      ' · 통합 MDD(2017~) ' + pct1(noneS.mddCommon) + ' → ' + pct1(hyS.mddCommon) +
-      ' · 통합 MDD(전 기간) ' + pct1(noneS.mddFull) + ' → ' + pct1(hyS.mddFull) +
-      ' · 연 회전율 ' + noneS.turnoverFull.toFixed(1) + '% → ' + hyS.turnoverFull.toFixed(1) + '%';
+    var from = now === 'none' ? 'hybrid' : 'none';
+    var a = P[from], b = P[now];
+    var delta = a.short + ' → ' + b.short + ': 한국 ISA MDD ' + pct1(a.mddKospiIsa) + ' → ' + pct1(b.mddKospiIsa) +
+      ' · 통합 MDD(2017~) ' + pct1(a.mddCommon) + ' → ' + pct1(b.mddCommon) +
+      ' · 통합 MDD(전 기간) ' + pct1(a.mddFull) + ' → ' + pct1(b.mddFull) +
+      ' · 연 회전율 ' + a.turnoverFull.toFixed(1) + '% → ' + b.turnoverFull.toFixed(1) + '%';
+    var badKr = mddLimit('kospi-isa') && Math.abs(b.mddKospiIsa) > mddLimit('kospi-isa');
+    var badAll = mddLimit('integrated') && Math.max(Math.abs(b.mddFull), Math.abs(b.mddCommon)) > mddLimit('integrated');
+    var limitNote = badKr || badAll
+      ? '<p class="note warn hm-limit">지금 고른 규칙은 과거 실측에서 ' + [badKr ? '한국 ISA 감내선 ' + mddLimit('kospi-isa') + '%' : '', badAll ? '통합 감내선 ' + mddLimit('integrated') + '%' : ''].filter(Boolean).join('와 ') + '를 넘었습니다.</p>'
+      : '';
+    var drift = measuredAccount('kospi-isa') && measuredAccount('kospi-isa').drift;
+    var capNote = drift && P.hybridCap && now !== 'none'
+      ? '<p class="note hm-note">주식 75% 상한은 ' + (stockCapOn() ? '보유에도 적용 중입니다' : '목표 비중에만 적용됩니다') + '. 지금 규칙의 실측에서 한국 ISA 총주식은 ' + Math.round((drift.daysStockAbove75 / drift.days) * 100) + '%의 날에 75%를 넘었고 최대 ' + drift.stockMax.toFixed(1) + '%였습니다.' +
+        (stockCapOn() ? '' : ' 보유에도 상한을 지키게 한 결과가 ‘' + esc(P.hybridCap.short) + '’ 줄입니다(한국 ISA 연수익 ' + pct1(b.accountCagr['kospi-isa']) + ' → ' + pct1(P.hybridCap.accountCagr['kospi-isa']) + ').') + '</p>'
+      : '';
     var engNote = E && E.full
-      ? '<p class="note hm-note hm-eng">참고 — 기존 엔진 실측(2026-12-24 · K75 주식 75% 상한 포함) 전 계좌 매도: TWR ' + pct1(E.full.cagr) +
-        ' · MDD 전기간 ' + pct1(E.full.mddFull) + ' · 2017~ ' + pct1(E.full.mddCommon) + ' · 한ISA ' + pct1(E.full.mddKospiIsa) +
-        ' · 회전 ' + Number(E.full.turnoverFull).toFixed(1) + '%. 같은 엔진으로 하이브리드를 재면 TWR ' + pct1(E.hybrid.cagr) +
-        ' · MDD ' + pct1(E.hybrid.mddFull) + ' / ' + pct1(E.hybrid.mddCommon) + ' / 한ISA ' + pct1(E.hybrid.mddKospiIsa) +
-        ' · 회전 ' + Number(E.hybrid.turnoverFull).toFixed(1) + '% · 실현 양도세 0원(공제 내 매도).'
+      ? '<p class="note hm-note hm-eng">참고 — 옛 엔진 실측(2026-12-24 · 새 현금을 부족한 종목부터 배분 · 매달 75% 상한 점검) 전 계좌 매도: TWR ' + pct1(E.full.cagr) +
+        ' · MDD 전기간 ' + pct1(E.full.mddFull) + ' · 2017~ ' + pct1(E.full.mddCommon) + ' · 한ISA ' + pct1(E.full.mddKospiIsa) + '. 3번 탭 전략 비교 카드가 이 값입니다. 주문표는 밴드 안 종목을 목표 비율대로 사므로 통합 수익과 통합 낙폭이 모두 조금 큽니다.</p>'
       : '';
     var meta = D.meta || {};
-    var ctl = hyS.usDirectControl && hyS.usDirectControl.full;
-    var heldNote = ctl && ctl.blockedCount
-      ? '<p class="note hm-note">미국 직투는 공제 한도가 계좌 크기에 비해 작아 매도가 자주 막힙니다. 이 실측에서 한 주도 못 팔고 보류한 것이 ' + ctl.blockedCount + '번, 일부만 판 것이 ' + ctl.cappedCount + '번입니다. 그래서 미국 직투의 낙폭은 무매도와 거의 같습니다(' + pct1(noneS.mddUsDirect) + ' → ' + pct1(hyS.mddUsDirect) + ').</p>'
+    var ctl = P.hybrid.usDirectControl && P.hybrid.usDirectControl.full;
+    var heldNote = SELL_RULES[sellRuleId()].measured === 'hybrid' && ctl && ctl.blockedCount
+      ? '<p class="note hm-note">미국 직투는 공제 한도가 계좌 크기에 비해 작아 매도가 자주 막힙니다. 이 실측에서 한 주도 못 팔고 보류한 것이 ' + ctl.blockedCount + '번, 일부만 판 것이 ' + ctl.cappedCount + '번입니다. 그래서 미국 직투의 낙폭은 무매도와 거의 같습니다(' + pct1(P.none.mddUsDirect) + ' → ' + pct1(P.hybrid.mddUsDirect) + ').</p>'
       : '';
     return '<div class="hm-card" id="hybrid-measured">' +
-      '<p class="hm-title"><b>주문 규칙 = 실측 규칙</b> — 이 앱의 주문표 함수(적립금 우선 배분 → 하이브리드 매도)를 매월 첫 거래일 종가에 그대로 집행해 다시 잰 결과 (<b>hybrid-sell-v1</b> · v48 · ' + esc(meta.endDate || '') + ' 종료)</p>' +
-      '<div class="hm-tbl-wrap"><table class="tbl hm-tbl"><thead><tr><th>규칙</th><th>TWR</th><th>MDD 전기간</th><th>MDD 2017~</th><th>한국 ISA</th><th>미국 직투</th><th>연 회전율</th><th>예상 양도세(실현)</th></tr></thead><tbody>' + trs + '</tbody></table></div>' +
+      '<p class="hm-title"><b>주문 규칙 = 실측 규칙</b> — 이 앱의 주문표 함수를 매월 첫 거래일 종가에 그대로 집행해 잰 결과 (지금 규칙 <b>' + esc(b.short) + '</b> · ' + esc(meta.endDate || '') + ' 종료)</p>' +
+      '<div class="hm-tbl-wrap" tabindex="0" role="region" aria-label="옆으로 넘겨 보는 표"><table class="tbl hm-tbl"><thead><tr><th>규칙</th><th>TWR</th><th>MDD 전기간</th><th>MDD 2017~</th><th>한국 ISA</th><th>미국 직투</th><th>연 회전율</th><th>예상 양도세(실현)</th></tr></thead><tbody>' + trs + '</tbody></table></div>' +
+      limitNote +
       '<p class="note hm-delta">' + esc(delta) + '</p>' +
-      '<p class="note hm-note">무매도 = v45 주문표(적립금 우선 배분만 · 매도 없음). 전 계좌 매도 = 같은 주문표에서 공제 한도 없이 밴드 초과분을 전량 매도(미국 직투는 그해 순이익에서 250만원을 뺀 나머지에 22% 과세). 하이브리드 = 한국 ISA·미국 ISA는 목표 비중까지 매도(비과세·손익통산), 미국 직투는 연 250만원 양도차익 공제 안에서만 매도 — 한도 초과분·평균단가 없는 종목은 보류. ' + esc(meta.planSimNote || '') + '</p>' +
+      '<p class="note hm-note">무매도 = 적립금 배분만. 전 계좌 매도 = 공제 한도 없이 밴드 초과분을 전량 매도(미국 직투는 그해 순이익에서 250만원을 뺀 나머지에 22% 과세). 하이브리드 = 한국 ISA·미국 ISA는 목표 비중까지 매도(비과세·손익통산), 미국 직투는 연 250만원 양도차익 공제 안에서만 매도 — 한도 초과분과 평균단가·매입 환율이 없는 종목은 보류. ⚠ 는 감내선(통합 ' + (mddLimit('integrated') || '—') + '% · 한국 ISA ' + (mddLimit('kospi-isa') || '—') + '%) 초과. ' + esc(meta.dataFile || '') + ' 데이터.</p>' +
+      capNote +
       heldNote +
       engNote +
       '</div>';
@@ -3775,19 +3896,19 @@
     if (buyLocked) {
       sumLine =
         '<b>매수 잠금</b> — 매수 대상 <b>' + pl.buyCount + '종목</b> 주문 보류(수량·금액 표시 안 함) · 매도 <b>' + (masked ? '—' : pl.sellCount + '종목 ' + esc(money(pl.sellTotal))) + '</b>' +
-        (pl.sellReviewCount ? ' · 매도 보류 <b>' + pl.sellReviewCount + '종목</b>' : '') +
+        (pl.sellReviewCount ? ' · ' + heldWord(pl) + ' <b>' + pl.sellReviewCount + '종목</b>' : '') +
         '<span class="q30-dim">신규 현금 ' + esc(money(pl.contribution)) + ' · 매매 전 5문항·급락장 가이드로 매수·비중확대 잠김(매도·축소는 허용) · 잠금 해제 후 주문표 표시</span>';
     } else if (masked) {
       sumLine =
         '매수 대상 <b>' + pl.buyCount + '종목</b> · 매도 대상 <b>' + pl.sellCount + '종목</b> · <b>금액 미확정(신선도 확인 후)</b>' +
-        (pl.sellReviewCount ? ' · 매도 보류 <b>' + pl.sellReviewCount + '종목</b>' : '') +
-        '<span class="q30-dim">밴드 ±' + pv.bandPp + '%p · 신규 현금 ' + esc(money(pl.contribution)) + ' · 1단계 적립금 우선 배분 → 2단계 밴드 초과분 하이브리드 매도</span>';
+        (pl.sellReviewCount ? ' · ' + heldWord(pl) + ' <b>' + pl.sellReviewCount + '종목</b>' : '') +
+        '<span class="q30-dim">밴드 ±' + pv.bandPp + '%p · 신규 현금 ' + esc(money(pl.contribution)) + ' · 1단계 적립금 우선 배분 → 2단계 밴드 초과분 ' + (pl.rule === 'no-sell' ? '매도 검토 표시' : SELL_RULES[pl.rule].label === '하이브리드' ? '하이브리드 매도' : '매도') + '</span>';
     } else {
       sumLine =
         '매수 <b>' + pl.buyCount + '종목 ' + esc(money(pl.buyTotal)) + '</b> · 매도 <b>' + pl.sellCount + '종목 ' + esc(money(pl.sellTotal)) + '</b>' +
         (pl.reinvestTotal > 0.005 ? ' <span class="q30-dim">(매도 대금 재투자 ' + esc(money(pl.reinvestTotal)) + ')</span>' : '') +
         (pl.residual > 0.005 ? ' · 잔여 현금 <b>' + esc(money(pl.residual)) + '</b> <span class="q30-dim">' + esc(pl.residualNote) + '</span>' : '') +
-        (pl.sellReviewCount ? ' · 매도 보류 <b>' + pl.sellReviewCount + '종목</b>' : '') +
+        (pl.sellReviewCount ? ' · ' + heldWord(pl) + ' <b>' + pl.sellReviewCount + '종목</b>' : '') +
         (pl.cappedCount ? ' · 부분 매도 <b>' + pl.cappedCount + '종목</b>' : '') +
         (pl.cashLimited ? ' · 현금 한도로 매수 축소' : '') +
         '<span class="q30-dim">신규 현금 ' + esc(money(pl.contribution)) + ' · 투입 후 총평가 ' + esc(money(pl.totalAfter)) + ' · 밴드 ±' + pv.bandPp + '%p · 최소 주문금액 ' + (pl.minOrderAmount != null ? esc(money(pl.minOrderAmount)) : '미설정(거래단위 규칙만)') + ' · ' + esc(pv.preset.label) + ' / ' + esc(pv.strategy) + '</span>';
@@ -3804,23 +3925,32 @@
             : '';
         allowanceLine = '<p class="note hm-allow">미국 직투 과세 계좌 — <b>' + pv.taxYear.year + '년</b>(국내 결제일 기준) 기실현 양도손익 <b>' + esc(wonShort(pl.ytdRealizedGainKrw || 0)) + '</b> · 연 250만원 양도차익 기본공제 잔여 <b>' + esc(wonShort(pl.allowanceBeforeKrw == null ? 0 : pl.allowanceBeforeKrw)) + '</b> → 이 계획 뒤 <b>' + esc(wonShort(pl.allowanceAfterKrw == null ? 0 : pl.allowanceAfterKrw)) + '</b>' +
           (pl.realizedGainKrw ? ' · 이 계획 실현손익 <b>' + (pl.realizedGainKrw > 0 ? '+' : '') + esc(wonShort(pl.realizedGainKrw)) + '</b>(환차익 포함)' : '') +
-          (pl.expectedTaxKrw > 0 ? ' · 예상 양도세 <b>' + esc(wonShort(pl.expectedTaxKrw)) + '</b>' : ' · 예상 양도세 <b>0원</b>(한도 안 매도 · 초과분 보류)') +
-          ' · 지금 환율 ' + (pv.fxRate ? Number(pv.fxRate).toLocaleString('ko-KR') + '원/달러(r39-fx 계열)' : '없음 — 매도 보류') + '</p>' +
+          (pl.taxUnknown ? ' · 예상 양도세 <b>계산하지 못함</b>(평균단가나 매입 환율이 없는 종목이 있음)' : pl.expectedTaxKrw > 0 ? ' · 예상 양도세 <b>' + esc(wonShort(pl.expectedTaxKrw)) + '</b>' : ' · 예상 양도세 <b>0원</b>' + (pl.rule === 'hybrid' ? '(한도 안 매도 · 초과분 보류)' : '')) +
+          ' · 지금 환율 ' + (pv.fxRate ? Number(pv.fxRate).toLocaleString('ko-KR') + '원/달러(r39-fx 계열)' : '없음' + (pl.rule === 'hybrid' ? ' — 매도 보류' : '')) + '</p>' +
           (ytdNote ? '<p class="note warn hm-ytd">' + esc(ytdNote) + '</p>' : '') +
           (pl.sellCount > 0 ? '<p class="note hm-ytd">주문을 실제로 냈다면 계좌 입력의 ' + pv.taxYear.year + '년 양도손익을 <b>' + won0(pl.ytdRealizedAfterKrw) + '</b>으로 고쳐 두세요. 평균단가로 어림한 값입니다. 증권사가 먼저 산 주식부터 판 것으로(선입선출) 신고하면 실제 차익이 더 클 수 있으니, 주문 전에 증권사 앱의 양도소득 조회와 맞춰 보세요.</p>' : '');
       } else {
-        allowanceLine = '<p class="note hm-allow">' + esc(pl.policy.note) + ' — 밴드 초과분은 목표 비중까지 매도 주문을 만들고(양도세 0원 · 손익통산), 매도 대금은 부족 종목에 재투자합니다.</p>';
+        allowanceLine = '<p class="note hm-allow">' + esc(pl.policy.note) + (pl.rule === 'no-sell' ? ' — 지금 규칙은 팔지 않습니다.' : ' — 밴드 초과분은 목표 비중까지 매도 주문을 만들고(양도세 0원 · 손익통산), 매도 대금은 부족 종목에 재투자합니다.') +
+          (pl.stockCapCut > 0 ? ' 주식 합계 상한 ' + pl.stockCapPct + '%를 맞추느라 ' + esc(money(pl.stockCapCut)) + '만큼 주식을 줄였습니다.' : '') + '</p>';
       }
     }
     var bandLine = pl.noTradeNote && !pl.empty ? '<p class="note bandline">' + esc(pl.noTradeNote) + '</p>' : '';
     var maskedNote = masked
       ? '<p class="note warn">수량·금액·잔여 현금은 데이터가 최신이 되면 표시됩니다. 목표 비중·구성은 그대로입니다. 거래일 달력 미확인 시에도 같은 방식으로 가립니다.</p>'
       : '';
+    /* 매도 규칙 안내 — 규칙이 바뀌면 문구도 함께 바뀐다(fixtures/decisions.json) */
+    var step1 = '1단계 새 현금·보유 현금 배분(적립금 우선 배분) — 밴드 아래로 벗어난 종목은 목표까지, 밴드 안 종목은 목표 비율대로 삽니다. 밴드 위로 벗어난 종목에는 넣지 않습니다. → 2단계 그래도 밴드 ±' + pv.bandPp + '%p를 넘는 초과보유는 ';
+    var ruleNote = pl.rule === 'two-way'
+      ? '<b>매도 규칙 — 전 계좌 매도(안 A)</b>: ' + step1 + '<b>세 계좌 모두 목표 비중까지 매도</b>합니다. 미국 직투는 연 250만원을 넘는 이익에 양도세 22%가 붙습니다.'
+      : pl.rule === 'no-sell'
+        ? '<b>매도 규칙 — 무매도(안 B)</b>: ' + step1 + '<b>팔지 않고 매도 검토로만 표시</b>합니다. 언제 얼마나 팔지는 직접 정해야 합니다.'
+        : '<b>하이브리드 매도 규칙 v48 (hybrid-sell-v1)</b>: ' + step1 + '<b>한국 ISA·미국 ISA는 목표 비중까지 매도</b>(비과세·손익통산), <b>미국 직투는 연 250만원 양도차익 기본공제 안에서만 매도</b>하고 초과분은 보류합니다. 평균단가나 매입 환율이 없는 과세 종목은 매도 보류.' +
+          (stockCapOn() ? ' 한국 ISA는 주식 합계가 75%를 넘으면 넘은 만큼 더 팝니다.' : '');
     var lockedNote = buyLocked
       ? '<p class="note warn po-lock">지금은 매매 전 5문항·급락장 가이드로 매수·비중확대를 잠근 상태입니다(' + esc(buyLockReason()) + ') — 이번 달 신규 현금 매수 주문은 표시하지 않습니다(매도·축소만 허용' + (pl.reinvestTotal > 0.005 ? ' · 매도 대금은 재투자하지 말고 현금으로 두세요' : '') + '). 매수 잠금을 풀면 같은 조건으로 다시 계산됩니다.</p>'
       : '';
     return (
-      '<p class="note warn po-note"><b>' + esc(presetBadgeText(pv.preset)) + '</b> — ' + esc(presetRuleText(pv.strategy)) + ' · <b>하이브리드 매도 규칙 v48 (hybrid-sell-v1)</b>: 1단계 신규 현금·보유 현금을 부족한 종목에 먼저 배분(적립금 우선 배분) → 2단계 적립 후에도 밴드 ±' + pv.bandPp + '%p를 넘는 초과보유는 <b>한국 ISA·미국 ISA는 목표 비중까지 매도</b>(비과세·손익통산), <b>미국 직투는 연 250만원 양도차익 기본공제 안에서만 매도</b>하고 초과분은 보류합니다. 평균단가나 매입 환율이 없는 과세 종목은 매도 보류.</p>' +
+      '<p class="note warn po-note"><b>' + esc(presetBadgeText(pv.preset)) + '</b> — ' + esc(presetRuleText(pv.strategy)) + ' · ' + ruleNote + '</p>' +
       (pv.strategy === 'A_B5_K75' ? presetDriftNoteHtml() : '') +
       lockedNote +
       maskedNote +
@@ -4272,7 +4402,7 @@
       '<p class="note">' + esc(orderText) +
       ' · 신규 현금 ' + esc(money(pl.contribution)) + ' · 투입 후 총평가 ' + esc(money(pl.totalAfter)) +
       (pl.residual > 0.005 && !masked ? ' · 잔여 현금 ' + esc(money(pl.residual)) + ' (' + esc(pl.residualNote) + ')' : '') +
-      (pl.sellReviewCount ? ' · 매도 보류 ' + pl.sellReviewCount + '종목(하이브리드 규칙 — 사유는 위 보류 목록)' : '') +
+      (pl.sellReviewCount ? ' · ' + heldWord(pl) + ' ' + pl.sellReviewCount + '종목(' + SELL_RULES[pl.rule].label + ' 규칙 — 사유는 위 보류 목록)' : '') +
       (pl.cashLimited ? ' · 현금 부족으로 매수 축소' : '') + '</p>' +
       valuationGateNoteHtml() +
       '<p class="note ref-note"><b>참고</b> — 오리지널 4계절(L0)의 국면 기반 조정 계산은 내부에 그대로 보존되어 있지만, 지금 화면의 목표 비중·주문은 전략 선택기에서 고른 전략 기준입니다.</p>' +
@@ -4514,7 +4644,7 @@
     var accMeta = PRESET_STRATEGY_META[accStrat] || PRESET_STRATEGY_META.L0;
     /* v44 이전 문구(보존): 밴드를 넘은 종목은 목표까지 매수/매도, 밴드 안이면 신규 현금만 목표 비율대로 매수합니다. */
     var intro = presetOn
-      ? '이번 달 <b>신규 현금(월급 등)</b>과 보유 현금을 합쳐 <b>' + esc(currentPresetDef().label) + '</b> 목표 비중대로 <b>적립금 우선 배분</b>한 뒤, 적립 후에도 밴드 ±' + accMeta.bandPp + '%p를 넘는 초과보유는 <b>하이브리드 매도 규칙 v48</b>으로 주문 수량을 계산합니다 — 한국 ISA·미국 ISA는 목표 비중까지 매도(비과세·손익통산), 미국 직투는 연 250만원 양도차익 기본공제 안에서만 매도하고 초과분은 보류합니다(매수·매도 주문을 대신 내지 않는 <b>계획 예시</b>).'
+      ? '이번 달 <b>신규 현금(월급 등)</b>과 보유 현금을 합쳐 <b>' + esc(currentPresetDef().label) + '</b> 목표 비중대로 <b>적립금 우선 배분</b>한 뒤, 적립 후에도 밴드 ±' + accMeta.bandPp + '%p를 넘는 초과보유는 <b>' + esc(SELL_RULES[sellRuleId()].label) + ' 규칙</b>으로 정리합니다(규칙은 아래에 적었습니다 · 매수·매도 주문을 대신 내지 않는 <b>계획 예시</b>).'
       : '팔지 않고 <b>이번 달 신규 현금(월급 등)</b>만 넣어 목표 비중에 맞춰 어느 종목을 몇 주·얼마씩 살지 계산합니다(매수 전용 · 매도 없음). 실제 주문이 아니라 <b>계획 예시</b>입니다.';
     var presetExtra = presetOn ? exposureBarHtml() + behaviorLineHtml() : '';
     return (
@@ -4651,7 +4781,7 @@
           ? '<span class="tag ok">자동</span>'
           : '<span class="tag warn">수동</span> <span class="tag">최종 업데이트 D+' + (fr.elapsed == null ? '—' : fr.elapsed) + '일 경과</span>');
         return (
-          '<tr><td>' + badge + '<br />' + esc(ind.label) + '<br /><span class="dim" style="font-size:11px">' + esc(bits.join(' · ')) + '</span></td>' +
+          '<tr><td>' + badge + '<br />' + esc(ind.label) + '<br /><span class="dim" style="font-size:12px">' + esc(bits.join(' · ')) + '</span></td>' +
           '<td><b>' + esc(String(ind.current)) + (ind.unit ? ' ' + esc(String(ind.unit)) : '') + '</b></td>' +
           '<td>' + (ind.prior == null ? '—' : esc(String(ind.prior))) + '</td>' +
           '<td>' + (ind.prior2 == null ? '—' : esc(String(ind.prior2))) + '</td>' +
@@ -4665,7 +4795,7 @@
       '<p class="note">' + esc(snap.label || '수동 스냅숏') +
       ' — 자동 수집 기준일 ' + esc(snap.collectedAt || '—') + ' · 판정 기준월 ' + esc(vm) +
       ' (지표마다 관측 시점이 다르면 아래 줄에 그대로 적었습니다). ' + esc(snap.note || '') + '</p>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>지표 · as_of/수집/발표</th><th>현재값</th><th>전월</th><th>2개월 전</th><th>상태</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="tbl-wrap" tabindex="0" role="region" aria-label="옆으로 넘겨 보는 표"><table class="tbl"><thead><tr><th>지표 · as_of/수집/발표</th><th>현재값</th><th>전월</th><th>2개월 전</th><th>상태</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       monthlyBasisNote() +
       '<p class="hint tbl-scroll-note">표를 옆으로 넘기면 <b>전월 · 2개월 전</b> 값이 보입니다 →</p>' +
       '<p class="hint">스프레드시트 Macro_Input 과 같이 <b>현재·전월·2개월 전 3개월치</b>를 함께 적었습니다 — 국면 점수는 ‘현재 vs 전월’과 ‘전월 vs 2개월 전’을 같이 봐서 방향을 정합니다.</p>' +
@@ -4774,12 +4904,12 @@
       svg +=
         '<text x="' + L[0].toFixed(1) + '" y="' + (L[1] - 5).toFixed(1) + '" text-anchor="middle" font-size="15" font-weight="700" fill="' + seasonInk(b.key) + '">' +
         b.ko + '</text>' +
-        '<text x="' + L[0].toFixed(1) + '" y="' + (L[1] + 11).toFixed(1) + '" text-anchor="middle" font-size="10.5" fill="#8b8f86">' + b.en + '</text>';
+        '<text x="' + L[0].toFixed(1) + '" y="' + (L[1] + 13).toFixed(1) + '" text-anchor="middle" font-size="12" fill="#56655b">' + b.en + '</text>';
     });
-    svg += '<text x="' + C + '" y="' + (C - R - 46) + '" text-anchor="middle" font-size="10" fill="#b3b6ad">경기 강함</text>';
-    svg += '<text x="' + C + '" y="' + (C + R + 46) + '" text-anchor="middle" font-size="10" fill="#b3b6ad">경기 약함</text>';
-    svg += '<text x="' + (C + R + 38) + '" y="' + (C + 3.5) + '" text-anchor="middle" font-size="10" fill="#b3b6ad">물가 높음</text>';
-    svg += '<text x="' + (C - R - 38) + '" y="' + (C + 3.5) + '" text-anchor="middle" font-size="10" fill="#b3b6ad">물가 낮음</text>';
+    svg += '<text x="' + C + '" y="' + (C - R - 46) + '" text-anchor="middle" font-size="12" fill="#56655b">경기 강함</text>';
+    svg += '<text x="' + C + '" y="' + (C + R + 46) + '" text-anchor="middle" font-size="12" fill="#56655b">경기 약함</text>';
+    svg += '<text text-anchor="middle" font-size="12" fill="#56655b"><tspan x="' + (C + R + 38) + '" y="' + (C - 4) + '">물가</tspan><tspan x="' + (C + R + 38) + '" dy="15">높음</tspan></text>';
+    svg += '<text text-anchor="middle" font-size="12" fill="#56655b"><tspan x="' + (C - R - 38) + '" y="' + (C - 4) + '">물가</tspan><tspan x="' + (C - R - 38) + '" dy="15">낮음</tspan></text>';
 
     function pin(phase, label, color, dash, rOff) {
       if (!phase) return '';
@@ -4790,7 +4920,7 @@
         out += '<line x1="' + A[0].toFixed(1) + '" y1="' + A[1].toFixed(1) + '" x2="' + P[0].toFixed(1) + '" y2="' + P[1].toFixed(1) + '" stroke="' + color + '" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7" />';
       }
       out += '<circle cx="' + P[0].toFixed(1) + '" cy="' + P[1].toFixed(1) + '" r="13" fill="#fff" stroke="' + color + '" stroke-width="3"' + (dash ? ' stroke-dasharray="4 3"' : '') + ' />';
-      out += '<text x="' + P[0].toFixed(1) + '" y="' + (P[1] + 3.6).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="' + color + '">' + label + '</text>';
+      out += '<text x="' + P[0].toFixed(1) + '" y="' + (P[1] + 3.6).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="800" fill="' + color + '">' + label + '</text>';
       return out;
     }
     svg += pin(phaseOf(us), 'US', '#1b1d1a', false, 0);
@@ -5216,7 +5346,7 @@
         var near = cyNearSeason(r);
         var ym = String(r.m || '').split('-');
         var mon = ym[1] || '';
-        var yearLine = i === 0 || mon === '01' ? '<span class="cy-hist-y">' + esc(ym[0] || '') + '</span>' : '';
+        var yearLine = i === 0 || mon === '01' ? '<span class="cy-hist-y">' + esc("'" + String(ym[0] || '').slice(2)) + '</span>' : ''; /* '25 — 네 자리는 360px 에서 옆 칸과 겹친다 */
         return (
           '<span class="cy-hist-col" title="' +
           esc(r.m + ' ' + (near ? words[near] : '결측') + mark) + '">' +
@@ -5659,7 +5789,7 @@
           ' → ' + esc(spreadWord) + '</span>'
         : '<span class="pill">국고3Y−기준금리 결측</span>') +
       '</div>' +
-      '<div class="tbl-wrap"><table class="tbl cy-ref-tbl"><thead><tr><th>달</th><th>선행지수</th><th>3개월 모멘텀</th><th>국고3Y</th><th>기준금리</th><th>스프레드</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="tbl-wrap" tabindex="0" role="region" aria-label="옆으로 넘겨 보는 표"><table class="tbl cy-ref-tbl"><thead><tr><th>달</th><th>선행지수</th><th>3개월 모멘텀</th><th>국고3Y</th><th>기준금리</th><th>스프레드</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<p class="note">' + esc(ref.finding || '') + '</p>' +
       '<p class="hint">' + esc(ref.scope || '') + ' · <b>산식</b> ' + esc(ref.source || '') + '</p>' +
       '</div>'
@@ -6186,7 +6316,7 @@
     return (
       '<div class="bt-block bt-gate"><h3>목표 게이트 — 4단 표기</h3>' +
       '<p class="hint">지금 설정으로 다시 잰 값입니다. ①~③ 은 기준통화와 반대통화를 따로 보고(한 줄에 하나씩), ④ 이중 게이트는 두 통화가 <b>동시에</b> 통과한 가장 높은 단계입니다(한쪽만 통과한 단계는 인정하지 않습니다).</p>' +
-      '<div class="tbl-wrap"><table class="tbl bt-gate-tbl"><thead><tr><th>게이트</th><th>수익률 / 최대낙폭 · 판정</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap" tabindex="0" role="region" aria-label="옆으로 넘겨 보는 표"><table class="tbl bt-gate-tbl"><thead><tr><th>게이트</th><th>수익률 / 최대낙폭 · 판정</th></tr></thead><tbody>' +
       rows + dualRow + '</tbody></table></div>' +
       '<p class="note">18라운드 실측(전체 기간·매월 $1,000/₩1,000,000)에서는 <b>어떤 변형도 USD·KRW 동시 통과가 없었습니다</b>. 미국 ISA는 원화 단독 10.96%/−20.2%(Target 0.2%p 차 미달)이고, C6를 켜면 10.59%/−19.7%로 <b>원화 단독 Target 을 통과</b>합니다 — 달러 기준은 9.41%/−37.4%로 실패했습니다.</p>' +
       (a.id === 'us-isa'
@@ -6606,6 +6736,12 @@
     );
   }
 
+  /** 3번 탭 — 아래 비교표는 옛 엔진 값이다. 1번 탭 주문표대로 샀을 때의 기본 전략 값을 먼저 적는다. */
+  function measuredNowNoteHtml() {
+    var s = HYBRID_SELL_MEASURED && HYBRID_SELL_MEASURED.plan.summary[measuredMode()];
+    if (!s) return '';
+    return '<p class="note hm-now"><b>1번 탭 주문표대로 샀다면</b>(기본 전략 · ' + esc(s.short) + ') — 통합 TWR <b>' + pct1(s.cagr) + '</b> · MDD <b>' + pct1(s.mddFull) + '</b>(2017~ ' + pct1(s.mddCommon) + ') · 한국 ISA MDD ' + pct1(s.mddKospiIsa) + '. 아래 표는 두 전략을 같은 조건에서 견주려고 <b>옛 엔진</b>(새 현금을 부족한 종목부터 배분 · 밴드 초과 전량 매도 · 매달 75% 상한 점검)으로 잰 값이라 숫자가 다릅니다.</p>';
+  }
   /* 2026-12-24 v43 — 간이 전략 시뮬레이션 탭의 전략 비교 카드.
    * bt_3acct_allstatic_k75_out.json 실측(ISA 만기세 9.9% 일반형 반영 · 미국 직투 22% 수정 세금) 요약을 보여 준다.
    * 운영 버튼은 2개(AllStatic-Def10-K75 · ① Dual-K75)이고, L0 는 참고·미통과 비교 행으로만 둔다.
@@ -6688,7 +6824,7 @@
     var driftNums =
       '코어 ' + (tgt['069500'] != null ? tgt['069500'] : 51.25).toFixed(2) + '% · 총주식 75.00% · 비주식 25.00%';
     var driftActual =
-      '과거 실보유 밴드 드리프트 — 코어 최저 ' + (a5d.minCore != null ? a5d.minCore : 38.98).toFixed(2) + '%(' + esc(a5d.minCoreDate || '2026-11-25') + ') · 총주식 최대 ' + (a5d.maxStock != null ? a5d.maxStock : 79.43).toFixed(2) + '%(' + esc(a5d.maxStockDate || '2026-02-26') + ') · 비주식 최소 ' + (a5d.minNonStock != null ? a5d.minNonStock : 20.52).toFixed(2) + '%(' + esc(a5d.minNonStockDate || '2026-02-26') + ')' +
+      '과거 실보유 밴드 드리프트(옛 엔진) — 코어 최저 ' + (a5d.minCore != null ? a5d.minCore : 38.98).toFixed(2) + '%(' + esc(a5d.minCoreDate || '2026-11-25') + ') · 총주식 최대 ' + (a5d.maxStock != null ? a5d.maxStock : 79.43).toFixed(2) + '%(' + esc(a5d.maxStockDate || '2026-02-26') + ') · 비주식 최소 ' + (a5d.minNonStock != null ? a5d.minNonStock : 20.52).toFixed(2) + '%(' + esc(a5d.minNonStockDate || '2026-02-26') + ')' +
       ' · 코어<45 ' + (a5d.daysCoreBelow45 != null ? a5d.daysCoreBelow45 : 59) + '일 · 총주식>75 ' + (a5d.daysStockAbove75 != null ? a5d.daysStockAbove75 : 1000) + '일 · 비주식<25 ' + (a5d.daysNonBelow25 != null ? a5d.daysNonBelow25 : 1052) + '일' +
       ' · 상한 발동 ' + (a5k.stockCapTriggered != null ? a5k.stockCapTriggered : 57) + '회 · 거래 ' + Number(a5k.trades != null ? a5k.trades : 1497).toLocaleString('ko-KR') + '회';
     var a5line =
@@ -6707,14 +6843,15 @@
       '<section class="card bt-preset" id="bt-preset-compare">' +
       '<h2>전략 비교 — ISA 만기세 9.9% 반영 실측</h2>' +
       '<p class="hint">운영 전략 2개(AllStatic-Def10-K75 · ① Dual-K75)를 고르면 그 전략의 3계좌 통합·계좌별 실측 성과를 보여줍니다. 수치는 bt_3acct_allstatic_k75_out.json 실측(종료 2026-12-18)이며, <b>ISA 만기세 9.9% 반영(일반형 계좌별 200만원 공제)</b>과 <b>미국 직투 22% 수정 세금</b> · <b>세후 XIRR</b> 기준입니다. 아래 계좌별 상세 시뮬레이터·차트와 ‘내 전략 vs 정적 벤치마크’ 카드는 기존 세금 기준(ISA세 전 · 실현차익만)·오리지널 4계절(L0) 참고 계산입니다.</p>' +
+      measuredNowNoteHtml() +
       '<div class="sp-tabs bt-preset-tabs" role="group" aria-label="시뮬레이션 전략 선택">' + btns + '</div>' +
       '<p class="bt-preset-rule"><b>' + esc(sel.label) + '</b> <span class="tag ' + (sel.gate === 'PASS' ? 'ok' : 'warn') + '">' + (sel.gate === 'PASS' ? 'PASS' : '참고·미통과') + '</span> — ' + esc(sel.rule) + '</p>' +
       tiles + yLine +
-      '<div class="tbl-wrap"><table class="tbl bt-preset-tbl"><thead><tr><th>계좌 (전략)</th><th>기간</th><th>TWR</th><th>XIRR (ISA세 전)</th><th>MDD</th><th>세후 최종 (ISA 만기세 반영)</th></tr></thead><tbody>' + acctRows + '</tbody></table></div>' +
+      '<div class="tbl-wrap" tabindex="0" role="region" aria-label="옆으로 넘겨 보는 표"><table class="tbl bt-preset-tbl"><thead><tr><th>계좌 (전략)</th><th>기간</th><th>TWR</th><th>XIRR (ISA세 전)</th><th>MDD</th><th>세후 최종 (ISA 만기세 반영)</th></tr></thead><tbody>' + acctRows + '</tbody></table></div>' +
       '<p class="hint tbl-scroll-note">표를 옆으로 넘기면 전체 열이 보입니다 →</p>' +
       '<p class="note">계좌별 XIRR — 미국 직투는 미국 22% 세금 반영 후, ISA 두 계좌는 ISA 만기세 전 값입니다. 세후 최종은 일반형 ISA 만기세(계좌별 200만원 공제 · 계좌 순이익의 9.9%) 반영 후 값입니다.</p>' +
       '<h3 class="bt-preset-h3">한눈에 — 3계좌 통합 (원화) · 운영 2개 + L0 참고</h3>' +
-      '<div class="tbl-wrap"><table class="tbl bt-preset-tbl bt-preset-tbl-cmp"><thead><tr><th>전략</th><th>TWR</th><th>세후 XIRR (ISA 만기세 반영)</th><th>MDD</th><th>세후 최종 (일반형)</th></tr></thead><tbody>' + cmpRows + '</tbody></table></div>' +
+      '<div class="tbl-wrap" tabindex="0" role="region" aria-label="옆으로 넘겨 보는 표"><table class="tbl bt-preset-tbl bt-preset-tbl-cmp"><thead><tr><th>전략</th><th>TWR</th><th>세후 XIRR (ISA 만기세 반영)</th><th>MDD</th><th>세후 최종 (일반형)</th></tr></thead><tbody>' + cmpRows + '</tbody></table></div>' +
       '<p class="note bt-preset-ycmp"><b>공통기간 2017-10-17~2026-12-18</b> — ' + yCmp + '</p>' +
       '<p class="note">' + esc(k75line) + '</p>' +
       '<p class="note warn sp-drift">' + esc(a5line) + '</p>' +
@@ -6899,7 +7036,7 @@
       );
     }).join('');
     return (
-      '<div class="tbl-wrap"><table class="tbl bt-preset-tbl v44-tbl">' +
+      '<div class="tbl-wrap" tabindex="0" role="region" aria-label="옆으로 넘겨 보는 표"><table class="tbl bt-preset-tbl v44-tbl">' +
       '<thead><tr><th>전술</th><th>TWR</th><th>세후 XIRR</th><th>MDD 전 기간</th><th>MDD 공통 2017~</th><th>세후 최종자산</th><th>연 회전율</th></tr></thead>' +
       '<tbody>' + rows + '</tbody></table></div>' +
       '<p class="hint tbl-scroll-note">표를 옆으로 넘기면 전체 열이 보입니다 →</p>' +
@@ -7032,9 +7169,11 @@
     document.title = view === 'backtest' ? '투자사이클 — 간이 전략 시뮬레이션(가정 결과)' : view === 'cycle' ? '투자사이클 — 한·미 경기 사이클' : '투자사이클 — ETF 자동운용';
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
       b.setAttribute('aria-selected', String(b.dataset.account === tab));
+      b.tabIndex = b.dataset.account === tab ? 0 : -1;
     });
     Array.prototype.forEach.call(document.querySelectorAll('#views button'), function (b) {
       b.setAttribute('aria-selected', String(b.dataset.view === view));
+      b.tabIndex = b.dataset.view === view ? 0 : -1;
     });
     /* v40: 상단 계좌 선택(#tabs)은 1번 '오늘의 판단'에서만 보인다.
      *  2번 '한·미 경기 사이클'은 한·미 거시 공통, 3번 '간이 전략 시뮬레이션'은 #bt-vs 3계좌 비교 +
@@ -7080,18 +7219,104 @@
   var modal = document.getElementById('modal');
   var sheet = document.getElementById('sheet');
 
+  var modalReturn = null;
+  /** 입력칸과 이름표를 잇는다 — 칸이 하나면 label[for], 여럿이면 '이름표 + 칸 이름'. */
+  function labelFields(root) {
+    Array.prototype.forEach.call(root.querySelectorAll('.field'), function (f, i) {
+      var label = f.querySelector('label');
+      var ctl = Array.prototype.filter.call(f.querySelectorAll('input, select, textarea'), function (c) {
+        return !c.getAttribute('aria-label') && !(c.labels && c.labels.length);
+      });
+      if (!label || !ctl.length) return;
+      if (ctl.length === 1) {
+        ctl[0].id = ctl[0].id || 'field-' + i;
+        label.htmlFor = ctl[0].id;
+        return;
+      }
+      var NAME = { qty: '수량', price: '현재가', current: '현재', prior: '전월', prior2: '2개월 전', obsDate: '관측일' };
+      ctl.forEach(function (c) {
+        c.setAttribute('aria-label', label.textContent.replace(/\s+/g, ' ').trim() + ' — ' + (NAME[c.dataset.h || c.dataset.f] || c.placeholder || '값'));
+      });
+    });
+  }
+  function sheetStops() {
+    return Array.prototype.filter.call(sheet.querySelectorAll('button, input, select, textarea, a, summary'), function (e) {
+      return !e.disabled && e.offsetWidth > 0;
+    });
+  }
   function openModal(html) {
+    if (!modal.classList.contains('open')) modalReturn = document.activeElement;
     sheet.innerHTML = html;
+    labelFields(sheet);
     modal.classList.add('open');
+    var wrap = document.querySelector('.wrap');
+    if (wrap) wrap.inert = true; /* 뒤 화면은 읽히지도, 초점을 받지도 않는다 */
+    var title = sheet.querySelector('#modal-title');
+    if (title) {
+      title.setAttribute('tabindex', '-1');
+      title.focus();
+    }
   }
   function closeModal() {
+    if (!modal.classList.contains('open')) return;
     modal.classList.remove('open');
+    var wrap = document.querySelector('.wrap');
+    if (wrap) wrap.inert = false;
+    /* 저장하면 화면을 다시 그려 눌렀던 단추가 사라진다 — 같은 일을 하는 단추로 돌아간다. */
+    var back = modalReturn;
+    modalReturn = null;
+    if (back && back.isConnected === false && back.dataset) {
+      var key = back.dataset.act ? 'act' : back.dataset.x ? 'x' : null;
+      back = key ? document.querySelector('.wrap [data-' + key + '="' + back.dataset[key] + '"]') : null;
+    }
+    if (back && back.focus) back.focus({ preventScroll: true });
   }
   modal.addEventListener('click', function (e) {
     if (e.target === modal) closeModal();
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeModal();
+    if (!modal.classList.contains('open')) return;
+    if (e.key === 'Escape') { closeModal(); return; }
+    if (e.key !== 'Tab') return;
+    var stops = sheetStops();
+    if (!stops.length) return;
+    var at = stops.indexOf(document.activeElement);
+    if (e.shiftKey ? at <= 0 : at === stops.length - 1) {
+      e.preventDefault();
+      stops[e.shiftKey ? stops.length - 1 : 0].focus();
+    }
+  });
+
+  /* '?' 설명 — 누르면 제목 아래에 펼치고, 다시 누르면 접는다. */
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.tip[data-tip]') : null;
+    if (!b) return;
+    var host = b.closest('h1, h2, h3, h4, dt, summary') || b;
+    var open = host.nextElementSibling;
+    var shown = open && open.classList.contains('tip-box');
+    if (shown) open.remove();
+    else {
+      var box = document.createElement('p');
+      box.className = 'note tip-box';
+      box.textContent = b.dataset.tip;
+      host.insertAdjacentElement('afterend', box);
+    }
+    b.setAttribute('aria-expanded', String(!shown));
+  });
+
+  /* 탭 목록 — 좌우 화살표로 옮기고, Tab 키로는 지금 고른 탭에만 멈춘다. */
+  ['views', 'tabs'].forEach(function (id) {
+    var list = document.getElementById(id);
+    list.addEventListener('keydown', function (e) {
+      var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) return;
+      var all = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+      var next = all[(all.indexOf(e.target) + step + all.length) % all.length];
+      if (!next) return;
+      e.preventDefault();
+      next.click();
+      next.focus();
+    });
   });
 
   function openMacro() {
@@ -7105,7 +7330,7 @@
         var o = saved[ind.id] || {};
         var badge = (ind.auto ? ' <span class="tag ok">자동</span>' : ' <span class="tag warn">수동</span>') + (saved[ind.id] ? ' <span class="tag warn">직접 고침</span>' : '');
         /* 19라운드 P1-1 — 단위가 없으면 빈 괄호 () 를 그리지 않는다. */
-        var unit = ind.unit ? ' <span style="color:#8b8f86">(' + esc(String(ind.unit)) + ')</span>' : '';
+        var unit = ind.unit ? ' <span class="dim">(' + esc(String(ind.unit)) + ')</span>' : '';
         return (
           '<div class="field"><label>' + esc(ind.label) + badge + unit + '</label>' +
           '<div class="row3">' +

@@ -1,32 +1,26 @@
 #!/usr/bin/env node
 /**
- * tools/verify_hybrid_sell.mjs — v48 하이브리드 매도 규칙(hybrid-sell-v1) 실측 재계산
+ * tools/verify_hybrid_sell.mjs — 주문표의 매도 규칙을 과거 자료로 다시 잰다
  *
- * 왜 있나 (2026-12-27 Opus 5.6 평가 B1 · 사용자 확정)
- *  - 화면의 '전략 실측'(밴드 초과 시 매도)과 v45 주문표(buildAccrualPlan, 매도 없음)가 달랐다.
- *  - 사용자가 "한국 ISA는 밴드 초과 시 매도하고, 미국 직투는 연 250만원 공제 안에서만 매도하는
- *    절충안"으로 확정 → 그 규칙을 실제 과거 데이터로 다시 돌려 세 가지를 나란히 잰다.
- *      ① none   — 무매도(적립금 우선 배분만 · 밴드 매도·K75 상한 매도 없음)
- *      ② full   — 전 계좌 매도(기존 실측 AllStatic-Def10-K75 그대로 · 밴드 매도 + K75 주식 75% 상한)
- *      ③ hybrid — v48 주문 규칙: 적립금 우선 배분(1단계) 뒤 밴드 초과 시
- *                   · ISA(us-isa·kospi-isa): 목표 비중까지 매도(비과세·손익통산 계좌)
- *                   · 미국 직투(us-direct): 연 250만원 양도차익 기본공제 잔여액 안에서만 매도
- *                     (올해 기실현 양도손익 차감 · 손실 종목은 양도세 없음 → 손익통산으로 공제 여력 증가)
- *                   · 공제 한도를 넘는 매도분은 보류(적립금 우선 조정)
+ *  A. 주문표 실측(plan) — 앱 주문표 함수(app/app.js 의 buildHybridSellPlan)를 매달 첫 거래일 종가에 그대로 집행한다(engine/execution.js).
+ *      none      무매도            executionRule = no-sell
+ *      full      전 계좌 매도      executionRule = two-way
+ *      hybrid    하이브리드(기본)  executionRule = hybrid — 2026-12-27 사용자 결정
+ *      hybridCap 하이브리드 + 한국 ISA 주식 75% 상한     stockCapRule = enforce
+ *  B. 옛 엔진 실측(engine) — 2026-12-24 에 화면에 넣은 숫자를 만든 기계. 그 숫자(FROZEN_FULL)가 그대로 나오는지 대조하는 용도로 남긴다.
+ *      새 현금을 부족한 종목부터 배분하고 매달 75% 상한을 점검한다. 직투 차익을 달러로 세므로 하이브리드 줄의 공제 계산은 근삿값이다.
  *
- * 읽기 전용 도구다 — 어떤 원본 데이터·앱 파일도 여기서 바꾸지 않는다(--embed 는 예외: app.js 데이터 블록만).
+ * 원본 자료와 앱 파일을 바꾸지 않는다(--embed 는 app.js 의 데이터 블록만, --frozen 은 시험용 기준 숫자만 바꾼다).
  *
- * 실행:
- *   node tools/verify_hybrid_sell.mjs [--data=<path>] [--out=<json>] [--embed] [--quiet]
- *   기본 입력: /workspace/tmp/bt631/backtest-2026-12-19.json (2026-12-24 실측과 같은 동결 사본)
- *              없으면 data/backtest.json (종료일 2026-12-18 로 잘라 비교)
- *   기본 출력: audit/core45/hybrid-sell-measured.json
+ *  node tools/verify_hybrid_sell.mjs [--data=<path>] [--end=YYYY-MM-DD] [--out=<json>] [--embed] [--quiet]
+ *  node tools/verify_hybrid_sell.mjs --frozen
+ *   기본 입력: 커밋 c20bec6 의 data/backtest.json(2026-12-18 종료) · 기본 출력: audit/core45/hybrid-sell-measured.json
  *
- * 재현성 기준선(2026-12-24 bt_3acct_allstatic_k75_report.txt):
- *   full — TWR 10.79% · MDD −21.30%(전 기간) · −22.82%(2017~) · 한국 ISA −32.55% · 미국 직투 −36.17% · 회전율 7.2%
- *   none — TWR 10.80% · MDD −23.85%(전 기간) · −27.08%(2017~) · 한국 ISA −41.4% (Opus 리뷰 B1)
+ *  대조 기준 — full(옛 엔진): TWR 10.79% · MDD −21.30%/−22.82% · 한국 ISA −32.55% · 미국 직투 −36.17% · 회전율 7.2%
+ *              none(주문표): MDD −23.85%/−27.08% · 한국 ISA −41.4% (2026-12-27 평가 B1)
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -34,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { staticMix, planContribution, enforceCycleCap } from '../engine/portfolio.js';
 import { applyRiskyCap } from '../engine/filters.js';
 import { maxDrawdown, irrFromFlows, riskStats } from '../engine/backtest.js';
+import { simulateOrders } from '../engine/execution.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 /** 기록된 실측(audit/core45/hybrid-sell-measured.json)의 입력. 2026-12-19 자동 수집본이고 저장소 이력에 그대로 있다.
@@ -57,7 +52,7 @@ const monthOf = (iso) => String(iso).slice(0, 7);
 const yearOf = (iso) => Number(String(iso).slice(0, 4));
 const daysBetween = (a, b) => (new Date(`${b}T00:00:00Z`) - new Date(`${a}T00:00:00Z`)) / 86400000;
 
-const EQUITY_KEYS = {
+export const EQUITY_KEYS = {
   'us-direct': ['VOO/VTI', 'XLK', 'XLY', 'XLI', 'XLF', 'XLV', 'XLP', 'XLU'],
   'us-isa': ['379800', '463680', '453660', '200030', '453650', '453640', '453630', '463640'],
   'kospi-isa': ['069500', '091160', '266390', '091180', '091170', '102970', '117680', '266420', '266410', '279530'],
@@ -515,7 +510,7 @@ export function integrate(BT, simsById) {
   for (const id of ids) {
     const s = simsById[id];
     const valueMap = new Map(); s._dates.forEach((d, i) => valueMap.set(d, s.dailyValue[i]));
-    vals[id] = { valueMap, last: 0 };
+    vals[id] = { valueMap, last: 0, before: new Map(s.cashFlows.map((f) => [f.date, f.before])) };
     for (const f of s.cashFlows) {
       const fx = id === 'us-direct' ? (fxDirect.get(f.date) || fxStats(BT, s.start, s.end).avg) : 1;
       flows[f.date] = (flows[f.date] || 0) + f.amount * fx;
@@ -526,14 +521,18 @@ export function integrate(BT, simsById) {
   for (let i = 0; i < dates.length; i += 1) {
     const d = dates[i];
     let total = 0;
+    let before = 0; /* 납입 전 평가액 — 주문표 실측(plan)만 준다. 없으면(engine) 2026-12-24 동결 실측처럼 전날 단위가치로 지분을 발행한다 */
     for (const id of ids) {
       const v = vals[id].valueMap.has(d) ? vals[id].valueMap.get(d) : vals[id].last;
       if (vals[id].valueMap.has(d)) vals[id].last = v;
-      if (id === 'us-direct') { if (fxDirect.has(d)) accFxLast = fxDirect.get(d); total += v * accFxLast; } else total += v;
+      if (id === 'us-direct' && fxDirect.has(d)) accFxLast = fxDirect.get(d);
+      const rate = id === 'us-direct' ? accFxLast : 1;
+      total += v * rate;
+      before += (vals[id].before.has(d) ? vals[id].before.get(d) : v) * rate;
     }
     const flow = flows[d] || 0;
     if (flow > 0) {
-      if (units <= 0) { units = flow; uv = 1; } else { units += flow / uv; }
+      if (units <= 0) { units = flow; uv = 1; } else { units += flow / (Number.isFinite(before) ? before / units : uv); }
       totalContributed += flow; cf.push({ date: d, amount: flow });
     }
     uv = units > 0 ? total / units : 1;
@@ -610,8 +609,8 @@ export function applyIsaMaturityTax(r, sims) {
   return out;
 }
 
-/** 주문표 순수 함수 로더 — app/app.js 의 V45 적립 배분·V48 하이브리드 블록을 그대로 떼어 실행한다(테스트와 같은 방식). */
-export function loadAppPlanFns(appPath = path.join(ROOT, 'app/app.js')) {
+/** 주문표 규칙의 원문 — app/app.js 의 전략 목표·V45 적립 배분·V48 하이브리드 블록. */
+export function appPlanSource(appPath = path.join(ROOT, 'app/app.js')) {
   const app = fs.readFileSync(appPath, 'utf8');
   const slice = (src, a, b) => {
     const i0 = src.indexOf(a); const j0 = src.indexOf(b, i0);
@@ -621,148 +620,73 @@ export function loadAppPlanFns(appPath = path.join(ROOT, 'app/app.js')) {
   const core = slice(app, '/* ---- STRATEGY-PRESET-CORE-START ---- */', '/* ---- STRATEGY-PRESET-CORE-END ---- */');
   const acc = slice(app, '/* ---- V45-ACCRUAL-PLAN-START ---- */', '/* ---- V45-ACCRUAL-PLAN-END ---- */');
   const hyb = slice(app, '/* ---- V48-HYBRID-SELL-START ---- */', '/* ---- V48-HYBRID-SELL-END ---- */');
+  return core + '\n' + acc + '\n' + hyb;
+}
+
+/** 주문표 순수 함수 로더 — 위 원문을 그대로 실행한다(테스트와 같은 방식). */
+export function loadAppPlanFns(appPath) {
   const fn = new Function(
     'MCE',
-    core + '\n' + acc + '\n' + hyb +
-      '\n return { presetRound, buildAccrualPlan, buildHybridSellPlan, hybridAccountPolicy, HYBRID_SELL_VERSION, US_TAX_FREE_GAIN_KRW, HYBRID_SELL_NOTE };',
+    appPlanSource(appPath) +
+      '\n return { presetRound, buildAccrualPlan, buildHybridSellPlan, hybridAccountPolicy, HYBRID_SELL_VERSION, US_TAX_FREE_GAIN_KRW, HYBRID_SELL_NOTE, SELL_RULES };',
   );
   return fn({ filters: { applyRiskyCap }, portfolio: { enforceCycleCap } });
 }
 
+export const planWeights = (MIX, id) => (id === 'us-direct' ? MIX['us-direct'].Def10 : id === 'us-isa' ? MIX['us-isa'].A : MIX['kospi-isa'].A_K75);
+export const CORE_KEY = { 'us-direct': 'VOO/VTI', 'us-isa': '379800', 'kospi-isa': '069500' };
+/** 한국 ISA 주식 합계 상한 — 앱이 stockCapRule=enforce 일 때 주문표 함수에 넘기는 값과 같다. */
+export const STOCK_CAP = { pct: 75, keys: KOSPI_STOCK_KEYS };
+
 /**
- * 주문표 함수 실행 시뮬레이터 — 매월 첫 거래일 종가에 앱 주문표(buildAccrualPlan / buildHybridSellPlan)를 그대로 계산해 집행한다.
- *  - mode 'none'  : v45 주문표(buildAccrualPlan) — 적립금 우선 배분만, 매도 없음.
- *  - mode 'full'  : 하이브리드 주문표에서 공제 한도만 없앤 것(ytd=−1e12) = 밴드 초과 시 전량 매도(전 계좌) + 그해 순이익에서 250만원을 뺀 나머지에 22% 과세.
- *  - mode 'hybrid': v48 주문표(buildHybridSellPlan) — ISA 전량 매도 · 미국 직투 연 250만원 공제 내 매도(초과분 보류).
- *  수수료(costBps)는 현금에서 차감 · 평가단가(avgCost)는 매수 원가로 갱신 · 연도가 바뀌면 올해 기실현 양도손익 0 으로 리셋.
- *  2026-12-28 — 미국 직투의 양도차익은 원화로 센다. 산 금액은 산 날, 판 금액은 판 날의 환율(소득세법 시행령 제178조의5).
- *  예전에는 달러 차익 × 매도일 환율이라 환차익이 빠져, 공제 안이라던 매도가 실제로는 과세 대상일 수 있었다.
+ * 주문표를 매달 첫 거래일 종가에 그대로 집행한 결과. 계산은 engine/execution.js 가 하고, 규칙은 앱 주문표 함수가 정한다.
+ *  매도 규칙(mode)은 아래 PLAN_MODES — 무매도 · 전 계좌 매도 · 하이브리드 · 하이브리드+75% 상한.
+ *  미국 직투의 양도차익은 산 날·판 날 환율로 각각 바꾼 원화로 세고, 그해 순이익에서 250만원을 뺀 나머지에 22% 를 매긴다(팔 때 바로 낸 것으로 친다).
+ *  미국 ISA 는 소수점으로 산다 — 자료가 국내 ETF 의 실제 가격이 아니라 미국 ETF 를 원화로 바꾼 대용 값이라(한 주 90만원대), 1주 단위로 사면 실제(2만원 안팎)보다 훨씬 거칠다.
+ *  asScreen 은 화면 주문표와 한 줄씩 맞대 볼 때만 쓴다 — 수수료·세금을 빼고, 원화 계좌는 1주 단위로 센다.
  */
-export function simulatePlanMonthly(BT, MIX, FNS, id, mode, { start, end = END_DATE } = {}) {
+export function simulatePlanMonthly(BT, MIX, FNS, id, mode, { start, end = END_DATE, weights = planWeights(MIX, id), bandPp = 5, stockCap = STOCK_CAP, amount = AMOUNT[id], asScreen = false } = {}) {
   const A = BT.accounts[id];
-  const weights = id === 'us-direct' ? MIX['us-direct'].Def10 : id === 'us-isa' ? MIX['us-isa'].A : MIX['kospi-isa'].A_K75;
-  const lotSize = A.lotSize > 0 ? A.lotSize : 0;
-  const costRate = A.costBps / 10000;
-  const taxRate = US_CAPITAL_GAINS_TAX_RATE;
-  const dates = A.dates, prices = A.prices, keys = A.keys, fx = A.fx;
-  const isTaxable = id === 'us-direct';
-  let i0 = dates.findIndex((d) => d >= start); if (i0 < 0) i0 = dates.length - 1;
-  let i1 = dates.length - 1; while (i1 > i0 && dates[i1] > end) i1 -= 1;
-  const shares = Object.fromEntries(keys.map((k) => [k, 0]));
-  const avgCost = Object.fromEntries(keys.map((k) => [k, 0]));
-  const costKrw = Object.fromEntries(keys.map((k) => [k, 0])); /* 1주당 원화 취득단가 — 산 날 환율로 */
-  const fxAt = (i) => (isTaxable ? Number(fx[i]) : 1);
-  /* 그해 순이익에 매기는 세금 — 250만원을 넘은 만큼의 22%. 손실이 뒤에 나면 그만큼 돌려받는다. */
-  const yearTaxKrw = (gainKrw) => taxRate * Math.max(0, gainKrw - US_TAX_FREE_GAIN_KRW);
-  let realizedTaxKrwSum = 0, realizedGainKrwSum = 0, fxOnlyGainKrw = 0;
-  let cash = 0, contributed = 0, units = 0, uv = 1, ytdKrw = 0, realizedTax = 0, realizedGainSum = 0, realizedLossSum = 0;
-  let trades = 0, turnover = 0, saleCount = 0, saleValue = 0;
-  let blockedCount = 0, blockedValueKrw = 0, cappedCount = 0, cappedDeferredKrw = 0, lossSellCount = 0;
-  const monthly = [], dailyUnit = [], dailyValue = [], dailyContr = [], dailyEquityPct = [], cf = [];
-  const priceAt = (k, i) => Number(prices[k]?.[i]) || 0;
-  const portfolioValue = (i) => { let v = cash; for (const k of keys) v += shares[k] * priceAt(k, i); return v; };
-  const eqKeys = EQUITY_KEYS[id];
-  for (let i = i0; i <= i1; i += 1) {
-    const d = dates[i], mk = monthOf(d), prevMk = i > i0 ? monthOf(dates[i - 1]) : null, nextMk = i < i1 ? monthOf(dates[i + 1]) : null;
-    const firstOfMonth = prevMk !== mk, lastOfMonth = nextMk !== mk;
-    if (i > i0 && yearOf(d) !== yearOf(dates[i - 1])) ytdKrw = 0;
-    if (firstOfMonth) {
-      const amount = AMOUNT[id];
-      contributed += amount; cash += amount;
-      units += amount / uv; cf.push({ date: d, amount });
-      const rows = keys.map((k) => {
-        const price = priceAt(k, i);
-        return { etf: k, name: k, role: '', price, heldQty: shares[k], heldValue: shares[k] * price, targetPct: weights[k] || 0, avgCost: isTaxable ? avgCost[k] : null, costKrw: isTaxable ? costKrw[k] : null };
-      });
-      const opts = { weights, rows, bandPp: 5, contribution: amount, cash: cash - amount, addCash: 0, lotSize, accountId: id, accountMeta: { id, taxTreatment: isTaxable ? 'taxable' : 'isa' }, ytdRealizedGainKrw: ytdKrw, fxRate: fxAt(i) };
-      let plan;
-      if (mode === 'none') plan = FNS.buildAccrualPlan(opts);
-      else if (mode === 'hybrid') plan = FNS.buildHybridSellPlan(opts);
-      else if (mode === 'full') plan = FNS.buildHybridSellPlan({ ...opts, ytdRealizedGainKrw: -1e12 });
-      else throw new Error('unknown plan mode ' + mode);
-      /* 보류 집계 — 보류된 행은 매도가 아니므로 아래 집행 고리 밖에서 센다(예전에는 안에서 세어 늘 0회였다). */
-      if (isTaxable && mode === 'hybrid') {
-        for (const r of plan.rows) {
-          if (r.sellHold && r.hybridPotentialQty > 0) { blockedCount += 1; blockedValueKrw += r.hybridPotentialQty * r.price * fxAt(i); }
-        }
-      }
-      /* 매도 집행 */
-      for (const r of plan.rows) {
-        if (r.side !== '매도') continue;
-        const qty = Math.min(shares[r.etf], r.qty); if (!(qty > 1e-9)) continue;
-        const price = priceAt(r.etf, i); const proceeds = qty * price;
-        const gain = proceeds - qty * avgCost[r.etf];
-        const fxNow = fxAt(i);
-        let tax = 0;
-        if (isTaxable) {
-          const gainKrw = qty * (price * fxNow - costKrw[r.etf]);
-          const taxKrw = yearTaxKrw(ytdKrw + gainKrw) - yearTaxKrw(ytdKrw); /* 두 규칙 모두 같은 세법으로. 하이브리드는 0 이어야 한다 */
-          ytdKrw += gainKrw; realizedGainKrwSum += gainKrw; realizedTaxKrwSum += taxKrw;
-          fxOnlyGainKrw += gainKrw - gain * fxNow; /* 예전 계산이 빠뜨린 몫 */
-          tax = taxKrw / fxNow;
-          if (mode === 'hybrid') {
-            if (r.hybridPartialSell) { cappedCount += 1; cappedDeferredKrw += Math.max(0, r.hybridDeferredQty) * price * fxNow; }
-            if (r.hybridLossSell) lossSellCount += 1;
-          }
-        }
-        cash += proceeds - proceeds * costRate - tax;
-        realizedTax += tax;
-        if (gain > 0) realizedGainSum += gain; else realizedLossSum += -gain;
-        shares[r.etf] = r4(shares[r.etf] - qty);
-        turnover += proceeds; trades += 1; saleCount += 1; saleValue += proceeds;
-      }
-      /* 매수 집행(주문표 금액 = 주식 수량 × 기준가). 현금 부족 시(수수료·반올림) 1단위씩 줄인다. */
-      for (const r of plan.rows) {
-        if (r.side !== '매수') continue;
-        let qty = r.qty; const price = priceAt(r.etf, i);
-        if (!(qty > 1e-9) || !(price > 0)) continue;
-        let cost = qty * price; let fee = cost * costRate;
-        while (cost + fee > cash + 1e-9 && qty > 0) {
-          qty = lotSize > 0 ? qty - lotSize : r4(qty - 0.0001);
-          cost = qty * price; fee = cost * costRate;
-        }
-        if (!(qty > 1e-9)) continue;
-        const prev = shares[r.etf] * avgCost[r.etf], prevKrw = shares[r.etf] * costKrw[r.etf];
-        shares[r.etf] = r4(shares[r.etf] + qty);
-        avgCost[r.etf] = shares[r.etf] > 0 ? (prev + cost) / shares[r.etf] : 0;
-        costKrw[r.etf] = shares[r.etf] > 0 ? (prevKrw + cost * fxAt(i)) / shares[r.etf] : 0;
-        cash -= cost + fee; turnover += cost; trades += 1;
-      }
-    }
-    const value = portfolioValue(i);
-    if (units <= 0) { units = 1; uv = 1; } else uv = value / units;
-    dailyValue.push(round(value, 2)); dailyContr.push(round(contributed, 2)); dailyUnit.push(Math.round(uv * 1e6) / 1e6);
-    let eqVal = 0; for (const k of eqKeys) eqVal += shares[k] * priceAt(k, i);
-    dailyEquityPct.push(value > 0 ? r4((eqVal / value) * 100, 2) : 0);
-    if (lastOfMonth) monthly.push({ date: d, month: mk, contributed: round(contributed, 2), value: round(value, 2), cash: round(cash, 2), unitValue: Math.round(uv * 1e6) / 1e6 });
-  }
-  const lastValue = dailyValue.length ? dailyValue[dailyValue.length - 1] : 0;
-  let unrealizedGain = 0, unrealizedGainKrw = 0;
-  for (const k of keys) { const p = priceAt(k, i1); unrealizedGain += shares[k] * (p - avgCost[k]); unrealizedGainKrw += shares[k] * (p * fxAt(i1) - costKrw[k]); }
-  /* 지금 모두 팔면 — 올해 이미 실현한 몫과 합쳐 250만원을 넘는 만큼 */
-  const liquidationTax = isTaxable ? (yearTaxKrw(ytdKrw + unrealizedGainKrw) - yearTaxKrw(ytdKrw)) / fxAt(i1) : 0;
-  const afterTaxValue = lastValue - liquidationTax;
+  const taxable = id === 'us-direct';
+  const s = simulateOrders({
+    dates: A.dates, prices: A.prices, fx: taxable ? A.fx : null, amount, weights, bandPp, start, end,
+    account: { keys: A.keys, costBps: asScreen ? 0 : A.costBps, lotSize: asScreen && A.currency === 'KRW' ? 1 : A.lotSize },
+    plan: FNS.buildHybridSellPlan,
+    planOpts: { rule: PLAN_MODES[mode].rule, currency: A.currency, accountMeta: { id, taxTreatment: taxable ? 'taxable' : 'isa' }, stockCap: PLAN_MODES[mode].cap && id === 'kospi-isa' ? stockCap : null },
+    tax: taxable ? { exemptKrw: US_TAX_FREE_GAIN_KRW, rate: asScreen ? 0 : US_CAPITAL_GAINS_TAX_RATE } : null,
+    stockKeys: EQUITY_KEYS[id], coreKey: CORE_KEY[id],
+  });
+  const { totals: t, held } = s;
+  const last = s.dates.length - 1;
+  const at = (xs, pick) => { const v = pick(...xs); return [round(v), s.dates[xs.indexOf(v)]]; };
+  const [stockMax, stockMaxDate] = at(s.stockPct, Math.max);
+  const [coreMin, coreMinDate] = at(s.corePct, Math.min);
   return {
-    accountId: id, start: dates[i0], end: dates[i1],
-    years: round(Math.max(daysBetween(dates[i0], dates[i1]) / 365.25, 1 / 365.25), 3),
-    contributed: round(contributed, 2), value: round(lastValue, 2), cash: round(cash, 2),
-    afterTaxValue: round(afterTaxValue, 2), liquidationTax: round(liquidationTax, 2), unrealizedGain: round(unrealizedGain, 2),
-    realizedTax: round(realizedTax, 2), realizedGainSum: round(realizedGainSum, 2), realizedLossSum: round(realizedLossSum, 2),
-    irr: contributed > 0 ? irrFromFlows(cf, lastValue, dates[i1]) : null,
-    irrAfterTax: contributed > 0 ? irrFromFlows(cf, afterTaxValue, dates[i1]) : null,
-    mdd: maxDrawdown(dailyUnit, dates.slice(i0, i1 + 1)),
-    monthly, dailyUnit, dailyValue, dailyContr, dailyEquityPct, cashFlows: cf, _dates: dates.slice(i0, i1 + 1),
-    turnover: round(turnover, 2), trades, saleCount, saleValue: round(saleValue, 2),
-    usControl: isTaxable ? { blockedCount, blockedValueKrw: round(blockedValueKrw, 0), cappedCount, cappedDeferredKrw: round(cappedDeferredKrw, 0), lossSellCount, realizedGainKrw: round(realizedGainKrwSum, 0), fxOnlyGainKrw: round(fxOnlyGainKrw, 0), realizedTaxKrw: round(realizedTaxKrwSum, 0) } : null,
-    _endI: i1,
+    accountId: id, start: s.dates[0], end: s.dates[last], years: round(s.years, 3),
+    contributed: round(t.contributed), value: round(s.value[last]), cash: round(s.holdings.cash),
+    afterTaxValue: round(s.afterTax), liquidationTax: round(s.exitTax), unrealizedGain: round(s.openGain),
+    realizedTax: round(t.realizedTax), realizedGainSum: round(t.realizedGain), realizedLossSum: round(t.realizedLoss),
+    irr: s.irr, irrAfterTax: s.irrAfterTax, mdd: s.mdd,
+    monthly: s.dates.flatMap((d, i) => (i === last || monthOf(s.dates[i + 1]) !== monthOf(d)
+      ? [{ date: d, month: monthOf(d), contributed: round(s.contributed[i]), value: round(s.value[i]), cash: round(s.cash[i]), unitValue: round(s.unit[i], 6) }] : [])),
+    dailyUnit: s.unit.map((x) => round(x, 6)), dailyValue: s.value.map((x) => round(x)), dailyEquityPct: s.stockPct.map((x) => round(x)),
+    cashFlows: s.flows, _dates: s.dates, holdings: s.holdings,
+    turnover: round(t.turnover), trades: t.trades, saleCount: t.sales, saleValue: round(t.soldValue), sellDates: s.sellDates,
+    drift: { stockMax, stockMaxDate, daysStockAbove75: s.stockPct.filter((x) => x > 75 + 1e-9).length, days: s.dates.length, coreMin, coreMinDate },
+    usControl: taxable ? {
+      blockedCount: held.blockedCount, blockedValueKrw: round(held.blockedValueKrw, 0), cappedCount: held.cappedCount, cappedDeferredKrw: round(held.cappedDeferredKrw, 0), lossSellCount: held.lossSellCount,
+      realizedGainKrw: round(t.realizedGainKrw, 0), fxOnlyGainKrw: round(t.fxOnlyGainKrw, 0), realizedTaxKrw: round(t.realizedTaxKrw, 0),
+    } : null,
   };
 }
 
 export const MODES = {
-  none: { key: 'none', label: '무매도 (적립금 우선 배분만)', short: '무매도' },
-  full: { key: 'full', label: '전 계좌 매도 (밴드 초과 시 전량)', short: '전 계좌 매도' },
-  hybrid: { key: 'hybrid', label: '하이브리드 v48 (ISA 밴드 매도 · 미국 직투 연 250만원 공제 내 매도)', short: '하이브리드 v48' },
+  none: { key: 'none', rule: 'no-sell', label: '무매도 (적립금 우선 배분만)', short: '무매도' },
+  full: { key: 'full', rule: 'two-way', label: '전 계좌 매도 (밴드 초과 시 전량)', short: '전 계좌 매도' },
+  hybrid: { key: 'hybrid', rule: 'hybrid', label: '하이브리드 v48 (ISA 밴드 매도 · 미국 직투 연 250만원 공제 내 매도)', short: '하이브리드 v48' },
 };
+/** 하이브리드에 한국 ISA 주식 75% 상한까지 지키게 한 대안(stockCapRule=enforce). 주문표 실측에만 있다. */
+export const PLAN_MODES = { ...MODES, hybridCap: { key: 'hybridCap', rule: 'hybrid', cap: true, label: '하이브리드 + 한국 ISA 주식 75% 상한', short: '하이브리드+상한' } };
 
 /* 2026-12-24 동결 실측(bt_3acct_allstatic_k75_report.txt · 엔진 simulateX 기준, K75 주식 75% 상한 포함) */
 export const FROZEN_FULL = {
@@ -776,7 +700,7 @@ function summarizeMode(integrated, perAccount, mode) {
   const f = integrated[mode].full, c = integrated[mode].y2017;
   const acc = perAccount[mode].full;
   return {
-    label: MODES[mode].label, short: MODES[mode].short,
+    label: PLAN_MODES[mode].label, short: PLAN_MODES[mode].short,
     cagr: f.cagr, cagrCommon: c.cagr,
     xirrPreIsaTax: round(f.xirrPreIsaTax, 2), xirrPostIsaTaxGeneral: round(f.xirrPostIsaTaxGeneral, 2),
     mddFull: f.mdd.precise, mddCommon: c.mdd.precise,
@@ -792,21 +716,21 @@ function summarizeMode(integrated, perAccount, mode) {
   };
 }
 
-function runBlock(BT, MIX, simFn) {
+function runBlock(BT, MIX, simFn, modes) {
   const SIMS = {}, perAccount = {};
-  for (const mode of Object.keys(MODES)) {
+  for (const mode of Object.keys(modes)) {
     SIMS[mode] = { full: {}, y2017: {} };
     perAccount[mode] = { full: {}, y2017: {} };
     for (const id of ACCOUNTS) {
       for (const [w, start] of [['full', BT.accounts[id].start], ['y2017', START_COMMON]]) {
         const s = simFn(id, mode, start);
         SIMS[mode][w][id] = s;
-        perAccount[mode][w][id] = summarizeAccount(s, id);
+        perAccount[mode][w][id] = { ...summarizeAccount(s, id), ...(s.drift ? { drift: s.drift } : {}) };
       }
     }
   }
   const integrated = {};
-  for (const mode of Object.keys(MODES)) {
+  for (const mode of Object.keys(modes)) {
     integrated[mode] = {};
     for (const [w, label] of [['full', '전 기간 2004-11-18~2026-12-18 (한국 ISA 2017-10-17 합류)'], ['y2017', '3계좌 공통 2017-10-17~2026-12-18']]) {
       const r = integrate(BT, SIMS[mode][w]);
@@ -817,30 +741,41 @@ function runBlock(BT, MIX, simFn) {
     }
   }
   const summary = {};
-  for (const mode of Object.keys(MODES)) summary[mode] = summarizeMode(integrated, perAccount, mode);
+  for (const mode of Object.keys(modes)) summary[mode] = summarizeMode(integrated, perAccount, mode);
   return { summary, perAccount, integrated, SIMS };
+}
+
+/** 실측 입력(커밋 c20bec6) — 해시가 다르면 멈춘다. */
+export function readMeasuredInput() {
+  const raw = execFileSync('git', ['-C', ROOT, 'show', `${MEASURED_INPUT.commit}:${MEASURED_INPUT.file}`], { maxBuffer: 1 << 28 });
+  const sha = crypto.createHash('sha256').update(raw).digest('hex');
+  if (sha !== MEASURED_INPUT.sha256) throw new Error(`실측 입력이 기록과 다르다: ${sha}`);
+  return raw;
 }
 
 /** 전체 재계산 — 같은 데이터로 (A) 주문표 함수 실행 시뮬레이션(plan) 과 (B) 기존 엔진 실측 방식(engine) 을 각각 3모드로 잰다. */
 export function runVerification({ dataPath, endDate = END_DATE, generatedAt = null, appPath = path.join(ROOT, 'app/app.js') } = {}) {
-  const raw = dataPath
-    ? fs.readFileSync(dataPath)
-    : execFileSync('git', ['-C', ROOT, 'show', `${MEASURED_INPUT.commit}:${MEASURED_INPUT.file}`], { maxBuffer: 1 << 28 });
+  const raw = dataPath ? fs.readFileSync(dataPath) : readMeasuredInput();
   const sha = crypto.createHash('sha256').update(raw).digest('hex');
-  if (!dataPath && sha !== MEASURED_INPUT.sha256) throw new Error(`실측 입력이 기록과 다르다: ${sha}`);
   const dp = dataPath ? path.resolve(dataPath) : null;
   const BT = JSON.parse(raw.toString('utf8'));
   const MIX = buildMixes(BT);
   const FNS = loadAppPlanFns(appPath);
 
   /* (A) 주문표 함수 실행 시뮬레이션 — v48 규칙(하이브리드)·v45 규칙(무매도)·공제 없는 전량 매도를 같은 기계로. */
-  const planBlock = runBlock(BT, MIX, (id, mode, start) => simulatePlanMonthly(BT, MIX, FNS, id, mode, { start, end: endDate }));
+  const planBlock = runBlock(BT, MIX, (id, mode, start) => simulatePlanMonthly(BT, MIX, FNS, id, mode, { start, end: endDate }), PLAN_MODES);
   /* (B) 기존 엔진 실측 방식(simulateHybrid — deployCash + 밴드 rebalance + K75 상한) — 고정 실측의 기준선. */
-  const engineBlock = runBlock(BT, MIX, (id, mode, start) => runSim(BT, MIX, id, { sellPolicy: mode, start, end: endDate }));
+  const engineBlock = runBlock(BT, MIX, (id, mode, start) => runSim(BT, MIX, id, { sellPolicy: mode, start, end: endDate }), MODES);
 
   /* 미국 직투 하이브리드 매도 제어 로그(엔진 기준 · 전 기간). */
   const usLog = engineBlock.SIMS.hybrid.full['us-direct'].hybridLog;
   engineBlock.summary.hybrid.usDirectControl = { years: usLog.years, totals: usLog.totals, log: usLog.log };
+  /* 계좌별 한 줄 요약 — 앱의 '전략 실측' 줄과 드리프트 안내가 쓴다. ISA 는 만기 분리과세(일반형)까지 뺀 금액 */
+  planBlock.accounts = Object.fromEntries(Object.keys(PLAN_MODES).map((mode) => [mode, Object.fromEntries(ACCOUNTS.map((id) => {
+    const a = planBlock.perAccount[mode].full[id];
+    const isa = planBlock.integrated[mode].full.isaMaturityTax.perAccount[id];
+    return [id, { start: a.window.start, end: a.window.end, cagr: a.cagr, xirrAfterTax: a.xirrAfterTax, mdd: a.mddPrecise, mddPeak: a.mddPeak, mddTrough: a.mddTrough, takeHome: isa ? isa.value - isa.taxGeneral : a.afterTax, saleCount: a.saleCount, drift: a.drift }];
+  }))]));
   const usPlanControl = {};
   for (const w of ['full', 'y2017']) usPlanControl[w] = planBlock.SIMS.hybrid[w]['us-direct'].usControl;
   planBlock.summary.hybrid.usDirectControl = usPlanControl;
@@ -868,7 +803,7 @@ export function runVerification({ dataPath, endDate = END_DATE, generatedAt = nu
   parity.allPass = [...Object.values(parity.engineFull), ...Object.values(parity.planNoneVsOpus)].every(Boolean);
 
   const clean = (blk) => {
-    const out = { summary: blk.summary, perAccount: blk.perAccount, integrated: blk.integrated };
+    const out = { summary: blk.summary, ...(blk.accounts ? { accounts: blk.accounts } : {}), perAccount: blk.perAccount, integrated: blk.integrated };
     return out;
   };
   return {
@@ -887,7 +822,7 @@ export function runVerification({ dataPath, endDate = END_DATE, generatedAt = nu
       dataBuiltAt: BT.meta?.builtAt || null,
       dataSha256: sha,
       endDate,
-      planSimNote: 'plan = 앱 주문표 함수(buildAccrualPlan / buildHybridSellPlan)를 매월 첫 거래일 종가에 그대로 집행 · 수수료 차감 · 미국 직투 양도차익은 산 날·판 날 환율로 각각 환산한 원화 기준(2026-12-28 수정), 전 계좌 매도는 그해 순이익에서 250만원을 뺀 나머지에 22% 과세',
+      planSimNote: 'plan = 앱 주문표 함수(buildHybridSellPlan)를 매월 첫 거래일 종가에 그대로 집행(engine/execution.js) · 수수료 차감 · 미국 직투 양도차익은 산 날·판 날 환율로 각각 바꾼 원화로 세고 그해 순이익에서 250만원을 뺀 나머지에 22% 과세 · 납입금의 지분은 그날 종가의 단위가치로 발행(2026-12-28 수정)',
       engineSimNote: 'engine = 2026-12-24 실측 방식(deployCash + 밴드 rebalance + K75 주식 75% 상한) · full 은 동결 실측과 같은 입력',
       frozenBaseline: '2026-12-24 3계좌 실측(bt_3acct_allstatic_k75_report.txt) · Opus 5.6 리뷰(2026-12-27) B1 무매도 표',
     },
@@ -895,16 +830,38 @@ export function runVerification({ dataPath, endDate = END_DATE, generatedAt = nu
       full: { start: '2004-11-18', end: endDate },
       y2017: { start: START_COMMON, end: endDate },
     },
-    modes: MODES,
+    modes: PLAN_MODES,
     plan: clean(planBlock),
     engine: clean(engineBlock),
     parity,
   };
 }
 
+/** 시험용 기준 숫자(tests/fixtures/hybrid-sell-frozen.json) — 고정 스냅숏으로 잰다. 계산 규칙을 일부러 바꿨을 때만 --frozen 으로 다시 만든다. */
+export const FROZEN_KEYS = ['cagr', 'cagrCommon', 'mddFull', 'mddCommon', 'mddKospiIsa', 'mddUsDirect', 'mddUsIsa', 'turnoverFull', 'realizedTaxKrw', 'saleCount'];
+async function writeFrozenGolden() {
+  const { FROZEN_SNAPSHOT, frozenBacktestBytes } = await import('../tests/frozen-base.mjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hybrid-frozen-'));
+  try {
+    const dataPath = path.join(dir, 'backtest.json');
+    fs.writeFileSync(dataPath, frozenBacktestBytes());
+    const { plan } = runVerification({ dataPath, endDate: '2026-12-15' });
+    const out = {
+      note: '고정 스냅숏(2026-12-15)으로 잰 기준 숫자. 화면에 보이는 실측이 아니라 코드가 바뀌었는지 보는 시험용이다. 계산 규칙을 일부러 바꿨을 때만 node tools/verify_hybrid_sell.mjs --frozen 으로 다시 만든다.',
+      snapshot: { file: FROZEN_SNAPSHOT.file, sha256: FROZEN_SNAPSHOT.jsonSha256, endDate: '2026-12-15' },
+      plan: Object.fromEntries(Object.entries(plan.summary).map(([m, v]) => [m, Object.fromEntries(FROZEN_KEYS.map((k) => [k, v[k]]))])),
+    };
+    fs.writeFileSync(path.join(ROOT, 'tests/fixtures/hybrid-sell-frozen.json'), JSON.stringify(out, null, 1) + '\n');
+    console.log('tests/fixtures/hybrid-sell-frozen.json 을 다시 만들었다');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 /* ---------------- CLI ---------------- */
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
+if (isMain && process.argv.includes('--frozen')) await writeFrozenGolden();
+else if (isMain) {
   const arg = (name) => {
     const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
     return hit ? hit.slice(name.length + 3) : null;
@@ -925,7 +882,7 @@ if (isMain) {
     const embed = {
       schema: res.schema, version: res.version, rule: res.rule, meta: res.meta, windows: res.windows, modes: res.modes,
       parity: res.parity,
-      plan: { summary: res.plan.summary },
+      plan: { summary: res.plan.summary, accounts: res.plan.accounts },
       engine: { summary: res.engine.summary },
     };
     const val = JSON.stringify(embed);
@@ -943,9 +900,9 @@ if (isMain) {
     const table = (title, blk) => {
       p('');
       p(`== ${title} ==`);
-      for (const m of Object.keys(MODES)) {
+      for (const m of Object.keys(blk)) {
         const s = blk[m];
-        p(`${s.short.padEnd(11)} TWR ${pc(s.cagr)} | MDD 전기간 ${pc(s.mddFull)} | MDD 2017~ ${pc(s.mddCommon)} | 한ISA ${pc(s.mddKospiIsa)} | 미직투 ${pc(s.mddUsDirect)} | 미ISA ${pc(s.mddUsIsa)} | 회전 ${s.turnoverFull}% (공통 ${s.turnoverCommon}%) | 세후(일반) ${bil(s.postIsaTaxTakeHomeGeneral)} | 실현세 ${won(s.realizedTaxKrw)} | ISA만기세 ${won(s.isaMaturityTaxGeneralKrw)} | 청산세 ${won(s.liquidationTaxKrw)}`);
+        p(`${s.short.padEnd(12)} TWR ${pc(s.cagr)} | MDD 전기간 ${pc(s.mddFull)} | MDD 2017~ ${pc(s.mddCommon)} | 한ISA ${pc(s.mddKospiIsa)} | 미직투 ${pc(s.mddUsDirect)} | 미ISA ${pc(s.mddUsIsa)} | 회전 ${s.turnoverFull}% (공통 ${s.turnoverCommon}%) | 세후(일반) ${bil(s.postIsaTaxTakeHomeGeneral)} | 실현세 ${won(s.realizedTaxKrw)} | ISA만기세 ${won(s.isaMaturityTaxGeneralKrw)} | 청산세 ${won(s.liquidationTaxKrw)}`);
       }
     };
     table('A. 주문표 함수 실행 시뮬레이션 (plan — 앱 주문표를 매월 그대로 집행)', res.plan.summary);

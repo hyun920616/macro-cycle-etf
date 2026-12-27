@@ -1,0 +1,71 @@
+name: record-shadow
+
+# 선택 사항 — O0 를 손으로 봉인한 다음에만 쓴다(docs/o0-seal-runbook.md). 봉인 전에는 아무것도 하지 않고 끝난다.
+# 매달 1~5일 KST 09:30 에 지난달 월말 관측을 36R·39R 두 원장에 더한다. 닷새 중 하루만 성공하면 된다.
+# 설치: 이 파일 내용을 .github/workflows/record-shadow.yml 로 올린다(GitHub 웹 편집).
+on:
+  schedule:
+    - cron: '30 0 1-5 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+# 자동 수집과 같은 줄에 세워 서로 겹쳐 쓰지 않게 한다.
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Node 22 준비
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+
+      - name: 기록
+        id: record
+        run: |
+          set -euo pipefail
+          sealed=$(node -e "
+            const read = (f) => JSON.parse(require('fs').readFileSync(f, 'utf8'));
+            const n = ['data/r36-shadow-log.json', 'data/r39-kr-c1-shadow-log.json'].filter((f) => (read(f).ledger ?? []).length > 0).length;
+            console.log(n === 2 ? 'yes' : 'no');
+          ")
+          if [ "$sealed" != yes ]; then
+            echo "O0 봉인 전입니다 — 손으로 먼저 봉인하세요(docs/o0-seal-runbook.md)."
+            exit 0
+          fi
+          node tools/p0_preflight.mjs > /dev/null
+          code=0
+          node tools/record_shadow_month.mjs --real --p0-evidence=data/roadmap-90-p0-evidence.json || code=$?
+          if [ "$code" = 3 ]; then echo "아직 기록할 달이 없습니다."; exit 0; fi
+          [ "$code" = 0 ]
+          node tools/build_sla.mjs
+
+      - name: 시험
+        run: npm test
+
+      - name: 커밋·푸시
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- data/r36-shadow-log.json data/r39-kr-c1-shadow-log.json; then echo "새 기록 없음"; exit 0; fi
+          git add data/r36-shadow-log.json data/r39-kr-c1-shadow-log.json data/roadmap-90-p0-evidence.json app/sla-data.js \
+            data/shadow-month-runs-36r.json data/shadow-month-runs-39r.json \
+            data/shadow-month-status-36r.json data/shadow-month-status-39r.json
+          git commit -m "chore(shadow): 월말 관측 기록 $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase
+          npm test
+          git push
