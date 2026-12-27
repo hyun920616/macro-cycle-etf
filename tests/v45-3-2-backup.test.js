@@ -425,9 +425,9 @@ test('B-18 평문·보관 안내 문구 · 업로드 코드 없음(fetch 로 저
   assert.ok(!/api\.github\.com/.test(app));
 });
 
-test('B-19 백업 모달 문구 — 마지막 내보내기 · JSON 내보내기 · JSON 불러오기 · 이전 상태로 되돌리기 · 체크섬 설명', () => {
+test('B-19 백업 모달 문구 — 마지막 내보내기 · JSON 내보내기 · JSON 불러오기 · 되돌리기(이전 상태로 되돌리기) · 체크섬 설명', () => {
   const modal = slice(app, '  function backupModalHtml() {', '  function openBackupModal() {');
-  for (const s of ['마지막 내보내기', 'JSON 내보내기', 'JSON 불러오기', '이전 상태로 되돌리기', '체크섬(SHA-256)', '평문 파일', '보관 위치', 'backup-file']) {
+  for (const s of ['마지막 내보내기', 'JSON 내보내기', 'JSON 불러오기', '되돌리기', '이전 상태로 되돌리기', '체크섬(SHA-256)', '평문 파일', '보관 위치', 'backup-file']) {
     assert.ok(modal.includes(s), `백업 모달: ${s}`);
   }
   const preview = slice(app, '  function backupPreviewHtml(res, fileName) {', '  var backupPending = null;');

@@ -327,7 +327,7 @@ test('F-13 정적 검사 — index.html 번들 · app.js MCR/MCQ 클래스·문�
   for (const s of ['fresh-gate', 'fg-ok', 'fg-wait', 'fg-stale', 'fg-unknown', 'fg-mark', 'fg-head', 'fg-body']) assert.ok(app.includes(s), s);
   assert.ok(app.includes('freshGateHtml()'));
   assert.ok(app.includes('freshGateNow()'));
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v45';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v46';"));
   assert.ok(sw.includes("'./ref-data.js'") && sw.includes("'./quotes-data.js'"));
   assert.ok(sw.includes('v45 3-2'));
   const css = read('app/styles.css');

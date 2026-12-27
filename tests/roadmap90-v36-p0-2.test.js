@@ -320,7 +320,8 @@ test('V36P02-7 보호 파일 무변경(diff 0) · P0-2 coverage 행 · 결정성
   }
   /* 2026-12-18 앱 아이콘(PNG) 교체·4계절 색 통일로 의도적으로 바뀐 앱 파일만 diff 를 허용한다(나머지 보호 파일은 diff 0). */
   /* v45 3-2 — 새 데이터 번들(app/quotes-data.js: 비수정 종가 · app/ref-data.js: 거래소 달력+39R 결정)만 추가 허용. */
-  const LOGO_UPDATE = new Set(['app/index.html', 'app/manifest.webmanifest', 'app/sw.js', 'app/app.js', 'app/styles.css', 'app/engine.bundle.js', 'app/quotes-data.js', 'app/ref-data.js']);
+  /* v46 3-3 — SLA 읽기 전용 요약 번들(app/sla-data.js) 추가 허용. */
+  const LOGO_UPDATE = new Set(['app/index.html', 'app/manifest.webmanifest', 'app/sw.js', 'app/app.js', 'app/styles.css', 'app/engine.bundle.js', 'app/quotes-data.js', 'app/ref-data.js', 'app/sla-data.js']);
   /* v45 3-2 — data/market-calendars.json 에 XKRX 2027년 휴장일 16일을 공식 자료로 추가(설계서 §2.2 · 사용자 지시). 달력만 예외. */
   const CALENDAR_UPDATE = new Set(['data/market-calendars.json']);
   const out = execFileSync('git', ['diff', BASE, '--name-only', '--', ...protectedPaths], { cwd: ROOT, encoding: 'utf8' })

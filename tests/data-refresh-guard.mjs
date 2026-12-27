@@ -34,6 +34,8 @@ export const REFRESHABLE_FILES = Object.freeze([
   /* v45 3-2 — 매일 자동 수집이 다시 만드는 새 번들(비수정 종가 · 거래소 달력+39R 결정). */
   'app/quotes-data.js',
   'app/ref-data.js',
+  /* v46 3-3 — 기존 로그 파일만 읽어 만든 SLA 읽기 전용 요약 번들(새 로그·새 기록 없음). */
+  'app/sla-data.js',
 ]);
 
 /** app/quotes-data.js(window.MCQ) 구조 검사 — data/quotes.json 과 같은 모양. */
@@ -79,6 +81,24 @@ export function checkRefPayload(root, ref) {
   for (const k of ['XNYS', 'XKRX']) {
     if (!ex?.[k]?.years || !Object.keys(ex[k].years).length) e.push(`달력 ${k} 없음`);
   }
+  return e;
+}
+
+/** app/sla-data.js(window.MCS) 구조 검사 — v46 3-3 판정 이력 · 운영 무결성(SLA) 읽기 전용 요약 번들. */
+export function checkSlaPayload(s) {
+  const e = [];
+  if (!s || typeof s !== 'object') return ['객체가 아니다'];
+  if (s.kind !== 'sla-view/v1') e.push('kind 손상');
+  if (!Number.isFinite(Date.parse(s.generatedAt))) e.push('generatedAt 없음/형식 오류');
+  if (!s.sample || s.sample.maskMonths !== 12) e.push('sample.maskMonths 12 아님');
+  if (!s.sample?.gate || s.sample.gate.interimMonths !== 36 || s.sample.gate.maxMonths !== 60) e.push('승격 게이트 36/60 손상');
+  if (!Array.isArray(s.sample?.ledgers) || s.sample.ledgers.length < 2) e.push('전진 섀도우 원장 2개 아님');
+  if (!s.hash || !['match', 'mismatch', 'pending', 'none'].includes(s.hash.status)) e.push('hash.status 손상');
+  if (!s.anchors?.XNYS?.lastSession || !s.anchors?.XKRX?.lastSession) e.push('시장별 앵커 없음');
+  if (!s.engine || typeof s.engine !== 'object') e.push('engine 메타 없음');
+  /* 수익률·성과 숫자 키(CAGR·XIRR·MDD)는 번들에 담지 않는다 — 12개월 미만 완전 마스킹을 구조로 보장. */
+  const text = JSON.stringify(s);
+  for (const k of ['"cagr"', '"xirr"', '"mdd"']) if (text.includes(k)) e.push(`성과 숫자 키 ${k} 포함`);
   return e;
 }
 
@@ -288,6 +308,11 @@ export function checkRefreshable(root, rel, opts = {}) {
     if (s.error) return { ok: false, reason: s.error };
     builtAt = s.json?.marketCalendars?.updatedAt ?? s.json?.r39fx?.builtAt ?? null;
     errors = checkRefPayload(root, s.json);
+  } else if (rel === 'app/sla-data.js') {
+    const s = readClientScript(root, rel, 'MCS');
+    if (s.error) return { ok: false, reason: s.error };
+    builtAt = s.json?.generatedAt ?? null;
+    errors = checkSlaPayload(s.json);
   }
 
   if (errors.length) return { ok: false, sha256: hash, builtAt, reason: `구조 무결성 실패 — ${errors.join(' / ')}` };

@@ -2063,8 +2063,9 @@ body {
 .bh-sum p { margin: 4px 0 0; font-size: 11px; color: var(--ink-2); }
 
 /* 백업 모달 · 미리보기 diff */
-.backup-actions { flex-wrap: nowrap; gap: 5px; }
-.backup-actions .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; font-size: 12px; padding: 9px 6px; text-align: center; }
+/* v46 — 390px 모달(내용 폭 350px)에서 버튼 3개(JSON 내보내기 · JSON 불러오기 · 되돌리기)가 잘리지 않고 한 줄에 들어가게 한다. */
+.backup-actions { flex-wrap: nowrap; gap: 6px; }
+.backup-actions .btn { flex: 1 1 auto; min-width: 0; white-space: nowrap; font-size: 12.5px; padding: 10px 8px; text-align: center; overflow: hidden; text-overflow: ellipsis; }
 .backup-file { display: none; }
 .diff { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
 .diff .dh { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
@@ -2081,3 +2082,34 @@ body {
 .backup-errs { margin: 6px 0 0; padding-left: 16px; font-size: 11.5px; color: #7d3f2a; }
 .btn.undo { background: #fff; border: 1px solid #b7bcb0; color: var(--ink-2); }
 .btn.undo[disabled] { opacity: 0.45; cursor: default; }
+
+/* v46 3-3 — 판정 이력 · 운영 무결성(SLA) 읽기 전용 뷰어 (Stone & Forest 톤) */
+.sec-sla { padding: 14px 16px; }
+.sla-details > summary { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; font-weight: 750; color: var(--ink); }
+.sla-details > summary::after { margin-left: auto; }
+.sla-ro { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: #23553d; white-space: nowrap; }
+.sla-body { margin-top: 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.sla-block { border-top: 1px solid var(--line); padding-top: 10px; min-width: 0; }
+.sla-block:first-child { border-top: 0; padding-top: 0; }
+.sla-h { margin: 0 0 6px; font-size: 12.5px; font-weight: 750; color: var(--ink); letter-spacing: -0.01em; }
+.sla-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sla-chip { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: #1f5a3f; font-variant-numeric: tabular-nums; }
+.sla-chip.mask { background: #fff2cc; color: #6f5510; }
+.sla-dim { font-size: 11px; color: var(--ink-3); }
+.sla-note { margin: 6px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line-soft); border-radius: 10px; padding: 8px 10px; word-break: keep-all; overflow-wrap: anywhere; }
+.sla-list { margin: 6px 0 0; padding-left: 16px; font-size: 11.5px; line-height: 1.55; color: var(--ink-2); }
+.sla-list li { margin: 3px 0; overflow-wrap: anywhere; }
+.sla-stats { list-style: none; padding-left: 0; }
+.sla-kv { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.sla-kv li { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 8px; font-size: 11.5px; line-height: 1.55; align-items: start; }
+.sla-k { color: var(--ink-3); font-weight: 700; }
+.sla-v { color: var(--ink-2); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.sla-ok { color: #1f5a3f; }
+.sla-warn { color: #8a452d; }
+.sla-runs { margin-top: 8px; }
+.sla-runs > summary { font-size: 11.5px; font-weight: 700; color: var(--ink-2); }
+.sla-tbl-wrap { overflow-x: auto; margin-top: 6px; -webkit-overflow-scrolling: touch; }
+.sla-tbl { border-collapse: collapse; width: 100%; min-width: 440px; font-size: 11px; font-variant-numeric: tabular-nums; }
+.sla-tbl th { text-align: left; color: var(--ink-3); font-weight: 700; padding: 5px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.sla-tbl td { padding: 5px 6px; border-bottom: 1px solid var(--line-soft); color: var(--ink-2); white-space: nowrap; }
+.sla-foot { margin: 4px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--ink-3); word-break: keep-all; overflow-wrap: anywhere; }

@@ -12,6 +12,8 @@
   /* v45 3-2 — 주문표 기준가(비수정 종가 · window.MCQ) · 거래소 달력+39R 환노출 결정(window.MCR). */
   var QUOTES = window.MCQ || null;
   var REF = window.MCR || null;
+  /* v46 3-3 — 판정 이력 · 운영 무결성(SLA) 읽기 전용 요약 번들(window.MCS). */
+  var SLA = window.MCS || null;
   var BACKUP_STORE = 'mcpwa.backup.v1';
   var PREIMPORT_STORE = 'mcpwa.preImport.v1';
   var BEHAVIOR_STORE = 'mcpwa.behavior.v1';
@@ -1362,6 +1364,268 @@
     };
   }
   /* ---- V45-EXPOSURE-END ---- */
+
+  /* ---------------- v46 3-3 — 판정 이력 · 운영 무결성(SLA) 읽기 전용 뷰어 (순수 함수) ----------------
+   * 합의 C(2026-12-26): 신규 로그 체계 없음 — 기존 로그 파일(수집 기록 · 전진 섀도우 원장 · 관측 밴드 · 월별 스냅숏)만
+   * 읽어 보여 주는 읽기 전용 카드. 12개월 미만은 수익률·성과 숫자를
+   * 완전 마스킹(표본 축적 중 n/12), 12개월 이후에도 판정어 없이 중립 기술통계·관측 밴드 이탈 사실만.
+   * 승격은 사전 등록 36/60개월 게이트를 따른다. 이 블록은 판정·비중·주문·로그를 바꾸지 않는다. */
+  /* ---- V46-SLA-VIEW-START ---- */
+  var SLA_MASK_MONTHS = 12;
+  var SLA_ACCT_LABEL = { 'us-direct': '미국 직투', 'us-isa': '미국 ISA', 'kospi-isa': '한국 ISA' };
+
+  function slaKst(iso) {
+    if (!iso) return '—';
+    var t = Date.parse(iso);
+    if (!isFinite(t)) return String(iso);
+    var d = new Date(t + 9 * 3600 * 1000);
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes());
+  }
+  function slaFullDate(v) {
+    if (!v) return '—';
+    var s = String(v);
+    return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : s;
+  }
+  function slaDurMin(min) {
+    if (min == null || min === '' || !isFinite(Number(min))) return '—';
+    var m = Math.round(Number(min));
+    var sign = m < 0 ? '-' : '';
+    var abs = Math.abs(m);
+    if (abs < 60) return sign + abs + '분';
+    var h = Math.floor(abs / 60);
+    var r = abs % 60;
+    return sign + h + '시간' + (r ? ' ' + r + '분' : '');
+  }
+  function slaShortSha(sha) {
+    if (!sha) return '—';
+    var s = String(sha);
+    return s.length > 16 ? s.slice(0, 8) + '…' + s.slice(-6) : s;
+  }
+  function slaNum(n) {
+    if (n == null || !isFinite(Number(n))) return '—';
+    return String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function slaSampleMonths(sla) {
+    var s = sla && sla.sample;
+    if (!s) return 0;
+    var n = Number(s.n);
+    if (isFinite(n) && n >= 0) return Math.floor(n);
+    var mx = 0;
+    if (Array.isArray(s.ledgers)) s.ledgers.forEach(function (l) { var k = Number(l && l.observationCount); if (isFinite(k) && k > mx) mx = Math.floor(k); });
+    return mx;
+  }
+  function slaSampleMasked(sla) { return slaSampleMonths(sla) < SLA_MASK_MONTHS; }
+  function slaSampleLabel(sla) {
+    var n = slaSampleMonths(sla);
+    return slaSampleMasked(sla) ? '표본 축적 중 ' + n + '/' + SLA_MASK_MONTHS : '관측 ' + n + '개월';
+  }
+  function slaHashLabel(status) {
+    return status === 'match' ? '일치' : status === 'mismatch' ? '불일치' : status === 'pending' ? '대기' : '없음';
+  }
+  function slaStrategyText(strategy) {
+    if (!strategy) return '—';
+    if (typeof strategy === 'string') return strategy;
+    var bits = [];
+    if (strategy.text) bits.push(String(strategy.text).replace(/^없음\s*—\s*/, ''));
+    if (strategy.bandPp != null) bits.push('밴드 ±' + strategy.bandPp + '%p');
+    if (strategy.dcaKrwPerMonth != null) bits.push('월 ' + slaNum(strategy.dcaKrwPerMonth) + '원');
+    if (strategy.costBps != null) bits.push('비용 ' + strategy.costBps + 'bp');
+    if (strategy.taxRate != null) bits.push('세금 ' + Math.round(Number(strategy.taxRate) * 100) + '%');
+    return bits.join(' · ') || '—';
+  }
+
+  /** 표본 누적 상태 — 12개월 미만이면 중립 기술통계·관측 밴드 사실도 그리지 않는다(완전 마스킹). */
+  function slaSampleHtml(sla) {
+    var s = (sla && sla.sample) || {};
+    var n = slaSampleMonths(sla);
+    var masked = slaSampleMasked(sla);
+    var gate = s.gate || {};
+    var interim = gate.interimMonths != null ? gate.interimMonths : gate.r39InterimMonths != null ? gate.r39InterimMonths : 36;
+    var finalM = gate.maxMonths != null ? gate.maxMonths : gate.r39FinalMonths != null ? gate.r39FinalMonths : 60;
+    var evalMonths = Array.isArray(gate.evaluationMonths) && gate.evaluationMonths.length ? gate.evaluationMonths : [36, 48, 60];
+    var out = '<div class="sla-block">';
+    out += '<h3 class="sla-h">표본 누적 상태</h3>';
+    out += '<div class="sla-row"><span class="sla-chip' + (masked ? ' mask' : '') + '">' + esc(slaSampleLabel(sla)) + '</span>' +
+      '<span class="sla-dim">O0 2026-12-31 봉인 이후 완료된 월 기준</span></div>';
+    if (masked) {
+      out += '<p class="sla-note">12개월 미만 — 수익률·성과 숫자를 표시하지 않습니다(완전 마스킹).</p>';
+    } else {
+      out += '<p class="sla-note">관측 ' + n + '개월 — 수익률은 중립 기술통계로만 병기하고, 관측 밴드 이탈은 판정어 없이 사실만 적습니다.</p>';
+      if (Array.isArray(s.neutralStats) && s.neutralStats.length) {
+        out += '<ul class="sla-list sla-stats">' + s.neutralStats.map(function (x) {
+          return '<li><b>' + esc(String(x && x.label != null ? x.label : '')) + '</b> ' + esc(String(x && x.value != null ? x.value : '')) + '</li>';
+        }).join('') + '</ul>';
+      }
+      if (Array.isArray(s.observedBand) && s.observedBand.length) {
+        out += '<ul class="sla-list">' + s.observedBand.map(function (x) { return '<li>' + esc(String(x)) + '</li>'; }).join('') + '</ul>';
+      }
+    }
+    out += '<p class="sla-note"><b>승격 게이트</b> — 사전 등록 평가 시점 ' + evalMonths.map(function (m) { return esc(String(m)); }).join(' · ') + '개월(최대 관측 ' + esc(String(finalM)) + '개월). ' +
+      esc(String(interim)) + '개월은 승격 심사가 아닌 1차 안전성 점검이며, 최종 승격 판단은 ' + esc(String(finalM)) + '개월 게이트를 따릅니다.</p>';
+    var ledgers = Array.isArray(s.ledgers) ? s.ledgers : [];
+    if (ledgers.length) {
+      out += '<ul class="sla-list">' + ledgers.map(function (l) {
+        var accts = Array.isArray(l.accounts) && l.accounts.length ? ' (' + l.accounts.map(function (id) { return SLA_ACCT_LABEL[id] || id; }).join(' · ') + ')' : '';
+        var anchor = l.anchorPending || !l.anchorDate ? 'anchor 대기' : 'anchor ' + slaFullDate(l.anchorDate);
+        var miss = Number(l.missingMonths) > 0 ? ' · 결측 월 ' + l.missingMonths + '개월' : ' · 결측 월 없음';
+        var line = '<b>' + esc(String(l.label || l.id || '전진 섀도우')) + '</b>' + esc(accts) + ' — 관측 ' + esc(String(l.observationCount != null ? l.observationCount : 0)) + '개월 · 관측 ' +
+          esc(String(l.observationsLen != null ? l.observationsLen : 0)) + '건 · 평가 ' + esc(String(l.evaluationsLen != null ? l.evaluationsLen : 0)) + '건 · ' + esc(anchor) + esc(miss);
+        if (l.status) line += '<br /><span class="sla-dim">상태: ' + esc(String(l.status)) + '</span>';
+        if (l.operational && l.operational.liveReplacementApproved != null) line += '<br /><span class="sla-dim">실전 교체 승인: ' + (l.operational.liveReplacementApproved ? '있음' : '없음') + '</span>';
+        return '<li>' + line + '</li>';
+      }).join('') + '</ul>';
+    }
+    return out + '</div>';
+  }
+
+  /** 사전 합의 관측 밴드(36R L0 밴드) — 사실 요약만(수익률 숫자는 담지 않는다). */
+  function slaBandHtml(sla) {
+    var b = sla && sla.band;
+    if (!b) return '';
+    var bands = Array.isArray(b.bandsPp) && b.bandsPp.length ? b.bandsPp.map(function (p) { return '±' + p + '%p'; }).join(' · ') : '—';
+    var hist = b.historicalReference || {};
+    var accs = hist.accounts && typeof hist.accounts === 'object' ? Object.keys(hist.accounts) : [];
+    var facts = accs.map(function (k) {
+      var x = hist.accounts[k] || {};
+      var fg = Array.isArray(x.failedGates) && x.failedGates.length ? '사전 게이트 미충족 ' + x.failedGates.join('·') : '사전 게이트 미충족 없음';
+      return (SLA_ACCT_LABEL[k] || k) + ' ' + fg;
+    }).join(' / ');
+    return '<p class="sla-note"><b>사전 합의 관측 밴드(36R L0 밴드 · ' + esc(slaFullDate(b.generatedAt)) + ')</b> — 밴드 ' + esc(bands) +
+      (b.allowedMddPct != null ? ' · MDD 한도 ' + esc(String(b.allowedMddPct)) + '%' : '') +
+      '. 역사 참고 구간(2016~2026) 게이트 사실: ' + esc(facts || '기록 없음') + ' — 역사 참고이며 승격 판정이 아닙니다.</p>';
+  }
+
+  /** 자동 수집 · 봉인 SLA 블록. */
+  function slaLiveHtml(sla) {
+    var live = (sla && sla.live) || {};
+    var hash = (sla && sla.hash) || {};
+    var anchors = (sla && sla.anchors) || {};
+    var o0 = (sla && sla.o0) || {};
+    var ev = sla && sla.evidence ? sla.evidence : null;
+    var recent = Array.isArray(live.recent) ? live.recent : [];
+    var latest = recent[0] || null;
+    var xUs = anchors.XNYS || {};
+    var xKr = anchors.XKRX || {};
+    var rows = [];
+    if (latest && latest.at) {
+      rows.push(['최근 수집', '<b>' + esc(slaKst(latest.at)) + ' KST</b> · seq ' + esc(String(latest.seq != null ? latest.seq : '—')) + ' · ' + esc(String(latest.workflow || '—')) + '(' + esc(String(latest.event || '—')) + ') · 커밋 ' + esc(String(latest.commit || '—')) + ' · run ' + esc(String(latest.runId || '—'))]);
+      var res = esc(String(latest.result || '기록됨'));
+      if (live.recent24h === true) res += ' · 최근 24시간 내 갱신 기록 있음';
+      else if (live.recent24h === false) res += ' · 최근 24시간 초과 — 갱신 지연 가능';
+      rows.push(['최근 실행', res]);
+      var lag = esc(slaDurMin(latest.buildLagMin)) + ' (기록 − 빌드)';
+      if (latest.cronLagMin != null) lag += ' · cron 예정 대비 +' + esc(slaDurMin(latest.cronLagMin));
+      else lag += ' · 수동 실행';
+      rows.push(['수집 지연', lag]);
+    } else {
+      rows.push(['최근 수집', '기록 0건 — 자동 수집 기록이 없습니다']);
+      rows.push(['수집 지연', '—']);
+    }
+    var logLine = 'live-update-log entries ' + esc(String(live.entryCount != null ? live.entryCount : 0)) + '건';
+    if (live.updatedAt) logLine += ' · 최신 갱신 ' + esc(slaKst(live.updatedAt)) + ' KST';
+    if (live.maxGapMin != null) logLine += ' · 기록 간격 최대 ' + esc(slaDurMin(live.maxGapMin)) + ' · 24시간 초과 공백 ' + esc(String(live.gapsOver24h != null ? live.gapsOver24h : 0)) + '회';
+    rows.push(['수집 기록', logLine]);
+
+    var anchorTxt = o0.sealed ? 'anchor 기록됨' : 'anchor 대기';
+    var o0Text = '<b>' + (o0.sealed ? '봉인됨' : '대기') + '</b> — ' + esc(String(o0.scheduledSeal || '2026-12-31 18:00 KST')) + ' 예정' +
+      ' · 시장별 앵커 XNYS ' + esc(slaFullDate(xUs.lastSession)) + (xUs.monthEndHoliday ? '' : ' 정상 거래일') +
+      ' · XKRX ' + esc(slaFullDate(xKr.lastSession)) + (xKr.monthEndHoliday ? ' (' + esc(String(xKr.holidayName || '휴장')) + ' → 직전 거래일)' : '') +
+      ' · 현재 관측 ' + esc(String(o0.observationCount != null ? o0.observationCount : 0)) + '건 / ' + anchorTxt;
+    if (ev) o0Text += ' · P0 증빙 passed ' + (ev.passed ? 'true' : 'false') + ' · o0Approved ' + (ev.o0Approved ? 'true' : 'false');
+    rows.push(['O0 기준선 봉인', o0Text]);
+
+    var hStatus = hash.status || 'none';
+    var hText = '<b class="sla-' + (hStatus === 'match' ? 'ok' : hStatus === 'mismatch' ? 'warn' : 'dim') + '">' + esc(slaHashLabel(hStatus)) + '</b>';
+    if (hStatus === 'match') {
+      hText += ' — data/backtest.json SHA-256 ' + esc(slaShortSha(hash.currentSha256)) + ' == 최신 기록 sha256After · 기준선 대조 완료 · 체인 ' + esc(String(hash.checkedEntries != null ? hash.checkedEntries : 0)) + '/' + esc(String(live.entryCount != null ? live.entryCount : hash.checkedEntries != null ? hash.checkedEntries : 0)) + '건';
+    } else if (hStatus === 'mismatch') {
+      hText += ' — ' + esc(hash.brokenAt === 'current' ? '현재 data/backtest.json 해시가 최신 기록과 다름' : 'seq ' + String(hash.brokenAt) + ' 연결 불일치') +
+        ' · 현재 ' + esc(slaShortSha(hash.currentSha256)) + ' vs 기록 ' + esc(slaShortSha(hash.lastLoggedSha256));
+    } else if (hStatus === 'pending') {
+      hText += ' — 기준선만 있고 수집 기록 0건';
+    } else {
+      hText += ' — live-update-log 또는 기준선 해시 없음';
+    }
+    rows.push(['해시 무결성', hText]);
+
+    var ledgers = sla && sla.sample && Array.isArray(sla.sample.ledgers) ? sla.sample.ledgers : [];
+    var missSum = 0;
+    ledgers.forEach(function (l) { var m = Number(l && l.missingMonths); if (isFinite(m) && m > 0) missSum += m; });
+    var n = slaSampleMonths(sla);
+    rows.push(['결측 월', (missSum > 0 ? esc(String(missSum)) + '개월' : '없음') + ' — 관측 ' + esc(String(n)) + '개월' + (n === 0 ? ' (관측 시작 전)' : '')]);
+
+    var snaps = Array.isArray(sla && sla.macroSnapshots) ? sla.macroSnapshots : [];
+    if (snaps.length) {
+      rows.push(['월별 스냅숏', snaps.map(function (s) {
+        var c = s.counts || {};
+        return esc(String(s.month || '—')) + (s.attempt != null ? ' (attempt ' + esc(String(s.attempt)) + ')' : '') + ' · ' +
+          esc(String(s.capturedAtLocal || slaKst(s.capturedAt) + ' KST')) + ' · sources ' + esc(String(c.sources != null ? c.sources : '—')) +
+          ' · warnings ' + esc(String(c.warnings != null ? c.warnings : s.warningsCount != null ? s.warningsCount : '—')) +
+          ' · missing ' + esc(String(c.missing != null ? c.missing : s.missingCount != null ? s.missingCount : '—'));
+      }).join(' / ')]);
+    } else {
+      rows.push(['월별 스냅숏', '스냅숏 없음']);
+    }
+
+    var out = '<div class="sla-block">';
+    out += '<h3 class="sla-h">자동 수집 · 봉인 SLA</h3>';
+    out += '<ul class="sla-kv">' + rows.map(function (r) { return '<li><span class="sla-k">' + r[0] + '</span><span class="sla-v">' + r[1] + '</span></li>'; }).join('') + '</ul>';
+    if (recent.length) {
+      out += '<details class="sla-runs"><summary>최근 수집 기록 ' + recent.length + '건 보기</summary>' +
+        '<div class="sla-tbl-wrap"><table class="sla-tbl"><thead><tr><th>seq</th><th>시각(KST)</th><th>워크플로</th><th>커밋</th><th>변경</th><th>지연</th></tr></thead><tbody>' +
+        recent.map(function (r) {
+          var lagCell = slaDurMin(r.buildLagMin) + (r.cronLagMin != null ? ' · +' + slaDurMin(r.cronLagMin) : '');
+          return '<tr><td>' + esc(String(r.seq != null ? r.seq : '—')) + '</td><td>' + esc(slaKst(r.at)) + '</td><td>' + esc(String(r.workflow || '—')) +
+            (r.event === 'schedule' ? '' : ' <span class="sla-dim">수동</span>') + '</td><td>' + esc(String(r.commit || '—')) + '</td><td>' +
+            esc(String(r.changedCount != null ? r.changedCount : '—')) + '개</td><td>' + esc(lagCell) + '</td></tr>';
+        }).join('') + '</tbody></table></div></details>';
+    }
+    return out + '</div>';
+  }
+
+  /** 엔진 · 전략 스냅숏 블록 (읽기 전용 메타). */
+  function slaEngineHtml(sla) {
+    var eng = (sla && sla.engine) || {};
+    var ev = sla && sla.evidence ? sla.evidence : null;
+    var ends = eng.backtestEnds && typeof eng.backtestEnds === 'object' ? eng.backtestEnds : {};
+    var endsTxt = Object.keys(ends).map(function (k) { return (SLA_ACCT_LABEL[k] || k) + ' ' + slaFullDate(ends[k]); }).join(' · ');
+    var rows = [];
+    rows.push(['앱 · 엔진', '앱 캐시 ' + esc(String(eng.cache || '—')) + ' · 엔진 번들 ' + esc(slaShortSha(eng.engineBundleSha256))]);
+    rows.push(['데이터 기준', 'data/backtest.json builtAt ' + esc(slaKst(eng.backtestBuiltAt)) + ' KST' + (endsTxt ? ' · 종가 기준일 ' + esc(endsTxt) : '') + ' · SHA-256 ' + esc(slaShortSha(eng.backtestSha256))]);
+    if (eng.cycleBuiltAt || eng.cycleUsAsOf || eng.cycleKrAsOf) {
+      rows.push(['사이클 기준월', '미국 ' + esc(String(eng.cycleUsAsOf || '—')) + ' · 한국 ' + esc(String(eng.cycleKrAsOf || '—')) + ' · 데이터 ' + esc(slaKst(eng.cycleBuiltAt)) + ' KST']);
+    }
+    if (ev) {
+      var testsTxt = Array.isArray(ev.tests) && ev.tests.length ? ' · tests ' + ev.tests.map(function (t) { return String(t.pass != null ? t.pass : '—') + '/' + String(t.total != null ? t.total : '—'); }).join(', ') : '';
+      rows.push(['P0 증빙', 'passed ' + (ev.passed ? 'true' : 'false') + ' · codeCommit ' + esc(String(ev.codeCommit || '—')) + ' · o0Approved ' + (ev.o0Approved ? 'true' : 'false') + esc(testsTxt) + ' · ' + esc(slaKst(ev.generatedAt)) + ' KST']);
+    }
+    var ledgers = sla && sla.sample && Array.isArray(sla.sample.ledgers) ? sla.sample.ledgers : [];
+    if (ledgers.length) {
+      rows.push(['전략 스냅숏', ledgers.map(function (l) { return esc(String(l.label || l.id || '원장')) + ': ' + esc(slaStrategyText(l.strategy)); }).join(' · ')]);
+    }
+    var out = '<div class="sla-block">';
+    out += '<h3 class="sla-h">엔진 · 전략 스냅숏</h3>';
+    out += '<ul class="sla-kv">' + rows.map(function (r) { return '<li><span class="sla-k">' + r[0] + '</span><span class="sla-v">' + r[1] + '</span></li>'; }).join('') + '</ul>';
+    return out + '</div>';
+  }
+
+  /** 메인 — 판정 이력 · 운영 무결성(SLA) 읽기 전용 카드(접힌 details). 자료가 없어도 안전하게 그린다. */
+  function slaViewHtml(sla) {
+    var a = sla && typeof sla === 'object' && sla.kind ? sla : null;
+    var head = '<summary>판정 이력 · 운영 무결성(SLA) <span class="sla-ro">읽기 전용</span></summary>';
+    if (!a) {
+      return '<section class="card sec-sla" id="sla-viewer"><details class="sla-details">' + head +
+        '<div class="sla-body"><p class="sla-note">SLA 자료가 없습니다 — app/sla-data.js 번들을 찾지 못했거나 비어 있습니다(읽기 전용). 이 카드는 판정·비중·주문·로그를 바꾸지 않습니다.</p></div>' +
+        '</details></section>';
+    }
+    return '<section class="card sec-sla" id="sla-viewer"><details class="sla-details">' + head +
+      '<div class="sla-body">' +
+      slaSampleHtml(a) + slaBandHtml(a) + slaLiveHtml(a) + slaEngineHtml(a) +
+      '<p class="sla-foot">읽기 전용 — 기존 로그 파일(수집 기록 · 전진 섀도우 원장 · 관측 밴드 · 월별 스냅숏)만 읽어 만든 요약입니다. 새 기록·판정·평가를 만들지 않으며 판단·비중·주문·로그를 바꾸지 않습니다. · 번들 생성 ' + esc(slaKst(a.generatedAt)) + ' KST</p>' +
+      '</div></details></section>';
+  }
+  /* ---- V46-SLA-VIEW-END ---- */
 
   function v26ShareFor(account) {
     var v = MCC && MCC.v26;
@@ -4762,8 +5026,10 @@
     var refNote = pv
       ? '<p class="note ref-note"><b>참고 — 오리지널 4계절(L0) 분석</b> · 현재 전략 <b>' + esc(activeLabel) + '</b>' + (pv.meta.fixed ? '은 계절 신호를 쓰지 않는 완전 고정형입니다.' : '은 L0 기반 계절 규칙(C6 ON · ±1%p 밴드)입니다.') + ' 아래 4축·국면·안전 규칙 상세는 L0 분석(참고)이며, 목표 비중·주문은 위 30초 판단·1분 주문표·이번 달 조정이 기준입니다.</p>'
       : '';
+    /* v46 3-3 — 판정 이력 · 운영 무결성(SLA) 읽기 전용 카드(접힘)를 맨 아래에 붙인다. */
+    var slaCard = slaViewHtml(SLA);
     if (!wide) {
-      return banner + refNote + sectionAxes() + sectionRegimeMix() + sectionOrders() + sectionChecks() + sectionStopList() + sectionData() + sectionGlossary();
+      return banner + refNote + sectionAxes() + sectionRegimeMix() + sectionOrders() + sectionChecks() + sectionStopList() + sectionData() + sectionGlossary() + slaCard;
     }
     return (
       banner +
@@ -4774,7 +5040,8 @@
       '</div>' +
       sectionStopList() +
       sectionData() +
-      sectionGlossary()
+      sectionGlossary() +
+      slaCard
     );
   }
 
@@ -6319,8 +6586,8 @@
       '<label class="btn ghost" for="backup-file">JSON 불러오기</label>' +
       '<input type="file" id="backup-file" accept=".json,application/json" class="backup-file" />' +
       (pre
-        ? '<button type="button" class="btn undo" data-x="backup-undo">이전 상태로 되돌리기</button>'
-        : '<button type="button" class="btn undo" data-x="backup-undo" disabled>이전 상태로 되돌리기</button>') +
+        ? '<button type="button" class="btn undo" data-x="backup-undo" title="이전 상태로 되돌리기 — 적용 직전 자동 스냅샷으로 복구" aria-label="이전 상태로 되돌리기">되돌리기</button>'
+        : '<button type="button" class="btn undo" data-x="backup-undo" title="이전 상태로 되돌리기 — 적용 직전 자동 스냅샷이 있을 때만 활성" aria-label="이전 상태로 되돌리기" disabled>되돌리기</button>') +
       '</div>' +
       (pre ? '<p class="note">적용 직전 자동 스냅샷이 있습니다 (' + esc(String(pre.at || '').replace('T', ' ').slice(0, 19)) + ') — 1회 되돌리기로 그 상태로 복구합니다.</p>' : '') +
       '<p class="note"><b>체크섬(SHA-256)</b> — ' + esc(BACKUP_CHECKSUM_LIMIT) + '</p>' +

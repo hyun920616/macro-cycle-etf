@@ -87,11 +87,18 @@
      ⑥ 조건부 3계좌 통합 익스포저 1줄 바(보유 입력 있을 때만, 부분 집계 n/3 계좌, 미입력은 0%가 아닌 미입력, r39-fx.json U0 가정)
      ⑦ 3-1 valuationGate 결측 표시 정정(미적용(결측) 36/36, 산식·가중치 불변) ⑧ D-1 주문 기준가 비수정 종가 data/quotes.json→app/quotes-data.js(window.MCQ),
      saved.price → quotes → 픽스처 순, 엔진 holdingsFor 불변 ⑨ data/market-calendars.json XKRX 2027 휴장일 16일 추가 → app/ref-data.js(window.MCR: 달력+39R 결정).
-     판정 엔진·전략 비중·목표치·L0 아카이브·Dual-K75·AllStatic-Def10-K75·TAB1_GOLDEN_SHA·기존 로그 스키마 불변 — 캐시 v45. */
-const CACHE = 'macro-cycle-v45';
-const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+     판정 엔진·전략 비중·목표치·L0 아카이브·Dual-K75·AllStatic-Def10-K75·TAB1_GOLDEN_SHA·기존 로그 스키마 불변 — 캐시 v45.
+   2026-12-27 v46 3-3 (AI 단톡방 합의 C · O0 출력 불변): 오늘의 판단 맨 아래에 '판정 이력 · 운영 무결성(SLA)' 읽기 전용 접힌 카드를
+     추가한다(기존 로그 파일 live-update-log · r36/r39 shadow-log · r36-l0-band · macro-snapshots · market-calendars · P0 증빙만 읽어
+     만든 app/sla-data.js → window.MCS 요약을 표시, 새 로그 체계·새 기록 없음). 12개월 미만은 수익률·성과 숫자 완전 마스킹
+     (`표본 축적 중 n/12`), 12개월 이후에도 판정어 없이 중립 기술통계·관측 밴드 이탈 사실만 — 승격은 사전 등록 36/60개월 게이트.
+     O0 기준선 봉인 상태(12/31 XNYS · 12/30 XKRX 앵커) · 해시 무결성(일치/대기/없음) · 수집 지연 · 엔진·전략 스냅숏 메타 표기.
+     함께: 백업 모달 세 번째 버튼 라벨을 '되돌리기'로 줄여 390px에서 글자 잘림 없이 한 줄에 들어가게 함.
+     판정 엔진·전략 비중·목표치·L0 아카이브·TAB1_GOLDEN_SHA·기존 로그 스키마 불변 — 캐시 v46. */
+const CACHE = 'macro-cycle-v46';
+const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js', './sla-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
-const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js'];
+const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js', './sla-data.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
