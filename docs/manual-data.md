@@ -1,4 +1,4 @@
-# 수동 데이터 관리표 — 목록·발표 주기·갱신 절차 (26라운드 → 41라운드 갱신, 2026-12-17)
+# 수동 데이터 관리표 — 목록·발표 주기·갱신 절차 (2026-12-28 갱신)
 
 앱의 **1번 탭(오늘의 판단)** 은 아래 20개 값으로 국면·축 점수를 계산하고,
 **2번 탭(경기 사이클)** 은 `data/cycle.json`(FRED·ECOS·KOSIS 자동)을 따로 쓴다.
@@ -85,7 +85,7 @@
 2. **개정치** — 과거 값이 다시 계산돼 발표 시점 값과 0.5%p 안팎 어긋난다.
 3. **계열 이상치** — 2026년 수출 전년비가 1.5~2배로 뛰는 구간이라(계열 개편 의심) 그대로 흘리면 1번 탭 점수가 흔들린다.
 
-그래서 kr-4 는 지금처럼 **관세청 확정치를 발표일에 직접 넣는다**(아래 4절).
+그래서 kr-4 는 지금처럼 **발표일에 직접 넣는다**(아래 4절).
 
 ### 3-4. 급변 가드
 
@@ -129,35 +129,24 @@ node tools/build_manual_kr.mjs --dry-run                   # 파일을 쓰지 �
 node tools/build_manual_kr.mjs --key=sample                # 공개 sample 키(호출당 10행)로 점검
 ```
 
-### 4-2. 수출(kr-4) — 매달 직접
+### 4-2. 미국 ISM 3종 · 한국 수출(kr-4) — 매달 직접
 
-```
-1) 관세청 확정치 확인      → 산업통상부 '수출입 동향' 보도자료(매월 1일 잠정 · 15일 확정).
-2) 세 값 밀기              → current ← 새 값, prior ← 지난 값, prior2 ← 그 전 값.
-   obsDate=기준월 말일 · releaseDate=발표일 · nextRelease=다음 발표일 · source=보도자료 URL · note=한 줄 근거.
-3) 점수행 재계산           → node tools/build_manual_kr.mjs (kr-4 는 건드리지 않고 점수행만 다시 계산한다)
-4) 번들·검증               → node tools/build-bundle.mjs && node --test tests/*.test.js
-5) 배포                    → app/sw.js 의 CACHE 버전을 올리고(현재 v33) 커밋·푸시.
-```
-
-`excelScoreRows` 는 이제 **손으로 고치지 않는다** — `build_manual_kr.mjs` 가 엔진(`legacyRegimeTable`)으로 계산해 넣는다.
-(예전 미국 ISM 3종만 수동으로 맞추는 절차는 그대로다: 아래 명령.)
+발표를 확인한 뒤 한 줄로 넣는다(`tools/set_manual.mjs`, 2026-12-28).
 
 ```bash
-node --input-type=module -e "
-import fs from 'node:fs';
-import { legacyRegimeTable } from './engine/scoring.js';
-const f='fixtures/macro-us.json';
-const ids=['us-1','us-2','us-3'];
-const d=JSON.parse(fs.readFileSync(f,'utf8'));
-const t=legacyRegimeTable(d.market,d.indicators);
-d.indicators.forEach((ind,i)=>{ if(!ids.includes(ind.id)||!ind.excelScoreRows) return;
-  const r=t.rows[i];
-  for (const k of ['winter','spring','summer','autumn']) { ind.excelScoreRows[k]=[r.current[k]]; ind.excelScoreRows['prior'+k[0].toUpperCase()+k.slice(1)]=[r.prior[k]]; }
-});
-fs.writeFileSync(f, JSON.stringify(d,null,2)+'\n');
-"
+# ISM 제조업(us-1 PMI · us-2 신규주문). --month 는 자료가 가리키는 달, --released 는 발표일이다
+node tools/set_manual.mjs us-1=48.9 us-2=47.0 --month=2026-12 --released=2027-01-05 --next=2027-02-01 --source=https://www.ismworld.org/…
+# ISM 서비스는 이틀 뒤에 따로 넣는다
+node tools/set_manual.mjs us-3=51.2 --month=2026-12 --released=2027-01-07 --next=2027-02-03 --source=https://www.ismworld.org/…
+# 한국 수출 — 1일 잠정치를 넣고, 15일 확정치가 나오면 같은 달을 다시 넣는다(정정: 지난 값은 밀지 않는다)
+node tools/set_manual.mjs kr-4=12.3 --month=2026-12 --released=2027-01-01 --next=2027-01-15 --source=https://www.korea.kr/…
+npm test
 ```
+
+- 값 밀기(현재 → 전월 → 2개월 전), 증감, 날짜, 점수행(`excelScoreRows`), 번들까지 한 번에 바꾼다. `--dry-run` 이면 결과만 보여 준다.
+- 달을 건너뛰거나, 발표일이 아직 오지 않았거나, 있을 법한 범위를 벗어나면 넣지 않고 이유를 말한다.
+- 예전 절차는 점수행을 따로 계산해 붙이는 방식이었다. 빠뜨리면 시험이 실패하고 자료 수집까지 멈췄다.
+- `app/sw.js` 의 캐시 버전은 올리지 않는다. `app/fixtures.js` 는 네트워크에서 먼저 받는다.
 
 주의: `fixtures/` 의 JSON 은 **들여쓰기 2칸·비ASCII 그대로**로 저장한다.
 `15.0` 같은 실수 표기가 `15` 로 바뀌면 diff 가 지저분해진다(값은 같다). `build_manual_kr.mjs` 의 `toJsonText()` 가
@@ -168,7 +157,9 @@ fs.writeFileSync(f, JSON.stringify(d,null,2)+'\n');
 | 테스트 | 잠그는 내용 |
 |---|---|
 | `tests/round41-kr9.test.js` | 계열 선택·계산(전월비·전년동월비·차이·레벨·분기), 급변 가드, kr-4 보존, **점수행·국면 적합도 불변**(겨울 19.0 · 봄 17.33 · 여름 70.0 · 가을 55.33), 메타(자동 9/수동 1), 저장 표기, ECOS 파싱, 발표일 규칙 |
-| `tests/round26.test.js` | 지표 값·발표일 잠금(41라운드 값으로 갱신) |
+| `tests/live-macro.test.js` | 지금 쓰는 두 파일의 형식·날짜 순서·증감·점수행. 값은 맞추지 않는다 |
+| `tests/set-manual.test.js` | 손 입력 도구 — 값 밀기, 정정, 점수행, 잘못된 입력 거부 |
+| `tests/round26.test.js` | 2026-12-27 사본(`tests/fixtures/2026-12/`)의 지표 값·발표일 |
 | `tests/fixtures.test.js` C1 | macro-us 는 수동 스냅숏, macro-kr 은 `auto-9-manual-1` |
 | `tools/verify_r26_manual.mjs` | 기준월·경과일·판정 요약 |
 

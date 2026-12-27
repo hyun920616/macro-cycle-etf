@@ -4,8 +4,10 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { macroKR, macroUS } from './helpers.mjs';
+import { live } from './helpers.mjs';
 import { legacyRegimeTable } from '../engine/scoring.js';
+
+const { macroKR, macroUS } = live;
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 for (const [market, macro] of [['us', macroUS], ['kr', macroKR]]) {

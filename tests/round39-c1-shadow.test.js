@@ -62,11 +62,14 @@ const sha256 = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).dig
  * 시험용 가상 데이터 — 원장 파일에는 절대 쓰지 않는다(파일에 저장하지 않음).
  * 실제 계좌의 12자산·역할·계절 배분은 그대로 두고, 날짜·가격만 앞으로 이어 붙인다.
  * ------------------------------------------------------------------ */
+/** 이어 붙이기 전의 실제 자료는 여기까지만 쓴다. 그 뒤 시장이 크게 움직여도 시험의 전제가 바뀌지 않는다. */
+const REAL_UNTIL = '2026-12-24';
 function futureData(months = 3) {
   const acc = BT.accounts['kospi-isa'];
-  const dates = [...acc.dates];
-  const prices = Object.fromEntries(acc.keys.map((k) => [k, [...acc.prices[k]]]));
-  const last = new Date(`${acc.dates.at(-1)}T00:00:00Z`);
+  const cut = acc.dates.filter((d) => d <= REAL_UNTIL).length;
+  const dates = acc.dates.slice(0, cut);
+  const prices = Object.fromEntries(acc.keys.map((k) => [k, acc.prices[k].slice(0, cut)]));
+  const last = new Date(`${dates.at(-1)}T00:00:00Z`);
   const end = new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() + months + 1, 0));
   let n = 0;
   for (let d = new Date(last.getTime() + 86400000); d <= end; d = new Date(d.getTime() + 86400000)) {

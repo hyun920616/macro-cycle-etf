@@ -104,12 +104,13 @@ test('27-① classifySides — NFCI 결측은 완화가 아니라 "신용 미확
 });
 
 test('27-① 데이터 — 한국 cycle.json 은 이제 "신용 미확인"으로 적고, 미국 결측 행도 같은 규칙', () => {
-  const krWhy = cycleData.kr.current.why;
-  assert.match(krWhy, /신용 미확인\(데이터 미연동\)/, krWhy);
-  assert.equal(krWhy.includes('신용 여건 완화'), false);
+  /* 신용 문구는 여름일 때만 붙는다. 문장은 여름이던 2026-12-27 사본으로 보고, 지금 자료는 '완화'라고 적지 않는지만 본다. */
+  const kr = json('tests/fixtures/2026-12/cycle-current.json').kr;
+  assert.match(kr.why, /신용 미확인\(데이터 미연동\)/, kr.why);
+  assert.equal(cycleData.kr.current.why.includes('신용 여건 완화'), false);
   assert.equal(cycleData.kr.current.creditState, 'unknown');
   /* 히어로 원인 줄(displayVerdict.why)에도 같은 사실이 실린다 — 화면에서 보는 문장. */
-  const d = displayVerdict(cycleData.kr.current, seasonWeights(cycleData.kr.current));
+  const d = displayVerdict(kr, seasonWeights(kr));
   assert.match(d.why, /신용 미확인\(데이터 미연동\)/, d.why);
   const dUs = displayVerdict(cycleData.us.current, seasonWeights(cycleData.us.current));
   assert.match(dUs.why, /신용 (조임|완화|중립)/, dUs.why);

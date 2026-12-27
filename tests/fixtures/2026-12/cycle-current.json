@@ -1,0 +1,392 @@
+{
+ "note": "2026-12-27 수집분 data/cycle.json 의 us.current · kr.current 를 그대로 옮긴 사본. 그날 확인한 값을 적어 둔 시험이 쓴다.",
+ "us": {
+  "asOf": "2026-11",
+  "season": "spring",
+  "quadrant": "autumn",
+  "label": "가을",
+  "en": "Late",
+  "grade": "둔화",
+  "icon": "🍂",
+  "phase": "Late (둔화)",
+  "color": "#a86b3a",
+  "status": "weak",
+  "statusLabel": "확정 유보 — 신호 약함",
+  "strength": "weak",
+  "streak": 0,
+  "boundary": "여름(Mid) ↔ 가을(Late) 경계",
+  "g": 0.037,
+  "dG": -0.045,
+  "i": 0.769,
+  "r": 1.62,
+  "nfci": -0.431,
+  "pivot": false,
+  "why": "경기 둔화 + 물가 재가속 + 실질금리 긴축 · 경기 G 중립(±0.15 안), 2025-11 이후 하강 방향 유지",
+  "trigger": "경기 신호가 약합니다. G 가 +0.15 를 넘어 2개월 이어지면 '여름' 확정, G 가 −0.15 아래로 꺾이면 '가을'로 갑니다.",
+  "cond": {
+   "gUp": true,
+   "gDown": false,
+   "pAcc": true,
+   "pDec": false,
+   "tight": true,
+   "pivot": false,
+   "gSide": "down",
+   "iSide": "up"
+  },
+  "parts": {
+   "cfnai": -0.05,
+   "cfnaiZ": 0.015,
+   "claims": 195938,
+   "claimsImp": 3.66,
+   "claimsZ": 0.069,
+   "coreCpi": 340.732,
+   "pi3": 3.56,
+   "pi6": 2.76,
+   "pi3Pce": 3.71,
+   "pi6Pce": 2.97,
+   "iCpi": 0.798,
+   "iPce": 0.739,
+   "inflationSource": "cpi+pce",
+   "inflationAvailableAxes": [
+    "cpi",
+    "pce"
+   ],
+   "inflationSingleSource": false,
+   "corePce": 131.71,
+   "coreYoy": 2.93,
+   "t5yifr": 2.16,
+   "dgs2": 4.68,
+   "dgs2Dff": 0.8,
+   "dfii5": 2.53,
+   "dfii5Z": 1.62,
+   "dff": 3.88,
+   "dff3": 0.25,
+   "realPolicy": 0.95,
+   "t10y3m": 0.67,
+   "trough": 0.44
+  },
+  "alerts": [
+   {
+    "code": "REAL_RATE_TIGHT",
+    "level": "warn",
+    "m": "2026-11",
+    "value": 1.62
+   }
+  ],
+  "tailInsurance": {
+   "enabled": false,
+   "nfciAbove": 1,
+   "riskCutPp": 10
+  },
+  "weightClip": 1,
+  "alertHistory": [
+   {
+    "code": "NFCI_STRESS",
+    "months": 46,
+    "first": "1980-01",
+    "last": "2009-05"
+   },
+   {
+    "code": "REAL_RATE_TIGHT",
+    "months": 30,
+    "first": "2008-10",
+    "last": "2026-11"
+   }
+  ],
+  "alertRules": {
+   "nfciStress": 1,
+   "realRateTight": 1.5
+  },
+  "inflationConflict": false,
+  "inflation": {
+   "m": "2026-11",
+   "iCpi": 0.798,
+   "iPce": 0.739,
+   "conflict": false,
+   "source": "cpi+pce",
+   "availableAxes": [
+    "cpi",
+    "pce"
+   ],
+   "singleSource": false,
+   "confirmable": true,
+   "blockedReason": null,
+   "weights": {
+    "coreCpi": 0.5,
+    "corePce": 0.5
+   }
+  },
+  "expectation": {
+   "m": "2026-11",
+   "v": 2.16,
+   "alert": false,
+   "level": "ok",
+   "threshold": 2.5
+  },
+  "ratePath": {
+   "m": "2026-11",
+   "dgs2": 4.68,
+   "dff": 3.88,
+   "diff": 0.8
+  },
+  "refMonths": {
+   "cfnai": {
+    "m": "2026-11",
+    "gap": 0
+   },
+   "claims": {
+    "m": "2026-11",
+    "gap": 0
+   },
+   "coreCpi": {
+    "m": "2026-11",
+    "gap": 0
+   },
+   "corePce": {
+    "m": "2026-11",
+    "gap": 0
+   },
+   "t5yifr": {
+    "m": "2026-11",
+    "gap": 0
+   },
+   "dgs2": {
+    "m": "2026-11",
+    "gap": 0
+   },
+   "dfii5": {
+    "m": "2026-11",
+    "gap": 0
+   },
+   "dff": {
+    "m": "2026-11",
+    "gap": 0
+   },
+   "nfci": {
+    "m": "2026-11",
+    "gap": 0
+   },
+   "t10y3m": {
+    "m": "2026-11",
+    "gap": 0
+   },
+   "leading": null,
+   "exports": null,
+   "baseRate": null
+  },
+  "staleAxes": [],
+  "sideSince": {
+   "g": "2025-11",
+   "i": "2026-11"
+  },
+  "gSide": "down",
+  "iSide": "up",
+  "exportAxisExcluded": false,
+  "exportExcludedMonths": 0,
+  "exportStreakWarn": false,
+  "exportAppliedWeights": null,
+  "creditState": "easy",
+  "display": {
+   "baseMonth": "2026-11",
+   "confirmedSeason": "spring",
+   "confirmedLabel": "봄",
+   "confirmedTag": "확정 국면",
+   "confirmedRule": "유효·강한 신호 2개월 연속",
+   "confirmedSince": "2022-04",
+   "monthsSinceConfirmed": 55,
+   "candidateSeason": "autumn",
+   "candidateLabel": "가을",
+   "candidateTag": "이번 달 후보",
+   "candidateIsConfirmed": false,
+   "confirmMonthsRemaining": 0,
+   "confirmedIsOfficialRecession": false,
+   "similarity": {
+    "spring": 11.9,
+    "summer": 39.6,
+    "autumn": 37.3,
+    "winter": 11.2
+   },
+   "similarityLabel": "유사도",
+   "similarityIsProbability": false,
+   "similarityNote": "유사도 = 4계절 중심까지의 거리를 정규화한 2축 상대 가중치(발생 확률 아님, 합 100%).",
+   "officialRecessionJudgment": false,
+   "scopeNote": "이 4계절은 경기(G)와 물가(I) 위치에 붙인 이름이며 공식 경기침체(NBER) 판정이 아닙니다. 겨울은 경기 둔화 + 물가 안정 구간이고, 확정 국면과 이번 달 후보를 따로 표시합니다.",
+   "limitedReference": false
+  },
+  "limitedReference": false,
+  "confirmable": false,
+  "market": "미국"
+ },
+ "kr": {
+  "asOf": "2026-10",
+  "season": "summer",
+  "quadrant": "summer",
+  "label": "여름",
+  "en": "Mid",
+  "grade": "확장",
+  "icon": "☀️",
+  "phase": "Mid (확장)",
+  "color": "#d99b1e",
+  "status": "weak",
+  "statusLabel": "신호 약함 — 확정 국면 유지",
+  "strength": "weak",
+  "streak": 0,
+  "boundary": null,
+  "g": 2.653,
+  "dG": -0.347,
+  "i": 0.953,
+  "r": 0.343,
+  "nfci": null,
+  "pivot": false,
+  "why": "경기 확장 + 물가 재가속 + 신용 미확인(데이터 미연동) · 수출 축 제외로 선행지수 단독 — 제한적 참고(신규 확정 보류)",
+  "trigger": "물가 재가속이 꺾여 I ≤ +0.3%p 로 내려오면 '봄', 경기가 꺾여 G ≤ −0.15 가 되면 '가을'입니다.",
+  "cond": {
+   "gUp": true,
+   "gDown": false,
+   "pAcc": true,
+   "pDec": false,
+   "tight": false,
+   "pivot": false,
+   "gSide": "up",
+   "iSide": "up"
+  },
+  "parts": {
+   "leading": 103.7,
+   "leadingZ": 2.653,
+   "exports": 115409957,
+   "exports3m": 111637682,
+   "expYoY": 82.34,
+   "expZ": 3,
+   "leadingMom3": -0.5,
+   "coreCpi": 120.73,
+   "pi3": 3.24,
+   "pi6": 2.29,
+   "inflationSource": "kr-core-cpi",
+   "coreInput": "kosis-core-cpi(DT_1J22007)",
+   "coreInputMissing": false,
+   "coreYoy": 2.82,
+   "baseRate": 3,
+   "baseChange3": 0.25,
+   "realPolicy": 0.18,
+   "longRate": 4.21,
+   "termSpread": 1.21,
+   "realZ": 0.343
+  },
+  "alerts": [],
+  "tailInsurance": {
+   "enabled": false,
+   "nfciAbove": 1,
+   "riskCutPp": 10
+  },
+  "weightClip": 1,
+  "alertHistory": [
+   {
+    "code": "NFCI_STRESS",
+    "months": 0,
+    "first": null,
+    "last": null
+   },
+   {
+    "code": "REAL_RATE_TIGHT",
+    "months": 3,
+    "first": "2019-09",
+    "last": "2024-10"
+   }
+  ],
+  "alertRules": {
+   "nfciStress": 1,
+   "realRateTight": 1.5
+  },
+  "inflationConflict": false,
+  "inflation": {
+   "m": "2026-10",
+   "iCpi": null,
+   "iPce": null,
+   "conflict": false,
+   "source": "kr-core-cpi",
+   "availableAxes": [],
+   "singleSource": false,
+   "confirmable": true,
+   "blockedReason": null,
+   "weights": {
+    "coreCpi": 0.5,
+    "corePce": 0.5
+   }
+  },
+  "expectation": null,
+  "ratePath": null,
+  "refMonths": {
+   "cfnai": null,
+   "claims": null,
+   "coreCpi": {
+    "m": "2026-10",
+    "gap": 0
+   },
+   "corePce": null,
+   "t5yifr": null,
+   "dgs2": null,
+   "dfii5": null,
+   "dff": null,
+   "nfci": null,
+   "t10y3m": null,
+   "leading": {
+    "m": "2026-10",
+    "gap": 0
+   },
+   "exports": {
+    "m": "2026-10",
+    "gap": 0
+   },
+   "baseRate": {
+    "m": "2026-10",
+    "gap": 0
+   }
+  },
+  "staleAxes": [],
+  "sideSince": {
+   "g": "2026-10",
+   "i": "2026-10"
+  },
+  "gSide": "up",
+  "iSide": "up",
+  "exportAxisExcluded": true,
+  "exportExcludedMonths": 7,
+  "exportStreakWarn": true,
+  "exportAppliedWeights": {
+   "lead": 1,
+   "exports": 0
+  },
+  "creditState": "unknown",
+  "display": {
+   "baseMonth": "2026-10",
+   "confirmedSeason": "summer",
+   "confirmedLabel": "여름",
+   "confirmedTag": "확정 국면",
+   "confirmedRule": "유효·강한 신호 2개월 연속",
+   "confirmedSince": "2026-03",
+   "monthsSinceConfirmed": 7,
+   "candidateSeason": "summer",
+   "candidateLabel": "여름",
+   "candidateTag": "이번 달 후보",
+   "candidateIsConfirmed": true,
+   "confirmMonthsRemaining": 0,
+   "confirmedIsOfficialRecession": false,
+   "similarity": {
+    "spring": 15.2,
+    "summer": 67.5,
+    "autumn": 14.1,
+    "winter": 3.2
+   },
+   "similarityLabel": "유사도",
+   "similarityIsProbability": false,
+   "similarityNote": "유사도 = 4계절 중심까지의 거리를 정규화한 2축 상대 가중치(발생 확률 아님, 합 100%).",
+   "officialRecessionJudgment": false,
+   "scopeNote": "이 4계절은 경기(G)와 물가(I) 위치에 붙인 이름이며 공식 경기침체(NBER) 판정이 아닙니다. 겨울은 경기 둔화 + 물가 안정 구간이고, 확정 국면과 이번 달 후보를 따로 표시합니다.",
+   "limitedReference": true
+  },
+  "limitedReference": true,
+  "confirmable": false,
+  "market": "한국",
+  "exportAnomaly": true
+ }
+}

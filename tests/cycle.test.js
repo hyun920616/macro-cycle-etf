@@ -392,20 +392,20 @@ test('cycle: 시계 방향 사분면 — 가로=물가, 세로=경기 (봄 135°
 });
 
 test('cycle: 계절별 비중은 합계 100 — 경계(미국)는 여름·가을이 비슷, 확장(한국)은 여름이 최대', () => {
-  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/cycle.json'), 'utf8'));
-  const us = seasonWeights(d.us.current);
-  const kr = d.kr ? seasonWeights(d.kr.current) : null;
-  assert.ok(us, '미국 비중');
-  const sum = Object.values(us).reduce((s, v) => s + v, 0);
-  assert.ok(Math.abs(sum - 100) < 0.05, String(sum));
+  /* 지금 자료는 합계만 본다. 어느 계절이 큰지는 새 발표가 나올 때마다 바뀌는 것이 정상이다. */
+  const now = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/cycle.json'), 'utf8'));
+  for (const c of [now.us, now.kr]) {
+    if (c?.current?.g == null || c.current.i == null) continue;
+    const total = Object.values(seasonWeights(c.current)).reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(total - 100) < 0.05, String(total));
+  }
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/2026-12/cycle-current.json'), 'utf8'));
+  const us = seasonWeights(d.us);
+  const kr = seasonWeights(d.kr);
   const usSorted = Object.entries(us).sort((a, b) => b[1] - a[1]);
   assert.deepEqual(usSorted.slice(0, 2).map(([k]) => k).sort(), ['autumn', 'summer'], JSON.stringify(us));
   assert.ok(Math.abs(us.summer - us.autumn) <= 20, JSON.stringify(us));
-  if (kr) {
-    const kSum = Object.values(kr).reduce((s, v) => s + v, 0);
-    assert.ok(Math.abs(kSum - 100) < 0.05, String(kSum));
-    assert.equal(Object.entries(kr).sort((a, b) => b[1] - a[1])[0][0], 'summer', JSON.stringify(kr));
-  }
+  assert.equal(Object.entries(kr).sort((a, b) => b[1] - a[1])[0][0], 'summer', JSON.stringify(kr));
   // 중심에 가까우면 그 계절이 압도적
   const strong = seasonWeights({ g: 1, i: 1 });
   assert.equal(Object.entries(strong).sort((a, b) => b[1] - a[1])[0][0], 'summer');

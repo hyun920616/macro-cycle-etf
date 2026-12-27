@@ -87,13 +87,26 @@ function pinDates(w) {
 }
 
 /**
- * 앱을 띄운다. 자료 날짜는 시험 시각에 맞춰 고정한다(pinDates).
+ * 시험이 전제로 삼는 결정값. fixtures/decisions.json 의 값이 바뀌어도 시험의 전제는 바뀌지 않는다.
+ *  예전에는 시험이 그 파일을 그대로 읽어서, 75% 상한을 켜는 것만으로 시험이 깨지고 자료 갱신까지 멈췄다(2026-12-28).
+ */
+export function pinDecisions(d) {
+  d.executionRule.value = 'hybrid';
+  d.stockCapRule.value = 'target-only';
+  d.krCoreCpi.value = 'legacy-headline';
+  d.mddLimitPct = { integrated: 25, 'kospi-isa': 35 };
+  return d;
+}
+
+/**
+ * 앱을 띄운다. 자료 날짜와 결정값은 고정한다(pinDates · pinDecisions).
  *  now   — 화면이 보는 현재 시각(ISO)
  *  store — localStorage 초기값 { 키: 객체 또는 문자열 }
  *  patch — 자료 번들을 읽은 뒤, app.js 전에 실행할 함수(window)
  *  skip  — 못 읽은 것으로 칠 파일 목록
+ *  liveDecisions — true 면 fixtures/decisions.json 의 지금 값을 그대로 쓴다
  */
-export function bootApp({ now = '2026-12-27T12:00:00Z', store = {}, patch = null, skip = [] } = {}) {
+export function bootApp({ now = '2026-12-27T12:00:00Z', store = {}, patch = null, skip = [], liveDecisions = false } = {}) {
   const html = read('index.html');
   const els = new Map([...html.matchAll(/id="([\w-]+)"/g)].map((m) => [m[1], new El(m[1])]));
   const local = new Map(Object.entries(store).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]));
@@ -130,7 +143,11 @@ export function bootApp({ now = '2026-12-27T12:00:00Z', store = {}, patch = null
   vm.createContext(win);
   for (const f of [...html.matchAll(/<script src="([\w.-]+)"/g)].map((m) => m[1])) {
     if (skip.includes(f)) continue;
-    if (f === 'app.js') { pinDates(win); if (patch) patch(win); }
+    if (f === 'app.js') {
+      pinDates(win);
+      if (win.MCF?.decisions && !liveDecisions) pinDecisions(win.MCF.decisions);
+      if (patch) patch(win);
+    }
     vm.runInContext(read(f), win, { filename: `app/${f}` });
   }
   const fire = (host, kind, target) => (els.get(host).on[kind] ?? []).forEach((h) => h({ target, preventDefault() {}, stopPropagation() {} }));

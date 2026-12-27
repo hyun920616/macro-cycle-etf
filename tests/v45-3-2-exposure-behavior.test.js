@@ -217,7 +217,7 @@ test('H-03 헤드라인 금지 — 요약에 지속률·% 없음 · <details> �
 /* ---------------- 3-1 valuationGate 결측 표시 ---------------- */
 
 test('3-1 valuationGate 결측 표시 — 기본 경로에서도 "미적용(결측) 36/36" 투명 표기 (산식·가중치 불변)', () => {
-  const fundamental = readJSON('fixtures/fundamental.json');
+  const fundamental = readJSON('tests/fixtures/excel-2026-11/fundamental.json');
   let rowsAll = 0;
   let rowsNull = 0;
   const eqPer = {};

@@ -20,7 +20,7 @@ import { runModel } from '../engine/index.js';
 import { planContribution } from '../engine/portfolio.js';
 import { evaluateStopList } from '../engine/gates.js';
 import { STOP_LIST, stopListFor } from '../engine/model.js';
-import { baseInput, excelInput, accounts, macroKR } from './helpers.mjs';
+import { baseInput, excelInput, accounts, live } from './helpers.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -95,6 +95,7 @@ test('19-회귀: 적립금 배분(소수점·정수주) 계산이 핫픽스 전�
 
 test('19-회귀: 픽스처 한국 지표에 단위를 채워도 판정은 그대로다(단위는 표시 전용)', () => {
   // macroKR 은 10개 모두 unit 문자열을 갖는다(빈 문자열 없음)
+  const { macroKR } = live;
   assert.equal(macroKR.indicators.length, 10);
   for (const ind of macroKR.indicators) {
     assert.equal(typeof ind.unit, 'string', `${ind.id} unit`);

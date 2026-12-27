@@ -120,7 +120,9 @@ test('25-① 경보를 코드가 실제 생성한다 — NFCI > +1 · R > +1.5, 
 
   const cur = cycleData.us.current;
   assert.ok(Array.isArray(cur.alerts), 'summary.alerts');
-  assert.ok(cur.alerts.some((a) => a.code === 'REAL_RATE_TIGHT'), '지금 R 경보');
+  /* 지금 경보가 있는지는 달마다 바뀐다. 값(R)과 경보가 서로 맞는지만 보고, 2026-12-27 의 경보는 사본으로 본다. */
+  assert.equal(cur.alerts.some((a) => a.code === 'REAL_RATE_TIGHT'), cur.r != null && cur.r > 1.5, `R ${cur.r}`);
+  assert.ok(json('tests/fixtures/2026-12/cycle-current.json').us.alerts.some((a) => a.code === 'REAL_RATE_TIGHT'), '그날 R 경보');
   assert.equal(cur.alertRules.realRateTight, 1.5);
   const hist = Object.fromEntries(cur.alertHistory.map((h) => [h.code, h]));
   assert.ok(hist.NFCI_STRESS.months >= 9, `NFCI 경보 개월 ${hist.NFCI_STRESS.months}`);

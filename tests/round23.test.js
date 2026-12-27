@@ -96,11 +96,14 @@ test('23-③ 미국 히어로의 한국(참고) 칩 줄은 함수·마크업·CS
 /* ---------------- ④ 데이터·판정 불변 ---------------- */
 
 test('23-④ 한국 히어로 제목·비중은 엔진 표시 규칙 그대로(판정식 변경 없음)', () => {
-  const c = data.kr.current;
+  /* 2026-12-27 수집분 사본. 지금 자료의 국면은 발표마다 바뀌므로 값을 맞추지 않는다. */
+  const c = JSON.parse(read('tests/fixtures/2026-12/cycle-current.json')).kr;
   const w = seasonWeights(c);
   const d = displayVerdict(c, w);
   assert.equal(d.label, '여름');
-  assert.equal(d.badge, null, '지금 한국은 경계가 아니라 배지가 없다');
+  assert.equal(d.badge, null, '그날 한국은 경계가 아니라 배지가 없다');
+  const live = displayVerdict(data.kr.current, seasonWeights(data.kr.current));
+  assert.ok(/^(초|늦)?(봄|여름|가을|겨울)$/.test(live.label), live.label);
   assert.ok(Math.abs(Object.values(w).reduce((a, b) => a + b, 0) - 100) < 0.3, '비중 합계 100%');
   assert.ok(app.includes('MCE.cycle.displayVerdict'), '표시는 엔진 함수만 쓴다');
 });

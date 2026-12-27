@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { combineRuns, simulateOrders, yearTax } from '../engine/execution.js';
-import { STORE, bootApp } from './app-dom.mjs';
+import { STORE, bootApp, pinDecisions } from './app-dom.mjs';
 import { frozenBacktest } from './frozen-base.mjs';
 import { ACCOUNTS, PLAN_MODES, STOCK_CAP, buildMixes, loadAppPlanFns, planWeights, simulatePlanMonthly } from '../tools/verify_hybrid_sell.mjs';
 import { deflatedSharpe, normCdf, normInv, pboCscv, rng } from '../tools/lib/overfit-stats.mjs';
@@ -198,7 +198,7 @@ test('E-08 취득가를 몰라도 전 계좌 매도는 팔되, 세금을 0 이�
 
 test('E-09 감내선 — 고정 자료에서 하이브리드·전 계좌 매도는 안, 무매도는 둘 다 넘는다', () => {
   const G = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/hybrid-sell-frozen.json'), 'utf8')).plan;
-  const lim = readDecisions().mddLimitPct;
+  const lim = pinDecisions(readDecisions()).mddLimitPct;
   const worst = (m) => Math.max(-G[m].mddFull, -G[m].mddCommon);
   for (const m of ['hybrid', 'hybridCap', 'full']) assert.ok(worst(m) < lim.integrated && -G[m].mddKospiIsa < lim['kospi-isa'], m);
   assert.ok(worst('none') > lim.integrated && -G.none.mddKospiIsa > lim['kospi-isa']);
@@ -258,12 +258,24 @@ test('E-12 화면 — 매수 잠금이어도 매도는 그대로 보인다(줄�
 test('E-13 결정값 — 허용값은 규칙 함수가 아는 이름뿐이고, 번들에 같은 값이 실리고, 오타는 멈춘다', () => {
   const d = readDecisions();
   assert.deepEqual(Object.keys(d.executionRule.options).sort(), Object.keys(FNS.SELL_RULES).sort());
-  assert.deepEqual(JSON.parse(JSON.stringify(bootApp().win.MCF.decisions)), d);
+  assert.deepEqual(JSON.parse(JSON.stringify(bootApp({ liveDecisions: true }).win.MCF.decisions)), d);
   for (const name of ['executionRule', 'stockCapRule']) {
     assert.ok(decision(name) in d[name].options);
     assert.throws(() => decision(name, { data: { ...d, [name]: { ...d[name], value: 'hybird' } } }), /허용되지 않는다/);
   }
   assert.match(fs.readFileSync(path.join(ROOT, 'tools/build-bundle.mjs'), 'utf8'), /\['executionRule', 'stockCapRule', 'krCoreCpi'\]\) decision\(name\)/);
+});
+
+test('E-18 지금 파일에 적힌 결정값 그대로 띄워도 세 계좌의 주문표가 그 규칙으로 나온다', () => {
+  const d = readDecisions();
+  const rule = d.executionRule.value;
+  const mode = rule === 'hybrid' && d.stockCapRule.value === 'enforce' ? 'hybridCap' : FNS.SELL_RULES[rule].measured;
+  for (const id of ACCOUNTS) {
+    const a = bootApp({ liveDecisions: true, store: { [STORE]: { account: id, view: 'today' } } });
+    assert.ok(a.text('quick30').includes(`지금 주문표 규칙 — ${MEASURED.summary[mode].short}`), `${id} ${mode}`);
+    assert.ok(a.win.MCPWA.presetView().plan.rows.length > 0, id);
+    assert.doesNotMatch(a.text('quick30') + a.text('buy-sheet'), /undefined|NaN/);
+  }
 });
 
 test('E-14 결정 근거에 적은 숫자가 실측 파일과 같다', () => {

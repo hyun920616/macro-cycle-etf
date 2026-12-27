@@ -3,11 +3,12 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { accounts, macroUS, macroKR, momentum, fundamental, golden, coreOptions } from './helpers.mjs';
+import { accounts, golden, coreOptions, live } from './helpers.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+const { macroUS, macroKR, momentum, fundamental } = live;
 const formulas = JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures/workbook-formulas.json'), 'utf8'));
 const near = (a, b) => Math.abs(a - b) < 1e-9;
 

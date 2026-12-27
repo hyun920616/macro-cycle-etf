@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { legacyRegimeTable } from '../engine/scoring.js';
-import { macroKR, macroKR2612 } from './helpers.mjs';
+import { live, macroKR2612 } from './helpers.mjs';
 import {
   KR_AUTO,
   KR_MANUAL_IDS,
@@ -35,6 +35,7 @@ import {
 } from '../tools/build_manual_kr.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+const { macroKR } = live;
 const def = (id) => KR_AUTO.find((d) => d.id === id);
 const mk = (pairs) => pairs.map(([m, v]) => ({ m, v }));
 

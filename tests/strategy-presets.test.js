@@ -19,6 +19,7 @@ import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { applyRiskyCap } from '../engine/filters.js';
 import { enforceCycleCap, staticMix } from '../engine/portfolio.js';
+import { pinDecisions } from './app-dom.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -38,6 +39,7 @@ function loadMCB() {
   return sandbox.window.MCB;
 }
 const MCB = loadMCB();
+const LIVE_MCB = MCB;
 
 /* app/app.js 의 순수 계산 구간(STRATEGY-PRESET-CORE)을 그대로 떼어 내 평가한다. */
 const coreStart = '/* ---- STRATEGY-PRESET-CORE-START ---- */';
@@ -247,7 +249,9 @@ test('SP-7 K75_Core45 극단 상한(C6 30%)에서도 코어 45% 사수·주식 �
   assert.ok(zv.every((v) => v >= -1e-9), '음수 없음');
 });
 
-test('SP-8 K75_Core45 라이브 데이터(L0 4계절 평균 기반·2026-12 C6 65%)에서도 규칙 통과', () => {
+test('SP-8 K75_Core45 — L0 4계절 평균에 2026-12-27 의 위험 신호(C6 65%)를 걸어도 규칙 통과', () => {
+  /* 12월 신호는 월말까지 매일 바뀐다. 그날 값을 적어 두고 쓴다. */
+  const MCB = { ...LIVE_MCB, filters: { accounts: { 'kospi-isa': { months: [{ m: '2026-11', cap: 65 }, { m: '2026-12', cap: 65 }] } } } };
   const acc = MCB.accounts['kospi-isa'];
   const base = CORE.presetStaticMix(acc.targetsBySeason, acc.keys);
   const cap = CORE.presetLatestFilterCap(MCB.filters.accounts['kospi-isa'].months, '2026-12');
@@ -738,7 +742,7 @@ function renderStrategyBarFor(viewId, defaultId) {
   );
   return fn(
     () => h.presetById(viewId), esc, () => account, () => account.label, CORE.presetAccountStrategy, CORE.PRESET_STRATEGY_META, CORE.presetRuleText,
-    h.STRATEGY_PRESETS, h.presetById, defaultId, h.PRESET_DEFAULT, 'us-direct', { decisions: readJSON('fixtures/decisions.json') }, HYBRID, { hybrid: { measured: 'hybrid' }, 'two-way': { measured: 'full' }, 'no-sell': { measured: 'none' } },
+    h.STRATEGY_PRESETS, h.presetById, defaultId, h.PRESET_DEFAULT, 'us-direct', { decisions: pinDecisions(readJSON('fixtures/decisions.json')) }, HYBRID, { hybrid: { measured: 'hybrid' }, 'two-way': { measured: 'full' }, 'no-sell': { measured: 'none' } },
   );
 }
 const HYBRID = readJSON('audit/core45/hybrid-sell-measured.json');
