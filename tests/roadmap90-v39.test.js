@@ -12,6 +12,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { checkRefreshable } from './data-refresh-guard.mjs';
+import { LEDGER_FILES, assertLedgerAppendOnly } from './ledger-append-only.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
@@ -31,24 +32,24 @@ const PROTECTED_BASELINE = {
   'audit/v38/kr-vintage-manifest.json': 'a917985edd528cc2c8a41fb89e826556c0635d458137642b2b80ad2bf6938367',
   'tools/v38_kr_vintage_recheck.mjs': '2a836bf13bcfc56b4870a414228d37df471c7a5e826f57b7a10311ffd923ec3c',
   // v38 테스트 코드 — 2026-12-18 자동 수집 대응(V38-9 라이브 데이터 완화) · 2026-12-23 git log 개수 제한(-50) 제거로 갱신된 판의 해시(재고정).
-  'tests/roadmap90-v38.test.js': '0504abbd54d67d6e9acdcd66a8a589396287cc716eb04d63f01130512410db78',
+  'tests/roadmap90-v38.test.js': 'f3207f5b90be1dc23ff85184b9379dfa7da484555fcd7a1b156ff7842bb87d6e',
   'docs/r38-kr-vintage-report.md': '617973a290a842ce6ea0166e1f6b97a240d7d82be9d80a666ce24333494d9922',
   'docs/r38-kr-vintage-preregistration.md': '9df39b3a2327c19a1c93a82b491b6094e32b59e8b640c217f800cace731120fc',
   'data/r38-kr-vintage-inputs.json': 'd026335a3713e6398ffe028bddfb0cb3aa91b46315b0f9a4028543a76faad677',
   // 보호 대상(동결 원장·계약·달력·앱 코드·감사물)
   'data/data-contract-1b.json': '864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50',
   'data/market-calendars.json': 'dbc74c46053ce1de97803110657d6bd953d94ba839b60891e99ae7a411f6c97e',
-  'data/r36-shadow-log.json': '9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11',
-  'data/r39-kr-c1-shadow-log.json': '190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21',
+  /* 2026-12-27 v47 — 앱 코드 변경(D1 매수잠금·D2 주문표 차단·SW 응답검사) 반영. 원장 2개는 아래 append-only 검사(P0-A2). */
   'app/index.html': '89dfad3a120eb77ea411ea208d351fd4c916b8d8a2ba1266f4841798502648ca',
-  'app/app.js': '240e41e286e92b56ce3e7a9d22447070d1b3bdfb7296c9517cc8353d42e8708f',
-  'app/sw.js': '3d00aeb26112bce0a7b54544c2ea3b6500e0e83fa0bbb28954076cdf2724e2bd',
+  'app/app.js': 'aeaf3efb2868862c038c76e11154cc7580550d491f6a71af15a5c4ea76e23212',
+  'app/sw.js': '51894f200f2b61202a6a71881e33ca70777832ef00f58713d9b1b0eeb1cc2e28',
   'app/styles.css': '2592e042c03019129ce32dd7043134444a1f63b9d7ffed534ee03234f0274581',
   'app/manifest.webmanifest': 'dbd826d2e5af5f3ba48122852cecee8d6dfc900fe831c95b95618bdb5cf1d2ee',
   'tools/v37_two_tables.mjs': '64c81565d4636b1badc2c4033a231cd3a762cf0b9cb1ef25dba039ffb428ce0b',
   'audit/v37/kr-d1-vs-coincident.json': 'db7e20c897c13e4fc333d6c600b017668bec836107d5cd9f847f2f7d4b758540',
   'audit/v36/p0-3-kr-representativeness-matrix.csv': '7b02301a4553844a2f08812d4e8e62e6592754466722e4777a729f4faab47039',
-  'audit/v36/manifest.json': 'f1727ab98b6643fec6219a9e359bad29e9b6fec7a71d1e11ccb2b059f807407a',
+  /* 2026-12-27 v47 — manifest 재생성(앱 코드·엔진 변경 해시 반영) 판. */
+  'audit/v36/manifest.json': 'd4ef091c0ea1e4ca8b4f9e400fb863bbbd2459d87041b1b25d975585b3e5c6ab',
 };
 
 /* 매일 자동 수집(update-data.yml)으로 정상 갱신되는 라이브 파일 — 기준선 스냅숏 해시 그대로이거나,
@@ -757,6 +758,7 @@ test('V39-10 보호 대상 diff 0: v38 원본·실전 자산·동결 원장·계
   for (const [rel, base] of Object.entries(PROTECTED_BASELINE)) {
     assert.equal(sha(rel), base, `보호 대상 변경됨: ${rel}`);
   }
+  for (const rel of LEDGER_FILES) assertLedgerAppendOnly(assert, rel);
   for (const [rel, base] of Object.entries(REFRESHABLE_BASELINE)) {
     const r = checkRefreshable(ROOT, rel, { baselineHash: base, baselineAt: REFRESHABLE_BASELINE_AT });
     assert.ok(r.ok, `${rel}: ${r.reason}`);

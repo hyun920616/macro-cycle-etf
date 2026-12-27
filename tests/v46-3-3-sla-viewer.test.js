@@ -28,6 +28,7 @@ import {
   lastSessionOfMonth,
   cronSlotBefore,
 } from '../tools/build_sla.mjs';
+import { LEDGER_FILES, assertLedgerAppendOnly, BASELINE_HASHES } from './ledger-append-only.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
@@ -70,7 +71,7 @@ const fakeSla = (over = {}) => ({
   live: { present: true, entryCount: 0, recent: [], updatedAt: null },
   hash: { status: 'none' },
   anchors: { XNYS: { lastSession: '2026-12-31' }, XKRX: { lastSession: '2026-12-30', monthEndHoliday: true, holidayName: '연말 휴장일' } },
-  o0: { scheduledSeal: '2026-12-31 18:00 KST', sealed: false, anchorPending: true, observationCount: 0 },
+  o0: { scheduledSeal: '2027-01-01 08:30 KST', sealed: false, anchorPending: true, observationCount: 0 },
   engine: {},
   ...over,
 });
@@ -96,14 +97,15 @@ test('V46-01 app/sla-data.js 번들 — kind·schema·읽기 전용 요약·마�
   assert.equal(MCS.anchors.XNYS.lastSession, '2026-12-31', 'XNYS 12/31 정상 거래일 앵커');
   assert.equal(MCS.anchors.XKRX.lastSession, '2026-12-30', 'XKRX 12/30 마지막 거래일 앵커(12/31 연말 휴장)');
   assert.equal(MCS.anchors.XKRX.monthEndHoliday, true);
-  assert.equal(MCS.o0.scheduledSeal, '2026-12-31 18:00 KST');
+  /* 2026-12-27(A4) — 미국 12/31 종가 수집(2027-01-01 07:00 KST) 뒤 08:30 KST 에 두 원장을 함께 봉인한다. */
+  assert.equal(MCS.o0.scheduledSeal, '2027-01-01 08:30 KST');
   /* 수익률·성과 숫자 키는 번들에 담지 않는다(12개월 미만 완전 마스킹을 구조로 보장). */
   const text = JSON.stringify(MCS);
   for (const k of ['"cagr"', '"xirr"', '"mdd"']) assert.equal(text.includes(k), false, `성과 숫자 키 ${k} 미포함`);
-  /* 원본 무결성 — 동결 원장은 그대로다. */
-  assert.equal(sha(read('data/r36-shadow-log.json')), '9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11');
-  assert.equal(sha(read('data/r39-kr-c1-shadow-log.json')), '190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21');
-  assert.equal(sha(read('data/r36-l0-band.json')), '1d0d3d7c71b7753b68ac9c6ce65639666a3f978bb4cb11f2498f4a237b16c874');
+  /* 원본 무결성 — 동결 산출물은 그대로, 원장 2개는 과거 행 불변(append-only, 2026-12-27 P0-A2). */
+  assert.equal(sha(read('data/r36-l0-band.json')), BASELINE_HASHES['data/r36-l0-band.json']);
+  assert.equal(sha(read('data/r39-kr-c1-shadow-baseline.json')), BASELINE_HASHES['data/r39-kr-c1-shadow-baseline.json']);
+  for (const rel of LEDGER_FILES) assertLedgerAppendOnly(assert, rel);
 });
 
 /* ---------------- 2. 12개월 미만 마스킹 ---------------- */
@@ -223,7 +225,7 @@ test('V46-06 수집 지연·O0 앵커·최근 실행 요약 렌더 (합성 데�
         { seq: 17, at: '2026-12-24T02:10:59.939Z', event: 'workflow_dispatch', workflow: 'update-data', commit: '01cb6b9', runId: '51487830025', buildLagMin: 7, cronLagMin: null, changedCount: 5, result: '기록됨(성공)' },
       ],
     },
-    o0: { scheduledSeal: '2026-12-31 18:00 KST', sealed: false, anchorPending: true, observationCount: 0 },
+    o0: { scheduledSeal: '2027-01-01 08:30 KST', sealed: false, anchorPending: true, observationCount: 0 },
     evidence: { passed: true, codeCommit: 'e68257e', o0Approved: false, generatedAt: '2026-12-26T23:46:27.338Z', tests: [{ pass: 13, total: 13 }] },
     macroSnapshots: [{ month: '2026-12', attempt: 1, capturedAtLocal: '2026-12-17 14:43 KST', counts: { sources: 50, warnings: 0, missing: 0 } }],
   });
@@ -240,7 +242,7 @@ test('V46-06 수집 지연·O0 앵커·최근 실행 요약 렌더 (합성 데�
   assert.ok(out.includes('24시간 초과 공백 0회'));
   assert.ok(out.includes('XNYS 2026-12-31 정상 거래일'));
   assert.ok(out.includes('XKRX 2026-12-30 (연말 휴장일 → 직전 거래일)'));
-  assert.ok(out.includes('2026-12-31 18:00 KST'));
+  assert.ok(out.includes('2027-01-01 08:30 KST'));
   assert.ok(out.includes('현재 관측 0건 / anchor 대기'));
   assert.ok(out.includes('P0 증빙 passed true · o0Approved false'));
   assert.ok(out.includes('sources 50 · warnings 0 · missing 0'));
@@ -264,11 +266,11 @@ test('V46-07 현재 번들(app/sla-data.js) 렌더 — 표본·앵커·해시·�
   assert.ok(out.includes(`표본 축적 중 ${MCS.sample.n}/12`) || out.includes(`관측 ${MCS.sample.n}개월`));
   assert.ok(out.includes('XNYS ' + MCS.anchors.XNYS.lastSession));
   assert.ok(out.includes('XKRX ' + MCS.anchors.XKRX.lastSession));
-  assert.ok(out.includes('2026-12-31 18:00 KST'));
+  assert.ok(out.includes('2027-01-01 08:30 KST'));
   assert.ok(out.includes('anchor 대기'));
   assert.ok(out.includes('해시 무결성'));
   assert.ok(out.includes(SLA.slaHashLabel(MCS.hash.status)));
-  assert.ok(out.includes('앱 캐시 macro-cycle-v46'));
+  assert.ok(out.includes('앱 캐시 macro-cycle-v47'));
   assert.ok(out.includes('36R 전진 섀도우'));
   assert.ok(out.includes('39R 한국 C1 섀도우'));
   assert.ok(out.includes('사전 합의 관측 밴드'));
@@ -378,7 +380,7 @@ test('V46-08 생성기 파생 계산 — cron 지연·월 마지막 거래일·�
     assert.equal(d.anchors.XKRX.lastSession, '2026-12-30');
     assert.equal(d.sample.gate.interimMonths, 36);
     assert.equal(d.sample.gate.maxMonths, 60);
-    assert.equal(d.engine.cache, 'macro-cycle-v46');
+    assert.equal(d.engine.cache, 'macro-cycle-v47');
     assert.ok(d.macroSnapshots.length >= 1);
     assert.ok(renderSlaScript(d).startsWith('/* 자동 생성 파일'));
 
@@ -428,7 +430,7 @@ test('V46-09 O0 출력 불변 — TAB1_GOLDEN_SHA · 엔진/전략 코어 해시
     'engine/cycle.js': 'fdf65b81ed1873b3480d0b37e857a18e0f0c208c625816311a7c6e27dc029246',
     'engine/filters.js': 'f1834d881a35a3e9be4ef0b72e15e9c8301ec00b953dd4fdc7522127bd41b882',
     'engine/state-machine.js': '1035d2cbc6a7f1a1cdf5ec5ea8b91536d0bb79bd94f28e3710761eccc6c60ef8',
-    'engine/backtest.js': '9df23f1a1194b94979b76b093620e6ca0457ec5f8339b7056f3a37d8c30feac6',
+    'engine/backtest.js': '17ecf3af3a80bc9c50c75011ec08138bb1103caf88d704d9f58a52d9d0496082',
   };
   for (const [rel, want] of Object.entries(ENGINE_SHA)) assert.equal(sha(read(rel)), want, `${rel} 해시 변경`);
 
@@ -504,7 +506,7 @@ test('V46-10 백업 모달 버튼 3개 — 390px 한 줄·글자 잘림 방지(�
 test('V46-11 정적 배선 — index.html·sw.js(v46·sla-data.js)·app.js·CSS', () => {
   assert.ok(html.includes('<script src="sla-data.js"></script>'));
   assert.ok(html.indexOf('sla-data.js') < html.indexOf('app.js'));
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v46';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v47';"));
   assert.ok(sw.includes("'./sla-data.js'"));
   const assets = /const ASSETS = \[([^\]]*)\];/.exec(sw)?.[1] || '';
   const dataAssets = /const DATA_ASSETS = \[([^\]]*)\];/.exec(sw)?.[1] || '';

@@ -4,7 +4,7 @@
  "bundle": "audit/v36",
  "commitHash": "e7dcd599b1f8503e3d6d95f8f751c349a84efc8f",
  "commitNote": "commitHash = 이 감사 번들을 만든 코드의 커밋(구현 커밋). manifest.json 자신은 그 다음 커밋에서 추가된다 — 자기 해시는 manifest 에 넣지 않는다.",
- "generatedAt": "2026-12-27T00:58:22.137Z",
+ "generatedAt": "2026-12-27T10:51:07.246Z",
  "gitWorkingTreeNote": "manifest 생성 시점 작업트리의 감사 산출물 외 변경 없음(보호 파일은 protected 역할 SHA-256 으로 고정).",
  "files": [
   {
@@ -142,8 +142,8 @@
   {
    "path": "data/backtest.json",
    "role": "input+protected",
-   "sha256": "cbdf94d5edaec31115944733ae31f4821b1dc1c8d8c33bae4269fe51531bf708",
-   "bytes": 1590275
+   "sha256": "716fb467370193a0fd72589e976414ac1438e3808fb1d95f4e30a2cc1a81e1f7",
+   "bytes": 1590228
   },
   {
    "path": "data/cycle-labels.json",
@@ -292,8 +292,8 @@
   {
    "path": "engine/backtest.js",
    "role": "script",
-   "sha256": "9df23f1a1194b94979b76b093620e6ca0457ec5f8339b7056f3a37d8c30feac6",
-   "bytes": 32834
+   "sha256": "17ecf3af3a80bc9c50c75011ec08138bb1103caf88d704d9f58a52d9d0496082",
+   "bytes": 33422
   },
   {
    "path": "engine/cycle.js",
@@ -310,8 +310,8 @@
   {
    "path": "tests/roadmap90-v36-p0-1.test.js",
    "role": "test",
-   "sha256": "e68b275a802bef06e67f0f8a99cac4a02cee1829eef056be7e07954ab4db5d44",
-   "bytes": 31048
+   "sha256": "caafdb3e260043fa260e17d927f7119647f6620988244d0ce952218ba39d78a2",
+   "bytes": 31481
   },
   {
    "path": "tests/roadmap90-v36-p0-2.test.js",
@@ -418,31 +418,31 @@
   {
    "path": "app/app.js",
    "role": "protected",
-   "sha256": "240e41e286e92b56ce3e7a9d22447070d1b3bdfb7296c9517cc8353d42e8708f",
-   "bytes": 525135
+   "sha256": "aeaf3efb2868862c038c76e11154cc7580550d491f6a71af15a5c4ea76e23212",
+   "bytes": 527491
   },
   {
    "path": "app/backtest-data.js",
    "role": "protected",
-   "sha256": "f1bdaded5375e5cc6961d3e3f3695bf6dbab8119bf97e2a3d6043fb4f05d3c46",
-   "bytes": 1590401
+   "sha256": "8d329d2dc1826d4c6c41852f24f0cb43e8725c9b3143330252e8d387b6f674e8",
+   "bytes": 1590354
   },
   {
    "path": "app/cycle-data.js",
    "role": "protected",
-   "sha256": "5756d46f29d4ef4651f75e7cdd3ea358142117dd6af5c74b798751cf5dabe2c0",
+   "sha256": "970dd29a1fe251c4d42fb609dcad9c46fdd238a3a0ae57072d3037b9e7389c3d",
    "bytes": 208622
   },
   {
    "path": "app/engine.bundle.js",
    "role": "protected",
-   "sha256": "7359f4757f752ffebe4b9159b858d7d0728f9ba6d3dff0f55762de9913acc4c8",
-   "bytes": 219567
+   "sha256": "0e86169f4eb72de7ebdeb70df8795c389e0ee29e32a69575313ccef2a8150967",
+   "bytes": 220155
   },
   {
    "path": "app/fixtures.js",
    "role": "protected",
-   "sha256": "d1934528589a824e09132e6b47d2812e18be90b17558787ae3db8ea67eb05dd7",
+   "sha256": "1c9a8039517cd2ae2df4fee1aced7707e61508c13e48773118b84898cb645e7f",
    "bytes": 98906
   },
   {
@@ -472,8 +472,8 @@
   {
    "path": "app/sla-data.js",
    "role": "protected",
-   "sha256": "b160cd191d7270c774a17f994b988b41a3bba9f3a3de2e827dd6431c012e93ac",
-   "bytes": 8576
+   "sha256": "c6e953ed5553795b1f28466e5d6f8eb6cd8f0b48d5379ccb497fe125f976df5a",
+   "bytes": 8788
   },
   {
    "path": "app/styles.css",
@@ -484,13 +484,13 @@
   {
    "path": "app/sw.js",
    "role": "protected",
-   "sha256": "3d00aeb26112bce0a7b54544c2ea3b6500e0e83fa0bbb28954076cdf2724e2bd",
-   "bytes": 15432
+   "sha256": "51894f200f2b61202a6a71881e33ca70777832ef00f58713d9b1b0eeb1cc2e28",
+   "bytes": 16582
   },
   {
    "path": "data/cycle.json",
    "role": "protected",
-   "sha256": "b75d8ed7763b3f2987f2c2c17775bea48a1b09fc05064b8e354b0cf773fad75a",
+   "sha256": "cd77d140b17d919cd5c17340d9af9bb33623c91400544a00fdd92d74be274470",
    "bytes": 208502
   },
   {

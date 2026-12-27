@@ -25,7 +25,10 @@ export const ROOT = path.resolve(import.meta.dirname, '..');
 export const KIND = 'sla-view/v1';
 export const SCHEMA_VERSION = 1;
 export const SLA_OUT_REL = 'app/sla-data.js';
-export const O0_SCHEDULED_SEAL = '2026-12-31 18:00 KST';
+/* 2026-12-27(A4) — 미국 12/31 종가는 한국시간 2027-01-01 06:00 마감 → 07:00(KST) 자동 수집(UTC 22:00 전날) 뒤
+ *  2027-01-01 08:30 KST 에 두 원장(36R·39R)을 함께 봉인한다. 12/31 18:00 에는 미국 종가가 아직 없다. */
+export const O0_SCHEDULED_SEAL = '2027-01-01 08:30 KST';
+export const O0_SCHEDULED_SEAL_NOTE = '미국 2026-12-31 종가 수집(2027-01-01 07:00 KST UTC 슬롯) 후 · 두 원장(36R·39R) 모두 --due=2026-12 --approve-o0';
 
 /** update-data.yml 의 cron(UTC): '30 7 * * *' · '0 22 * * *' */
 export const CRON_SLOTS_UTC = [
@@ -161,7 +164,19 @@ export function buildSlaData({ root = ROOT, now = new Date() } = {}) {
       changedCount: Array.isArray(e.changed) ? e.changed.length : 0,
       dataShaBefore: df?.sha256Before || null,
       dataShaAfter: df?.sha256After || null,
-      result: '기록됨(성공)',
+      /* 2026-12-27(A4) — 예전에는 모든 기록을 '기록됨(성공)'으로 고정 표시했다. 이제 로그에 남은 실제 필드로
+       *  결과를 판정한다(실패 표시·기록된 결과가 있으면 그대로, 변경 0건, 해시 기록 없음).
+       *  실패한 실행은 live-update-log 자체에 남지 않으므로 그 사실은 live.recent24h·gapsOver24h·maxGapMin
+       *  이 드러내고, 아래에서 체인 불일치도 항목별로 표시한다. */
+      result: e.result != null
+        ? String(e.result)
+        : e.status === 'failed' || e.error
+          ? '실패'
+          : Array.isArray(e.changed) && e.changed.length === 0
+            ? '변경 없음(커밋 안 함)'
+            : !df || !df.sha256After
+              ? '해시 기록 없음'
+              : '기록됨(성공)',
     };
   });
   const lastSum = summarized.length ? summarized[summarized.length - 1] : null;
@@ -180,6 +195,7 @@ export function buildSlaData({ root = ROOT, now = new Date() } = {}) {
       if (gapMin > 24 * 60) gapsOver24h += 1;
     }
   }
+  let latestResult = lastSum ? lastSum.result : null;
   const live = {
     present: Boolean(liveLog),
     updatedAt: liveLog?.updatedAt || null,
@@ -187,7 +203,7 @@ export function buildSlaData({ root = ROOT, now = new Date() } = {}) {
     entryCount: summarized.length,
     latestAt: lastSum?.at || null,
     latestSeq: lastSum?.seq ?? null,
-    latestResult: lastSum?.result || null,
+    latestResult,
     recent,
     recent24h,
     maxGapMin: summarized.length > 1 ? maxGapMin : null,
@@ -222,6 +238,13 @@ export function buildSlaData({ root = ROOT, now = new Date() } = {}) {
   else if (!summarized.length) hashStatus = 'pending';
   else if (chainOk && currentSha256) hashStatus = 'match';
   else hashStatus = 'mismatch';
+  /* 체인이 끊긴 항목은 결과 표시에도 반영한다(성공 고정 표시 방지). */
+  if (brokenAt != null && brokenAt !== 'current') {
+    const hit = summarized.find((x) => x.seq === brokenAt);
+    if (hit) hit.result = '체인 불일치';
+  }
+  if (brokenAt === 'current' && summarized.length) summarized[summarized.length - 1].result = '기록 후 데이터 변경(현재 해시 불일치)';
+  latestResult = summarized.length ? summarized[summarized.length - 1].result : null;
   const hash = {
     status: hashStatus,
     checkedEntries,
@@ -239,14 +262,20 @@ export function buildSlaData({ root = ROOT, now = new Date() } = {}) {
   const r39n = Number.isFinite(r39?.observationCount) ? r39.observationCount : obsLenOf(r39);
   const anchorMonth = r39?.baseline?.anchorMonth || '2026-12';
   const anchors = buildAnchors(calendars, anchorMonth);
-  const missingMonthsOf = (ledger, n) => {
+  /* 2026-12-27(A4) — 예전에는 updatedAt 의 달과 앵커 달 차이로 계산해, 봉인 직후(1/1 실행 → updatedAt 2027-01)
+   *  '결측 월 1개월' 이라는 거짓 표시가 나왔다. 이제는 앵커 이후 액면 관측이 있는 구간에서 '있어야 할 달 수 −
+   *  기록된 달 수'만 센다(관측이 하나도 없으면 결측으로 세지 않는다 — 아직 기록 전). */
+  const missingMonthsOf = (ledger) => {
     const anchorDate = ledger?.anchor?.date || ledger?.anchor?.month || null;
     if (!anchorDate) return 0;
+    const obs = (Array.isArray(ledger?.observations) ? ledger.observations : []).filter((o) => !o.held);
+    if (!obs.length) return 0;
     const am = /^(\d{4})-(\d{2})/.exec(String(anchorDate));
-    const nm = /^(\d{4})-(\d{2})/.exec(String(ledger?.updatedAt || '').slice(0, 7));
-    if (!am || !nm) return 0;
-    const months = (Number(nm[1]) - Number(am[1])) * 12 + (Number(nm[2]) - Number(am[2]));
-    return Math.max(0, months + 1 - n);
+    const last = obs[obs.length - 1];
+    const lm = /^(\d{4})-(\d{2})/.exec(String(last?.month || last?.date || ''));
+    if (!am || !lm) return 0;
+    const expected = (Number(lm[1]) - Number(am[1])) * 12 + (Number(lm[2]) - Number(am[2])) + 1;
+    return Math.max(0, expected - obs.length);
   };
   const sample = {
     maskMonths: 12,
@@ -273,7 +302,7 @@ export function buildSlaData({ root = ROOT, now = new Date() } = {}) {
         updatedAt: r36?.updatedAt || null,
         baselineDate: r36?.baseline?.date || null,
         registeredAt: r36?.preregistration?.registeredAt || null,
-        missingMonths: missingMonthsOf(r36, r36n),
+        missingMonths: missingMonthsOf(r36),
       },
       {
         id: '39r',
@@ -304,17 +333,25 @@ export function buildSlaData({ root = ROOT, now = new Date() } = {}) {
           promotionApproved: Boolean(r39?.operationalStatus?.promotionApproved),
           liveReplacementApproved: Boolean(r39?.operationalStatus?.liveReplacementApproved),
         },
-        missingMonths: missingMonthsOf(r39, r39n),
+        missingMonths: missingMonthsOf(r39),
       },
     ],
   };
 
   /* ---------- O0 기준선 봉인 상태 ---------- */
+  /* 2026-12-27(A4) — 봉인은 두 원장(36R·39R)이 모두 anchor 를 가진 뒤에만 성립한다(예전에는 OR 조건이라
+   *  39R 하나만 기록돼도 sealed:true · anchor 대기 해제로 보였다). */
+  const r36Sealed = Boolean(r36?.anchor);
+  const r39Sealed = Boolean(r39?.anchor);
+  const sealedAll = r36Sealed && r39Sealed;
   const o0 = {
     scheduledSeal: O0_SCHEDULED_SEAL,
+    scheduledSealNote: O0_SCHEDULED_SEAL_NOTE,
     approved: evidence ? Boolean(evidence.o0Approved) : null,
-    sealed: Boolean(r36?.anchor || r39?.anchor),
-    anchorPending: !(r36?.anchor || r39?.anchor),
+    sealed: sealedAll,
+    anchorPending: !sealedAll,
+    partial: (r36Sealed || r39Sealed) && !sealedAll,
+    ledgers: { r36: r36Sealed, r39: r39Sealed },
     observationCount: r36n + r39n,
   };
 

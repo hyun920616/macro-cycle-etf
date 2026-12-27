@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 import { runModel } from '../engine/index.js';
 import { excelInput } from './helpers.mjs';
@@ -36,6 +37,7 @@ import {
   r39LongestUnderwater,
 } from '../tools/r39_kr_c1_shadow_log.mjs';
 import { testCalendar } from './market-calendar-fixture.mjs';
+import { LEDGER_FILES, LEDGER_BASELINE, BASELINE_HASHES, assertLedgerAppendOnly } from './ledger-append-only.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const sha256 = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
@@ -88,10 +90,16 @@ function sessionsBetween(calendar, market, startIso, endIso) {
 
 const ACCOUNT_MARKET = { 'us-direct': 'XNYS', 'us-isa': 'XNYS', 'kospi-isa': 'XKRX' };
 
-/** 실제 backtest.json 을 기준으로 날짜·가격만 endIso 까지 이어 붙인 합성 데이터. */
+/** 2026-12-27(A1) — 합성 입력의 고정 기반. 예전에는 라이브 data/backtest.json 을 복제해 쓰다 보니,
+ *  라이브에 12/31 종가가 실제로 들어오면 '(a) 12/31 이 아직 없다' 전제가 깨졌다.
+ *  이제 사전 등록 시점 동결 스냅숏(2026-12-15, r36-snapshot-backtest-2026-12-15.json.gz)을
+ *  고정 기반으로 쓰고 그 뒤 날짜만 합성으로 이어 붙인다(라이브 데이터 변화와 무관). */
+const SNAP_FROZEN = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'r36-snapshot-backtest-2026-12-15.json.gz'))).toString('utf8'));
+
+/** 고정 스냅숏(2026-12-15)을 기준으로 날짜·가격만 endIso 까지 이어 붙인 합성 데이터. */
 let btSeq = 0;
 function makeBT({ endIso, calendar, base = null, skipDates = [], builtAt = null }) {
-  const BT = JSON.parse(JSON.stringify(base ?? JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'backtest.json'), 'utf8'))));
+  const BT = JSON.parse(JSON.stringify(base ?? SNAP_FROZEN));
   for (const [id, acc] of Object.entries(BT.accounts)) {
     const market = ACCOUNT_MARKET[id];
     /* 라이브 데이터가 이미 endIso 를 지났다면 그 시점으로 자른 뒤 다시 이어 붙인다(테스트가 날짜에 눌러앉지 않게). */
@@ -102,7 +110,7 @@ function makeBT({ endIso, calendar, base = null, skipDates = [], builtAt = null 
       if (Array.isArray(acc.fx)) acc.fx = acc.fx.slice(0, keep);
     }
     const lastDate = acc.dates.at(-1);
-    const add = sessionsBetween(calendar, market, '2026-12-17', endIso).filter((d) => d > lastDate && !skipDates.includes(d));
+    const add = sessionsBetween(calendar, market, '2026-12-16', endIso).filter((d) => d > lastDate && !skipDates.includes(d));
     let n = 0;
     for (const iso of add) {
       acc.dates.push(iso);
@@ -233,10 +241,11 @@ test('(a) 12/31 정상 거래일인데 1월이 먼저 들어와도 O0 0행', () 
     writeData(tmp, makeBT({ endIso: '2027-01-07', calendar: cal, skipDates: ['2026-12-31'] }));
     writeEvidence(tmp);
     const before = sha256File(path.join(tmp, 'data', 'r36-shadow-log.json'));
+    const beforeObs = readJson(path.join(tmp, 'data', 'r36-shadow-log.json')).observations.length;
     const r = runRecorder(tmp, ['--now=2027-01-08T00:00:00Z', '--due=2026-12', '--only=36r', '--p0-evidence=data/roadmap-90-p0-evidence.json'], AUTH_ENV);
     assert.equal(r.status, 3, `${r.stdout}\n${r.stderr}`);
     assert.equal(sha256File(path.join(tmp, 'data', 'r36-shadow-log.json')), before, '원장 무변경');
-    assert.deepEqual(readJson(path.join(tmp, 'data', 'r36-shadow-log.json')).observations, []);
+    assert.equal(readJson(path.join(tmp, 'data', 'r36-shadow-log.json')).observations.length, beforeObs, '관측 추가 0행');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -443,6 +452,10 @@ test('(d) 충돌(달력·중복·O번호)·동시 접근·중단 복구', () => 
     const tmpAtomic = makeTempRepo({ calendar: testCalendar() });
     writeData(tmpAtomic, makeBT({ endIso: '2027-01-05', calendar: testCalendar() }));
     const ledgerPath = path.join(tmpAtomic, 'data', 'r36-shadow-log.json');
+    /* 2026-12-27(P0-A2) — 복사된 라이브 원장이 이미 봉인(2026-12 O0 기록)됐을 수 있다.
+     *  이 임시 저장소는 '아직 기록 전' 권리 원장(tests/fixtures/ledger-baseline.json 사본)으로 시작해
+     *  '잘못된 12-29 앵커는 마지막 세션 검사에서 막힌다'는 원래 시나리오를 봉인 뒤에도 그대로 검사한다. */
+    fs.writeFileSync(ledgerPath, JSON.stringify(LEDGER_BASELINE.ledgers['data/r36-shadow-log.json']));
     const beforeAtomic = sha256File(ledgerPath);
     let current = ledgerPath;
     const baseArgs = {
@@ -607,14 +620,16 @@ test('(g) KOSIS 근원 CPI 장애 → 물가축 결측(헤드라인 CPI 대체 �
 /* ------------------------------------------------------------------ *
  * (h) 1번 탭 실전 결과 · 동결 원장 해시 diff 0
  * ------------------------------------------------------------------ */
+/* 2026-12-27(P0-A2) — 봉인 뒤에는 원장 파일 전체 해시를 고정하지 않는다.
+ *  - data/r39-kr-c1-shadow-baseline.json · r36-l0-band.json 은 봉인과 무관한 동결 산출물이라 해시를 그대로 고정한다.
+ *  - 36R · 39R 원장은 사본 기준선(tests/fixtures/ledger-baseline.json)과 비교해 "과거 행 불변 + 새 행 추가뿐"을 검사한다. */
 const FROZEN = {
-  'data/r36-shadow-log.json': '9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11',
-  'data/r39-kr-c1-shadow-log.json': '190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21',
-  'data/r39-kr-c1-shadow-baseline.json': 'b0590156767acedc2ac7805d831dd6d267c381215c8f0601ab25134457fe2a07',
+  'data/r39-kr-c1-shadow-baseline.json': BASELINE_HASHES['data/r39-kr-c1-shadow-baseline.json'],
+  'data/r36-l0-band.json': BASELINE_HASHES['data/r36-l0-band.json'],
 };
 const TAB1_GOLDEN_SHA = 'fce4dadfbe41692ba30b4c930a2bae74a5f001b6089260be0352c3a8383164ec';
 
-test('(h) 1번 탭 입력별 결과 diff 0 · 동결 원장 SHA-256 diff 0', () => {
+test('(h) 1번 탭 입력별 결과 diff 0 · 동결 원장 과거 행 불변(append-only)', () => {
   const out = {};
   for (const id of ['us-direct', 'us-isa', 'kospi-isa']) {
     const m = runModel(excelInput(id));
@@ -630,6 +645,7 @@ test('(h) 1번 탭 입력별 결과 diff 0 · 동결 원장 SHA-256 diff 0', () 
   for (const [rel, want] of Object.entries(FROZEN)) {
     assert.equal(sha256(path.join(ROOT, rel)), want, `${rel} 해시 변경(동결 위반)`);
   }
+  for (const rel of LEDGER_FILES) assertLedgerAppendOnly(assert, rel);
 });
 
 /* ------------------------------------------------------------------ *

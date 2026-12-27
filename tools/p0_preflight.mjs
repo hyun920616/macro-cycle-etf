@@ -37,7 +37,13 @@ export const CODE_FILES = [
   'tools/r36_shadow_log.mjs',
   'tools/r39_kr_c1_shadow_log.mjs',
   'tools/build_cycle.mjs',
+  'tools/build_backtest.mjs',
   'engine/cycle.js',
+  /* 2026-12-27(A5) — 봉인 범위에 빠져 있던 전략 정의·필터·계좌 픽스처와 P0-A3(빈 국면 거부)를 구현한 엔진 파일. */
+  'engine/backtest.js',
+  'engine/portfolio.js',
+  'engine/filters.js',
+  'fixtures/accounts.json',
   'data/market-calendars.json',
 ];
 export const DEFAULT_OUT = 'data/roadmap-90-p0-evidence.json';

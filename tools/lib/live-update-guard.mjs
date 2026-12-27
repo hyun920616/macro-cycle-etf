@@ -31,6 +31,11 @@ export const TRACKED_LIVE_FILES = [
   'app/fixtures.js',
   'data/cycle.json',
   'app/cycle-data.js',
+  /* 2026-12-27 — 워크플로에 새로 넣은 자동 생성물(비수정 종가·거래소 달력+39R 결정·SLA 요약). */
+  'data/quotes.json',
+  'app/quotes-data.js',
+  'app/ref-data.js',
+  'app/sla-data.js',
 ];
 
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');

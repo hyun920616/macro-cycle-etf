@@ -32,11 +32,23 @@ function datesBetween(start, end) {
 
 const DATES = datesBetween('2020-01-01', '2020-12-31');
 const flat = (n, p) => Array.from({ length: n }, () => p);
+/* 2026-12-27(A3) — 엔진은 빈 국면을 '여름'으로 대신하지 않고 거부한다(engine/backtest.js targetsForMonth).
+ *  합성 테스트는 쓰는 기간 전체의 국면을 명시한다(예전에는 빠진 달이 여름으로 대체됐으므로 결과는 같다). */
 const seasons = Object.fromEntries(
-  datesBetween('2019-01-01', '2020-12-31')
+  datesBetween('2019-01-01', '2025-12-31')
     .filter((d) => d.endsWith('-01'))
     .map((d) => [d.slice(0, 7), 'summer']),
 );
+/* 실제 data/backtest.json 은 다음 자동 수집(build_backtest A3 수정으로 마지막 달 국면을 더 만든다) 전까지
+ *  마지막 달(2026-12) 국면이 없다 — 예전 동작(여름 대체)과 같은 값을 테스트 입력에만 명시적으로 채운다. */
+function fillMissingSeasons(seasonsMap, dates) {
+  const out = { ...seasonsMap };
+  for (const d of dates) {
+    const mk = String(d).slice(0, 7);
+    if (!(mk in out)) out[mk] = 'summer';
+  }
+  return out;
+}
 
 const account2 = {
   keys: ['A', 'B'],
@@ -225,7 +237,7 @@ test('IRR: 실제 데이터 — 2024 일시불 IRR 은 연환산 TWR 과 0.1%p �
       annualCap: a.annualCap,
       currency: a.currency,
     },
-    seasons: d.macro.seasons,
+    seasons: fillMissingSeasons(d.macro.seasons, a.dates),
     config: { mode: 'lump', amount: 10000, start: '2024-01-01', end: a.end, bandPp: 1 },
   });
   const twrAnnual = (sim.unitValue ** (1 / sim.years) - 1) * 100;
@@ -350,12 +362,12 @@ test('납입중단 시나리오: 하락 구간에서 딱 1년 쉬고, 같은 구
   };
   const prices = { A: dates.map(priceAt), B: dates.map(priceAt) };
   const config = { mode: 'dca', amount: 100, start: dates[0], end: dates[dates.length - 1], bandPp: 1 };
-  const base = simulate({ dates, prices, account: account2, seasons: {}, config });
+  const base = simulate({ dates, prices, account: account2, seasons, config });
   const paused = simulate({
     dates,
     prices,
     account: account2,
-    seasons: {},
+    seasons,
     config: { ...config, pause: { enabled: true, triggerDrawdownPct: 15, durationMonths: 12 } },
   });
   assert.equal(paused.pausePeriods.length, 1);
@@ -401,8 +413,8 @@ test('실제 데이터: 헤드라인 MDD 가 일별 기준가 낙폭과 일치�
   for (const id of ['us-direct', 'kospi-isa']) {
     const a = data.accounts[id];
     const config = { mode: 'dca', amount: 100000, start: a.start, end: a.end, bandPp: 1, withStarts: false };
-    const series = { dates: a.dates, prices: a.prices, seasons: data.macro.seasons };
-    const sim = simulate({ dates: a.dates, prices: a.prices, account: a, seasons: data.macro.seasons, config });
+    const series = { dates: a.dates, prices: a.prices, seasons: fillMissingSeasons(data.macro.seasons, a.dates) };
+    const sim = simulate({ dates: a.dates, prices: a.prices, account: a, seasons: fillMissingSeasons(data.macro.seasons, a.dates), config });
     const res = runBacktest({ series, account: a, indexKey: a.indexKey, config });
     assert.equal(res.headline.mdd.pct, maxDrawdown(sim.dailyUnit).pct, `${id}: MDD 산식`);
     assert.ok(
@@ -417,7 +429,7 @@ test('실제 데이터 백테스트: 3계좌 모두 유한한 결과를 낸다(�
   for (const id of ['us-direct', 'us-isa', 'kospi-isa']) {
     const a = data.accounts[id];
     const res = runBacktest({
-      series: { dates: a.dates, prices: a.prices, seasons: data.macro.seasons },
+      series: { dates: a.dates, prices: a.prices, seasons: fillMissingSeasons(data.macro.seasons, a.dates) },
       account: { ...a, currency: a.currency },
       indexKey: a.indexKey,
       config: { mode: 'dca', amount: 100000, start: a.start, end: a.end, bandPp: 1, pause: { enabled: false }, withStarts: false },

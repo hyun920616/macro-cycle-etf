@@ -1528,7 +1528,7 @@
     rows.push(['수집 기록', logLine]);
 
     var anchorTxt = o0.sealed ? 'anchor 기록됨' : 'anchor 대기';
-    var o0Text = '<b>' + (o0.sealed ? '봉인됨' : '대기') + '</b> — ' + esc(String(o0.scheduledSeal || '2026-12-31 18:00 KST')) + ' 예정' +
+    var o0Text = '<b>' + (o0.sealed ? '봉인됨' : '대기') + '</b> — ' + esc(String(o0.scheduledSeal || '2027-01-01 08:30 KST')) + ' 예정' +
       ' · 시장별 앵커 XNYS ' + esc(slaFullDate(xUs.lastSession)) + (xUs.monthEndHoliday ? '' : ' 정상 거래일') +
       ' · XKRX ' + esc(slaFullDate(xKr.lastSession)) + (xKr.monthEndHoliday ? ' (' + esc(String(xKr.holidayName || '휴장')) + ' → 직전 거래일)' : '') +
       ' · 현재 관측 ' + esc(String(o0.observationCount != null ? o0.observationCount : 0)) + '건 / ' + anchorTxt;
@@ -3060,7 +3060,10 @@
     var pl = pv.plan;
     var g = freshGateNow();
     var masked = Boolean(g && g.mask);
-    var active = pl.rows.filter(function (r) { return r.side !== '유지' || r.sellReview; }).sort(function (a, b) { return b.amount - a.amount; });
+    /* 2026-12-27(D1) — 매수 잠금(5문항 '예' · 급락장 가이드)을 기본 전략 경로에도 적용한다.
+     *  예전에는 L0 경로에만 걸려, 잠긴 상태에서도 이 주문표는 '매수 12종목'을 그대로 보여 줬다. */
+    var buyLocked = Boolean(model && model.decision && model.decision.buyLocked);
+    var active = pl.rows.filter(function (r) { return (r.side !== '유지' || r.sellReview) && !(buyLocked && r.side === '매수'); }).sort(function (a, b) { return b.amount - a.amount; });
     var keep = pl.rows.filter(function (r) { return r.side === '유지' && !r.sellReview; });
     var activeHtml = active.length
       ? active.map(function (r) { return presetOrderRowHtml(r, masked); }).join('')
@@ -3069,7 +3072,12 @@
       ? '<details class="po-keep"><summary>유지 ' + keep.length + '종목 보기 (밴드 ±' + pv.bandPp + '%p 안)</summary>' + keep.map(function (r) { return presetOrderRowHtml(r, masked); }).join('') + '</details>'
       : '';
     var sumLine;
-    if (masked) {
+    if (buyLocked) {
+      sumLine =
+        '<b>매수 잠금</b> — 매수 대상 <b>' + pl.buyCount + '종목</b> 주문 보류(수량·금액 표시 안 함) · 매도 <b>0</b>' +
+        (pl.sellReviewCount ? ' · 매도 검토 <b>' + pl.sellReviewCount + '종목</b>' : '') +
+        '<span class="q30-dim">신규 현금 ' + esc(money(pl.contribution)) + ' · 매매 전 5문항·급락장 가이드로 매수·비중확대 잠김(매도·축소는 허용) · 잠금 해제 후 주문표 표시</span>';
+    } else if (masked) {
       sumLine =
         '매수 대상 <b>' + pl.buyCount + '종목</b> · 매도 <b>0</b> · <b>금액 미확정(신선도 확인 후)</b>' +
         (pl.sellReviewCount ? ' · 매도 검토 <b>' + pl.sellReviewCount + '종목</b>' : '') +
@@ -3086,9 +3094,13 @@
     var maskedNote = masked
       ? '<p class="note warn">수량·금액·잔여 현금은 데이터가 최신이 되면 표시됩니다. 목표 비중·구성은 그대로입니다. 거래일 달력 미확인 시에도 같은 방식으로 가립니다.</p>'
       : '';
+    var lockedNote = buyLocked
+      ? '<p class="note warn po-lock">지금은 매매 전 5문항·급락장 가이드로 매수·비중확대를 잠근 상태입니다 — 이번 달 신규 현금 매수 주문은 표시하지 않습니다(매도·축소만 허용). 매수 잠금을 풀면 같은 조건으로 다시 계산됩니다.</p>'
+      : '';
     return (
       '<p class="note warn po-note"><b>' + esc(presetBadgeText(pv.preset)) + '</b> — ' + esc(presetRuleText(pv.strategy)) + ' · <b>적립금 우선 배분 · 자동 매도 주문 없음</b>: 신규 현금과 보유 현금을 부족한 종목에 먼저 배분하고, 밴드를 넘은 초과보유는 매도하지 않고 <b>매도 검토 필요</b> 배지만 답니다.</p>' +
       (pv.strategy === 'A_B5_K75' ? presetDriftNoteHtml() : '') +
+      lockedNote +
       maskedNote +
       '<div class="po-sum">' + sumLine + '</div>' +
       bandLine +
@@ -3539,6 +3551,13 @@
     if (presetPreviewActive()) {
       var pv = presetView();
       if (pv) return sectionOrdersPresetHtml(pv);
+      /* 2026-12-27(D2) — 백테스트 번들(backtest-data.js)을 못 받아 전략 계산이 불가능할 때
+       *  폐기된 L0 주문(model.orders)으로 넘어가지 않고 주문표를 막는다(가림 없이 노출 금지). */
+      return (
+        '<section class="card sec-orders"><h2>이번 달 조정' + tip(TIPS.orders) + '</h2>' +
+        '<p class="note warn">백테스트 데이터(backtest-data.js)를 불러오지 못해 전략 주문을 계산할 수 없습니다 — 폐기된 L0 주문을 대신 보여드리지 않습니다. 연결이 회복되면 다시 계산합니다.</p>' +
+        '</section>'
+      );
     }
     var m = model;
     var empty = !(m.orders.total > 0);
@@ -3688,7 +3707,12 @@
   /* 45R K-④ ② 1분 매수 주문표 — 기존 적립금 배분 계산(planContribution)을 그대로 쓰되,
      팔지 않고 이번 달 신규 현금만 목표 비중(execPct)에 맞춰 매수하는 매수 전용 표로 보여 준다(매도 컬럼 없음). */
   function contributionResultHtml() {
-    if (presetPreviewActive()) return presetContributionHtml();
+    if (presetPreviewActive()) {
+      var pvc = presetContributionHtml();
+      if (pvc) return pvc;
+      /* 2026-12-27(D2) — 전략 데이터를 못 받으면 폐기된 L0 매수 주문표를 대신 보여주지 않는다. */
+      return '<p class="note warn">백테스트 데이터(backtest-data.js)를 불러오지 못해 이번 달 매수 주문표를 계산할 수 없습니다 — 폐기된 L0 주문표를 대신 보여드리지 않습니다. 연결이 회복되면 다시 계산합니다.</p>';
+    }
     var account = accountDef();
     var c = contribAmount(account);
     var lot = account.currency === 'USD' ? 0 : 1;

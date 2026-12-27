@@ -13,6 +13,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { runBacktest } from '../engine/backtest.js';
 import { staticMix } from '../engine/portfolio.js';
+import { seasonsForLiveTest } from './backtest-seasons.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -34,7 +35,7 @@ const fnBody = (name) => {
 /* ---------------- 0. 배포 캐시 v37 ---------------- */
 
 test('45K④-0 배포 캐시 v37 · 이번 변경 설명', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v46';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v47';"));
   assert.ok(sw.includes('45R K-④'));
   assert.ok(sw.includes('30초 판단') && sw.includes('1분 매수 주문표') && sw.includes('내 전략 vs 정적 벤치마크'));
 });
@@ -162,7 +163,7 @@ test('45K④-3 실제 backtest.json 재계산: 3계좌 모두 전략·정적 벤
     const amount = (a.currency === 'USD' ? 1000 : 100) * unit;
     const start = `${Number(a.start.slice(0, 4))}-01-01`;
     const res = runBacktest({
-      series: { dates: a.dates, prices: a.prices, seasons: backtest.macro.seasons },
+      series: { dates: a.dates, prices: a.prices, seasons: seasonsForLiveTest(backtest.macro.seasons, a.dates) },
       account: {
         keys: a.keys, roles: a.roles, limits: a.limits, targetsBySeason: a.targetsBySeason,
         costBps: a.costBps, taxRate: a.taxRate, lotSize: a.lotSize, annualCap: a.annualCap, currency: a.currency,

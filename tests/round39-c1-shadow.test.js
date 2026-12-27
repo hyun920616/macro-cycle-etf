@@ -42,6 +42,7 @@ import {
   r39BenchmarkWeights,
 } from '../tools/r39_kr_c1_shadow_log.mjs';
 import { accountIsSession, testCalendar } from './market-calendar-fixture.mjs';
+import { assertLedgerAppendOnly } from './ledger-append-only.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const LOG_PATH = path.join(ROOT, 'data', 'r39-kr-c1-shadow-log.json');
@@ -150,17 +151,18 @@ test('39R ① 사전 등록 — 선커밋·핵심 조항·사용자 확인이 �
   assert.equal(LOG.thresholds.limits.A1, 40.0);
 });
 
-test('39R ② 원장 초기 상태 — 관측 0개월·앵커 없음·전용 스키마·합성 금리 없음', () => {
+test('39R ② 원장 초기 상태 — 관측 0개월(봉인 뒤 행 추가 허용) · 기준선 과거 행 불변 · 전용 스키마 · 합성 금리 없음', () => {
   assert.equal(LOG.kind, 'r39-kr-c1-shadow-log');
   assert.equal(LOG.schemaRevision, 'r39-kr-c1-shadow-v1');
   assert.equal(LOG.schemaRevision, SCHEMA_REVISION);
   assert.equal(LOG.ledgerId, '38R-kr-c1-shadow');
   assert.equal(LOG.ledgerId, LEDGER_ID);
-  assert.equal(LOG.observationCount, 0);
-  assert.equal(LOG.anchor, null);
-  assert.deepEqual(LOG.observations, []);
-  assert.deepEqual(LOG.ledger, []);
+  /* 2026-12-27(P0-A2) — 봉인(O0) 뒤에는 anchor·관측 1행이 생긴다. 0건 고정 대신 기준선 과거 행 불변(append-only)로 잠근다. */
+  assert.ok(Number(LOG.observationCount) >= 0);
+  assert.ok(LOG.anchor === null || LOG.anchor.date === '2026-12-30', '39R 앵커는 XKRX 마지막 거래일 2026-12-30');
+  assert.equal(LOG.observations.length, LOG.ledger.length, '관측 수 = 원장 행 수');
   assert.deepEqual(LOG.evaluations, []);
+  assertLedgerAppendOnly(assert, 'data/r39-kr-c1-shadow-log.json');
   assert.equal(LOG.final, null);
   assert.equal(LOG.promotionEligible, true);
   assert.match(LOG.status, /관측 대기|관측 중/);

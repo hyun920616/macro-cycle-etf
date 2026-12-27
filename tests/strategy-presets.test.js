@@ -400,7 +400,8 @@ test('SP-15 기본 경로 보존 — l0 계산 경로(legacy quick30Html·contri
   const q = app.slice(app.indexOf('function quick30Html() {'), app.indexOf('function btMixList('));
   assert.ok(q.indexOf('presetPreviewActive()') > -1 && q.indexOf('presetPreviewActive()') < q.indexOf('var m = model;'), '프리셋일 때만 전략 기준으로 분기');
   const c = app.slice(app.indexOf('function contributionResultHtml() {'), app.indexOf('function buySheetHtml() {'));
-  assert.ok(c.includes('if (presetPreviewActive()) return presetContributionHtml();'));
+  /* 2026-12-27(D2) — 프리셋 경로가 비면(backtest-data 실패) 폐기된 L0 주문표로 넘어가지 않고 막는다. */
+  assert.ok(c.includes('if (presetPreviewActive()) {') && c.includes('var pvc = presetContributionHtml();') && c.includes('if (pvc) return pvc;'));
   assert.ok(c.includes('MCE.portfolio.planContribution({ rows: contribRows(), amount: c.amount, lotSize: lot })'));
   assert.ok(c.includes('<thead><tr><th>종목</th><th>수량</th><th>금액</th></tr></thead>'));
   assert.equal((c.match(/<th>/g) || []).length, 3, '기본 경로는 매수 전용 3열');
@@ -477,7 +478,7 @@ test('SP-18b 앱 전체 일관성 — 히어로·이번 달 조정·1분 주문�
   const so = app.slice(app.indexOf('function sectionOrdersPresetHtml(pv) {'), app.indexOf('function sectionOrders() {'));
   assert.ok(so.includes('pv.plan') && so.includes('pv.bandPp') && so.includes('계절 신호 ') && so.includes("pv.meta.fixed ? '미적용(완전 고정형)' : '적용'"));
   assert.ok(so.includes("pv.strategy === 'A_B5_K75' ? presetDriftNoteHtml() : ''"));
-  assert.ok(app.includes('if (presetPreviewActive()) {\n      var pv = presetView();\n      if (pv) return sectionOrdersPresetHtml(pv);\n    }'));
+  assert.ok(app.includes('if (presetPreviewActive()) {\n      var pv = presetView();\n      if (pv) return sectionOrdersPresetHtml(pv);\n      /* 2026-12-27(D2)'), '프리셋 경로가 비면 L0 주문 대신 차단(D2)');
   /* 1분 주문표: 프리셋일 때 매수·매도 안내·계좌별 밴드(±5%p / ±1%p) */
   const bs = app.slice(app.indexOf('function buySheetHtml() {'), app.indexOf('function sectionChecks() {'));
   assert.ok(bs.includes("presetOn ?") && bs.includes('매수·매도') && bs.includes('accMeta.bandPp') && bs.includes('계절 신호 '));
@@ -659,7 +660,7 @@ test('SP-20b 실측 수치 대조 — ISA 만기세 반영·전 기간/공통기
 });
 
 test('SP-21 서비스워커 캐시 v44 · 2버튼·AllStatic-Def10-K75 기본·ISA 만기세·드리프트 설명', () => {
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v46';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v47';"));
   assert.ok(sw.includes('AllStatic-Def10-K75') && sw.includes('① Dual-K75') && sw.includes('운영 버튼을 2개'));
   assert.ok(sw.includes('l0(오리지널 4계절)') && sw.includes('아카이브(비버튼)'));
   assert.ok(sw.includes('A_B5_K75') && sw.includes('51.25%') && sw.includes('38.98%') && sw.includes('79.43%') && sw.includes('20.52%'));

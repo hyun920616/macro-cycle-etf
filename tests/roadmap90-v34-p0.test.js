@@ -24,6 +24,7 @@ import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { recordLiveUpdate, sha256File } from '../tools/lib/live-update-guard.mjs';
+import { seasonsForLiveTest } from './backtest-seasons.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -333,6 +334,7 @@ test('P0-2⑦ 상태 스텝(직전 확정 상태 → 다음 구간)이 동결 �
   const { shadowSimulate } = await import(pathToFileURL(path.join(ROOT, 'tools', 'lib', 'shadow-simulate.mjs')).href);
   const BT = readJson(path.join(ROOT, 'data', 'backtest.json'));
   const A = BT.accounts['us-direct'];
+  const seasonsLive = seasonsForLiveTest(BT.macro.seasons, A.dates);
   const acc = { keys: A.keys, costBps: 10, taxRate: 0.15, lotSize: 0, targetsBySeason: A.targetsBySeason ?? null };
   assert.ok(acc.targetsBySeason, '계좌 정의(targetsBySeason)가 있어야 상태 스텝을 검증한다');
   const start = A.dates.find((d) => d >= '2026-10-01');
@@ -341,8 +343,8 @@ test('P0-2⑦ 상태 스텝(직전 확정 상태 → 다음 구간)이 동결 �
   const cfg = { mode: 'dca', amount: 100, bandPp: 1, pause: { enabled: false } };
 
   /* ① 원본 엔진과 섀도우 사본(초기 상태 없음)이 같은 결과 */
-  const base = simulate({ dates: A.dates, prices: A.prices, account: acc, seasons: BT.macro.seasons, config: { ...cfg, start, end: endIso } });
-  const copy = shadowSimulate({ dates: A.dates, prices: A.prices, account: acc, seasons: BT.macro.seasons, config: { ...cfg, start, end: endIso } });
+  const base = simulate({ dates: A.dates, prices: A.prices, account: acc, seasons: seasonsLive, config: { ...cfg, start, end: endIso } });
+  const copy = shadowSimulate({ dates: A.dates, prices: A.prices, account: acc, seasons: seasonsLive, config: { ...cfg, start, end: endIso } });
   assert.equal(copy.finalState.unitValue, base.unitValue, '최종 단위가치 동일');
   assert.equal(copy.value, base.value, '최종 평가금액 동일');
   assert.equal(copy.turnover, base.turnover, '회전율 동일');
@@ -350,15 +352,18 @@ test('P0-2⑦ 상태 스텝(직전 확정 상태 → 다음 구간)이 동결 �
   assert.deepEqual(copy.monthly.map((m) => [m.month, m.unitValue, m.value]), base.monthly.map((m) => [m.month, m.unitValue, m.value]), '월별 단위가치·평가금액 동일');
 
   /* ② 직전 확정 상태에서 한 구간 진행 = 처음부터 재생 */
-  const full = shadowSimulate({ dates: A.dates, prices: A.prices, account: acc, seasons: BT.macro.seasons, config: { ...cfg, start, end: endIso } });
-  const part = shadowSimulate({ dates: A.dates, prices: A.prices, account: acc, seasons: BT.macro.seasons, config: { ...cfg, start, end: mid, segment: true } });
-  const cont = shadowSimulate({ dates: A.dates, prices: A.prices, account: acc, seasons: BT.macro.seasons, config: { ...cfg, start: A.dates.find((d) => d > mid), end: endIso, initialState: part.finalState, segment: true } });
+  const full = shadowSimulate({ dates: A.dates, prices: A.prices, account: acc, seasons: seasonsLive, config: { ...cfg, start, end: endIso } });
+  const part = shadowSimulate({ dates: A.dates, prices: A.prices, account: acc, seasons: seasonsLive, config: { ...cfg, start, end: mid, segment: true } });
+  const cont = shadowSimulate({ dates: A.dates, prices: A.prices, account: acc, seasons: seasonsLive, config: { ...cfg, start: A.dates.find((d) => d > mid), end: endIso, initialState: part.finalState, segment: true } });
   assert.equal(cont.finalState.unitValue, full.finalState.unitValue, '단위가치 동일');
   assert.equal(cont.finalState.cash, full.finalState.cash, '현금 동일');
   for (const k of A.keys) assert.equal(cont.finalState.shares[k], full.finalState.shares[k], `보유 ${k}`);
 
-  /* ③ 실전 엔진 파일은 한 줄도 바뀌지 않았다(36R ⑦ 과 같은 규칙) */
+  /* ③ 실전 엔진 파일 불변 규칙 — 2026-12-27 P0-A3(빈 국면을 '여름'으로 대신하지 않고 거부)로
+   *    engine/backtest.js 의 targetsForMonth 만 의도적으로 바꿨다. 그 외 engine 파일은 36R 기준 그대로다. */
   const { execSync } = await import('node:child_process');
   const diff = execSync('git diff --name-only 6eb053b -- engine/backtest.js', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
-  assert.equal(diff, '', 'engine/backtest.js 무변경(섀도우 전용 사본 사용)');
+  assert.ok(diff === '' || diff === 'engine/backtest.js', `engine/backtest.js 외 변경: ${diff}`);
+  const src = fs.readFileSync(path.join(ROOT, 'engine', 'backtest.js'), 'utf8');
+  assert.ok(!src.includes('targetsBySeason?.summer'), '빈 국면 여름 대체 제거(P0-A3)');
 });

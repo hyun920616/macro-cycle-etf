@@ -29,6 +29,7 @@ import {
   RECORD_SCHEMA,
   SNAPSHOT_META,
 } from '../tools/r36_shadow_log.mjs';
+import { assertLedgerAppendOnly } from './ledger-append-only.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -36,6 +37,13 @@ const BT = JSON.parse(read('data/backtest.json'));
 /* 36R 원장·관측 검증은 라이브 data/backtest.json 이 아니라 사전 등록 시점 동결 스냅숏(2026-12-15)을 입력으로 쓴다.
    update-data 워크플로가 라이브 데이터를 갱신해도(예: 2026-12-16 종가 추가) 기대값이 흔들리지 않게 한다. */
 const SNAP = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data/r36-snapshot-backtest-2026-12-15.json.gz'))).toString('utf8'));
+/* 2026-12-27(A3) — 동결 스냅숏은 마지막 두 달(2026-11·12) 국면이 없다(당시에는 엔진이 '여름'으로 대체했다).
+ *  엔진이 빈 국면을 거부하므로, 당시 계산과 같은 값을 테스트 입력에만 명시적으로 채운다. */
+const SNAP_TEST = JSON.parse(JSON.stringify(SNAP));
+for (const d of SNAP_TEST.accounts['us-direct'].dates) {
+  const mk = d.slice(0, 7);
+  if (!(mk in SNAP_TEST.macro.seasons)) SNAP_TEST.macro.seasons[mk] = 'summer';
+}
 const O = JSON.parse(read('data/r36-l0-band.json'));
 const LOG = JSON.parse(read('data/r36-shadow-log.json'));
 const PREREG = read('docs/r36-preregistration.md');
@@ -253,14 +261,14 @@ test('36R-보완④ 보조 진단 지표 4종 — 산출·엔진 합계 일치·
   assert.equal(row.accounts['us-direct'].band5.turnover, m5.turnover);
 });
 
-test('36R-보완⑤ 월별 원장·변경 이력 구조(0개월 유지)', () => {
+test('36R-보완⑤ 월별 원장·변경 이력 구조(기준선 과거 행 불변 · 봉인 뒤 행 추가 허용)', () => {
   assert.ok(LOG.schemaRevision.includes(RECORD_SCHEMA));
   assert.ok(Array.isArray(LOG.ledger));
   assert.ok(Array.isArray(LOG.changeLog));
-  assert.equal(LOG.ledger.length, 0);
-  assert.equal(LOG.observationCount, 0);
-  assert.deepEqual(LOG.observations, []);
-  assert.equal(LOG.anchor, null);
+  /* 2026-12-27(P0-A2) — 봉인 뒤에는 관측·원장 행이 늘어난다. "0건 고정" 대신 기준선 과거 행 불변(append-only)으로 잠근다. */
+  assert.ok(Number(LOG.observationCount) >= 0);
+  assert.ok(LOG.anchor === null || String(LOG.anchor.date).startsWith('2026-12'), 'anchor 가 있으면 2026-12 말 마감');
+  assertLedgerAppendOnly(assert, 'data/r36-shadow-log.json');
   assert.ok(LOG.changeLog.length >= 1);
   const first = LOG.changeLog[0];
   assert.equal(first.action, 'recording_system_supplemented');
@@ -281,8 +289,8 @@ test('36R-보완⑤ 월별 원장·변경 이력 구조(0개월 유지)', () => 
   assert.equal(t.observationCount, 0);
 
   /* 원장 1행 — 신호·체결·현금흐름·거래비용·세금·회전율·게이트 */
-  const row = buildObservation(null, SNAP, '2022-12-30', 1, '2016-01-04', false);
-  const entry = buildLedgerEntry({ row, obsDate: '2022-12-30', observationNo: 1, k: 1, isEvaluation: false, data: SNAP });
+  const row = buildObservation(null, SNAP_TEST, '2022-12-30', 1, '2016-01-04', false);
+  const entry = buildLedgerEntry({ row, obsDate: '2022-12-30', observationNo: 1, k: 1, isEvaluation: false, data: SNAP_TEST });
   assert.equal(entry.ledgerId, 'O1');
   assert.equal(entry.month, '2022-12');
   assert.ok(entry.signal.season);
@@ -303,8 +311,8 @@ test('36R-보완⑤ 월별 원장·변경 이력 구조(0개월 유지)', () => 
   assert.equal(entry.partialMonth.unfilledSignal, false);
 
   /* 부분월 미체결 표시 — 동결 스냅숏의 마지막 관측 2026-12-15(부분월) */
-  const rowPartial = buildObservation(null, SNAP, '2026-12-15', 1, '2016-01-04', false);
-  const entryPartial = buildLedgerEntry({ row: rowPartial, obsDate: '2026-12-15', observationNo: 1, k: 1, isEvaluation: false, data: SNAP });
+  const rowPartial = buildObservation(null, SNAP_TEST, '2026-12-15', 1, '2016-01-04', false);
+  const entryPartial = buildLedgerEntry({ row: rowPartial, obsDate: '2026-12-15', observationNo: 1, k: 1, isEvaluation: false, data: SNAP_TEST });
   assert.equal(entryPartial.partialMonth.isPartialMonth, true);
   assert.equal(entryPartial.partialMonth.unfilledSignal, true);
   assert.equal(entryPartial.partialMonth.nextTradingDay, null);
@@ -401,17 +409,19 @@ test('36R-보완⑦ 실전 전략·비중·앱 UI·서비스워커·엔진 불�
   const R40_CYCLE_TAB = ['app/app.js', 'app/engine.bundle.js', 'engine/cycle.js', 'app/styles.css'];
   /* 2026-12-18 앱 아이콘(PNG) 교체로 의도적으로 바뀐 파일(로고·매니페스트·서비스워커 캐시 목록)만 추가 허용. */
   const LOGO_UPDATE = ['app/index.html', 'app/manifest.webmanifest', 'app/icons/icon-192.png', 'app/icons/icon-512.png'];
+  /* 2026-12-27 P0-A3 — 예외 하나: engine/backtest.js targetsForMonth 가 빈 국면을 '여름'으로 대신하지 않고 거부한다. */
+  const P0_A3_ENGINE = ['engine/backtest.js'];
   let changed = null;
   try {
     changed = execSync('git diff --name-only 6eb053b -- app sw.js engine', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })
       .toString().split('\n').filter(Boolean)
-      .filter((f) => !LIVE_DATA_BUNDLES.includes(f) && f !== 'app/sw.js' && !R40_CYCLE_TAB.includes(f) && !LOGO_UPDATE.includes(f));
+      .filter((f) => !LIVE_DATA_BUNDLES.includes(f) && f !== 'app/sw.js' && !R40_CYCLE_TAB.includes(f) && !LOGO_UPDATE.includes(f) && !P0_A3_ENGINE.includes(f));
   } catch { changed = null; }
   if (changed) assert.deepEqual(changed, [], `실전 경로가 바뀌었다: ${changed.join(', ')}`);
-  /* 1번 탭 실전 엔진 파일은 36R 기준(6eb053b) 이후 한 번도 바뀌지 않았다. */
+  /* 1번 탭 실전 엔진 파일은 36R 기준(6eb053b) 이후 한 번도 바뀌지 않았다(P0-A3 engine/backtest.js 만 예외). */
   try {
     const tab1 = execSync('git diff --name-only 6eb053b -- engine/model.js engine/scoring.js engine/gates.js engine/portfolio.js engine/index.js engine/backtest.js engine/state-machine.js engine/filters.js', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })
-      .toString().split('\n').filter(Boolean);
+      .toString().split('\n').filter(Boolean).filter((f) => !P0_A3_ENGINE.includes(f));
     assert.deepEqual(tab1, [], `1번 탭 실전 엔진이 바뀌었다: ${tab1.join(', ')}`);
   } catch (e) {
     if (e && e.code === 'ERR_ASSERTION') throw e;
@@ -420,7 +430,9 @@ test('36R-보완⑦ 실전 전략·비중·앱 UI·서비스워커·엔진 불�
     /* 2026-12-18 앱 아이콘(PNG) 교체로 ASSETS 에 추가된 ./icons/*.png 항목만 빼고 비교한다. */
     /* v45 3-2 — 새 데이터 번들(quotes-data.js·ref-data.js)을 ASSETS·DATA_ASSETS 에 추가한 것만 허용한다. */
     /* v46 3-3 — SLA 읽기 전용 요약 번들(sla-data.js)을 ASSETS·DATA_ASSETS 에 추가한 것만 추가 허용한다. */
-    const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/const CACHE = 'macro-cycle-v\d+';/, "const CACHE = 'macro-cycle-vN';").replace(/, '\.\/icons\/icon-\d+\.png'/g, '').replace(/, '\.\/quotes-data\.js', '\.\/ref-data\.js'/g, '').replace(/, '\.\/sla-data\.js'/g, '').trim();
+    /* 2026-12-27 v47(D2) — ① 응답이 성공(ok)일 때만 캐시에 덮어쓴다(res.ok 검사) ② engine.bundle.js 를 DATA_ASSETS
+     *  (네트워크 우선)에 넣는다. 이 두 가지를 기준선(6eb053b) 형태로 되돌려 놓고 나머지 로직만 대조한다. */
+    const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/const CACHE = 'macro-cycle-v\d+';/, "const CACHE = 'macro-cycle-vN';").replace(/, '\.\/icons\/icon-\d+\.png'/g, '').replace(/, '\.\/quotes-data\.js', '\.\/ref-data\.js'/g, '').replace(/, '\.\/sla-data\.js'/g, '').replace(/, '\.\/engine\.bundle\.js'/g, '').replace(/\s+/g, ' ').replace(/if \(res && res\.ok\) \{ const copy = res\.clone\(\); caches\.open\(CACHE\)\.then\(\(c\) => c\.put\(event\.request, copy\)\)\.catch\(\(\) => \{\}\); \}/g, 'const copy = res.clone(); caches.open(CACHE).then((c) => c.put(event.request, copy)).catch(() => {});').trim();
     const swNow = strip(read('app/sw.js'));
     const swBase = strip(execSync('git show 6eb053b:app/sw.js', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString());
     assert.equal(swNow, swBase, 'sw.js 는 주석·캐시 버전만 바뀌고 로직은 36R 기준 그대로');
@@ -428,9 +440,9 @@ test('36R-보완⑦ 실전 전략·비중·앱 UI·서비스워커·엔진 불�
     if (e && e.code === 'ERR_ASSERTION') throw e;
     /* git show 를 못 쓰는 환경이면 생략 */
   }
-  /* 이번 보완에서도 관측 0개월·승격 판정 없음 유지 */
-  assert.equal(LOG.observationCount, 0);
+  /* 이번 보완에서도 — 봉인·관측 추가는 허용(P0-A2), 과거 행 불변·평가 0건·승격 판정 없음은 유지 */
+  assertLedgerAppendOnly(assert, 'data/r36-shadow-log.json');
   assert.equal(LOG.final, null);
   assert.equal(LOG.evaluations.length, 0);
-  assert.ok(LOG.status.startsWith('관측 대기'));
+  assert.ok(LOG.anchor === null || String(LOG.anchor.date).startsWith('2026-12'));
 });

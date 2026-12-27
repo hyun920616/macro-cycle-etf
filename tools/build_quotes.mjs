@@ -28,6 +28,8 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'data', 'quotes.json');
 const UA = 'Mozilla/5.0';
 const NOW = new Date();
+/** 시장별 기준일(한국·미국 마감 시차)으로 허용하는 최대 차이(일). 휴장이 겹쳐도 7일을 넘지 않아야 한다. */
+export const MAX_ACCOUNT_DATE_SPREAD_DAYS = 7;
 
 /** 계좌별 비수정 종가가 필요한 티커(종목키 → Yahoo 심볼). us-direct CORE 는 티커 선택(VOO/VTI)이라 coreTickers 로. */
 export const QUOTE_SYMBOLS = {
@@ -166,16 +168,29 @@ export async function buildQuotes({ now = NOW, fetcher = curlText } = {}) {
         dates.add(q.date);
       }
     }
+    /* 한 계좌 안에서는 모든 종목의 마지막 확정일이 같아야 한다(섞인 날짜로 주문표를 만들지 않는다). */
     if (dates.size !== 1) throw new Error(`${id}: 종목별 마지막 확정일이 다르다 (${[...dates].join(', ')})`);
     out.date = [...dates][0];
     accounts[id] = out;
   }
-  const allDates = new Set(Object.values(accounts).map((a) => a.date));
-  if (allDates.size !== 1) throw new Error(`계좌별 기준일이 다르다 (${[...allDates].join(', ')})`);
+  /* 2026-12-27 — 시장별 기준일을 개별로 허용한다.
+   *  한국(15:30 KST 마감)과 미국(16:00 ET 마감)은 마감 시각이 달라 같은 실행에서 기준일이 다를 수 있다
+   *  (예: 16:30 KST 수집 → 한국은 오늘, 미국은 어제). 예전에는 세 계좌의 date 가 모두 같아야 해서
+   *  평일 16:30 수집이 매번 실패하고 quotes.json 이 갱신되지 않았다.
+   *  대신 계좌별 date 가 서로 너무 멀어지지 않는지(오래된 자료가 섞이지 않았는지) 검증한다. */
+  const accountDates = Object.fromEntries(Object.entries(accounts).map(([id, a]) => [id, a.date]));
+  const sortedDates = Object.values(accountDates).sort();
+  const newest = sortedDates[sortedDates.length - 1];
+  const oldest = sortedDates[0];
+  const spreadDays = Math.round((Date.parse(`${newest}T00:00:00Z`) - Date.parse(`${oldest}T00:00:00Z`)) / 86400000);
+  if (!(spreadDays >= 0) || spreadDays > MAX_ACCOUNT_DATE_SPREAD_DAYS) {
+    throw new Error(`시장별 기준일 차이가 너무 크다 (${spreadDays}일: ${JSON.stringify(accountDates)}) — 오래된 자료가 섞였다`);
+  }
   return {
     kind: 'unadjusted-close-quotes',
     schemaVersion: 1,
-    asOf: [...allDates][0],
+    asOf: newest,
+    asOfByAccount: accountDates,
     builtAt: now.toISOString(),
     source: {
       name: 'Yahoo Finance chart API v8 — 비수정 종가 (indicators.quote.close, 분할·배당 조정 전)',
@@ -215,6 +230,11 @@ async function main() {
         const prev = JSON.parse(prevText);
         if (prev.asOf && next.asOf < prev.asOf) {
           throw new Error(`기준일이 뒤로 갔다 (${next.asOf} < ${prev.asOf})`);
+        }
+        /* 계좌별로도 기준일이 뒤로 가지 않게 한다(한 시장만 오래된 자료로 되돌아가는 것 차단). */
+        for (const [id, a] of Object.entries(next.accounts)) {
+          const pd = prev.accounts && prev.accounts[id] ? prev.accounts[id].date : null;
+          if (pd && a.date < pd) throw new Error(`기준일이 뒤로 갔다 (${id} ${a.date} < ${pd})`);
         }
       } catch (e) {
         if (/뒤로 갔다/.test(String(e.message))) throw e;

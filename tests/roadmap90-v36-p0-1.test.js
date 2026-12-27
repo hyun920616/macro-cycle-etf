@@ -11,6 +11,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { checkRefreshable, isRefreshable } from './data-refresh-guard.mjs';
+import { LEDGER_FILES, assertLedgerAppendOnly } from './ledger-append-only.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const AUDIT = path.join(ROOT, 'audit/v36');
@@ -454,6 +455,9 @@ test('V36-13 manifest.json: 모든 입력/출력 파일 SHA-256 이 디스크와
       assert.ok(fs.existsSync(path.join(ROOT, f.path)), `테스트 파일 누락: ${f.path}`);
       continue;
     }
+    /* 2026-12-27(P0-A2) — 36R·39R 원장은 봉인·관측 추가로 파일 해시가 바뀔 수 있다.
+     *  manifest 해시 고정 대신 기준선 사본과 비교한 과거 행 불변(append-only) 검사로 잠근다. */
+    if (LEDGER_FILES.includes(f.path)) continue;
     if (isRefreshable(f.path)) {
       const r = checkRefreshable(ROOT, f.path, { baselineHash: f.sha256, baselineAt: m.generatedAt });
       assert.ok(r.ok, `${f.path}: ${r.reason}`);
@@ -463,6 +467,7 @@ test('V36-13 manifest.json: 모든 입력/출력 파일 SHA-256 이 디스크와
     assert.equal(f.bytes, fs.statSync(path.join(ROOT, f.path)).size, `${f.path} bytes`);
   }
   assert.equal(m.files.some((f) => f.path === 'audit/v36/manifest.json'), false, 'manifest 자기 해시는 넣지 않는다');
+  for (const rel of LEDGER_FILES) assertLedgerAppendOnly(assert, rel);
   const outs = m.files.filter((f) => f.role === 'output').map((f) => f.path).sort();
   assert.deepEqual(outs, [
     'audit/v36/alfred-probe.json', 'audit/v36/coverage-matrix.csv', 'audit/v36/definition-grid.csv',

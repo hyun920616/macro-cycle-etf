@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { checkLiveSnapshot } from '../tools/lib/live-update-guard.mjs';
+import { LEDGER_FILES, assertLedgerAppendOnly } from './ledger-append-only.mjs';
 import {
   PREREG,
   WINDOWS,
@@ -58,8 +59,6 @@ const sha256 = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).dig
  * 지정 워크플로의 기록된 갱신이어야 한다). data/r39-kr-c1-shadow-log.json 은
  * 39R 합의 A·C·E항 운용 상태 표기만 병기해 해시가 갱신됐다(판정 수치·관측 0개월 불변). */
 const PROTECTED = {
-  'data/r36-shadow-log.json': '9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11',
-  'data/r39-kr-c1-shadow-log.json': '190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21',
   'data/r39-kr-c1-shadow-baseline.json': 'b0590156767acedc2ac7805d831dd6d267c381215c8f0601ab25134457fe2a07',
   'data/r37-kr-p1.json': '7031efd3ad0ba16fedc7cbcdd3b6346613ac56aa926d9939e8dafd532ae891bf',
   'data/r38-kr.json': '6d7d885bc09df1c62d2019300f1f421cbb0785b112e3884daab921a1f3064a88',
@@ -283,6 +282,8 @@ test('39R FX ⑨ 분리 — C1 섀도우·36R 모듈 미사용 · 보호 파일 
   for (const [rel, hash] of Object.entries(PROTECTED)) {
     assert.equal(sha256(path.join(ROOT, rel)), hash, `${rel} 가 바뀌었다`);
   }
+  /* 2026-12-27(P0-A2) — 36R·39R 원장은 전체 해시 대신 과거 행 불변(append-only)로 잠근다. */
+  for (const rel of LEDGER_FILES) assertLedgerAppendOnly(assert, rel);
   /* 라이브 data/backtest.json — 기록 스냅숏 그대로이거나 지정 워크플로의 기록된 갱신만 허용 */
   const live = checkLiveSnapshot(ROOT, R38_FIXTURE.sourceSnapshot);
   assert.equal(live.ok, true, `라이브 스냅숏 검증 실패: ${live.errors.join(' / ')}`);

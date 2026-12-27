@@ -175,8 +175,17 @@ export function simulate({ dates, prices, account, seasons, config }) {
 
   const targetsForMonth = (mk) => {
     if (fixedTargets) return fixedTargets;
+    /* 2026-12-27(A3) — 빈 국면을 조용히 '여름'으로 바꾸어 계산하지 않는다.
+     *  seasons 에 그 달 국면이 없으면 계산을 거부한다(국면 누락은 호출하는 쪽 입력 오류 — 원장 기록 전에 멈춘다). */
     const season = seasons[mk];
-    return account.targetsBySeason?.[season] || account.targetsBySeason?.summer || {};
+    if (!season) {
+      throw new Error(`simulate: ${mk} 국면(seasons)이 없다 — 빈 국면을 '여름'으로 대신하지 않는다(입력 누락)`);
+    }
+    const targets = account.targetsBySeason?.[season];
+    if (!targets) {
+      throw new Error(`simulate: ${mk} 국면 '${season}' 의 목표비중(targetsBySeason)이 없다 — 다른 국면으로 대신하지 않는다`);
+    }
+    return targets;
   };
 
   /**

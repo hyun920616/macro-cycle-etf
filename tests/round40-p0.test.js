@@ -44,15 +44,15 @@ import {
   r39ShadowDates,
   r39LongestUnderwater,
 } from '../tools/r39_kr_c1_shadow_log.mjs';
+import { LEDGER_FILES, BASELINE_HASHES, assertLedgerAppendOnly } from './ledger-append-only.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const sha256 = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 
-/* 38R·39R 동결 원장 — 이번 라운드에서 한 바이트도 바뀌면 안 된다. */
+/* 38R·39R 동결 원장 — 2026-12-27(P0-A2)부터는 과거 행 불변(append-only)로 잠근다.
+ *  봉인·관측 추가는 허용하고, 기준선 사본(tests/fixtures/ledger-baseline.json)의 행을 바꾸거나 지우면 실패한다. */
 const FROZEN = {
-  'data/r36-shadow-log.json': '9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11',
-  'data/r39-kr-c1-shadow-log.json': '190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21',
-  'data/r39-kr-c1-shadow-baseline.json': 'b0590156767acedc2ac7805d831dd6d267c381215c8f0601ab25134457fe2a07',
+  'data/r39-kr-c1-shadow-baseline.json': BASELINE_HASHES['data/r39-kr-c1-shadow-baseline.json'],
 };
 
 /* 1번 탭 실전 엔진(legacy-excel) 출력 — 수정 전 값으로 고정한다. */
@@ -369,15 +369,15 @@ test('40R ⑧ 불변성 — 1번 탭 실전 엔진·비중·주문 diff 0', () =
   assert.equal(h, TAB1_GOLDEN_SHA, '1번 탭 실전 엔진·비중·주문이 바뀌었다(불변 원칙 위반)');
 });
 
-test('40R ⑧ 불변성 — 36R·39R 원장·38R 잠금 픽스처 SHA-256', () => {
+test('40R ⑧ 불변성 — 36R·39R 원장 과거 행 불변(append-only) · 38R 잠금 기준선 SHA-256', () => {
   for (const [rel, want] of Object.entries(FROZEN)) {
     assert.equal(sha256(path.join(ROOT, rel)), want, `${rel} 해시가 바뀌었다(동결 위반)`);
   }
+  for (const rel of LEDGER_FILES) assertLedgerAppendOnly(assert, rel);
   const log39 = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'r39-kr-c1-shadow-log.json'), 'utf8'));
-  assert.equal(log39.observationCount, 0);
-  assert.equal(log39.anchor, null);
-  assert.deepEqual(log39.observations, []);
-  assert.deepEqual(log39.evaluations, []);
+  /* 봉인·관측 추가는 허용하고, 아직 종결·평가·실전 교체는 없어야 한다. */
+  assert.ok(Number(log39.observationCount) >= 0);
+  assert.deepEqual(log39.evaluations, [], '평가 0건(36개월 전)');
   assert.equal(log39.final, null);
   assert.equal(log39.operationalStatus.liveReplacementApproved, false);
   /* 36개월 계약 문구는 원장에 이미 '안전성 점검'으로 고정돼 있다(코드·테스트를 여기에 맞춘다) */

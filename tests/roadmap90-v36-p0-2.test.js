@@ -10,6 +10,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { REFRESHABLE_FILES, checkRefreshable, gitBlobSha256, gitCommitDate, isRefreshable } from './data-refresh-guard.mjs';
+import { LEDGER_FILES, assertLedgerAppendOnly } from './ledger-append-only.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const AUDIT = path.join(ROOT, 'audit/v36');
@@ -310,9 +311,9 @@ test('V36P02-7 보호 파일 무변경(diff 0) · P0-2 coverage 행 · 결정성
    * 매일 자동 수집(update-data.yml)으로 정상 갱신되는 파일(data/backtest.json·cycle.json·app/backtest-data.js·
    * cycle-data.js·fixtures.js)은 기준선 커밋과 달라졌더라도 최신 생성(builtAt >= 기준 커밋 시각) + 구조 무결성이면 통과한다. */
   const BASE = 'bd600f8';
+  /* 2026-12-27(P0-A2) — 36R·39R 원장은 봉인·관측 추가로 diff 가 생긴다. 목록에서 빼고 아래 append-only 검사로 잠근다. */
   const protectedPaths = [
     'data/data-contract-1b.json', 'data/market-calendars.json',
-    'data/r36-shadow-log.json', 'data/r39-kr-c1-shadow-log.json',
   ];
   for (const f of fs.readdirSync(path.join(ROOT, 'app'))) {
     if (!fs.statSync(path.join(ROOT, 'app', f)).isFile()) continue;
@@ -330,6 +331,7 @@ test('V36P02-7 보호 파일 무변경(diff 0) · P0-2 coverage 행 · 결정성
     .join('\n')
     .trim();
   assert.equal(out, '', `보호 대상 diff: ${out}`);
+  for (const rel of LEDGER_FILES) assertLedgerAppendOnly(assert, rel);
   const baselineAt = gitCommitDate(ROOT, BASE);
   for (const rel of REFRESHABLE_FILES) {
     const r = checkRefreshable(ROOT, rel, { baselineHash: gitBlobSha256(ROOT, BASE, rel), baselineAt });

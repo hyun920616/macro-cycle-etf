@@ -25,15 +25,16 @@ import * as r39mod from '../tools/r39_kr_c1_shadow_log.mjs';
 import { resolveRoles } from '../engine/filters.js';
 import { shadowSimulate } from '../tools/lib/shadow-simulate.mjs';
 import { validateLedgerTransition } from '../tools/record_shadow_month.mjs';
+import { LEDGER_FILES, assertLedgerAppendOnly, BASELINE_HASHES } from './ledger-append-only.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const sha256 = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
-/* 실제 원장·보호 파일 기준 해시(수정 전) */
-const REAL_R36_SHA = '9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11';
-const REAL_R39_SHA = '190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21';
+/* 실제 원장·보호 파일 기준 해시(수정 전). 2026-12-27(P0-A2) — 원장 2개는 파일 해시 대신 append-only 검사로 잠근다. */
+const REAL_R36_SHA = BASELINE_HASHES['data/r36-shadow-log.json'];
+const REAL_R39_SHA = BASELINE_HASHES['data/r39-kr-c1-shadow-log.json'];
 
 function synthData() {
   return {
@@ -396,8 +397,8 @@ test('v35-4⑤ 정상 모의 O0 는 1행 · 경과 0개월 · 평가 0건, 실�
     assert.ok(l36.inputFreeze && l39.inputFreeze, '모의 O0 에도 동결본이 남는다');
     /* 실제 저장소 원장은 한 바이트도 바뀌지 않았다 */
     assert.deepEqual([sha256(path.join(ROOT, 'data', 'r36-shadow-log.json')), sha256(path.join(ROOT, 'data', 'r39-kr-c1-shadow-log.json'))], realBefore);
-    assert.equal(realBefore[0], REAL_R36_SHA);
-    assert.equal(realBefore[1], REAL_R39_SHA);
+    /* 2026-12-27(P0-A2) — 기준선 해시 고정 대신 과거 행 불변(append-only). */
+    for (const rel of LEDGER_FILES) assertLedgerAppendOnly(assert, rel);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -536,8 +537,10 @@ test('v35-4⑦ 승인 없는 실제 쓰기·동결 불일치·월 누락은 원�
 });
 
 test('v35-4⑧ 실제 원장·달력·1번 탭 실전 파일 해시 불변(실제 O0·배포·실전 비중 변경 없음)', () => {
-  assert.equal(sha256(path.join(ROOT, 'data', 'r36-shadow-log.json')), REAL_R36_SHA);
-  assert.equal(sha256(path.join(ROOT, 'data', 'r39-kr-c1-shadow-log.json')), REAL_R39_SHA);
+  /* 2026-12-27(P0-A2) — 원장은 전체 해시 고정 대신 과거 행 불변(append-only)로 잠근다(봉인 시 해시가 바뀐다). */
+  assert.ok(REAL_R36_SHA && REAL_R39_SHA);
+  for (const rel of LEDGER_FILES) assertLedgerAppendOnly(assert, rel);
   assert.equal(sha256(path.join(ROOT, 'data', 'market-calendars.json')), 'dbc74c46053ce1de97803110657d6bd953d94ba839b60891e99ae7a411f6c97e');
-  assert.equal(sha256(path.join(ROOT, 'app', 'app.js')), '240e41e286e92b56ce3e7a9d22447070d1b3bdfb7296c9517cc8353d42e8708f');
+  /* 2026-12-27 v47 — 앱 코드 변경(D1 매수잠금·D2 주문표 차단·SW 응답검사) 반영 해시. */
+  assert.equal(sha256(path.join(ROOT, 'app', 'app.js')), 'aeaf3efb2868862c038c76e11154cc7580550d491f6a71af15a5c4ea76e23212');
 });

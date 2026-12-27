@@ -95,10 +95,14 @@
      O0 기준선 봉인 상태(12/31 XNYS · 12/30 XKRX 앵커) · 해시 무결성(일치/대기/없음) · 수집 지연 · 엔진·전략 스냅숏 메타 표기.
      함께: 백업 모달 세 번째 버튼 라벨을 '되돌리기'로 줄여 390px에서 글자 잘림 없이 한 줄에 들어가게 함.
      판정 엔진·전략 비중·목표치·L0 아카이브·TAB1_GOLDEN_SHA·기존 로그 스키마 불변 — 캐시 v46. */
-const CACHE = 'macro-cycle-v46';
+/* 2026-12-27 v47 (Opus 5.6 평가 P0 응답 · O0 출력 불변): ① 매수 잠금(buyLocked)을 기본 전략 주문표에도 적용(5문항 '예'·급락장
+   가이드면 매수 주문 수량·금액을 표시하지 않음) ② backtest-data.js 로드 실패 시 폐기된 L0 주문을 대신 노출하지 않고 주문표를 막음
+   ③ 서비스워커: 응답이 성공(ok)일 때만 캐시에 덮어쓰다(503 오류가 정상 캐시를 오염하지 않음) · engine.bundle.js 를 네트워크 우선(DATA_ASSETS)에 넣음
+   ④ SLA 뷰어: 봉인 예정 2027-01-01 08:30 KST(미국 12/31 종가 수집 후) · 봉인은 36R·39R 둘 다 anchor 가 있을 때만 sealed · 실행 결과 실제 상태 표시. */
+const CACHE = 'macro-cycle-v47';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js', './sla-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
-/* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). */
-const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js', './sla-data.js'];
+/* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). engine.bundle.js 는 매 수집마다 재생성되므로 함께 넣는다(2026-12-27). */
+const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js', './sla-data.js', './engine.bundle.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -124,8 +128,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(event.request, copy)).catch(() => {});
+          /* 2026-12-27 — 성공 응답만 캐시에 덮어쓴다(res.ok). 503 같은 오류 응답이 정상 캐시를 덮지 않는다. */
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(event.request, copy)).catch(() => {});
+          }
           return res;
         })
         .catch(() => caches.match(event.request).then((hit) => hit || caches.match('./index.html'))),
@@ -138,8 +145,11 @@ self.addEventListener('fetch', (event) => {
         hit ||
         fetch(event.request)
           .then((res) => {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(event.request, copy)).catch(() => {});
+            /* 2026-12-27 — 성공 응답만 캐시에 덮어쓴다. */
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE).then((c) => c.put(event.request, copy)).catch(() => {});
+            }
             return res;
           })
           .catch(() => caches.match('./index.html')),

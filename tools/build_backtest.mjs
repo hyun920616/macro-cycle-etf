@@ -541,7 +541,11 @@ async function main() {
     return { v: null, src: null };
   };
 
-  const allMonths = [...indpro.keys()].sort();
+  const indproMonths = [...indpro.keys()].sort();
+  /* 2026-12-27(A3) — M월 국면은 M-1월 값으로 계산하므로 산업생산이 관측된 마지막 달의 **다음 달**까지
+   *  국면을 만들 수 있다. 예전에는 산업생산 마지막 달에서 멈춰, 마지막 달의 국면이 비었고 그 빈 값이
+   *  엔진·기록기에서 '여름'으로 바뀌어 원장에 굳었다. 한 달을 더 만든다(그 달도 m1=마지막 산업생산 월). */
+  const allMonths = indproMonths.length ? [...indproMonths, addMonths(indproMonths.at(-1), 1)] : indproMonths;
   const seasons = {};
   const macroTrace = [];
   const seasonRule = (await import('../engine/backtest.js')).regimeFromMacro;

@@ -43,6 +43,13 @@ const SNAPSHOT_PATH = path.join(ROOT, 'data', 'r36-snapshot-backtest-2026-12-15.
 
 const PREREG = { doc: 'docs/r36-preregistration.md', commit: '8e5842b', errataCommit: 'a9f67b9', registeredAt: '2026-12-16' };
 
+/** 2026-12-27(A3) — 그 달 국면이 없으면 '여름'으로 대신하지 않고 거부한다(원장에 빈 국면을 굳히지 않는다). */
+function seasonOf(seasons, mk) {
+  const s = seasons?.[mk];
+  if (!s) throw new Error(`36R 국면 누락: ${mk} — macro.seasons 에 그 달 국면이 없다('여름'으로 대신하지 않는다)`);
+  return s;
+}
+
 /* 36R 5자 만장일치 합의(r36-consensus.md, 2026-12-16) A~E·G항에 따른 기록 체계 보완(규칙·문턱 불변).
  *  - 스냅숏 SHA-256·builtAt·자동 수집 시각(UTC 선후관계)·코드 커밋·실행 설정 고정
  *  - 36/48/60개월 계속·종료 조건 사전 고정(+ 다중검정 자동 해결 보장 아님 명시)
@@ -404,8 +411,7 @@ function irrRaw(flows, finalValue, endDate) {
  *    일치하는지 검증한다(불일치 시 오류로 실행 중단).
  *  - 보조 진단 전용: G4 원기준 판정·실전 계산에는 쓰지 않는다.
  */
-function simulateTurnoverAudit(id, bandPp, costBps, startDate, endDate, engineSim = null) {
-  const data = getBT();
+function simulateTurnoverAudit(id, bandPp, costBps, startDate, endDate, engineSim = null, data = getBT()) {
   const A = data.accounts[id];
   const acc = accountFor(id, costBps, data);
   const dates = A.dates;
@@ -424,8 +430,11 @@ function simulateTurnoverAudit(id, bandPp, costBps, startDate, endDate, engineSi
     return enforceCycleCap(targets, { roles: acc.roles || {}, capPct: Number(cycleCapPct) }).targets;
   };
   const targetsForMonth = (mk) => {
-    const season = seasons[mk];
-    return acc.targetsBySeason?.[season] || acc.targetsBySeason?.summer || {};
+    /* 2026-12-27(A3) — 빈 국면을 '여름'으로 대신하지 않는다(audit 계산도 같은 규칙). */
+    const season = seasonOf(seasons, mk);
+    const t = acc.targetsBySeason?.[season];
+    if (!t) throw new Error(`36R 회전율 감사: ${mk} 국면 '${season}' 의 목표비중이 없다`);
+    return t;
   };
   const resolveTargets = (mk) => applyCycleCap(targetsForMonth(mk));
 
@@ -577,12 +586,12 @@ function simulateTurnoverAudit(id, bandPp, costBps, startDate, endDate, engineSi
         contributedByYear[Number(date.slice(0, 4))] = (contributedByYear[Number(date.slice(0, 4))] || 0) + add;
         cash += add;
         deployCash(i, resolveTargets(mk));
-        if (lastSeason == null) lastSeason = seasons[mk] || 'summer';
+        if (lastSeason == null) lastSeason = seasonOf(seasons, mk);
       }
     }
 
     if (lastOfMonth) {
-      const seasonNow = seasons[mk] || 'summer';
+      const seasonNow = seasonOf(seasons, mk);
       pendingTarget = resolveTargets(mk);
       pendingFactor = lastSeason != null && lastSeason !== seasonNow ? 'regimeTransition' : 'bandDrift';
       lastSeason = seasonNow;
@@ -606,8 +615,7 @@ function simulateTurnoverAudit(id, bandPp, costBps, startDate, endDate, engineSi
 }
 
 /** 섀도우 시작(2026-12-16) 이후 ~ 관측일(obsDate)까지의 지표. */
-function shadowMetrics(id, bandPp, costBps, obsDate, startDate) {
-  const data = getBT();
+function shadowMetrics(id, bandPp, costBps, obsDate, startDate, data = getBT()) {
   const A = data.accounts[id];
   const acc = accountFor(id, costBps, data);
   const sim = simulate({
@@ -697,7 +705,7 @@ function shadowMetrics(id, bandPp, costBps, obsDate, startDate) {
   /* 보조 진단 지표 4종(참고 병기) — G4 50.0% 원기준 절대 거부권 게이트와 별개.
    *  ① 절대 회전율(=turnoverRaw) ② 1%p 대비 상대 감축률(관측 행에서 두 밴드 비교로 산출)
    *  ③ 적립금 제외 편도 회전율 ④ 회전율 요인 분해(국면 전환 필수 / 밴드 이탈 조정 / 신규 적립금 우선 배분) */
-  const audit = simulateTurnoverAudit(id, bandPp, costBps, startDate, obsDate, sim);
+  const audit = simulateTurnoverAudit(id, bandPp, costBps, startDate, obsDate, sim, data);
   const divisor = Math.max(1, meanValue) * Math.max(0.5, sim.years);
   const pctOf = (amt) => (amt / divisor) * 100;
   const contributionExcludedOneWayRaw = pctOf(audit.total - audit.buckets.contribution) / 2;
@@ -832,8 +840,8 @@ function buildObservation(log, data, obsDate, observationNo, startDate, isEvalua
   for (const id of ACCOUNTS) {
     const metrics = {};
     for (const cost of isEvaluation ? COSTS : [BASE_COST]) {
-      metrics[`band1_${cost}bp`] = shadowMetrics(id, BAND_CURRENT, cost, obsDate, startDate);
-      metrics[`band5_${cost}bp`] = shadowMetrics(id, BAND_CHALLENGER, cost, obsDate, startDate);
+      metrics[`band1_${cost}bp`] = shadowMetrics(id, BAND_CURRENT, cost, obsDate, startDate, data);
+      metrics[`band5_${cost}bp`] = shadowMetrics(id, BAND_CHALLENGER, cost, obsDate, startDate, data);
     }
     const m1 = metrics[`band1_${BASE_COST}bp`];
     const m5 = metrics[`band5_${BASE_COST}bp`];
@@ -1054,7 +1062,12 @@ function buildLedgerEntry({ row, obsDate, observationNo, k, isEvaluation, data =
   const idx = dates.indexOf(obsDate);
   const nextTradingDay = idx >= 0 && idx + 1 < dates.length ? dates[idx + 1] : null;
   const seasonRaw = data.macro.seasons[month] ?? null;
-  const season = seasonRaw || 'summer';
+  /* 2026-12-27(A3) — 국면이 비면 '여름'으로 적지 않고 기록 자체를 거부한다(빈 국면을 굳히지 않는다).
+   *  호출자(record_shadow_month)가 updater_error 로 받아 원장을 원복하고 exit 2 로 멈춘다. */
+  if (seasonRaw == null) {
+    throw new Error(`36R 원장 기록 거부: ${month} 국면이 data/backtest.json macro.seasons 에 없다 — 빈 국면을 '여름'으로 대신하지 않는다`);
+  }
+  const season = seasonRaw;
   const isPartialMonth = nextTradingDay == null && !isCalendarMonthEnd(obsDate);
   const recordedAt = new Date().toISOString();
   const targets = {};
@@ -1080,7 +1093,7 @@ function buildLedgerEntry({ row, obsDate, observationNo, k, isEvaluation, data =
       month,
       season,
       seasonExplicit: seasonRaw,
-      seasonFallback: seasonRaw == null ? 'macro.seasons에 해당 월 없음 → 직전 값 유지 로직(seasons[mk] || summer)' : null,
+      seasonFallback: null,
       targetsByAccount: targets,
       source: 'data.macro.seasons + account.targetsBySeason (L0 legacy-excel, C6 OFF, cycleCap 30%)',
       note: '월말 마지막 거래일 종가에 목표비중과 비교(\|괴리\| ≥ 밴드인 자산만 목표 복귀) — 체결은 다음 거래일 종가.',

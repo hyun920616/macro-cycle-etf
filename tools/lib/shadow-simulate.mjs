@@ -119,8 +119,12 @@ export function shadowSimulate({ dates, prices, account, seasons, config }) {
 
   const targetsForMonth = (mk) => {
     if (fixedTargets) return fixedTargets;
+    /* 2026-12-27(A3) — engine/backtest.js 와 같은 규칙: 빈 국면을 '여름'으로 대신하지 않는다. */
     const season = seasons[mk];
-    return account.targetsBySeason?.[season] || account.targetsBySeason?.summer || {};
+    if (!season) throw new Error(`shadowSimulate: ${mk} 국면(seasons)이 없다 — 빈 국면을 '여름'으로 대신하지 않는다(입력 누락)`);
+    const targets = account.targetsBySeason?.[season];
+    if (!targets) throw new Error(`shadowSimulate: ${mk} 국면 '${season}' 의 목표비중(targetsBySeason)이 없다`);
+    return targets;
   };
 
   /**

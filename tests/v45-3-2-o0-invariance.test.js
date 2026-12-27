@@ -11,6 +11,7 @@ import crypto from 'node:crypto';
 import { runModel } from '../engine/index.js';
 import { excelInput } from './helpers.mjs';
 import { read, readJSON, loadGlobal, loadAccrual, slice } from './v45-helpers.mjs';
+import { LEDGER_FILES, assertLedgerAppendOnly } from './ledger-append-only.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
@@ -32,13 +33,12 @@ const ENGINE_SHA = {
   'engine/cycle.js': 'fdf65b81ed1873b3480d0b37e857a18e0f0c208c625816311a7c6e27dc029246',
   'engine/filters.js': 'f1834d881a35a3e9be4ef0b72e15e9c8301ec00b953dd4fdc7522127bd41b882',
   'engine/state-machine.js': '1035d2cbc6a7f1a1cdf5ec5ea8b91536d0bb79bd94f28e3710761eccc6c60ef8',
-  'engine/backtest.js': '9df23f1a1194b94979b76b093620e6ca0457ec5f8339b7056f3a37d8c30feac6',
+  /* 2026-12-27(P0-A3) — 빈 국면을 '여름'으로 대신하지 않고 거부하도록 targetsForMonth 를 고쳤다. */
+  'engine/backtest.js': '17ecf3af3a80bc9c50c75011ec08138bb1103caf88d704d9f58a52d9d0496082',
 };
 
-/* 동결 원장·기준선 (40R ⑧ 과 같은 값) */
+/* 동결 기준선 (40R ⑧ 과 같은 값). 2026-12-27(P0-A2)부터 36R·39R 원장은 과거 행 불변(append-only)로 잠근다. */
 const FROZEN = {
-  'data/r36-shadow-log.json': '9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11',
-  'data/r39-kr-c1-shadow-log.json': '190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21',
   'data/r39-kr-c1-shadow-baseline.json': 'b0590156767acedc2ac7805d831dd6d267c381215c8f0601ab25134457fe2a07',
   'data/data-contract-1b.json': '864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50',
   'data/r39-fx.json': 'e4eddb0e78a3d6cea84daf177ad0a3fb9dc54cbc7cdfedfbc31b341c521a6888',
@@ -96,7 +96,8 @@ test('G-03 엔진·픽스처·동결 원장·기준선 파일 해시 불변', ()
     assert.equal(sha(read(rel)), want, `${rel} 해시 변경`);
     count += 1;
   }
-  assert.equal(count, 9 + 11, '9 엔진 + 11 동결/픽스처');
+  for (const rel of LEDGER_FILES) assertLedgerAppendOnly(assert, rel);
+  assert.equal(count, 9 + 9, '9 엔진 + 9 동결/픽스처(원장 2개는 append-only 검사)');
 });
 
 test('G-04 전략 코어 소스 불변 — STRATEGY-PRESET-CORE·presetBuildOrderPlan·PRESET_STRATEGY_META·STRATEGY_PRESETS', () => {
@@ -110,17 +111,16 @@ test('G-04 전략 코어 소스 불변 — STRATEGY-PRESET-CORE·presetBuildOrde
   assert.ok(app.includes('if (presetPreviewActive()) {'));
 });
 
-test('G-05 36R·39R 원장 불변 — 관측 0 · anchor null · 실전 교체 미승인', () => {
-  const log36 = JSON.parse(read('data/r36-shadow-log.json'));
-  const log39 = JSON.parse(read('data/r39-kr-c1-shadow-log.json'));
-  assert.equal(log39.observationCount, 0);
-  assert.equal(log39.anchor, null);
-  assert.deepEqual(log39.observations, []);
+test('G-05 36R·39R 원장 — 과거 행 불변(append-only) · 평가 0 · 실전 교체 미승인', () => {
+  for (const rel of LEDGER_FILES) assertLedgerAppendOnly(assert, rel);
+  const log36 = readJSON('data/r36-shadow-log.json');
+  const log39 = readJSON('data/r39-kr-c1-shadow-log.json');
+  /* 봉인·관측 추가는 허용(P0-A2). 평가는 36개월 전이라 없고, 실전 교체 승인은 없다. */
+  assert.ok(Number(log39.observationCount) >= 0);
   assert.deepEqual(log39.evaluations, []);
   assert.equal(log39.final, null);
   assert.equal(log39.operationalStatus.liveReplacementApproved, false);
-  assert.equal(log36.anchor ? log36.anchor.date : null, null);
-  assert.ok((log36.observationCount ?? 0) === 0 || (log36.observations || []).every((o) => o.date === null));
+  assert.ok(log36.observations.every((o) => !o.held));
 });
 
 test('G-06 v45 표시 레이어 경계 — holdingsFor(엔진 입력)는 QUOTES 미참조 · modelInput asOf 고정 유지 · engine.bundle.js 재생성 없음', () => {

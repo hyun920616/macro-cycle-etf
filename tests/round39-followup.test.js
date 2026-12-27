@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 import {
   validateLiveLog,
@@ -434,7 +435,9 @@ test('39R 후속 ⑧ 기록기 — 기준월(KST)·데이터 신선도 구분(�
   assert.equal(dueMonthFromNow(new Date('2027-01-01T00:00:00Z')), '2026-12'); // KST 2027-01-01 09:00
   assert.equal(dueMonthFromNow(new Date('2026-12-31T16:00:00Z')), '2026-12'); // KST 2027-01-01 01:00
   assert.equal(dueMonthFromNow(new Date('2027-03-02T03:00:00Z')), '2027-02');
-  const data = JSON.parse(read('data/backtest.json'));
+  /* 2026-12-27(A1) — 라이브 data/backtest.json 대신 고정 사본(사전 등록 스냅숏 2026-12-15)으로 '데이터가 낡은' 상태를 만든다.
+   *  라이브 데이터가 실제로 2027-01 을 넘어가면 "2026-12-16 까지" 전제가 깨지므로 고정본을 쓴다. */
+  const data = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(REPO, 'data', 'r36-snapshot-backtest-2026-12-15.json.gz'))).toString('utf8'));
   /* 로드맵 90 0단계 — 공통 신선도 함수(`dataFreshnessForDue`, kospi-isa ?? us-direct)를 없앴다.
    *  원장별·계좌별 필수 시장으로만 판정한다. */
   const cal = testCalendar();
@@ -555,11 +558,16 @@ test('39R 후속 ⑩ 기록기 통합 — 멱등 재실행(원장 해시 불변�
 test('39R 후속 ⑪ 기록기 통합 — 스케줄 장애(데이터 미갱신)는 source_not_refreshed(exit 3), 원장 불변·운용 불가능 아님', () => {
   const tmp = copyRepoForRecorder();
   try {
-    /* 데이터를 갱신하지 않은 원본(2026-12-16까지)으로 due 2027-01 → 데이터 미갱신 */
+    /* 2026-12-27(A1) — 라이브 데이터에 기대지 않고, 동결 스냅숏(2026-12-15까지)을 합법적 라이브 갱신으로 넣어
+     *  '2026-12 데이터가 아직 완료되지 않은' 상황을 고정적으로 만든다(예전에는 라이브 data/backtest.json 이
+     *  2026-12-16 까지인 것에 의존했다 — 라이브가 자라면 깨지는 시험). */
+    const snapBT = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(tmp, 'data', 'r36-snapshot-backtest-2026-12-15.json.gz'))).toString('utf8'));
+    snapBT.meta.builtAt = '2027-03-01T22:30:00.000Z';
+    writeAndAuthorize(tmp, snapBT);
     const before36 = sha256File(path.join(tmp, 'data', 'r36-shadow-log.json'));
     const before39 = sha256File(path.join(tmp, 'data', 'r39-kr-c1-shadow-log.json'));
     writeP0Evidence(tmp);
-    const r = runRecorder(tmp, ['--now=2027-02-01T00:00:00Z', '--due=2027-01', '--only=all'], { GITHUB_WORKFLOW: 'update-data', GITHUB_EVENT_NAME: 'schedule', GITHUB_SHA: 'abcdef1234567' });
+    const r = runRecorder(tmp, ['--now=2027-03-02T00:00:00Z', '--due=2026-12', '--only=all'], { GITHUB_WORKFLOW: 'update-data', GITHUB_EVENT_NAME: 'schedule', GITHUB_SHA: 'abcdef1234567' });
     assert.equal(r.status, 3, `${r.stdout}\n${r.stderr}`);
     assert.equal(sha256File(path.join(tmp, 'data', 'r36-shadow-log.json')), before36);
     assert.equal(sha256File(path.join(tmp, 'data', 'r39-kr-c1-shadow-log.json')), before39);
@@ -577,20 +585,22 @@ test('39R 후속 ⑪ 기록기 통합 — 스케줄 장애(데이터 미갱신)�
 });
 
 test('39R 후속 ⑫ 기록기 통합 — 이상치 차단(원장 원복·exit 2) · 결측 보류(held, 보간 없음)', () => {
-  /* 이상치 — 2026-12 종목 가격을 3배로 띄운다(월 단위가치 변동 +60% 초과) */
+  /* 이상치 — 다음 미기록 월(2027-01)의 069500 가격을 2.8배로 띄운다(월 단위가치 변동 +60% 초과).
+   *  2026-12-27(P0-A2) — 봉인 뒤에는 2026-12 이 이미 기록돼 있어(복사된 라이브 원장) 2026-12 에 넣으면
+   *  '새 관측 0건' 으로 조용히 끝난다. 그래서 다음 미기록 월(2027-01)로 대상을 옮긴다. */
   const tmp = copyRepoForRecorder();
   try {
-    const future = makeFutureBT(1, (bt) => {
+    const future = makeFutureBT(2, (bt) => {
       const acc = bt.accounts['kospi-isa'];
-      /* 2026-12-24부터 가격을 2.8배로 계단식 상승 → 월 단위가치 변동 +60% 초과 */
-      const idx = acc.dates.indexOf('2026-12-24');
+      /* 2027-01 첫 거래일부터 가격을 2.8배로 계단식 상승 → 2027-01 월 단위가치 변동 +60% 초과 */
+      const idx = acc.dates.findIndex((d) => d >= '2027-01-04');
       assert.ok(idx > 0);
       for (let i = idx; i < acc.dates.length; i += 1) acc.prices['069500'][i] = Math.round(acc.prices['069500'][i] * 2.8 * 100) / 100;
     });
     writeAndAuthorize(tmp, future);
     writeP0Evidence(tmp);
     const before = sha256File(path.join(tmp, 'data', 'r39-kr-c1-shadow-log.json'));
-    const r = runRecorder(tmp, ['--now=2027-01-29T08:00:00Z', '--due=2026-12', '--only=39r'], { GITHUB_WORKFLOW: 'update-data', GITHUB_EVENT_NAME: 'schedule', GITHUB_SHA: 'abcdef1234567' });
+    const r = runRecorder(tmp, ['--now=2027-02-05T08:00:00Z', '--due=2027-01', '--only=39r'], { GITHUB_WORKFLOW: 'update-data', GITHUB_EVENT_NAME: 'schedule', GITHUB_SHA: 'abcdef1234567' });
     assert.equal(r.status, 2, `${r.stdout}\n${r.stderr}`);
     assert.equal(sha256File(path.join(tmp, 'data', 'r39-kr-c1-shadow-log.json')), before, '차단 시 원장은 원복돼야 한다');
     const st = JSON.parse(fs.readFileSync(path.join(tmp, 'data', 'shadow-month-status-39r.json'), 'utf8'));

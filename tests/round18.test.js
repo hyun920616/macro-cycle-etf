@@ -23,6 +23,7 @@ import {
 import { computeIndicators, validateIndicators, parseFredRows } from '../tools/lib/indicators.mjs';
 import { dataQuality } from '../engine/gates.js';
 import { runBacktest } from '../engine/backtest.js';
+import { seasonsForLiveTest } from './backtest-seasons.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -291,9 +292,10 @@ test('18-실측: C6 를 켜면 백테스트 수치가 18라운드 실측과 같�
   const a = data.accounts['us-direct'];
   const signals = data.filters.accounts['us-direct'].months;
   const run = (c6) => {
-    const ft = makeFilterTransform({ account: a, signals, seasons: data.macro.seasons, c6, c7: false });
+    const seasonsLive = seasonsForLiveTest(data.macro.seasons, a.dates);
+    const ft = makeFilterTransform({ account: a, signals, seasons: seasonsLive, c6, c7: false });
     const res = runBacktest({
-      series: { dates: a.dates, prices: a.prices, seasons: data.macro.seasons },
+      series: { dates: a.dates, prices: a.prices, seasons: seasonsLive },
       account: a,
       indexKey: a.indexKey,
       config: { mode: 'dca', amount: 1000, start: '2000-01-01', end: a.end, bandPp: 1, pause: { enabled: false }, withStarts: false, targetsTransform: ft.transform },
@@ -327,7 +329,7 @@ test('18-실측: C6 월말 신호가 계좌 기간만큼 있다', () => {
 
 test('18-배포: 캐시 버전 최신(40R 캐시 v31) · 데이터 번들은 네트워크 우선 · 번들에 filters 가 실린다', () => {
   const sw = read('app/sw.js');
-  assert.ok(sw.includes('macro-cycle-v46'));
+  assert.ok(sw.includes('macro-cycle-v47'));
   assert.ok(!sw.includes('macro-cycle-v19'), '이전 배포의 캐시가 남지 않게 v20 으로 올렸다');
   /* 자동 수집 데이터가 설치된 앱에도 닿도록 데이터 번들은 네트워크 우선 */
   assert.ok(sw.includes('DATA_ASSETS') && sw.includes('./backtest-data.js'));
