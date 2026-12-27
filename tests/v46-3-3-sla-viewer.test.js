@@ -267,7 +267,8 @@ test('V46-07 현재 번들(app/sla-data.js) 렌더 — 표본·앵커·해시·�
   assert.ok(out.includes('XNYS ' + MCS.anchors.XNYS.lastSession));
   assert.ok(out.includes('XKRX ' + MCS.anchors.XKRX.lastSession));
   assert.ok(out.includes('2027-01-01 08:30 KST'));
-  assert.ok(out.includes('anchor 대기'));
+  /* 2026-12-27(P0-A2) — 봉인 뒤에 번들이 다시 만들어지면(o0.sealed=true) 표시가 'anchor 기록됨'이 된다. */
+  assert.ok(out.includes(MCS.o0 && MCS.o0.sealed ? 'anchor 기록됨' : 'anchor 대기'));
   assert.ok(out.includes('해시 무결성'));
   assert.ok(out.includes(SLA.slaHashLabel(MCS.hash.status)));
   assert.ok(out.includes('앱 캐시 macro-cycle-v47'));
