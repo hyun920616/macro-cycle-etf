@@ -255,6 +255,9 @@ test('V46-06 수집 지연·O0 앵커·최근 실행 요약 렌더 (합성 데�
 });
 
 test('V46-07 현재 번들(app/sla-data.js) 렌더 — 표본·앵커·해시·원장·엔진 메타가 실제 데이터와 맞다', () => {
+  /* app/sla-data.js 는 update-data 워크플로가 다시 만들지 않으므로 live-update-log.json 보다 1건 이상 뒤처질 수 있다
+   * (update-data 가 build_sla.mjs 를 아직 안 돌려도 깨지지 않게) — 번들 자신의 값(MCS)으로만 대조하고,
+   * 원본 로그와의 개수·최신 seq 일치는 V46-08 에서 실제 data/live-update-log.json 으로 검증한다. */
   const out = SLA.slaViewHtml(MCS);
   assert.ok(out.includes('판정 이력 · 운영 무결성(SLA)'));
   assert.ok(out.includes('읽기 전용'));
@@ -324,13 +327,54 @@ test('V46-08 생성기 파생 계산 — cron 지연·월 마지막 거래일·�
     const after = Object.fromEntries(files.map((rel) => [rel, shaBuf(fs.readFileSync(path.join(tmp, rel)))]));
     assert.deepEqual(after, before, 'buildSlaData 는 원본 파일을 쓰지 않는다(읽기 전용)');
     assert.equal(d.kind, KIND);
-    assert.equal(d.live.entryCount, 24);
-    assert.equal(d.live.latestSeq, 23);
-    assert.equal(d.live.recent[0].buildLagMin, 8);
-    assert.equal(d.live.recent[0].cronLagMin, 37);
+    /* update-data 가 로그를 한 건 더 쌓아도 깨지지 않게 — 개수·최신 seq·체크 건수는 실제 live-update-log.json 에서 파생한다. */
+    const liveLog = readJSON('data/live-update-log.json');
+    const logEntries = liveLog.entries;
+    assert.ok(logEntries.length >= 1, 'live-update-log 에 항목이 1건 이상 있다');
+    const lastEntry = logEntries[logEntries.length - 1];
+    const lastAtMs = Date.parse(lastEntry.at);
+    const expectedBuildLagMin = Math.round((lastAtMs - Date.parse(lastEntry.builtAtAfter)) / 60000);
+    const expectedCronLagMin = lastEntry.event === 'schedule' ? Math.round((lastAtMs - cronSlotBefore(lastEntry.at)) / 60000) : null;
+    assert.equal(d.live.entryCount, logEntries.length);
+    assert.equal(d.live.latestSeq, lastEntry.seq ?? logEntries.length - 1);
+    assert.equal(d.live.recent[0].buildLagMin, expectedBuildLagMin);
+    assert.equal(d.live.recent[0].cronLagMin, expectedCronLagMin);
     assert.equal(d.live.recent[0].result, '기록됨(성공)');
     assert.equal(d.hash.status, 'match');
-    assert.equal(d.hash.checkedEntries, 24);
+    assert.equal(d.hash.checkedEntries, logEntries.length);
+    /* 지연 계산식은 실제 로그 값과 무관한 고정 시나리오로도 확인한다(2026-12-26T22:36:41Z → 빌드 8분·cron +37분). */
+    const fixedRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'sla-v46-fixed-'));
+    try {
+      fs.mkdirSync(path.join(fixedRoot, 'data'), { recursive: true });
+      fs.writeFileSync(
+        path.join(fixedRoot, 'data/live-update-log.json'),
+        JSON.stringify({
+          kind: 'live-update-log',
+          baseline: { file: 'data/backtest.json', sha256: '0'.repeat(64), builtAt: '2026-12-26T00:00:00.000Z' },
+          entries: [
+            {
+              seq: 23,
+              at: '2026-12-26T22:36:41.660Z',
+              event: 'schedule',
+              workflow: 'update-data',
+              commit: '5d85dc9',
+              runId: '52018061488',
+              builtAtAfter: '2026-12-26T22:28:33.603Z',
+              changed: ['data/backtest.json'],
+              files: [{ file: 'data/backtest.json', sha256Before: '0'.repeat(64), sha256After: '1'.repeat(64) }],
+            },
+          ],
+        }),
+      );
+      const fixed = buildSlaData({ root: fixedRoot, now: new Date('2026-12-27T00:00:00.000Z') });
+      assert.equal(fixed.live.entryCount, 1);
+      assert.equal(fixed.live.latestSeq, 23);
+      assert.equal(fixed.live.recent[0].buildLagMin, 8);
+      assert.equal(fixed.live.recent[0].cronLagMin, 37);
+      assert.equal(fixed.live.recent[0].result, '기록됨(성공)');
+    } finally {
+      fs.rmSync(fixedRoot, { recursive: true, force: true });
+    }
     assert.equal(d.anchors.XKRX.lastSession, '2026-12-30');
     assert.equal(d.sample.gate.interimMonths, 36);
     assert.equal(d.sample.gate.maxMonths, 60);
