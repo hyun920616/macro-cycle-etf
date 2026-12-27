@@ -188,7 +188,7 @@ test('v47-D3 sw.js — 성공 응답만 캐시 · engine.bundle.js 네트워크 
   assert.equal((sw.match(/if \(res && res\.ok\) \{/g) || []).length, 2, '데이터·정적 두 곳 모두 res.ok 검사');
   const da = /const DATA_ASSETS = \[([^\]]*)\]/.exec(sw);
   assert.ok(da && da[1].includes("'./engine.bundle.js'"), 'DATA_ASSETS 에 engine.bundle.js');
-  assert.ok(/const CACHE = 'macro-cycle-v47';/.test(sw));
+  assert.ok(/const CACHE = 'macro-cycle-v48';/.test(sw));
 });
 
 /* ---------------- quotes — 시장별 기준일 개별 허용 ---------------- */

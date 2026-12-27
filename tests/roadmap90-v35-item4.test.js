@@ -541,6 +541,6 @@ test('v35-4⑧ 실제 원장·달력·1번 탭 실전 파일 해시 불변(실�
   assert.ok(REAL_R36_SHA && REAL_R39_SHA);
   for (const rel of LEDGER_FILES) assertLedgerAppendOnly(assert, rel);
   assert.equal(sha256(path.join(ROOT, 'data', 'market-calendars.json')), 'dbc74c46053ce1de97803110657d6bd953d94ba839b60891e99ae7a411f6c97e');
-  /* 2026-12-27 v47 — 앱 코드 변경(D1 매수잠금·D2 주문표 차단·SW 응답검사) 반영 해시. */
-  assert.equal(sha256(path.join(ROOT, 'app', 'app.js')), 'aeaf3efb2868862c038c76e11154cc7580550d491f6a71af15a5c4ea76e23212');
+  /* 2026-12-27 v48 — 앱 코드 변경(하이브리드 매도 규칙 hybrid-sell-v1 · ytdRealizedGainKrw · 일치 카드) 반영 해시. */
+  assert.equal(sha256(path.join(ROOT, 'app', 'app.js')), '57bac8164763615a64e267b1db92f4d9cf25cd401df314374a898705bf0b29c0');
 });

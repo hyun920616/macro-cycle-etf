@@ -2113,3 +2113,22 @@ body {
 .sla-tbl th { text-align: left; color: var(--ink-3); font-weight: 700; padding: 5px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .sla-tbl td { padding: 5px 6px; border-bottom: 1px solid var(--line-soft); color: var(--ink-2); white-space: nowrap; }
 .sla-foot { margin: 4px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--ink-3); word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ---- v48 하이브리드 매도 일치 카드 (hybrid-sell-v1) ---- */
+.hm-card { margin-top: 14px; padding: 12px 12px 8px; border: 1px solid #d8d6cf; border-radius: 10px; background: #faf9f5; }
+.hm-title { margin: 0 0 8px; font-size: 12.5px; line-height: 1.5; color: #333; }
+.hm-tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.hm-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; white-space: nowrap; }
+.hm-tbl th, .hm-tbl td { padding: 5px 6px; border-bottom: 1px solid #e3e1da; text-align: right; }
+.hm-tbl thead th { font-weight: 600; color: #6b6b63; font-size: 10.5px; }
+.hm-tbl tbody th { text-align: left; font-weight: 600; }
+.hm-tbl .hm-row.on th, .hm-tbl .hm-row.on td { background: #eef4ee; color: #1f4d33; font-weight: 700; }
+.hm-delta { margin: 8px 0 4px; font-size: 12px; color: #1f4d33; font-weight: 600; }
+.hm-note { margin: 4px 0; font-size: 11.5px; color: #555; line-height: 1.5; }
+.hm-allow { margin: 4px 0; font-size: 12px; color: #33475b; }
+.hm-hold-note { margin: 4px 0 8px; }
+@media (max-width: 430px) {
+  .hm-tbl { font-size: 10.5px; }
+  .hm-tbl th, .hm-tbl td { padding: 4px 4px; }
+  .hm-title { font-size: 12px; }
+}

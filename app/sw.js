@@ -99,7 +99,11 @@
    가이드면 매수 주문 수량·금액을 표시하지 않음) ② backtest-data.js 로드 실패 시 폐기된 L0 주문을 대신 노출하지 않고 주문표를 막음
    ③ 서비스워커: 응답이 성공(ok)일 때만 캐시에 덮어쓰다(503 오류가 정상 캐시를 오염하지 않음) · engine.bundle.js 를 네트워크 우선(DATA_ASSETS)에 넣음
    ④ SLA 뷰어: 봉인 예정 2027-01-01 08:30 KST(미국 12/31 종가 수집 후) · 봉인은 36R·39R 둘 다 anchor 가 있을 때만 sealed · 실행 결과 실제 상태 표시. */
-const CACHE = 'macro-cycle-v47';
+/* 2026-12-27 v48 (사용자 확정: 하이브리드 매도 규칙 hybrid-sell-v1 · O0 출력 불변): 기본 전략 주문표가 1단계 적립금 우선 배분 뒤
+   2단계 밴드 초과 시 한국 ISA·미국 ISA는 목표 비중까지 매도(비과세·손익통산), 미국 직투는 연 250만원 양도차익 기본공제 안에서만 매도
+   (초과분·평균단가 없는 종목 보류)하는 매도 수량을 만든다. 계좌 입력에 '올해 기실현 양도손익'(ytdRealizedGainKrw) 추가 · 백업/복원 포함.
+   '주문 규칙 = 실측 규칙' 일치 카드(무매도/전 계좌 매도/하이브리드 3규칙 재계산) 추가 — 판정 엔진·전략 비중·TAB1_GOLDEN_SHA·동결 원장 불변. */
+const CACHE = 'macro-cycle-v48';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js', './sla-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 /* 값이 자주 바뀌는 데이터 번들 — 네트워크 우선(실패하면 캐시). engine.bundle.js 는 매 수집마다 재생성되므로 함께 넣는다(2026-12-27). */
 const DATA_ASSETS = ['./fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js', './sla-data.js', './engine.bundle.js'];

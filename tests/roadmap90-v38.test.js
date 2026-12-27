@@ -34,9 +34,9 @@ const REFRESHABLE_BASELINE_AT = '2026-12-18T06:54:25.436Z';
 const PROTECTED_BASELINE = {
   'data/data-contract-1b.json': '864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50',
   'data/market-calendars.json': 'dbc74c46053ce1de97803110657d6bd953d94ba839b60891e99ae7a411f6c97e',
-  /* 2026-12-27 v47 — 앱 코드 변경(D1 매수잠금·D2 주문표 차단) 반영. 원장 2개는 아래 append-only 검사로 잠근다(P0-A2). */
+  /* 2026-12-27 v48 — 앱 코드 변경(하이브리드 매도 규칙 hybrid-sell-v1) 반영. 원장 2개는 아래 append-only 검사로 잠근다(P0-A2). */
   'app/index.html': '89dfad3a120eb77ea411ea208d351fd4c916b8d8a2ba1266f4841798502648ca',
-  'app/app.js': 'aeaf3efb2868862c038c76e11154cc7580550d491f6a71af15a5c4ea76e23212',
+  'app/app.js': '57bac8164763615a64e267b1db92f4d9cf25cd401df314374a898705bf0b29c0',
   'tools/v37_two_tables.mjs': '64c81565d4636b1badc2c4033a231cd3a762cf0b9cb1ef25dba039ffb428ce0b',
   'audit/v37/kr-d1-vs-coincident.json': 'db7e20c897c13e4fc333d6c600b017668bec836107d5cd9f847f2f7d4b758540',
   'audit/v36/p0-3-kr-representativeness-matrix.csv': '7b02301a4553844a2f08812d4e8e62e6592754466722e4777a729f4faab47039',

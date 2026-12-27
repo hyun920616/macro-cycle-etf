@@ -4,7 +4,7 @@
  "bundle": "audit/v36",
  "commitHash": "e7dcd599b1f8503e3d6d95f8f751c349a84efc8f",
  "commitNote": "commitHash = 이 감사 번들을 만든 코드의 커밋(구현 커밋). manifest.json 자신은 그 다음 커밋에서 추가된다 — 자기 해시는 manifest 에 넣지 않는다.",
- "generatedAt": "2026-12-27T10:51:07.246Z",
+ "generatedAt": "2026-12-27T11:40:08.629Z",
  "gitWorkingTreeNote": "manifest 생성 시점 작업트리의 감사 산출물 외 변경 없음(보호 파일은 protected 역할 SHA-256 으로 고정).",
  "files": [
   {
@@ -316,14 +316,14 @@
   {
    "path": "tests/roadmap90-v36-p0-2.test.js",
    "role": "test",
-   "sha256": "c3965bbbc00a4ae6202de55be455dee0e7028eb72beffdb24f1a11a9d72fa49d",
-   "bytes": 23039
+   "sha256": "fb613c79505243f439fbf5c5fa68ace741a2f3f260332297ccf1f6bcf63badef",
+   "bytes": 23279
   },
   {
    "path": "tests/roadmap90-v36-p0-3.test.js",
    "role": "test",
-   "sha256": "e9944b0554b0b51ee48e5787debb555da953e3f1f00b2d06328ff1862f8c01d6",
-   "bytes": 20832
+   "sha256": "c1e2c27928bd495993ed816d858f5c2d60772b447173806fd6076a9abeb216dc",
+   "bytes": 21072
   },
   {
    "path": "tools/lib/audit-v36.mjs",
@@ -418,8 +418,8 @@
   {
    "path": "app/app.js",
    "role": "protected",
-   "sha256": "aeaf3efb2868862c038c76e11154cc7580550d491f6a71af15a5c4ea76e23212",
-   "bytes": 527491
+   "sha256": "57bac8164763615a64e267b1db92f4d9cf25cd401df314374a898705bf0b29c0",
+   "bytes": 562325
   },
   {
    "path": "app/backtest-data.js",
@@ -472,20 +472,20 @@
   {
    "path": "app/sla-data.js",
    "role": "protected",
-   "sha256": "c6e953ed5553795b1f28466e5d6f8eb6cd8f0b48d5379ccb497fe125f976df5a",
+   "sha256": "4f9047ac43f4fe966d5de91f3ef39d8df2978aa00032f072a58ad14790f8e169",
    "bytes": 8788
   },
   {
    "path": "app/styles.css",
    "role": "protected",
-   "sha256": "2592e042c03019129ce32dd7043134444a1f63b9d7ffed534ee03234f0274581",
-   "bytes": 109005
+   "sha256": "28f807bdc6909d8f7c09ee9d33daa08a8bd145e5d7fefe9696603963cfb5c6b0",
+   "bytes": 110184
   },
   {
    "path": "app/sw.js",
    "role": "protected",
-   "sha256": "51894f200f2b61202a6a71881e33ca70777832ef00f58713d9b1b0eeb1cc2e28",
-   "bytes": 16582
+   "sha256": "1baa5f7145114d54088c46f03c235cf23a14dcf07575dc25289b11b95fb1f443",
+   "bytes": 17314
   },
   {
    "path": "data/cycle.json",

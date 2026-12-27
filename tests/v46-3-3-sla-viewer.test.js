@@ -271,7 +271,7 @@ test('V46-07 현재 번들(app/sla-data.js) 렌더 — 표본·앵커·해시·�
   assert.ok(out.includes(MCS.o0 && MCS.o0.sealed ? 'anchor 기록됨' : 'anchor 대기'));
   assert.ok(out.includes('해시 무결성'));
   assert.ok(out.includes(SLA.slaHashLabel(MCS.hash.status)));
-  assert.ok(out.includes('앱 캐시 macro-cycle-v47'));
+  assert.ok(out.includes('앱 캐시 macro-cycle-v48'));
   assert.ok(out.includes('36R 전진 섀도우'));
   assert.ok(out.includes('39R 한국 C1 섀도우'));
   assert.ok(out.includes('사전 합의 관측 밴드'));
@@ -381,7 +381,7 @@ test('V46-08 생성기 파생 계산 — cron 지연·월 마지막 거래일·�
     assert.equal(d.anchors.XKRX.lastSession, '2026-12-30');
     assert.equal(d.sample.gate.interimMonths, 36);
     assert.equal(d.sample.gate.maxMonths, 60);
-    assert.equal(d.engine.cache, 'macro-cycle-v47');
+    assert.equal(d.engine.cache, 'macro-cycle-v48');
     assert.ok(d.macroSnapshots.length >= 1);
     assert.ok(renderSlaScript(d).startsWith('/* 자동 생성 파일'));
 
@@ -507,7 +507,7 @@ test('V46-10 백업 모달 버튼 3개 — 390px 한 줄·글자 잘림 방지(�
 test('V46-11 정적 배선 — index.html·sw.js(v46·sla-data.js)·app.js·CSS', () => {
   assert.ok(html.includes('<script src="sla-data.js"></script>'));
   assert.ok(html.indexOf('sla-data.js') < html.indexOf('app.js'));
-  assert.ok(sw.includes("const CACHE = 'macro-cycle-v47';"));
+  assert.ok(sw.includes("const CACHE = 'macro-cycle-v48';"));
   assert.ok(sw.includes("'./sla-data.js'"));
   const assets = /const ASSETS = \[([^\]]*)\];/.exec(sw)?.[1] || '';
   const dataAssets = /const DATA_ASSETS = \[([^\]]*)\];/.exec(sw)?.[1] || '';
