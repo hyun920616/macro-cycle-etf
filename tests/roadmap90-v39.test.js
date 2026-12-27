@@ -49,7 +49,7 @@ const PROTECTED_BASELINE = {
   'audit/v37/kr-d1-vs-coincident.json': 'db7e20c897c13e4fc333d6c600b017668bec836107d5cd9f847f2f7d4b758540',
   'audit/v36/p0-3-kr-representativeness-matrix.csv': '7b02301a4553844a2f08812d4e8e62e6592754466722e4777a729f4faab47039',
   /* 2026-12-27 v48 — manifest 재생성(앱 코드·캐시 v48 해시 반영) 판. */
-  'audit/v36/manifest.json': 'ad144854b998736c130065260a400fd71251a648110bcbcfae84a70789d120b4',
+  'audit/v36/manifest.json': 'fe634dd67787be0cd45082c89cff2adf475cfa04f090d1565759f3ec78d28422',
 };
 
 /* 매일 자동 수집(update-data.yml)으로 정상 갱신되는 라이브 파일 — 기준선 스냅숏 해시 그대로이거나,
