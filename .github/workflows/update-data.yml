@@ -73,7 +73,7 @@ jobs:
 
       - name: 엔진·자료 번들 재생성
         id: bundle
-        run: node tools/build_bundle.mjs
+        run: node tools/build-bundle.mjs
 
       - name: 라이브 갱신 이력 기록 (지정 워크플로 한정)
         id: livelog
