@@ -1,0 +1,24 @@
+{
+ "kind": "update-run-log",
+ "version": 1,
+ "note": "update-data 워크플로 실행 결과. 성공·새 자료 없음·실패를 모두 남긴다(자료 변경 이력은 data/live-update-log.json).",
+ "runs": [
+  {
+   "at": "2026-12-28T18:02:20.479Z",
+   "event": "schedule",
+   "runId": "52353149381",
+   "attempt": "1",
+   "commit": "c3d992356e2d",
+   "outcome": "success",
+   "changed": [
+    "data/backtest.json",
+    "data/cycle.json",
+    "data/quotes.json",
+    "fixtures/macro-kr.json"
+   ],
+   "failedStep": null,
+   "notes": []
+  }
+ ],
+ "updatedAt": "2026-12-28T18:02:20.479Z"
+}
