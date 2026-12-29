@@ -18,7 +18,23 @@
    ],
    "failedStep": null,
    "notes": []
+  },
+  {
+   "at": "2026-12-29T04:11:59.378Z",
+   "event": "schedule",
+   "runId": "52446445835",
+   "attempt": "1",
+   "commit": "26e9a84eddbf",
+   "outcome": "success",
+   "changed": [
+    "data/backtest.json",
+    "data/cycle.json",
+    "data/quotes.json",
+    "fixtures/macro-kr.json"
+   ],
+   "failedStep": null,
+   "notes": []
   }
  ],
- "updatedAt": "2026-12-28T18:02:20.479Z"
+ "updatedAt": "2026-12-29T04:11:59.378Z"
 }
