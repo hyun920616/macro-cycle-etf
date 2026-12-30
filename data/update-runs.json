@@ -67,7 +67,25 @@
    "notes": [
     "주문 기준가 지연 — us-direct 2026-12-28"
    ]
+  },
+  {
+   "at": "2026-12-30T15:27:30.283Z",
+   "event": "schedule",
+   "runId": "52780160451",
+   "attempt": "1",
+   "commit": "eb8242da2694",
+   "outcome": "success",
+   "changed": [
+    "data/backtest.json",
+    "data/cycle.json",
+    "data/quotes.json",
+    "fixtures/macro-kr.json"
+   ],
+   "failedStep": null,
+   "notes": [
+    "주문 기준가 지연 — us-isa 2026-12-29, kospi-isa 2026-12-29"
+   ]
   }
  ],
- "updatedAt": "2026-12-30T02:33:53.889Z"
+ "updatedAt": "2026-12-30T15:27:30.283Z"
 }

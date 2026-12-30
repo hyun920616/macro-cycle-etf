@@ -3,11 +3,11 @@
  "schemaVersion": 1,
  "asOf": "2026-12-29",
  "asOfByAccount": {
-  "us-direct": "2026-12-28",
+  "us-direct": "2026-12-29",
   "us-isa": "2026-12-29",
   "kospi-isa": "2026-12-29"
  },
- "builtAt": "2026-12-29T15:56:27.767Z",
+ "builtAt": "2026-12-30T15:27:19.135Z",
  "source": {
   "name": "Yahoo Finance chart API v8 — 비수정 종가 (indicators.quote.close, 분할·배당 조정 전)",
   "rule": "확정 봉만: 한국 15:30·미국 16:00 현지 마감 + 15분 (tools/lib/backtest-guard.mjs confirmedRows)",
@@ -17,23 +17,23 @@
   "us-direct": {
    "market": "XNYS",
    "currency": "USD",
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "prices": {
-    "XLK": 167.34,
-    "XLY": 118.51,
-    "XLI": 169.66,
-    "XLF": 55.98,
-    "XLV": 181.35,
-    "XLP": 89.29,
-    "XLU": 43.63,
-    "SGOV": 100.37,
-    "IEF": 90.72,
-    "TLT": 79.67,
-    "GLD": 329.02
+    "XLK": 166.3,
+    "XLY": 118.42,
+    "XLI": 169.13,
+    "XLF": 55.97,
+    "XLV": 181.71,
+    "XLP": 89.24,
+    "XLU": 43.59,
+    "SGOV": 100.39,
+    "IEF": 90.51,
+    "TLT": 79.45,
+    "GLD": 324.24
    },
    "coreTickers": {
-    "VOO": 679.22,
-    "VTI": 363.99
+    "VOO": 676.87,
+    "VTI": 362.76
    }
   },
   "us-isa": {
