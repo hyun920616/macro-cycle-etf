@@ -50,7 +50,24 @@
    ],
    "failedStep": null,
    "notes": []
+  },
+  {
+   "at": "2026-12-30T02:33:53.889Z",
+   "event": "schedule",
+   "runId": "52663406743",
+   "attempt": "1",
+   "commit": "6356de868219",
+   "outcome": "success",
+   "changed": [
+    "data/backtest.json",
+    "data/cycle.json",
+    "fixtures/macro-kr.json"
+   ],
+   "failedStep": null,
+   "notes": [
+    "주문 기준가 지연 — us-direct 2026-12-28"
+   ]
   }
  ],
- "updatedAt": "2026-12-29T15:56:38.484Z"
+ "updatedAt": "2026-12-30T02:33:53.889Z"
 }
