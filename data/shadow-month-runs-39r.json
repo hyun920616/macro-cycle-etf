@@ -1,0 +1,64 @@
+{
+ "kind": "shadow-month-run-log",
+ "version": 1,
+ "runs": [
+  {
+   "at": "2026-12-31T22:58:36.861Z",
+   "ledgerId": "38R-kr-c1-shadow",
+   "dueMonth": "2026-12",
+   "mode": "real",
+   "workflow": null,
+   "event": null,
+   "actor": null,
+   "commit": null,
+   "runId": null,
+   "dataSha256": "ea01a78d6a5a8c910f1610f11fb081dcd813c77239386313ccc4b1ad4fa1dffe",
+   "dataBuiltAt": "2026-12-31T22:33:16.660Z",
+   "ledgerSha256Before": "190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21",
+   "calendar": {
+    "file": "data/market-calendars.json",
+    "version": "2027.1",
+    "sha256": "dbc74c46053ce1de97803110657d6bd953d94ba839b60891e99ae7a411f6c97e",
+    "versionHash": "08f325067b974c0ed6c20a98da2745794a67e17946ce8fd45ef98d1ebb18178b",
+    "integrity": "ok",
+    "available": true,
+    "markets": [
+     "XNYS",
+     "XKRX"
+    ],
+    "note": "거래소 공식 달력 버전. 이 버전으로 계산한 예상 마지막 세션과 원천 마지막 관측일이 같을 때만 월말을 확정한다.",
+    "error": null,
+    "checkedAt": "2026-12-31T22:58:36.861Z"
+   },
+   "status": "final",
+   "scheduleStatus": "ok",
+   "ledgerSha256After": "a0c3fbda7fe846655d52ed059dcba55cd8cd4a11688f15060285e0a9e3e18543",
+   "newObservations": [
+    {
+     "date": "2026-12-30",
+     "month": "2026-12",
+     "observation": 0,
+     "ledgerId": "38R-kr-c1-shadow"
+    }
+   ],
+   "held": [],
+   "anchorCreated": "2026-12-30",
+   "stateDigestBefore": "ff3beb2b3e9efe30bdbbbc64ea190fa985331de148c69fd5678a7cfbb720108e",
+   "stateDigestAfter": "8bc5b8c40adff62dd8bb3f5158b50299bbc2fada8cd238103b6bf1e451c4c785",
+   "stateDigestUnchanged": false,
+   "observationCount": 0,
+   "observationNumbers": [
+    {
+     "month": "2026-12",
+     "recorded": 0,
+     "expected": 0
+    }
+   ],
+   "firstRun": true,
+   "firstRunReview": "사람 확인 대기(강제 승인 아님 — --confirm-first-run 으로 확인 로그)",
+   "errors": [],
+   "note": null
+  }
+ ],
+ "updatedAt": "2026-12-31T22:58:36.861Z"
+}
