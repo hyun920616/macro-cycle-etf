@@ -42,8 +42,8 @@ const PROTECTED_BASELINE = {
   'tools/v37_two_tables.mjs': '64c81565d4636b1badc2c4033a231cd3a762cf0b9cb1ef25dba039ffb428ce0b',
   'audit/v37/kr-d1-vs-coincident.json': 'db7e20c897c13e4fc333d6c600b017668bec836107d5cd9f847f2f7d4b758540',
   'audit/v36/p0-3-kr-representativeness-matrix.csv': '7b02301a4553844a2f08812d4e8e62e6592754466722e4777a729f4faab47039',
-  /* 2026-12-27 v48 — manifest 재생성(앱 코드·캐시 v48 해시 반영) 판. */
-  'audit/v36/manifest.json': 'fe634dd67787be0cd45082c89cff2adf475cfa04f090d1565759f3ec78d28422',
+  /* 2026-12-31 — manifest 재생성(한국 기준순환일 라벨 v1.1.0·재채점 산출물 해시 반영, commit 19f630e) 판. */
+  'audit/v36/manifest.json': 'd70bad1e0ac2c0b58d7147bd0ab6207b32656191266beb3955e59c32f9f6fc16',
 };
 
 /* 매일 자동 수집(update-data.yml)으로 정상 갱신되는 라이브 파일 — 기준선 스냅숏 해시 그대로이거나,

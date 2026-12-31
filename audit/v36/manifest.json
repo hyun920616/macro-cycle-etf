@@ -2,9 +2,9 @@
  "schema": "audit-v36-manifest/v1",
  "version": "1.0.0",
  "bundle": "audit/v36",
- "commitHash": "e7dcd599b1f8503e3d6d95f8f751c349a84efc8f",
+ "commitHash": "19f630e2d16db28a75373a3985ba320bc8dd9047",
  "commitNote": "commitHash = 이 감사 번들을 만든 코드의 커밋(구현 커밋). manifest.json 자신은 그 다음 커밋에서 추가된다 — 자기 해시는 manifest 에 넣지 않는다.",
- "generatedAt": "2026-12-27T11:44:16.236Z",
+ "generatedAt": "2026-12-31T02:00:18.085Z",
  "gitWorkingTreeNote": "manifest 생성 시점 작업트리의 감사 산출물 외 변경 없음(보호 파일은 protected 역할 SHA-256 으로 고정).",
  "files": [
   {
@@ -142,14 +142,14 @@
   {
    "path": "data/backtest.json",
    "role": "input+protected",
-   "sha256": "716fb467370193a0fd72589e976414ac1438e3808fb1d95f4e30a2cc1a81e1f7",
-   "bytes": 1590228
+   "sha256": "de09a85bc9303199b1daa26dd70007edc111d018e2067385c39d27730a018d91",
+   "bytes": 1591678
   },
   {
    "path": "data/cycle-labels.json",
    "role": "input",
-   "sha256": "70366ca2ac1f1c1f5daeb294db2f1b14a1be60b9b7018c0d1c1ad3c645dfa536",
-   "bytes": 11083
+   "sha256": "03e60b62a0233b564c2f0469a82c6e466943143c77a60d6945a0aaaae2dcab44",
+   "bytes": 15723
   },
   {
    "path": "data/data-contract-1b.json",
@@ -262,14 +262,14 @@
   {
    "path": "data/roadmap-90-step3-scoring.json",
    "role": "input",
-   "sha256": "98383c8c1ce8bc9a01119cc7a02fc741d7aca10c932f404dbc7515caaf44277e",
-   "bytes": 352401
+   "sha256": "35b175a08cbbf012d172e13074e55b9c1adffbca4a4fd1947ab91048fe5c6fde",
+   "bytes": 357663
   },
   {
    "path": "data/roadmap-90-turningpoint-validation.json",
    "role": "input",
-   "sha256": "023614de9dfe5d84487e9a021ff4c29152cd21dfd341e9df380419264ae0ebdf",
-   "bytes": 26873
+   "sha256": "c23bdd681b094d074fa1819fff7d9c58f69ddd69a78bd42a7071fb8f340def9e",
+   "bytes": 27798
   },
   {
    "path": "data/roadmap-90-vintage-replay.json",
@@ -310,8 +310,8 @@
   {
    "path": "tests/roadmap90-v36-p0-1.test.js",
    "role": "test",
-   "sha256": "caafdb3e260043fa260e17d927f7119647f6620988244d0ce952218ba39d78a2",
-   "bytes": 31481
+   "sha256": "b2289a799e1bcc8edd92dbffce856f398151ee775876f76d0210fc990bd9000a",
+   "bytes": 31669
   },
   {
    "path": "tests/roadmap90-v36-p0-2.test.js",
@@ -346,8 +346,8 @@
   {
    "path": "tools/lib/step3-labels.mjs",
    "role": "script",
-   "sha256": "212a4eabdaab12ba1f25ff356f96f486bc40e9fbc3058e35d436179b72237194",
-   "bytes": 8985
+   "sha256": "e592023bca0915cf078a9e26d1d8a87b9c65af8a7d7d8603d127ffa09fc19840",
+   "bytes": 10420
   },
   {
    "path": "tools/lib/step3-score.mjs",
@@ -364,8 +364,8 @@
   {
    "path": "tools/roadmap90_turningpoint_validation.mjs",
    "role": "script",
-   "sha256": "690478ad72986d8732c55bb0104fae9aaa35f0aa3bb77a373d0fd49cf85047b7",
-   "bytes": 18439
+   "sha256": "8997986aafe878f25bac7bc5d4cfaa2a25ee5f1961df3bdbcb5dd90ee24979b1",
+   "bytes": 18855
   },
   {
    "path": "tools/roadmap90_vintage_replay.mjs",
@@ -382,8 +382,8 @@
   {
    "path": "tools/v36_bundle.mjs",
    "role": "script",
-   "sha256": "1dd76989a0168f57408c83276882fdb5d356def8d9cee715b4568259430618e7",
-   "bytes": 91362
+   "sha256": "81c6a26f49c35066e9ba42f5529fda8274b88201b2e1af3a1c7310c2a6982371",
+   "bytes": 92046
   },
   {
    "path": "tools/v36_leakage_audit.mjs",
@@ -394,8 +394,8 @@
   {
    "path": "tools/v36_negative_controls.mjs",
    "role": "script",
-   "sha256": "16a49c1cf0212d750d26149ddf94681c4c750141c26304a6c574c4ca54ed3cf1",
-   "bytes": 23602
+   "sha256": "d7058b372466cd8994b9722191bf2d3491a09c25757fc6b3bbcc1be9e6c8d8bf",
+   "bytes": 23858
   },
   {
    "path": "tools/v36_p0_2.mjs",
@@ -406,8 +406,8 @@
   {
    "path": "tools/v36_p0_3.mjs",
    "role": "script",
-   "sha256": "484dd35230a31d5a52c514e8134dbc74b3493d277d216b15383438788b8333f7",
-   "bytes": 69784
+   "sha256": "5d52e553d622925fc8dbd7f9d2d705ec37d8c49dd658429da49d4a18ad115d4c",
+   "bytes": 70152
   },
   {
    "path": "app/.nojekyll",
@@ -418,20 +418,20 @@
   {
    "path": "app/app.js",
    "role": "protected",
-   "sha256": "57bac8164763615a64e267b1db92f4d9cf25cd401df314374a898705bf0b29c0",
-   "bytes": 562325
+   "sha256": "b667058f398800c78929c8af5dfa6c0ad54b8821cbcc35620f376696c2d9c25b",
+   "bytes": 623587
   },
   {
    "path": "app/backtest-data.js",
    "role": "protected",
-   "sha256": "8d329d2dc1826d4c6c41852f24f0cb43e8725c9b3143330252e8d387b6f674e8",
-   "bytes": 1590354
+   "sha256": "5cd4ec7ff12065bc3a90a3770d3a9cd605305df124e5e05701669de650960324",
+   "bytes": 1591804
   },
   {
    "path": "app/cycle-data.js",
    "role": "protected",
-   "sha256": "970dd29a1fe251c4d42fb609dcad9c46fdd238a3a0ae57072d3037b9e7389c3d",
-   "bytes": 208622
+   "sha256": "6502d41251aecaa6727a79a5da51d6840607dbf7512f7517a24d0daa6072c559",
+   "bytes": 209823
   },
   {
    "path": "app/engine.bundle.js",
@@ -442,14 +442,14 @@
   {
    "path": "app/fixtures.js",
    "role": "protected",
-   "sha256": "1c9a8039517cd2ae2df4fee1aced7707e61508c13e48773118b84898cb645e7f",
-   "bytes": 98906
+   "sha256": "af678cc8a569262f1fb94aa3ba626141111825efed551e9dc5b234f0523d43b9",
+   "bytes": 101882
   },
   {
    "path": "app/index.html",
    "role": "protected",
-   "sha256": "89dfad3a120eb77ea411ea208d351fd4c916b8d8a2ba1266f4841798502648ca",
-   "bytes": 4604
+   "sha256": "a0a52373fec96bdb1716dd2127fbd44d149bf76135420979b7000ee99f83d5c6",
+   "bytes": 5190
   },
   {
    "path": "app/manifest.webmanifest",
@@ -460,8 +460,8 @@
   {
    "path": "app/quotes-data.js",
    "role": "protected",
-   "sha256": "7bb1b1721e3a2c55ed615f5f61318c45f0cc3bf2f3eea1d94d82040666a65c59",
-   "bytes": 1729
+   "sha256": "8aef351872dc761f53dccb721fef3273e5363d6b0e91acfe6631d9b4645759cb",
+   "bytes": 1830
   },
   {
    "path": "app/ref-data.js",
@@ -472,26 +472,26 @@
   {
    "path": "app/sla-data.js",
    "role": "protected",
-   "sha256": "71706047ad5e8f40150871c361b698818b19829bcd3cec01eef69aef21c33f0a",
-   "bytes": 8788
+   "sha256": "3b3784c29c01dd21a57797bf4851d1e3b40eec05801e78a292abd106aaaa1266",
+   "bytes": 10422
   },
   {
    "path": "app/styles.css",
    "role": "protected",
-   "sha256": "28f807bdc6909d8f7c09ee9d33daa08a8bd145e5d7fefe9696603963cfb5c6b0",
-   "bytes": 110184
+   "sha256": "476cc42c198328ad0068cb391a8c1900744ce1822ff647258f701dcdc3a3d245",
+   "bytes": 110774
   },
   {
    "path": "app/sw.js",
    "role": "protected",
-   "sha256": "1baa5f7145114d54088c46f03c235cf23a14dcf07575dc25289b11b95fb1f443",
-   "bytes": 17314
+   "sha256": "7efc51f922707cc3e0c4f78b1219a96ad128ddb248536cf73fcd4a6f13206629",
+   "bytes": 19361
   },
   {
    "path": "data/cycle.json",
    "role": "protected",
-   "sha256": "cd77d140b17d919cd5c17340d9af9bb33623c91400544a00fdd92d74be274470",
-   "bytes": 208502
+   "sha256": "d97a9fe15358e1a84e882fdc77f09e1aced65599f5c7101835102c98a1aef82a",
+   "bytes": 209703
   },
   {
    "path": "data/r36-shadow-log.json",
@@ -514,8 +514,8 @@
   {
    "path": "audit/v36/coverage-matrix.csv",
    "role": "output",
-   "sha256": "b11b9f228aaaec9b88bf4fc9d7c39d67d8987c8933b54cf2114710584cb69d32",
-   "bytes": 79473
+   "sha256": "2d26a5c25a8e495f2415b07886d28b8ad2edad13b314709de49d64ba1ebad38c",
+   "bytes": 79665
   },
   {
    "path": "audit/v36/definition-grid.csv",
@@ -628,7 +628,7 @@
   {
    "path": "audit/v36/rubric-evidence.md",
    "role": "output",
-   "sha256": "52cf70a447aef064de78c6996a29dc864f062cafa64a4118a8365e3c1b2bcb62",
+   "sha256": "2fd9430d9ec4fa3e6666a57ef7e74fd967f7606ab9eebbaa43ae69df7d83be3a",
    "bytes": 23014
   }
  ],
