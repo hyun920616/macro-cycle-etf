@@ -29,21 +29,28 @@
   ],
   "krOfficialTurningPointsInWindow": [
    {
-    "month": "2017-09",
+    "month": "2017-11",
     "type": "peak",
     "dir": "down",
-    "status": "provisional",
+    "status": "confirmed",
     "cycle": 11
    },
    {
     "month": "2020-05",
     "type": "trough",
     "dir": "up",
-    "status": "provisional",
+    "status": "confirmed",
     "cycle": 11
+   },
+   {
+    "month": "2022-09",
+    "type": "peak",
+    "dir": "down",
+    "status": "provisional",
+    "cycle": 12
    }
   ],
-  "note": "분모는 평가 창의 공식 전환점 수(미국 2, 한국 2)를 고정한다. 미국 as-published 공통 비교 창(2020-05~)에는 공식 전환점이 0건이라 그 표의 전환점 지표는 미검증이다."
+  "note": "분모는 평가 창의 공식 전환점 수(미국 2, 한국 3)를 고정한다. 미국 as-published 공통 비교 창(2020-05~)에는 공식 전환점이 0건이라 그 표의 전환점 지표는 미검증이다."
  },
  "policy": {
   "matchWindowMonths": 3,
@@ -615,38 +622,50 @@
      "months": 120
     },
     "officialTurningPointsInWindow": {
-     "count": 2,
+     "count": 3,
      "labels": [
       {
-       "month": "2017-09",
+       "month": "2017-11",
        "type": "peak",
        "dir": "down",
-       "status": "provisional",
+       "status": "confirmed",
        "cycle": 11
       },
       {
        "month": "2020-05",
        "type": "trough",
        "dir": "up",
-       "status": "provisional",
+       "status": "confirmed",
        "cycle": 11
+      },
+      {
+       "month": "2022-09",
+       "type": "peak",
+       "dir": "down",
+       "status": "provisional",
+       "cycle": 12
       }
      ]
     },
     "labels": [
      {
-      "month": "2017-09",
+      "month": "2017-11",
       "type": "peak",
-      "status": "provisional"
+      "status": "confirmed"
      },
      {
       "month": "2020-05",
       "type": "trough",
+      "status": "confirmed"
+     },
+     {
+      "month": "2022-09",
+      "type": "peak",
       "status": "provisional"
      }
     ],
     "evaluatedOfficialTurningPoints": 0,
-    "status": "미검증(원천 부족 — Partial Vintage 조사월 20개 중 KR-D1 level3m 준비 1/20; 공식 전환점 2건 모두 당시 판 재생 불가)",
+    "status": "미검증(원천 부족 — Partial Vintage 조사월 20개 중 KR-D1 level3m 준비 1/20; 공식 전환점 3건 모두 당시 판 재생 불가)",
     "probeCoverage": {
      "krD1": {
       "label": "KR-D1 (광공업생산 0.40 + 소매판매 0.30 + 취업자 0.30)",
@@ -711,7 +730,7 @@
      "KR-BASE": {
       "model": "KR-BASE",
       "turningPointDenominator": {
-       "official": 2,
+       "official": 3,
        "evaluated": 0
       },
       "matched": null,
@@ -723,12 +742,12 @@
       "detectionLatencyStatus": "미검증",
       "unconfirmedRate": null,
       "unconfirmedStatus": "미검증",
-      "reason": "Partial Vintage 로 판단 가능한 조사월이 부족하다(KR-D1 level3m 변환 준비 1/20, KR-B2 5/20). 공식 전환점 2개월(2017-09·2020-05) 모두 당시 판 재생 불가."
+      "reason": "Partial Vintage 로 판단 가능한 조사월이 부족하다(KR-D1 level3m 변환 준비 1/20, KR-B2 5/20). 공식 전환점 3개월(2017-11 정점 확정 · 2020-05 저점 확정 · 2022-09 정점 잠정) 모두 당시 판 재생 불가."
      },
      "KR-C1": {
       "model": "KR-C1",
       "turningPointDenominator": {
-       "official": 2,
+       "official": 3,
        "evaluated": 0
       },
       "matched": null,
@@ -740,12 +759,12 @@
       "detectionLatencyStatus": "미검증",
       "unconfirmedRate": null,
       "unconfirmedStatus": "미검증",
-      "reason": "Partial Vintage 로 판단 가능한 조사월이 부족하다(KR-D1 level3m 변환 준비 1/20, KR-B2 5/20). 공식 전환점 2개월(2017-09·2020-05) 모두 당시 판 재생 불가."
+      "reason": "Partial Vintage 로 판단 가능한 조사월이 부족하다(KR-D1 level3m 변환 준비 1/20, KR-B2 5/20). 공식 전환점 3개월(2017-11 정점 확정 · 2020-05 저점 확정 · 2022-09 정점 잠정) 모두 당시 판 재생 불가."
      },
      "KR-C2": {
       "model": "KR-C2",
       "turningPointDenominator": {
-       "official": 2,
+       "official": 3,
        "evaluated": 0
       },
       "matched": null,
@@ -757,12 +776,12 @@
       "detectionLatencyStatus": "미검증",
       "unconfirmedRate": null,
       "unconfirmedStatus": "미검증",
-      "reason": "Partial Vintage 로 판단 가능한 조사월이 부족하다(KR-D1 level3m 변환 준비 1/20, KR-B2 5/20). 공식 전환점 2개월(2017-09·2020-05) 모두 당시 판 재생 불가."
+      "reason": "Partial Vintage 로 판단 가능한 조사월이 부족하다(KR-D1 level3m 변환 준비 1/20, KR-B2 5/20). 공식 전환점 3개월(2017-11 정점 확정 · 2020-05 저점 확정 · 2022-09 정점 잠정) 모두 당시 판 재생 불가."
      },
      "KR-D1": {
       "model": "KR-D1",
       "turningPointDenominator": {
-       "official": 2,
+       "official": 3,
        "evaluated": 0
       },
       "matched": null,
@@ -774,10 +793,10 @@
       "detectionLatencyStatus": "미검증",
       "unconfirmedRate": null,
       "unconfirmedStatus": "미검증",
-      "reason": "Partial Vintage 로 판단 가능한 조사월이 부족하다(KR-D1 level3m 변환 준비 1/20, KR-B2 5/20). 공식 전환점 2개월(2017-09·2020-05) 모두 당시 판 재생 불가."
+      "reason": "Partial Vintage 로 판단 가능한 조사월이 부족하다(KR-D1 level3m 변환 준비 1/20, KR-B2 5/20). 공식 전환점 3개월(2017-11 정점 확정 · 2020-05 저점 확정 · 2022-09 정점 잠정) 모두 당시 판 재생 불가."
      }
     },
-    "note": "공식 전환점 2건(2017-09 정점 잠정, 2020-05 저점 잠정)이 분모이지만 Partial Vintage 로 평가 가능한 개월이 없어 0건으로 낮춰 주장하지 않고 미검증으로 남긴다."
+    "note": "공식 전환점 3건(2017-11 정점 확정 · 2020-05 저점 확정 · 2022-09 정점 잠정)이 분모이지만 Partial Vintage 로 평가 가능한 개월이 없어 0건으로 낮춰 주장하지 않고 미검증으로 남긴다."
    },
    "kRevReference": {
     "source": "data/roadmap-90-step3-scoring.json",
@@ -787,19 +806,25 @@
      "end": "2026-11",
      "months": 120
     },
-    "officialTurningPointsInWindow": 2,
+    "officialTurningPointsInWindow": 3,
     "labels": [
      {
-      "month": "2017-09",
+      "month": "2017-11",
       "type": "peak",
-      "status": "provisional",
+      "status": "confirmed",
       "cycle": 11
      },
      {
       "month": "2020-05",
       "type": "trough",
-      "status": "provisional",
+      "status": "confirmed",
       "cycle": 11
+     },
+     {
+      "month": "2022-09",
+      "type": "peak",
+      "status": "provisional",
+      "cycle": 12
      }
     ],
     "perModel": {
@@ -808,23 +833,29 @@
       "label": null,
       "variant": "A2",
       "turningPointDenominator": {
-       "official": 2,
-       "evaluated": 2,
-       "provisional": 2
+       "official": 3,
+       "evaluated": 3,
+       "provisional": 1
       },
       "matched": 0,
-      "missed": 2,
+      "missed": 3,
       "missedLabels": [
        {
-        "month": "2017-09",
+        "month": "2017-11",
         "type": "peak",
         "dir": "down",
-        "status": "provisional"
+        "status": "confirmed"
        },
        {
         "month": "2020-05",
         "type": "trough",
         "dir": "up",
+        "status": "confirmed"
+       },
+       {
+        "month": "2022-09",
+        "type": "peak",
+        "dir": "down",
         "status": "provisional"
        }
       ],
@@ -841,33 +872,38 @@
       "unconfirmedRate": 41.67,
       "unconfirmedLongestRun": 5,
       "provisionalLabelsIncluded": [
-       "2017-09",
-       "2020-05"
+       "2022-09"
       ],
-      "note": "K-Rev 참고 등급(개정치 재생) — 당시 값 검증이 아니다. 한국 라벨 2건 모두 잠정치이며 §7.7 최소 검증량 미충족."
+      "note": "K-Rev 참고 등급(개정치 재생) — 당시 값 검증이 아니다. 창 안 한국 라벨 3건(확정 2·잠정 1)이며 §7.7 최소 검증량 미충족."
      },
      "KR-C1": {
       "model": "KR-C1",
       "label": null,
       "variant": "A2",
       "turningPointDenominator": {
-       "official": 2,
-       "evaluated": 2,
-       "provisional": 2
+       "official": 3,
+       "evaluated": 3,
+       "provisional": 1
       },
       "matched": 0,
-      "missed": 2,
+      "missed": 3,
       "missedLabels": [
        {
-        "month": "2017-09",
+        "month": "2017-11",
         "type": "peak",
         "dir": "down",
-        "status": "provisional"
+        "status": "confirmed"
        },
        {
         "month": "2020-05",
         "type": "trough",
         "dir": "up",
+        "status": "confirmed"
+       },
+       {
+        "month": "2022-09",
+        "type": "peak",
+        "dir": "down",
         "status": "provisional"
        }
       ],
@@ -884,10 +920,9 @@
       "unconfirmedRate": 53.33,
       "unconfirmedLongestRun": 15,
       "provisionalLabelsIncluded": [
-       "2017-09",
-       "2020-05"
+       "2022-09"
       ],
-      "note": "K-Rev 참고 등급(개정치 재생) — 당시 값 검증이 아니다. 한국 라벨 2건 모두 잠정치이며 §7.7 최소 검증량 미충족."
+      "note": "K-Rev 참고 등급(개정치 재생) — 당시 값 검증이 아니다. 창 안 한국 라벨 3건(확정 2·잠정 1)이며 §7.7 최소 검증량 미충족."
      }
     },
     "notScoredModels": {

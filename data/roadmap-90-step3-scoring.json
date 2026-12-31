@@ -2,7 +2,7 @@
   "schema": "macro-step3-scoring/v1",
   "generatedFrom": {
     "labels": "data/cycle-labels.json",
-    "labelsVersion": "1.0.0",
+    "labelsVersion": "1.1.0",
     "candidates": "data/roadmap-90-step2-candidates.json",
     "candidatesVersion": "2a.1.0",
     "contract": "data/data-contract-1b.json",
@@ -114,39 +114,57 @@
           "title": "보도계획 — 2026년 12월",
           "url": "https://mods.go.kr/newsPln.es?mid=a10305000000&month=12&year=2026",
           "accessed": "2026-12-17"
+        },
+        {
+          "id": "S4",
+          "title": "최근 경기순환기의 기준순환일 설정 (2026-12-30 보도자료)",
+          "url": "https://mods.go.kr/board.es?act=view&bid=216&list_no=448737&mid=a10301010000",
+          "accessed": "2026-12-31"
         }
       ],
       "coverage": {
         "from": "1972-03",
-        "to": "2020-05",
-        "why": "S1 표의 제1순환기부터 옮겼다(1972-03 시작). 2020-05 이후 정점은 아직 공식 설정되지 않았다(S3 예고)."
+        "to": "2022-09",
+        "why": "S4(2026-12-30) 표의 제1~12순환기를 옮겼다(1972-03 시작). 제12순환기 정점 2022-09(잠정)까지 공식 설정되어 있고, 그 뒤의 저점(제13순환기 시작)은 아직 설정되지 않았다."
       },
-      "events": 22,
-      "peaks": 11,
+      "events": 23,
+      "peaks": 12,
       "troughs": 11,
       "provisional": [
-        "2017-09",
-        "2020-05"
+        "2022-09"
       ],
       "latest": {
-        "type": "trough",
-        "month": "2020-05"
+        "type": "peak",
+        "month": "2022-09",
+        "status": "provisional"
       },
       "pending": {
         "cycle": 12,
         "trough": "2020-05",
-        "peak": null,
-        "peakStatus": "not_set",
-        "scheduledAnnouncement": "2026-12-30",
-        "scheduledAnnouncementTime": "08:00 KST",
-        "scheduledAnnouncementTitle": "최근 경기순환기의 기준순환일 설정",
-        "scheduledAnnouncementSource": "S3",
-        "note": "2026-12-17 현재 제12순환기 경기정점은 **아직 공식 설정되지 않았다**. 보도계획(S3)에 2026-12-30 발표가 예고되어 있어, 그 발표로 정점이 설정되면 이 파일에 값을 채우고 3단계 채점을 다시 돌려야 한다. 지금 그 날짜를 추측해 넣지 않는다."
+        "troughStatus": "confirmed",
+        "peak": "2022-09",
+        "peakStatus": "provisional",
+        "peakAnnounced": "2026-12-30",
+        "troughEnd": null,
+        "troughEndStatus": "not_set",
+        "expansionMonths": 28,
+        "contractionMonths": null,
+        "status": {
+          "trough": "confirmed",
+          "peak": "provisional",
+          "troughEnd": "not_set"
+        },
+        "scheduledAnnouncement": null,
+        "currentPhase": "2022-09 정점(잠정) 이후 수축 국면",
+        "currentPhaseNote": "2026-12-30 발표는 제12순환기 정점 2022-09(잠정)까지 설정했다. 그 뒤 수축이 이어지는지, 제13순환기 확장으로 진입했는지는 다음 저점이 공식 설정되기 전까지 판단하지 않는다(수축 지속 vs 제13순환기 진입 판단 유보).",
+        "note": "2026-12-30 발표(S4)로 제12순환기 경기정점이 2022-09로 잠정 설정되었다. 다음 저점(2020-05 이후 수축기 종료·제13순환기 시작)은 아직 공식 설정되지 않아 null 로 둔다 — 날짜를 추측해 넣지 않는다."
       },
       "notes": [
-        "잠정인 두 값(2017-09 정점, 2020-05 저점)은 채점에 쓰되 '잠정' 표기를 함께 낸다 — 사후에 바뀔 수 있는 라벨로 점수를 확정하지 않는다.",
+        "2026-12-30 국가데이터처 발표(S4) 반영: 제11순환기 정점은 2017-09(잠정)에서 2017-11로 수정·확정되고, 제12순환기 저점 2020-05도 확정되었다. 제12순환기 정점은 2022-09(잠정)로 새로 설정되었다.",
+        "잠정으로 남은 값은 제12순환기 정점 2022-09 한 건이다. 채점에 쓰되 '잠정' 표기를 함께 낸다 — 사후에 바뀔 수 있는 라벨로 점수를 확정하지 않는다.",
         "한국은 발표 시점 값(빈티지)을 복원할 공개 경로가 없다(1A 실측). 그래서 이 라벨로 낸 성적은 **Track K-Rev 참고 등급**이며 90점 부여 대상이 아니다(§4.2).",
-        "기준순환일은 사후 판정이라 공표가 실제 전환보다 수년 늦다(예: 2020-05 저점 → 2023-03-02 발표, 33개월). '공식 발표일'을 모델 인식일과 비교하면 모델이 훨씬 먼저 말했다는 사실이 드러나지만, 그것은 라벨 공표 지연이지 모델 성능이 아니다 — 채점에 쓰지 않고 참고로만 적는다."
+        "기준순환일은 사후 판정이라 공표가 실제 전환보다 수년 늦다(예: 2020-05 저점은 2023-03-02 잠정 설정 → 2026-12-30 확정). '공식 발표일'을 모델 인식일과 비교하면 모델이 훨씬 먼저 말했다는 사실이 드러나지만, 그것은 라벨 공표 지연이지 모델 성능이 아니다 — 채점에 쓰지 않고 참고로만 적는다.",
+        "2026-12 현재 제12순환기 정점(2022-09 잠정) 이후 수축 국면이며, 다음 저점(제13순환기 확장 진입)은 아직 공식 설정되지 않았다. 수축 지속 여부와 제13순환기 진입 여부는 공식 판단 유보 — 추측 라벨을 넣지 않는다."
       ]
     },
     "windowSurvey": [
@@ -231,17 +249,17 @@
         "start": "2016-12",
         "end": "2026-11",
         "months": 120,
-        "peaks": 1,
+        "peaks": 2,
         "troughs": 1,
         "peakMonths": [
-          "2017-09"
+          "2017-11",
+          "2022-09"
         ],
         "troughMonths": [
           "2020-05"
         ],
         "provisionalLabels": [
-          "2017-09",
-          "2020-05"
+          "2022-09"
         ],
         "cycles": [
           11,
@@ -359,12 +377,13 @@
         "start": "2006-01",
         "end": "2026-11",
         "months": 251,
-        "peaks": 3,
+        "peaks": 4,
         "troughs": 3,
         "peakMonths": [
           "2008-01",
           "2011-08",
-          "2017-09"
+          "2017-11",
+          "2022-09"
         ],
         "troughMonths": [
           "2009-02",
@@ -372,8 +391,7 @@
           "2020-05"
         ],
         "provisionalLabels": [
-          "2017-09",
-          "2020-05"
+          "2022-09"
         ],
         "cycles": [
           9,
@@ -493,10 +511,11 @@
         "start": "2014-12",
         "end": "2026-11",
         "months": 144,
-        "peaks": 1,
+        "peaks": 2,
         "troughs": 1,
         "peakMonths": [
-          "2017-09"
+          "2017-11",
+          "2022-09"
         ],
         "troughMonths": [
           "2020-05"
@@ -542,12 +561,13 @@
         "start": "2006-01",
         "end": "2026-11",
         "months": 251,
-        "peaks": 3,
+        "peaks": 4,
         "troughs": 3,
         "peakMonths": [
           "2008-01",
           "2011-08",
-          "2017-09"
+          "2017-11",
+          "2022-09"
         ],
         "troughMonths": [
           "2009-02",
@@ -5996,14 +6016,14 @@
               }
             ],
             "eventCount": 5,
-            "eligibleLabels": 2,
+            "eligibleLabels": 3,
             "matched": 0,
             "precision": 0,
             "recall": 0,
             "f1": 0,
             "byDirection": {
               "downturn": {
-                "eligible": 1,
+                "eligible": 2,
                 "matched": 0,
                 "recall": 0
               },
@@ -6021,18 +6041,18 @@
                   "month": "2017-03",
                   "dir": "up",
                   "nearestLabel": {
-                    "month": "2017-09",
+                    "month": "2017-11",
                     "dir": "down",
-                    "diffMonths": -6
+                    "diffMonths": -8
                   }
                 },
                 {
                   "month": "2018-12",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2017-09",
+                    "month": "2017-11",
                     "dir": "down",
-                    "diffMonths": 15
+                    "diffMonths": 13
                   }
                 },
                 {
@@ -6048,33 +6068,39 @@
                   "month": "2023-01",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 32
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 4
                   }
                 },
                 {
                   "month": "2026-02",
                   "dir": "up",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 69
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 41
                   }
                 }
               ]
             },
             "missedLabels": [
               {
-                "month": "2017-09",
+                "month": "2017-11",
                 "type": "peak",
                 "dir": "down",
-                "status": "provisional"
+                "status": "confirmed"
               },
               {
                 "month": "2020-05",
                 "type": "trough",
                 "dir": "up",
+                "status": "confirmed"
+              },
+              {
+                "month": "2022-09",
+                "type": "peak",
+                "dir": "down",
                 "status": "provisional"
               }
             ],
@@ -6219,14 +6245,14 @@
               }
             ],
             "eventCount": 5,
-            "eligibleLabels": 2,
+            "eligibleLabels": 3,
             "matched": 0,
             "precision": 0,
             "recall": 0,
             "f1": 0,
             "byDirection": {
               "downturn": {
-                "eligible": 1,
+                "eligible": 2,
                 "matched": 0,
                 "recall": 0
               },
@@ -6244,18 +6270,18 @@
                   "month": "2017-04",
                   "dir": "up",
                   "nearestLabel": {
-                    "month": "2017-09",
+                    "month": "2017-11",
                     "dir": "down",
-                    "diffMonths": -5
+                    "diffMonths": -7
                   }
                 },
                 {
                   "month": "2019-01",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2017-09",
+                    "month": "2017-11",
                     "dir": "down",
-                    "diffMonths": 16
+                    "diffMonths": 14
                   }
                 },
                 {
@@ -6271,33 +6297,39 @@
                   "month": "2023-03",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 34
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 6
                   }
                 },
                 {
                   "month": "2026-04",
                   "dir": "up",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 71
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 43
                   }
                 }
               ]
             },
             "missedLabels": [
               {
-                "month": "2017-09",
+                "month": "2017-11",
                 "type": "peak",
                 "dir": "down",
-                "status": "provisional"
+                "status": "confirmed"
               },
               {
                 "month": "2020-05",
                 "type": "trough",
                 "dir": "up",
+                "status": "confirmed"
+              },
+              {
+                "month": "2022-09",
+                "type": "peak",
+                "dir": "down",
                 "status": "provisional"
               }
             ],
@@ -6442,14 +6474,14 @@
               }
             ],
             "eventCount": 5,
-            "eligibleLabels": 2,
+            "eligibleLabels": 3,
             "matched": 0,
             "precision": 0,
             "recall": 0,
             "f1": 0,
             "byDirection": {
               "downturn": {
-                "eligible": 1,
+                "eligible": 2,
                 "matched": 0,
                 "recall": 0
               },
@@ -6467,18 +6499,18 @@
                   "month": "2017-04",
                   "dir": "up",
                   "nearestLabel": {
-                    "month": "2017-09",
+                    "month": "2017-11",
                     "dir": "down",
-                    "diffMonths": -5
+                    "diffMonths": -7
                   }
                 },
                 {
                   "month": "2019-01",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2017-09",
+                    "month": "2017-11",
                     "dir": "down",
-                    "diffMonths": 16
+                    "diffMonths": 14
                   }
                 },
                 {
@@ -6494,33 +6526,39 @@
                   "month": "2023-02",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 33
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 5
                   }
                 },
                 {
                   "month": "2026-03",
                   "dir": "up",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 70
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 42
                   }
                 }
               ]
             },
             "missedLabels": [
               {
-                "month": "2017-09",
+                "month": "2017-11",
                 "type": "peak",
                 "dir": "down",
-                "status": "provisional"
+                "status": "confirmed"
               },
               {
                 "month": "2020-05",
                 "type": "trough",
                 "dir": "up",
+                "status": "confirmed"
+              },
+              {
+                "month": "2022-09",
+                "type": "peak",
+                "dir": "down",
                 "status": "provisional"
               }
             ],
@@ -6705,14 +6743,14 @@
               }
             ],
             "eventCount": 10,
-            "eligibleLabels": 2,
+            "eligibleLabels": 3,
             "matched": 0,
             "precision": 0,
             "recall": 0,
             "f1": 0,
             "byDirection": {
               "downturn": {
-                "eligible": 1,
+                "eligible": 2,
                 "matched": 0,
                 "recall": 0
               },
@@ -6730,9 +6768,9 @@
                   "month": "2019-01",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2017-09",
+                    "month": "2017-11",
                     "dir": "down",
-                    "diffMonths": 16
+                    "diffMonths": 14
                   }
                 },
                 {
@@ -6766,69 +6804,75 @@
                   "month": "2023-07",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 38
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 10
                   }
                 },
                 {
                   "month": "2024-01",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 44
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 16
                   }
                 },
                 {
                   "month": "2024-07",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 50
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 22
                   }
                 },
                 {
                   "month": "2025-01",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 56
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 28
                   }
                 },
                 {
                   "month": "2025-06",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 61
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 33
                   }
                 },
                 {
                   "month": "2026-04",
                   "dir": "up",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 71
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 43
                   }
                 }
               ]
             },
             "missedLabels": [
               {
-                "month": "2017-09",
+                "month": "2017-11",
                 "type": "peak",
                 "dir": "down",
-                "status": "provisional"
+                "status": "confirmed"
               },
               {
                 "month": "2020-05",
                 "type": "trough",
                 "dir": "up",
+                "status": "confirmed"
+              },
+              {
+                "month": "2022-09",
+                "type": "peak",
+                "dir": "down",
                 "status": "provisional"
               }
             ],
@@ -6924,26 +6968,26 @@
         },
         "sensitivity6": {
           "A": {
-            "recall": 0,
-            "f1": 0,
-            "falseAlarmPerYear": 0.5,
-            "matched": 0,
-            "eligible": 2,
-            "secondaryMonthsMedian": null,
+            "recall": 0.333,
+            "f1": 0.25,
+            "falseAlarmPerYear": 0.4,
+            "matched": 1,
+            "eligible": 3,
+            "secondaryMonthsMedian": 4,
             "floors": {
               "recall": {
                 "threshold": "≥ 0.75",
-                "value": 0,
+                "value": 0.3333333333333333,
                 "pass": false
               },
               "f1": {
                 "threshold": "≥ 0.70",
-                "value": 0,
+                "value": 0.25,
                 "pass": false
               },
               "falseAlarmPerYear": {
                 "threshold": "≤ 0.5",
-                "value": 0.5,
+                "value": 0.4,
                 "pass": true
               },
               "latencyMonthsMedianAbs": {
@@ -6964,26 +7008,26 @@
             }
           },
           "B": {
-            "recall": 0,
-            "f1": 0,
-            "falseAlarmPerYear": 0.5,
-            "matched": 0,
-            "eligible": 2,
-            "secondaryMonthsMedian": null,
+            "recall": 0.333,
+            "f1": 0.25,
+            "falseAlarmPerYear": 0.4,
+            "matched": 1,
+            "eligible": 3,
+            "secondaryMonthsMedian": 6,
             "floors": {
               "recall": {
                 "threshold": "≥ 0.75",
-                "value": 0,
+                "value": 0.3333333333333333,
                 "pass": false
               },
               "f1": {
                 "threshold": "≥ 0.70",
-                "value": 0,
+                "value": 0.25,
                 "pass": false
               },
               "falseAlarmPerYear": {
                 "threshold": "≤ 0.5",
-                "value": 0.5,
+                "value": 0.4,
                 "pass": true
               },
               "latencyMonthsMedianAbs": {
@@ -7004,26 +7048,26 @@
             }
           },
           "A2": {
-            "recall": 0,
-            "f1": 0,
-            "falseAlarmPerYear": 0.5,
-            "matched": 0,
-            "eligible": 2,
-            "secondaryMonthsMedian": null,
+            "recall": 0.333,
+            "f1": 0.25,
+            "falseAlarmPerYear": 0.4,
+            "matched": 1,
+            "eligible": 3,
+            "secondaryMonthsMedian": 5,
             "floors": {
               "recall": {
                 "threshold": "≥ 0.75",
-                "value": 0,
+                "value": 0.3333333333333333,
                 "pass": false
               },
               "f1": {
                 "threshold": "≥ 0.70",
-                "value": 0,
+                "value": 0.25,
                 "pass": false
               },
               "falseAlarmPerYear": {
                 "threshold": "≤ 0.5",
-                "value": 0.5,
+                "value": 0.4,
                 "pass": true
               },
               "latencyMonthsMedianAbs": {
@@ -7048,7 +7092,7 @@
             "f1": 0,
             "falseAlarmPerYear": 1,
             "matched": 0,
-            "eligible": 2,
+            "eligible": 3,
             "secondaryMonthsMedian": null,
             "floors": {
               "recall": {
@@ -7085,7 +7129,7 @@
           }
         },
         "minVerification": {
-          "peaks": 1,
+          "peaks": 2,
           "troughs": 1,
           "cycles": [
             11,
@@ -7095,7 +7139,7 @@
           "leaveOneOut": [
             {
               "removed": {
-                "month": "2017-09",
+                "month": "2017-11",
                 "type": "peak"
               },
               "recall": 0,
@@ -7112,12 +7156,21 @@
               "f1": 0,
               "falseAlarmPerYear": 0.5,
               "verdictHolds": true
+            },
+            {
+              "removed": {
+                "month": "2022-09",
+                "type": "peak"
+              },
+              "recall": 0,
+              "f1": 0,
+              "falseAlarmPerYear": 0.5,
+              "verdictHolds": true
             }
           ],
           "leaveOneOutHolds": true,
           "sufficient": false,
           "missing": [
-            "정점 1/2",
             "저점 1/2"
           ]
         }
@@ -7189,14 +7242,14 @@
               }
             ],
             "eventCount": 5,
-            "eligibleLabels": 2,
+            "eligibleLabels": 3,
             "matched": 0,
             "precision": 0,
             "recall": 0,
             "f1": 0,
             "byDirection": {
               "downturn": {
-                "eligible": 1,
+                "eligible": 2,
                 "matched": 0,
                 "recall": 0
               },
@@ -7214,18 +7267,18 @@
                   "month": "2017-03",
                   "dir": "up",
                   "nearestLabel": {
-                    "month": "2017-09",
+                    "month": "2017-11",
                     "dir": "down",
-                    "diffMonths": -6
+                    "diffMonths": -8
                   }
                 },
                 {
                   "month": "2019-01",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2017-09",
+                    "month": "2017-11",
                     "dir": "down",
-                    "diffMonths": 16
+                    "diffMonths": 14
                   }
                 },
                 {
@@ -7241,33 +7294,39 @@
                   "month": "2023-01",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 32
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 4
                   }
                 },
                 {
                   "month": "2026-02",
                   "dir": "up",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 69
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 41
                   }
                 }
               ]
             },
             "missedLabels": [
               {
-                "month": "2017-09",
+                "month": "2017-11",
                 "type": "peak",
                 "dir": "down",
-                "status": "provisional"
+                "status": "confirmed"
               },
               {
                 "month": "2020-05",
                 "type": "trough",
                 "dir": "up",
+                "status": "confirmed"
+              },
+              {
+                "month": "2022-09",
+                "type": "peak",
+                "dir": "down",
                 "status": "provisional"
               }
             ],
@@ -7404,14 +7463,14 @@
               }
             ],
             "eventCount": 4,
-            "eligibleLabels": 2,
+            "eligibleLabels": 3,
             "matched": 0,
             "precision": 0,
             "recall": 0,
             "f1": 0,
             "byDirection": {
               "downturn": {
-                "eligible": 1,
+                "eligible": 2,
                 "matched": 0,
                 "recall": 0
               },
@@ -7429,18 +7488,18 @@
                   "month": "2017-04",
                   "dir": "up",
                   "nearestLabel": {
-                    "month": "2017-09",
+                    "month": "2017-11",
                     "dir": "down",
-                    "diffMonths": -5
+                    "diffMonths": -7
                   }
                 },
                 {
                   "month": "2019-02",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": -15
+                    "month": "2017-11",
+                    "dir": "down",
+                    "diffMonths": 15
                   }
                 },
                 {
@@ -7456,24 +7515,30 @@
                   "month": "2023-03",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 34
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 6
                   }
                 }
               ]
             },
             "missedLabels": [
               {
-                "month": "2017-09",
+                "month": "2017-11",
                 "type": "peak",
                 "dir": "down",
-                "status": "provisional"
+                "status": "confirmed"
               },
               {
                 "month": "2020-05",
                 "type": "trough",
                 "dir": "up",
+                "status": "confirmed"
+              },
+              {
+                "month": "2022-09",
+                "type": "peak",
+                "dir": "down",
                 "status": "provisional"
               }
             ],
@@ -7618,14 +7683,14 @@
               }
             ],
             "eventCount": 5,
-            "eligibleLabels": 2,
+            "eligibleLabels": 3,
             "matched": 0,
             "precision": 0,
             "recall": 0,
             "f1": 0,
             "byDirection": {
               "downturn": {
-                "eligible": 1,
+                "eligible": 2,
                 "matched": 0,
                 "recall": 0
               },
@@ -7643,18 +7708,18 @@
                   "month": "2017-04",
                   "dir": "up",
                   "nearestLabel": {
-                    "month": "2017-09",
+                    "month": "2017-11",
                     "dir": "down",
-                    "diffMonths": -5
+                    "diffMonths": -7
                   }
                 },
                 {
                   "month": "2019-02",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": -15
+                    "month": "2017-11",
+                    "dir": "down",
+                    "diffMonths": 15
                   }
                 },
                 {
@@ -7670,33 +7735,39 @@
                   "month": "2023-02",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 33
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 5
                   }
                 },
                 {
                   "month": "2026-03",
                   "dir": "up",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 70
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 42
                   }
                 }
               ]
             },
             "missedLabels": [
               {
-                "month": "2017-09",
+                "month": "2017-11",
                 "type": "peak",
                 "dir": "down",
-                "status": "provisional"
+                "status": "confirmed"
               },
               {
                 "month": "2020-05",
                 "type": "trough",
                 "dir": "up",
+                "status": "confirmed"
+              },
+              {
+                "month": "2022-09",
+                "type": "peak",
+                "dir": "down",
                 "status": "provisional"
               }
             ],
@@ -7857,14 +7928,14 @@
               }
             ],
             "eventCount": 7,
-            "eligibleLabels": 2,
+            "eligibleLabels": 3,
             "matched": 0,
             "precision": 0,
             "recall": 0,
             "f1": 0,
             "byDirection": {
               "downturn": {
-                "eligible": 1,
+                "eligible": 2,
                 "matched": 0,
                 "recall": 0
               },
@@ -7882,9 +7953,9 @@
                   "month": "2019-02",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": -15
+                    "month": "2017-11",
+                    "dir": "down",
+                    "diffMonths": 15
                   }
                 },
                 {
@@ -7918,42 +7989,48 @@
                   "month": "2023-07",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 38
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 10
                   }
                 },
                 {
                   "month": "2024-01",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 44
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 16
                   }
                 },
                 {
                   "month": "2025-06",
                   "dir": "down",
                   "nearestLabel": {
-                    "month": "2020-05",
-                    "dir": "up",
-                    "diffMonths": 61
+                    "month": "2022-09",
+                    "dir": "down",
+                    "diffMonths": 33
                   }
                 }
               ]
             },
             "missedLabels": [
               {
-                "month": "2017-09",
+                "month": "2017-11",
                 "type": "peak",
                 "dir": "down",
-                "status": "provisional"
+                "status": "confirmed"
               },
               {
                 "month": "2020-05",
                 "type": "trough",
                 "dir": "up",
+                "status": "confirmed"
+              },
+              {
+                "month": "2022-09",
+                "type": "peak",
+                "dir": "down",
                 "status": "provisional"
               }
             ],
@@ -8048,61 +8125,21 @@
         },
         "sensitivity6": {
           "A": {
-            "recall": 0,
-            "f1": 0,
-            "falseAlarmPerYear": 0.5,
-            "matched": 0,
-            "eligible": 2,
-            "secondaryMonthsMedian": null,
-            "floors": {
-              "recall": {
-                "threshold": "≥ 0.75",
-                "value": 0,
-                "pass": false
-              },
-              "f1": {
-                "threshold": "≥ 0.70",
-                "value": 0,
-                "pass": false
-              },
-              "falseAlarmPerYear": {
-                "threshold": "≤ 0.5",
-                "value": 0.5,
-                "pass": true
-              },
-              "latencyMonthsMedianAbs": {
-                "threshold": "≤ 2 (|중앙값|, 의사결정 가능 시점)",
-                "value": null,
-                "pass": null
-              },
-              "unconfirmedRate": {
-                "threshold": "≤ 15% (엄격 정의)",
-                "value": 53.33,
-                "pass": false
-              },
-              "unconfirmedLongestRun": {
-                "threshold": "≤ 6개월 (엄격 정의)",
-                "value": 15,
-                "pass": false
-              }
-            }
-          },
-          "B": {
-            "recall": 0,
-            "f1": 0,
+            "recall": 0.333,
+            "f1": 0.25,
             "falseAlarmPerYear": 0.4,
-            "matched": 0,
-            "eligible": 2,
-            "secondaryMonthsMedian": null,
+            "matched": 1,
+            "eligible": 3,
+            "secondaryMonthsMedian": 4,
             "floors": {
               "recall": {
                 "threshold": "≥ 0.75",
-                "value": 0,
+                "value": 0.3333333333333333,
                 "pass": false
               },
               "f1": {
                 "threshold": "≥ 0.70",
-                "value": 0,
+                "value": 0.25,
                 "pass": false
               },
               "falseAlarmPerYear": {
@@ -8127,27 +8164,67 @@
               }
             }
           },
-          "A2": {
-            "recall": 0,
-            "f1": 0,
-            "falseAlarmPerYear": 0.5,
-            "matched": 0,
-            "eligible": 2,
-            "secondaryMonthsMedian": null,
+          "B": {
+            "recall": 0.333,
+            "f1": 0.286,
+            "falseAlarmPerYear": 0.3,
+            "matched": 1,
+            "eligible": 3,
+            "secondaryMonthsMedian": 6,
             "floors": {
               "recall": {
                 "threshold": "≥ 0.75",
-                "value": 0,
+                "value": 0.3333333333333333,
                 "pass": false
               },
               "f1": {
                 "threshold": "≥ 0.70",
-                "value": 0,
+                "value": 0.28571428571428575,
                 "pass": false
               },
               "falseAlarmPerYear": {
                 "threshold": "≤ 0.5",
-                "value": 0.5,
+                "value": 0.3,
+                "pass": true
+              },
+              "latencyMonthsMedianAbs": {
+                "threshold": "≤ 2 (|중앙값|, 의사결정 가능 시점)",
+                "value": null,
+                "pass": null
+              },
+              "unconfirmedRate": {
+                "threshold": "≤ 15% (엄격 정의)",
+                "value": 53.33,
+                "pass": false
+              },
+              "unconfirmedLongestRun": {
+                "threshold": "≤ 6개월 (엄격 정의)",
+                "value": 15,
+                "pass": false
+              }
+            }
+          },
+          "A2": {
+            "recall": 0.333,
+            "f1": 0.25,
+            "falseAlarmPerYear": 0.4,
+            "matched": 1,
+            "eligible": 3,
+            "secondaryMonthsMedian": 5,
+            "floors": {
+              "recall": {
+                "threshold": "≥ 0.75",
+                "value": 0.3333333333333333,
+                "pass": false
+              },
+              "f1": {
+                "threshold": "≥ 0.70",
+                "value": 0.25,
+                "pass": false
+              },
+              "falseAlarmPerYear": {
+                "threshold": "≤ 0.5",
+                "value": 0.4,
                 "pass": true
               },
               "latencyMonthsMedianAbs": {
@@ -8172,7 +8249,7 @@
             "f1": 0,
             "falseAlarmPerYear": 0.7,
             "matched": 0,
-            "eligible": 2,
+            "eligible": 3,
             "secondaryMonthsMedian": null,
             "floors": {
               "recall": {
@@ -8209,7 +8286,7 @@
           }
         },
         "minVerification": {
-          "peaks": 1,
+          "peaks": 2,
           "troughs": 1,
           "cycles": [
             11,
@@ -8219,7 +8296,7 @@
           "leaveOneOut": [
             {
               "removed": {
-                "month": "2017-09",
+                "month": "2017-11",
                 "type": "peak"
               },
               "recall": 0,
@@ -8236,12 +8313,21 @@
               "f1": 0,
               "falseAlarmPerYear": 0.5,
               "verdictHolds": true
+            },
+            {
+              "removed": {
+                "month": "2022-09",
+                "type": "peak"
+              },
+              "recall": 0,
+              "f1": 0,
+              "falseAlarmPerYear": 0.5,
+              "verdictHolds": true
             }
           ],
           "leaveOneOutHolds": true,
           "sufficient": false,
           "missing": [
-            "정점 1/2",
             "저점 1/2"
           ]
         }
@@ -8371,14 +8457,14 @@
             }
           ],
           "eventCount": 12,
-          "eligibleLabels": 6,
+          "eligibleLabels": 7,
           "matched": 0,
           "precision": 0,
           "recall": 0,
           "f1": 0,
           "byDirection": {
             "downturn": {
-              "eligible": 3,
+              "eligible": 4,
               "matched": 0,
               "recall": 0
             },
@@ -8450,27 +8536,27 @@
                 "month": "2016-02",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2017-09",
+                  "month": "2017-11",
                   "dir": "down",
-                  "diffMonths": -19
+                  "diffMonths": -21
                 }
               },
               {
                 "month": "2017-03",
                 "dir": "up",
                 "nearestLabel": {
-                  "month": "2017-09",
+                  "month": "2017-11",
                   "dir": "down",
-                  "diffMonths": -6
+                  "diffMonths": -8
                 }
               },
               {
                 "month": "2018-12",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2017-09",
+                  "month": "2017-11",
                   "dir": "down",
-                  "diffMonths": 15
+                  "diffMonths": 13
                 }
               },
               {
@@ -8486,18 +8572,18 @@
                 "month": "2023-01",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 32
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 4
                 }
               },
               {
                 "month": "2026-02",
                 "dir": "up",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 69
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 41
                 }
               }
             ]
@@ -8528,15 +8614,21 @@
               "status": "confirmed"
             },
             {
-              "month": "2017-09",
+              "month": "2017-11",
               "type": "peak",
               "dir": "down",
-              "status": "provisional"
+              "status": "confirmed"
             },
             {
               "month": "2020-05",
               "type": "trough",
               "dir": "up",
+              "status": "confirmed"
+            },
+            {
+              "month": "2022-09",
+              "type": "peak",
+              "dir": "down",
               "status": "provisional"
             }
           ],
@@ -8736,14 +8828,14 @@
             }
           ],
           "eventCount": 12,
-          "eligibleLabels": 6,
+          "eligibleLabels": 7,
           "matched": 0,
           "precision": 0,
           "recall": 0,
           "f1": 0,
           "byDirection": {
             "downturn": {
-              "eligible": 3,
+              "eligible": 4,
               "matched": 0,
               "recall": 0
             },
@@ -8815,27 +8907,27 @@
                 "month": "2016-04",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2017-09",
+                  "month": "2017-11",
                   "dir": "down",
-                  "diffMonths": -17
+                  "diffMonths": -19
                 }
               },
               {
                 "month": "2017-04",
                 "dir": "up",
                 "nearestLabel": {
-                  "month": "2017-09",
+                  "month": "2017-11",
                   "dir": "down",
-                  "diffMonths": -5
+                  "diffMonths": -7
                 }
               },
               {
                 "month": "2019-01",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2017-09",
+                  "month": "2017-11",
                   "dir": "down",
-                  "diffMonths": 16
+                  "diffMonths": 14
                 }
               },
               {
@@ -8851,18 +8943,18 @@
                 "month": "2023-03",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 34
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 6
                 }
               },
               {
                 "month": "2026-04",
                 "dir": "up",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 71
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 43
                 }
               }
             ]
@@ -8893,15 +8985,21 @@
               "status": "confirmed"
             },
             {
-              "month": "2017-09",
+              "month": "2017-11",
               "type": "peak",
               "dir": "down",
-              "status": "provisional"
+              "status": "confirmed"
             },
             {
               "month": "2020-05",
               "type": "trough",
               "dir": "up",
+              "status": "confirmed"
+            },
+            {
+              "month": "2022-09",
+              "type": "peak",
+              "dir": "down",
               "status": "provisional"
             }
           ],
@@ -9101,14 +9199,14 @@
             }
           ],
           "eventCount": 12,
-          "eligibleLabels": 6,
+          "eligibleLabels": 7,
           "matched": 0,
           "precision": 0,
           "recall": 0,
           "f1": 0,
           "byDirection": {
             "downturn": {
-              "eligible": 3,
+              "eligible": 4,
               "matched": 0,
               "recall": 0
             },
@@ -9180,27 +9278,27 @@
                 "month": "2016-03",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2017-09",
+                  "month": "2017-11",
                   "dir": "down",
-                  "diffMonths": -18
+                  "diffMonths": -20
                 }
               },
               {
                 "month": "2017-04",
                 "dir": "up",
                 "nearestLabel": {
-                  "month": "2017-09",
+                  "month": "2017-11",
                   "dir": "down",
-                  "diffMonths": -5
+                  "diffMonths": -7
                 }
               },
               {
                 "month": "2019-01",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2017-09",
+                  "month": "2017-11",
                   "dir": "down",
-                  "diffMonths": 16
+                  "diffMonths": 14
                 }
               },
               {
@@ -9216,18 +9314,18 @@
                 "month": "2023-02",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 33
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 5
                 }
               },
               {
                 "month": "2026-03",
                 "dir": "up",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 70
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 42
                 }
               }
             ]
@@ -9258,15 +9356,21 @@
               "status": "confirmed"
             },
             {
-              "month": "2017-09",
+              "month": "2017-11",
               "type": "peak",
               "dir": "down",
-              "status": "provisional"
+              "status": "confirmed"
             },
             {
               "month": "2020-05",
               "type": "trough",
               "dir": "up",
+              "status": "confirmed"
+            },
+            {
+              "month": "2022-09",
+              "type": "peak",
+              "dir": "down",
               "status": "provisional"
             }
           ],
@@ -9514,14 +9618,14 @@
             }
           ],
           "eventCount": 18,
-          "eligibleLabels": 6,
+          "eligibleLabels": 7,
           "matched": 0,
           "precision": 0,
           "recall": 0,
           "f1": 0,
           "byDirection": {
             "downturn": {
-              "eligible": 3,
+              "eligible": 4,
               "matched": 0,
               "recall": 0
             },
@@ -9611,9 +9715,9 @@
                 "month": "2019-01",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2017-09",
+                  "month": "2017-11",
                   "dir": "down",
-                  "diffMonths": 16
+                  "diffMonths": 14
                 }
               },
               {
@@ -9647,54 +9751,54 @@
                 "month": "2023-07",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 38
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 10
                 }
               },
               {
                 "month": "2024-01",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 44
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 16
                 }
               },
               {
                 "month": "2024-07",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 50
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 22
                 }
               },
               {
                 "month": "2025-01",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 56
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 28
                 }
               },
               {
                 "month": "2025-06",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 61
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 33
                 }
               },
               {
                 "month": "2026-04",
                 "dir": "up",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 71
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 43
                 }
               }
             ]
@@ -9725,15 +9829,21 @@
               "status": "confirmed"
             },
             {
-              "month": "2017-09",
+              "month": "2017-11",
               "type": "peak",
               "dir": "down",
-              "status": "provisional"
+              "status": "confirmed"
             },
             {
               "month": "2020-05",
               "type": "trough",
               "dir": "up",
+              "status": "confirmed"
+            },
+            {
+              "month": "2022-09",
+              "type": "peak",
+              "dir": "down",
               "status": "provisional"
             }
           ],
@@ -9828,21 +9938,61 @@
       },
       "sensitivity6": {
         "A": {
-          "recall": 0.333,
-          "f1": 0.222,
-          "falseAlarmPerYear": 0.478,
-          "matched": 2,
-          "eligible": 6,
-          "secondaryMonthsMedian": 5,
+          "recall": 0.429,
+          "f1": 0.316,
+          "falseAlarmPerYear": 0.43,
+          "matched": 3,
+          "eligible": 7,
+          "secondaryMonthsMedian": 4,
           "floors": {
             "recall": {
               "threshold": "≥ 0.75",
-              "value": 0.3333333333333333,
+              "value": 0.42857142857142855,
               "pass": false
             },
             "f1": {
               "threshold": "≥ 0.70",
-              "value": 0.2222222222222222,
+              "value": 0.3157894736842105,
+              "pass": false
+            },
+            "falseAlarmPerYear": {
+              "threshold": "≤ 0.5",
+              "value": 0.43,
+              "pass": true
+            },
+            "latencyMonthsMedianAbs": {
+              "threshold": "≤ 2 (|중앙값|, 의사결정 가능 시점)",
+              "value": null,
+              "pass": null
+            },
+            "unconfirmedRate": {
+              "threshold": "≤ 15% (엄격 정의)",
+              "value": 45.82,
+              "pass": false
+            },
+            "unconfirmedLongestRun": {
+              "threshold": "≤ 6개월 (엄격 정의)",
+              "value": 7,
+              "pass": false
+            }
+          }
+        },
+        "B": {
+          "recall": 0.286,
+          "f1": 0.211,
+          "falseAlarmPerYear": 0.478,
+          "matched": 2,
+          "eligible": 7,
+          "secondaryMonthsMedian": 5.5,
+          "floors": {
+            "recall": {
+              "threshold": "≥ 0.75",
+              "value": 0.2857142857142857,
+              "pass": false
+            },
+            "f1": {
+              "threshold": "≥ 0.70",
+              "value": 0.2105263157894737,
               "pass": false
             },
             "falseAlarmPerYear": {
@@ -9867,68 +10017,28 @@
             }
           }
         },
-        "B": {
-          "recall": 0.167,
-          "f1": 0.111,
-          "falseAlarmPerYear": 0.526,
-          "matched": 1,
-          "eligible": 6,
-          "secondaryMonthsMedian": 5,
-          "floors": {
-            "recall": {
-              "threshold": "≥ 0.75",
-              "value": 0.16666666666666666,
-              "pass": false
-            },
-            "f1": {
-              "threshold": "≥ 0.70",
-              "value": 0.1111111111111111,
-              "pass": false
-            },
-            "falseAlarmPerYear": {
-              "threshold": "≤ 0.5",
-              "value": 0.526,
-              "pass": false
-            },
-            "latencyMonthsMedianAbs": {
-              "threshold": "≤ 2 (|중앙값|, 의사결정 가능 시점)",
-              "value": null,
-              "pass": null
-            },
-            "unconfirmedRate": {
-              "threshold": "≤ 15% (엄격 정의)",
-              "value": 45.82,
-              "pass": false
-            },
-            "unconfirmedLongestRun": {
-              "threshold": "≤ 6개월 (엄격 정의)",
-              "value": 7,
-              "pass": false
-            }
-          }
-        },
         "A2": {
-          "recall": 0.167,
-          "f1": 0.111,
-          "falseAlarmPerYear": 0.526,
-          "matched": 1,
-          "eligible": 6,
+          "recall": 0.286,
+          "f1": 0.211,
+          "falseAlarmPerYear": 0.478,
+          "matched": 2,
+          "eligible": 7,
           "secondaryMonthsMedian": 5,
           "floors": {
             "recall": {
               "threshold": "≥ 0.75",
-              "value": 0.16666666666666666,
+              "value": 0.2857142857142857,
               "pass": false
             },
             "f1": {
               "threshold": "≥ 0.70",
-              "value": 0.1111111111111111,
+              "value": 0.2105263157894737,
               "pass": false
             },
             "falseAlarmPerYear": {
               "threshold": "≤ 0.5",
-              "value": 0.526,
-              "pass": false
+              "value": 0.478,
+              "pass": true
             },
             "latencyMonthsMedianAbs": {
               "threshold": "≤ 2 (|중앙값|, 의사결정 가능 시점)",
@@ -9948,21 +10058,21 @@
           }
         },
         "C": {
-          "recall": 0.167,
-          "f1": 0.083,
+          "recall": 0.143,
+          "f1": 0.08,
           "falseAlarmPerYear": 0.813,
           "matched": 1,
-          "eligible": 6,
+          "eligible": 7,
           "secondaryMonthsMedian": 5,
           "floors": {
             "recall": {
               "threshold": "≥ 0.75",
-              "value": 0.16666666666666666,
+              "value": 0.14285714285714285,
               "pass": false
             },
             "f1": {
               "threshold": "≥ 0.70",
-              "value": 0.08333333333333333,
+              "value": 0.08,
               "pass": false
             },
             "falseAlarmPerYear": {
@@ -9989,7 +10099,7 @@
         }
       },
       "minVerification": {
-        "peaks": 3,
+        "peaks": 4,
         "troughs": 3,
         "cycles": [
           9,
@@ -10041,7 +10151,7 @@
           },
           {
             "removed": {
-              "month": "2017-09",
+              "month": "2017-11",
               "type": "peak"
             },
             "recall": 0,
@@ -10053,6 +10163,16 @@
             "removed": {
               "month": "2020-05",
               "type": "trough"
+            },
+            "recall": 0,
+            "f1": 0,
+            "falseAlarmPerYear": 0.574,
+            "verdictHolds": true
+          },
+          {
+            "removed": {
+              "month": "2022-09",
+              "type": "peak"
             },
             "recall": 0,
             "f1": 0,
@@ -10156,14 +10276,14 @@
             }
           ],
           "eventCount": 8,
-          "eligibleLabels": 6,
+          "eligibleLabels": 7,
           "matched": 0,
           "precision": 0,
           "recall": 0,
           "f1": 0,
           "byDirection": {
             "downturn": {
-              "eligible": 3,
+              "eligible": 4,
               "matched": 0,
               "recall": 0
             },
@@ -10208,18 +10328,18 @@
                 "month": "2017-03",
                 "dir": "up",
                 "nearestLabel": {
-                  "month": "2017-09",
+                  "month": "2017-11",
                   "dir": "down",
-                  "diffMonths": -6
+                  "diffMonths": -8
                 }
               },
               {
                 "month": "2019-01",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2017-09",
+                  "month": "2017-11",
                   "dir": "down",
-                  "diffMonths": 16
+                  "diffMonths": 14
                 }
               },
               {
@@ -10235,18 +10355,18 @@
                 "month": "2023-01",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 32
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 4
                 }
               },
               {
                 "month": "2026-02",
                 "dir": "up",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 69
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 41
                 }
               }
             ]
@@ -10277,15 +10397,21 @@
               "status": "confirmed"
             },
             {
-              "month": "2017-09",
+              "month": "2017-11",
               "type": "peak",
               "dir": "down",
-              "status": "provisional"
+              "status": "confirmed"
             },
             {
               "month": "2020-05",
               "type": "trough",
               "dir": "up",
+              "status": "confirmed"
+            },
+            {
+              "month": "2022-09",
+              "type": "peak",
+              "dir": "down",
               "status": "provisional"
             }
           ],
@@ -10446,14 +10572,14 @@
             }
           ],
           "eventCount": 7,
-          "eligibleLabels": 6,
+          "eligibleLabels": 7,
           "matched": 0,
           "precision": 0,
           "recall": 0,
           "f1": 0,
           "byDirection": {
             "downturn": {
-              "eligible": 3,
+              "eligible": 4,
               "matched": 0,
               "recall": 0
             },
@@ -10498,18 +10624,18 @@
                 "month": "2017-04",
                 "dir": "up",
                 "nearestLabel": {
-                  "month": "2017-09",
+                  "month": "2017-11",
                   "dir": "down",
-                  "diffMonths": -5
+                  "diffMonths": -7
                 }
               },
               {
                 "month": "2019-02",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": -15
+                  "month": "2017-11",
+                  "dir": "down",
+                  "diffMonths": 15
                 }
               },
               {
@@ -10525,9 +10651,9 @@
                 "month": "2023-03",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 34
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 6
                 }
               }
             ]
@@ -10558,15 +10684,21 @@
               "status": "confirmed"
             },
             {
-              "month": "2017-09",
+              "month": "2017-11",
               "type": "peak",
               "dir": "down",
-              "status": "provisional"
+              "status": "confirmed"
             },
             {
               "month": "2020-05",
               "type": "trough",
               "dir": "up",
+              "status": "confirmed"
+            },
+            {
+              "month": "2022-09",
+              "type": "peak",
+              "dir": "down",
               "status": "provisional"
             }
           ],
@@ -10735,14 +10867,14 @@
             }
           ],
           "eventCount": 8,
-          "eligibleLabels": 6,
+          "eligibleLabels": 7,
           "matched": 0,
           "precision": 0,
           "recall": 0,
           "f1": 0,
           "byDirection": {
             "downturn": {
-              "eligible": 3,
+              "eligible": 4,
               "matched": 0,
               "recall": 0
             },
@@ -10787,18 +10919,18 @@
                 "month": "2017-04",
                 "dir": "up",
                 "nearestLabel": {
-                  "month": "2017-09",
+                  "month": "2017-11",
                   "dir": "down",
-                  "diffMonths": -5
+                  "diffMonths": -7
                 }
               },
               {
                 "month": "2019-02",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": -15
+                  "month": "2017-11",
+                  "dir": "down",
+                  "diffMonths": 15
                 }
               },
               {
@@ -10814,18 +10946,18 @@
                 "month": "2023-02",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 33
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 5
                 }
               },
               {
                 "month": "2026-03",
                 "dir": "up",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 70
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 42
                 }
               }
             ]
@@ -10856,15 +10988,21 @@
               "status": "confirmed"
             },
             {
-              "month": "2017-09",
+              "month": "2017-11",
               "type": "peak",
               "dir": "down",
-              "status": "provisional"
+              "status": "confirmed"
             },
             {
               "month": "2020-05",
               "type": "trough",
               "dir": "up",
+              "status": "confirmed"
+            },
+            {
+              "month": "2022-09",
+              "type": "peak",
+              "dir": "down",
               "status": "provisional"
             }
           ],
@@ -11105,14 +11243,14 @@
             }
           ],
           "eventCount": 17,
-          "eligibleLabels": 6,
+          "eligibleLabels": 7,
           "matched": 0,
           "precision": 0,
           "recall": 0,
           "f1": 0,
           "byDirection": {
             "downturn": {
-              "eligible": 3,
+              "eligible": 4,
               "matched": 0,
               "recall": 0
             },
@@ -11211,18 +11349,18 @@
                 "month": "2015-11",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2017-09",
+                  "month": "2017-11",
                   "dir": "down",
-                  "diffMonths": -22
+                  "diffMonths": -24
                 }
               },
               {
                 "month": "2019-02",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": -15
+                  "month": "2017-11",
+                  "dir": "down",
+                  "diffMonths": 15
                 }
               },
               {
@@ -11256,27 +11394,27 @@
                 "month": "2023-07",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 38
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 10
                 }
               },
               {
                 "month": "2024-01",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 44
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 16
                 }
               },
               {
                 "month": "2025-06",
                 "dir": "down",
                 "nearestLabel": {
-                  "month": "2020-05",
-                  "dir": "up",
-                  "diffMonths": 61
+                  "month": "2022-09",
+                  "dir": "down",
+                  "diffMonths": 33
                 }
               }
             ]
@@ -11307,15 +11445,21 @@
               "status": "confirmed"
             },
             {
-              "month": "2017-09",
+              "month": "2017-11",
               "type": "peak",
               "dir": "down",
-              "status": "provisional"
+              "status": "confirmed"
             },
             {
               "month": "2020-05",
               "type": "trough",
               "dir": "up",
+              "status": "confirmed"
+            },
+            {
+              "month": "2022-09",
+              "type": "peak",
+              "dir": "down",
               "status": "provisional"
             }
           ],
@@ -11410,61 +11554,21 @@
       },
       "sensitivity6": {
         "A": {
-          "recall": 0.167,
-          "f1": 0.143,
-          "falseAlarmPerYear": 0.335,
-          "matched": 1,
-          "eligible": 6,
-          "secondaryMonthsMedian": 5,
-          "floors": {
-            "recall": {
-              "threshold": "≥ 0.75",
-              "value": 0.16666666666666666,
-              "pass": false
-            },
-            "f1": {
-              "threshold": "≥ 0.70",
-              "value": 0.14285714285714288,
-              "pass": false
-            },
-            "falseAlarmPerYear": {
-              "threshold": "≤ 0.5",
-              "value": 0.335,
-              "pass": true
-            },
-            "latencyMonthsMedianAbs": {
-              "threshold": "≤ 2 (|중앙값|, 의사결정 가능 시점)",
-              "value": null,
-              "pass": null
-            },
-            "unconfirmedRate": {
-              "threshold": "≤ 15% (엄격 정의)",
-              "value": 47.81,
-              "pass": false
-            },
-            "unconfirmedLongestRun": {
-              "threshold": "≤ 6개월 (엄격 정의)",
-              "value": 15,
-              "pass": false
-            }
-          }
-        },
-        "B": {
-          "recall": 0.167,
-          "f1": 0.154,
+          "recall": 0.286,
+          "f1": 0.267,
           "falseAlarmPerYear": 0.287,
-          "matched": 1,
-          "eligible": 6,
-          "secondaryMonthsMedian": 6,
+          "matched": 2,
+          "eligible": 7,
+          "secondaryMonthsMedian": 4.5,
           "floors": {
             "recall": {
               "threshold": "≥ 0.75",
-              "value": 0.16666666666666666,
+              "value": 0.2857142857142857,
               "pass": false
             },
             "f1": {
               "threshold": "≥ 0.70",
-              "value": 0.15384615384615383,
+              "value": 0.26666666666666666,
               "pass": false
             },
             "falseAlarmPerYear": {
@@ -11489,27 +11593,67 @@
             }
           }
         },
-        "A2": {
-          "recall": 0.167,
-          "f1": 0.143,
-          "falseAlarmPerYear": 0.335,
-          "matched": 1,
-          "eligible": 6,
+        "B": {
+          "recall": 0.286,
+          "f1": 0.286,
+          "falseAlarmPerYear": 0.239,
+          "matched": 2,
+          "eligible": 7,
           "secondaryMonthsMedian": 6,
           "floors": {
             "recall": {
               "threshold": "≥ 0.75",
-              "value": 0.16666666666666666,
+              "value": 0.2857142857142857,
               "pass": false
             },
             "f1": {
               "threshold": "≥ 0.70",
-              "value": 0.14285714285714288,
+              "value": 0.2857142857142857,
               "pass": false
             },
             "falseAlarmPerYear": {
               "threshold": "≤ 0.5",
-              "value": 0.335,
+              "value": 0.239,
+              "pass": true
+            },
+            "latencyMonthsMedianAbs": {
+              "threshold": "≤ 2 (|중앙값|, 의사결정 가능 시점)",
+              "value": null,
+              "pass": null
+            },
+            "unconfirmedRate": {
+              "threshold": "≤ 15% (엄격 정의)",
+              "value": 47.81,
+              "pass": false
+            },
+            "unconfirmedLongestRun": {
+              "threshold": "≤ 6개월 (엄격 정의)",
+              "value": 15,
+              "pass": false
+            }
+          }
+        },
+        "A2": {
+          "recall": 0.286,
+          "f1": 0.267,
+          "falseAlarmPerYear": 0.287,
+          "matched": 2,
+          "eligible": 7,
+          "secondaryMonthsMedian": 5.5,
+          "floors": {
+            "recall": {
+              "threshold": "≥ 0.75",
+              "value": 0.2857142857142857,
+              "pass": false
+            },
+            "f1": {
+              "threshold": "≥ 0.70",
+              "value": 0.26666666666666666,
+              "pass": false
+            },
+            "falseAlarmPerYear": {
+              "threshold": "≤ 0.5",
+              "value": 0.287,
               "pass": true
             },
             "latencyMonthsMedianAbs": {
@@ -11530,21 +11674,21 @@
           }
         },
         "C": {
-          "recall": 0.167,
-          "f1": 0.087,
+          "recall": 0.143,
+          "f1": 0.083,
           "falseAlarmPerYear": 0.765,
           "matched": 1,
-          "eligible": 6,
+          "eligible": 7,
           "secondaryMonthsMedian": 6,
           "floors": {
             "recall": {
               "threshold": "≥ 0.75",
-              "value": 0.16666666666666666,
+              "value": 0.14285714285714285,
               "pass": false
             },
             "f1": {
               "threshold": "≥ 0.70",
-              "value": 0.08695652173913045,
+              "value": 0.08333333333333333,
               "pass": false
             },
             "falseAlarmPerYear": {
@@ -11571,7 +11715,7 @@
         }
       },
       "minVerification": {
-        "peaks": 3,
+        "peaks": 4,
         "troughs": 3,
         "cycles": [
           9,
@@ -11623,7 +11767,7 @@
           },
           {
             "removed": {
-              "month": "2017-09",
+              "month": "2017-11",
               "type": "peak"
             },
             "recall": 0,
@@ -11635,6 +11779,16 @@
             "removed": {
               "month": "2020-05",
               "type": "trough"
+            },
+            "recall": 0,
+            "f1": 0,
+            "falseAlarmPerYear": 0.382,
+            "verdictHolds": true
+          },
+          {
+            "removed": {
+              "month": "2022-09",
+              "type": "peak"
             },
             "recall": 0,
             "f1": 0,
@@ -11671,5 +11825,5 @@
       "needed": "FRED_API_KEY 로 ALFRED 빈티지 값·공표일을 2001년까지 수집(1A O-1)"
     }
   ],
-  "digest": "a0a078ae30ace70353b7401f05e7f07db8fb3a5b1afe5da5a549f0324124dfc8"
+  "digest": "e6d10cbc0e61ed627f6a7fc7fc9c7f41b44fe20f33be179fd39cd12153bd8f64"
 }

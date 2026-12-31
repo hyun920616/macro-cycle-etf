@@ -97,9 +97,24 @@ export function validateLabels(labels) {
     }
   }
 
-  /* 미설정 항목에 날짜를 넣지 않았는지 */
+  /* 미설정 항목에 날짜를 넣지 않았는지 + 진행 중 순환기(openCycle)가 마지막 순환기와 같은지 */
   const open = labels.kr?.openCycle;
   if (open && open.peakStatus === 'not_set' && open.peak != null) push('LABEL_INVENTED_PENDING', 'error', 'kr.openCycle.peak 가 미설정인데 날짜가 있다');
+  if (open && open.troughEndStatus === 'not_set' && open.troughEnd != null) push('LABEL_INVENTED_PENDING', 'error', 'kr.openCycle.troughEnd 가 미설정인데 날짜가 있다');
+  if (open) {
+    const lastCycle = cycles[cycles.length - 1];
+    if (lastCycle) {
+      const expect = { cycle: lastCycle.cycle, trough: lastCycle.trough ?? null, peak: lastCycle.peak ?? null, troughEnd: lastCycle.troughEnd ?? null };
+      for (const k of ['cycle', 'trough', 'peak', 'troughEnd']) {
+        if ((open[k] ?? null) !== expect[k]) push('LABEL_STATUS_MISMATCH', 'error', `kr.openCycle.${k}=${open[k] ?? null} 가 마지막 순환기(제${lastCycle.cycle})의 ${k}=${expect[k]} 와 다르다`);
+      }
+      if (lastCycle.status) {
+        if ((open.status?.trough ?? null) !== (lastCycle.status.trough ?? null)) push('LABEL_STATUS_MISMATCH', 'error', 'kr.openCycle.status.trough 가 마지막 순환기의 trough 상태와 다르다');
+        if ((open.status?.peak ?? null) !== (lastCycle.status.peak ?? null)) push('LABEL_STATUS_MISMATCH', 'error', 'kr.openCycle.status.peak 가 마지막 순환기의 peak 상태와 다르다');
+        if ((open.status?.troughEnd ?? null) !== (lastCycle.status.troughEnd ?? null)) push('LABEL_STATUS_MISMATCH', 'error', 'kr.openCycle.status.troughEnd 가 마지막 순환기의 troughEnd 상태와 다르다');
+      }
+    }
+  }
   if (labels.us?.pending && labels.us.pending.month) push('LABEL_INVENTED_PENDING', 'warn', 'us.pending 에 날짜가 있다 — 확인 필요');
 
   return findings;

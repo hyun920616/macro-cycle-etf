@@ -146,12 +146,13 @@ test('v35-3⑥ 고정 분모 한·미 표: 미국 개정치 참고 2/2, 한국 a
     assert.equal(m.regressionCaseOnly, true);
   }
   const kr = v.businessCycle.kr;
-  assert.equal(kr.asPublishedPartialVintage.officialTurningPointsInWindow.count, 2);
+  assert.equal(kr.asPublishedPartialVintage.officialTurningPointsInWindow.count, 3, '2026-12-30 발표 반영: 2017-11 정점·2020-05 저점·2022-09 정점');
   assert.equal(kr.asPublishedPartialVintage.evaluatedOfficialTurningPoints, 0);
   assert.match(kr.asPublishedPartialVintage.status, /미검증/);
+  assert.deepEqual(kr.asPublishedPartialVintage.labels.map((l) => `${l.month}:${l.type}:${l.status}`), ['2017-11:peak:confirmed', '2020-05:trough:confirmed', '2022-09:peak:provisional']);
   for (const id of ['KR-BASE', 'KR-C1', 'KR-C2', 'KR-D1']) {
     const m = kr.asPublishedPartialVintage.perModel[id];
-    assert.equal(m.turningPointDenominator.official, 2);
+    assert.equal(m.turningPointDenominator.official, 3);
     assert.equal(m.turningPointDenominator.evaluated, 0);
     assert.equal(m.missed, null);
     assert.equal(m.missedStatus, '미검증');
@@ -159,16 +160,17 @@ test('v35-3⑥ 고정 분모 한·미 표: 미국 개정치 참고 2/2, 한국 a
     assert.equal(m.detectionLatency, null);
     assert.equal(m.unconfirmedRate, null);
   }
-  assert.equal(kr.asPublishedPartialVintage.labels.every((l) => l.status === 'provisional'), true);
-  /* K-Rev 참고(3단계 실행분)는 분모 2(잠정 포함)로 숫자를 내되 참고 등급임을 밝힌다 */
+  /* K-Rev 참고(3단계 실행분)는 분모 3(확정 2·잠정 1)로 숫자를 내되 참고 등급임을 밝힌다 */
   const krRef = kr.kRevReference;
   assert.match(krRef.track, /K-Rev/);
   assert.match(krRef.track, /참고/);
-  assert.equal(krRef.officialTurningPointsInWindow, 2);
+  assert.equal(krRef.officialTurningPointsInWindow, 3);
   const krBase = krRef.perModel['KR-BASE'];
-  assert.equal(krBase.turningPointDenominator.official, 2);
-  assert.equal(krBase.turningPointDenominator.evaluated, 2);
-  assert.equal(krBase.missed, 2);
+  assert.equal(krBase.turningPointDenominator.official, 3);
+  assert.equal(krBase.turningPointDenominator.evaluated, 3);
+  assert.equal(krBase.turningPointDenominator.provisional, 1);
+  assert.equal(krBase.missed, 3);
+  assert.deepEqual(krBase.provisionalLabelsIncluded, ['2022-09']);
   assert.equal(krBase.detectionLatency.primaryStatus.includes('미검증'), true);
   assert.equal(krRef.notScoredModels['KR-D1'] !== undefined, true);
 });

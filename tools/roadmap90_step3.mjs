@@ -352,6 +352,7 @@ export function runStep3({ root = ROOT, snapshotMonth = '2026-12', strictCarry =
 function labelSummary(labels, country) {
   const evs = labelEvents(labels, { country });
   const src = country === 'US' ? labels.us : labels.kr;
+  const lastEv = evs[evs.length - 1] ?? null;
   return {
     authority: src.authority,
     sources: src.sources.map((s) => ({ id: s.id, title: s.title, url: s.url, accessed: s.accessed })),
@@ -360,7 +361,9 @@ function labelSummary(labels, country) {
     peaks: evs.filter((e) => e.type === 'peak').length,
     troughs: evs.filter((e) => e.type === 'trough').length,
     provisional: evs.filter((e) => e.status === 'provisional').map((e) => e.month),
-    latest: country === 'US' ? labels.us.latest : { type: 'trough', month: labels.kr.openCycle.trough, status: labels.kr.openCycle.status?.trough },
+    latest: country === 'US'
+      ? labels.us.latest
+      : { type: lastEv?.type ?? null, month: lastEv?.month ?? null, status: lastEv?.status ?? null },
     pending: country === 'US' ? null : labels.kr.openCycle,
     notes: src.notes,
   };
@@ -377,7 +380,8 @@ function gitHead(root) {
 function printTable(payload) {
   const L = [];
   L.push('로드맵 90 · 3단계 사후 라벨 채점 (문턱 잠정 · 점수 없음)');
-  L.push(`라벨: 미국 NBER ${payload.labels.us.events}건(잠정 ${payload.labels.us.provisional.length}) · 한국 기준순환일 ${payload.labels.kr.events}건(잠정 ${payload.labels.kr.provisional.join(',') || '없음'}, 제12순환기 정점 미설정·${payload.labels.kr.pending.scheduledAnnouncement} 발표 예고)`);
+  const kp = payload.labels.kr.pending;
+  L.push(`라벨: 미국 NBER ${payload.labels.us.events}건(잠정 ${payload.labels.us.provisional.length}) · 한국 기준순환일 ${payload.labels.kr.events}건(잠정 ${payload.labels.kr.provisional.join(',') || '없음'}, 제${kp.cycle}순환기 정점 ${kp.peak ?? '미설정'}${kp.peakStatus === 'provisional' ? ' 잠정' : ''}·다음 저점 ${kp.troughEnd ?? '미설정'})`);
   L.push('');
   L.push('창별 검증 가능 라벨(§7.7 최소 검증량)');
   L.push('  창                  국가  개월  정점  저점  순환기  §7.7    채점');

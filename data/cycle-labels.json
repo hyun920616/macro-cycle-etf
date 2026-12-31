@@ -1,8 +1,8 @@
 {
   "schema": "macro-cycle-labels/v1",
-  "version": "1.0.0",
-  "measuredAt": "2026-12-17",
-  "accessedAt": "2026-12-17",
+  "version": "1.1.0",
+  "measuredAt": "2026-12-31",
+  "accessedAt": "2026-12-31",
   "purpose": "로드맵 90 3단계 — 공식 사후 라벨(경기 정점·저점) 레지스트리. 채점 정답으로만 쓴다.",
   "usageRule": "사후 라벨이다. 판정 입력으로 쓰지 않는다(docs/cycle-validation-prereg.md §6.1). 이 파일에는 **실제 출처에서 확인한 값만** 담는다. 확인하지 못한 값은 null 로 두고 status 로 남긴다 — 추측으로 날짜를 채우지 않는다.",
   "dateRule": "모든 날짜는 'YYYY-MM'(월 단위). 기준순환일·NBER 은 월 단위로만 발표하므로 일(day)을 만들지 않는다.",
@@ -35,17 +35,64 @@
       "why": "이 저장소의 데이터·공표일 실측이 지원하는 구간(스냅숏 값은 1992-01 이후, ALFRED 빈티지 목록은 시리즈별 2009~2014년 이후)보다 넓게 잡아 1980년 이후 전환점을 모두 담았다. 그 이전(1854~1979)은 필요해지면 N1 표에서 추가한다 — 지금 창에 등장하지 않아 옮기지 않았다."
     },
     "turningPoints": [
-      { "peak": "1980-01", "trough": "1980-07", "peakAnnounced": "1980-06-03", "troughAnnounced": "1981-07-08" },
-      { "peak": "1981-07", "trough": "1982-11", "peakAnnounced": "1982-01-06", "troughAnnounced": "1983-07-08" },
-      { "peak": "1990-07", "trough": "1991-03", "peakAnnounced": "1991-04-25", "troughAnnounced": "1992-12-22" },
-      { "peak": "2001-03", "trough": "2001-11", "peakAnnounced": "2001-11-26", "troughAnnounced": "2003-07-17" },
-      { "peak": "2007-12", "trough": "2009-06", "peakAnnounced": "2008-12-01", "troughAnnounced": "2010-09-20" },
-      { "peak": "2020-02", "trough": "2020-04", "peakAnnounced": "2020-06-08", "troughAnnounced": "2021-07-19" }
+      {
+        "peak": "1980-01",
+        "trough": "1980-07",
+        "peakAnnounced": "1980-06-03",
+        "troughAnnounced": "1981-07-08"
+      },
+      {
+        "peak": "1981-07",
+        "trough": "1982-11",
+        "peakAnnounced": "1982-01-06",
+        "troughAnnounced": "1983-07-08"
+      },
+      {
+        "peak": "1990-07",
+        "trough": "1991-03",
+        "peakAnnounced": "1991-04-25",
+        "troughAnnounced": "1992-12-22"
+      },
+      {
+        "peak": "2001-03",
+        "trough": "2001-11",
+        "peakAnnounced": "2001-11-26",
+        "troughAnnounced": "2003-07-17"
+      },
+      {
+        "peak": "2007-12",
+        "trough": "2009-06",
+        "peakAnnounced": "2008-12-01",
+        "troughAnnounced": "2010-09-20"
+      },
+      {
+        "peak": "2020-02",
+        "trough": "2020-04",
+        "peakAnnounced": "2020-06-08",
+        "troughAnnounced": "2021-07-19"
+      }
     ],
-    "latest": { "type": "trough", "month": "2020-04", "announced": "2021-07-19" },
+    "latest": {
+      "type": "trough",
+      "month": "2020-04",
+      "announced": "2021-07-19"
+    },
     "pending": null,
     "status": {
-      "confirmed": ["1980-01", "1980-07", "1981-07", "1982-11", "1990-07", "1991-03", "2001-03", "2001-11", "2007-12", "2009-06", "2020-02", "2020-04"],
+      "confirmed": [
+        "1980-01",
+        "1980-07",
+        "1981-07",
+        "1982-11",
+        "1990-07",
+        "1991-03",
+        "2001-03",
+        "2001-11",
+        "2007-12",
+        "2009-06",
+        "2020-02",
+        "2020-04"
+      ],
       "provisional": [],
       "notSet": []
     },
@@ -83,43 +130,226 @@
         "kind": "다음 기준순환일 발표 예고",
         "accessed": "2026-12-17",
         "quote": "12.30.( 수 ) | 08:00 | 최근 경기순환기의 기준순환일 설정 | 산업동향과"
+      },
+      {
+        "id": "S4",
+        "title": "최근 경기순환기의 기준순환일 설정 (2026-12-30 보도자료)",
+        "url": "https://mods.go.kr/board.es?act=view&bid=216&list_no=448737&mid=a10301010000",
+        "pdfUrl": "https://mods.go.kr/boardDownload.es?bid=216&list_no=448737&seq=3",
+        "kind": "공식 표(제1~12순환기) — 제11순환기 정점 2017-11 수정·확정, 제12순환기 저점 2020-05 확정, 제12순환기 정점 2022-09 잠정 설정",
+        "announcementDate": "2026-12-30",
+        "department": "국가데이터처 산업동향과",
+        "accessed": "2026-12-31",
+        "quote": "제12순환기의 경기정점으로 「2022년 9월」을 잠정 설정 / 이번 기준순환일 검토를 통해 제11순환기의 경기정점을 2017년 11월로 수정⋅확정하고, 제12순환기의 경기저점을 2020년 5월로 확정하였다. / 제12순환기는 2020년 5월 경기저점 이후 … 28개월간 경기확장국면이 지속되어 2022년 9월 경기정점에 도달한 것으로 잠정 판단하였다.",
+        "quoteTable": "11순환기 저점 2013.3 · 정점 2017.11 · 다음 저점 2020.5 (확장 56개월·수축 30개월·86개월) / 12순환기 저점 2020.5 · 정점 2022.9(잠정) · 다음 저점 미설정 (확장 28개월)"
       }
     ],
-    "coverage": { "from": "1972-03", "to": "2020-05", "why": "S1 표의 제1순환기부터 옮겼다(1972-03 시작). 2020-05 이후 정점은 아직 공식 설정되지 않았다(S3 예고)." },
+    "coverage": {
+      "from": "1972-03",
+      "to": "2022-09",
+      "why": "S4(2026-12-30) 표의 제1~12순환기를 옮겼다(1972-03 시작). 제12순환기 정점 2022-09(잠정)까지 공식 설정되어 있고, 그 뒤의 저점(제13순환기 시작)은 아직 설정되지 않았다."
+    },
     "cycles": [
-      { "cycle": 1, "trough": "1972-03", "peak": "1974-02", "troughEnd": "1975-06", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
-      { "cycle": 2, "trough": "1975-06", "peak": "1979-02", "troughEnd": "1980-09", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
-      { "cycle": 3, "trough": "1980-09", "peak": "1984-02", "troughEnd": "1985-09", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
-      { "cycle": 4, "trough": "1985-09", "peak": "1988-01", "troughEnd": "1989-07", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
-      { "cycle": 5, "trough": "1989-07", "peak": "1992-01", "troughEnd": "1993-01", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
-      { "cycle": 6, "trough": "1993-01", "peak": "1996-03", "troughEnd": "1998-08", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
-      { "cycle": 7, "trough": "1998-08", "peak": "2000-08", "troughEnd": "2001-07", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
-      { "cycle": 8, "trough": "2001-07", "peak": "2002-12", "troughEnd": "2005-04", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
-      { "cycle": 9, "trough": "2005-04", "peak": "2008-01", "troughEnd": "2009-02", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed" } },
-      { "cycle": 10, "trough": "2009-02", "peak": "2011-08", "troughEnd": "2013-03", "status": { "trough": "confirmed", "peak": "confirmed", "troughEnd": "confirmed", "confirmNote": "2019-09-20 S2 로 2011-08 정점·2013-03 저점이 잠정에서 확정" } },
-      { "cycle": 11, "trough": "2013-03", "peak": "2017-09", "troughEnd": "2020-05", "status": { "trough": "confirmed", "peak": "provisional", "troughEnd": "provisional" } },
-      { "cycle": 12, "trough": "2020-05", "peak": null, "troughEnd": null, "status": { "trough": "provisional", "peak": "not_set", "troughEnd": "not_set" } }
+      {
+        "cycle": 1,
+        "trough": "1972-03",
+        "peak": "1974-02",
+        "troughEnd": "1975-06",
+        "status": {
+          "trough": "confirmed",
+          "peak": "confirmed",
+          "troughEnd": "confirmed"
+        }
+      },
+      {
+        "cycle": 2,
+        "trough": "1975-06",
+        "peak": "1979-02",
+        "troughEnd": "1980-09",
+        "status": {
+          "trough": "confirmed",
+          "peak": "confirmed",
+          "troughEnd": "confirmed"
+        }
+      },
+      {
+        "cycle": 3,
+        "trough": "1980-09",
+        "peak": "1984-02",
+        "troughEnd": "1985-09",
+        "status": {
+          "trough": "confirmed",
+          "peak": "confirmed",
+          "troughEnd": "confirmed"
+        }
+      },
+      {
+        "cycle": 4,
+        "trough": "1985-09",
+        "peak": "1988-01",
+        "troughEnd": "1989-07",
+        "status": {
+          "trough": "confirmed",
+          "peak": "confirmed",
+          "troughEnd": "confirmed"
+        }
+      },
+      {
+        "cycle": 5,
+        "trough": "1989-07",
+        "peak": "1992-01",
+        "troughEnd": "1993-01",
+        "status": {
+          "trough": "confirmed",
+          "peak": "confirmed",
+          "troughEnd": "confirmed"
+        }
+      },
+      {
+        "cycle": 6,
+        "trough": "1993-01",
+        "peak": "1996-03",
+        "troughEnd": "1998-08",
+        "status": {
+          "trough": "confirmed",
+          "peak": "confirmed",
+          "troughEnd": "confirmed"
+        }
+      },
+      {
+        "cycle": 7,
+        "trough": "1998-08",
+        "peak": "2000-08",
+        "troughEnd": "2001-07",
+        "status": {
+          "trough": "confirmed",
+          "peak": "confirmed",
+          "troughEnd": "confirmed"
+        }
+      },
+      {
+        "cycle": 8,
+        "trough": "2001-07",
+        "peak": "2002-12",
+        "troughEnd": "2005-04",
+        "status": {
+          "trough": "confirmed",
+          "peak": "confirmed",
+          "troughEnd": "confirmed"
+        }
+      },
+      {
+        "cycle": 9,
+        "trough": "2005-04",
+        "peak": "2008-01",
+        "troughEnd": "2009-02",
+        "status": {
+          "trough": "confirmed",
+          "peak": "confirmed",
+          "troughEnd": "confirmed"
+        }
+      },
+      {
+        "cycle": 10,
+        "trough": "2009-02",
+        "peak": "2011-08",
+        "troughEnd": "2013-03",
+        "status": {
+          "trough": "confirmed",
+          "peak": "confirmed",
+          "troughEnd": "confirmed",
+          "confirmNote": "2019-09-20 S2 로 2011-08 정점·2013-03 저점이 잠정에서 확정"
+        }
+      },
+      {
+        "cycle": 11,
+        "trough": "2013-03",
+        "peak": "2017-11",
+        "troughEnd": "2020-05",
+        "status": {
+          "trough": "confirmed",
+          "peak": "confirmed",
+          "troughEnd": "confirmed"
+        },
+        "confirmNote": "2026-12-30 S4 로 정점 2017-09(2019-09-20 잠정) → 2017-11(수정·확정), 저점 2020-05(2023-03-02 잠정) → 확정. 확장 2013-03~2017-11 56개월 · 수축 2017-11~2020-05 30개월.",
+        "expansionMonths": 56,
+        "contractionMonths": 30
+      },
+      {
+        "cycle": 12,
+        "trough": "2020-05",
+        "peak": "2022-09",
+        "troughEnd": null,
+        "status": {
+          "trough": "confirmed",
+          "peak": "provisional",
+          "troughEnd": "not_set"
+        },
+        "confirmNote": "2026-12-30 S4 로 저점 2020-05 확정, 정점 2022-09 잠정 설정(확장 28개월). 다음 저점(수축기 종료)은 미설정.",
+        "expansionMonths": 28,
+        "contractionMonths": null
+      }
     ],
     "openCycle": {
       "cycle": 12,
       "trough": "2020-05",
-      "peak": null,
-      "peakStatus": "not_set",
-      "scheduledAnnouncement": "2026-12-30",
-      "scheduledAnnouncementTime": "08:00 KST",
-      "scheduledAnnouncementTitle": "최근 경기순환기의 기준순환일 설정",
-      "scheduledAnnouncementSource": "S3",
-      "note": "2026-12-17 현재 제12순환기 경기정점은 **아직 공식 설정되지 않았다**. 보도계획(S3)에 2026-12-30 발표가 예고되어 있어, 그 발표로 정점이 설정되면 이 파일에 값을 채우고 3단계 채점을 다시 돌려야 한다. 지금 그 날짜를 추측해 넣지 않는다."
+      "troughStatus": "confirmed",
+      "peak": "2022-09",
+      "peakStatus": "provisional",
+      "peakAnnounced": "2026-12-30",
+      "troughEnd": null,
+      "troughEndStatus": "not_set",
+      "expansionMonths": 28,
+      "contractionMonths": null,
+      "status": {
+        "trough": "confirmed",
+        "peak": "provisional",
+        "troughEnd": "not_set"
+      },
+      "scheduledAnnouncement": null,
+      "currentPhase": "2022-09 정점(잠정) 이후 수축 국면",
+      "currentPhaseNote": "2026-12-30 발표는 제12순환기 정점 2022-09(잠정)까지 설정했다. 그 뒤 수축이 이어지는지, 제13순환기 확장으로 진입했는지는 다음 저점이 공식 설정되기 전까지 판단하지 않는다(수축 지속 vs 제13순환기 진입 판단 유보).",
+      "note": "2026-12-30 발표(S4)로 제12순환기 경기정점이 2022-09로 잠정 설정되었다. 다음 저점(2020-05 이후 수축기 종료·제13순환기 시작)은 아직 공식 설정되지 않아 null 로 둔다 — 날짜를 추측해 넣지 않는다."
     },
     "status": {
-      "confirmed": ["1972-03", "1974-02", "1975-06", "1979-02", "1980-09", "1984-02", "1985-09", "1988-01", "1989-07", "1992-01", "1993-01", "1996-03", "1998-08", "2000-08", "2001-07", "2002-12", "2005-04", "2008-01", "2009-02", "2011-08", "2013-03"],
-      "provisional": ["2017-09", "2020-05"],
-      "notSet": ["제12순환기 정점(2020-05 이후)"]
+      "confirmed": [
+        "1972-03",
+        "1974-02",
+        "1975-06",
+        "1979-02",
+        "1980-09",
+        "1984-02",
+        "1985-09",
+        "1988-01",
+        "1989-07",
+        "1992-01",
+        "1993-01",
+        "1996-03",
+        "1998-08",
+        "2000-08",
+        "2001-07",
+        "2002-12",
+        "2005-04",
+        "2008-01",
+        "2009-02",
+        "2011-08",
+        "2013-03",
+        "2017-11",
+        "2020-05"
+      ],
+      "provisional": [
+        "2022-09"
+      ],
+      "notSet": [
+        "제12순환기 다음 저점(2020-05 이후 수축기 종료·제13순환기 시작)"
+      ]
     },
     "notes": [
-      "잠정인 두 값(2017-09 정점, 2020-05 저점)은 채점에 쓰되 '잠정' 표기를 함께 낸다 — 사후에 바뀔 수 있는 라벨로 점수를 확정하지 않는다.",
+      "2026-12-30 국가데이터처 발표(S4) 반영: 제11순환기 정점은 2017-09(잠정)에서 2017-11로 수정·확정되고, 제12순환기 저점 2020-05도 확정되었다. 제12순환기 정점은 2022-09(잠정)로 새로 설정되었다.",
+      "잠정으로 남은 값은 제12순환기 정점 2022-09 한 건이다. 채점에 쓰되 '잠정' 표기를 함께 낸다 — 사후에 바뀔 수 있는 라벨로 점수를 확정하지 않는다.",
       "한국은 발표 시점 값(빈티지)을 복원할 공개 경로가 없다(1A 실측). 그래서 이 라벨로 낸 성적은 **Track K-Rev 참고 등급**이며 90점 부여 대상이 아니다(§4.2).",
-      "기준순환일은 사후 판정이라 공표가 실제 전환보다 수년 늦다(예: 2020-05 저점 → 2023-03-02 발표, 33개월). '공식 발표일'을 모델 인식일과 비교하면 모델이 훨씬 먼저 말했다는 사실이 드러나지만, 그것은 라벨 공표 지연이지 모델 성능이 아니다 — 채점에 쓰지 않고 참고로만 적는다."
+      "기준순환일은 사후 판정이라 공표가 실제 전환보다 수년 늦다(예: 2020-05 저점은 2023-03-02 잠정 설정 → 2026-12-30 확정). '공식 발표일'을 모델 인식일과 비교하면 모델이 훨씬 먼저 말했다는 사실이 드러나지만, 그것은 라벨 공표 지연이지 모델 성능이 아니다 — 채점에 쓰지 않고 참고로만 적는다.",
+      "2026-12 현재 제12순환기 정점(2022-09 잠정) 이후 수축 국면이며, 다음 저점(제13순환기 확장 진입)은 아직 공식 설정되지 않았다. 수축 지속 여부와 제13순환기 진입 여부는 공식 판단 유보 — 추측 라벨을 넣지 않는다."
     ]
   },
   "notDoing": {

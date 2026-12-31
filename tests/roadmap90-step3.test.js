@@ -3,8 +3,9 @@
  *
  * 고정하는 것
  *  - 라벨 등록부(data/cycle-labels.json)가 **실제 공식 출처**만 담고, 잠정/미설정을 숨기지 않는다.
- *    미국 NBER 2020-02 정점·2020-04 저점, 한국 제11순환기 2017-09(잠정)·2020-05(잠정),
- *    제12순환기 정점은 **미설정**(2026-12-30 발표 예고) — 추측 날짜를 넣지 않는다.
+ *    미국 NBER 2020-02 정점·2020-04 저점, 한국 2026-12-30 국가데이터처 발표(제11순환기 정점
+ *    2017-11 수정·확정·제12순환기 저점 2020-05 확정·제12순환기 정점 2022-09 잠정),
+ *    제12순환기 다음 저점(제13순환기 시작)은 **미설정** — 추측 날짜를 넣지 않는다.
  *  - 전환 사건 정의가 엔진 규칙과 어긋나지 않는다(경기 방향 = classifySides 의 gSide).
  *  - 일대일 매칭(±3개월, 같은 방향, 최근접)과 지표 산식(탐지율·F1·오경보/연·시차·미확정).
  *  - §7.7 최소 검증량(정점·저점 각 2회·순환기 2개·하나 빼기) 판정.
@@ -84,8 +85,18 @@ test('라벨 등록부: 스키마·출처·무결성 오류 0', () => {
   for (const src of [...labels.us.sources, ...labels.kr.sources]) {
     assert.match(src.url, /^https:\/\//, `${src.id} 공식 출처 URL`);
     assert.match(src.quote, /\S/, `${src.id} 원문 인용`);
-    assert.equal(src.accessed, '2026-12-17');
+    assert.match(src.accessed, /^\d{4}-\d{2}-\d{2}$/, `${src.id} 접근일`);
   }
+  /* 2026-12-30 보도자료(S4)가 등록되어 있다 — 이전 3건은 2026-12-17 조회 그대로 */
+  for (const id of ['S1', 'S2', 'S3']) assert.equal(labels.kr.sources.find((s) => s.id === id).accessed, '2026-12-17');
+  const s4 = labels.kr.sources.find((s) => s.id === 'S4');
+  assert.ok(s4, 'S4(2026-12-30 발표) 출처');
+  assert.equal(s4.accessed, '2026-12-31');
+  assert.equal(s4.announcementDate, '2026-12-30');
+  assert.match(s4.url, /list_no=448737/);
+  assert.match(s4.quote, /2022년 9월/);
+  assert.match(s4.quote, /2017년 11월/);
+  assert.equal(labels.version, '1.1.0');
 });
 
 test('미국 라벨: NBER 표의 정점·저점 쌍과 발표일이 그대로 있다', () => {
@@ -107,23 +118,33 @@ test('한국 라벨: 잠정·확정·미설정을 구분하고 순환기 사슬�
   assert.match(kr.authority, /국가데이터처/);
   const c11 = kr.cycles.find((c) => c.cycle === 11);
   assert.equal(c11.trough, '2013-03');
-  assert.equal(c11.peak, '2017-09');
+  assert.equal(c11.peak, '2017-11', '2026-12-30 발표로 2017-09(잠정) → 2017-11 수정·확정');
   assert.equal(c11.troughEnd, '2020-05');
-  assert.equal(c11.status.peak, 'provisional', '2017-09 정점은 잠정');
-  assert.equal(c11.status.troughEnd, 'provisional', '2020-05 저점은 잠정');
+  assert.equal(c11.status.peak, 'confirmed', '2017-11 정점은 확정');
+  assert.equal(c11.status.troughEnd, 'confirmed', '2020-05 저점은 확정');
+  const c12 = kr.cycles.find((c) => c.cycle === 12);
+  assert.equal(c12.trough, '2020-05');
+  assert.equal(c12.status.trough, 'confirmed', '제12순환기 시작 저점 2020-05 확정');
+  assert.equal(c12.peak, '2022-09', '제12순환기 정점 2022-09 잠정');
+  assert.equal(c12.status.peak, 'provisional');
+  assert.equal(c12.troughEnd, null, '다음 저점은 아직 미설정 — 날짜를 지어내지 않는다');
+  assert.equal(c12.status.troughEnd, 'not_set');
   const c10 = kr.cycles.find((c) => c.cycle === 10);
   assert.equal(c10.status.peak, 'confirmed', '2011-08 은 2019-09-20 에 확정');
   assert.equal(c10.status.troughEnd, 'confirmed', '2013-03 은 2019-09-20 에 확정');
   for (let i = 1; i < kr.cycles.length; i += 1) assert.equal(kr.cycles[i].trough, kr.cycles[i - 1].troughEnd, '저점 → 정점 → 다음 저점 사슬');
 });
 
-test('한국 제12순환기 정점은 미설정 — 날짜를 지어내지 않고 발표 예고만 남긴다', () => {
+test('한국 제12순환기 정점은 2022-09 잠정 설정 · 다음 저점은 미설정 — 날짜를 지어내지 않는다', () => {
   const open = labels.kr.openCycle;
-  assert.equal(open.peak, null, '미설정 항목에 날짜를 넣지 않는다');
-  assert.equal(open.peakStatus, 'not_set');
-  assert.equal(open.scheduledAnnouncement, '2026-12-30');
-  assert.equal(open.scheduledAnnouncementSource, 'S3');
-  assert.ok(labels.kr.sources.some((s) => s.id === 'S3' && /12\.30/.test(s.quote)));
+  assert.equal(open.peak, '2022-09', '2026-12-30 발표로 설정된 잠정 정점');
+  assert.equal(open.peakStatus, 'provisional');
+  assert.equal(open.peakAnnounced, '2026-12-30');
+  assert.equal(open.troughEnd, null, '미설정 다음 저점에 날짜를 넣지 않는다');
+  assert.equal(open.troughEndStatus, 'not_set');
+  assert.equal(open.expansionMonths, 28);
+  assert.match(open.currentPhaseNote, /판단.*유보|유보/);
+  assert.ok(labels.kr.sources.some((s) => s.id === 'S4' && /2022년 9월/.test(s.quote)));
 });
 
 test('labelEvents: 미국 12건 · 한국 22건, 겹치는 월은 한 건으로 센다', () => {
@@ -131,9 +152,14 @@ test('labelEvents: 미국 12건 · 한국 22건, 겹치는 월은 한 건으로 
   const kr = labelEvents(labels, { country: 'KR' });
   assert.equal(us.length, labels.us.turningPoints.length * 2);
   assert.equal(kr.length, labels.kr.cycles.reduce((n, c) => n + (c.peak ? 1 : 0) + (c.troughEnd ? 1 : 0), 0));
+  assert.equal(kr.length, 23, '제11순환기 2건 + 제12순환기 정점 1건 추가');
   const may2020 = kr.filter((e) => e.month === '2020-05');
   assert.equal(may2020.length, 1, '2020-05 는 제11순환기 끝이자 제12순환기 시작 — 한 건');
-  assert.equal(may2020[0].status, 'provisional');
+  assert.equal(may2020[0].status, 'confirmed', '2026-12-30 확정');
+  assert.equal(kr.find((e) => e.month === '2017-11')?.status, 'confirmed');
+  assert.equal(kr.find((e) => e.month === '2017-11')?.type, 'peak');
+  assert.equal(kr.find((e) => e.month === '2022-09')?.status, 'provisional');
+  assert.equal(kr.find((e) => e.month === '2017-09'), undefined, '2017-09 은 공식 라벨이 아니다');
 });
 
 test('labelsInWindow: 창 경계에서 ±매칭창이 잘리는 라벨은 검증 대상에서 뺀다', () => {
@@ -421,9 +447,13 @@ test('실행기: 기본 창은 §7.7 최소 검증량 미충족, 한국 확장 �
   for (const r of p.primary.us) assert.equal(r.minVerification.sufficient, false);
   for (const r of p.primary.kr) assert.equal(r.minVerification.sufficient, false);
   const krBase = p.expanded.find((r) => r.model === 'KR-BASE');
-  assert.equal(krBase.minVerification.meetsQuantity, true, '한국 확장 창은 정점 3·저점 3');
+  assert.equal(krBase.minVerification.meetsQuantity, true, '한국 확장 창은 정점 4·저점 3');
+  assert.equal(krBase.minVerification.peaks, 4);
+  assert.equal(krBase.minVerification.troughs, 3);
+  assert.ok(p.primary.kr.every((r) => r.minVerification.peaks === 2 && r.minVerification.troughs === 1 && r.minVerification.sufficient === false), '기본 창은 정점 2·저점 1 — 저점이 모자라 여전히 미충족');
   const survey = p.labels.windowSurvey;
   assert.ok(survey.some((s) => s.window === 'primary' && s.country === 'US' && s.peaks === 1 && s.troughs === 1));
+  assert.ok(survey.some((s) => s.window === 'primary' && s.country === 'KR' && s.peaks === 2 && s.troughs === 1 && s.peakMonths.includes('2017-11') && s.peakMonths.includes('2022-09') && s.troughMonths.includes('2020-05')));
   assert.ok(survey.some((s) => s.window === 'us-two-cycles' && s.scorable === false && typeof s.blockedReason === 'string' && s.blockedReason.length > 0));
 });
 
@@ -438,7 +468,11 @@ test('실행기: 커밋된 산출물과 같은 구조·같은 라벨 등록부�
   assert.equal(file.generatedFrom.labelsVersion, labels.version);
   assert.deepEqual(Object.keys(file.primary).sort(), ['kr', 'us', 'window']);
   assert.equal(file.labels.us.events, 12);
-  assert.equal(file.labels.kr.pending.scheduledAnnouncement, '2026-12-30');
+  assert.equal(file.labels.kr.events, 23);
+  assert.equal(file.labels.kr.pending.peak, '2022-09');
+  assert.equal(file.labels.kr.pending.peakStatus, 'provisional');
+  assert.equal(file.labels.kr.pending.troughEnd, null);
+  assert.deepEqual(file.labels.kr.provisional, ['2022-09']);
 });
 
 test('실행기: 라벨은 판정 입력으로 쓰이지 않는다(후보 파일·2단계 산출물의 창·모형 정의가 그대로)', () => {
@@ -452,7 +486,8 @@ test('실행기: 라벨은 판정 입력으로 쓰이지 않는다(후보 파일
 test('실행기: 한국 미확정 라벨(잠정)이 결과에 그대로 드러난다', () => {
   const kr = run1.payload.primary.kr;
   const statuses = new Set(kr.flatMap((r) => r.variants.A.latency.matches.map((m) => m.labelStatus)));
-  assert.ok(run1.payload.labels.kr.provisional.includes('2017-09'));
-  assert.ok(run1.payload.labels.kr.provisional.includes('2020-05'));
+  assert.deepEqual(run1.payload.labels.kr.provisional, ['2022-09']);
+  assert.ok(!run1.payload.labels.kr.provisional.includes('2017-11'));
+  assert.ok(!run1.payload.labels.kr.provisional.includes('2020-05'));
   void statuses;
 });

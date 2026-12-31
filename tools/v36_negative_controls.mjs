@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * 라벨 주의(2026-12-31): 이 감사는 2026-12-30 발표 전 사전등록 당시의 잠정 라벨(2017-09 정점·2020-05 저점) 기준으로 동결했다. 최신 라벨은 data/cycle-labels.json v1.1.0 / docs/kr-reference-date-2026-12-30-recalc.md.
  * tools/v36_negative_controls.mjs — 42R P0-1(②) 플라시보 음성대조(자기상관 보존 블록 치환)
  *
  * 무엇을 하나

@@ -97,8 +97,9 @@ export function buildValidation({ root = ROOT } = {}) {
     };
   }
 
-  /* 한국 as-published(Partial Vintage) — 원천 부족으로 미검증, 분모는 공식 전환점 2(잠정 2) 유지 */
+  /* 한국 as-published(Partial Vintage) — 원천 부족으로 미검증, 분모는 창 안 공식 전환점 수(2026-12-30 발표 반영) 유지 */
   const krAsPubModels = {};
+  const krInWindowText = krInWindow.map((e) => `${e.month} ${e.type === 'peak' ? '정점' : '저점'} ${e.status === 'provisional' ? '잠정' : '확정'}`).join(' · ');
   for (const id of ['KR-BASE', 'KR-C1', 'KR-C2', 'KR-D1']) {
     krAsPubModels[id] = {
       model: id,
@@ -112,7 +113,7 @@ export function buildValidation({ root = ROOT } = {}) {
       detectionLatencyStatus: '미검증',
       unconfirmedRate: null,
       unconfirmedStatus: '미검증',
-      reason: 'Partial Vintage 로 판단 가능한 조사월이 부족하다(KR-D1 level3m 변환 준비 1/20, KR-B2 5/20). 공식 전환점 2개월(2017-09·2020-05) 모두 당시 판 재생 불가.',
+      reason: `Partial Vintage 로 판단 가능한 조사월이 부족하다(KR-D1 level3m 변환 준비 1/20, KR-B2 5/20). 공식 전환점 ${krInWindow.length}개월(${krInWindowText}) 모두 당시 판 재생 불가.`,
     };
   }
 
@@ -142,7 +143,7 @@ export function buildValidation({ root = ROOT } = {}) {
       unconfirmedRate: a2.unconfirmed.notConfirmedRate,
       unconfirmedLongestRun: a2.unconfirmed.notConfirmedLongestRun,
       provisionalLabelsIncluded: krInWindow.filter((e) => e.status === 'provisional').map((e) => e.month),
-      note: 'K-Rev 참고 등급(개정치 재생) — 당시 값 검증이 아니다. 한국 라벨 2건 모두 잠정치이며 §7.7 최소 검증량 미충족.',
+      note: `K-Rev 참고 등급(개정치 재생) — 당시 값 검증이 아니다. 창 안 한국 라벨 ${krInWindow.length}건(확정 ${krInWindow.filter((e) => e.status === 'confirmed').length}·잠정 ${krInWindow.filter((e) => e.status === 'provisional').length})이며 §7.7 최소 검증량 미충족.`,
     };
   }
 
@@ -153,7 +154,7 @@ export function buildValidation({ root = ROOT } = {}) {
       usAsPublishedCommonWindow: { start: eff.start, end: eff.end, months: eff.months },
       usOfficialTurningPointsInWindow: usInWindow.map((e) => ({ month: e.month, type: e.type, dir: e.dir, status: e.status, cycle: e.cycle ?? null })),
       krOfficialTurningPointsInWindow: krInWindow.map((e) => ({ month: e.month, type: e.type, dir: e.dir, status: e.status, cycle: e.cycle ?? null })),
-      note: '분모는 평가 창의 공식 전환점 수(미국 2, 한국 2)를 고정한다. 미국 as-published 공통 비교 창(2020-05~)에는 공식 전환점이 0건이라 그 표의 전환점 지표는 미검증이다.',
+      note: `분모는 평가 창의 공식 전환점 수(미국 ${usInWindow.length}, 한국 ${krInWindow.length})를 고정한다. 미국 as-published 공통 비교 창(2020-05~)에는 공식 전환점이 0건이라 그 표의 전환점 지표는 미검증이다.`, 
     },
     policy: {
       matchWindowMonths: 3,
@@ -205,7 +206,7 @@ export function buildValidation({ root = ROOT } = {}) {
           officialTurningPointsInWindow: { count: krInWindow.length, labels: krInWindow.map((e) => ({ month: e.month, type: e.type, dir: e.dir, status: e.status, cycle: e.cycle ?? null })) },
           labels: krInWindow.map((e) => ({ month: e.month, type: e.type, status: e.status })),
           evaluatedOfficialTurningPoints: 0,
-          status: `미검증(원천 부족 — Partial Vintage 조사월 ${probe.surveyMonths.length}개 중 KR-D1 level3m 준비 ${probe.coverage.krD1.partialVintageTransformReady.count}/${probe.coverage.krD1.partialVintageTransformReady.denominator}; 공식 전환점 2건 모두 당시 판 재생 불가)`,
+          status: `미검증(원천 부족 — Partial Vintage 조사월 ${probe.surveyMonths.length}개 중 KR-D1 level3m 준비 ${probe.coverage.krD1.partialVintageTransformReady.count}/${probe.coverage.krD1.partialVintageTransformReady.denominator}; 공식 전환점 ${krInWindow.length}건 모두 당시 판 재생 불가)`,
           probeCoverage: {
             krD1: probe.coverage.krD1,
             perSeries: Object.fromEntries(Object.entries(probe.coverage.perSeries).map(([id, c]) => [id, {
@@ -214,7 +215,7 @@ export function buildValidation({ root = ROOT } = {}) {
             }])),
           },
           perModel: krAsPubModels,
-          note: '공식 전환점 2건(2017-09 정점 잠정, 2020-05 저점 잠정)이 분모이지만 Partial Vintage 로 평가 가능한 개월이 없어 0건으로 낮춰 주장하지 않고 미검증으로 남긴다.',
+          note: `공식 전환점 ${krInWindow.length}건(${krInWindowText})이 분모이지만 Partial Vintage 로 평가 가능한 개월이 없어 0건으로 낮춰 주장하지 않고 미검증으로 남긴다.`,
         },
         kRevReference: {
           source: 'data/roadmap-90-step3-scoring.json',
