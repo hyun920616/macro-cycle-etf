@@ -446,9 +446,9 @@ test('SP-17 30초 판단·주문표 — 완전 고정형은 계절 신호 미적
   assert.ok(q.includes('리밸런싱 필요') && q.includes('리밸런싱 불필요'));
   assert.ok(q.includes('완전 고정형 · 계절 신호 미적용') && q.includes('고정 비중 · 계절 신호 미적용'), '고정형 제목');
   assert.ok(q.includes('계절 신호 미적용') && q.includes('계절 신호 적용'), '계절 신호 적용/미적용 분기');
-  assert.ok(q.includes('K75_Core45 — 코어 45% 사수 · 주식 75% 상한 적용'));
-  assert.ok(q.includes('코어 하한') && q.includes('주식 75% 상한'));
-  assert.ok(q.includes('A_B5_K75 — 완전 고정형 · 계절 신호 미적용 · 코어 51.25% 고정 · 주식 75% 상한·비주식 25%'));
+  assert.ok(q.includes('K75_Core45 — 코어 45% 사수 · 주식 75% 목표'));
+  assert.ok(q.includes('코어 하한') && q.includes('주식 75% 목표'));
+  assert.ok(q.includes('A_B5_K75 — 완전 고정형 · 계절 신호 미적용 · 코어 51.25% 고정 · 주식 75% 목표·비주식 25%'));
   assert.ok(q.includes('krDriftText()'), 'A_B5_K75 드리프트 경고 — 지금 규칙의 실측에서');
   assert.ok(q.includes('전략 실측') && q.includes('ISA 만기세 9.9% 반영') && q.includes('ISA 만기세 일반형(계좌별 200만원 공제) 반영'));
   assert.ok(q.includes('presetDriftNoteHtml()'), '드리프트 안내 호출');
@@ -515,7 +515,7 @@ test('SP-19 전략 비교 카드 — ISA 만기세 9.9% 반영·2버튼·L0 참�
   assert.ok(card.includes('K75_Core45(① Dual-K75 한국 ISA) 목표 검증'));
   assert.ok(card.includes('A_B5_K75(AllStatic-Def10-K75 한국 ISA) 목표 —'));
   assert.ok(card.includes('38.98') && card.includes('79.43') && card.includes('20.52') && card.includes('51.25') && card.includes('총주식 75.00%') && card.includes('비주식 25.00%'));
-  assert.ok(card.includes('주식 75% 상한·코어 45% 하한은 목표 비중 기준이며 실제 보유는 드리프트가 납니다(무관리형 아님)'));
+  assert.ok(card.includes('주식 75% 목표·코어 45% 하한은 목표 비중 기준이며 실제 보유는 드리프트가 납니다(무관리형 아님)'));
   assert.ok(card.includes('아카이브(운영 버튼 아님)') && card.includes('STRATEGY_COMPARE.archived') && card.includes('arch.label'));
   assert.ok(card.includes('섀도우 보존(운영 버튼 금지)') && card.includes('STRATEGY_COMPARE.shadow') && card.includes('sh.reason') && (card.includes('−22.90%') || card.includes('-22.90%')));
   assert.ok(card.includes('STRATEGY_COMPARE.meta.caveat') && card.includes('STRATEGY_COMPARE.meta.gateNote'));

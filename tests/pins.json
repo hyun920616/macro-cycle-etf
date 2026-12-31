@@ -1,9 +1,9 @@
 {
  "note": "의도하지 않은 변경을 잡는 고정 해시. 고칠 때는 node tools/repin.mjs --reason=\"...\" 를 쓴다(직접 고치지 않는다).",
  "files": {
-  "app/app.js": "b667058f398800c78929c8af5dfa6c0ad54b8821cbcc35620f376696c2d9c25b",
+  "app/app.js": "e90ea55ca8499afcc30265b76e2763393075b66786fbc22197453c9d323af258",
   "app/index.html": "a0a52373fec96bdb1716dd2127fbd44d149bf76135420979b7000ee99f83d5c6",
-  "app/sw.js": "7efc51f922707cc3e0c4f78b1219a96ad128ddb248536cf73fcd4a6f13206629",
+  "app/sw.js": "213d937eb9a37d19c9927dd284276fdab1c2f2ff10572ed174f859b25106adb3",
   "app/styles.css": "476cc42c198328ad0068cb391a8c1900744ce1822ff647258f701dcdc3a3d245",
   "app/manifest.webmanifest": "dbd826d2e5af5f3ba48122852cecee8d6dfc900fe831c95b95618bdb5cf1d2ee",
   "data/data-contract-1b.json": "864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50"
@@ -90,6 +90,20 @@
     "app/styles.css": {
      "from": "55f18ee01372437bc41f91f2c5e3381aeead70264e2e8fa97a64db237d7d81ee",
      "to": "476cc42c198328ad0068cb391a8c1900744ce1822ff647258f701dcdc3a3d245"
+    }
+   }
+  },
+  {
+   "at": "2026-12-31",
+   "reason": "K75 목표 확정(target-only) — decisions 상태 갱신 · 앱 문구 '상한'→'목표' (판정·숫자 불변, O0 고정 블록 제외)",
+   "files": {
+    "app/app.js": {
+     "from": "b667058f398800c78929c8af5dfa6c0ad54b8821cbcc35620f376696c2d9c25b",
+     "to": "e90ea55ca8499afcc30265b76e2763393075b66786fbc22197453c9d323af258"
+    },
+    "app/sw.js": {
+     "from": "7efc51f922707cc3e0c4f78b1219a96ad128ddb248536cf73fcd4a6f13206629",
+     "to": "213d937eb9a37d19c9927dd284276fdab1c2f2ff10572ed174f859b25106adb3"
     }
    }
   }

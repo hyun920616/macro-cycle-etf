@@ -46,14 +46,14 @@
       label: 'AllStatic-Def10-K75',
       short: 'AllStatic-Def10-K75',
       badge: '완전고정 방어형',
-      summary: '<b>AllStatic-Def10-K75</b> (완전고정 방어형) — 미국 직투 Def10(±5%p·C6 OFF) · 미국 ISA A_B5(±5%p·C6 OFF) · 한국 ISA A_B5_K75(±5%p·C6 OFF·계절 신호 미적용·코어 51.25% 고정·주식 75% 상한·비주식 25%)',
+      summary: '<b>AllStatic-Def10-K75</b> (완전고정 방어형) — 미국 직투 Def10(±5%p·C6 OFF) · 미국 ISA A_B5(±5%p·C6 OFF) · 한국 ISA A_B5_K75(±5%p·C6 OFF·계절 신호 미적용·코어 51.25% 고정·주식 75% 목표·비주식 25%)',
     },
     {
       id: 'dual-k75',
       label: '① Dual-K75',
       short: '① Dual-K75',
       badge: '수익 우선형',
-      summary: '<b>① Dual-K75</b> (수익 우선형) — 미국 직투 A_B5(±5%p·C6 OFF) · 미국 ISA A_B5(±5%p·C6 OFF) · 한국 ISA K75_Core45(±1%p·C6 ON·계절 신호 적용·코어 45% 사수·주식 75% 상한)',
+      summary: '<b>① Dual-K75</b> (수익 우선형) — 미국 직투 A_B5(±5%p·C6 OFF) · 미국 ISA A_B5(±5%p·C6 OFF) · 한국 ISA K75_Core45(±1%p·C6 ON·계절 신호 적용·코어 45% 사수·주식 75% 목표)',
     },
   ];
   /* 운영 버튼 아님 — 계산·정의 보존용 아카이브. */
@@ -75,7 +75,7 @@
       badge: '아카이브',
       archived: true,
       legacyIds: ['def10-k75-c45'],
-      summary: '<b>③ Def10-K75 (Core45)</b> — 미국 직투 Def10(±5%p·C6 OFF) · 미국 ISA A_B5(±5%p·C6 OFF) · 한국 ISA K75_Core45(±1%p·C6 ON·코어 45% 사수·주식 75% 상한)',
+      summary: '<b>③ Def10-K75 (Core45)</b> — 미국 직투 Def10(±5%p·C6 OFF) · 미국 ISA A_B5(±5%p·C6 OFF) · 한국 ISA K75_Core45(±1%p·C6 ON·코어 45% 사수·주식 75% 목표)',
       archiveNote: '2026-12-24 합의로 아카이브 — 실전 폐기·재현용 보존(운영 버튼 아님).',
     },
   ];
@@ -3468,7 +3468,7 @@
     return d && d.options && Object.prototype.hasOwnProperty.call(d.options, d.value) ? d.value : fallback;
   }
   function sellRuleId() { return decisionValue('executionRule', 'hybrid'); }
-  /** 한국 ISA 주식 75% 상한을 보유에도 지킬지 — 하이브리드 규칙에서만. */
+  /** 한국 ISA 주식 75% 목표를 보유에도 강제할지(상한으로 지킬지) — 하이브리드 규칙에서만. */
   function stockCapOn() { return sellRuleId() === 'hybrid' && decisionValue('stockCapRule', 'target-only') === 'enforce'; }
   /** 실측표에서 지금 규칙의 이름(none·full·hybrid·hybridCap). */
   function measuredMode() { return stockCapOn() ? 'hybridCap' : SELL_RULES[sellRuleId()].measured; }
@@ -3649,7 +3649,7 @@
     return '<p class="note warn sp-drift"><b>한국 ISA 드리프트 주의</b> — 목표는 코어 <b>51.25%</b> · 총주식 <b>75%</b> · 비주식 <b>25%</b>지만, 지금 주문표 규칙의 실측에서 <b>' + esc(krDriftText()) + '</b>였습니다. ' +
       (stockCapOn()
         ? '총주식 75% 상한은 매달 주문할 때 한 번 맞추므로 그 사이에는 넘을 수 있습니다.'
-        : '주식 75% 상한은 목표 비중에만 적용됩니다. 종목마다 밴드 ±5%p 안이면 총주식이 75%를 넘어도 팔지 않습니다.') +
+        : '주식 75% 는 목표 비중에만 적용합니다(2026-12-31 확정). 종목마다 밴드 ±5%p 안이면 총주식이 75%를 넘어도 팔지 않습니다.') +
       ' 무관리형이 아닙니다.</p>';
   }
   function strategyBarHtml() {
@@ -3725,9 +3725,9 @@
       var stockOk = k.stockAfter <= 75 + 1e-6;
       var nonOk = k.nonStockAfter >= 25 - 1e-6;
       defenseText =
-        '<b>K75_Core45 — 코어 45% 사수 · 주식 75% 상한 적용</b>' +
+        '<b>K75_Core45 — 코어 45% 사수 · 주식 75% 목표</b>' +
         (k.coreFloorApplied ? ' · 이번 달 코어 45% 하한 <b>발동</b>' : ' · 이번 달 코어 하한 여유') +
-        (k.stockCapApplied ? ' · 주식 75% 상한 <b>발동</b>' : ' · 주식 상한 여유') +
+        (k.stockCapApplied ? ' · 이번 달 주식 75% 목표 <b>반영</b>' : ' · 주식 목표 여유') +
         ' (C6 상한 ' + esc(String(k.c6Cap)) + '% · CYCLE 35% 상한 ' + (k.cycleCapped ? '발동' : '여유') + ')' +
         '<span class="q30-dim">코어 ' + pct(k.coreAfter, 1) + ' ≥ 45% ' + (coreOk ? '✓' : '✗') +
         ' · 주식 ' + pct(k.stockAfter, 1) + ' ≤ 75% ' + (stockOk ? '✓' : '✗') +
@@ -3736,7 +3736,7 @@
     } else if (pv.strategy === 'A_B5_K75') {
       var dk = pv.k75 || {};
       defenseText =
-        '<b>A_B5_K75 — 완전 고정형 · 계절 신호 미적용 · 코어 51.25% 고정 · 주식 75% 상한·비주식 25%</b>' +
+        '<b>A_B5_K75 — 완전 고정형 · 계절 신호 미적용 · 코어 51.25% 고정 · 주식 75% 목표·비주식 25%</b>' +
         ' (C6 OFF · 밴드 ±' + pv.bandPp + '%p)' +
         '<span class="q30-dim">목표 코어 ' + pct(dk.coreAfter == null ? 51.25 : dk.coreAfter, 2) + ' · 총주식 ' + pct(dk.stockAfter == null ? 75 : dk.stockAfter, 2) + ' · 비주식 ' + pct(dk.nonStockAfter == null ? 25 : dk.nonStockAfter, 2) +
         ' — 목표 비중 기준 · 지금 주문표 규칙의 실측에서 ' + esc(krDriftText()) + '(무관리형 아님)</span>';
@@ -3815,7 +3815,7 @@
       : '';
     var drift = measuredAccount('kospi-isa') && measuredAccount('kospi-isa').drift;
     var capNote = drift && P.hybridCap && now !== 'none'
-      ? '<p class="note hm-note">주식 75% 상한은 ' + (stockCapOn() ? '보유에도 적용 중입니다' : '목표 비중에만 적용됩니다') + '. 지금 규칙의 실측에서 한국 ISA 총주식은 ' + Math.round((drift.daysStockAbove75 / drift.days) * 100) + '%의 날에 75%를 넘었고 최대 ' + drift.stockMax.toFixed(1) + '%였습니다.' +
+      ? '<p class="note hm-note">주식 75% 는 ' + (stockCapOn() ? '상한으로 지켜 보유에도 적용 중입니다' : '목표로만 두며(2026-12-31 확정) 보유에는 상한으로 강제하지 않습니다') + '. 지금 규칙의 실측에서 한국 ISA 총주식은 ' + Math.round((drift.daysStockAbove75 / drift.days) * 100) + '%의 날에 75%를 넘었고 최대 ' + drift.stockMax.toFixed(1) + '%였습니다.' +
         (stockCapOn() ? '' : ' 보유에도 상한을 지키게 한 결과가 ‘' + esc(P.hybridCap.short) + '’ 줄입니다(한국 ISA 연수익 ' + pct1(b.accountCagr['kospi-isa']) + ' → ' + pct1(P.hybridCap.accountCagr['kospi-isa']) + ').') + '</p>'
       : '';
     var engNote = E && E.full
@@ -4128,7 +4128,7 @@
     /* 완전 고정형(계절 신호 미적용) 계좌는 오늘의 판단도 전략 기준으로 바꾼다. */
     if (pv && pv.meta && pv.meta.fixed) {
       if (pv.strategy === 'A_B5_K75') {
-        v = { line: '한국 ISA 완전 고정 — 계절 신호 미적용', sub: '코어 069500 51.25% 고정 · 총주식 75% 상한 · 비주식 25% · ±5%p 밴드 · C6 OFF', tone: 'info' };
+        v = { line: '한국 ISA 완전 고정 — 계절 신호 미적용', sub: '코어 069500 51.25% 고정 · 총주식 75% 목표 · 비주식 25% · ±5%p 밴드 · C6 OFF', tone: 'info' };
       } else if (pv.strategy === 'A_B5_Def10') {
         v = { line: '미국 직투 완충형 고정 — 계절 신호 미적용', sub: 'Def10 코어 45% · 섹터 7종 24.75% · SGOV 8.5% · IEF 10% · TLT 3% · GLD 8.75% · ±5%p 밴드 · C6 OFF', tone: 'info' };
       } else {
@@ -6828,7 +6828,7 @@
       ' · 코어<45 ' + (a5d.daysCoreBelow45 != null ? a5d.daysCoreBelow45 : 59) + '일 · 총주식>75 ' + (a5d.daysStockAbove75 != null ? a5d.daysStockAbove75 : 1000) + '일 · 비주식<25 ' + (a5d.daysNonBelow25 != null ? a5d.daysNonBelow25 : 1052) + '일' +
       ' · 상한 발동 ' + (a5k.stockCapTriggered != null ? a5k.stockCapTriggered : 57) + '회 · 거래 ' + Number(a5k.trades != null ? a5k.trades : 1497).toLocaleString('ko-KR') + '회';
     var a5line =
-      'A_B5_K75(AllStatic-Def10-K75 한국 ISA) 목표 — ' + driftNums + ' (고정 · 항상 충족) · ' + driftActual + ' — 주식 75% 상한·코어 45% 하한은 목표 비중 기준이며 실제 보유는 드리프트가 납니다(무관리형 아님).';
+      'A_B5_K75(AllStatic-Def10-K75 한국 ISA) 목표 — ' + driftNums + ' (고정 · 항상 충족) · ' + driftActual + ' — 주식 75% 목표·코어 45% 하한은 목표 비중 기준이며 실제 보유는 드리프트가 납니다(무관리형 아님).';
     var arch = STRATEGY_COMPARE.archived && STRATEGY_COMPARE.archived.def10k75;
     var archC = arch ? STRATEGY_COMPARE.integrated[arch.combo] : null;
     var archLine = arch && archC
