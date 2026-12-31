@@ -85,7 +85,23 @@
    "notes": [
     "주문 기준가 지연 — us-isa 2026-12-29, kospi-isa 2026-12-29"
    ]
+  },
+  {
+   "at": "2026-12-31T00:17:28.171Z",
+   "event": "workflow_dispatch",
+   "runId": "52868695018",
+   "attempt": "1",
+   "commit": "e515b30805da",
+   "outcome": "success",
+   "changed": [
+    "data/backtest.json",
+    "data/cycle.json",
+    "data/quotes.json",
+    "fixtures/macro-kr.json"
+   ],
+   "failedStep": null,
+   "notes": []
   }
  ],
- "updatedAt": "2026-12-30T15:27:30.283Z"
+ "updatedAt": "2026-12-31T00:17:28.171Z"
 }
