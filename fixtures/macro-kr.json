@@ -464,7 +464,7 @@
       "releaseDate": "2026-12-02",
       "nextRelease": "2027-01-02",
       "releaseDateBasis": "verified",
-      "nextReleaseEstimated": true,
+      "nextReleaseEstimated": false,
       "allowDays": 45.0,
       "stale": "FRESH",
       "auto": true,

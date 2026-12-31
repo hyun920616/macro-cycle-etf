@@ -8,7 +8,14 @@ window.MCQ = {
   "us-isa": "2026-12-30",
   "kospi-isa": "2026-12-30"
  },
- "builtAt": "2026-12-31T00:17:15.985Z",
+ "failedAccounts": [
+  {
+   "account": "us-direct",
+   "reason": "us-direct: 기준일이 뒤로 갔다 (2026-12-29 < 2026-12-30)",
+   "keptDate": "2026-12-30"
+  }
+ ],
+ "builtAt": "2026-12-31T02:20:25.837Z",
  "source": {
   "name": "Yahoo Finance chart API v8 — 비수정 종가 (indicators.quote.close, 분할·배당 조정 전)",
   "rule": "확정 봉만: 한국 15:30·미국 16:00 현지 마감 + 15분 (tools/lib/backtest-guard.mjs confirmedRows)",
