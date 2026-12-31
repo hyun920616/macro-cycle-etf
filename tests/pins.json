@@ -1,9 +1,9 @@
 {
  "note": "의도하지 않은 변경을 잡는 고정 해시. 고칠 때는 node tools/repin.mjs --reason=\"...\" 를 쓴다(직접 고치지 않는다).",
  "files": {
-  "app/app.js": "e90ea55ca8499afcc30265b76e2763393075b66786fbc22197453c9d323af258",
+  "app/app.js": "bd68c2857851a94e8a60237d95339862fd36cb463868a5ea50358d6940035575",
   "app/index.html": "a0a52373fec96bdb1716dd2127fbd44d149bf76135420979b7000ee99f83d5c6",
-  "app/sw.js": "213d937eb9a37d19c9927dd284276fdab1c2f2ff10572ed174f859b25106adb3",
+  "app/sw.js": "ee91b33a1b14f2ea0201ae4cf1c89433d0f0bd5bd029685417e3e1a851617c34",
   "app/styles.css": "476cc42c198328ad0068cb391a8c1900744ce1822ff647258f701dcdc3a3d245",
   "app/manifest.webmanifest": "dbd826d2e5af5f3ba48122852cecee8d6dfc900fe831c95b95618bdb5cf1d2ee",
   "data/data-contract-1b.json": "864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50"
@@ -104,6 +104,20 @@
     "app/sw.js": {
      "from": "7efc51f922707cc3e0c4f78b1219a96ad128ddb248536cf73fcd4a6f13206629",
      "to": "213d937eb9a37d19c9927dd284276fdab1c2f2ff10572ed174f859b25106adb3"
+    }
+   }
+  },
+  {
+   "at": "2026-12-31",
+   "reason": "K-Live 스냅숏 수를 실제 캡처 수로 표시 · 캐시 v54",
+   "files": {
+    "app/app.js": {
+     "from": "e90ea55ca8499afcc30265b76e2763393075b66786fbc22197453c9d323af258",
+     "to": "bd68c2857851a94e8a60237d95339862fd36cb463868a5ea50358d6940035575"
+    },
+    "app/sw.js": {
+     "from": "213d937eb9a37d19c9927dd284276fdab1c2f2ff10572ed174f859b25106adb3",
+     "to": "ee91b33a1b14f2ea0201ae4cf1c89433d0f0bd5bd029685417e3e1a851617c34"
     }
    }
   }

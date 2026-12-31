@@ -105,7 +105,8 @@
    '주문 규칙 = 실측 규칙' 일치 카드(무매도/전 계좌 매도/하이브리드 3규칙 재계산) 추가 — 판정 엔진·전략 비중·TAB1_GOLDEN_SHA·동결 원장 불변. */
 /* 2026-12-27 v50: 화면 파일까지 모두 네트워크 우선으로 바꾸고, 오류 응답은 저장하지 않는다(아래 규칙 1~5). */
 /* 2026-12-31 v53: 한국 ISA K75 주식 75% 를 '상한'에서 '목표'로 확정(target-only)해 문구를 바로잡음(decisions.json 상태 갱신·판정 엔진·전략 비중·숫자 불변). */
-const CACHE = 'macro-cycle-v53';
+/* 2027-01-01 v54: 검증 등급 카드의 'K-Live 스냅숏 n/12' 를 고정 숫자가 아니라 실제 캡처된 달 수로 표시(판정 엔진·전략 비중·숫자 불변). */
+const CACHE = 'macro-cycle-v54';
 const CACHE_PREFIX = 'macro-cycle-';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js', './sla-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 /* 값이 자주 바뀌는 데이터 번들. */

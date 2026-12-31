@@ -5164,16 +5164,16 @@
   /* ── 로드맵 90 · 4단계 — 검증 등급 표시 ───────────────────────────────────
      이 블록은 '표시'만 한다. 판정·비중·주문 계산(engine/*, 1번 탭)에는 어떤 값도 넘기지 않는다.
      숫자는 화면용 상수이고, tests/roadmap90-step4.test.js 가 원자료와 대조한다(어긋나면 테스트가 깨진다).
-       · 전진 스냅숏 0/12 — data/macro-snapshots/ 에 2027-01 이후 스냅숏이 없다(K-Live 시작 전, 실제 캡처 수)
+       · 전진 스냅숏 수만 상수가 아니다 — 수집 때마다 다시 만드는 sla-data.js 에서 실제 캡처된 달을 센다(gradeForwardCount)
        · 과거 시점 복원 0% — data/macro-vintage-coverage.json 의 한국 계열 8개 모두 vintageAvailable=false
        · §7 관문 최선 2/6 — data/roadmap-90-step3-scoring.json 변형 C 의 US-C1·US-C2 (문턱은 아직 잠정)
-     등급이 바뀌거나 스냅숏이 쌓이면 이 상수와 테스트를 함께 고친다. */
+     등급이 바뀌면 이 상수와 테스트를 함께 고친다. */
   var GRADE = {
     current: 'G0',
     stageLabel: '개발 완료 · 점수 미산정',
     gateLabel: '관문 미달 · 미인증',
     thresholdsProvisional: true,
-    forward: { snapshots: 0, required: 12 },
+    forward: { required: 12 },
     us: { revisedOnly: true, floorsPassed: 2, floorsJudged: 6 },
     kr: {
       track: 'K-Rev',
@@ -5194,11 +5194,23 @@
     return String(a) + '/' + String(b);
   }
 
+  /* K-Live 전진 스냅숏 수 = 2027-01 이후 실제로 캡처된 '달'의 수(사전등록 §4.4 '숫자는 실제 캡처 수').
+     같은 달을 다시 뜬 판(r2)은 한 달로 센다. 요약 번들을 못 읽었으면 0 으로 꾸미지 않고 '—' 로 적는다. */
+  function gradeForwardCount(sla) {
+    if (!sla || !Array.isArray(sla.macroSnapshots)) return '—';
+    var months = {};
+    sla.macroSnapshots.forEach(function (s) {
+      var m = String((s && s.month) || '');
+      if (/^\d{4}-\d{2}$/.test(m) && m >= GRADE.kr.liveStart) months[m] = true;
+    });
+    return Object.keys(months).length;
+  }
+
   /* 2번 탭 맨 위 — 두 나라의 검증 등급을 한 카드에 적는다.
      '미검증 상태를 확정처럼 표시'하지 않기 위한 카드다(§7.4 감점 항목). */
   function cyGradeCard() {
     var g = GRADE;
-    var snap = gradeNum(g.forward.snapshots, g.forward.required);
+    var snap = gradeNum(gradeForwardCount(SLA), g.forward.required);
     return (
       '<div class="card cy-grade" role="note" aria-label="검증 등급">' +
       '<p class="cy-grade-h">검증 등급 <b>' + esc(g.current) + '</b> · ' + esc(g.stageLabel) +
@@ -5229,7 +5241,7 @@
     return (
       '<p class="cy-grade-warn" role="note"><b>Track ' + esc(GRADE.kr.track) + '</b> (' + esc(GRADE.kr.tier) +
       ' · 과거 시점 복원 ' + GRADE.kr.vintageRecoveredPct + '% · 전진 12회 K-Live 축적 대기)' +
-      ' — K-Live 스냅숏 ' + gradeNum(GRADE.forward.snapshots, GRADE.forward.required) +
+      ' — K-Live 스냅숏 ' + gradeNum(gradeForwardCount(SLA), GRADE.forward.required) +
       '. 이 배지는 G3 최종 인증과 사용자 승인 전에는 지우지 않습니다(제거 조건은 위 ‘검증 등급’ 카드).</p>'
     );
   }

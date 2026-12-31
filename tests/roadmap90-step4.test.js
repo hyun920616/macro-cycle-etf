@@ -5,6 +5,7 @@
  *  ① 미달성 상태(미국 G0·관문 미달·미인증, 한국 Track K-Rev 참고 등급)를 화면에 과장 없이 상시 표시한다.
  *  ② '90점 인증' 같은 미달성 표현이 화면 문구에 들어가지 않는다.
  *  ③ 화면에 적은 숫자(전진 스냅숏·빈티지 복원·§7 관문)가 원자료와 일치한다 — 숫자가 낡으면 이 테스트가 깨진다.
+ *     전진 스냅숏은 달마다 늘어나는 수라 상수로 적지 않는다. 실제 파일로 만든 요약을 화면에 넣어 대조한다.
  *  ④ 사전등록 §4.4 고정 경고 문구가 한 글자도 바뀌지 않는다.
  *  ⑤ 1번 탭(실전 판정·비중)과 engine/* 계산 로직은 이번 단계에서 건드리지 않는다(P0 증빙 해시 대조).
  */
@@ -16,6 +17,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { verifyP0Evidence } from '../tools/lib/ledger-gate.mjs';
 import { CODE_FILES } from '../tools/lib/p0-code-files.mjs';
+import { buildSlaData } from '../tools/build_sla.mjs';
+import { bootApp } from './app-dom.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -47,7 +50,9 @@ function actualState() {
     .map((s) => ({ month: String(s.month || s.asOfMonth || '').slice(0, 7), file: s }))
     .filter((s) => /^\d{4}-\d{2}$/.test(s.month));
   /* K-Live 트랙은 2027-01 발표분부터(사전등록 §4.3). 그 이전 스냅숏은 전진 증거로 세지 않는다. */
-  const forward = snapshots.filter((s) => s.month >= '2027-01').length;
+  const forward = snapshots.filter((s) => s.month >= '2027-01').map((s) => s.month);
+  /* 같은 달을 다시 뜬 판(YYYY-MM.r2.json)은 한 달로 센다 — 12회는 '12개월'이다. */
+  const forwardMonths = [...new Set(forward)].sort();
 
   const vintage = readJSON('data/macro-vintage-coverage.json');
   const krSeries = vintage.kr || [];
@@ -61,7 +66,15 @@ function actualState() {
       if (passed > best.passed) best = { passed, judged: v.floorsJudged, model: row.model, variant: vid };
     }
   }
-  return { snapshots: snapshots.length, forward, krSeries, vintageAvailable, best, scoring };
+  return { snapshots: snapshots.length, forwardMonths, krSeries, vintageAvailable, best, scoring };
+}
+
+/* 2번 탭을 실제로 띄워 화면에 찍힌 'n/12' 를 모두 읽는다. sla=null 이면 요약 번들을 못 읽은 상태다. */
+function shownForward(sla) {
+  const app = bootApp({ patch: (w) => { w.MCS = sla; } });
+  app.fire('views', 'click', { closest: () => ({ dataset: { view: 'cycle' } }) });
+  const text = app.text('cycle');
+  return [...text.matchAll(/(?:12회 전진 스냅숏|K-Live 스냅숏)\s*([\d—]+\/\d+)/g)].map((m) => m[1]);
 }
 
 const G = gradeConstant();
@@ -122,9 +135,19 @@ test('4단계 ④ 사전등록 §4.4 고정 경고 문구와 한 글자도 다�
 });
 
 test('4단계 ⑤ 화면 숫자 = 원자료 (스냅숏·빈티지 복원·§7 관문)', () => {
-  /* 전진 스냅숏 — 2027-01 발표분부터 12회 */
+  /* 전진 스냅숏 — 2027-01 발표분부터 12회. 지금 있는 파일로 요약을 새로 만들어 화면에 넣으면 실제 캡처 수가 찍힌다. */
   assert.equal(G.forward.required, 12, 'G3 필수 관문 12회');
-  assert.equal(G.forward.snapshots, A.forward, `전진 스냅숏 실제 ${A.forward}회 / 화면 ${G.forward.snapshots}회`);
+  assert.ok(!('snapshots' in G.forward), '캡처 수를 상수로 적지 않는다(첫 전진 스냅숏이 들어오는 순간 시험이 깨졌다)');
+  const fresh = buildSlaData({ root: ROOT });
+  const n = A.forwardMonths.length;
+  assert.deepEqual(shownForward(fresh), [`${n}/12`, `${n}/12`, `${n}/12`], `전진 스냅숏 실제 ${n}회`);
+  /* 배포된 요약 번들은 다음 수집 때 다시 만들어지므로 그때까지 적게 셀 수는 있어도, 없는 스냅숏을 세면 안 된다. */
+  const bundled = JSON.parse(/window\.MCS = ([\s\S]*);\n$/.exec(read('app/sla-data.js'))[1]).macroSnapshots.map((s) => s.month).filter((m) => m >= '2027-01');
+  assert.deepEqual(bundled.filter((m) => !A.forwardMonths.includes(m)), [], '저장소에 없는 스냅숏을 화면이 센다');
+  /* 세는 규칙 — 2026-12 제외, 같은 달 r2 는 한 번, 번들이 없으면 0 이 아니라 '—' */
+  const rows = ['2026-12', '2027-01', '2027-01', '2027-02'].map((month) => ({ month }));
+  assert.deepEqual([...new Set(shownForward({ ...fresh, macroSnapshots: rows }))], ['2/12']);
+  assert.deepEqual([...new Set(shownForward(null))], ['—/12']);
   /* 한국 빈티지 복원 — 계열 단위 실측 */
   assert.equal(G.kr.vintageSeriesTotal, A.krSeries.length, '한국 계열 수');
   assert.equal(G.kr.vintageSeriesAvailable, A.vintageAvailable, '빈티지 복원 가능 계열 수');
