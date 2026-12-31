@@ -132,7 +132,23 @@
    ],
    "failedStep": null,
    "notes": []
+  },
+  {
+   "at": "2026-12-31T22:34:57.389Z",
+   "event": "workflow_dispatch",
+   "runId": "53048997002",
+   "attempt": "1",
+   "commit": "014b36b04acc",
+   "outcome": "success",
+   "changed": [
+    "data/backtest.json",
+    "data/cycle.json",
+    "data/quotes.json",
+    "fixtures/macro-kr.json"
+   ],
+   "failedStep": null,
+   "notes": []
   }
  ],
- "updatedAt": "2026-12-31T15:36:41.734Z"
+ "updatedAt": "2026-12-31T22:34:57.389Z"
 }
