@@ -166,7 +166,26 @@
    "notes": [
     "K-Live 스냅숏 2027-01 아직 없음"
    ]
+  },
+  {
+   "at": "2027-01-01T16:12:10.218Z",
+   "event": "schedule",
+   "runId": "53162195755",
+   "attempt": "1",
+   "commit": "6289235f86a6",
+   "outcome": "success",
+   "changed": [
+    "data/backtest.json",
+    "data/cycle.json",
+    "data/quotes.json",
+    "fixtures/macro-kr.json"
+   ],
+   "failedStep": null,
+   "notes": [
+    "한국 경기축 이전 값 — 한국 자료 수집 실패(Command failed: curl -sS --http1.1 -m 90 -o /home/runner/work/macro-cycle-etf/macro-cycle-etf/tools/.cache/cycle/.tmp_2501_3 -w %{http_code} https://ecos.bok.or)",
+    "K-Live 스냅숏 2027-01 아직 없음"
+   ]
   }
  ],
- "updatedAt": "2027-01-01T02:33:56.675Z"
+ "updatedAt": "2027-01-01T16:12:10.218Z"
 }

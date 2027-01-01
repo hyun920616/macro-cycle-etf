@@ -7,14 +7,7 @@
   "us-isa": "2026-12-30",
   "kospi-isa": "2026-12-30"
  },
- "failedAccounts": [
-  {
-   "account": "us-direct",
-   "reason": "us-direct: 기준일이 뒤로 갔다 (2026-12-30 < 2026-12-31)",
-   "keptDate": "2026-12-31"
-  }
- ],
- "builtAt": "2027-01-01T02:33:48.455Z",
+ "builtAt": "2027-01-01T16:12:02.139Z",
  "source": {
   "name": "Yahoo Finance chart API v8 — 비수정 종가 (indicators.quote.close, 분할·배당 조정 전)",
   "rule": "확정 봉만: 한국 15:30·미국 16:00 현지 마감 + 15분 (tools/lib/backtest-guard.mjs confirmedRows)",
