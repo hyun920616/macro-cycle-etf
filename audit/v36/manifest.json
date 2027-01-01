@@ -2,9 +2,9 @@
  "schema": "audit-v36-manifest/v1",
  "version": "1.0.0",
  "bundle": "audit/v36",
- "commitHash": "19f630e2d16db28a75373a3985ba320bc8dd9047",
+ "commitHash": "d853ee4b9036bdc49e63b8eb75796d127fa6ea3c",
  "commitNote": "commitHash = 이 감사 번들을 만든 코드의 커밋(구현 커밋). manifest.json 자신은 그 다음 커밋에서 추가된다 — 자기 해시는 manifest 에 넣지 않는다.",
- "generatedAt": "2026-12-31T02:00:18.085Z",
+ "generatedAt": "2027-01-01T00:13:12.314Z",
  "gitWorkingTreeNote": "manifest 생성 시점 작업트리의 감사 산출물 외 변경 없음(보호 파일은 protected 역할 SHA-256 으로 고정).",
  "files": [
   {
@@ -142,8 +142,8 @@
   {
    "path": "data/backtest.json",
    "role": "input+protected",
-   "sha256": "de09a85bc9303199b1daa26dd70007edc111d018e2067385c39d27730a018d91",
-   "bytes": 1591678
+   "sha256": "ea01a78d6a5a8c910f1610f11fb081dcd813c77239386313ccc4b1ad4fa1dffe",
+   "bytes": 1591774
   },
   {
    "path": "data/cycle-labels.json",
@@ -262,14 +262,14 @@
   {
    "path": "data/roadmap-90-step3-scoring.json",
    "role": "input",
-   "sha256": "35b175a08cbbf012d172e13074e55b9c1adffbca4a4fd1947ab91048fe5c6fde",
-   "bytes": 357663
+   "sha256": "448e1d2375edcce4393fe6d9c641c36e0bf3038249f967f6cc43822758f1c798",
+   "bytes": 351579
   },
   {
    "path": "data/roadmap-90-turningpoint-validation.json",
    "role": "input",
-   "sha256": "c23bdd681b094d074fa1819fff7d9c58f69ddd69a78bd42a7071fb8f340def9e",
-   "bytes": 27798
+   "sha256": "faa121dbe934486001aa7bd1d97a71cd1e3a267bc6969e624ae9bd3f4ddc0b81",
+   "bytes": 27799
   },
   {
    "path": "data/roadmap-90-vintage-replay.json",
@@ -310,8 +310,8 @@
   {
    "path": "tests/roadmap90-v36-p0-1.test.js",
    "role": "test",
-   "sha256": "b2289a799e1bcc8edd92dbffce856f398151ee775876f76d0210fc990bd9000a",
-   "bytes": 31669
+   "sha256": "a6e23d17539ac8837af385c4a1a1349b5cbdbaa3f0ce4db7ee50eb6c732f9f97",
+   "bytes": 31719
   },
   {
    "path": "tests/roadmap90-v36-p0-2.test.js",
@@ -334,8 +334,8 @@
   {
    "path": "tools/lib/step2-blocks.mjs",
    "role": "script",
-   "sha256": "21ab3a7703ca92c76d1701b51065e47bbe57e250778796eec0bfaa8b361d2932",
-   "bytes": 18767
+   "sha256": "79f5f80869b9a174611869359d80934dd5fc3270bc1d42a75c0d7b713c9cccb1",
+   "bytes": 18845
   },
   {
    "path": "tools/lib/step2-harness.mjs",
@@ -406,8 +406,8 @@
   {
    "path": "tools/v36_p0_3.mjs",
    "role": "script",
-   "sha256": "5d52e553d622925fc8dbd7f9d2d705ec37d8c49dd658429da49d4a18ad115d4c",
-   "bytes": 70152
+   "sha256": "c944b66edd1a90a6d8a713ca920155eafbe169a0d4a8757195781d8d54c688f9",
+   "bytes": 70183
   },
   {
    "path": "app/.nojekyll",
@@ -418,20 +418,20 @@
   {
    "path": "app/app.js",
    "role": "protected",
-   "sha256": "b667058f398800c78929c8af5dfa6c0ad54b8821cbcc35620f376696c2d9c25b",
-   "bytes": 623587
+   "sha256": "bd68c2857851a94e8a60237d95339862fd36cb463868a5ea50358d6940035575",
+   "bytes": 624311
   },
   {
    "path": "app/backtest-data.js",
    "role": "protected",
-   "sha256": "5cd4ec7ff12065bc3a90a3770d3a9cd605305df124e5e05701669de650960324",
-   "bytes": 1591804
+   "sha256": "a78d23092f5ba070eb1832766f932ad95410bf6edef10cc7299d306fa4280426",
+   "bytes": 1591900
   },
   {
    "path": "app/cycle-data.js",
    "role": "protected",
-   "sha256": "6502d41251aecaa6727a79a5da51d6840607dbf7512f7517a24d0daa6072c559",
-   "bytes": 209823
+   "sha256": "b9860a3e60e6e707af53fbcf0b3bf7bd62ecacb6cd54f62fce3838d47a86e866",
+   "bytes": 209832
   },
   {
    "path": "app/engine.bundle.js",
@@ -442,8 +442,8 @@
   {
    "path": "app/fixtures.js",
    "role": "protected",
-   "sha256": "af678cc8a569262f1fb94aa3ba626141111825efed551e9dc5b234f0523d43b9",
-   "bytes": 101882
+   "sha256": "cca929fcd399681420d1de3ddcc66f40eddc19eed39d470c42368054c7048801",
+   "bytes": 102053
   },
   {
    "path": "app/index.html",
@@ -460,8 +460,8 @@
   {
    "path": "app/quotes-data.js",
    "role": "protected",
-   "sha256": "8aef351872dc761f53dccb721fef3273e5363d6b0e91acfe6631d9b4645759cb",
-   "bytes": 1830
+   "sha256": "c1650b496b76ee0d0298495b13ecdb84b9c9267a96ff39146c82f7ba39682f53",
+   "bytes": 1835
   },
   {
    "path": "app/ref-data.js",
@@ -472,8 +472,8 @@
   {
    "path": "app/sla-data.js",
    "role": "protected",
-   "sha256": "3b3784c29c01dd21a57797bf4851d1e3b40eec05801e78a292abd106aaaa1266",
-   "bytes": 10422
+   "sha256": "389003767dd692da9bedf1e4245095e1617e9b22e446200102fd517aed020ce0",
+   "bytes": 10666
   },
   {
    "path": "app/styles.css",
@@ -484,26 +484,26 @@
   {
    "path": "app/sw.js",
    "role": "protected",
-   "sha256": "7efc51f922707cc3e0c4f78b1219a96ad128ddb248536cf73fcd4a6f13206629",
-   "bytes": 19361
+   "sha256": "ee91b33a1b14f2ea0201ae4cf1c89433d0f0bd5bd029685417e3e1a851617c34",
+   "bytes": 19744
   },
   {
    "path": "data/cycle.json",
    "role": "protected",
-   "sha256": "d97a9fe15358e1a84e882fdc77f09e1aced65599f5c7101835102c98a1aef82a",
-   "bytes": 209703
+   "sha256": "5f189da0153a400ab93d13c4758143a3df59504e5e39d6c694787eec13d1875f",
+   "bytes": 209712
   },
   {
    "path": "data/r36-shadow-log.json",
    "role": "protected",
-   "sha256": "9e5537564e280c2dd119d217af0677f075f57ede03cd568270ec52bf12ac5c11",
-   "bytes": 15364
+   "sha256": "f6b12e33af79a436a06918ee076a4b0d1f9a17454aeab88624965d870bf940cc",
+   "bytes": 2185027
   },
   {
    "path": "data/r39-kr-c1-shadow-log.json",
    "role": "protected",
-   "sha256": "190c2a34cd544578cfcc654880e53bfa1dc25ec4752b6dbdbba92d331f97ed21",
-   "bytes": 9695
+   "sha256": "a0c3fbda7fe846655d52ed059dcba55cd8cd4a11688f15060285e0a9e3e18543",
+   "bytes": 469460
   },
   {
    "path": "audit/v36/alfred-probe.json",
@@ -514,8 +514,8 @@
   {
    "path": "audit/v36/coverage-matrix.csv",
    "role": "output",
-   "sha256": "2d26a5c25a8e495f2415b07886d28b8ad2edad13b314709de49d64ba1ebad38c",
-   "bytes": 79665
+   "sha256": "f0473470ee6978242664c407e22a6147d0fb855e8c8b9376e329701ce13be4bc",
+   "bytes": 79663
   },
   {
    "path": "audit/v36/definition-grid.csv",
@@ -586,14 +586,14 @@
   {
    "path": "audit/v36/p0-3-kr-coincident-crosswalk.csv",
    "role": "output",
-   "sha256": "a35c1b16eb55c8fc0a027d48e063b20e9a3c20c682040bb07590f75fe9ecae08",
-   "bytes": 5423
+   "sha256": "dccadf08578be901d3253185c78ecd22a3a50c47e096ab41971d0908c840046f",
+   "bytes": 5424
   },
   {
    "path": "audit/v36/p0-3-kr-coincident-crosswalk.json",
    "role": "output",
-   "sha256": "cb75af4d75a38ea3921fadb2219d3c2315087daa4c4406025d34d1db89cc51fb",
-   "bytes": 27723
+   "sha256": "3d1ff747a8845a1bb90522bd7afcd9115f53478f7c76811cdd4183b2799a7d5f",
+   "bytes": 27722
   },
   {
    "path": "audit/v36/p0-3-kr-discrepancy-fliprate.json",
@@ -616,8 +616,8 @@
   {
    "path": "audit/v36/p0-3-report.md",
    "role": "output",
-   "sha256": "a23297e978ed9d33231a7fc96f671edf95104ff2198d08d06bcfa5cac5ebd6c1",
-   "bytes": 16556
+   "sha256": "b4f93711288c3262450db591adcfa582418820fcdae10ef549503166a8e67f3a",
+   "bytes": 16557
   },
   {
    "path": "audit/v36/reproduce.sh",
@@ -628,8 +628,8 @@
   {
    "path": "audit/v36/rubric-evidence.md",
    "role": "output",
-   "sha256": "2fd9430d9ec4fa3e6666a57ef7e74fd967f7606ab9eebbaa43ae69df7d83be3a",
-   "bytes": 23014
+   "sha256": "4d65b5774a5a51a4e8820227657c57285f1c4fae8793818de56841e3cd715f38",
+   "bytes": 23015
   }
  ],
  "protectedBriefMapping": {
