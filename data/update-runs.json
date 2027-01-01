@@ -148,7 +148,25 @@
    ],
    "failedStep": null,
    "notes": []
+  },
+  {
+   "at": "2027-01-01T02:33:56.675Z",
+   "event": "schedule",
+   "runId": "53076288224",
+   "attempt": "1",
+   "commit": "f8455af460ef",
+   "outcome": "success",
+   "changed": [
+    "data/backtest.json",
+    "data/cycle.json",
+    "data/quotes.json",
+    "fixtures/macro-kr.json"
+   ],
+   "failedStep": null,
+   "notes": [
+    "K-Live 스냅숏 2027-01 아직 없음"
+   ]
   }
  ],
- "updatedAt": "2026-12-31T22:34:57.389Z"
+ "updatedAt": "2027-01-01T02:33:56.675Z"
 }
