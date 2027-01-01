@@ -16,6 +16,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { redact } from './lib/kr-core-cpi.mjs';
+import { monthKey, snapshotPaths } from './capture_macro_snapshot.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 export const RUN_LOG_REL = 'data/update-runs.json';
@@ -45,8 +46,8 @@ export function firstFailedStep(steps) {
   return '준비 단계 또는 시간 초과';
 }
 
-/** 성공했더라도 알아야 할 것 — 이전 값으로 버틴 원천을 적는다. */
-export function sourceNotes(root) {
+/** 성공했더라도 알아야 할 것 — 이전 값으로 버틴 원천과 아직 뜨지 못한 이번 달 스냅숏을 적는다. */
+export function sourceNotes(root, now = new Date()) {
   const read = (rel) => {
     try { return JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8')); } catch { return null; }
   };
@@ -63,6 +64,9 @@ export function sourceNotes(root) {
     return ref && a.date && a.date < ref;
   }).map(([id, a]) => `${id} ${a.date}`);
   if (late.length) notes.push(`주문 기준가 지연 — ${late.join(', ')}`);
+  /* 놓친 달은 나중에 채울 수 없다. 들어올 때까지 실행 요약에 계속 적는다. */
+  const month = monthKey(now);
+  if (!fs.existsSync(snapshotPaths(root, month).manifestAbs)) notes.push(`K-Live 스냅숏 ${month} 아직 없음`);
   return notes.map((s) => redact(s).slice(0, 200));
 }
 

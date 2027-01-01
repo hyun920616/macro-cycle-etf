@@ -35,6 +35,7 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { CORE_NAME } from './lib/kr-core-cpi.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SNAP_DIR = path.join('data', 'macro-snapshots');
@@ -145,10 +146,12 @@ export function describeSource(kind, text) {
     }
     if (kind === 'kosis_json') {
       const rows = Array.isArray(JSON.parse(text)) ? JSON.parse(text) : [];
-      const core = rows.filter((r) => r.C1 === 'QA' && r.ITM_ID === 'T');
-      const prds = core.map((r) => String(r.PRD_DE || '')).filter(Boolean).sort();
+      /* 근원은 이름으로 센다(QA 는 총지수). 2025=100 새 표는 항목 코드가 다를 수 있다. 이름이 없는 응답만 예전 코드로 센다. */
+      const named = rows.filter((r) => String(r.C1_NM ?? '').replace(/\s/g, '') === CORE_NAME);
+      const core = named.length ? named : rows.filter((r) => r.C1 === 'QA' && r.ITM_ID === 'T');
+      const prds = [...new Set(core.map((r) => String(r.PRD_DE || '')).filter(Boolean))].sort();
       return {
-        observations: core.length,
+        observations: prds.length,
         firstObs: prds.length ? `${prds[0].slice(0, 4)}-${prds[0].slice(4, 6)}` : null,
         lastObs: prds.length ? `${prds[prds.length - 1].slice(0, 4)}-${prds[prds.length - 1].slice(4, 6)}` : null,
       };

@@ -128,13 +128,13 @@ test('요약 — 한국 줄은 한국 값을 찍는다(예전에는 미국 G·I 
 /* ---------------- 워크플로 파일 ---------------- */
 test('워크플로 — 순서·커밋 목록·실패 기록·액션 고정', () => {
   const at0 = (s) => { const i = DOC.indexOf(s); assert.ok(i > 0, `워크플로에 없다: ${s}`); return i; };
-  const order = ['tools/build_backtest.mjs --refresh', 'tools/build_cycle.mjs --refresh', 'tools/build_manual_kr.mjs --refresh', 'tools/build_quotes.mjs', 'tools/build-bundle.mjs', 'tools/record_live_update.mjs', '--phase=result', 'node --test tests/*.test.js', 'tools/p0_preflight.mjs', 'git add data/backtest.json'];
+  const order = ['tools/build_backtest.mjs --refresh', 'tools/build_cycle.mjs --refresh', 'tools/build_manual_kr.mjs --refresh', 'tools/build_quotes.mjs', 'tools/build-bundle.mjs', 'tools/record_live_update.mjs', 'tools/klive_snapshot.mjs', '--phase=result', 'node --test tests/*.test.js', 'tools/p0_preflight.mjs', 'git add data/backtest.json'];
   for (let i = 1; i < order.length; i += 1) assert.ok(at0(order[i - 1]) < at0(order[i]), `${order[i - 1]} 다음에 ${order[i]}`);
   /* 운영 현황은 시험 전에 한 번, 새 증빙을 담아 한 번 더 */
   assert.ok(DOC.indexOf('tools/build_sla.mjs') < at0('node --test tests/*.test.js'));
   assert.ok(DOC.indexOf('tools/build_sla.mjs', at0('tools/p0_preflight.mjs')) < at0('git add data/backtest.json'));
   const add = /git add (data\/backtest\.json[\s\S]*?)\n\s+if git diff/.exec(DOC)[1];
-  for (const f of [...TRACKED_LIVE_FILES, 'data/live-update-log.json', 'data/roadmap-90-p0-evidence.json', 'data/update-runs.json', 'app/sla-data.js', 'data/r47-default-log.json']) assert.ok(add.includes(f), `커밋 목록에 없다: ${f}`);
+  for (const f of [...TRACKED_LIVE_FILES, 'data/live-update-log.json', 'data/roadmap-90-p0-evidence.json', 'data/update-runs.json', 'app/sla-data.js', 'data/r47-default-log.json', 'data/macro-snapshots']) assert.ok(add.includes(f), `커밋 목록에 없다: ${f}`);
   assert.match(DOC, /if: failure\(\) \|\| cancelled\(\)/);
   assert.match(DOC, /git add data\/update-runs\.json app\/sla-data\.js\n/, '실패 기록은 두 파일만 커밋한다');
   for (const [, ref] of DOC.matchAll(/uses:\s*[\w./-]+@(\S+)/g)) assert.match(ref, /^[0-9a-f]{40}$/, '외부 액션은 커밋으로 고정한다');
@@ -142,10 +142,25 @@ test('워크플로 — 순서·커밋 목록·실패 기록·액션 고정', () 
   assert.doesNotMatch(DOC, /secrets\.[A-Z_]+\s*\}\}(?!\n)/, '인증키는 env 줄에서만 쓴다');
 });
 
+test('워크플로 — K-Live 스냅숏이 실패하거나 시험을 깨도 수집은 계속하고, 커밋하지 못한 스냅숏은 치운다', () => {
+  const step = (name) => { const i = DOC.indexOf(`- name: ${name}`); assert.ok(i > 0, name); return DOC.slice(i, DOC.indexOf('\n      - name:', i + 1)); };
+  const clean = 'git clean -fdq -- data/macro-snapshots';
+  assert.match(step('K-Live 월별 스냅숏'), /timeout \d+ node tools\/klive_snapshot\.mjs \|\| \{/, '실패해도 다음 단계로 간다');
+  assert.ok(step('K-Live 월별 스냅숏').includes(clean), '반쪽 파일을 남기지 않는다');
+  const tests = step('시험 (실패하면');
+  assert.ok(tests.indexOf('exit 1') < tests.indexOf(clean), '새 스냅숏이 없을 때 실패는 그대로 실패다');
+  assert.ok(tests.lastIndexOf('node --test tests/*.test.js') > tests.indexOf('tools/build_sla.mjs'), '빼고 나면 운영 현황을 다시 만들고 시험한다');
+  const failed = step('실패 기록');
+  assert.ok(failed.indexOf(clean) > 0 && failed.indexOf(clean) < failed.indexOf('tools/build_sla.mjs'), '저장소에 없는 스냅숏을 화면이 세지 않는다');
+});
+
+/* 워크플로는 GitHub 웹에서 따로 붙여 넣으므로 코드보다 늦게 바뀐다. '판' 줄이 다르면 설치 대기, 같으면 한 글자도 달라선 안 된다. */
 test('실제 워크플로와 문서 사본이 같다', (t) => {
   const live = read('.github/workflows/update-data.yml');
-  if (!live.includes('tools/record_update_run.mjs')) {
-    t.skip('워크플로를 아직 바꾸지 않았다 — docs/update-data.workflow.yml 을 GitHub 웹 편집으로 붙여 넣는다');
+  const edition = (text) => /^# 워크플로 판: (\S+)$/m.exec(text)?.[1] ?? '표시 없음';
+  assert.notEqual(edition(DOC), '표시 없음', "docs 사본에 '# 워크플로 판:' 줄이 있어야 한다");
+  if (edition(live) !== edition(DOC)) {
+    t.skip(`설치 대기 — 지금 판 ${edition(live)} → 새 판 ${edition(DOC)}: docs/update-data.workflow.yml 을 GitHub 웹 편집으로 붙여 넣는다`);
     return;
   }
   assert.equal(live, DOC, '.github/workflows/update-data.yml 과 docs/update-data.workflow.yml 이 다르다');
