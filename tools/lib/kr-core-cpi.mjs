@@ -81,6 +81,17 @@ function finish(rows, meta) {
   return { ...meta, rows: out, first: out[0].m, last: out.at(-1).m };
 }
 
+/**
+ * KOSIS 응답에서 근원(농산물및석유류제외지수) 행만 남긴다 — 채점·감사 도구가 함께 쓴다.
+ *  DT_1J22007 응답에는 총지수(QA)·농산물및석유류제외지수(QB)·농산물및석유류(QC)가 같이 온다. 거르지 않고 월별로 담으면
+ *  마지막에 오는 QC 가 근원 자리에 들어간다. 근원 행이 없으면 다른 항목으로 때우지 않고 멈춘다.
+ */
+export function kosisCoreRows(json) {
+  const rows = (Array.isArray(json) ? json : []).filter((r) => squash(r.C1_NM) === CORE_NAME);
+  if (!rows.length) throw new CoreCpiError('item_mismatch', `KOSIS 응답에 '${CORE_NAME}' 항목이 없다`);
+  return rows;
+}
+
 const wantName = (mode) => (mode === 'legacy-headline' ? HEADLINE_NAME : CORE_NAME);
 
 /** KOSIS 응답 → 항목 이름으로 고른 월별 지수. 코드(QA·QB)와 표 번호는 개편 때 바뀔 수 있어 믿지 않는다. */

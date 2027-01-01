@@ -1,6 +1,6 @@
 {
  "schema": "macro-kr3-comparison/v1",
- "generatedAt": "2026-12-17T13:22:55.204Z",
+ "generatedAt": "2027-01-01T00:12:07.630Z",
  "window": {
   "start": "2016-12",
   "end": "2026-11",
@@ -5820,10 +5820,10 @@
    "months": 120,
    "signalMonths": 106,
    "seasonCounts": {
-    "summer": 17,
-    "spring": 25,
-    "winter": 29,
-    "autumn": 33
+    "summer": 28,
+    "spring": 10,
+    "autumn": 45,
+    "winter": 21
    },
    "transitions": [
     {
@@ -5832,27 +5832,22 @@
      "to": "spring"
     },
     {
-     "m": "2019-01",
+     "m": "2018-12",
      "from": "spring",
-     "to": "winter"
-    },
-    {
-     "m": "2019-05",
-     "from": "winter",
      "to": "autumn"
     },
     {
-     "m": "2019-09",
+     "m": "2019-02",
      "from": "autumn",
      "to": "winter"
     },
     {
-     "m": "2019-11",
+     "m": "2019-04",
      "from": "winter",
      "to": "autumn"
     },
     {
-     "m": "2020-02",
+     "m": "2019-07",
      "from": "autumn",
      "to": "winter"
     },
@@ -5862,122 +5857,47 @@
      "to": "autumn"
     },
     {
-     "m": "2020-06",
+     "m": "2020-11",
      "from": "autumn",
      "to": "winter"
     },
     {
-     "m": "2020-09",
+     "m": "2021-03",
      "from": "winter",
-     "to": "autumn"
-    },
-    {
-     "m": "2021-02",
-     "from": "autumn",
-     "to": "spring"
-    },
-    {
-     "m": "2021-04",
-     "from": "spring",
      "to": "summer"
     },
     {
-     "m": "2021-07",
+     "m": "2021-09",
      "from": "summer",
      "to": "spring"
     },
     {
-     "m": "2021-10",
+     "m": "2021-12",
      "from": "spring",
      "to": "summer"
     },
     {
-     "m": "2022-02",
+     "m": "2023-02",
      "from": "summer",
-     "to": "spring"
+     "to": "autumn"
     },
     {
-     "m": "2022-05",
-     "from": "spring",
+     "m": "2023-06",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2023-12",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2026-05",
+     "from": "autumn",
      "to": "summer"
     },
     {
-     "m": "2022-08",
-     "from": "summer",
-     "to": "spring"
-    },
-    {
-     "m": "2023-01",
-     "from": "spring",
-     "to": "winter"
-    },
-    {
-     "m": "2023-03",
-     "from": "winter",
-     "to": "autumn"
-    },
-    {
-     "m": "2023-07",
-     "from": "autumn",
-     "to": "winter"
-    },
-    {
-     "m": "2023-10",
-     "from": "winter",
-     "to": "autumn"
-    },
-    {
-     "m": "2024-01",
-     "from": "autumn",
-     "to": "winter"
-    },
-    {
-     "m": "2024-04",
-     "from": "winter",
-     "to": "autumn"
-    },
-    {
-     "m": "2024-07",
-     "from": "autumn",
-     "to": "winter"
-    },
-    {
-     "m": "2024-10",
-     "from": "winter",
-     "to": "autumn"
-    },
-    {
-     "m": "2025-01",
-     "from": "autumn",
-     "to": "winter"
-    },
-    {
-     "m": "2025-03",
-     "from": "winter",
-     "to": "autumn"
-    },
-    {
-     "m": "2025-06",
-     "from": "autumn",
-     "to": "winter"
-    },
-    {
-     "m": "2025-11",
-     "from": "winter",
-     "to": "autumn"
-    },
-    {
-     "m": "2026-02",
-     "from": "autumn",
-     "to": "spring"
-    },
-    {
-     "m": "2026-04",
-     "from": "spring",
-     "to": "summer"
-    },
-    {
-     "m": "2026-08",
+     "m": "2026-10",
      "from": "summer",
      "to": "spring"
     }
@@ -6000,10 +5920,10 @@
    "months": 120,
    "signalMonths": 106,
    "seasonCounts": {
-    "summer": 14,
-    "spring": 29,
-    "winter": 38,
-    "autumn": 23
+    "summer": 23,
+    "spring": 8,
+    "autumn": 52,
+    "winter": 21
    },
    "transitions": [
     {
@@ -6012,27 +5932,22 @@
      "to": "spring"
     },
     {
-     "m": "2019-01",
+     "m": "2018-12",
      "from": "spring",
-     "to": "winter"
-    },
-    {
-     "m": "2019-05",
-     "from": "winter",
      "to": "autumn"
     },
     {
-     "m": "2019-09",
+     "m": "2019-02",
      "from": "autumn",
      "to": "winter"
     },
     {
-     "m": "2019-11",
+     "m": "2019-04",
      "from": "winter",
      "to": "autumn"
     },
     {
-     "m": "2020-02",
+     "m": "2019-07",
      "from": "autumn",
      "to": "winter"
     },
@@ -6042,92 +5957,42 @@
      "to": "autumn"
     },
     {
-     "m": "2020-06",
+     "m": "2020-11",
      "from": "autumn",
      "to": "winter"
     },
     {
-     "m": "2020-09",
+     "m": "2021-03",
      "from": "winter",
-     "to": "autumn"
-    },
-    {
-     "m": "2021-01",
-     "from": "autumn",
-     "to": "spring"
-    },
-    {
-     "m": "2021-04",
-     "from": "spring",
      "to": "summer"
     },
     {
-     "m": "2021-08",
+     "m": "2021-09",
      "from": "summer",
      "to": "spring"
     },
     {
-     "m": "2021-10",
+     "m": "2021-12",
      "from": "spring",
      "to": "summer"
     },
     {
-     "m": "2022-02",
+     "m": "2023-02",
      "from": "summer",
-     "to": "spring"
-    },
-    {
-     "m": "2022-05",
-     "from": "spring",
-     "to": "summer"
-    },
-    {
-     "m": "2022-08",
-     "from": "summer",
-     "to": "spring"
-    },
-    {
-     "m": "2023-01",
-     "from": "spring",
-     "to": "winter"
-    },
-    {
-     "m": "2023-03",
-     "from": "winter",
      "to": "autumn"
     },
     {
-     "m": "2023-07",
+     "m": "2023-06",
      "from": "autumn",
      "to": "winter"
     },
     {
-     "m": "2023-10",
+     "m": "2023-12",
      "from": "winter",
      "to": "autumn"
-    },
-    {
-     "m": "2024-01",
-     "from": "autumn",
-     "to": "winter"
-    },
-    {
-     "m": "2025-03",
-     "from": "winter",
-     "to": "autumn"
-    },
-    {
-     "m": "2025-06",
-     "from": "autumn",
-     "to": "winter"
-    },
-    {
-     "m": "2026-02",
-     "from": "winter",
-     "to": "spring"
     }
    ],
-   "confirmedSeasonLast": "spring",
+   "confirmedSeasonLast": "autumn",
    "concentrationBlockedMonths": 0,
    "concentrationRuleApplied": false,
    "leaveOneOut": {
@@ -6150,29 +6015,24 @@
    "months": 120,
    "signalMonths": 103,
    "seasonCounts": {
-    "spring": 21,
-    "autumn": 34,
-    "winter": 32,
-    "summer": 14
+    "spring": 12,
+    "winter": 37,
+    "autumn": 32,
+    "summer": 20
    },
    "transitions": [
     {
-     "m": "2018-10",
+     "m": "2018-09",
      "from": "spring",
-     "to": "autumn"
-    },
-    {
-     "m": "2019-02",
-     "from": "autumn",
      "to": "winter"
     },
     {
-     "m": "2019-05",
+     "m": "2019-04",
      "from": "winter",
      "to": "autumn"
     },
     {
-     "m": "2019-09",
+     "m": "2019-08",
      "from": "autumn",
      "to": "winter"
     },
@@ -6182,18 +6042,8 @@
      "to": "autumn"
     },
     {
-     "m": "2020-06",
+     "m": "2020-11",
      "from": "autumn",
-     "to": "winter"
-    },
-    {
-     "m": "2020-10",
-     "from": "winter",
-     "to": "summer"
-    },
-    {
-     "m": "2021-01",
-     "from": "summer",
      "to": "spring"
     },
     {
@@ -6202,62 +6052,42 @@
      "to": "summer"
     },
     {
-     "m": "2021-07",
+     "m": "2021-09",
      "from": "summer",
      "to": "spring"
     },
     {
-     "m": "2021-10",
+     "m": "2021-12",
      "from": "spring",
      "to": "summer"
-    },
-    {
-     "m": "2022-02",
-     "from": "summer",
-     "to": "spring"
     },
     {
      "m": "2022-10",
-     "from": "spring",
+     "from": "summer",
      "to": "winter"
     },
     {
-     "m": "2023-03",
+     "m": "2023-02",
      "from": "winter",
      "to": "autumn"
     },
     {
-     "m": "2024-02",
+     "m": "2023-08",
      "from": "autumn",
      "to": "winter"
     },
     {
-     "m": "2024-04",
+     "m": "2025-02",
      "from": "winter",
      "to": "autumn"
     },
     {
-     "m": "2025-01",
+     "m": "2026-05",
      "from": "autumn",
-     "to": "winter"
-    },
-    {
-     "m": "2025-03",
-     "from": "winter",
-     "to": "autumn"
-    },
-    {
-     "m": "2025-07",
-     "from": "autumn",
-     "to": "winter"
-    },
-    {
-     "m": "2026-04",
-     "from": "winter",
      "to": "summer"
     },
     {
-     "m": "2026-08",
+     "m": "2026-10",
      "from": "summer",
      "to": "spring"
     }
@@ -6290,25 +6120,15 @@
    "months": 120,
    "signalMonths": 103,
    "seasonCounts": {
-    "autumn": 15,
-    "winter": 30,
-    "summer": 44,
-    "spring": 9
+    "winter": 20,
+    "spring": 21,
+    "autumn": 20,
+    "summer": 38
    },
    "transitions": [
     {
-     "m": "2019-02",
-     "from": "autumn",
-     "to": "winter"
-    },
-    {
-     "m": "2019-11",
+     "m": "2019-10",
      "from": "winter",
-     "to": "summer"
-    },
-    {
-     "m": "2020-02",
-     "from": "summer",
      "to": "spring"
     },
     {
@@ -6317,77 +6137,82 @@
      "to": "autumn"
     },
     {
-     "m": "2020-06",
+     "m": "2020-11",
      "from": "autumn",
-     "to": "winter"
+     "to": "spring"
     },
     {
-     "m": "2020-09",
-     "from": "winter",
+     "m": "2021-04",
+     "from": "spring",
      "to": "summer"
     },
     {
-     "m": "2022-02",
+     "m": "2021-09",
      "from": "summer",
      "to": "spring"
     },
     {
-     "m": "2022-06",
+     "m": "2021-12",
+     "from": "spring",
+     "to": "summer"
+    },
+    {
+     "m": "2022-08",
+     "from": "summer",
+     "to": "autumn"
+    },
+    {
+     "m": "2022-10",
+     "from": "autumn",
+     "to": "winter"
+    },
+    {
+     "m": "2023-02",
+     "from": "winter",
+     "to": "autumn"
+    },
+    {
+     "m": "2023-06",
+     "from": "autumn",
+     "to": "spring"
+    },
+    {
+     "m": "2023-09",
+     "from": "spring",
+     "to": "winter"
+    },
+    {
+     "m": "2023-12",
+     "from": "winter",
+     "to": "summer"
+    },
+    {
+     "m": "2025-02",
+     "from": "summer",
+     "to": "autumn"
+    },
+    {
+     "m": "2025-04",
+     "from": "autumn",
+     "to": "summer"
+    },
+    {
+     "m": "2025-10",
+     "from": "summer",
+     "to": "spring"
+    },
+    {
+     "m": "2025-12",
      "from": "spring",
      "to": "autumn"
     },
     {
-     "m": "2022-08",
-     "from": "autumn",
-     "to": "winter"
-    },
-    {
-     "m": "2023-05",
-     "from": "winter",
-     "to": "summer"
-    },
-    {
-     "m": "2024-04",
-     "from": "summer",
-     "to": "autumn"
-    },
-    {
-     "m": "2024-11",
+     "m": "2026-05",
      "from": "autumn",
      "to": "summer"
     },
     {
-     "m": "2025-01",
-     "from": "summer",
-     "to": "winter"
-    },
-    {
-     "m": "2025-04",
-     "from": "winter",
-     "to": "summer"
-    },
-    {
-     "m": "2025-07",
-     "from": "summer",
-     "to": "winter"
-    },
-    {
-     "m": "2025-10",
-     "from": "winter",
-     "to": "summer"
-    },
-    {
-     "m": "2026-01",
-     "from": "summer",
-     "to": "winter"
-    },
-    {
-     "m": "2026-04",
-     "from": "winter",
-     "to": "summer"
-    },
-    {
-     "m": "2026-09",
+     "m": "2026-10",
      "from": "summer",
      "to": "spring"
     }
@@ -6419,9 +6244,9 @@
   "KR-C1": {
    "a": "KR-BASE",
    "b": "KR-C1",
-   "seasonSame": 89,
+   "seasonSame": 97,
    "seasonBoth": 104,
-   "seasonAgreePct": 85.6,
+   "seasonAgreePct": 93.3,
    "directionSame": 102,
    "directionBoth": 106,
    "directionAgreePct": 96.2
@@ -6439,9 +6264,9 @@
   "KR-D1": {
    "a": "KR-BASE",
    "b": "KR-D1",
-   "seasonSame": 38,
-   "seasonBoth": 98,
-   "seasonAgreePct": 38.8,
+   "seasonSame": 49,
+   "seasonBoth": 99,
+   "seasonAgreePct": 49.5,
    "directionSame": 56,
    "directionBoth": 103,
    "directionAgreePct": 54.4

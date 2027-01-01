@@ -457,6 +457,13 @@ test('실행기: 기본 창은 §7.7 최소 검증량 미충족, 한국 확장 �
   assert.ok(survey.some((s) => s.window === 'us-two-cycles' && s.scorable === false && typeof s.blockedReason === 'string' && s.blockedReason.length > 0));
 });
 
+test('기록된 채점 결과는 지금 다시 돌린 결과와 같다(낡지 않았다)', () => {
+  /* 입력을 고치고 이 파일을 다시 만들지 않아도 잡는 시험이 없었다. 만들 때의 가지 이름(repoHead)과 그것이 섞인 digest 는 뺀다. */
+  const same = (p) => JSON.parse(JSON.stringify({ ...p, digest: null, generatedFrom: { ...p.generatedFrom, repoHead: null } }));
+  const onDisk = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/roadmap-90-step3-scoring.json'), 'utf8'));
+  assert.deepEqual(same(onDisk), same(run1.payload), 'node tools/roadmap90_step3.mjs 를 다시 돌린다');
+});
+
 test('실행기: 같은 입력이면 digest 가 같다(비트 단위 재현)', () => {
   const again = runStep3({ root: ROOT });
   assert.equal(again.payload.digest, run1.payload.digest);

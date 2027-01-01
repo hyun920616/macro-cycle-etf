@@ -34,6 +34,7 @@ import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import { clopperPearson, round } from './lib/audit-v36.mjs';
+import { kosisCoreRows } from './lib/kr-core-cpi.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const AUDIT = path.join(ROOT, 'audit/v36');
@@ -488,9 +489,8 @@ function parseEcosRowsDict(ids, loadText) {
   return out;
 }
 function parseKosisRows(id, loadText) {
-  const j = JSON.parse(loadText(id));
   const out = new Map();
-  for (const r of Array.isArray(j) ? j : []) {
+  for (const r of kosisCoreRows(JSON.parse(loadText(id)))) {
     const t = String(r.PRD_DE ?? '');
     if (!/^\d{6}$/.test(t)) continue;
     const v = Number(r.DT);

@@ -22,6 +22,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { rollingZ, clip } from '../../engine/cycle.js';
+import { kosisCoreRows } from './kr-core-cpi.mjs';
 
 export const CANDIDATES_REL_PATH = 'data/roadmap-90-step2-candidates.json';
 export const COVERAGE_REL_PATH = 'data/macro-vintage-coverage.json';
@@ -141,12 +142,11 @@ export function parseEcosJson(text) {
   return out;
 }
 
-/** KOSIS 응답(JSON 배열) → Map<'YYYY-MM', number> + 마지막 변경일(vintage_at 후보). */
+/** KOSIS 응답(JSON 배열) → 근원 CPI Map<'YYYY-MM', number> + 마지막 변경일(vintage_at 후보). 항목은 이름으로 고른다(kosisCoreRows). */
 export function parseKosisJson(text) {
-  const rows = JSON.parse(text);
   const out = new Map();
   const lastChanged = new Map();
-  for (const r of Array.isArray(rows) ? rows : []) {
+  for (const r of kosisCoreRows(JSON.parse(text))) {
     const t = String(r.PRD_DE ?? '');
     if (!/^\d{6}$/.test(t)) continue;
     const k = `${t.slice(0, 4)}-${t.slice(4, 6)}`;

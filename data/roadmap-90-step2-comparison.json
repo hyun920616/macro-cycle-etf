@@ -1,6 +1,6 @@
 {
   "schema": "macro-step2-comparison/v1",
-  "digest": "84a5578046c3f5899a4d1ced7f1200cc429d5aa132b54dbf4d297a6699af6ad1",
+  "digest": "eb6f1fa6738cbb36302026c0ad3cb7e2f9536ccb11aff7ac19231055adc28451",
   "generatedFrom": {
     "candidates": "data/roadmap-90-step2-candidates.json",
     "candidatesVersion": "2a.1.0",
@@ -453,29 +453,19 @@
       "months": 120,
       "signalMonths": 120,
       "seasonCounts": {
-        "autumn": 36,
-        "summer": 25,
-        "spring": 27,
-        "winter": 32
+        "winter": 28,
+        "summer": 31,
+        "spring": 21,
+        "autumn": 40
       },
       "transitions": [
         {
           "m": "2017-04",
-          "from": "autumn",
+          "from": "winter",
           "to": "summer"
         },
         {
-          "m": "2017-06",
-          "from": "summer",
-          "to": "spring"
-        },
-        {
-          "m": "2017-10",
-          "from": "spring",
-          "to": "summer"
-        },
-        {
-          "m": "2018-01",
+          "m": "2017-07",
           "from": "summer",
           "to": "spring"
         },
@@ -490,32 +480,17 @@
           "to": "spring"
         },
         {
-          "m": "2018-10",
+          "m": "2019-02",
           "from": "spring",
-          "to": "summer"
-        },
-        {
-          "m": "2019-01",
-          "from": "summer",
           "to": "winter"
         },
         {
-          "m": "2019-05",
+          "m": "2019-04",
           "from": "winter",
           "to": "autumn"
         },
         {
-          "m": "2019-09",
-          "from": "autumn",
-          "to": "winter"
-        },
-        {
-          "m": "2019-11",
-          "from": "winter",
-          "to": "autumn"
-        },
-        {
-          "m": "2020-02",
+          "m": "2019-07",
           "from": "autumn",
           "to": "winter"
         },
@@ -525,102 +500,57 @@
           "to": "autumn"
         },
         {
-          "m": "2020-06",
+          "m": "2020-11",
           "from": "autumn",
           "to": "winter"
         },
         {
-          "m": "2020-09",
+          "m": "2021-03",
           "from": "winter",
-          "to": "autumn"
-        },
-        {
-          "m": "2021-04",
-          "from": "autumn",
           "to": "summer"
         },
         {
-          "m": "2021-07",
+          "m": "2021-09",
           "from": "summer",
           "to": "spring"
         },
         {
-          "m": "2021-10",
+          "m": "2021-12",
           "from": "spring",
           "to": "summer"
         },
         {
-          "m": "2022-02",
+          "m": "2023-02",
           "from": "summer",
-          "to": "spring"
+          "to": "autumn"
         },
         {
-          "m": "2022-05",
-          "from": "spring",
+          "m": "2023-06",
+          "from": "autumn",
+          "to": "winter"
+        },
+        {
+          "m": "2023-12",
+          "from": "winter",
+          "to": "autumn"
+        },
+        {
+          "m": "2025-09",
+          "from": "autumn",
+          "to": "winter"
+        },
+        {
+          "m": "2025-12",
+          "from": "winter",
+          "to": "autumn"
+        },
+        {
+          "m": "2026-05",
+          "from": "autumn",
           "to": "summer"
         },
         {
-          "m": "2022-08",
-          "from": "summer",
-          "to": "spring"
-        },
-        {
-          "m": "2023-03",
-          "from": "spring",
-          "to": "autumn"
-        },
-        {
-          "m": "2023-07",
-          "from": "autumn",
-          "to": "winter"
-        },
-        {
-          "m": "2023-10",
-          "from": "winter",
-          "to": "autumn"
-        },
-        {
-          "m": "2024-01",
-          "from": "autumn",
-          "to": "winter"
-        },
-        {
-          "m": "2024-04",
-          "from": "winter",
-          "to": "autumn"
-        },
-        {
-          "m": "2024-07",
-          "from": "autumn",
-          "to": "winter"
-        },
-        {
-          "m": "2024-10",
-          "from": "winter",
-          "to": "autumn"
-        },
-        {
-          "m": "2025-01",
-          "from": "autumn",
-          "to": "winter"
-        },
-        {
-          "m": "2025-03",
-          "from": "winter",
-          "to": "autumn"
-        },
-        {
-          "m": "2025-06",
-          "from": "autumn",
-          "to": "winter"
-        },
-        {
-          "m": "2026-04",
-          "from": "winter",
-          "to": "summer"
-        },
-        {
-          "m": "2026-08",
+          "m": "2026-10",
           "from": "summer",
           "to": "spring"
         }
@@ -643,7 +573,7 @@
       "last": {
         "m": "2026-11",
         "g": 3,
-        "i": 6.138,
+        "i": 0.407,
         "rawSeason": "summer",
         "season": "spring",
         "status": "pending",
@@ -664,10 +594,10 @@
       "months": 120,
       "signalMonths": 120,
       "seasonCounts": {
-        "autumn": 30,
-        "summer": 19,
-        "spring": 26,
-        "winter": 45
+        "autumn": 39,
+        "summer": 22,
+        "spring": 23,
+        "winter": 36
       },
       "transitions": [
         {
@@ -676,17 +606,7 @@
           "to": "summer"
         },
         {
-          "m": "2017-06",
-          "from": "summer",
-          "to": "spring"
-        },
-        {
-          "m": "2017-10",
-          "from": "spring",
-          "to": "summer"
-        },
-        {
-          "m": "2018-01",
+          "m": "2017-07",
           "from": "summer",
           "to": "spring"
         },
@@ -706,22 +626,12 @@
           "to": "winter"
         },
         {
-          "m": "2019-05",
+          "m": "2019-04",
           "from": "winter",
           "to": "autumn"
         },
         {
-          "m": "2019-09",
-          "from": "autumn",
-          "to": "winter"
-        },
-        {
-          "m": "2019-11",
-          "from": "winter",
-          "to": "autumn"
-        },
-        {
-          "m": "2020-02",
+          "m": "2019-07",
           "from": "autumn",
           "to": "winter"
         },
@@ -731,72 +641,47 @@
           "to": "autumn"
         },
         {
-          "m": "2020-06",
+          "m": "2020-11",
           "from": "autumn",
           "to": "winter"
         },
         {
-          "m": "2020-09",
+          "m": "2021-03",
           "from": "winter",
-          "to": "autumn"
-        },
-        {
-          "m": "2021-04",
-          "from": "autumn",
           "to": "summer"
         },
         {
-          "m": "2021-08",
+          "m": "2021-09",
           "from": "summer",
           "to": "spring"
         },
         {
-          "m": "2021-10",
+          "m": "2021-12",
           "from": "spring",
           "to": "summer"
         },
         {
-          "m": "2022-02",
+          "m": "2022-10",
           "from": "summer",
           "to": "spring"
         },
         {
-          "m": "2022-05",
-          "from": "spring",
-          "to": "summer"
-        },
-        {
-          "m": "2022-08",
-          "from": "summer",
-          "to": "spring"
-        },
-        {
-          "m": "2023-03",
+          "m": "2023-02",
           "from": "spring",
           "to": "autumn"
         },
         {
-          "m": "2023-07",
+          "m": "2023-06",
           "from": "autumn",
           "to": "winter"
         },
         {
-          "m": "2023-10",
+          "m": "2023-12",
           "from": "winter",
           "to": "autumn"
         },
         {
-          "m": "2024-01",
-          "from": "autumn",
-          "to": "winter"
-        },
-        {
-          "m": "2025-03",
-          "from": "winter",
-          "to": "autumn"
-        },
-        {
-          "m": "2025-06",
+          "m": "2025-09",
           "from": "autumn",
           "to": "winter"
         }
@@ -824,7 +709,7 @@
       "last": {
         "m": "2026-11",
         "g": 3,
-        "i": 6.138,
+        "i": 0.407,
         "rawSeason": "summer",
         "season": "winter",
         "status": "pending",
@@ -7658,10 +7543,10 @@
       {
         "m": "2016-12",
         "g": -0.21,
-        "i": 4.819,
+        "i": 0.734,
         "rawSeason": "autumn",
-        "season": "autumn",
-        "status": "confirmed",
+        "season": "winter",
+        "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -7671,9 +7556,9 @@
       {
         "m": "2017-01",
         "g": -0.118,
-        "i": -18.025,
-        "rawSeason": "winter",
-        "season": "autumn",
+        "i": 0.492,
+        "rawSeason": "autumn",
+        "season": "winter",
         "status": "weak",
         "strength": "weak",
         "effectiveWeights": {
@@ -7684,9 +7569,9 @@
       {
         "m": "2017-02",
         "g": 0.071,
-        "i": 4.221,
-        "rawSeason": "autumn",
-        "season": "autumn",
+        "i": -0.306,
+        "rawSeason": "winter",
+        "season": "winter",
         "status": "weak",
         "strength": "weak",
         "effectiveWeights": {
@@ -7697,9 +7582,9 @@
       {
         "m": "2017-03",
         "g": 0.352,
-        "i": 11.86,
+        "i": 0.938,
         "rawSeason": "summer",
-        "season": "autumn",
+        "season": "winter",
         "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
@@ -7710,7 +7595,7 @@
       {
         "m": "2017-04",
         "g": 0.536,
-        "i": 12.85,
+        "i": 1.468,
         "rawSeason": "summer",
         "season": "summer",
         "status": "confirmed",
@@ -7723,7 +7608,20 @@
       {
         "m": "2017-05",
         "g": 0.72,
-        "i": -17.284,
+        "i": -0.298,
+        "rawSeason": "summer",
+        "season": "summer",
+        "status": "weak",
+        "strength": "weak",
+        "effectiveWeights": {
+          "KR-B1": 1
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2017-06",
+        "g": 0.902,
+        "i": -0.937,
         "rawSeason": "spring",
         "season": "summer",
         "status": "pending",
@@ -7734,22 +7632,9 @@
         "blockCoverage": 1
       },
       {
-        "m": "2017-06",
-        "g": 0.902,
-        "i": -22.449,
-        "rawSeason": "spring",
-        "season": "spring",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 1
-        },
-        "blockCoverage": 1
-      },
-      {
         "m": "2017-07",
         "g": 1.082,
-        "i": -18.989,
+        "i": -1.119,
         "rawSeason": "spring",
         "season": "spring",
         "status": "confirmed",
@@ -7762,11 +7647,11 @@
       {
         "m": "2017-08",
         "g": 1.257,
-        "i": -2.79,
+        "i": 0.292,
         "rawSeason": "spring",
         "season": "spring",
-        "status": "confirmed",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -7775,11 +7660,11 @@
       {
         "m": "2017-09",
         "g": 1.34,
-        "i": 14.607,
-        "rawSeason": "summer",
+        "i": -0.1,
+        "rawSeason": "spring",
         "season": "spring",
-        "status": "pending",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -7788,9 +7673,9 @@
       {
         "m": "2017-10",
         "g": 1.521,
-        "i": 31.875,
-        "rawSeason": "summer",
-        "season": "summer",
+        "i": -0.356,
+        "rawSeason": "spring",
+        "season": "spring",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -7801,9 +7686,9 @@
       {
         "m": "2017-11",
         "g": 1.424,
-        "i": 19.944,
-        "rawSeason": "summer",
-        "season": "summer",
+        "i": -0.627,
+        "rawSeason": "spring",
+        "season": "spring",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -7814,10 +7699,10 @@
       {
         "m": "2017-12",
         "g": 1.421,
-        "i": -13.611,
+        "i": -1.174,
         "rawSeason": "spring",
-        "season": "summer",
-        "status": "pending",
+        "season": "spring",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -7827,7 +7712,7 @@
       {
         "m": "2018-01",
         "g": 1.325,
-        "i": -23.507,
+        "i": -0.347,
         "rawSeason": "spring",
         "season": "spring",
         "status": "confirmed",
@@ -7840,11 +7725,11 @@
       {
         "m": "2018-02",
         "g": 1.14,
-        "i": -10.009,
+        "i": -0.289,
         "rawSeason": "spring",
         "season": "spring",
-        "status": "confirmed",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -7853,7 +7738,7 @@
       {
         "m": "2018-03",
         "g": 1.142,
-        "i": 34.63,
+        "i": 2.19,
         "rawSeason": "summer",
         "season": "spring",
         "status": "pending",
@@ -7866,7 +7751,7 @@
       {
         "m": "2018-04",
         "g": 1.139,
-        "i": 19.34,
+        "i": 1.617,
         "rawSeason": "summer",
         "season": "summer",
         "status": "confirmed",
@@ -7879,7 +7764,7 @@
       {
         "m": "2018-05",
         "g": 1.129,
-        "i": 1.176,
+        "i": 1.735,
         "rawSeason": "summer",
         "season": "summer",
         "status": "confirmed",
@@ -7892,7 +7777,7 @@
       {
         "m": "2018-06",
         "g": 0.84,
-        "i": -25.566,
+        "i": -0.386,
         "rawSeason": "spring",
         "season": "summer",
         "status": "pending",
@@ -7905,7 +7790,7 @@
       {
         "m": "2018-07",
         "g": 0.829,
-        "i": -12.591,
+        "i": -0.982,
         "rawSeason": "spring",
         "season": "spring",
         "status": "confirmed",
@@ -7918,7 +7803,7 @@
       {
         "m": "2018-08",
         "g": 0.726,
-        "i": -5.515,
+        "i": -2.064,
         "rawSeason": "spring",
         "season": "spring",
         "status": "confirmed",
@@ -7931,10 +7816,10 @@
       {
         "m": "2018-09",
         "g": 0.623,
-        "i": 25.66,
-        "rawSeason": "summer",
+        "i": -1.497,
+        "rawSeason": "spring",
         "season": "spring",
-        "status": "pending",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -7944,11 +7829,11 @@
       {
         "m": "2018-10",
         "g": 0.244,
-        "i": 44.257,
-        "rawSeason": "summer",
-        "season": "summer",
-        "status": "confirmed",
-        "strength": "strong",
+        "i": -0.118,
+        "rawSeason": "spring",
+        "season": "spring",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -7957,9 +7842,9 @@
       {
         "m": "2018-11",
         "g": 0.048,
-        "i": 31.289,
+        "i": 1.537,
         "rawSeason": "summer",
-        "season": "summer",
+        "season": "spring",
         "status": "weak",
         "strength": "weak",
         "effectiveWeights": {
@@ -7970,9 +7855,9 @@
       {
         "m": "2018-12",
         "g": -0.247,
-        "i": -19.937,
-        "rawSeason": "winter",
-        "season": "summer",
+        "i": 0.828,
+        "rawSeason": "autumn",
+        "season": "spring",
         "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
@@ -7983,10 +7868,10 @@
       {
         "m": "2019-01",
         "g": -0.553,
-        "i": -39.753,
+        "i": -0.612,
         "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
+        "season": "spring",
+        "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -7996,7 +7881,7 @@
       {
         "m": "2019-02",
         "g": -0.881,
-        "i": -34.264,
+        "i": -1.098,
         "rawSeason": "winter",
         "season": "winter",
         "status": "confirmed",
@@ -8009,20 +7894,7 @@
       {
         "m": "2019-03",
         "g": -1.034,
-        "i": -4.103,
-        "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 1
-        },
-        "blockCoverage": 1
-      },
-      {
-        "m": "2019-04",
-        "g": -1.31,
-        "i": 14.13,
+        "i": 0.757,
         "rawSeason": "autumn",
         "season": "winter",
         "status": "pending",
@@ -8033,9 +7905,22 @@
         "blockCoverage": 1
       },
       {
+        "m": "2019-04",
+        "g": -1.31,
+        "i": 1.063,
+        "rawSeason": "autumn",
+        "season": "autumn",
+        "status": "confirmed",
+        "strength": "strong",
+        "effectiveWeights": {
+          "KR-B1": 1
+        },
+        "blockCoverage": 1
+      },
+      {
         "m": "2019-05",
         "g": -1.261,
-        "i": 25.89,
+        "i": 1.025,
         "rawSeason": "autumn",
         "season": "autumn",
         "status": "confirmed",
@@ -8048,33 +7933,7 @@
       {
         "m": "2019-06",
         "g": -1.304,
-        "i": 16.974,
-        "rawSeason": "autumn",
-        "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 1
-        },
-        "blockCoverage": 1
-      },
-      {
-        "m": "2019-07",
-        "g": -1.535,
-        "i": 10.524,
-        "rawSeason": "autumn",
-        "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 1
-        },
-        "blockCoverage": 1
-      },
-      {
-        "m": "2019-08",
-        "g": -1.855,
-        "i": -6.352,
+        "i": -0.908,
         "rawSeason": "winter",
         "season": "autumn",
         "status": "pending",
@@ -8085,9 +7944,35 @@
         "blockCoverage": 1
       },
       {
+        "m": "2019-07",
+        "g": -1.535,
+        "i": -0.446,
+        "rawSeason": "winter",
+        "season": "winter",
+        "status": "confirmed",
+        "strength": "strong",
+        "effectiveWeights": {
+          "KR-B1": 1
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2019-08",
+        "g": -1.855,
+        "i": -1.372,
+        "rawSeason": "winter",
+        "season": "winter",
+        "status": "confirmed",
+        "strength": "strong",
+        "effectiveWeights": {
+          "KR-B1": 1
+        },
+        "blockCoverage": 1
+      },
+      {
         "m": "2019-09",
         "g": -2.145,
-        "i": -7.26,
+        "i": -0.548,
         "rawSeason": "winter",
         "season": "winter",
         "status": "confirmed",
@@ -8100,7 +7985,20 @@
       {
         "m": "2019-10",
         "g": -2.194,
-        "i": 3.978,
+        "i": -0.533,
+        "rawSeason": "winter",
+        "season": "winter",
+        "status": "confirmed",
+        "strength": "strong",
+        "effectiveWeights": {
+          "KR-B1": 1
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2019-11",
+        "g": -2.026,
+        "i": 1.095,
         "rawSeason": "autumn",
         "season": "winter",
         "status": "pending",
@@ -8111,26 +8009,13 @@
         "blockCoverage": 1
       },
       {
-        "m": "2019-11",
-        "g": -2.026,
-        "i": 17.214,
-        "rawSeason": "autumn",
-        "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 1
-        },
-        "blockCoverage": 1
-      },
-      {
         "m": "2019-12",
         "g": -1.66,
-        "i": 4.864,
+        "i": 0.171,
         "rawSeason": "autumn",
-        "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
+        "season": "winter",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8139,11 +8024,11 @@
       {
         "m": "2020-01",
         "g": -1.419,
-        "i": -10.112,
-        "rawSeason": "winter",
-        "season": "autumn",
-        "status": "pending",
-        "strength": "strong",
+        "i": 0.189,
+        "rawSeason": "autumn",
+        "season": "winter",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8152,7 +8037,7 @@
       {
         "m": "2020-02",
         "g": -1.086,
-        "i": -10.198,
+        "i": -0.817,
         "rawSeason": "winter",
         "season": "winter",
         "status": "confirmed",
@@ -8165,7 +8050,7 @@
       {
         "m": "2020-03",
         "g": -0.971,
-        "i": 4.324,
+        "i": 0.984,
         "rawSeason": "autumn",
         "season": "winter",
         "status": "pending",
@@ -8178,7 +8063,7 @@
       {
         "m": "2020-04",
         "g": -0.965,
-        "i": 3.26,
+        "i": 0.336,
         "rawSeason": "autumn",
         "season": "autumn",
         "status": "confirmed",
@@ -8191,7 +8076,20 @@
       {
         "m": "2020-05",
         "g": -1.522,
-        "i": -14.242,
+        "i": 0.336,
+        "rawSeason": "autumn",
+        "season": "autumn",
+        "status": "confirmed",
+        "strength": "strong",
+        "effectiveWeights": {
+          "KR-B1": 1
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2020-06",
+        "g": -1.966,
+        "i": -0.419,
         "rawSeason": "winter",
         "season": "autumn",
         "status": "pending",
@@ -8202,24 +8100,11 @@
         "blockCoverage": 1
       },
       {
-        "m": "2020-06",
-        "g": -1.966,
-        "i": -20.562,
-        "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 1
-        },
-        "blockCoverage": 1
-      },
-      {
         "m": "2020-07",
         "g": -2.283,
-        "i": -12.92,
-        "rawSeason": "winter",
-        "season": "winter",
+        "i": 0.565,
+        "rawSeason": "autumn",
+        "season": "autumn",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -8230,11 +8115,11 @@
       {
         "m": "2020-08",
         "g": -2.014,
-        "i": 12.883,
+        "i": 0.181,
         "rawSeason": "autumn",
-        "season": "winter",
-        "status": "pending",
-        "strength": "strong",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8243,11 +8128,11 @@
       {
         "m": "2020-09",
         "g": -1.757,
-        "i": 42.287,
+        "i": -0.282,
         "rawSeason": "autumn",
         "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8256,10 +8141,10 @@
       {
         "m": "2020-10",
         "g": -1.158,
-        "i": 47.858,
-        "rawSeason": "autumn",
+        "i": -0.828,
+        "rawSeason": "winter",
         "season": "autumn",
-        "status": "confirmed",
+        "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -8269,9 +8154,9 @@
       {
         "m": "2020-11",
         "g": -0.794,
-        "i": 21.398,
-        "rawSeason": "autumn",
-        "season": "autumn",
+        "i": -0.74,
+        "rawSeason": "winter",
+        "season": "winter",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -8282,11 +8167,11 @@
       {
         "m": "2020-12",
         "g": -0.426,
-        "i": -21.973,
+        "i": 0.241,
         "rawSeason": "winter",
-        "season": "autumn",
-        "status": "pending",
-        "strength": "strong",
+        "season": "winter",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8295,9 +8180,9 @@
       {
         "m": "2021-01",
         "g": -0.058,
-        "i": -31.912,
+        "i": 0.241,
         "rawSeason": "winter",
-        "season": "autumn",
+        "season": "winter",
         "status": "weak",
         "strength": "weak",
         "effectiveWeights": {
@@ -8308,9 +8193,9 @@
       {
         "m": "2021-02",
         "g": 0.31,
-        "i": -16.781,
-        "rawSeason": "spring",
-        "season": "autumn",
+        "i": 2.234,
+        "rawSeason": "summer",
+        "season": "winter",
         "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
@@ -8321,10 +8206,10 @@
       {
         "m": "2021-03",
         "g": 0.795,
-        "i": 37.73,
+        "i": 0.728,
         "rawSeason": "summer",
-        "season": "autumn",
-        "status": "pending",
+        "season": "summer",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -8334,7 +8219,7 @@
       {
         "m": "2021-04",
         "g": 1.163,
-        "i": 44.926,
+        "i": 0.767,
         "rawSeason": "summer",
         "season": "summer",
         "status": "confirmed",
@@ -8347,10 +8232,10 @@
       {
         "m": "2021-05",
         "g": 1.651,
-        "i": 10.873,
-        "rawSeason": "summer",
+        "i": -0.807,
+        "rawSeason": "spring",
         "season": "summer",
-        "status": "confirmed",
+        "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -8360,11 +8245,11 @@
       {
         "m": "2021-06",
         "g": 2.125,
-        "i": -25.055,
+        "i": 0.054,
         "rawSeason": "spring",
         "season": "summer",
-        "status": "pending",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8373,11 +8258,11 @@
       {
         "m": "2021-07",
         "g": 2.565,
-        "i": -27.908,
+        "i": -0.068,
         "rawSeason": "spring",
-        "season": "spring",
-        "status": "confirmed",
-        "strength": "strong",
+        "season": "summer",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8386,10 +8271,10 @@
       {
         "m": "2021-08",
         "g": 2.844,
-        "i": -11.191,
+        "i": -0.326,
         "rawSeason": "spring",
-        "season": "spring",
-        "status": "confirmed",
+        "season": "summer",
+        "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -8399,7 +8284,33 @@
       {
         "m": "2021-09",
         "g": 2.519,
-        "i": 8.848,
+        "i": -0.367,
+        "rawSeason": "spring",
+        "season": "spring",
+        "status": "confirmed",
+        "strength": "strong",
+        "effectiveWeights": {
+          "KR-B1": 1
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2021-10",
+        "g": 2.224,
+        "i": 0.034,
+        "rawSeason": "spring",
+        "season": "spring",
+        "status": "weak",
+        "strength": "weak",
+        "effectiveWeights": {
+          "KR-B1": 1
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2021-11",
+        "g": 1.735,
+        "i": 0.902,
         "rawSeason": "summer",
         "season": "spring",
         "status": "pending",
@@ -8410,35 +8321,9 @@
         "blockCoverage": 1
       },
       {
-        "m": "2021-10",
-        "g": 2.224,
-        "i": 21.133,
-        "rawSeason": "summer",
-        "season": "summer",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 1
-        },
-        "blockCoverage": 1
-      },
-      {
-        "m": "2021-11",
-        "g": 1.735,
-        "i": 9.227,
-        "rawSeason": "summer",
-        "season": "summer",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 1
-        },
-        "blockCoverage": 1
-      },
-      {
         "m": "2021-12",
         "g": 1.275,
-        "i": 2.107,
+        "i": 0.717,
         "rawSeason": "summer",
         "season": "summer",
         "status": "confirmed",
@@ -8451,10 +8336,10 @@
       {
         "m": "2022-01",
         "g": 0.938,
-        "i": -13.034,
-        "rawSeason": "spring",
+        "i": 0.797,
+        "rawSeason": "summer",
         "season": "summer",
-        "status": "pending",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -8464,9 +8349,9 @@
       {
         "m": "2022-02",
         "g": 0.714,
-        "i": -1.588,
-        "rawSeason": "spring",
-        "season": "spring",
+        "i": 0.793,
+        "rawSeason": "summer",
+        "season": "summer",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -8477,9 +8362,9 @@
       {
         "m": "2022-03",
         "g": 0.915,
-        "i": -5.281,
-        "rawSeason": "spring",
-        "season": "spring",
+        "i": 1.323,
+        "rawSeason": "summer",
+        "season": "summer",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -8490,10 +8375,10 @@
       {
         "m": "2022-04",
         "g": 0.692,
-        "i": 26.463,
+        "i": 0.341,
         "rawSeason": "summer",
-        "season": "spring",
-        "status": "pending",
+        "season": "summer",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -8503,11 +8388,11 @@
       {
         "m": "2022-05",
         "g": 0.475,
-        "i": 20.579,
+        "i": -0.249,
         "rawSeason": "summer",
         "season": "summer",
-        "status": "confirmed",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8516,11 +8401,11 @@
       {
         "m": "2022-06",
         "g": 0.265,
-        "i": 17.975,
+        "i": -0.181,
         "rawSeason": "summer",
         "season": "summer",
-        "status": "confirmed",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8529,10 +8414,10 @@
       {
         "m": "2022-07",
         "g": 0.476,
-        "i": -11.677,
-        "rawSeason": "spring",
+        "i": 1.097,
+        "rawSeason": "summer",
         "season": "summer",
-        "status": "pending",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -8542,9 +8427,9 @@
       {
         "m": "2022-08",
         "g": 0.578,
-        "i": -10.454,
-        "rawSeason": "spring",
-        "season": "spring",
+        "i": 0.45,
+        "rawSeason": "summer",
+        "season": "summer",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -8555,10 +8440,10 @@
       {
         "m": "2022-09",
         "g": 0.261,
-        "i": -14.045,
+        "i": -0.874,
         "rawSeason": "spring",
-        "season": "spring",
-        "status": "confirmed",
+        "season": "summer",
+        "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -8568,9 +8453,9 @@
       {
         "m": "2022-10",
         "g": 0.049,
-        "i": -11.435,
+        "i": -2.026,
         "rawSeason": "spring",
-        "season": "spring",
+        "season": "summer",
         "status": "weak",
         "strength": "weak",
         "effectiveWeights": {
@@ -8581,9 +8466,9 @@
       {
         "m": "2022-11",
         "g": 0.045,
-        "i": -21.266,
+        "i": -0.579,
         "rawSeason": "spring",
-        "season": "spring",
+        "season": "summer",
         "status": "weak",
         "strength": "weak",
         "effectiveWeights": {
@@ -8594,9 +8479,9 @@
       {
         "m": "2022-12",
         "g": -0.067,
-        "i": -14.101,
+        "i": 0.254,
         "rawSeason": "spring",
-        "season": "spring",
+        "season": "summer",
         "status": "weak",
         "strength": "weak",
         "effectiveWeights": {
@@ -8607,9 +8492,9 @@
       {
         "m": "2023-01",
         "g": -0.389,
-        "i": -10.795,
-        "rawSeason": "winter",
-        "season": "spring",
+        "i": 0.976,
+        "rawSeason": "autumn",
+        "season": "summer",
         "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
@@ -8620,10 +8505,10 @@
       {
         "m": "2023-02",
         "g": -1.026,
-        "i": 3.154,
+        "i": 0.538,
         "rawSeason": "autumn",
-        "season": "spring",
-        "status": "pending",
+        "season": "autumn",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -8633,7 +8518,7 @@
       {
         "m": "2023-03",
         "g": -1.232,
-        "i": 9.468,
+        "i": 0.595,
         "rawSeason": "autumn",
         "season": "autumn",
         "status": "confirmed",
@@ -8646,11 +8531,11 @@
       {
         "m": "2023-04",
         "g": -1.644,
-        "i": 15.84,
+        "i": 0.031,
         "rawSeason": "autumn",
         "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8659,20 +8544,7 @@
       {
         "m": "2023-05",
         "g": -1.725,
-        "i": 5.403,
-        "rawSeason": "autumn",
-        "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 1
-        },
-        "blockCoverage": 1
-      },
-      {
-        "m": "2023-06",
-        "g": -2.007,
-        "i": -2.075,
+        "i": -1.034,
         "rawSeason": "winter",
         "season": "autumn",
         "status": "pending",
@@ -8683,9 +8555,22 @@
         "blockCoverage": 1
       },
       {
+        "m": "2023-06",
+        "g": -2.007,
+        "i": -0.772,
+        "rawSeason": "winter",
+        "season": "winter",
+        "status": "confirmed",
+        "strength": "strong",
+        "effectiveWeights": {
+          "KR-B1": 1
+        },
+        "blockCoverage": 1
+      },
+      {
         "m": "2023-07",
         "g": -1.763,
-        "i": -8.816,
+        "i": -0.367,
         "rawSeason": "winter",
         "season": "winter",
         "status": "confirmed",
@@ -8698,11 +8583,11 @@
       {
         "m": "2023-08",
         "g": -1.432,
-        "i": 0.094,
+        "i": -0.384,
         "rawSeason": "winter",
         "season": "winter",
-        "status": "weak",
-        "strength": "weak",
+        "status": "confirmed",
+        "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8711,10 +8596,10 @@
       {
         "m": "2023-09",
         "g": -1.114,
-        "i": 24.182,
-        "rawSeason": "autumn",
+        "i": -1.123,
+        "rawSeason": "winter",
         "season": "winter",
-        "status": "pending",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -8724,9 +8609,9 @@
       {
         "m": "2023-10",
         "g": -1.201,
-        "i": 49.063,
-        "rawSeason": "autumn",
-        "season": "autumn",
+        "i": -1.196,
+        "rawSeason": "winter",
+        "season": "winter",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -8737,10 +8622,10 @@
       {
         "m": "2023-11",
         "g": -1.186,
-        "i": 34.938,
+        "i": 0.475,
         "rawSeason": "autumn",
-        "season": "autumn",
-        "status": "confirmed",
+        "season": "winter",
+        "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -8750,10 +8635,10 @@
       {
         "m": "2023-12",
         "g": -0.977,
-        "i": -19.768,
-        "rawSeason": "winter",
+        "i": 0.328,
+        "rawSeason": "autumn",
         "season": "autumn",
-        "status": "pending",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -8763,11 +8648,11 @@
       {
         "m": "2024-01",
         "g": -0.87,
-        "i": -37.378,
-        "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
-        "strength": "strong",
+        "i": 0.253,
+        "rawSeason": "autumn",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8776,10 +8661,10 @@
       {
         "m": "2024-02",
         "g": -0.668,
-        "i": -32.091,
+        "i": -0.889,
         "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
+        "season": "autumn",
+        "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -8789,11 +8674,11 @@
       {
         "m": "2024-03",
         "g": -0.661,
-        "i": 12.611,
-        "rawSeason": "autumn",
-        "season": "winter",
-        "status": "pending",
-        "strength": "strong",
+        "i": 0.269,
+        "rawSeason": "winter",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8802,11 +8687,11 @@
       {
         "m": "2024-04",
         "g": -0.559,
-        "i": 30.238,
-        "rawSeason": "autumn",
+        "i": 0.049,
+        "rawSeason": "winter",
         "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8815,11 +8700,11 @@
       {
         "m": "2024-05",
         "g": -0.556,
-        "i": 19.615,
-        "rawSeason": "autumn",
+        "i": 0.033,
+        "rawSeason": "winter",
         "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8828,7 +8713,7 @@
       {
         "m": "2024-06",
         "g": -0.359,
-        "i": -10.138,
+        "i": -0.571,
         "rawSeason": "winter",
         "season": "autumn",
         "status": "pending",
@@ -8841,11 +8726,11 @@
       {
         "m": "2024-07",
         "g": -0.359,
-        "i": -22.948,
+        "i": -0.078,
         "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
-        "strength": "strong",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8854,11 +8739,11 @@
       {
         "m": "2024-08",
         "g": -0.263,
-        "i": -13.784,
+        "i": 0.051,
         "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
-        "strength": "strong",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8867,11 +8752,11 @@
       {
         "m": "2024-09",
         "g": -0.459,
-        "i": 4.556,
-        "rawSeason": "autumn",
-        "season": "winter",
-        "status": "pending",
-        "strength": "strong",
+        "i": -0.219,
+        "rawSeason": "winter",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8880,10 +8765,10 @@
       {
         "m": "2024-10",
         "g": -0.557,
-        "i": 25.014,
-        "rawSeason": "autumn",
+        "i": -0.453,
+        "rawSeason": "winter",
         "season": "autumn",
-        "status": "confirmed",
+        "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -8893,11 +8778,11 @@
       {
         "m": "2024-11",
         "g": -0.652,
-        "i": 8.425,
-        "rawSeason": "autumn",
+        "i": -0.004,
+        "rawSeason": "winter",
         "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8906,11 +8791,11 @@
       {
         "m": "2024-12",
         "g": -0.746,
-        "i": -11.414,
+        "i": 0.196,
         "rawSeason": "winter",
         "season": "autumn",
-        "status": "pending",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -8919,9 +8804,9 @@
       {
         "m": "2025-01",
         "g": -0.74,
-        "i": -15.407,
-        "rawSeason": "winter",
-        "season": "winter",
+        "i": 0.502,
+        "rawSeason": "autumn",
+        "season": "autumn",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -8932,10 +8817,10 @@
       {
         "m": "2025-02",
         "g": -1.023,
-        "i": 3.421,
+        "i": 0.591,
         "rawSeason": "autumn",
-        "season": "winter",
-        "status": "pending",
+        "season": "autumn",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -8945,7 +8830,7 @@
       {
         "m": "2025-03",
         "g": -1.395,
-        "i": 32.576,
+        "i": 0.882,
         "rawSeason": "autumn",
         "season": "autumn",
         "status": "confirmed",
@@ -8958,7 +8843,7 @@
       {
         "m": "2025-04",
         "g": -1.372,
-        "i": 18.102,
+        "i": 0.571,
         "rawSeason": "autumn",
         "season": "autumn",
         "status": "confirmed",
@@ -8971,7 +8856,46 @@
       {
         "m": "2025-05",
         "g": -1.159,
-        "i": -7.73,
+        "i": 0.097,
+        "rawSeason": "autumn",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
+        "effectiveWeights": {
+          "KR-B1": 1
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2025-06",
+        "g": -1.047,
+        "i": 0.004,
+        "rawSeason": "autumn",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
+        "effectiveWeights": {
+          "KR-B1": 1
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2025-07",
+        "g": -0.936,
+        "i": -0.067,
+        "rawSeason": "autumn",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
+        "effectiveWeights": {
+          "KR-B1": 1
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2025-08",
+        "g": -0.828,
+        "i": -0.806,
         "rawSeason": "winter",
         "season": "autumn",
         "status": "pending",
@@ -8982,51 +8906,12 @@
         "blockCoverage": 1
       },
       {
-        "m": "2025-06",
-        "g": -1.047,
-        "i": -26.242,
-        "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 1
-        },
-        "blockCoverage": 1
-      },
-      {
-        "m": "2025-07",
-        "g": -0.936,
-        "i": -21.693,
-        "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 1
-        },
-        "blockCoverage": 1
-      },
-      {
-        "m": "2025-08",
-        "g": -0.828,
-        "i": -2.158,
-        "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 1
-        },
-        "blockCoverage": 1
-      },
-      {
         "m": "2025-09",
         "g": -0.442,
-        "i": 22,
-        "rawSeason": "autumn",
+        "i": -2.028,
+        "rawSeason": "winter",
         "season": "winter",
-        "status": "pending",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -9036,8 +8921,8 @@
       {
         "m": "2025-10",
         "g": -0.061,
-        "i": 26.502,
-        "rawSeason": "autumn",
+        "i": -1.012,
+        "rawSeason": "winter",
         "season": "winter",
         "status": "weak",
         "strength": "weak",
@@ -9049,7 +8934,7 @@
       {
         "m": "2025-11",
         "g": -0.152,
-        "i": 10.353,
+        "i": 0.491,
         "rawSeason": "autumn",
         "season": "winter",
         "status": "pending",
@@ -9062,9 +8947,9 @@
       {
         "m": "2025-12",
         "g": -0.24,
-        "i": -10.483,
-        "rawSeason": "winter",
-        "season": "winter",
+        "i": 2.132,
+        "rawSeason": "autumn",
+        "season": "autumn",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -9075,9 +8960,9 @@
       {
         "m": "2026-01",
         "g": -0.047,
-        "i": -8.072,
-        "rawSeason": "winter",
-        "season": "winter",
+        "i": 0.261,
+        "rawSeason": "autumn",
+        "season": "autumn",
         "status": "weak",
         "strength": "weak",
         "effectiveWeights": {
@@ -9088,11 +8973,11 @@
       {
         "m": "2026-02",
         "g": 0.331,
-        "i": -3.294,
-        "rawSeason": "spring",
-        "season": "winter",
-        "status": "pending",
-        "strength": "strong",
+        "i": -0.27,
+        "rawSeason": "summer",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -9101,11 +8986,11 @@
       {
         "m": "2026-03",
         "g": 0.795,
-        "i": 6.454,
+        "i": 0.216,
         "rawSeason": "summer",
-        "season": "winter",
-        "status": "pending",
-        "strength": "strong",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -9114,10 +8999,10 @@
       {
         "m": "2026-04",
         "g": 1.251,
-        "i": 4.836,
+        "i": 0.914,
         "rawSeason": "summer",
-        "season": "summer",
-        "status": "confirmed",
+        "season": "autumn",
+        "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -9127,7 +9012,7 @@
       {
         "m": "2026-05",
         "g": 1.787,
-        "i": 10.815,
+        "i": 0.45,
         "rawSeason": "summer",
         "season": "summer",
         "status": "confirmed",
@@ -9140,11 +9025,11 @@
       {
         "m": "2026-06",
         "g": 2.206,
-        "i": 8.58,
+        "i": -0.142,
         "rawSeason": "summer",
         "season": "summer",
-        "status": "confirmed",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 1
         },
@@ -9153,7 +9038,33 @@
       {
         "m": "2026-07",
         "g": 2.685,
-        "i": -2.496,
+        "i": 0.126,
+        "rawSeason": "summer",
+        "season": "summer",
+        "status": "weak",
+        "strength": "weak",
+        "effectiveWeights": {
+          "KR-B1": 1
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2026-08",
+        "g": 3,
+        "i": -0.045,
+        "rawSeason": "summer",
+        "season": "summer",
+        "status": "weak",
+        "strength": "weak",
+        "effectiveWeights": {
+          "KR-B1": 1
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2026-09",
+        "g": 3,
+        "i": -1.03,
         "rawSeason": "spring",
         "season": "summer",
         "status": "pending",
@@ -9164,35 +9075,9 @@
         "blockCoverage": 1
       },
       {
-        "m": "2026-08",
-        "g": 3,
-        "i": -16.416,
-        "rawSeason": "spring",
-        "season": "spring",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 1
-        },
-        "blockCoverage": 1
-      },
-      {
-        "m": "2026-09",
-        "g": 3,
-        "i": -15.486,
-        "rawSeason": "spring",
-        "season": "spring",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 1
-        },
-        "blockCoverage": 1
-      },
-      {
         "m": "2026-10",
         "g": 3,
-        "i": -6.443,
+        "i": -0.724,
         "rawSeason": "spring",
         "season": "spring",
         "status": "confirmed",
@@ -9205,7 +9090,7 @@
       {
         "m": "2026-11",
         "g": 3,
-        "i": 6.138,
+        "i": 0.407,
         "rawSeason": "summer",
         "season": "spring",
         "status": "pending",
@@ -9220,7 +9105,7 @@
       {
         "m": "2016-12",
         "g": -0.335,
-        "i": 4.819,
+        "i": 0.734,
         "rawSeason": "autumn",
         "season": "autumn",
         "status": "confirmed",
@@ -9234,10 +9119,10 @@
       {
         "m": "2017-01",
         "g": -0.275,
-        "i": -18.025,
-        "rawSeason": "winter",
+        "i": 0.492,
+        "rawSeason": "autumn",
         "season": "autumn",
-        "status": "pending",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -9248,8 +9133,8 @@
       {
         "m": "2017-02",
         "g": -0.053,
-        "i": 4.221,
-        "rawSeason": "autumn",
+        "i": -0.306,
+        "rawSeason": "winter",
         "season": "autumn",
         "status": "weak",
         "strength": "weak",
@@ -9262,7 +9147,7 @@
       {
         "m": "2017-03",
         "g": 0.236,
-        "i": 11.86,
+        "i": 0.938,
         "rawSeason": "summer",
         "season": "autumn",
         "status": "pending",
@@ -9276,7 +9161,7 @@
       {
         "m": "2017-04",
         "g": 0.506,
-        "i": 12.85,
+        "i": 1.468,
         "rawSeason": "summer",
         "season": "summer",
         "status": "confirmed",
@@ -9290,7 +9175,21 @@
       {
         "m": "2017-05",
         "g": 0.684,
-        "i": -17.284,
+        "i": -0.298,
+        "rawSeason": "summer",
+        "season": "summer",
+        "status": "weak",
+        "strength": "weak",
+        "effectiveWeights": {
+          "KR-B1": 0.6,
+          "KR-B1e": 0.4
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2017-06",
+        "g": 0.907,
+        "i": -0.937,
         "rawSeason": "spring",
         "season": "summer",
         "status": "pending",
@@ -9302,23 +9201,9 @@
         "blockCoverage": 1
       },
       {
-        "m": "2017-06",
-        "g": 0.907,
-        "i": -22.449,
-        "rawSeason": "spring",
-        "season": "spring",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 0.6,
-          "KR-B1e": 0.4
-        },
-        "blockCoverage": 1
-      },
-      {
         "m": "2017-07",
         "g": 0.953,
-        "i": -18.989,
+        "i": -1.119,
         "rawSeason": "spring",
         "season": "spring",
         "status": "confirmed",
@@ -9332,11 +9217,11 @@
       {
         "m": "2017-08",
         "g": 1.058,
-        "i": -2.79,
+        "i": 0.292,
         "rawSeason": "spring",
         "season": "spring",
-        "status": "confirmed",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -9346,11 +9231,11 @@
       {
         "m": "2017-09",
         "g": 1.069,
-        "i": 14.607,
-        "rawSeason": "summer",
+        "i": -0.1,
+        "rawSeason": "spring",
         "season": "spring",
-        "status": "pending",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -9360,9 +9245,9 @@
       {
         "m": "2017-10",
         "g": 1.214,
-        "i": 31.875,
-        "rawSeason": "summer",
-        "season": "summer",
+        "i": -0.356,
+        "rawSeason": "spring",
+        "season": "spring",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -9374,9 +9259,9 @@
       {
         "m": "2017-11",
         "g": 1.352,
-        "i": 19.944,
-        "rawSeason": "summer",
-        "season": "summer",
+        "i": -0.627,
+        "rawSeason": "spring",
+        "season": "spring",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -9388,10 +9273,10 @@
       {
         "m": "2017-12",
         "g": 1.227,
-        "i": -13.611,
+        "i": -1.174,
         "rawSeason": "spring",
-        "season": "summer",
-        "status": "pending",
+        "season": "spring",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -9402,7 +9287,7 @@
       {
         "m": "2018-01",
         "g": 1.091,
-        "i": -23.507,
+        "i": -0.347,
         "rawSeason": "spring",
         "season": "spring",
         "status": "confirmed",
@@ -9416,11 +9301,11 @@
       {
         "m": "2018-02",
         "g": 0.758,
-        "i": -10.009,
+        "i": -0.289,
         "rawSeason": "spring",
         "season": "spring",
-        "status": "confirmed",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -9430,7 +9315,7 @@
       {
         "m": "2018-03",
         "g": 0.89,
-        "i": 34.63,
+        "i": 2.19,
         "rawSeason": "summer",
         "season": "spring",
         "status": "pending",
@@ -9444,7 +9329,7 @@
       {
         "m": "2018-04",
         "g": 0.832,
-        "i": 19.34,
+        "i": 1.617,
         "rawSeason": "summer",
         "season": "summer",
         "status": "confirmed",
@@ -9458,7 +9343,7 @@
       {
         "m": "2018-05",
         "g": 0.793,
-        "i": 1.176,
+        "i": 1.735,
         "rawSeason": "summer",
         "season": "summer",
         "status": "confirmed",
@@ -9472,7 +9357,7 @@
       {
         "m": "2018-06",
         "g": 0.415,
-        "i": -25.566,
+        "i": -0.386,
         "rawSeason": "spring",
         "season": "summer",
         "status": "pending",
@@ -9486,7 +9371,7 @@
       {
         "m": "2018-07",
         "g": 0.494,
-        "i": -12.591,
+        "i": -0.982,
         "rawSeason": "spring",
         "season": "spring",
         "status": "confirmed",
@@ -9500,7 +9385,7 @@
       {
         "m": "2018-08",
         "g": 0.381,
-        "i": -5.515,
+        "i": -2.064,
         "rawSeason": "spring",
         "season": "spring",
         "status": "confirmed",
@@ -9514,10 +9399,10 @@
       {
         "m": "2018-09",
         "g": 0.399,
-        "i": 25.66,
-        "rawSeason": "summer",
+        "i": -1.497,
+        "rawSeason": "spring",
         "season": "spring",
-        "status": "pending",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -9528,8 +9413,8 @@
       {
         "m": "2018-10",
         "g": 0.143,
-        "i": 44.257,
-        "rawSeason": "summer",
+        "i": -0.118,
+        "rawSeason": "spring",
         "season": "spring",
         "status": "weak",
         "strength": "weak",
@@ -9542,7 +9427,7 @@
       {
         "m": "2018-11",
         "g": -0.053,
-        "i": 31.289,
+        "i": 1.537,
         "rawSeason": "summer",
         "season": "spring",
         "status": "weak",
@@ -9556,8 +9441,8 @@
       {
         "m": "2018-12",
         "g": -0.088,
-        "i": -19.937,
-        "rawSeason": "spring",
+        "i": 0.828,
+        "rawSeason": "summer",
         "season": "spring",
         "status": "weak",
         "strength": "weak",
@@ -9570,7 +9455,7 @@
       {
         "m": "2019-01",
         "g": -0.315,
-        "i": -39.753,
+        "i": -0.612,
         "rawSeason": "winter",
         "season": "spring",
         "status": "pending",
@@ -9584,7 +9469,7 @@
       {
         "m": "2019-02",
         "g": -0.436,
-        "i": -34.264,
+        "i": -1.098,
         "rawSeason": "winter",
         "season": "winter",
         "status": "confirmed",
@@ -9598,21 +9483,7 @@
       {
         "m": "2019-03",
         "g": -0.787,
-        "i": -4.103,
-        "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 0.6,
-          "KR-B1e": 0.4
-        },
-        "blockCoverage": 1
-      },
-      {
-        "m": "2019-04",
-        "g": -1.099,
-        "i": 14.13,
+        "i": 0.757,
         "rawSeason": "autumn",
         "season": "winter",
         "status": "pending",
@@ -9624,9 +9495,23 @@
         "blockCoverage": 1
       },
       {
+        "m": "2019-04",
+        "g": -1.099,
+        "i": 1.063,
+        "rawSeason": "autumn",
+        "season": "autumn",
+        "status": "confirmed",
+        "strength": "strong",
+        "effectiveWeights": {
+          "KR-B1": 0.6,
+          "KR-B1e": 0.4
+        },
+        "blockCoverage": 1
+      },
+      {
         "m": "2019-05",
         "g": -1.146,
-        "i": 25.89,
+        "i": 1.025,
         "rawSeason": "autumn",
         "season": "autumn",
         "status": "confirmed",
@@ -9640,35 +9525,7 @@
       {
         "m": "2019-06",
         "g": -1.141,
-        "i": 16.974,
-        "rawSeason": "autumn",
-        "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 0.6,
-          "KR-B1e": 0.4
-        },
-        "blockCoverage": 1
-      },
-      {
-        "m": "2019-07",
-        "g": -1.277,
-        "i": 10.524,
-        "rawSeason": "autumn",
-        "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 0.6,
-          "KR-B1e": 0.4
-        },
-        "blockCoverage": 1
-      },
-      {
-        "m": "2019-08",
-        "g": -1.535,
-        "i": -6.352,
+        "i": -0.908,
         "rawSeason": "winter",
         "season": "autumn",
         "status": "pending",
@@ -9680,9 +9537,37 @@
         "blockCoverage": 1
       },
       {
+        "m": "2019-07",
+        "g": -1.277,
+        "i": -0.446,
+        "rawSeason": "winter",
+        "season": "winter",
+        "status": "confirmed",
+        "strength": "strong",
+        "effectiveWeights": {
+          "KR-B1": 0.6,
+          "KR-B1e": 0.4
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2019-08",
+        "g": -1.535,
+        "i": -1.372,
+        "rawSeason": "winter",
+        "season": "winter",
+        "status": "confirmed",
+        "strength": "strong",
+        "effectiveWeights": {
+          "KR-B1": 0.6,
+          "KR-B1e": 0.4
+        },
+        "blockCoverage": 1
+      },
+      {
         "m": "2019-09",
         "g": -1.807,
-        "i": -7.26,
+        "i": -0.548,
         "rawSeason": "winter",
         "season": "winter",
         "status": "confirmed",
@@ -9696,7 +9581,21 @@
       {
         "m": "2019-10",
         "g": -1.888,
-        "i": 3.978,
+        "i": -0.533,
+        "rawSeason": "winter",
+        "season": "winter",
+        "status": "confirmed",
+        "strength": "strong",
+        "effectiveWeights": {
+          "KR-B1": 0.6,
+          "KR-B1e": 0.4
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2019-11",
+        "g": -1.772,
+        "i": 1.095,
         "rawSeason": "autumn",
         "season": "winter",
         "status": "pending",
@@ -9708,27 +9607,13 @@
         "blockCoverage": 1
       },
       {
-        "m": "2019-11",
-        "g": -1.772,
-        "i": 17.214,
-        "rawSeason": "autumn",
-        "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 0.6,
-          "KR-B1e": 0.4
-        },
-        "blockCoverage": 1
-      },
-      {
         "m": "2019-12",
         "g": -1.599,
-        "i": 4.864,
+        "i": 0.171,
         "rawSeason": "autumn",
-        "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
+        "season": "winter",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -9738,11 +9623,11 @@
       {
         "m": "2020-01",
         "g": -1.459,
-        "i": -10.112,
-        "rawSeason": "winter",
-        "season": "autumn",
-        "status": "pending",
-        "strength": "strong",
+        "i": 0.189,
+        "rawSeason": "autumn",
+        "season": "winter",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -9752,7 +9637,7 @@
       {
         "m": "2020-02",
         "g": -1.187,
-        "i": -10.198,
+        "i": -0.817,
         "rawSeason": "winter",
         "season": "winter",
         "status": "confirmed",
@@ -9766,7 +9651,7 @@
       {
         "m": "2020-03",
         "g": -1.021,
-        "i": 4.324,
+        "i": 0.984,
         "rawSeason": "autumn",
         "season": "winter",
         "status": "pending",
@@ -9780,7 +9665,7 @@
       {
         "m": "2020-04",
         "g": -0.829,
-        "i": 3.26,
+        "i": 0.336,
         "rawSeason": "autumn",
         "season": "autumn",
         "status": "confirmed",
@@ -9794,7 +9679,21 @@
       {
         "m": "2020-05",
         "g": -1.119,
-        "i": -14.242,
+        "i": 0.336,
+        "rawSeason": "autumn",
+        "season": "autumn",
+        "status": "confirmed",
+        "strength": "strong",
+        "effectiveWeights": {
+          "KR-B1": 0.6,
+          "KR-B1e": 0.4
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2020-06",
+        "g": -1.61,
+        "i": -0.419,
         "rawSeason": "winter",
         "season": "autumn",
         "status": "pending",
@@ -9806,25 +9705,11 @@
         "blockCoverage": 1
       },
       {
-        "m": "2020-06",
-        "g": -1.61,
-        "i": -20.562,
-        "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 0.6,
-          "KR-B1e": 0.4
-        },
-        "blockCoverage": 1
-      },
-      {
         "m": "2020-07",
         "g": -2.073,
-        "i": -12.92,
-        "rawSeason": "winter",
-        "season": "winter",
+        "i": 0.565,
+        "rawSeason": "autumn",
+        "season": "autumn",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -9836,11 +9721,11 @@
       {
         "m": "2020-08",
         "g": -2.018,
-        "i": 12.883,
+        "i": 0.181,
         "rawSeason": "autumn",
-        "season": "winter",
-        "status": "pending",
-        "strength": "strong",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -9850,11 +9735,11 @@
       {
         "m": "2020-09",
         "g": -1.637,
-        "i": 42.287,
+        "i": -0.282,
         "rawSeason": "autumn",
         "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -9864,10 +9749,10 @@
       {
         "m": "2020-10",
         "g": -1.117,
-        "i": 47.858,
-        "rawSeason": "autumn",
+        "i": -0.828,
+        "rawSeason": "winter",
         "season": "autumn",
-        "status": "confirmed",
+        "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -9878,9 +9763,9 @@
       {
         "m": "2020-11",
         "g": -0.682,
-        "i": 21.398,
-        "rawSeason": "autumn",
-        "season": "autumn",
+        "i": -0.74,
+        "rawSeason": "winter",
+        "season": "winter",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -9892,11 +9777,11 @@
       {
         "m": "2020-12",
         "g": -0.417,
-        "i": -21.973,
+        "i": 0.241,
         "rawSeason": "winter",
-        "season": "autumn",
-        "status": "pending",
-        "strength": "strong",
+        "season": "winter",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -9906,9 +9791,9 @@
       {
         "m": "2021-01",
         "g": -0.021,
-        "i": -31.912,
+        "i": 0.241,
         "rawSeason": "winter",
-        "season": "autumn",
+        "season": "winter",
         "status": "weak",
         "strength": "weak",
         "effectiveWeights": {
@@ -9920,9 +9805,9 @@
       {
         "m": "2021-02",
         "g": 0.272,
-        "i": -16.781,
-        "rawSeason": "spring",
-        "season": "autumn",
+        "i": 2.234,
+        "rawSeason": "summer",
+        "season": "winter",
         "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
@@ -9934,10 +9819,10 @@
       {
         "m": "2021-03",
         "g": 0.766,
-        "i": 37.73,
+        "i": 0.728,
         "rawSeason": "summer",
-        "season": "autumn",
-        "status": "pending",
+        "season": "summer",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -9948,7 +9833,7 @@
       {
         "m": "2021-04",
         "g": 1.072,
-        "i": 44.926,
+        "i": 0.767,
         "rawSeason": "summer",
         "season": "summer",
         "status": "confirmed",
@@ -9962,10 +9847,10 @@
       {
         "m": "2021-05",
         "g": 1.433,
-        "i": 10.873,
-        "rawSeason": "summer",
+        "i": -0.807,
+        "rawSeason": "spring",
         "season": "summer",
-        "status": "confirmed",
+        "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -9976,7 +9861,7 @@
       {
         "m": "2021-06",
         "g": 2.096,
-        "i": -25.055,
+        "i": 0.054,
         "rawSeason": "spring",
         "season": "summer",
         "status": "weak",
@@ -9990,11 +9875,11 @@
       {
         "m": "2021-07",
         "g": 2.739,
-        "i": -27.908,
+        "i": -0.068,
         "rawSeason": "spring",
         "season": "summer",
-        "status": "pending",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -10004,10 +9889,10 @@
       {
         "m": "2021-08",
         "g": 2.844,
-        "i": -11.191,
+        "i": -0.326,
         "rawSeason": "spring",
-        "season": "spring",
-        "status": "confirmed",
+        "season": "summer",
+        "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 1
@@ -10017,10 +9902,10 @@
       {
         "m": "2021-09",
         "g": 2.712,
-        "i": 8.848,
-        "rawSeason": "summer",
+        "i": -0.367,
+        "rawSeason": "spring",
         "season": "spring",
-        "status": "pending",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -10031,11 +9916,11 @@
       {
         "m": "2021-10",
         "g": 2.534,
-        "i": 21.133,
-        "rawSeason": "summer",
-        "season": "summer",
-        "status": "confirmed",
-        "strength": "strong",
+        "i": 0.034,
+        "rawSeason": "spring",
+        "season": "spring",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -10045,10 +9930,10 @@
       {
         "m": "2021-11",
         "g": 1.925,
-        "i": 9.227,
+        "i": 0.902,
         "rawSeason": "summer",
-        "season": "summer",
-        "status": "confirmed",
+        "season": "spring",
+        "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -10059,7 +9944,7 @@
       {
         "m": "2021-12",
         "g": 1.578,
-        "i": 2.107,
+        "i": 0.717,
         "rawSeason": "summer",
         "season": "summer",
         "status": "confirmed",
@@ -10073,10 +9958,10 @@
       {
         "m": "2022-01",
         "g": 1.348,
-        "i": -13.034,
-        "rawSeason": "spring",
+        "i": 0.797,
+        "rawSeason": "summer",
         "season": "summer",
-        "status": "pending",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -10087,9 +9972,9 @@
       {
         "m": "2022-02",
         "g": 1.212,
-        "i": -1.588,
-        "rawSeason": "spring",
-        "season": "spring",
+        "i": 0.793,
+        "rawSeason": "summer",
+        "season": "summer",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -10101,9 +9986,9 @@
       {
         "m": "2022-03",
         "g": 1.219,
-        "i": -5.281,
-        "rawSeason": "spring",
-        "season": "spring",
+        "i": 1.323,
+        "rawSeason": "summer",
+        "season": "summer",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -10115,10 +10000,10 @@
       {
         "m": "2022-04",
         "g": 0.957,
-        "i": 26.463,
+        "i": 0.341,
         "rawSeason": "summer",
-        "season": "spring",
-        "status": "pending",
+        "season": "summer",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -10129,11 +10014,11 @@
       {
         "m": "2022-05",
         "g": 0.826,
-        "i": 20.579,
+        "i": -0.249,
         "rawSeason": "summer",
         "season": "summer",
-        "status": "confirmed",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -10143,11 +10028,11 @@
       {
         "m": "2022-06",
         "g": 0.66,
-        "i": 17.975,
+        "i": -0.181,
         "rawSeason": "summer",
         "season": "summer",
-        "status": "confirmed",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -10157,10 +10042,10 @@
       {
         "m": "2022-07",
         "g": 0.788,
-        "i": -11.677,
-        "rawSeason": "spring",
+        "i": 1.097,
+        "rawSeason": "summer",
         "season": "summer",
-        "status": "pending",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -10171,9 +10056,9 @@
       {
         "m": "2022-08",
         "g": 0.686,
-        "i": -10.454,
-        "rawSeason": "spring",
-        "season": "spring",
+        "i": 0.45,
+        "rawSeason": "summer",
+        "season": "summer",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -10185,10 +10070,10 @@
       {
         "m": "2022-09",
         "g": 0.442,
-        "i": -14.045,
+        "i": -0.874,
         "rawSeason": "spring",
-        "season": "spring",
-        "status": "confirmed",
+        "season": "summer",
+        "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -10199,7 +10084,7 @@
       {
         "m": "2022-10",
         "g": 0.156,
-        "i": -11.435,
+        "i": -2.026,
         "rawSeason": "spring",
         "season": "spring",
         "status": "confirmed",
@@ -10213,7 +10098,7 @@
       {
         "m": "2022-11",
         "g": 0.117,
-        "i": -21.266,
+        "i": -0.579,
         "rawSeason": "spring",
         "season": "spring",
         "status": "weak",
@@ -10227,7 +10112,7 @@
       {
         "m": "2022-12",
         "g": -0.113,
-        "i": -14.101,
+        "i": 0.254,
         "rawSeason": "spring",
         "season": "spring",
         "status": "weak",
@@ -10241,8 +10126,8 @@
       {
         "m": "2023-01",
         "g": -0.538,
-        "i": -10.795,
-        "rawSeason": "winter",
+        "i": 0.976,
+        "rawSeason": "autumn",
         "season": "spring",
         "status": "pending",
         "strength": "strong",
@@ -10255,10 +10140,10 @@
       {
         "m": "2023-02",
         "g": -1.045,
-        "i": 3.154,
+        "i": 0.538,
         "rawSeason": "autumn",
-        "season": "spring",
-        "status": "pending",
+        "season": "autumn",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -10269,7 +10154,7 @@
       {
         "m": "2023-03",
         "g": -1.273,
-        "i": 9.468,
+        "i": 0.595,
         "rawSeason": "autumn",
         "season": "autumn",
         "status": "confirmed",
@@ -10283,11 +10168,11 @@
       {
         "m": "2023-04",
         "g": -1.444,
-        "i": 15.84,
+        "i": 0.031,
         "rawSeason": "autumn",
         "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -10297,21 +10182,7 @@
       {
         "m": "2023-05",
         "g": -1.537,
-        "i": 5.403,
-        "rawSeason": "autumn",
-        "season": "autumn",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 0.6,
-          "KR-B1e": 0.4
-        },
-        "blockCoverage": 1
-      },
-      {
-        "m": "2023-06",
-        "g": -1.682,
-        "i": -2.075,
+        "i": -1.034,
         "rawSeason": "winter",
         "season": "autumn",
         "status": "pending",
@@ -10323,9 +10194,23 @@
         "blockCoverage": 1
       },
       {
+        "m": "2023-06",
+        "g": -1.682,
+        "i": -0.772,
+        "rawSeason": "winter",
+        "season": "winter",
+        "status": "confirmed",
+        "strength": "strong",
+        "effectiveWeights": {
+          "KR-B1": 0.6,
+          "KR-B1e": 0.4
+        },
+        "blockCoverage": 1
+      },
+      {
         "m": "2023-07",
         "g": -1.608,
-        "i": -8.816,
+        "i": -0.367,
         "rawSeason": "winter",
         "season": "winter",
         "status": "confirmed",
@@ -10339,11 +10224,11 @@
       {
         "m": "2023-08",
         "g": -1.318,
-        "i": 0.094,
+        "i": -0.384,
         "rawSeason": "winter",
         "season": "winter",
-        "status": "weak",
-        "strength": "weak",
+        "status": "confirmed",
+        "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -10353,10 +10238,10 @@
       {
         "m": "2023-09",
         "g": -1.141,
-        "i": 24.182,
-        "rawSeason": "autumn",
+        "i": -1.123,
+        "rawSeason": "winter",
         "season": "winter",
-        "status": "pending",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -10367,9 +10252,9 @@
       {
         "m": "2023-10",
         "g": -1.11,
-        "i": 49.063,
-        "rawSeason": "autumn",
-        "season": "autumn",
+        "i": -1.196,
+        "rawSeason": "winter",
+        "season": "winter",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -10381,10 +10266,10 @@
       {
         "m": "2023-11",
         "g": -1.081,
-        "i": 34.938,
+        "i": 0.475,
         "rawSeason": "autumn",
-        "season": "autumn",
-        "status": "confirmed",
+        "season": "winter",
+        "status": "pending",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -10395,7 +10280,35 @@
       {
         "m": "2023-12",
         "g": -0.735,
-        "i": -19.768,
+        "i": 0.328,
+        "rawSeason": "autumn",
+        "season": "autumn",
+        "status": "confirmed",
+        "strength": "strong",
+        "effectiveWeights": {
+          "KR-B1": 0.6,
+          "KR-B1e": 0.4
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2024-01",
+        "g": -0.51,
+        "i": 0.253,
+        "rawSeason": "autumn",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
+        "effectiveWeights": {
+          "KR-B1": 0.6,
+          "KR-B1e": 0.4
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2024-02",
+        "g": -0.285,
+        "i": -0.889,
         "rawSeason": "winter",
         "season": "autumn",
         "status": "pending",
@@ -10407,41 +10320,13 @@
         "blockCoverage": 1
       },
       {
-        "m": "2024-01",
-        "g": -0.51,
-        "i": -37.378,
-        "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 0.6,
-          "KR-B1e": 0.4
-        },
-        "blockCoverage": 1
-      },
-      {
-        "m": "2024-02",
-        "g": -0.285,
-        "i": -32.091,
-        "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 0.6,
-          "KR-B1e": 0.4
-        },
-        "blockCoverage": 1
-      },
-      {
         "m": "2024-03",
         "g": -0.157,
-        "i": 12.611,
-        "rawSeason": "autumn",
-        "season": "winter",
-        "status": "pending",
-        "strength": "strong",
+        "i": 0.269,
+        "rawSeason": "winter",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -10451,9 +10336,9 @@
       {
         "m": "2024-04",
         "g": -0.129,
-        "i": 30.238,
-        "rawSeason": "autumn",
-        "season": "winter",
+        "i": 0.049,
+        "rawSeason": "winter",
+        "season": "autumn",
         "status": "weak",
         "strength": "weak",
         "effectiveWeights": {
@@ -10465,11 +10350,11 @@
       {
         "m": "2024-05",
         "g": -0.151,
-        "i": 19.615,
-        "rawSeason": "autumn",
-        "season": "winter",
-        "status": "pending",
-        "strength": "strong",
+        "i": 0.033,
+        "rawSeason": "winter",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -10479,9 +10364,9 @@
       {
         "m": "2024-06",
         "g": -0.073,
-        "i": -10.138,
+        "i": -0.571,
         "rawSeason": "winter",
-        "season": "winter",
+        "season": "autumn",
         "status": "weak",
         "strength": "weak",
         "effectiveWeights": {
@@ -10493,9 +10378,9 @@
       {
         "m": "2024-07",
         "g": 0,
-        "i": -22.948,
+        "i": -0.078,
         "rawSeason": "winter",
-        "season": "winter",
+        "season": "autumn",
         "status": "weak",
         "strength": "weak",
         "effectiveWeights": {
@@ -10507,9 +10392,9 @@
       {
         "m": "2024-08",
         "g": 0.085,
-        "i": -13.784,
+        "i": 0.051,
         "rawSeason": "winter",
-        "season": "winter",
+        "season": "autumn",
         "status": "weak",
         "strength": "weak",
         "effectiveWeights": {
@@ -10521,9 +10406,9 @@
       {
         "m": "2024-09",
         "g": -0.031,
-        "i": 4.556,
-        "rawSeason": "autumn",
-        "season": "winter",
+        "i": -0.219,
+        "rawSeason": "winter",
+        "season": "autumn",
         "status": "weak",
         "strength": "weak",
         "effectiveWeights": {
@@ -10535,9 +10420,9 @@
       {
         "m": "2024-10",
         "g": -0.098,
-        "i": 25.014,
-        "rawSeason": "autumn",
-        "season": "winter",
+        "i": -0.453,
+        "rawSeason": "winter",
+        "season": "autumn",
         "status": "weak",
         "strength": "weak",
         "effectiveWeights": {
@@ -10549,9 +10434,9 @@
       {
         "m": "2024-11",
         "g": -0.142,
-        "i": 8.425,
-        "rawSeason": "autumn",
-        "season": "winter",
+        "i": -0.004,
+        "rawSeason": "winter",
+        "season": "autumn",
         "status": "weak",
         "strength": "weak",
         "effectiveWeights": {
@@ -10563,11 +10448,11 @@
       {
         "m": "2024-12",
         "g": -0.294,
-        "i": -11.414,
+        "i": 0.196,
         "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
-        "strength": "strong",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -10577,9 +10462,9 @@
       {
         "m": "2025-01",
         "g": -0.389,
-        "i": -15.407,
-        "rawSeason": "winter",
-        "season": "winter",
+        "i": 0.502,
+        "rawSeason": "autumn",
+        "season": "autumn",
         "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
@@ -10591,10 +10476,10 @@
       {
         "m": "2025-02",
         "g": -0.564,
-        "i": 3.421,
+        "i": 0.591,
         "rawSeason": "autumn",
-        "season": "winter",
-        "status": "pending",
+        "season": "autumn",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -10605,7 +10490,7 @@
       {
         "m": "2025-03",
         "g": -0.934,
-        "i": 32.576,
+        "i": 0.882,
         "rawSeason": "autumn",
         "season": "autumn",
         "status": "confirmed",
@@ -10619,7 +10504,7 @@
       {
         "m": "2025-04",
         "g": -0.93,
-        "i": 18.102,
+        "i": 0.571,
         "rawSeason": "autumn",
         "season": "autumn",
         "status": "confirmed",
@@ -10633,7 +10518,49 @@
       {
         "m": "2025-05",
         "g": -0.844,
-        "i": -7.73,
+        "i": 0.097,
+        "rawSeason": "autumn",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
+        "effectiveWeights": {
+          "KR-B1": 0.6,
+          "KR-B1e": 0.4
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2025-06",
+        "g": -0.638,
+        "i": 0.004,
+        "rawSeason": "autumn",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
+        "effectiveWeights": {
+          "KR-B1": 0.6,
+          "KR-B1e": 0.4
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2025-07",
+        "g": -0.594,
+        "i": -0.067,
+        "rawSeason": "autumn",
+        "season": "autumn",
+        "status": "weak",
+        "strength": "weak",
+        "effectiveWeights": {
+          "KR-B1": 0.6,
+          "KR-B1e": 0.4
+        },
+        "blockCoverage": 1
+      },
+      {
+        "m": "2025-08",
+        "g": -0.515,
+        "i": -0.806,
         "rawSeason": "winter",
         "season": "autumn",
         "status": "pending",
@@ -10645,54 +10572,12 @@
         "blockCoverage": 1
       },
       {
-        "m": "2025-06",
-        "g": -0.638,
-        "i": -26.242,
-        "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 0.6,
-          "KR-B1e": 0.4
-        },
-        "blockCoverage": 1
-      },
-      {
-        "m": "2025-07",
-        "g": -0.594,
-        "i": -21.693,
-        "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 0.6,
-          "KR-B1e": 0.4
-        },
-        "blockCoverage": 1
-      },
-      {
-        "m": "2025-08",
-        "g": -0.515,
-        "i": -2.158,
-        "rawSeason": "winter",
-        "season": "winter",
-        "status": "confirmed",
-        "strength": "strong",
-        "effectiveWeights": {
-          "KR-B1": 0.6,
-          "KR-B1e": 0.4
-        },
-        "blockCoverage": 1
-      },
-      {
         "m": "2025-09",
         "g": -0.261,
-        "i": 22,
-        "rawSeason": "autumn",
+        "i": -2.028,
+        "rawSeason": "winter",
         "season": "winter",
-        "status": "pending",
+        "status": "confirmed",
         "strength": "strong",
         "effectiveWeights": {
           "KR-B1": 0.6,
@@ -10703,8 +10588,8 @@
       {
         "m": "2025-10",
         "g": -0.011,
-        "i": 26.502,
-        "rawSeason": "autumn",
+        "i": -1.012,
+        "rawSeason": "winter",
         "season": "winter",
         "status": "weak",
         "strength": "weak",
@@ -10717,7 +10602,7 @@
       {
         "m": "2025-11",
         "g": 0.018,
-        "i": 10.353,
+        "i": 0.491,
         "rawSeason": "autumn",
         "season": "winter",
         "status": "weak",
@@ -10731,8 +10616,8 @@
       {
         "m": "2025-12",
         "g": -0.061,
-        "i": -10.483,
-        "rawSeason": "winter",
+        "i": 2.132,
+        "rawSeason": "autumn",
         "season": "winter",
         "status": "weak",
         "strength": "weak",
@@ -10745,8 +10630,8 @@
       {
         "m": "2026-01",
         "g": 0.122,
-        "i": -8.072,
-        "rawSeason": "winter",
+        "i": 0.261,
+        "rawSeason": "autumn",
         "season": "winter",
         "status": "weak",
         "strength": "weak",
@@ -10759,11 +10644,11 @@
       {
         "m": "2026-02",
         "g": 0.355,
-        "i": -3.294,
-        "rawSeason": "spring",
+        "i": -0.27,
+        "rawSeason": "summer",
         "season": "winter",
-        "status": "pending",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -10773,11 +10658,11 @@
       {
         "m": "2026-03",
         "g": 0.92,
-        "i": 6.454,
+        "i": 0.216,
         "rawSeason": "summer",
         "season": "winter",
-        "status": "pending",
-        "strength": "strong",
+        "status": "weak",
+        "strength": "weak",
         "effectiveWeights": {
           "KR-B1": 0.6,
           "KR-B1e": 0.4
@@ -10787,7 +10672,7 @@
       {
         "m": "2026-04",
         "g": 1.412,
-        "i": 4.836,
+        "i": 0.914,
         "rawSeason": "summer",
         "season": "winter",
         "status": "weak",
@@ -10801,7 +10686,7 @@
       {
         "m": "2026-05",
         "g": 2.158,
-        "i": 10.815,
+        "i": 0.45,
         "rawSeason": "summer",
         "season": "winter",
         "status": "weak",
@@ -10815,7 +10700,7 @@
       {
         "m": "2026-06",
         "g": 2.206,
-        "i": 8.58,
+        "i": -0.142,
         "rawSeason": "summer",
         "season": "winter",
         "status": "weak",
@@ -10828,8 +10713,8 @@
       {
         "m": "2026-07",
         "g": 2.685,
-        "i": -2.496,
-        "rawSeason": "spring",
+        "i": 0.126,
+        "rawSeason": "summer",
         "season": "winter",
         "status": "weak",
         "strength": "weak",
@@ -10841,8 +10726,8 @@
       {
         "m": "2026-08",
         "g": 3,
-        "i": -16.416,
-        "rawSeason": "spring",
+        "i": -0.045,
+        "rawSeason": "summer",
         "season": "winter",
         "status": "weak",
         "strength": "weak",
@@ -10854,7 +10739,7 @@
       {
         "m": "2026-09",
         "g": 3,
-        "i": -15.486,
+        "i": -1.03,
         "rawSeason": "spring",
         "season": "winter",
         "status": "weak",
@@ -10867,7 +10752,7 @@
       {
         "m": "2026-10",
         "g": 3,
-        "i": -6.443,
+        "i": -0.724,
         "rawSeason": "spring",
         "season": "winter",
         "status": "weak",
@@ -10880,7 +10765,7 @@
       {
         "m": "2026-11",
         "g": 3,
-        "i": 6.138,
+        "i": 0.407,
         "rawSeason": "summer",
         "season": "winter",
         "status": "pending",

@@ -160,15 +160,15 @@
    "window_end": "2026-11",
    "n_months": 119,
    "missing_n": 1,
-   "direction_agree_numerator": 54,
+   "direction_agree_numerator": 58,
    "direction_agree_denominator": 119,
-   "direction_agree_pct": 45.378,
+   "direction_agree_pct": 48.739,
    "ci95_method": "Clopper-Pearson 95%",
-   "ci95_low_pct": 36.231,
-   "ci95_high_pct": 54.761,
-   "pearson_r": 0.2026,
-   "lead_lag_best_k_months": 2,
-   "lead_lag_r_at_best": 0.2794,
+   "ci95_low_pct": 39.472,
+   "ci95_high_pct": 58.072,
+   "pearson_r": 0.0733,
+   "lead_lag_best_k_months": -5,
+   "lead_lag_r_at_best": 0.3224,
    "grade_label": "[참고-개정치]",
    "source_file": "data/macro-snapshots/raw/2026-12/kosis_core_cpi_200501_202612.gz",
    "note": "한국 I 입력. 물가지수 수준 자체의 상승 → 동행지수와 기계적 동행이 아님. 부호 0 은 불일치로 셈. k>0 이면 지표가 동행보다 k개월 선행(corr(ind_t, coinc_{t+k})). N 부족 월: 2026-11."
@@ -758,73 +758,73 @@
    "lagCurve": [
     {
      "k": -6,
-     "r": 0.0485,
+     "r": 0.3074,
      "n": 114
     },
     {
      "k": -5,
-     "r": 0.0668,
+     "r": 0.3224,
      "n": 115
     },
     {
      "k": -4,
-     "r": 0.0687,
+     "r": 0.2669,
      "n": 116
     },
     {
      "k": -3,
-     "r": 0.0635,
+     "r": 0.2144,
      "n": 117
     },
     {
      "k": -2,
-     "r": 0.0775,
+     "r": 0.1479,
      "n": 118
     },
     {
      "k": -1,
-     "r": 0.1289,
+     "r": 0.1088,
      "n": 119
     },
     {
      "k": 0,
-     "r": 0.2026,
+     "r": 0.0733,
      "n": 119
     },
     {
      "k": 1,
-     "r": 0.2741,
+     "r": 0.0963,
      "n": 118
     },
     {
      "k": 2,
-     "r": 0.2794,
+     "r": 0.1572,
      "n": 117
     },
     {
      "k": 3,
-     "r": 0.1916,
+     "r": 0.2246,
      "n": 116
     },
     {
      "k": 4,
-     "r": 0.0358,
+     "r": 0.2263,
      "n": 115
     },
     {
      "k": 5,
-     "r": -0.1037,
+     "r": 0.1461,
      "n": 114
     },
     {
      "k": 6,
-     "r": -0.1429,
+     "r": 0.0296,
      "n": 113
     }
    ],
    "n_months": 119,
-   "agree": 54,
-   "pearson_r": 0.2026
+   "agree": 58,
+   "pearson_r": 0.0733
   },
   {
    "indicator_id": "KR-CPI",

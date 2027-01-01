@@ -6,6 +6,10 @@
   (첨부 PDF `(보도자료) 최근 경기순환기의 기준순환일 설정.pdf`, 6쪽 — 아래 표·문구는 PDF 원문에서 확인)
 - 관련: `data/cycle-labels.json`(라벨 등록부 v1.1.0) · `tools/roadmap90_step3.mjs` · `tools/roadmap90_turningpoint_validation.mjs` · `docs/roadmap-90-step3-report.md` · `docs/cycle-validation-prereg.md` §11.6
 
+> **2027-01-01 정정.** 아래 §3 의 한국 미확정률·최장 연속·§7.5 통과 수와 변형 C(겨울)의 사건·오경보는 물가 입력 오류(근원 자리에 '농산물및석유류')가
+> 섞인 값이다. 기본 창 KR-BASE 는 41.67%(5) → **59.17%(12)**, 변형 C 오경보는 연 1.0 → **0.7** 이다. 전체 대조표는 `docs/data-contract-1b-errata.md` 「정오 2」.
+> 변형 A 의 라벨 매칭(±3 0/3·0/7, ±6 1/3·3/7)과 §4 의 결론은 그대로다. digest `e6d10cbc…` → `c763e15ef17be7da341ef666b26c19582a4b479845d0ca3d99cfde7a9eb59ca0`.
+
 ## 1. 공식 발표 내용 (원문 확인)
 
 | 항목 | 이전 등록값 (2026-12-17) | 2026-12-30 발표 |

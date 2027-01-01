@@ -358,7 +358,7 @@ test('V36-10 coverage-matrix.csv: 헤더 잠금 · 퍼센트 단독 금지(분�
   assert.equal(byId.get('US-ASP-US-V31-with-alerts').grade_label, '[확인불가]');
   assert.equal(byId.get('US-REV-US-V31-false-alarms').numerator, '5');
   assert.equal(byId.get('US-REV-US-V31-false-alarms').excluded_or_unverified_n, '0');
-  assert.equal(byId.get('KR-REV-KR-BASE-unconfirmed').numerator, '50');
+  assert.equal(byId.get('KR-REV-KR-BASE-unconfirmed').numerator, '71'); // 2027-01-01 근원 CPI 항목 수정(50 → 71)
   assert.equal(byId.get('P01-T10Y3M-REVISION-RATE').numerator, '2');
   assert.equal(byId.get('P01-T10Y3M-REVISION-RATE').denominator, '3221');
   assert.equal(byId.get('P01-T10Y3M-ZERO-CROSS').numerator, '0');

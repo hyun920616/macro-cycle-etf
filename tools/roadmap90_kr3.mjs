@@ -29,6 +29,7 @@ import { pathToFileURL } from 'node:url';
 import { monthIndex, monthKeyOf, monthList, evaluateEligibility } from './lib/step2-blocks.mjs';
 import { runModel, agreement } from './lib/step2-harness.mjs';
 import { loadOrFetch, KR3_SERIES } from './fetch_ecos_kr3.mjs';
+import { kosisCoreRows } from './lib/kr-core-cpi.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'data', 'roadmap-90-kr3-comparison.json');
@@ -82,10 +83,9 @@ function ecosCacheMap(file) {
   return out;
 }
 
-function kosisCoreCpi() {
-  const rows = readRawJson('kosis_core_cpi_200501_209912.json');
+export function kosisCoreCpi() {
   const out = new Map();
-  for (const r of rows) {
+  for (const r of kosisCoreRows(readRawJson('kosis_core_cpi_200501_209912.json'))) {
     const t = String(r.PRD_DE ?? '');
     if (!/^\d{6}$/.test(t)) continue;
     const v = Number(r.DT);

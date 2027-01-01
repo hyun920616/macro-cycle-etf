@@ -8,8 +8,11 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import vm from 'node:vm';
 import {
-  CoreCpiError, assertNotHeadline, classifyFailure, collectKrCoreCpi, describeAttempts, pickEcos, pickKosis, redact,
+  CoreCpiError, assertNotHeadline, classifyFailure, collectKrCoreCpi, describeAttempts, kosisCoreRows, pickEcos, pickKosis, redact,
 } from '../tools/lib/kr-core-cpi.mjs';
+import { loadMonthlySeries, loadSnapshot } from '../tools/lib/step2-blocks.mjs';
+import { kosisCoreCpi } from '../tools/roadmap90_kr3.mjs';
+import { loadAllSeries } from '../tools/v36_p0_3.mjs';
 import { fallbackNote, kosisFallbackKr } from '../tools/lib/kosis-fallback.mjs';
 import { decision, readDecisions } from '../tools/lib/decisions.mjs';
 import { compare } from '../tools/compare_kr_core.mjs';
@@ -102,6 +105,18 @@ test('결정값 — 근원(권장)·지금 계산 두 갈래뿐이고 허용되�
   assert.throws(() => decision('krCoreCpi', { data: { krCoreCpi: { ...d.krCoreCpi, value: 'QB' } } }), /허용되지 않는다/);
   const legacy = await collectKrCoreCpi({ mode: 'legacy-headline', headlineRows: HEAD, env: {}, fetchJson: { ecos: async (s) => { assert.equal(`${s.stat}/${s.item}`, '901Y009/0'); return { StatisticSearch: { row: HEAD.map((r) => ({ ITEM_NAME1: '총지수', UNIT_NAME: '2020=100', TIME: r.m.replace('-', ''), DATA_VALUE: String(r.v) })) } }; } } });
   assert.equal(legacy.itemName, '총지수');
+});
+
+test('채점·감사 도구 셋도 근원 항목만 읽는다(예전에는 거르지 않아 농산물및석유류 QC 가 들어갔다)', () => {
+  const core = new Map(pickKosis(KOSIS).rows.map((r) => [r.m, r.v]));
+  assert.equal(core.size, 263);
+  const read = {
+    'step2·step3': loadMonthlySeries(ROOT, { snapshot: loadSnapshot(ROOT, '2026-12'), seriesId: 'KOSIS DT_1J22007/QA' }),
+    kr3: kosisCoreCpi(),
+    'v36 P0-3': loadAllSeries().CORE_CPI.values,
+  };
+  for (const [tool, series] of Object.entries(read)) assert.deepEqual([...series].sort(), [...core].sort(), tool);
+  assert.throws(() => kosisCoreRows(KOSIS.filter((r) => r.C1 !== 'QB')), /항목이 없다/, '근원이 없으면 다른 항목으로 때우지 않는다');
 });
 
 test('영향 범위 — 256개월 비교 숫자를 고정한다(문서 docs/data-contract-1b-errata.md 의 근거)', () => {

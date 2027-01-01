@@ -869,8 +869,8 @@
        "secondaryMonthsMedian": null,
        "definition": "보조=decisionMonth−라벨 월(개월)"
       },
-      "unconfirmedRate": 41.67,
-      "unconfirmedLongestRun": 5,
+      "unconfirmedRate": 59.17,
+      "unconfirmedLongestRun": 12,
       "provisionalLabelsIncluded": [
        "2022-09"
       ],
@@ -917,8 +917,8 @@
        "secondaryMonthsMedian": null,
        "definition": "보조=decisionMonth−라벨 월(개월)"
       },
-      "unconfirmedRate": 53.33,
-      "unconfirmedLongestRun": 15,
+      "unconfirmedRate": 59.17,
+      "unconfirmedLongestRun": 14,
       "provisionalLabelsIncluded": [
        "2022-09"
       ],
