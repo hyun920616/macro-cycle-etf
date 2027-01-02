@@ -318,7 +318,7 @@ test('P1-6 실제 스크립트 — 필수 지표 실패는 여전히 exit 2(fail
     fs.writeFileSync(statusPath, JSON.stringify({ ok: true, lastSuccessAt: '2027-01-01T12:00:00.000Z' }));
     const r = spawnSync(process.execPath, ['tools/build_manual_kr.mjs', '--refresh'], {
       cwd: ROOT,
-      env: { ...process.env, ECOS_API_KEY: '', MCS_RUN_LOG: '1', KR_STATUS_PATH: statusPath },
+      env: { ...process.env, ECOS_API_KEY: '', KR_STATUS_WRITE: '1', KR_STATUS_PATH: statusPath },
       encoding: 'utf8',
       timeout: 60000,
     });
@@ -338,9 +338,9 @@ test('P1-6 실제 스크립트 — 필수 지표 실패는 여전히 exit 2(fail
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
-  /* 시험(환경 없음)은 저장소의 상태 파일을 건드리지 않는다 — 상태 기록은 워크플로(MCS_RUN_LOG=1)나 --write-status 일 때만 */
+  /* 시험(환경 없음)은 저장소의 상태 파일을 건드리지 않는다 — 상태 기록은 워크플로 단계(KR_STATUS_WRITE=1)나 --write-status 일 때만 */
   const src = read('tools/build_manual_kr.mjs');
-  assert.ok(src.includes('MCS_RUN_LOG') && src.includes('KR_STATUS_PATH'));
+  assert.ok(src.includes('KR_STATUS_WRITE') && src.includes('KR_STATUS_PATH'));
 });
 
 test('P1-6 build_cycle — 한국 축 전체 실패 때 prev.kr.latest 6개 값까지 보존한다', () => {
@@ -417,6 +417,7 @@ test('P1-6 워크플로 사본 — 한국 지표 단계는 실패해도 계속(c
   };
   const kr = step('한국 9지표 ECOS 자동 수집');
   assert.match(kr, /id: manual_kr\n\s+continue-on-error: true\n/, '한국 지표 단계만 격리');
+  assert.match(kr, /KR_STATUS_WRITE: '1'/, '상태 기록은 이 단계에서만 켠다(CI 시험 자식 프로세스로 상속되지 않게)');
   assert.match(kr, /node tools\/build_manual_kr\.mjs --refresh/);
   const failStep = step('한국 지표 수집 실패 표시');
   assert.match(failStep, /steps\.manual_kr\.outcome == 'failure'/);

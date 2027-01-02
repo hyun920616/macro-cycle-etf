@@ -278,8 +278,9 @@ export function readKrStatus(file) {
 }
 function writeKrStatus(record) {
   if (DRY) return null;
-  /* 시험(무인자 실행)이 저장소의 상태 파일을 건드리지 않게, 워크플로(MCS_RUN_LOG=1)나 명시 요청 때만 쓴다. */
-  if (!(process.env.MCS_RUN_LOG === '1' || ARGV.includes('--write-status'))) return null;
+  /* 시험·일반 실행이 저장소의 상태 파일을 건드리지 않게, 워크플로 단계가 켜는 KR_STATUS_WRITE=1 이나 --write-status 일 때만 쓴다.
+   * (작업 전체 env 인 MCS_RUN_LOG 를 쓰면 CI 시험이 자식 프로세스로 상속해 실패 상태를 덮어쓴다.) */
+  if (!(process.env.KR_STATUS_WRITE === '1' || ARGV.includes('--write-status'))) return null;
   const file = krStatusPath();
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.tmp`;
