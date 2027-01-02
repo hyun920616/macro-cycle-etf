@@ -1,9 +1,9 @@
 {
  "note": "의도하지 않은 변경을 잡는 고정 해시. 고칠 때는 node tools/repin.mjs --reason=\"...\" 를 쓴다(직접 고치지 않는다).",
  "files": {
-  "app/app.js": "bd68c2857851a94e8a60237d95339862fd36cb463868a5ea50358d6940035575",
+  "app/app.js": "e06d30b8940ec21589b3bb8bb60b820f19ef9a66ca91b64345bffa47948615d4",
   "app/index.html": "a0a52373fec96bdb1716dd2127fbd44d149bf76135420979b7000ee99f83d5c6",
-  "app/sw.js": "ee91b33a1b14f2ea0201ae4cf1c89433d0f0bd5bd029685417e3e1a851617c34",
+  "app/sw.js": "3826a6befe240e9a02b3417c120e380e98dc9cdb56bc542fe989ce9fa6e79bd8",
   "app/styles.css": "476cc42c198328ad0068cb391a8c1900744ce1822ff647258f701dcdc3a3d245",
   "app/manifest.webmanifest": "dbd826d2e5af5f3ba48122852cecee8d6dfc900fe831c95b95618bdb5cf1d2ee",
   "data/data-contract-1b.json": "864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50"
@@ -118,6 +118,30 @@
     "app/sw.js": {
      "from": "213d937eb9a37d19c9927dd284276fdab1c2f2ff10572ed174f859b25106adb3",
      "to": "ee91b33a1b14f2ea0201ae4cf1c89433d0f0bd5bd029685417e3e1a851617c34"
+    }
+   }
+  },
+  {
+   "at": "2027-01-02",
+   "reason": "2027-01-02 P0 핫픽스: P0-2 날짜 없는 수동가 무시·P0-1 환율 관측일 기준 미국 직투 매도 보류",
+   "files": {
+    "app/app.js": {
+     "from": "bd68c2857851a94e8a60237d95339862fd36cb463868a5ea50358d6940035575",
+     "to": "d81280ba78dd43e5760adafb1165a45d061752777670727db85742478de49e06"
+    },
+    "app/sw.js": {
+     "from": "ee91b33a1b14f2ea0201ae4cf1c89433d0f0bd5bd029685417e3e1a851617c34",
+     "to": "3826a6befe240e9a02b3417c120e380e98dc9cdb56bc542fe989ce9fa6e79bd8"
+    }
+   }
+  },
+  {
+   "at": "2027-01-02",
+   "reason": "2027-01-02 P0 핫픽스: P0-2 날짜 없는 수동가 무시·P0-1 환율 관측일 기준 미국 직투 매도 보류(fresh gate stale)",
+   "files": {
+    "app/app.js": {
+     "from": "d81280ba78dd43e5760adafb1165a45d061752777670727db85742478de49e06",
+     "to": "e06d30b8940ec21589b3bb8bb60b820f19ef9a66ca91b64345bffa47948615d4"
     }
    }
   }

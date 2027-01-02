@@ -379,6 +379,8 @@ async function main() {
   let krRatesMeta = null;
   let krInflation = null;
   let coreFailed = null;
+  /** 한국 축 전체 수집 실패 — 이때는 새로 계산하지 못했으므로 v26 한국 블록도 직전 값을 유지한다(2027-01-02 P0). */
+  let krCollectionFailed = false;
   try {
     const [leading, baseRate, cpiTotal, exportsV] = [
       await ecos('901Y067', 'I16E'),
@@ -567,6 +569,7 @@ async function main() {
     }
   } catch (e) {
     console.warn(`  한국 축 수집 실패: ${e.message}`);
+    krCollectionFailed = true;
     if (prev && prev.kr && prev.kr.current) {
       krRows = prev.kr.rows;
       krSummary = prev.kr.current;
@@ -671,7 +674,7 @@ async function main() {
     /* 29라운드 — v26 통합 엔진 섀도우(실전 미적용). 30라운드 승격 심사 자료.
      *  2026-12-19 — FRED 미국 축 폴백 중에는 직전 v26 블록을 그대로 유지한다(미국 의존).
      *  2026-12-27 — 근원 CPI 를 못 받은 빌드도 같다. 빈 물가축으로 다시 계산해 60개월을 모두 결측으로 덮었던 일을 막는다. */
-    v26: usCtx && !(coreFailed && prev?.v26)
+    v26: usCtx && !((coreFailed || krCollectionFailed) && prev?.v26)
       ? buildV26Block({ usRows: usCtx.usRows, usRowsV26: usCtx.usRowsV26, usSummaryV26: usCtx.usSummaryV26, usSeasonV26: usCtx.usSeasonV26, krRows, krV26, krRatesMeta, usdkrw: usCtx.usUsdkrw })
       : (prev && prev.v26) || null,
     guide: {

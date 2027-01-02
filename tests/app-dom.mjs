@@ -79,7 +79,13 @@ class El {
  */
 function pinDates(w) {
   for (const a of Object.values(w.MCQ?.accounts ?? {})) a.date = '2026-12-24';
-  for (const a of Object.values(w.MCB?.accounts ?? {})) a.end = '2026-12-24';
+  for (const a of Object.values(w.MCB?.accounts ?? {})) {
+    a.end = '2026-12-24';
+    /* 2027-01-02 P0-1 — 환율 관측일(fxDates)도 시험 시각의 마지막 확정 거래일로 고정한다.
+     * 실제 자료가 아직 fxDates 를 담기 전에는 날짜 배열로 같은 자리를 만든다. */
+    if (Array.isArray(a.fxDates) && a.fxDates.length) a.fxDates[a.fxDates.length - 1] = '2026-12-24';
+    else if (Array.isArray(a.fx) && Array.isArray(a.dates) && a.dates.length) a.fxDates = a.dates.map((d, i) => (i === a.dates.length - 1 ? '2026-12-24' : d));
+  }
   if (w.MCB?.meta) w.MCB.meta.builtAt = '2026-12-27T08:27:26.083Z';
   if (w.MCS?.live) w.MCS.live.runs = null;
   for (const m of [w.MCF?.macroUS, w.MCF?.macroKR]) for (const i of m?.indicators ?? []) if (!i.auto) i.obsDate = '2026-11-30';

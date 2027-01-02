@@ -76,8 +76,8 @@ test('직접 입력한 현재가는 입력한 날의 값이다 — 더 새로운
   assert.equal(row(boot(typed('2026-12-26')), 'SGOV').price, 50);
   assert.equal(row(boot(typed('2026-12-24')), 'SGOV').price, auto);
   const undated = boot(typed(null));
-  assert.equal(row(undated, 'SGOV').price, 50);
-  assert.match(undated.text('buy-sheet'), /입력 날짜 모름/);
+  assert.equal(row(undated, 'SGOV').price, auto, '2027-01-02 P0-2 — 날짜 없는 직접 입력가는 자동 기준가를 이기지 못한다');
+  assert.match(undated.text('buy-sheet'), /날짜 없는 입력가 무시|쓰지 않고 자동 기준가로 계산/);
 });
 
 test('게이트 — 한 종목만 낡은 가격이어도 가린다', () => {

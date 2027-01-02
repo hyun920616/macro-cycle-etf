@@ -15,6 +15,8 @@
  *    소매판매는 T3(=계절조정지수)만 발표치와 맞는다(T1 명목·T2 불변 원계열).
  *  - 발표를 기다리지 않고 미리 값을 만들지 않는다: ECOS 가 준 마지막 관측월만 쓴다(이웃 달 대체 없음).
  *  - 급변 가드: 지표 성격에 맞는 폭을 넘으면 그 지표만 반영을 멈추고 이전 값을 유지한다(화면·로그에 사유 기록).
+ *  - fail-closed: 필수 자동지표 9개 중 하나라도 수집에 실패하거나 값을 계산할 수 없으면 파일을 쓰지 않고
+ *    비정상 종료코드(2)로 끝난다(9/9 전량 실패 포함). 워크플로가 success 로 남아 낡은 값이 새 값처럼 보이는 일을 막는다.
  *  - kr-4 는 손대지 않는다(값·발표일·점수행 그대로).
  *
  * 사용
@@ -217,6 +219,22 @@ export const KR_AUTO = [
 
 /** 수동 유지 — 수출 증감률(kr-4). ECOS 는 한 달 늦고 개정치 때문에 관세청 확정치와 어긋난다(보고서 §4). */
 export const KR_MANUAL_IDS = ['kr-4'];
+
+/**
+ * 수집 결과 판정 — 필수 자동지표 중 하나라도 실패하면 fail-closed.
+ *  2027-01-01 16:12Z 실행에서 9개가 모두 'fetch failed' 로 실패했는데도 파일이 바뀌었다는 이유로 워크플로가 success 였다.
+ *  수집 실패는 '새 값 없음'이 아니라 '실패'다. 하나라도 실패하면 이번 실행은 값을 쓰지 않고 실패로 끝낸다.
+ */
+export function collectionVerdict({ failedIds = [], total = KR_AUTO.length } = {}) {
+  const failed = [...new Set(failedIds)].filter(Boolean);
+  return {
+    ok: failed.length === 0,
+    failed,
+    total,
+    allFailed: total > 0 && failed.length === total,
+    reason: failed.length ? `필수 자동지표 수집 실패 ${failed.length}/${total} (${failed.join(', ')})` : null,
+  };
+}
 
 /* ------------------------------------------------------------------ *
  * 1. ECOS 호출 — sample 키는 호출당 10행이라 행 번호로 나눠 받는다.
@@ -701,6 +719,8 @@ async function collect() {
   const dailyObs = new Map();
   const prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
   const prevById = new Map(prev.indicators.map((i) => [i.id, i]));
+  /** 필수 자동지표별 수집 실패 사유 — 하나라도 있으면 main 이 fail-closed 로 끝난다. */
+  const fetchErrors = new Map();
 
   for (const def of KR_AUTO) {
     const startKey = def.freq === 'Q' ? quarterAddKey(quarterOf(todayMonth), -def.lookback) : monthAddKey(todayMonth, -def.lookback);
@@ -713,11 +733,19 @@ async function collect() {
     } catch (e) {
       const err = `수집 실패: ${e.message}`;
       console.warn(`  ${def.id} ${err} — 이전 값 유지`);
+      fetchErrors.set(def.id, err);
       guardResults.set(def.id, { ok: false, reason: err });
       continue;
     }
     rowsById.set(def.id, rows);
     const cand = candidateOf(def, rows);
+    if (!cand) {
+      const err = '수집 실패: 값을 계산할 수 없다(관측치 없음)';
+      console.warn(`  ${def.id} ${err} — 이전 값 유지`);
+      fetchErrors.set(def.id, err);
+      guardResults.set(def.id, { ok: false, reason: err });
+      continue;
+    }
     candidates.set(def.id, cand);
     const g = checkGuard(def, prevById.get(def.id), cand);
     guardResults.set(def.id, g);
@@ -741,7 +769,7 @@ async function collect() {
     }
   }
 
-  return { now, todayISO, candidates, guardResults, releaseMap, dailyObs, prev, rowsById };
+  return { now, todayISO, candidates, guardResults, releaseMap, dailyObs, prev, rowsById, fetchErrors };
 }
 
 function quarterOf(monthK) {
@@ -752,6 +780,16 @@ function quarterOf(monthK) {
 async function main() {
   if (!KEY) console.warn('ECOS_API_KEY 없음 — tools/.cache/ecos-kr 캐시로만 재생성합니다(만료된 캐시면 실패).');
   const ctx = await collect();
+  /* 완전성 증명(fail-closed) — 9/9 전량 실패도, 필수 하나 실패도 '성공'으로 남기지 않는다. 파일도 쓰지 않는다. */
+  const verdict = collectionVerdict({ failedIds: [...ctx.fetchErrors.keys()], total: KR_AUTO.length });
+  if (!verdict.ok) {
+    console.error(`\n${verdict.reason}${verdict.allFailed ? ' — 전량 실패' : ''} · 이전 fixtures/macro-kr.json 을 그대로 두고 실패로 끝냅니다(fail-closed).`);
+    for (const [id, msg] of ctx.fetchErrors) {
+      console.error(`  · ${id} ${msg}`);
+      console.error(`::error::${id} ${msg}`);
+    }
+    process.exit(2);
+  }
   const built = buildFixture({
     prev: ctx.prev,
     candidates: ctx.candidates,
@@ -815,4 +853,4 @@ if (invokedDirectly) {
   });
 }
 
-export { main as buildManualKrMain };
+export { main as buildManualKrMain, collect as collectKrAuto };

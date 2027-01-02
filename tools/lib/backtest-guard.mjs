@@ -202,6 +202,24 @@ export function validateBacktest(data, { now = new Date(), maxStaleDays = 7 } = 
         }
       }
     }
+    /* 환율 관측일 — 있으면 주가 날짜와 길이가 같고, 그 날짜보다 뒤일 수 없다(관측된 날만 적는다). */
+    if (a.fx !== undefined) {
+      if (!Array.isArray(a.fx) || a.fx.length !== dates.length) errors.push(`${id}: fx 길이가 dates 와 다르다`);
+      if (a.fxDates !== undefined) {
+        if (!Array.isArray(a.fxDates) || a.fxDates.length !== dates.length) {
+          errors.push(`${id}: fxDates 길이가 dates 와 다르다`);
+        } else {
+          for (let i = 0; i < dates.length; i += 1) {
+            const fd = a.fxDates[i];
+            if (fd == null) continue;
+            if (!DATE_RE.test(String(fd)) || String(fd) > dates[i]) {
+              errors.push(`${id}: fxDates[${i}] ${fd} 가 주가 날짜 ${dates[i]} 보다 뒤거나 날짜 형식이 아니다`);
+              break;
+            }
+          }
+        }
+      }
+    }
   }
   return errors;
 }

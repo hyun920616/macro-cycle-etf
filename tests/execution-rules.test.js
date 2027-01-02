@@ -103,7 +103,11 @@ function shownPlan(id, mode, day, i, before) {
     patch: (w) => {
       w.MCB = structuredClone(BT);
       for (const x of Object.values(w.MCB.accounts)) x.end = '2026-12-15';
-      w.MCB.accounts['us-direct'].fx = BT.accounts['us-direct'].fx.slice(0, BT.accounts['us-direct'].dates.indexOf(day) + 1 || undefined);
+      const fxAcc = w.MCB.accounts['us-direct'];
+      const fxEnd = BT.accounts['us-direct'].dates.indexOf(day) + 1 || undefined;
+      fxAcc.fx = BT.accounts['us-direct'].fx.slice(0, fxEnd);
+      /* 2027-01-02 P0-1 — 화면은 fxDates 로 환율 관측일을 확인한다. 고정 스냅숏에는 없으므로 같은 자리로 잘라 준다. */
+      fxAcc.fxDates = (BT.accounts['us-direct'].fxDates || BT.accounts['us-direct'].dates).slice(0, fxEnd);
       w.MCF.decisions.executionRule.value = PLAN_MODES[mode].rule;
       w.MCF.decisions.stockCapRule.value = PLAN_MODES[mode].cap ? 'enforce' : 'target-only';
       const q = w.MCQ.accounts[id];

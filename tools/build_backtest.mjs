@@ -292,6 +292,34 @@ function align(dates, rows, { scale } = {}) {
   return out;
 }
 
+/**
+ * align 과 같은 직전값 유지지만 **그 값이 실제로 관측된 날짜**도 함께 돌려준다.
+ * 환율은 직전값으로 채워질 수 있어서, 기준 날짜 배열의 끝을 환율 관측일로 쓰면 안 된다(2027-01-02 P0-1).
+ */
+function alignWithDates(dates, rows, { scale } = {}) {
+  const map = new Map(rows.map((r) => [r.d, r.c]));
+  const values = [];
+  const obsDates = [];
+  let last = null;
+  let lastDate = null;
+  for (const d of dates) {
+    if (map.has(d)) {
+      last = map.get(d);
+      lastDate = d;
+    }
+    values.push(round(last != null ? last * (scale || 1) : null, 2));
+    obsDates.push(last != null ? lastDate : null);
+  }
+  const firstIdx = values.findIndex((v) => v != null);
+  if (firstIdx > 0) {
+    for (let i = 0; i < firstIdx; i += 1) {
+      values[i] = values[firstIdx];
+      obsDates[i] = obsDates[firstIdx];
+    }
+  }
+  return { values, obsDates };
+}
+
 const round = (x, d = 2) => (x == null ? null : Math.round(x * 10 ** d) / 10 ** d);
 
 /** 두 실제 상품을 잇는다: 전환일 이전 A, 이후 B. 가격 수준은 전환일에 맞춘다. */
@@ -805,9 +833,12 @@ async function main() {
   /* B) 검증에 실패해도 '이전 값'을 유지할 수 있도록 기존 파일(prevBefore)을 위에서 이미 읽어 두었다. */
 
   /* ---------------- 18라운드 ①C6 ③C8 — 월말 신호(미리 계산해 두고 앱은 상한만 적용) ---------------- */
-  /* 환율(KRW=X)도 계좌별로 붙인다 — 시뮬레이션의 이중 게이트(USD·KRW)에 쓴다. */
+  /* 환율(KRW=X)도 계좌별로 붙인다 — 시뮬레이션의 이중 게이트(USD·KRW)와 미국 직투 과세 매도 계산에 쓴다.
+   * fxDates[i] 는 fx[i] 가 실제로 관측된 날짜다(직전값 유지면 그 관측일). 주가 날짜 배열 끝을 환율 날짜로 쓰지 않는다. */
   for (const a of Object.values(data.accounts)) {
-    a.fx = align(a.dates, fxRows).map((v) => (v == null ? null : Math.round(v * 100) / 100));
+    const fxAligned = alignWithDates(a.dates, fxRows);
+    a.fx = fxAligned.values.map((v) => (v == null ? null : Math.round(v * 100) / 100));
+    a.fxDates = fxAligned.obsDates;
   }
 
   let filtersBlock = null;

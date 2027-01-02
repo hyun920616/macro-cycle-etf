@@ -280,15 +280,26 @@ test('F-10 사이클 기준월 — 1개월 ok · 2개월 이상 경고(차단 �
 
 /* ---------------- F-11 환율 기준일 ---------------- */
 
-test('F-11 환율 기준일 — 최신이면 ok · 지연이면 "환율 … 기준(낡음)" 라벨(문구만)', () => {
+test('F-11 환율 기준일 — 미국 직투(과세) 매도에 쓰이므로 낡으면 경고+수량 가림 · 다른 계좌는 라벨만', () => {
   const ok = G.evaluateFreshGate(baseCtx());
   assert.equal(item(ok, 'fx')[0].level, 'ok');
   assert.ok(item(ok, 'fx')[0].short.includes('환율 2026-12-24'));
   const old = G.evaluateFreshGate(baseCtx({ fxLastDate: '2026-12-23' }));
   const fx = item(old, 'fx')[0];
-  assert.equal(fx.level, 'warn');
+  assert.equal(fx.level, 'stale');
   assert.match(fx.text, /환율 2026-12-23.*기준\(낡음\)/);
-  assert.equal(old.mask, false);
+  assert.match(fx.text, /미국 직투.*매도/);
+  assert.equal(fx.mask, true, '낡은 환율로 미국 직투 매도 수량을 계산하지 않는다');
+  assert.equal(old.mask, true);
+  /* 미국 ISA(비과세) 매도 수량은 환율에 의존하지 않는다 — 경고만 */
+  const other = G.evaluateFreshGate(baseCtx({ accountId: 'us-isa', fxInOrders: false, fxLastDate: '2026-12-23' }));
+  assert.equal(item(other, 'fx')[0].level, 'warn');
+  assert.equal(other.mask, false);
+  /* 관측일을 모르면 미국 직투는 가린다 */
+  const undated = G.evaluateFreshGate(baseCtx({ fxLastDate: null }));
+  assert.equal(item(undated, 'fx')[0].level, 'stale');
+  assert.equal(item(undated, 'fx')[0].mask, true);
+  assert.equal(undated.mask, true);
 });
 
 /* ---------------- F-12 기준가 원천 ---------------- */
@@ -320,8 +331,15 @@ test('F-12 기준가 원천 분류 — saved(직접 입력) · quotes(자동 종
   assert.match(ps.text, /자동 갱신 아님/);
   assert.equal(fixture.state, 'stale');
   assert.equal(fixture.mask, true);
-  /* app.js 의 priceSource 분류: 직접 입력(더 새로운 자동 기준가가 없을 때) → quotes → 픽스처 순서 */
+  /* 날짜 없는 수동가는 무시하고 자동 기준가로 계산하며, 이유를 경고로 보여 준다(P0-2) */
+  const ignored = G.evaluateFreshGate(baseCtx({ priceSource: [{ type: 'quotes', asOf: '2026-12-24', market: 'us', name: '379800', ignored: { price: 20000, asOf: null, reason: 'no-date' } }] }));
+  assert.equal(item(ignored, 'priceIgnored')[0].level, 'warn');
+  assert.match(item(ignored, 'priceIgnored')[0].text, /20,000원.*입력 날짜 없음.*자동 기준가/);
+  assert.equal(ignored.mask, false, '자동 기준가는 유효하므로 수량을 가리지 않는다');
+  /* app.js 의 priceSource 분류: 날짜가 유효하고 자동 기준가보다 최신인 직접 입력 → quotes → 픽스처 순서 */
   const rowsFn = slice(app, '  function presetRowsFor(account) {', '  /* 현재 계좌의 프리셋 뷰');
+  assert.ok(rowsFn.includes("typedDateReason") && rowsFn.includes('at > todayStr'), '미래 날짜·날짜 없음 수동가는 거부한다');
+  assert.ok(rowsFn.includes("q.asOf >= at"), '자동 기준가가 입력일과 같거나 더 최신이면 자동 기준가를 쓴다');
   assert.ok(rowsFn.indexOf("source = 'saved'") > -1 && rowsFn.indexOf("source = 'saved'") < rowsFn.indexOf("source = 'quotes'"), 'saved.price 우선, quotes 다음');
   assert.ok(rowsFn.indexOf("source = 'quotes'") < rowsFn.indexOf("source = 'coreOptions'"), 'quotes 다음 픽스처');
   const hf = slice(app, '  function holdingsFor(account) {', '  function hasHoldings(account) {');

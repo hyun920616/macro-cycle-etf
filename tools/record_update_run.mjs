@@ -64,6 +64,10 @@ export function sourceNotes(root, now = new Date()) {
     return ref && a.date && a.date < ref;
   }).map(([id, a]) => `${id} ${a.date}`);
   if (late.length) notes.push(`주문 기준가 지연 — ${late.join(', ')}`);
+  /* 급변 가드로 이전 값을 유지한 한국 지표 — 수집은 성공했지만 값이 새것이 아니므로 요약에 적는다. */
+  const kr = read('fixtures/macro-kr.json');
+  const blocked = kr?.autoCollection?.blocked;
+  if (Array.isArray(blocked) && blocked.length) notes.push(`한국 자동지표 이전 값 유지 ${blocked.length}개`);
   /* 놓친 달은 나중에 채울 수 없다. 들어올 때까지 실행 요약에 계속 적는다. */
   const month = monthKey(now);
   if (!fs.existsSync(snapshotPaths(root, month).manifestAbs)) notes.push(`K-Live 스냅숏 ${month} 아직 없음`);

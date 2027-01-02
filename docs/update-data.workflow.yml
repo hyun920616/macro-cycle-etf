@@ -6,7 +6,10 @@ name: update-data
 # 이 파일을 고치면 docs/update-data.workflow.yml 도 같은 내용으로 맞춘다(tests/update-workflow.test.js 가 대조한다).
 # GitHub App 권한으로는 이 파일을 올릴 수 없으므로 GitHub 웹 편집으로 올린다. 아래 '판' 줄이 두 파일에서 다르면
 # 시험은 '설치 대기'로 건너뛰고, 같으면 바이트까지 같아야 통과한다. 내용을 고칠 때는 판도 함께 올린다.
-# 워크플로 판: 2027-01-01
+# 워크플로 판: 2027-01-02
+#
+# 2027-01-02 바뀐 점
+#  - 한국 9지표 자동 수집 단계는 필수 지표가 하나라도 실패하면 실패로 끝난다(fail-closed, 스크립트 exit 2)
 #
 # 2027-01-01 바뀐 점
 #  - 매월 첫 실행에서 K-Live 스냅숏을 뜬다(그 달 파일이 없을 때만). 뜨지 못해도 수집은 계속하고 다음 실행에서 다시 본다
@@ -69,6 +72,7 @@ jobs:
         run: node tools/build_cycle.mjs --refresh
 
       # 한국 10지표 중 9개를 한국은행 ECOS 에서 자동 수집한다. 수출 증감률(kr-4)만 수동.
+      # 필수 9개 중 하나라도 수집에 실패하면 스크립트가 exit 2 로 끝나 이 단계가 실패한다(fail-closed) — 낡은 값을 success 로 남기지 않는다.
       - name: 한국 9지표 ECOS 자동 수집 (fixtures/macro-kr.json)
         id: manual_kr
         env:
