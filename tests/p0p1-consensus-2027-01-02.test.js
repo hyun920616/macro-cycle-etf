@@ -36,6 +36,11 @@ const usDirectState = (extra = {}) => ({
 const q4 = (n) => Math.floor(Math.abs(Number(n)) * 10000 + 1e-7) / 10000;
 const qTxt = (n) => q4(n).toLocaleString('ko-KR', { maximumFractionDigits: 4 }) + '주';
 const usDir = (w) => w.MCB.accounts['us-direct'];
+/** 기기 로컬 시간대의 YYYY-MM-DD — 앱의 todayISO() 와 같은 기준(UTC 러너에선 UTC, KST 기기에선 KST). */
+const localISODate = (iso) => {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 /* ---------------- P0-1 수량 표시 ---------------- */
 
@@ -130,7 +135,7 @@ test('P0-3 장중(토 01:00 KST = 미국 금 11:00 ET)에 넣은 SGOV $90 은 �
   a.press('[data-x="holdings-save"]');
   const saved = a.state().accounts['us-direct'];
   assert.equal(saved.price.SGOV, 90);
-  assert.equal(saved.priceAt.SGOV, '2026-12-19', '기기(KST) 날짜');
+  assert.equal(saved.priceAt.SGOV, localISODate('2026-12-18T16:00:00Z'), '기기 로컬 날짜(KST 기기면 2026-12-19)');
   assert.equal(saved.priceAtUtc.SGOV, '2026-12-18T16:00:00.000Z', '입력 시각(UTC)을 함께 저장');
   assert.equal(a.win.MCPWA.presetView().plan.rows.find((r) => r.etf === 'SGOV').price, 90, '같은 세션 확정 종가 전에는 수동가 사용');
 
