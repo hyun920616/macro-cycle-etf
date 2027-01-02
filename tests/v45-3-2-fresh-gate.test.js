@@ -289,8 +289,10 @@ test('F-11 환율 기준일 — 미국 직투(과세) 매도에 쓰이므로 낡
   assert.equal(fx.level, 'stale');
   assert.match(fx.text, /환율 2026-12-23.*기준\(낡음\)/);
   assert.match(fx.text, /미국 직투.*매도/);
-  assert.equal(fx.mask, true, '낡은 환율로 미국 직투 매도 수량을 계산하지 않는다');
-  assert.equal(old.mask, true);
+  assert.equal(fx.mask, true, '낡은 환율로 미국 직투 매도 수량을 계산하지 않는다(sell 범위)');
+  assert.equal(fx.scope, 'sell');
+  assert.equal(old.mask, false, '2027-01-02 P1 — 낡은 환율은 매도만 보류하고 신규 매수 등 나머지 수량은 가리지 않는다');
+  assert.equal(old.sellHold, true);
   /* 미국 ISA(비과세) 매도 수량은 환율에 의존하지 않는다 — 경고만 */
   const other = G.evaluateFreshGate(baseCtx({ accountId: 'us-isa', fxInOrders: false, fxLastDate: '2026-12-23' }));
   assert.equal(item(other, 'fx')[0].level, 'warn');
@@ -299,7 +301,9 @@ test('F-11 환율 기준일 — 미국 직투(과세) 매도에 쓰이므로 낡
   const undated = G.evaluateFreshGate(baseCtx({ fxLastDate: null }));
   assert.equal(item(undated, 'fx')[0].level, 'stale');
   assert.equal(item(undated, 'fx')[0].mask, true);
-  assert.equal(undated.mask, true);
+  assert.equal(item(undated, 'fx')[0].scope, 'sell');
+  assert.equal(undated.mask, false, '2027-01-02 P1 — 매도만 보류, 화면 전체 가림 아님');
+  assert.equal(undated.sellHold, true);
 });
 
 /* ---------------- F-12 기준가 원천 ---------------- */
@@ -332,14 +336,19 @@ test('F-12 기준가 원천 분류 — saved(직접 입력) · quotes(자동 종
   assert.equal(fixture.state, 'stale');
   assert.equal(fixture.mask, true);
   /* 날짜 없는 수동가는 무시하고 자동 기준가로 계산하며, 이유를 경고로 보여 준다(P0-2) */
-  const ignored = G.evaluateFreshGate(baseCtx({ priceSource: [{ type: 'quotes', asOf: '2026-12-24', market: 'us', name: '379800', ignored: { price: 20000, asOf: null, reason: 'no-date' } }] }));
+  const ignored = G.evaluateFreshGate(baseCtx({ currency: 'KRW', priceSource: [{ type: 'quotes', asOf: '2026-12-24', market: 'us', name: '379800', ignored: { price: 20000, asOf: null, reason: 'no-date' } }] }));
   assert.equal(item(ignored, 'priceIgnored')[0].level, 'warn');
   assert.match(item(ignored, 'priceIgnored')[0].text, /20,000원.*입력 날짜 없음.*자동 기준가/);
+  /* 2027-01-02 P0 — 달러 계좌의 무시 안내는 원이 아니라 $ 로 적는다. */
+  const usdIgnored = G.evaluateFreshGate(baseCtx({ currency: 'USD', priceSource: [{ type: 'quotes', asOf: '2026-12-24', market: 'us', name: 'SGOV', ignored: { price: 50, asOf: null, reason: 'no-date' } }] }));
+  assert.match(item(usdIgnored, 'priceIgnored')[0].text, /\$50/);
+  assert.doesNotMatch(item(usdIgnored, 'priceIgnored')[0].text, /50원/);
   assert.equal(ignored.mask, false, '자동 기준가는 유효하므로 수량을 가리지 않는다');
   /* app.js 의 priceSource 분류: 날짜가 유효하고 자동 기준가보다 최신인 직접 입력 → quotes → 픽스처 순서 */
   const rowsFn = slice(app, '  function presetRowsFor(account) {', '  /* 현재 계좌의 프리셋 뷰');
   assert.ok(rowsFn.includes("typedDateReason") && rowsFn.includes('at > todayStr'), '미래 날짜·날짜 없음 수동가는 거부한다');
-  assert.ok(rowsFn.includes("q.asOf >= at"), '자동 기준가가 입력일과 같거나 더 최신이면 자동 기준가를 쓴다');
+  assert.ok(rowsFn.includes('atSession') && rowsFn.includes('fgInputSessionDate'), '2027-01-02 P0-3 — 직접 입력가는 입력이 속한 거래 세션(미국 확정 종가 날짜)과 견준다');
+  assert.ok(rowsFn.includes('q.asOf >= atSession'), '같은 세션의 자동 종가가 오면 수동가보다 우선한다');
   assert.ok(rowsFn.indexOf("source = 'saved'") > -1 && rowsFn.indexOf("source = 'saved'") < rowsFn.indexOf("source = 'quotes'"), 'saved.price 우선, quotes 다음');
   assert.ok(rowsFn.indexOf("source = 'quotes'") < rowsFn.indexOf("source = 'coreOptions'"), 'quotes 다음 픽스처');
   const hf = slice(app, '  function holdingsFor(account) {', '  function hasHoldings(account) {');

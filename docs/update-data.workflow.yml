@@ -6,7 +6,11 @@ name: update-data
 # 이 파일을 고치면 docs/update-data.workflow.yml 도 같은 내용으로 맞춘다(tests/update-workflow.test.js 가 대조한다).
 # GitHub App 권한으로는 이 파일을 올릴 수 없으므로 GitHub 웹 편집으로 올린다. 아래 '판' 줄이 두 파일에서 다르면
 # 시험은 '설치 대기'로 건너뛰고, 같으면 바이트까지 같아야 통과한다. 내용을 고칠 때는 판도 함께 올린다.
-# 워크플로 판: 2027-01-02
+# 워크플로 판: 2027-01-02-v2
+#
+# 2027-01-02 v2 바뀐 점
+#  - 한국 9지표 자동 수집이 실패해도(스크립트 exit 2) 그 단계만 실패로 두고(continue-on-error) 주문 기준가·번들·K-Live·시험·커밋은 계속 간다
+#  - 실패 사실은 data/kr-auto-status.json 과 실행 기록에 남기고, 커밋 뒤 마지막 단계에서 실행을 실패로 표시한다(숨기지 않는다)
 #
 # 2027-01-02 바뀐 점
 #  - 한국 9지표 자동 수집 단계는 필수 지표가 하나라도 실패하면 실패로 끝난다(fail-closed, 스크립트 exit 2)
@@ -72,9 +76,12 @@ jobs:
         run: node tools/build_cycle.mjs --refresh
 
       # 한국 10지표 중 9개를 한국은행 ECOS 에서 자동 수집한다. 수출 증감률(kr-4)만 수동.
-      # 필수 9개 중 하나라도 수집에 실패하면 스크립트가 exit 2 로 끝나 이 단계가 실패한다(fail-closed) — 낡은 값을 success 로 남기지 않는다.
+      # 필수 9개 중 하나라도 실패하면 스크립트는 exit 2 로 끝난다(fail-closed — 기존 fixtures/macro-kr.json 유지, 상태는 data/kr-auto-status.json).
+      # 2027-01-02 v2 — 이 단계만 continue-on-error 로 두어 실패해도 미국 시세·기준가·번들·K-Live·시험·커밋은 계속 간다.
+      #                  실행 결과는 커밋 뒤 '한국 지표 수집 실패 표시' 단계에서 실패로 남긴다(숨기지 않는다).
       - name: 한국 9지표 ECOS 자동 수집 (fixtures/macro-kr.json)
         id: manual_kr
+        continue-on-error: true
         env:
           ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
         run: node tools/build_manual_kr.mjs --refresh
@@ -149,7 +156,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # 디렉터리 전체가 아니라 '생성물 경로'만 명시적으로 스테이징한다(작업 중 파일이 딸려 들어가지 않게).
           git add data/backtest.json app/backtest-data.js app/engine.bundle.js app/fixtures.js \
-            data/cycle.json app/cycle-data.js fixtures/macro-kr.json \
+            data/cycle.json app/cycle-data.js fixtures/macro-kr.json data/kr-auto-status.json \
             data/quotes.json app/quotes-data.js app/ref-data.js \
             data/live-update-log.json data/roadmap-90-p0-evidence.json \
             data/update-runs.json app/sla-data.js data/r47-default-log.json \
@@ -188,6 +195,13 @@ jobs:
           echo "::error::푸시 실패 — 다음 실행에서 다시 시도합니다."
           exit 1
 
+      # 한국 지표 수집이 실패한 실행은 시세·번들·K-Live 를 이미 커밋했더라도 '성공'으로 남기지 않는다.
+      # 아래 실패 기록 단계(if: failure)가 실행 결과를 '실패 — 한국 지표 수집'으로 남기고, 가격 성공 시각과 한국 지표 성공 시각을 따로 적는다.
+      - name: 한국 지표 수집 실패 표시
+        if: always() && steps.manual_kr.outcome == 'failure'
+        run: |
+          echo "::error::한국 지표 수집 실패 — fixtures/macro-kr.json 기존 값 유지, 시세·번들·K-Live 는 정상 갱신했습니다."
+          exit 1
 
       # 실패한 실행이 만든 자료는 버리고 '실패했다'는 사실만 남긴다. 이 두 파일 말고는 아무것도 커밋하지 않는다.
       - name: 실패 기록

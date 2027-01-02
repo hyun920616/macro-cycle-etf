@@ -20,6 +20,7 @@ import { monthKey, snapshotPaths } from './capture_macro_snapshot.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 export const RUN_LOG_REL = 'data/update-runs.json';
+export const KR_STATUS_REL = 'data/kr-auto-status.json';
 export const KEEP_RUNS = 200; // 하루 2회 기준 약 100일
 
 /** 워크플로 단계 id → 화면에 보일 이름. */
@@ -46,12 +47,40 @@ export function firstFailedStep(steps) {
   return '준비 단계 또는 시간 초과';
 }
 
-/** 성공했더라도 알아야 할 것 — 이전 값으로 버틴 원천과 아직 뜨지 못한 이번 달 스냅숏을 적는다. */
-export function sourceNotes(root, now = new Date()) {
+/** 실행 시각 구분(2027-01-02 P1) — 한국 지표가 실패한 실행에서도 미국 시세(가격)는 성공한다.
+ *  가격 성공 시각(data/backtest.json meta.builtAt)과 한국 자동지표 마지막 성공 시각(data/kr-auto-status.json
+ *  lastSuccessAt)을 따로 읽어 실행 기록·요약·화면이 둘을 섞지 않게 한다. */
+export function collectionTimes(root) {
   const read = (rel) => {
     try { return JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8')); } catch { return null; }
   };
-  const notes = [];
+  const bt = read('data/backtest.json');
+  const status = read(KR_STATUS_REL);
+  const kr = read('fixtures/macro-kr.json');
+  const priceOkAt = bt?.meta?.builtAt ?? bt?.meta?.freshness?.builtAtLocal ?? null;
+  const krOkAt = status?.lastSuccessAt ?? null;
+  const krFailed = Boolean(status && status.ok === false);
+  return {
+    priceOkAt,
+    krOkAt,
+    krFailed,
+    krFailedIds: Array.isArray(status?.failedIds) ? status.failedIds : [],
+    krAttemptAt: status?.lastAttemptAt ?? null,
+    krCollectedAt: kr?.snapshot?.collectedAt ?? kr?.autoCollection?.lastRun ?? null,
+  };
+}
+
+/** 성공했더라도 알아야 할 것 — 이전 값으로 버틴 원천과 아직 뜨지 못한 이번 달 스냅숏을 적는다. */
+export function sourceNotes(root, now = new Date()) {
+  const notesPrefix = [];
+  const times = collectionTimes(root);
+  if (times.krFailed) {
+    notesPrefix.push(`한국 지표 수집 실패${times.krFailedIds.length ? ` (${times.krFailedIds.join(', ')})` : ''} — 한국 마지막 성공 ${times.krOkAt ?? '기록 없음'} · 가격 성공 ${times.priceOkAt ?? '기록 없음'} (기존 값 유지)`);
+  }
+  const read = (rel) => {
+    try { return JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8')); } catch { return null; }
+  };
+  const notes = [...notesPrefix];
   const cycle = read('data/cycle.json');
   if (cycle?.meta?.krSource?.live === false) notes.push(`한국 경기축 이전 값 — ${String(cycle.meta.krSource.note ?? '').split(' — ')[0]}`);
   if (cycle?.meta?.usSource?.live === false) notes.push(`미국 경기축 이전 값 — ${cycle.meta.usSource.reason ?? '사유 없음'}`);
@@ -118,19 +147,21 @@ function main() {
     commit: env.GITHUB_SHA ? env.GITHUB_SHA.slice(0, 12) : null,
   };
   let run;
+  const times = collectionTimes(ROOT);
+  const timeNote = `가격 성공 ${times.priceOkAt ?? '기록 없음'} · 한국 지표 성공 ${times.krOkAt ?? times.krCollectedAt ?? '기록 없음'}`;
   if (phase === 'result') {
     const changed = changedSources(ROOT);
-    run = { ...base, outcome: changed.length ? 'success' : 'no_change', changed, failedStep: null, notes: sourceNotes(ROOT) };
+    run = { ...base, outcome: changed.length ? 'success' : 'no_change', changed, failedStep: null, notes: sourceNotes(ROOT), priceOkAt: times.priceOkAt, krOkAt: times.krOkAt };
   } else if (phase === 'failure') {
     let steps = {};
     try { steps = JSON.parse(env.STEPS_JSON || '{}'); } catch { /* 단계 정보가 깨져도 실패 사실은 남긴다 */ }
-    run = { ...base, outcome: 'failure', changed: [], failedStep: firstFailedStep(steps), notes: [] };
+    run = { ...base, outcome: 'failure', changed: [], failedStep: firstFailedStep(steps), notes: sourceNotes(ROOT), priceOkAt: times.priceOkAt, krOkAt: times.krOkAt };
   } else {
     console.error('사용법: --phase=result | --phase=failure');
     process.exit(2);
   }
   appendRun(ROOT, run);
-  console.log(`실행 결과 기록: ${run.outcome}${run.failedStep ? ` (${run.failedStep})` : ''}${run.notes.length ? ` · ${run.notes.join(' / ')}` : ''}`);
+  console.log(`실행 결과 기록: ${run.outcome}${run.failedStep ? ` (${run.failedStep})` : ''} · ${timeNote}${run.notes.length ? ` · ${run.notes.join(' / ')}` : ''}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

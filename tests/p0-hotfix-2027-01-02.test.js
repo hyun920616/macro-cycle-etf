@@ -158,8 +158,12 @@ test('P0-1②-b 환율 관측일이 낡았거나 없으면 미국 직투 매도�
   assert.equal(sv.qty, 0);
   assert.match(sv.holdReason, /환율 기준일 2026-12-23.*낡아.*매도를 보류/);
   assert.match(stale.win.MCPWA.presetView().fxBlock, /2026-12-23/);
+  /* 2027-01-02 P1 — 낡은 환율은 미국 직투 과세 매도만 보류한다(계획의 sellBlock·fxBlock). 신규 매수 등 나머지 수량은
+   * 가리지 않으므로 화면 전체 가림(g.mask)은 false 이고, 환율 항목만 sell 범위로 표시된다. */
   const g = stale.win.MCPWA.freshGate();
-  assert.equal(g.mask, true);
+  assert.equal(g.mask, false, '낡은 환율만으로 신규 매수 수량까지 가리지 않는다');
+  assert.equal(g.sellHold, true);
+  assert.equal(g.items.find((it) => it.key === 'fx').scope, 'sell');
   assert.match(g.reasons.join(' '), /환율 2026-12-23.*미국 직투/);
 
   /* 관측일 자체가 없으면(구 자료 포함) 역시 보류한다 — 주가 날짜로 대신 채우지 않는다 */
@@ -167,7 +171,8 @@ test('P0-1②-b 환율 관측일이 낡았거나 없으면 미국 직투 매도�
   const nv = voo(noDate);
   assert.equal(nv.side, '유지');
   assert.match(nv.holdReason, /환율 관측일을 확인할 수 없어/);
-  assert.equal(noDate.win.MCPWA.freshGate().mask, true);
+  assert.equal(noDate.win.MCPWA.freshGate().mask, false, '관측일 없음도 매도만 보류(매수 수량은 표시)');
+  assert.equal(noDate.win.MCPWA.freshGate().sellHold, true);
 
   /* 구조 검증 — fxDates 가 주가 날짜보다 뒤이면 검증이 거부한다(날짜 오기 재발 방지) */
   const bad = {

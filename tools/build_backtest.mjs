@@ -28,6 +28,8 @@ import { execFileSync } from 'node:child_process';
 import {
   confirmedRows,
   marketOfSymbol,
+  marketTimezone,
+  barDateOfTimestamp,
   localMarketClock,
   repairTrailingBar,
   validateBacktest,
@@ -90,6 +92,11 @@ async function yahoo(symbol) {
   let raw;
   if (!REFRESH && fs.existsSync(file)) {
     raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+    /* 2027-01-02 P1 — 원본 시각(t)과 시간대가 함께 저장된 캐시는 그 시간대로 날짜를 다시 계산한다
+     * (UTC 로 잘라 둔 예전 날짜를 그대로 쓰지 않는다). 시각이 없는 옛 캐시는 그대로 둔다 — 날짜를 추정해 덮어쓰지 않는다. */
+    if (raw && Array.isArray(raw.rows) && raw.exchangeTimezoneName) {
+      raw.rows = raw.rows.map((r) => (r && r.t != null ? { ...r, d: barDateOfTimestamp(r.t, raw.exchangeTimezoneName) } : r));
+    }
   } else {
     const url =
       `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}` +
@@ -100,12 +107,16 @@ async function yahoo(symbol) {
     if (!res) throw new Error(`Yahoo: no result for ${symbol}`);
     const adj = res.indicators?.adjclose?.[0]?.adjclose || res.indicators?.quote?.[0]?.close || [];
     const quote = res.indicators?.quote?.[0] || {};
-    const dates = res.timestamp.map((t) => new Date(t * 1000).toISOString().slice(0, 10));
+    /* 봉 날짜는 응답이 준 거래소 시간대(meta.exchangeTimezoneName)로 계산한다. 없을 때만 시장 기본값(환율=런던)을 쓴다. */
+    const tz = res.meta?.exchangeTimezoneName || marketTimezone(symbol);
+    const dates = res.timestamp.map((t) => barDateOfTimestamp(t, tz));
     const rows = [];
+    const bars = [];
     let lastBar = null;
     for (let i = 0; i < dates.length; i += 1) {
+      bars.push({ t: res.timestamp[i], d: dates[i] });
       if (Number(adj[i]) > 0) {
-        rows.push({ d: dates[i], c: Number(adj[i]) });
+        rows.push({ d: dates[i], c: Number(adj[i]), t: res.timestamp[i] });
       } else if (i === dates.length - 1) {
         /* C) 마지막 봉이 비어 있으면 보정 후보로 남긴다(캐시에도 같이 저장). */
         lastBar = {
@@ -124,10 +135,12 @@ async function yahoo(symbol) {
       symbol,
       name: res.meta?.longName || res.meta?.shortName || symbol,
       currency: res.meta?.currency || null,
+      exchangeTimezoneName: tz,
       fetchedAt: new Date().toISOString(),
       first: rows[0]?.d || null,
       last: rows[rows.length - 1]?.d || null,
       rows,
+      bars,
       lastBar,
     };
     // 원자료 캐시에는 받은 그대로(미완성 봉 포함)를 남긴다 — 필터는 매 빌드에서 다시 건다.

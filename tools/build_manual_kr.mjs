@@ -237,6 +237,58 @@ export function collectionVerdict({ failedIds = [], total = KR_AUTO.length } = {
 }
 
 /* ------------------------------------------------------------------ *
+ * 0-b. 수집 상태 별도 기록 (2027-01-02 P1)
+ *   한국 지표 하나가 실패해도 미국 시세·번들·K-Live 는 계속 갱신한다. 이 스크립트는 여전히 fail-closed(exit 2)로
+ *   끝나지만, 실패 사실과 마지막 성공 시각을 data/kr-auto-status.json 에 따로 남겨 워크플로가 마지막에 실행을
+ *   실패로 표시하고 화면·요약이 '가격 성공 시각'과 '한국 지표 성공 시각'을 구분할 수 있게 한다.
+ *   기존 fixtures/macro-kr.json 은 실패한 실행에서 한 바이트도 바꾸지 않는다.
+ * ------------------------------------------------------------------ */
+
+export const KR_STATUS_REL = 'data/kr-auto-status.json';
+
+/** 수집 상태 레코드 — 실패해도 직전 성공 시각(lastSuccessAt)을 지운 채 덮지 않는다. */
+export function buildKrStatus({ nowIso, verdict, prevStatus = null } = {}) {
+  const ok = Boolean(verdict && verdict.ok);
+  const prevOk = prevStatus && prevStatus.ok === true ? prevStatus.lastSuccessAt ?? null : prevStatus?.lastSuccessAt ?? null;
+  return {
+    kind: 'kr-auto-status',
+    version: 1,
+    status: ok ? 'ok' : 'failed',
+    ok,
+    at: nowIso,
+    lastAttemptAt: nowIso,
+    lastSuccessAt: ok ? nowIso : prevOk,
+    failedIds: ok ? [] : verdict.failed,
+    total: verdict ? verdict.total : KR_AUTO.length,
+    reason: ok ? null : verdict.reason,
+    keptPrevious: !ok,
+    note: ok ? '한국 9지표 자동 수집 성공' : '한국 9지표 자동 수집 실패 — fixtures/macro-kr.json 기존 값 유지(마지막 성공 시각 보존)',
+  };
+}
+
+function krStatusPath() {
+  return process.env.KR_STATUS_PATH ? path.resolve(process.env.KR_STATUS_PATH) : path.join(ROOT, KR_STATUS_REL);
+}
+export function readKrStatus(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file || krStatusPath(), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+function writeKrStatus(record) {
+  if (DRY) return null;
+  /* 시험(무인자 실행)이 저장소의 상태 파일을 건드리지 않게, 워크플로(MCS_RUN_LOG=1)나 명시 요청 때만 쓴다. */
+  if (!(process.env.MCS_RUN_LOG === '1' || ARGV.includes('--write-status'))) return null;
+  const file = krStatusPath();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = `${file}.tmp`;
+  fs.writeFileSync(tmp, `${JSON.stringify(record, null, 1)}\n`);
+  fs.renameSync(tmp, file);
+  return file;
+}
+
+/* ------------------------------------------------------------------ *
  * 1. ECOS 호출 — sample 키는 호출당 10행이라 행 번호로 나눠 받는다.
  * ------------------------------------------------------------------ */
 
@@ -782,12 +834,16 @@ async function main() {
   const ctx = await collect();
   /* 완전성 증명(fail-closed) — 9/9 전량 실패도, 필수 하나 실패도 '성공'으로 남기지 않는다. 파일도 쓰지 않는다. */
   const verdict = collectionVerdict({ failedIds: [...ctx.fetchErrors.keys()], total: KR_AUTO.length });
+  const prevStatus = readKrStatus();
   if (!verdict.ok) {
     console.error(`\n${verdict.reason}${verdict.allFailed ? ' — 전량 실패' : ''} · 이전 fixtures/macro-kr.json 을 그대로 두고 실패로 끝냅니다(fail-closed).`);
     for (const [id, msg] of ctx.fetchErrors) {
       console.error(`  · ${id} ${msg}`);
       console.error(`::error::${id} ${msg}`);
     }
+    const status = buildKrStatus({ nowIso: new Date().toISOString(), verdict, prevStatus });
+    writeKrStatus(status);
+    console.error(`::error::한국 지표 수집 실패 — 기존 값 유지(fixtures/macro-kr.json 그대로). 시세·번들·K-Live 는 계속 진행하고, 워크플로가 마지막에 실행 결과를 실패로 표시합니다.`);
     process.exit(2);
   }
   const built = buildFixture({
@@ -842,6 +898,8 @@ async function main() {
     fs.renameSync(tmp, OUT);
     console.log(`\nwrote ${path.relative(ROOT, OUT)} (${(fs.statSync(OUT).size / 1024).toFixed(1)} KB) — 자동 ${built.autoCount} / 수동 ${built.manualCount}`);
   }
+  /* 성공 상태 기록 — 가격 성공 시각과 따로 '한국 지표 마지막 성공 시각'을 남긴다. */
+  writeKrStatus(buildKrStatus({ nowIso: new Date().toISOString(), verdict, prevStatus }));
   if (STRICT && built.blocked.length) process.exit(1);
 }
 

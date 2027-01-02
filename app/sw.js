@@ -107,7 +107,10 @@
 /* 2026-12-31 v53: 한국 ISA K75 주식 75% 를 '상한'에서 '목표'로 확정(target-only)해 문구를 바로잡음(decisions.json 상태 갱신·판정 엔진·전략 비중·숫자 불변). */
 /* 2027-01-01 v54: 검증 등급 카드의 'K-Live 스냅숏 n/12' 를 고정 숫자가 아니라 실제 캡처된 달 수로 표시(판정 엔진·전략 비중·숫자 불변). */
 /* 2027-01-02 v55 (신년 총점검 P0 핫픽스): 날짜 없는 수동가는 자동 기준가를 이기지 못하고(P0-2), 미국 직투 과세 매도에 쓰는 환율은 실제 관측일(fxDates)이 기준가 날짜보다 낡으면 매도를 보류한다(P0-1). 판정 엔진·전략 비중·숫자 불변. */
-const CACHE = 'macro-cycle-v55';
+/* 2027-01-02 v56 (신년 총점검 P0·P1 합의 수정): 주문 수량 표시를 0.0001주까지 내림으로 통일(6.2658주·0.6766주가 반올림되지 않음) ·
+   신선도 가림 중 수량·손익 설명 문구 차단 · 장중 수동가를 거래 세션에 귀속(같은 세션 확정 종가가 우선) · 달러 계좌 가격 단위 $ ·
+   낡은 환율은 미국 직투 과세 매도만 보류하고 신규 매수 수량은 표시 · 이중 게이트 반대통화 null 은 판정 불가. 판정 엔진·전략 비중·O0 원장 불변. */
+const CACHE = 'macro-cycle-v56';
 const CACHE_PREFIX = 'macro-cycle-';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './engine.bundle.js', './fixtures.js', './backtest-data.js', './cycle-data.js', './quotes-data.js', './ref-data.js', './sla-data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 /* 값이 자주 바뀌는 데이터 번들. */

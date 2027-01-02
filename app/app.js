@@ -625,8 +625,15 @@
               dst.priceAt = dst.priceAt || {};
               dst.priceAt[ek] = String(at[ek]);
             });
+            /* 2027-01-02 P0 — 시세 입력 시각(UTC ISO). 있으면 그 입력이 속한 거래 세션을 달력으로 계산한다. */
+            var atU = src.priceAtUtc && typeof src.priceAtUtc === 'object' && !Array.isArray(src.priceAtUtc) ? src.priceAtUtc : {};
+            Object.keys(atU).forEach(function (ek) {
+              if (dst.price[ek] == null || typeof atU[ek] !== 'string' || !isFinite(Date.parse(atU[ek]))) return;
+              dst.priceAtUtc = dst.priceAtUtc || {};
+              dst.priceAtUtc[ek] = atU[ek];
+            });
             Object.keys(src).forEach(function (k) {
-              if (['qty', 'price', 'avgCost', 'avgFx', 'costKrw', 'avgFxAll', 'ticker', 'priceAt', 'cash', 'addCash', 'minOrder', 'ytdRealizedGainKrw', 'ytdYear'].indexOf(k) < 0) ignored.push('accounts.' + aid + '.' + k);
+              if (['qty', 'price', 'avgCost', 'avgFx', 'costKrw', 'avgFxAll', 'ticker', 'priceAt', 'priceAtUtc', 'cash', 'addCash', 'minOrder', 'ytdRealizedGainKrw', 'ytdYear'].indexOf(k) < 0) ignored.push('accounts.' + aid + '.' + k);
             });
             cleanAcc[aid] = dst;
           });
@@ -1046,6 +1053,43 @@
     }
     return out;
   }
+  /** 환율 자료 판정 — 신선도 게이트와 미국 직투 매도 보류가 **같은 기준**을 쓴다(2027-01-02 P1).
+   *  비교 대상은 주문 기준가의 직접 입력 날짜가 아니라, 달력으로 구한 직전 확정 미국 거래일(XNYS)이다.
+   *  월요일 낮에 넣은 수동가(미국 날짜 월요일) 하나 때문에 금요일 환율이 '낡음'으로 보이고 VOO 매도가 막히던 불일치를 없앤다.
+   *  반환: { status:'ok'|'wait'|'stale'|'unknown'|'bad-rate', lag, expectedDate, cutoffUtc, graceUntil } */
+  function fgFxStatus(cal, fxLastDate, fxRate, nowMs, graceMs) {
+    var g = graceMs != null ? graceMs : FG_GRACE_MS;
+    if (typeof fxRate !== 'number' || !isFinite(fxRate) || !(fxRate > 0)) {
+      return { status: 'bad-rate', lag: null, expectedDate: null, cutoffUtc: NaN, graceUntil: NaN };
+    }
+    var exp = fgExpectedSession(cal, 'XNYS', nowMs);
+    if (!exp || exp.status !== 'OK' || !exp.date || !fxLastDate) {
+      return { status: 'unknown', lag: null, expectedDate: exp && exp.date ? exp.date : null, cutoffUtc: exp && exp.cutoffUtc, graceUntil: NaN };
+    }
+    var lag = fgSessionsBetween(cal, 'XNYS', fxLastDate, exp.date);
+    if (lag == null) return { status: 'unknown', lag: null, expectedDate: exp.date, cutoffUtc: exp.cutoffUtc, graceUntil: NaN };
+    if (lag <= 0) return { status: 'ok', lag: 0, expectedDate: exp.date, cutoffUtc: exp.cutoffUtc, graceUntil: NaN };
+    var graceUntil = exp.cutoffUtc + g;
+    return { status: nowMs <= graceUntil ? 'wait' : 'stale', lag: lag, expectedDate: exp.date, cutoffUtc: exp.cutoffUtc, graceUntil: graceUntil };
+  }
+  /** 입력 시각(UTC ms)이 속한 '진행 중이던 거래 세션'의 날짜 — 컷오프(마감 + 15분)가 입력 시각보다 뒤인 첫 거래일.
+   *  예: 토요일 01:00 KST(미국 금요일 장중) 입력 → 금요일 세션. 금요일 장 마감 뒤 입력 → 다음 거래일(월요일) 세션.
+   *  같은 세션의 확정 종가가 나중에 들어오면 그 종가가 이 수동 입력을 이긴다(2027-01-02 P0). 달력을 확인할 수 없으면 null. */
+  function fgInputSessionDate(cal, exchange, inputMs) {
+    if (!isFinite(inputMs)) return null;
+    var ex = fgExchange(cal, exchange);
+    if (!ex) return null;
+    var local = fgParts(inputMs, ex.timezone || 'UTC').date;
+    for (var i = 0; i < 60; i += 1) {
+      var d = fgAddDays(local, i);
+      var isS = fgIsSession(cal, exchange, d);
+      if (isS === null) return null;
+      if (!isS) continue;
+      var cutoff = fgCutoffUtc(cal, exchange, d);
+      if (isFinite(cutoff) && cutoff > inputMs) return d;
+    }
+    return null;
+  }
   /** 지금 내는 미국 주식 주문이 어느 해 양도소득이 되는지 — 해는 판 날이 아니라 **국내 결제일**로 나뉜다.
    *  체결: 다음 미국 정규장(장중이면 오늘). 결제: 미국은 체결 다음 거래일, 국내는 그다음 한국 영업일.
    *  2026년 증권사 공지(현지 12/29 체결 → 12/31 국내 결제)와 같은 셈이다. 현지 12/30 체결분처럼 미국 결제는 올해, 국내 결제는
@@ -1093,7 +1137,7 @@
    * G-1 신선도 게이트 판정.
    * ctx = { nowMs, calendar, accountId, market('us'|'kr'), priceEnd, closes:{XNYS,XKRX},
    *         builtAt, indicatorsAutoFailed, dqRows, fundamentalRows, cycleUs, cycleKr, todayISO,
-   *         fxLastDate, fxRate, fxInOrders(미국 직투 과세 매도 계산에 환율이 쓰이는 계좌인지),
+   *         fxLastDate, fxRate, fxInOrders(미국 직투 과세 매도 계산에 환율이 쓰이는 계좌인지), currency('USD'|'KRW'),
    *         priceSource: {type:'quotes'|'saved'|'fixture', asOf, exchange:'XNYS'|'XKRX', name, ignored} 또는 그 배열,
    *         usesSignals(완전 고정 전략이면 false), graceMs }
    * 반환: { state:'ok'|'wait'|'stale'|'unknown', mask, hasWarn, items:[{key,level,mask,text,short}], reasons:[text], summary }
@@ -1106,8 +1150,8 @@
     var exch = ctx.market === 'kr' ? 'XKRX' : 'XNYS';
     var otherExch = exch === 'XNYS' ? 'XKRX' : 'XNYS';
     var items = [];
-    var add = function (key, level, text, short, mask) {
-      items.push({ key: key, level: level, text: text, short: short || text, mask: Boolean(mask) });
+    var add = function (key, level, text, short, mask, scope) {
+      items.push({ key: key, level: level, text: text, short: short || text, mask: Boolean(mask), scope: scope || null });
     };
     var exp = fgExpectedSession(cal, exch, nowMs);
     var expOther = fgExpectedSession(cal, otherExch, nowMs);
@@ -1209,28 +1253,36 @@
     }
 
     /* #8 환율 기준일 — 미국 직투(과세) 매도 수량은 원화 평가차익 = 현재가×환율 − 원화 취득가로 계산한다.
-     * 환율이 낡았거나 관측일을 모르면 그 매도와 매도대금을 쓰는 재매수를 보류한다(화면 수량도 가린다). */
+     * 환율이 낡았거나 관측일을 모르면 그 매도와 매도대금을 쓰는 재매수를 보류한다.
+     * 가림 범위는 '환율에 의존하는 미국 직투 매도·재투자'(scope:'sell')뿐이다 — 고정 현금으로 사는 신규 매수까지
+     * 가리지 않는다(2027-01-02 P1). 매도 수량은 주문 계획(buildHybridSellPlan sellBlock)이 아예 만들지 않는다. */
     var fxInOrders = ctx.fxInOrders != null ? Boolean(ctx.fxInOrders) : ctx.accountId === 'us-direct';
     var usExp = exch === 'XNYS' ? exp : expOther;
-    var fxAmt = ctx.fxRate != null ? ' ' + Number(ctx.fxRate).toLocaleString('ko-KR') + '원' : '';
-    if (ctx.fxRate != null && ctx.fxLastDate) {
-      var fxLag = usExp && usExp.status === 'OK' ? fgSessionsBetween(cal, 'XNYS', ctx.fxLastDate, usExp.date) : null;
-      if (!usExp || usExp.status !== 'OK' || fxLag == null) {
-        if (fxInOrders) add('fx', 'stale', '환율 ' + ctx.fxLastDate + fxAmt + ' 기준일을 거래일 달력으로 확인할 수 없음 — 미국 직투 매도 수량을 보류합니다', '환율 확인 불가', true);
-        else add('fx', 'warn', '환율 ' + ctx.fxLastDate + fxAmt, '환율 ' + ctx.fxLastDate + fxAmt);
-      } else if (fxLag >= 1) {
-        if (fxInOrders && nowMs <= usExp.cutoffUtc + graceMs) {
-          add('fx', 'wait', '환율 ' + ctx.fxLastDate + fxAmt + ' 기준 — 자동수집 반영 대기(마지막 미국 거래일 ' + usExp.date + ') · 미국 직투 매도 수량을 보류합니다', '환율 반영 대기', true);
-        } else if (fxInOrders) {
-          add('fx', 'stale', '환율 ' + ctx.fxLastDate + fxAmt + ' 기준(낡음) — ' + fxLag + '거래일 지남 · 미국 직투 과세 매도 수량 계산에 쓰이므로 매도와 그 대금을 쓰는 주문을 보류합니다', '환율 ' + ctx.fxLastDate + '(낡음)', true);
-        } else {
-          add('fx', 'warn', '환율 ' + ctx.fxLastDate + fxAmt + ' 기준(낡음)', '환율 ' + ctx.fxLastDate + '(낡음)');
-        }
-      } else {
-        add('fx', 'ok', '환율 ' + ctx.fxLastDate + fxAmt, '환율 ' + ctx.fxLastDate + fxAmt);
-      }
+    var fxAmt = typeof ctx.fxRate === 'number' && isFinite(ctx.fxRate) && ctx.fxRate > 0 ? ' ' + ctx.fxRate.toLocaleString('ko-KR') + '원' : '';
+    var fxS = fgFxStatus(cal, ctx.fxLastDate, ctx.fxRate, nowMs, graceMs);
+    if (fxS.status === 'ok') {
+      add('fx', 'ok', '환율 ' + ctx.fxLastDate + fxAmt, '환율 ' + ctx.fxLastDate + fxAmt);
+    } else if (fxS.status === 'bad-rate') {
+      if (fxInOrders) add('fx', 'stale', '환율 값이 올바르지 않습니다(' + String(ctx.fxRate == null ? '없음' : ctx.fxRate) + ') — 미국 직투 매도 수량을 보류합니다', '환율 값 오류', true, 'sell');
+      else add('fx', 'warn', '환율 값을 읽을 수 없습니다', '환율 값 오류');
+    } else if (fxS.status === 'unknown') {
+      var fxNoDate = !ctx.fxLastDate;
+      if (fxInOrders) {
+        add('fx', 'stale',
+          fxNoDate
+            ? '환율' + fxAmt + '의 관측일을 확인할 수 없음 — 미국 직투 매도 수량을 보류합니다'
+            : '환율 ' + ctx.fxLastDate + fxAmt + ' 기준일을 거래일 달력으로 확인할 수 없음 — 미국 직투 매도 수량을 보류합니다',
+          fxNoDate ? '환율 관측일 확인 불가' : '환율 확인 불가', true, 'sell');
+      } else if (fxNoDate) add('fx', 'warn', '환율의 관측일을 확인할 수 없음', '환율 관측일 확인 불가');
+      else add('fx', 'warn', '환율 ' + ctx.fxLastDate + fxAmt, '환율 ' + ctx.fxLastDate + fxAmt);
+    } else if (fxS.status === 'wait') {
+      if (fxInOrders) add('fx', 'wait', '환율 ' + ctx.fxLastDate + fxAmt + ' 기준 — 자동수집 반영 대기(마지막 미국 거래일 ' + fxS.expectedDate + ') · 미국 직투 매도 수량을 보류합니다', '환율 반영 대기', true, 'sell');
+      else add('fx', 'warn', '환율 ' + ctx.fxLastDate + fxAmt + ' 기준(낡음)', '환율 ' + ctx.fxLastDate + '(낡음)');
+    } else if (fxS.status === 'stale') {
+      if (fxInOrders) add('fx', 'stale', '환율 ' + ctx.fxLastDate + fxAmt + ' 기준(낡음) — ' + fxS.lag + '거래일 지남 · 미국 직투 과세 매도 수량 계산에 쓰이므로 매도와 그 대금을 쓰는 주문을 보류합니다', '환율 ' + ctx.fxLastDate + '(낡음)', true, 'sell');
+      else add('fx', 'warn', '환율 ' + ctx.fxLastDate + fxAmt + ' 기준(낡음)', '환율 ' + ctx.fxLastDate + '(낡음)');
     } else if (fxInOrders) {
-      add('fx', 'stale', '환율' + (ctx.fxRate != null ? fxAmt : '') + '의 관측일을 확인할 수 없음 — 미국 직투 매도 수량을 보류합니다', '환율 관측일 확인 불가', true);
+      add('fx', 'stale', '환율' + fxAmt + '의 관측일을 확인할 수 없음 — 미국 직투 매도 수량을 보류합니다', '환율 관측일 확인 불가', true, 'sell');
     }
 
     /* #9 주문 기준가 원천 — 비수정 종가 quotes 면 그 기준일 지연을 보고, 픽스처(2026-11-27)면 낡음 */
@@ -1276,7 +1328,10 @@
     if (ignoredPrice.length) {
       var igOne = ignoredPrice[0];
       var igWhy = igOne.reason === 'no-date' ? '입력 날짜 없음' : igOne.reason === 'future' ? '미래 날짜(' + igOne.asOf + ')' : '날짜 형식 오류(' + igOne.asOf + ')';
-      add('priceIgnored', 'warn', '직접 입력한 가격 ' + Number(igOne.price).toLocaleString('ko-KR') + '원' + (ignoredPrice.length > 1 ? ' 외 ' + (ignoredPrice.length - 1) + '종목' : '') + '은 ' + igWhy + ' — 쓰지 않고 자동 기준가로 계산합니다', '날짜 없는 입력가 무시', false);
+      /* 2027-01-02 P0 — 가격 단위는 계좌 통화를 따른다(달러 계좌 SGOV $50 이 '50원'으로 보이지 않게). */
+      var igCur = ctx.currency || (ctx.accountId === 'us-direct' ? 'USD' : 'KRW');
+      var igPriceTxt = igCur === 'USD' ? '$' + Number(igOne.price).toLocaleString('en-US', { maximumFractionDigits: 4 }) : Number(igOne.price).toLocaleString('ko-KR') + '원';
+      add('priceIgnored', 'warn', '직접 입력한 가격 ' + igPriceTxt + (ignoredPrice.length > 1 ? ' 외 ' + (ignoredPrice.length - 1) + '종목' : '') + '은 ' + igWhy + ' — 쓰지 않고 자동 기준가로 계산합니다', '날짜 없는 입력가 무시', false);
     }
 
     var state = 'ok';
@@ -1287,9 +1342,13 @@
       if (items.some(function (it) { return it.level === 'stale'; })) state = 'stale';
       else if (items.some(function (it) { return it.level === 'wait'; })) state = 'wait';
     }
-    var mask = state === 'wait' || state === 'stale' || state === 'unknown' || items.some(function (it) { return it.level === 'warn' && it.mask; });
+    /* scope:'sell' 항목(미국 직투 환율)은 매도 계획만 보류하고 신규 매수 등 나머지 주문 수량은 그대로 표시한다. */
+    var isBad = function (it) { return it.level === 'stale' || it.level === 'unknown' || it.level === 'wait' || (it.level === 'warn' && it.mask); };
+    var blocking = items.filter(function (it) { return isBad(it) && it.scope !== 'sell'; });
+    var sellHold = items.some(function (it) { return isBad(it) && it.scope === 'sell'; });
+    var mask = blocking.length > 0;
     var hasWarn = items.some(function (it) { return it.level === 'warn' || it.level === 'wait' || it.level === 'unknown'; });
-    var reasons = items.filter(function (it) { return it.level === 'stale' || it.level === 'unknown' || it.level === 'wait' || (it.level === 'warn' && it.mask); }).map(function (it) { return it.text; });
+    var reasons = items.filter(isBad).map(function (it) { return it.text; });
     var okShorts = items.filter(function (it) { return it.level === 'ok' || it.level === 'info'; }).map(function (it) { return it.short; });
     return {
       state: state,
@@ -1301,14 +1360,21 @@
       expected: exp,
       expectedOther: expOther,
       exchange: exch,
+      sellHold: sellHold,
       headline:
         state === 'ok'
           ? '주문 데이터 최신 — 수량을 확정값으로 표시합니다'
-          : state === 'wait'
-            ? '자동수집 반영 대기 — 오늘 16:30/07:00(KST) 수집 후 수량을 표시합니다 (컷오프 + 2시간 유예 중)'
-            : state === 'stale'
-              ? '⚠ 데이터 낡음 — 주문 수량을 확정값으로 표시하지 않습니다'
-              : '거래일 달력 미확인 — 확인 전 수량을 표시하지 않습니다',
+          : !mask && sellHold
+            ? (state === 'wait'
+              ? '환율 반영 대기 — 미국 직투 매도만 보류하고 나머지 주문 수량은 표시합니다'
+              : state === 'unknown'
+                ? '환율 확인 불가 — 미국 직투 매도만 보류하고 나머지 주문 수량은 표시합니다'
+                : '환율 자료 낡음 — 미국 직투 과세 매도만 보류하고 나머지 주문 수량은 표시합니다')
+            : state === 'wait'
+              ? '자동수집 반영 대기 — 오늘 16:30/07:00(KST) 수집 후 수량을 표시합니다 (컷오프 + 2시간 유예 중)'
+              : state === 'stale'
+                ? '⚠ 데이터 낡음 — 주문 수량을 확정값으로 표시하지 않습니다'
+                : '거래일 달력 미확인 — 확인 전 수량을 표시하지 않습니다',
     };
   }
   function usExpFn(exch, exp, expOther) {
@@ -1689,6 +1755,7 @@
       ro0.avgCostMissing = ro0.avgCost == null;
       ro0.hybridSell = false; ro0.hybridFullSell = false; ro0.hybridLossSell = false; ro0.hybridPartialSell = false;
       ro0.sellHold = false; ro0.holdReason = null; ro0.hybridPotentialQty = 0; ro0.hybridSellQty = 0; ro0.hybridDeferredQty = 0; ro0.realizedGainKrw = 0;
+      ro0.sellReviewReasonMasked = null;
       var ck = policy.taxable ? hybridCostKrw(src, { currency: currency, acctAvgFx: opts.acctAvgFx }) : { krw: null, fx: null, source: null };
       ro0.costKrw = ck.krw; ro0.costFx = ck.fx; ro0.costSource = ck.source;
       ro0.gainPerUnitKrw = ck.krw != null && fxRate != null ? ro0.price * fxRate - ck.krw : null;
@@ -1742,6 +1809,7 @@
         var holdWhy = opts.sellBlock || (r.costSource === 'no-avg' ? HYBRID_SELL_NOTE.noAvg : r.costKrw == null ? HYBRID_SELL_NOTE.noFx : HYBRID_SELL_NOTE.noRate);
         r.sellHold = true; r.holdReason = holdWhy; holdCount += 1;
         r.sellReviewReason = '매도 보류 — ' + holdWhy + ' · 밴드 ±' + bandPp + '%p 초과(' + diffTxt + ') · 목표 ' + r.targetPct.toFixed(1) + '% vs 배분 후 ' + r.postPct.toFixed(1) + '%';
+        r.sellReviewReasonMasked = r.sellReviewReason;
         r.reason += ' · ' + r.sellReviewReason;
       } else {
         var gainPerUnit = r.gainPerUnitKrw;
@@ -1765,6 +1833,7 @@
             /* 공제 한도 소진 — 매도 보류 */
             r.sellHold = true; r.holdReason = HYBRID_SELL_NOTE.cap; holdCount += 1;
             r.sellReviewReason = '매도 보류 — ' + HYBRID_SELL_NOTE.cap + ' · 잔여 공제 ' + fmtKrw(allowance) + '원 · 밴드 ±' + bandPp + '%p 초과(' + diffTxt + ') · 목표 ' + r.targetPct.toFixed(1) + '% vs 배분 후 ' + r.postPct.toFixed(1) + '%';
+            r.sellReviewReasonMasked = '매도 보류 — ' + HYBRID_SELL_NOTE.cap + ' · 밴드 ±' + bandPp + '%p 초과(' + diffTxt + ') · 목표 ' + r.targetPct.toFixed(1) + '% vs 배분 후 ' + r.postPct.toFixed(1) + '%';
             r.reason += ' · ' + r.sellReviewReason;
           } else {
             var gainKrw = qty * gainPerUnit;
@@ -1777,6 +1846,8 @@
               r.hybridPartialSell = true; r.hybridDeferredQty = deferred; cappedCount += 1;
               r.sellReview = true;
               r.sellReviewReason = '매도 보류(부분) — ' + HYBRID_SELL_NOTE.cap + ' · 공제 잔여 ' + fmtKrw(allowance) + '원 한도로 ' + qty + '주만 매도 · 초과분 ' + deferred + '주 보류';
+              /* 2027-01-02 P0 — 화면을 가린(신선도) 상태에서는 수량·손익을 설명 문구에도 적지 않는다. */
+              r.sellReviewReasonMasked = '매도 보류(부분) — ' + HYBRID_SELL_NOTE.cap + ' · 수량·실현손익은 신선도 확인 후 표시';
               r.reason = head + '부분 매도 ' + qty + '주(연 250만원 공제 잔여 ' + fmtKrw(allowance) + '원 한도 · 평가차익 ' + fmtKrw(gainKrw) + '원) · 초과분 ' + deferred + '주 보류 — ' + HYBRID_SELL_NOTE.cap + basisTxt;
             } else {
               r.sellReview = false; r.sellReviewReason = null;
@@ -2465,6 +2536,16 @@
     if (x == null || !isFinite(x)) return '—';
     var s = x.toFixed(d == null ? 1 : d);
     return (x > 0 ? '+' : '') + s;
+  }
+  /** 주문 수량 표시 — 주문 최소 단위(0.0001주)까지 그대로, 내부 수량을 넘지 않게 내림으로 보여 준다.
+   *  (2027-01-02 P0) 예전에는 `(Math.round(q*10000)/10000).toLocaleString('ko-KR')` 의 기본 소수 3자리 반올림 때문에
+   *  6.2658주가 6.266주(공제 한도 초과), 0.6766주가 0.677주(예산 $1,000.42)로 보였다. 주문표·조정 화면 모두 이 함수를 쓴다. */
+  function fmtQty(q) {
+    var n = Number(q);
+    if (q == null || !isFinite(n)) return '—';
+    var sign = n < 0 ? '−' : '';
+    var a = Math.floor(Math.abs(n) * 10000 + 1e-7) / 10000;
+    return sign + a.toLocaleString('ko-KR', { maximumFractionDigits: 4, minimumFractionDigits: 0 });
   }
   function money(x) {
     if (x == null || !isFinite(x)) return '—';
@@ -3551,6 +3632,7 @@
     var acc = state.accounts[account.id] || {};
     var typedAll = acc.price || {};
     var typedAt = acc.priceAt || {};
+    var typedAtUtc = acc.priceAtUtc || {};
     var savedAvgCost = acc.avgCost || {};
     return account.etfs.map(function (etf) {
       var x = h[etf.key] || { qty: 0, price: 0 };
@@ -3560,6 +3642,7 @@
       var asOf = mom && mom.asOf ? mom.asOf : null;
       var exchange = null;
       var at = typedAt[etf.key] || null;
+      var atUtcRaw = typedAtUtc[etf.key] || null;
       var typeVal = typedAll[etf.key];
       var hasTypedValue = typeVal != null && typeVal !== '' && isFinite(Number(typeVal)) && Number(typeVal) > 0;
       var leftoverCore = hasTypedValue && isLeftoverCorePrice(account, etf.key, typeVal, at);
@@ -3574,11 +3657,25 @@
       var ignoredInput = typedDateReason ? { price: Number(typeVal), asOf: at || null, reason: typedDateReason } : null;
       var q = quoteFor(account, etf.key);
       var hasQuote = Boolean(q && q.price > 0);
-      /* 직접 입력한 현재가는 '입력한 날의 값'이다. 그날이나 그 뒤의 확정 종가가 들어오면 자동 기준가로 돌아간다. */
-      if (typed && !(hasQuote && q.asOf && q.asOf >= at)) {
+      /* 2027-01-02 P0-3 — 장중에 넣은 수동가는 '한국 날짜'가 아니라 그 입력이 속한 미국(한국) 거래 세션의 값이다.
+       * 입력 시각(UTC)이 있으면 컷오프(마감+15분)가 그 시각보다 뒤인 첫 거래일에 귀속한다.
+       * 같은 세션의 확정 종가가 들어오면(as_of >= 세션 날짜) 자동 기준가로 돌아간다.
+       * 시각이 없는 예전 입력은 날짜만으로 보고, 달력을 확인할 수 없으면 수동가가 자동 종가를 이기지 못한다. */
+      var atSession = at;
+      var atSessionKnown = true;
+      if (typed && atUtcRaw) {
+        var inMs = Date.parse(atUtcRaw);
+        var calIn = REF && REF.marketCalendars ? REF.marketCalendars : null;
+        var exchIn = (q && q.exchange) || (account.market === 'kr' ? 'XKRX' : 'XNYS');
+        var sess = isFinite(inMs) ? fgInputSessionDate(calIn, exchIn, inMs) : null;
+        if (sess) atSession = sess;
+        else atSessionKnown = false;
+      }
+      var autoWins = hasQuote && q.asOf && (atSessionKnown ? (q.asOf >= atSession) : true);
+      if (typed && !autoWins) {
         price = Number(typeVal);
         source = 'saved';
-        asOf = at;
+        asOf = atSession;
         exchange = q ? q.exchange : null;
       } else if (hasQuote) {
         price = q.price;
@@ -3630,25 +3727,39 @@
     if (account.currency === 'USD' && MCB && MCB.accounts && MCB.accounts['us-direct']) {
       var usFxAcc = MCB.accounts['us-direct'];
       var fxArr = usFxAcc.fx || [];
-      var fxLast = fxArr.length ? Number(fxArr[fxArr.length - 1]) : 0;
-      if (fxLast > 0) fxRate = fxLast;
+      var fxRawLast = fxArr.length ? fxArr[fxArr.length - 1] : null;
+      var fxLast = typeof fxRawLast === 'number' ? fxRawLast : NaN;
+      if (isFinite(fxLast) && fxLast > 0) fxRate = fxLast;
       /* 2027-01-02 P0-1 — 환율은 참고값이 아니다. 미국 직투 과세 매도 수량은 원화 평가차익
        * (현재가×환율 − 원화 취득가)으로 연 250만원 공제 한도를 계산하므로 환율이 낡으면 수량이 틀어진다.
        * 기준일은 주가 배열 끝이 아니라 실제 환율 관측일(fxDates)에서 읽고, 주문 기준가 날짜보다 낡았거나 없으면 매도를 보류한다. */
       var fxDates = Array.isArray(usFxAcc.fxDates) ? usFxAcc.fxDates : [];
       fxAsOf = fxDates.length ? fxDates[fxDates.length - 1] : null;
-      if (fxRate != null) {
-        var fxPriceDate = null;
+      /* 2027-01-02 P1 — 환율 기준일은 신선도 게이트와 같은 기준(자동 종가의 관측일)에 견준다.
+       * 직접 입력한 수동가의 날짜(예: 월요일 장중 SGOV 입력)를 기준으로 삼지 않는다 — 게이트는 정상인데 매도만 막히던 불일치.
+       * 게이트가 최신(ok)일 때 자동 종가 날짜는 직전 확정 미국 거래일과 같으므로 두 판정이 어긋나지 않는다. */
+      if (typeof fxRate !== 'number' || !isFinite(fxRate) || !(fxRate > 0)) {
+        fxStaleNote = '지금 환율을 읽지 못해 미국 직투 매도를 보류합니다 — 다음 수집 후 다시 계산';
+      } else if (!fxAsOf) {
+        fxStaleNote = '환율 관측일을 확인할 수 없어(기준일 없음) 미국 직투 매도를 보류합니다 — 다음 수집 후 다시 계산';
+      } else {
+        var fxAutoDate = null;
         rows.forEach(function (r) {
-          var d = r && /^\d{4}-\d{2}-\d{2}$/.test(String(r.priceAsOf || '')) ? r.priceAsOf : null;
-          if (d && (!fxPriceDate || d > fxPriceDate)) fxPriceDate = d;
+          var qq = quoteFor(account, r.etf);
+          var d = qq && /^\d{4}-\d{2}-\d{2}$/.test(String(qq.asOf || '')) ? qq.asOf : null;
+          if (d && (!fxAutoDate || d > fxAutoDate)) fxAutoDate = d;
         });
+        if (!fxAutoDate) {
+          rows.forEach(function (r) {
+            var d = r && /^\d{4}-\d{2}-\d{2}$/.test(String(r.priceAsOf || '')) ? r.priceAsOf : null;
+            if (d && (!fxAutoDate || d > fxAutoDate)) fxAutoDate = d;
+          });
+        }
         var calFx = REF && REF.marketCalendars ? REF.marketCalendars : null;
-        var fxLag = calFx && fxAsOf && fxPriceDate ? fgSessionsBetween(calFx, 'XNYS', fxAsOf, fxPriceDate) : null;
-        if (!fxAsOf) fxStaleNote = '환율 관측일을 확인할 수 없어(기준일 없음) 미국 직투 매도를 보류합니다 — 다음 수집 후 다시 계산';
-        else if (!fxPriceDate) fxStaleNote = '주문 기준가의 날짜를 확인할 수 없어(환율 기준일 ' + fxAsOf + ') 미국 직투 매도를 보류합니다';
-        else if (fxLag == null) fxStaleNote = '환율 기준일(' + fxAsOf + ')과 주문 기준가 날짜(' + fxPriceDate + ')를 거래일 달력으로 확인할 수 없어 미국 직투 매도를 보류합니다';
-        else if (fxLag >= 1) fxStaleNote = '환율 기준일 ' + fxAsOf + '이(가) 주문 기준가 날짜 ' + fxPriceDate + '보다 ' + fxLag + '거래일 낡아 미국 직투 매도를 보류합니다 — 다음 수집 후 다시 계산';
+        var fxLag = fxAutoDate ? fgSessionsBetween(calFx, 'XNYS', fxAsOf, fxAutoDate) : null;
+        if (!fxAutoDate) fxStaleNote = '주문 기준가의 날짜를 확인할 수 없어(환율 기준일 ' + fxAsOf + ') 미국 직투 매도를 보류합니다 — 다음 수집 후 다시 계산';
+        else if (fxLag == null) fxLag = fxAsOf < fxAutoDate ? Math.max(1, Math.round((Date.parse(fxAutoDate) - Date.parse(fxAsOf)) / 86400000)) : 0;
+        if (fxAutoDate && fxLag != null && fxLag >= 1) fxStaleNote = '환율 기준일 ' + fxAsOf + '이(가) 자동 종가 날짜 ' + fxAutoDate + '보다 ' + fxLag + '거래일 낡아 미국 직투 매도를 보류합니다 — 다음 수집 후 다시 계산';
       }
     }
     var savedAcc = state.accounts[account.id] || {};
@@ -3903,7 +4014,7 @@
     var masked = mask == null ? Boolean(g && g.mask) : Boolean(mask);
     var isReview = Boolean(r.sellReview);
     var diffTxt = (r.diffPp >= 0 ? '+' : '−') + Math.abs(r.diffPp).toFixed(1) + '%p';
-    var qtyTxt = r.side === '유지' ? '—' : (Math.round(r.qty * 10000) / 10000).toLocaleString('ko-KR') + '주';
+    var qtyTxt = r.side === '유지' ? '—' : fmtQty(r.qty) + '주';
     var amtTxt = r.side === '유지' ? '—' : money(r.amount);
     var locked = r.side === '매수' ? buyLockReason() : '';
     var nums = locked
@@ -3916,10 +4027,12 @@
     var badgeSub = r.sellHold
       ? '자동 매도 주문 없음 · 보류 — ' + (r.holdReason || '') + ' (매도 수량을 만들지 않았습니다).'
       : r.hybridPartialSell
-        ? '공제 한도 안의 수량만 매도 주문 · 나머지 ' + (r.hybridDeferredQty != null ? r.hybridDeferredQty : '—') + '주 보류.'
+        ? (masked ? '공제 한도 안의 수량만 매도 주문 · 남은 수량은 신선도 확인 후 표시.' : '공제 한도 안의 수량만 매도 주문 · 나머지 ' + (r.hybridDeferredQty != null ? r.hybridDeferredQty : '—') + '주 보류.')
         : '자동 매도 주문 없음 · 매도는 직접 판단하세요.';
+    /* 2027-01-02 P0 — 가린 화면에서는 보류 사유에 적힌 수량·손익(6.2658주·47.3746주 등)을 지운 문구를 쓴다. */
+    var reviewTxt = masked ? (r.sellReviewReasonMasked || '매도 보류 — 신선도 확인 후 표시') : r.sellReviewReason;
     var badge = isReview && r.sellReviewReason
-      ? '<span class="po-badge">' + esc(masked ? r.sellReviewReason.replace(' · 자동 매도 주문은 만들지 않습니다', '') + ' · 배분 후 비중은 적립금 기준(가격 무관)' : r.sellReviewReason) + '</span>' +
+      ? '<span class="po-badge">' + esc(masked ? reviewTxt.replace(' · 자동 매도 주문은 만들지 않습니다', '') + ' · 배분 후 비중은 적립금 기준(가격 무관)' : r.sellReviewReason) + '</span>' +
         '<p class="po-why po-why-2">' + esc(badgeSub) + '</p>'
       : '';
     return (
@@ -3978,12 +4091,17 @@
           : pv.ytd.status === 'unknown-year'
             ? '저장된 양도손익 ' + won0(pv.ytd.saved) + '에 연도가 없습니다. 이익이면 공제에서 빼고, 손실이면 무시했습니다. 계좌 입력을 열어 다시 저장하면 ' + pv.taxYear.year + '년 값으로 기록됩니다.'
             : '';
-        allowanceLine = '<p class="note hm-allow">미국 직투 과세 계좌 — <b>' + pv.taxYear.year + '년</b>(국내 결제일 기준) 기실현 양도손익 <b>' + esc(wonShort(pl.ytdRealizedGainKrw || 0)) + '</b> · 연 250만원 양도차익 기본공제 잔여 <b>' + esc(wonShort(pl.allowanceBeforeKrw == null ? 0 : pl.allowanceBeforeKrw)) + '</b> → 이 계획 뒤 <b>' + esc(wonShort(pl.allowanceAfterKrw == null ? 0 : pl.allowanceAfterKrw)) + '</b>' +
-          (pl.realizedGainKrw ? ' · 이 계획 실현손익 <b>' + (pl.realizedGainKrw > 0 ? '+' : '') + esc(wonShort(pl.realizedGainKrw)) + '</b>(환차익 포함)' : '') +
-          (pl.taxUnknown ? ' · 예상 양도세 <b>계산하지 못함</b>(평균단가나 매입 환율이 없는 종목이 있음)' : pl.expectedTaxKrw > 0 ? ' · 예상 양도세 <b>' + esc(wonShort(pl.expectedTaxKrw)) + '</b>' : ' · 예상 양도세 <b>0원</b>' + (pl.rule === 'hybrid' ? '(한도 안 매도 · 초과분 보류)' : '')) +
+        /* 2027-01-02 P0 — 가린 화면에서는 이 계획이 만드는 실현손익·주문 후 공제 잔여·예상 양도세처럼 가격에서 계산된 값을 적지 않는다.
+         *      기실현 양도손익·공제 잔여는 사용자가 입력한 값이라 그대로 둔다. */
+        var planTaxTxt = masked
+          ? ' · 이 계획의 실현손익·예상 양도세·주문 후 공제 잔여는 신선도 확인 후 표시'
+          : ' → 이 계획 뒤 <b>' + esc(wonShort(pl.allowanceAfterKrw == null ? 0 : pl.allowanceAfterKrw)) + '</b>' +
+            (pl.realizedGainKrw ? ' · 이 계획 실현손익 <b>' + (pl.realizedGainKrw > 0 ? '+' : '') + esc(wonShort(pl.realizedGainKrw)) + '</b>(환차익 포함)' : '') +
+            (pl.taxUnknown ? ' · 예상 양도세 <b>계산하지 못함</b>(평균단가나 매입 환율이 없는 종목이 있음)' : pl.expectedTaxKrw > 0 ? ' · 예상 양도세 <b>' + esc(wonShort(pl.expectedTaxKrw)) + '</b>' : ' · 예상 양도세 <b>0원</b>' + (pl.rule === 'hybrid' ? '(한도 안 매도 · 초과분 보류)' : ''));
+        allowanceLine = '<p class="note hm-allow">미국 직투 과세 계좌 — <b>' + pv.taxYear.year + '년</b>(국내 결제일 기준) 기실현 양도손익 <b>' + esc(wonShort(pl.ytdRealizedGainKrw || 0)) + '</b> · 연 250만원 양도차익 기본공제 잔여 <b>' + esc(wonShort(pl.allowanceBeforeKrw == null ? 0 : pl.allowanceBeforeKrw)) + '</b>' + planTaxTxt +
           ' · 지금 환율 ' + (pv.fxRate ? Number(pv.fxRate).toLocaleString('ko-KR') + '원/달러(r39-fx 계열)' : '없음' + (pl.rule === 'hybrid' ? ' — 매도 보류' : '')) + '</p>' +
           (ytdNote ? '<p class="note warn hm-ytd">' + esc(ytdNote) + '</p>' : '') +
-          (pl.sellCount > 0 ? '<p class="note hm-ytd">주문을 실제로 냈다면 계좌 입력의 ' + pv.taxYear.year + '년 양도손익을 <b>' + won0(pl.ytdRealizedAfterKrw) + '</b>으로 고쳐 두세요. 평균단가로 어림한 값입니다. 증권사가 먼저 산 주식부터 판 것으로(선입선출) 신고하면 실제 차익이 더 클 수 있으니, 주문 전에 증권사 앱의 양도소득 조회와 맞춰 보세요.</p>' : '');
+          (!masked && pl.sellCount > 0 ? '<p class="note hm-ytd">주문을 실제로 냈다면 계좌 입력의 ' + pv.taxYear.year + '년 양도손익을 <b>' + won0(pl.ytdRealizedAfterKrw) + '</b>으로 고쳐 두세요. 평균단가로 어림한 값입니다. 증권사가 먼저 산 주식부터 판 것으로(선입선출) 신고하면 실제 차익이 더 클 수 있으니, 주문 전에 증권사 앱의 양도소득 조회와 맞춰 보세요.</p>' : '');
       } else {
         allowanceLine = '<p class="note hm-allow">' + esc(pl.policy.note) + (pl.rule === 'no-sell' ? ' — 지금 규칙은 팔지 않습니다.' : ' — 밴드 초과분은 목표 비중까지 매도 주문을 만들고(양도세 0원 · 손익통산), 매도 대금은 부족 종목에 재투자합니다.') +
           (pl.stockCapCut > 0 ? ' 주식 합계 상한 ' + pl.stockCapPct + '%를 맞추느라 ' + esc(money(pl.stockCapCut)) + '만큼 주식을 줄였습니다.' : '') + '</p>';
@@ -4427,7 +4545,7 @@
         else if (r.side === '유지') right = r.sellReview ? '검토' : '유지';
         else if (lock && r.side === '매수') right = '매수 잠금';
         else if (masked) right = r.side + ' · 수량 확인 후';
-        else right = r.side + ' ' + (Math.round(r.qty * 10000) / 10000) + '주 · ' + money(r.amount);
+        else right = r.side + ' ' + fmtQty(r.qty) + '주 · ' + money(r.amount);
         return (
           '<li><span class="name">' + esc(r.etf) + (r.sellReview ? ' <span class="po-side review">검토</span>' : '') + '</span>' +
           '<span class="desc">' + (etfDesc(r.etf) ? '<span class="etf-desc">' + esc(etfDesc(r.etf)) + '</span>' : '') +
@@ -4440,11 +4558,11 @@
     var orderText;
     if (lock) orderText = '매수 잠금 — ' + lock;
     else if (masked) orderText = '주문 수량 보류 — ' + (g.state === 'unknown' ? '거래일 달력 미확인' : g.state === 'wait' ? '자동수집 반영 대기' : '데이터 낡음');
-    else if (orders.length) orderText = orders.slice(0, 6).map(function (r) { return esc(r.etf) + ' ' + r.side + ' ' + Math.abs(r.qty) + '주'; }).join(' · ');
+    else if (orders.length) orderText = orders.slice(0, 6).map(function (r) { return esc(r.etf) + ' ' + r.side + ' ' + fmtQty(Math.abs(r.qty)) + '주'; }).join(' · ');
     else orderText = '지금은 주문 없음';
     var reviews = pl.rows.filter(function (r) { return r.sellReview; });
     var reviewHtml = reviews.length
-      ? '<ul class="review-list">' + reviews.map(function (r) { return '<li><b>' + esc(r.etf) + '</b> — ' + esc(r.sellReviewReason) + '</li>'; }).join('') + '</ul>'
+      ? '<ul class="review-list">' + reviews.map(function (r) { return '<li><b>' + esc(r.etf) + '</b> — ' + esc(masked ? (r.sellReviewReasonMasked || '매도 보류 — 신선도 확인 후 표시') : r.sellReviewReason) + '</li>'; }).join('') + '</ul>'
       : '';
     return (
       '<section class="card sec-orders"><h2>이번 달 조정' + tip(TIPS.orders) + ' <span class="ref-tag">' + esc(pv.preset.label) + '</span></h2>' +
@@ -4502,7 +4620,7 @@
       ? orders
           .slice(0, 6)
           .map(function (o) {
-            return esc(o.etf) + ' ' + o.side + ' ' + Math.abs(o.qty) + '주';
+            return esc(o.etf) + ' ' + o.side + ' ' + fmtQty(Math.abs(o.qty)) + '주';
           })
           .join(' · ')
       : '지금은 주문 없음';
@@ -4657,7 +4775,7 @@
           '<tr' + (usCore ? ' class="contrib-core"' : '') + '>' +
           '<td class="bs-name"><span class="name">' + esc(etfDisplayName(b.etf)) + '</span>' + pick +
           '<span class="bs-sub">' + sub.join(' · ') + '</span></td>' +
-          '<td class="bs-qty">' + (lot ? Math.round(b.qty) + '주' : Math.round(b.qty * 1000) / 1000 + '주') + '</td>' +
+          '<td class="bs-qty">' + fmtQty(b.qty) + '주</td>' +
           '<td class="bs-amt">' + esc(money(b.amount)) + '<span class="bs-sub">× ' + esc(priceText(b.price, cur)) + '</span></td>' +
           '</tr>'
         );
@@ -6370,15 +6488,17 @@
       var okO = other ? lv.ok(other.cagr, other.mdd) : null;
       return (
         '<tr><td>' + esc(lv.label) + '<br /><span class="dim">' + esc(lv.cond) + '</span></td>' +
-        '<td>' + line(nativeCur, cagr, mdd, okN) + (other ? line(other.currency, other.cagr, other.mdd, okO) : '<span class="gate-line">반대통화 환율 없음</span>') + '</td></tr>'
+        '<td>' + line(nativeCur, cagr, mdd, okN) + (other ? line(other.currency, other.cagr, other.mdd, okO) : '<span class="gate-line gate-no">반대통화 판정 불가 — 환율 자료 부족</span>') + '</td></tr>'
       );
     }).join('');
-    var bothOk = function (fn) { return fn(cagr, mdd) && (!other || fn(other.cagr, other.mdd)); };
-    var dualLevel = bothOk(levels[2].ok) ? '③ 도전(15%)' : bothOk(levels[1].ok) ? '② 목표(Target)' : bothOk(levels[0].ok) ? '① 통과(Pass)' : null;
+    /* 2027-01-02 P1 — 반대통화 성과가 없으면(null) 이중 게이트는 통과가 아니라 '판정 불가'다.
+     * 예전에는 other 가 없으면 반대통화 조건을 참으로 쳐서 한쪽 통화만으로 이중 게이트를 통과시켰다. */
+    var bothOk = function (fn) { return Boolean(other) && fn(cagr, mdd) && fn(other.cagr, other.mdd); };
+    var dualLevel = !other ? null : bothOk(levels[2].ok) ? '③ 도전(15%)' : bothOk(levels[1].ok) ? '② 목표(Target)' : bothOk(levels[0].ok) ? '① 통과(Pass)' : null;
     var dualRow =
       '<tr class="gate-dual"><td><b>④ 이중 게이트</b><br /><span class="dim">USD·KRW 동시(①~③ 기준)</span></td>' +
-      '<td><span class="gate-line ' + (dualLevel ? 'gate-ok' : 'gate-no') + '">' +
-      (dualLevel ? '두 통화가 동시에 넘은 가장 높은 단계 — ' + esc(dualLevel) + ' · 통과' : '두 통화가 동시에 넘은 단계 없음 · 미달') +
+      '<td><span class="gate-line ' + (other ? (dualLevel ? 'gate-ok' : 'gate-no') : 'gate-no') + '">' +
+      (!other ? '판정 불가 — 반대통화 성과를 계산할 수 없습니다(환율 자료 부족)' : dualLevel ? '두 통화가 동시에 넘은 가장 높은 단계 — ' + esc(dualLevel) + ' · 통과' : '두 통화가 동시에 넘은 단계 없음 · 미달') +
       '</span></td></tr>';
     return (
       '<div class="bt-block bt-gate"><h3>목표 게이트 — 4단 표기</h3>' +
@@ -7977,6 +8097,7 @@
       fxLastDate: usD && Array.isArray(usD.fxDates) && usD.fxDates.length ? usD.fxDates[usD.fxDates.length - 1] : null,
       fxRate: usD && usD.fx ? usD.fx[usD.fx.length - 1] : null,
       fxInOrders: account.id === 'us-direct',
+      currency: account.currency === 'USD' ? 'USD' : 'KRW',
       priceSource: ps,
       usesSignals: usesSignals,
     });
@@ -8428,10 +8549,14 @@
       /* 현재가를 언제 넣었는지 함께 적는다. 손대지 않은 값은 예전 날짜(없으면 없음)를 그대로 둔다. */
       var before = state.accounts[account.id] || {};
       saved.priceAt = {};
+      saved.priceAtUtc = {};
       Object.keys(saved.price).forEach(function (k) {
         var same = before.price && Number(before.price[k]) === saved.price[k];
         var at = same ? before.priceAt && before.priceAt[k] : todayISO();
         if (at) saved.priceAt[k] = at;
+        /* 2027-01-02 P0 — 바꾼 값에는 입력 시각(UTC)도 적는다. 장중 입력이 어느 거래 세션에 속하는지 계산하는 데 쓴다. */
+        var atU = same ? before.priceAtUtc && before.priceAtUtc[k] : new Date().toISOString();
+        if (atU) saved.priceAtUtc[k] = atU;
       });
       var minOrderEl = sheet.querySelector('#h-min-order');
       if (minOrderEl && minOrderEl.value !== '' && isFinite(Number(minOrderEl.value)) && Number(minOrderEl.value) > 0) {

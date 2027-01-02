@@ -1,9 +1,9 @@
 {
  "note": "의도하지 않은 변경을 잡는 고정 해시. 고칠 때는 node tools/repin.mjs --reason=\"...\" 를 쓴다(직접 고치지 않는다).",
  "files": {
-  "app/app.js": "e06d30b8940ec21589b3bb8bb60b820f19ef9a66ca91b64345bffa47948615d4",
+  "app/app.js": "da989afa254a3ecd5193cf674a5af09a53945eab8b6ec4e1296fedce2619679b",
   "app/index.html": "a0a52373fec96bdb1716dd2127fbd44d149bf76135420979b7000ee99f83d5c6",
-  "app/sw.js": "3826a6befe240e9a02b3417c120e380e98dc9cdb56bc542fe989ce9fa6e79bd8",
+  "app/sw.js": "0a3a1ff1a5354db41e1e5f62edb24873acb106d5ee335063ee7fc8c3359781a2",
   "app/styles.css": "476cc42c198328ad0068cb391a8c1900744ce1822ff647258f701dcdc3a3d245",
   "app/manifest.webmanifest": "dbd826d2e5af5f3ba48122852cecee8d6dfc900fe831c95b95618bdb5cf1d2ee",
   "data/data-contract-1b.json": "864fd40441306755ec681eebc337e42112dd7fcf932605704a17d87d3eb7bc50"
@@ -142,6 +142,20 @@
     "app/app.js": {
      "from": "d81280ba78dd43e5760adafb1165a45d061752777670727db85742478de49e06",
      "to": "e06d30b8940ec21589b3bb8bb60b820f19ef9a66ca91b64345bffa47948615d4"
+    }
+   }
+  },
+  {
+   "at": "2027-01-02",
+   "reason": "2027-01-02 합의 수정 P0·P1: 수량 표시 정밀도·가림 중 수량/손익 차단·수동가 세션 귀속·환율 가림 범위·이중 게이트 null (캐시 v56)",
+   "files": {
+    "app/app.js": {
+     "from": "e06d30b8940ec21589b3bb8bb60b820f19ef9a66ca91b64345bffa47948615d4",
+     "to": "da989afa254a3ecd5193cf674a5af09a53945eab8b6ec4e1296fedce2619679b"
+    },
+    "app/sw.js": {
+     "from": "3826a6befe240e9a02b3417c120e380e98dc9cdb56bc542fe989ce9fa6e79bd8",
+     "to": "0a3a1ff1a5354db41e1e5f62edb24873acb106d5ee335063ee7fc8c3359781a2"
     }
    }
   }

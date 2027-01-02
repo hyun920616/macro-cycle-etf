@@ -236,6 +236,36 @@ function inflationAt(map, mk) {
 
 /* ---------------- 본체 ---------------- */
 
+/** 한국 축 전체 수집 실패(2027-01-02 P1) — 직전 data/cycle.json 의 한국 값을 그대로 이어 쓴다.
+ *  current·rows·reference·inflation 뿐 아니라 latest(원자료 6값: leading·exports·coreCpi·headlineCpi·baseRate·longRate)도
+ *  함께 보존한다. 직전 한국 값이 없으면 빈 결과와 실패 사유만 돌려준다. */
+export function krFailureFallback(prev, message) {
+  const msg = redact(String(message ?? '')).slice(0, 160);
+  if (!prev || !prev.kr || !prev.kr.current) {
+    return {
+      krRows: null, krSummary: null, krReference: null, krLatest: null, krInflation: null,
+      krSource: { live: false, note: `한국 축 수집 실패: ${msg}` },
+    };
+  }
+  const prevInflation = prev.kr.inflation ?? {
+    core: { available: false, source: null, series: null, last: null, reason: '이번 빌드에서 한국 수집 실패 — 이전 값 유지(폴백 아님)' },
+    headlineReference: { source: '한국은행 ECOS 901Y009/0', last: null, role: '참고 표시 전용' },
+    usableForConfirm: false,
+    blockedReason: 'kr_collection_failed',
+    fallbackBlocked: false,
+    computedThisBuild: false,
+    rule: '한국 헤드라인 CPI 를 근원 CPI 변수에 넣지 않는다(로드맵 90 0단계 P0).',
+  };
+  return {
+    krRows: prev.kr.rows,
+    krSummary: prev.kr.current,
+    krReference: prev.kr.reference || null,
+    krLatest: prev.kr.latest ?? null,
+    krInflation: { ...prevInflation, computedThisBuild: false },
+    krSource: { ...(prev.meta?.krSource || {}), live: false, note: `한국 자료 수집 실패(${msg}) — 이전 값 유지` },
+  };
+}
+
 async function main() {
   let prev = null;
   try {
@@ -570,26 +600,16 @@ async function main() {
   } catch (e) {
     console.warn(`  한국 축 수집 실패: ${e.message}`);
     krCollectionFailed = true;
-    if (prev && prev.kr && prev.kr.current) {
-      krRows = prev.kr.rows;
-      krSummary = prev.kr.current;
-      krReference = prev.kr.reference || null;
-      krSource = { ...(prev.meta?.krSource || {}), live: false, note: `한국 자료 수집 실패(${redact(e.message).slice(0, 160)}) — 이전 값 유지` };
-      /* 로드맵 90 0단계 — 이번 빌드에서 계산하지 않았으므로 '이전 값 유지' 사실과 가용성을 그대로 남긴다. */
-      krInflation = prev.kr.inflation ?? {
-        core: { available: false, source: null, series: null, last: null, reason: '이번 빌드에서 한국 수집 실패 — 이전 값 유지(폴백 아님)' },
-        headlineReference: { source: '한국은행 ECOS 901Y009/0', last: null, role: '참고 표시 전용' },
-        usableForConfirm: false,
-        blockedReason: 'kr_collection_failed',
-        fallbackBlocked: false,
-        computedThisBuild: false,
-        rule: '한국 헤드라인 CPI 를 근원 CPI 변수에 넣지 않는다(로드맵 90 0단계 P0).',
-      };
-      if (krInflation) krInflation = { ...krInflation, computedThisBuild: false };
-      console.warn('  → 이전 data/cycle.json 의 한국 값을 그대로 쓴다');
-    } else {
-      krSource = { live: false, note: `한국 축 수집 실패: ${redact(e.message).slice(0, 160)}` };
-    }
+    /* 2027-01-02 P1 — 이전 한국 값과 함께 원자료 요약(prev.kr.latest, 6개 값)도 보존한다.
+     * 예전에는 latest 가 빠져 성공하던 6개 값이 한국 축 실패 때마다 사라졌다. */
+    const fb = krFailureFallback(prev, e.message);
+    krRows = fb.krRows;
+    krSummary = fb.krSummary;
+    krReference = fb.krReference;
+    krLatest = fb.krLatest;
+    krInflation = fb.krInflation;
+    krSource = fb.krSource;
+    if (krSummary) console.warn('  → 이전 data/cycle.json 의 한국 값을 그대로 쓴다');
   }
 
   /* 근원 CPI 를 어느 원천에서도 받지 못하면(사용자 승인 2026-12-18 B안) **새 국면을 확정하지 않고** 직전 커밋된

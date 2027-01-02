@@ -11,10 +11,26 @@
  */
 import fs from 'node:fs';
 
-/** 시장별 마감 시각(현지 분 단위)과 정산 여유. FX 는 24시간 거래라 UTC 하루가 끝나야 그 날 봉이 확정된다. */
+/** 시장별 마감 시각(현지 분 단위)과 정산 여유. FX 봉은 런던 거래일 기준이라 런던 하루가 끝나야(23:59 + 15분) 확정된다. */
 export const MARKET_CLOSE = { KR: 15 * 60 + 30, US: 16 * 60, FX: 23 * 60 + 59 };
 export const SETTLE_BUFFER_MIN = 15;
-const MARKET_TZ = { KR: 'Asia/Seoul', US: 'America/New_York', FX: 'UTC' };
+const MARKET_TZ = { KR: 'Asia/Seoul', US: 'America/New_York', FX: 'Europe/London' };
+
+/** 심볼 시장의 기본 거래소 시간대 — Yahoo 응답 meta.exchangeTimezoneName 이 없을 때만 쓰는 기본값. */
+export function marketTimezone(symbol) {
+  return MARKET_TZ[marketOfSymbol(symbol)] || 'UTC';
+}
+
+/** Yahoo 봉 시각(초)을 거래소 현지 날짜(YYYY-MM-DD)로 바꾼다.
+ *  KRW=X 일봉은 런던 자정 기준이라 영국 서머타임에는 전날 23:00 UTC 다 — UTC 로 자르면 하루 앞 날짜가 찍혀
+ *  정상 환율이 '낡음'으로 보이고 미국 직투가 주말 내내 가려졌다(2027-01-02 P1).
+ *  응답이 준 exchangeTimezoneName 을 그대로 쓰고, 없을 때만 시장 기본값으로 계산한다. */
+export function barDateOfTimestamp(timestampSec, timezone) {
+  const t = Number(timestampSec);
+  if (!Number.isFinite(t)) return null;
+  const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: timezone || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' });
+  return fmt.format(new Date(t * 1000));
+}
 
 /** 심볼 → 시장. 한국 상장(.KS/.KQ)과 코스피 지수만 KR, 환율은 FX(UTC), 나머지 미국 ETF 는 US. */
 export function marketOfSymbol(symbol) {
@@ -202,9 +218,18 @@ export function validateBacktest(data, { now = new Date(), maxStaleDays = 7 } = 
         }
       }
     }
-    /* 환율 관측일 — 있으면 주가 날짜와 길이가 같고, 그 날짜보다 뒤일 수 없다(관측된 날만 적는다). */
+    /* 환율 — 있으면 주가 날짜와 길이가 같고, 모든 값이 유한한 양수여야 한다(0·음수·문자열·NaN 금지, 2027-01-02 P1). */
     if (a.fx !== undefined) {
       if (!Array.isArray(a.fx) || a.fx.length !== dates.length) errors.push(`${id}: fx 길이가 dates 와 다르다`);
+      else {
+        for (let i = 0; i < a.fx.length; i += 1) {
+          const v = a.fx[i];
+          if (typeof v !== 'number' || !Number.isFinite(v) || !(v > 0)) {
+            errors.push(`${id}: fx[${i}] 값이 유한한 양수가 아니다 (${v})`);
+            break;
+          }
+        }
+      }
       if (a.fxDates !== undefined) {
         if (!Array.isArray(a.fxDates) || a.fxDates.length !== dates.length) {
           errors.push(`${id}: fxDates 길이가 dates 와 다르다`);
