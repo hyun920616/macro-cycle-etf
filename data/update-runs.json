@@ -217,7 +217,24 @@
    "notes": [
     "K-Live 스냅숏 2027-01 아직 없음"
    ]
+  },
+  {
+   "at": "2027-01-02T14:46:07.404Z",
+   "event": "schedule",
+   "runId": "53312331700",
+   "attempt": "1",
+   "commit": "4800e1bde4d2",
+   "outcome": "success",
+   "changed": [
+    "data/backtest.json"
+   ],
+   "failedStep": null,
+   "notes": [
+    "K-Live 스냅숏 2027-01 아직 없음"
+   ],
+   "priceOkAt": "2027-01-02T14:44:28.502Z",
+   "krOkAt": "2027-01-02T14:45:51.324Z"
   }
  ],
- "updatedAt": "2027-01-02T02:51:18.790Z"
+ "updatedAt": "2027-01-02T14:46:07.404Z"
 }
