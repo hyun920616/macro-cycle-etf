@@ -185,7 +185,24 @@
     "한국 경기축 이전 값 — 한국 자료 수집 실패(Command failed: curl -sS --http1.1 -m 90 -o /home/runner/work/macro-cycle-etf/macro-cycle-etf/tools/.cache/cycle/.tmp_2501_3 -w %{http_code} https://ecos.bok.or)",
     "K-Live 스냅숏 2027-01 아직 없음"
    ]
+  },
+  {
+   "at": "2027-01-02T02:31:36.827Z",
+   "event": "schedule",
+   "runId": "53235967046",
+   "attempt": "1",
+   "commit": "af7164b11b5a",
+   "outcome": "success",
+   "changed": [
+    "data/backtest.json",
+    "data/cycle.json",
+    "fixtures/macro-kr.json"
+   ],
+   "failedStep": null,
+   "notes": [
+    "K-Live 스냅숏 2027-01 아직 없음"
+   ]
   }
  ],
- "updatedAt": "2027-01-01T16:12:10.218Z"
+ "updatedAt": "2027-01-02T02:31:36.827Z"
 }
