@@ -1,17 +1,17 @@
 {
  "kind": "roadmap-90-p0-evidence",
  "version": 1,
- "generatedAt": "2027-01-02T02:32:13.723Z",
+ "generatedAt": "2027-01-02T02:52:15.200Z",
  "passed": true,
- "codeCommit": "af7164b11b5adc9d47b40c9f48378c66ea372fea",
+ "codeCommit": "ff7738873a3e35f5c0e07d62032659abaa48cad1",
  "tools": {
   "node": "v22.24.0",
   "platform": "linux"
  },
  "data": {
   "file": "data/backtest.json",
-  "sha256": "23381d316d02d2b383890f28da509b00aee2e683e360abe64b9c2fcff39d7c9c",
-  "builtAt": "2027-01-02T02:30:10.089Z"
+  "sha256": "ff67f3a3132d1fa07a12f630a061c3aeafe7fd8806cf7c082f688e0b173ae659",
+  "builtAt": "2027-01-02T02:49:54.555Z"
  },
  "code": {
   "files": {
@@ -37,8 +37,8 @@
    "engine/filters.js": "f1834d881a35a3e9be4ef0b72e15e9c8301ec00b953dd4fdc7522127bd41b882",
    "engine/model.js": "8b081d4a03cb19a021a2f7e44ae6235e90fdc68d08915aa999840f4fb42cf259",
    "engine/portfolio.js": "754ac52d8f6497c0e451ab6c75bf3ceceda37af78dceae572136e2d1c99c8d5e",
-   "tools/build_backtest.mjs": "1c6326a334864b4fb196faf686cc78e18633fdd60d360fd894eb0d2f3d3d16dc",
-   "tools/build_cycle.mjs": "6c649432140c16e1ad80834e74165238f6fdb39c226616726e1a80f4ca1046f6",
+   "tools/build_backtest.mjs": "15343395291111fcc746aff20fe474f7dcea9621567cb62248fcf7c9ca7d28e7",
+   "tools/build_cycle.mjs": "77683b85e3f5ec38cfd3fe300014e41adea68a81fa7b5b2c67f78c1595332510",
    "engine/cycle.js": "fdf65b81ed1873b3480d0b37e857a18e0f0c208c625816311a7c6e27dc029246",
    "fixtures/accounts.json": "a7c934801750679b655c73413d233d50bf28598d8224582fc6f59b5f37a73e33",
    "data/market-calendars.json": "dbc74c46053ce1de97803110657d6bd953d94ba839b60891e99ae7a411f6c97e",

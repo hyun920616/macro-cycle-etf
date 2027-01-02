@@ -202,7 +202,22 @@
    "notes": [
     "K-Live 스냅숏 2027-01 아직 없음"
    ]
+  },
+  {
+   "at": "2027-01-02T02:51:18.790Z",
+   "event": "workflow_dispatch",
+   "runId": "53238007721",
+   "attempt": "1",
+   "commit": "ff7738873a3e",
+   "outcome": "success",
+   "changed": [
+    "data/backtest.json"
+   ],
+   "failedStep": null,
+   "notes": [
+    "K-Live 스냅숏 2027-01 아직 없음"
+   ]
   }
  ],
- "updatedAt": "2027-01-02T02:31:36.827Z"
+ "updatedAt": "2027-01-02T02:51:18.790Z"
 }

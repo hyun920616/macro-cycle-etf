@@ -15,7 +15,7 @@
   "builtAt": "2026-12-16T10:36:50.484Z",
   "note": "38R 계산 시점 스냅숏(기록 기준선). 이후 갱신은 지정 워크플로가 entries 에 잇는다."
  },
- "updatedAt": "2027-01-02T02:31:36.662Z",
+ "updatedAt": "2027-01-02T02:51:18.518Z",
  "entries": [
   {
    "seq": 0,
@@ -2417,6 +2417,79 @@
     {
      "file": "fixtures/macro-kr.json",
      "sha256Before": "231c37f8af433c38acac1703b49efe339dbe11f3af9b21955377338df1931550",
+     "sha256After": "e40547b0b04b27a6b829b0e60d985c3802d4631870ad0bbe38f0d42e12092618"
+    }
+   ],
+   "note": "지정 갱신 워크플로(update-data) 실행 — 라이브 산출물 diff 로그. data/backtest.json 만 38R·39R 잠금 검증 대상이다."
+  },
+  {
+   "seq": 38,
+   "at": "2027-01-02T02:51:18.518Z",
+   "workflow": "update-data",
+   "workflowFile": ".github/workflows/update-data.yml",
+   "event": "workflow_dispatch",
+   "actor": "hyun920616",
+   "triggeredBy": "hyun920616",
+   "executor": "update-data (https://github.com/hyun920616/macro-cycle-etf) run 53238007721#1 · actor hyun920616 · 커밋 주체 github-actions[bot]",
+   "commit": "ff7738873a3e35f5c0e07d62032659abaa48cad1",
+   "runId": "53238007721",
+   "runAttempt": "1",
+   "ref": "refs/heads/main",
+   "builtAtBefore": "2027-01-02T02:30:10.089Z",
+   "builtAtAfter": "2027-01-02T02:49:54.555Z",
+   "changed": [
+    "app/backtest-data.js",
+    "data/backtest.json"
+   ],
+   "files": [
+    {
+     "file": "data/backtest.json",
+     "sha256Before": "23381d316d02d2b383890f28da509b00aee2e683e360abe64b9c2fcff39d7c9c",
+     "sha256After": "ff67f3a3132d1fa07a12f630a061c3aeafe7fd8806cf7c082f688e0b173ae659"
+    },
+    {
+     "file": "app/backtest-data.js",
+     "sha256Before": "2f6434fb52cfef5c9a6e864d1770be5f6c19350eda0356ed6964916b4106f94c",
+     "sha256After": "332a4a86deb38a61f191a0d0f469e64ddf3fe601af5146a0d0f6063e5bc24dfe"
+    },
+    {
+     "file": "app/engine.bundle.js",
+     "sha256Before": "0e86169f4eb72de7ebdeb70df8795c389e0ee29e32a69575313ccef2a8150967",
+     "sha256After": "0e86169f4eb72de7ebdeb70df8795c389e0ee29e32a69575313ccef2a8150967"
+    },
+    {
+     "file": "app/fixtures.js",
+     "sha256Before": "726ae8fa16d5246d06f2473844b1c0ca5057965dc15e29b981d93827ae9177bc",
+     "sha256After": "726ae8fa16d5246d06f2473844b1c0ca5057965dc15e29b981d93827ae9177bc"
+    },
+    {
+     "file": "data/cycle.json",
+     "sha256Before": "81f8549b9c76a93f0b528e47e86216b43e836a10cf44322ee27bf1bc8216196d",
+     "sha256After": "81f8549b9c76a93f0b528e47e86216b43e836a10cf44322ee27bf1bc8216196d"
+    },
+    {
+     "file": "app/cycle-data.js",
+     "sha256Before": "d2008b39de9dd4dc0f8795de27ed99be16da00a3efcd83f3859916d0f33dbb10",
+     "sha256After": "d2008b39de9dd4dc0f8795de27ed99be16da00a3efcd83f3859916d0f33dbb10"
+    },
+    {
+     "file": "data/quotes.json",
+     "sha256Before": "af8dcfe4e50fb53c146e9eb99bfbdb73414d67cd5c86f4aaf7e71ac2939a32fe",
+     "sha256After": "af8dcfe4e50fb53c146e9eb99bfbdb73414d67cd5c86f4aaf7e71ac2939a32fe"
+    },
+    {
+     "file": "app/quotes-data.js",
+     "sha256Before": "d6cc2c7733aca8b73492a7910317be706cb45c211ba2d0c460f7e53acd24bdcc",
+     "sha256After": "d6cc2c7733aca8b73492a7910317be706cb45c211ba2d0c460f7e53acd24bdcc"
+    },
+    {
+     "file": "app/ref-data.js",
+     "sha256Before": "38fe6964843eff4b4fd8e9f2711010e6b9379bb2620f10a9b9d1f24b2c4a13f6",
+     "sha256After": "38fe6964843eff4b4fd8e9f2711010e6b9379bb2620f10a9b9d1f24b2c4a13f6"
+    },
+    {
+     "file": "fixtures/macro-kr.json",
+     "sha256Before": "e40547b0b04b27a6b829b0e60d985c3802d4631870ad0bbe38f0d42e12092618",
      "sha256After": "e40547b0b04b27a6b829b0e60d985c3802d4631870ad0bbe38f0d42e12092618"
     }
    ],
