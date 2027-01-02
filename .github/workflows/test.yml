@@ -1,0 +1,69 @@
+name: test
+
+# 사람이 올린 변경(push·PR)을 배포 전에 시험한다. 자동 수집 커밋은 GITHUB_TOKEN 으로 올라가 이 워크플로를 부르지 않는다(그쪽은 스스로 시험한다).
+# 설치: 이 파일 내용을 .github/workflows/test.yml 로 올린다(GitHub 웹 편집).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Node 22 준비
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+
+      # 엔진·픽스처를 고치고 번들을 다시 만들지 않은 채 올리면 화면만 옛 계산을 한다.
+      - name: 번들이 원본과 같은지
+        run: |
+          node tools/build-bundle.mjs
+          git diff --exit-code --stat -- app/engine.bundle.js app/fixtures.js app/backtest-data.js app/cycle-data.js app/quotes-data.js app/ref-data.js
+
+      - name: 고정 해시
+        run: node tools/repin.mjs --check
+
+      - name: 시험
+        run: npm test
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Node 22 준비
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+
+      # 저장소에는 외부 패키지를 두지 않는다. 이 작업에서만 판을 고정해 받는다.
+      - name: 브라우저 준비
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0 axe-core@4.14.1
+          npx playwright install --with-deps chromium
+
+      - name: 화면·접근성 확인
+        run: node tools/browser_check.mjs
